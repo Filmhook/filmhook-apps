@@ -1,0 +1,916 @@
+// services.js
+import privateAPI from '../../components/api/privateAPI';
+import { EventRegister } from 'react-native-event-listeners';
+import { useStoryStore } from './../../components/stores/useStoryStore';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getUserId } from '../utils/utils';
+import { AuditionCategories, AuditionRoles, AuditionSubCategories } from '../utils/data';
+import { Share } from 'react-native';
+
+// ======================
+// USER SERVICES
+// ======================
+
+export const UserServices = {
+  getUsersById: async userId => {
+    try {
+      const response = await privateAPI.get(`/user/getUserByUserId?userId=${userId}`);
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to fetch user');
+    }
+  },
+  fetchUserDetails: async userId => {
+    try {
+      const response = await privateAPI.get(`/user/getUserByUserId?userId=${userId}`);
+      return response.data.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to fetch user details');
+    }
+  },
+  getFollowersList: async userId => {
+    try {
+      const response = await privateAPI.get(`/friendRequest/getFriendRequest?userId=${userId}`);
+      return response.data.data.followersList;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to fetch followers list');
+    }
+  },
+};
+
+// ======================
+// POST SERVICES
+// ======================
+export const HomescreenServices = {
+  getAllUsersPosts: async (pageNo, pageSize, userId) => {
+    try {
+      const response = await privateAPI.get(
+        `/user/post/getAllUsersPosts?pageNo=${pageNo}&pageSize=${pageSize}&userId=${userId}`,
+      );
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to fetch posts');
+    }
+  },
+  getPostsByUserId: async (userId, pageNo, pageSize) => {
+    console.log('userid', userId);
+    try {
+      const response = await privateAPI.get(
+        `/user/post/getPostsByUserId?userId=${userId}&pageNo=${pageNo}&pageSize=${pageSize}`,
+      );
+      console.log('response=========', response.data);
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to fetch posts');
+    }
+  },
+  deletePosts: async (userId, mediaFilesIds) => {
+    try {
+      const response = await privateAPI.delete('/user/post/deletePostById', {
+        data: {
+          userId,
+          mediaFilesIds,
+        },
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to delete posts');
+    }
+  },
+  fetchUsers: async () => {
+    try {
+      const response = await privateAPI.get('user/getAllUsers');
+      return response.data.data; // return the data
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      throw error; // so calling code can handle it
+    }
+  },
+};
+
+// ==================
+// LIKE/REACT SERVICES
+// ==================
+
+export const ReactServices = {
+  addLike: async (category, postId, likeId, userId, reactionType) => {
+    try {
+      const response = await privateAPI.post('/user/post/addLike', {
+        category,
+        userId,
+        postId,
+        likeId,
+        reactionType,
+      });
+      console.log('response', response);
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to add like');
+    }
+  },
+};
+
+// ==================
+// COMMENT SERVICES
+// ==================
+
+export const CommentServices = {
+  getComments: async postId => {
+    try {
+      const response = await privateAPI.post('/user/post/getComment', { postId });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to get comments');
+    }
+  },
+
+  addComment: async (postId, userId, content, parentCommentId = null) => {
+    try {
+      const response = await privateAPI.post('/user/post/addComment', {
+        category: 'Post',
+        postId,
+        userId,
+        content,
+        parentCommentId,
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to add comment');
+    }
+  },
+
+  updateComment: async (commentId, postId, userId, content) => {
+    try {
+      const response = await privateAPI.post('/user/post/updateComment', {
+        category: 'Post',
+        commentId,
+        postId,
+        userId,
+        content,
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to update comment');
+    }
+  },
+
+  deleteComment: async (postId, commentId) => {
+    try {
+      const response = await privateAPI.post('/user/post/deleteComment', {
+        postId,
+        commentId,
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to delete comment');
+    }
+  },
+};
+
+// ==================
+// SHARE SERVICES
+// ==================
+export const ShareServices = {
+  addShare: async (userId, postId) => {
+    console.log('userId, postId', userId, postId);
+    try {
+      const response = await privateAPI.post('/user/post/addShare', {
+        userId,
+        postId,
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to share post');
+    }
+  },
+};
+
+// ==================
+// PROFILE SERVICES
+// ==================
+
+export const ProfileServices = {
+  getProfilePicture: async userId => {
+    try {
+      const response = await privateAPI.post('/user/getProfilePic', { userId });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to get profile picture');
+    }
+  },
+};
+
+// ==================
+// POST MANAGEMENT
+// ==================
+
+export const PostManagementServices = {
+  pinPost: async postId => {
+    try {
+      const response = await privateAPI.post('/pin/addPin', {
+        flag: 1,
+        pinMediaId: postId,
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to pin post');
+    }
+  },
+
+  getPinnedPosts: async () => {
+    try {
+      const response = await privateAPI.post('/pin/getAllMediaPin');
+      return response.data.combinedDetailsList;
+    } catch (error) {
+      console.error('Failed to fetch pinned posts:', error);
+      throw new Error(error.response?.data?.message || 'Failed to get pinned posts');
+    }
+  },
+
+  reportPost: async postId => {
+    try {
+      const response = await privateAPI.post('/report/addPostReport', {
+        postId,
+        reason: 'report',
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to report post');
+    }
+  },
+
+  viewSharedPost: async postId => {
+    try {
+      const response = await privateAPI.get(`/user/post/view/${postId}`);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching professions:', error);
+      throw error;
+    }
+  },
+};
+
+// ==================
+// POST STORIES
+// ==================
+
+export const StoryServices = {
+  async getUserStories(userId) {
+    try {
+      const response = await privateAPI.get(`/user/stories/getAllUserStories?userId=${userId}`);
+      return response?.data?.data || [];
+    } catch (error) {
+      console.log('Error fetching user stories:', error.message);
+      throw error;
+    }
+  },
+  deleteStory: async (storyId, userId) => {
+    try {
+      const res = await privateAPI.delete(
+        `/user/stories/deleteStory?storyId=${storyId}&userId=${userId}`,
+      );
+      return res.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
+  async trackStoryView({ storyId, mediaFileId, viewerId }) {
+    try {
+      return await privateAPI.post(
+        `/user/stories/saveView?storyId=${storyId}&mediaFileId=${mediaFileId}&viewerId=${viewerId}`,
+      );
+    } catch (error) {
+      console.log(`Error tracking view for media ${mediaFileId}:`, error.message);
+      throw error;
+    }
+  },
+  async likeStory({ storyId, mediaFileId, viewerId, liked }) {
+    try {
+      const response = await privateAPI.post(
+        `/user/stories/saveView?storyId=${storyId}&mediaFileId=${mediaFileId}&viewerId=${viewerId}&liked=${liked}`,
+      );
+      return response.data;
+    } catch (error) {
+      console.log(`Error toggling like:`, error.message);
+      throw error;
+    }
+  },
+};
+
+// ==================
+// CHAT
+// ==================
+
+export const ChatServices = {
+  async getMessagesByUserId({ chatReceiverId, pageNo, pageSize }) {
+    try {
+      const res = await privateAPI.post('/chat/getMessageByUserId', {
+        chatReceiverId,
+        pageNo,
+        pageSize,
+      });
+      return res?.data?.data?.userChat?.reverse() || [];
+    } catch (error) {
+      console.log('ChatServices.getMessagesByUserId Error:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  async deleteMessageById(chatId, userId, deleteType) {
+    try {
+      await privateAPI.post('/chat/deleteByChatId', { chatId, userId, deleteType });
+      return true;
+    } catch (error) {
+      console.log('ChatServices.deleteMessageById Error:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  async saveMessage({ chatReceiverId, message, media, replyToMessageId }) {
+    try {
+      const formData = new FormData();
+      formData.append('chatReceiverId', chatReceiverId);
+
+      if (message?.trim()) {
+        formData.append('message', message.trim());
+      }
+
+      if (media) {
+        formData.append('files', {
+          name: media.name,
+          type: media.type,
+          uri: media.uri.startsWith('file://') ? media.uri : `file://${media.uri}`,
+        });
+      }
+
+      if (replyToMessageId) {
+        formData.append('replyToMessageId', replyToMessageId);
+      }
+
+      const response = await privateAPI.post('/chat/saveMessage', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      return response.data;
+    } catch (error) {
+      console.log('ChatServices.saveMessage Error:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+  async getAllUsers() {
+    try {
+      const response = await privateAPI.get('chat/getAllUser');
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching users', error);
+    }
+  },
+  async updateMessage(chatId, data) {
+    try {
+      const res = await privateAPI.put(`/chat/edit/${chatId}`, data);
+      return res.data;
+    } catch (error) {
+      console.log('ChatServices.updateMessage Error:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+  async deleteChatProfile(chatSenderId, chatReceiverId) {
+    try {
+      const res = await privateAPI.post('/chat/deleteChatProfile', {
+        chatSenderId,
+        chatReceiverId,
+      });
+      return res.data;
+    } catch (error) {
+      console.log('ChatServices.deleteChatProfile Error:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+};
+
+// ==================
+// AUDITION SERVICES
+// ==================
+
+export const AuditionServices = {
+  getAuditionDetails: async () => {
+    try {
+      const response = await privateAPI.post(`/audition/getAuditionDetails`, {});
+      return response;
+    } catch (error) {
+      throw new Error('Failed to get audition details');
+    }
+  },
+
+  fetchSubcategories: async categoryId => {
+    try {
+      const response = await privateAPI.get(`/audition/professions/${categoryId}/sub-professions`);
+
+      if (response.data?.status === 1 || Array.isArray(response.data)) {
+        return response.data;
+      } else {
+        console.warn('No subcategories found');
+        return [];
+      }
+    } catch (error) {
+      console.error('Error fetching subcategories:', error);
+      throw error;
+    }
+  },
+
+  fetchAudtionPost: async companyId => {
+    try {
+      const response = await privateAPI.get(`/audition/BySubprofession/${companyId}`);
+      return response.data.data;
+    } catch (error) {
+      console.error('Error fetching audition post:', error);
+      throw error;
+    }
+  },
+
+  fetchAuditionCategories: async () => {
+    try {
+      const response = AuditionCategories;
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  fetchAuditionSubCategories: async () => {
+    try {
+      const response = AuditionSubCategories;
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // AuditionServices.js
+  fetchAuditionRoles: async () => {
+    try {
+      const response = await privateAPI.get('/audition/professions/sub-professions');
+      // Map each item: add id field
+      const dataWithId = response.data.map(obj => ({
+        ...obj,
+        id: obj.subProfessionId, // Assign id from subProfessionId
+      }));
+      return dataWithId;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  fetchProfessions: async () => {
+    try {
+      const response = await privateAPI.get(`/audition/professions`);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching professions:', error);
+      throw error;
+    }
+  },
+
+  saveAuditionCompany: async data => {
+    try {
+      const response = await privateAPI.post('/api/companies/saveAuditionCompany', data);
+      return response;
+    } catch (error) {
+      console.error('Error saving to backend');
+      throw new Error(error);
+    }
+  },
+
+  saveCartAudition: async (userId, companyId, subProfessionId, count) => {
+    console.log(userId, companyId, subProfessionId, count, '+++++++++++++++');
+    try {
+      const response = await privateAPI.post(
+        `/audition/cart?userId=${userId}&companyId=${companyId}&subProfessionId=${subProfessionId}&count=${count}`,
+      );
+      return response;
+    } catch (error) {
+      console.error('Error saving to backend');
+      throw error;
+    }
+  },
+
+  getCartItems: async (userId, companyId) => {
+    try {
+      const response = await privateAPI.get(
+        `/audition/cart?userId=${userId}&companyId=${companyId}`,
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  deleteCartItems: async (userId, companyId, subProfessionId) => {
+    try {
+      const response = await privateAPI.delete(
+        `/audition/cart/deleteItem?userId=${userId}&companyId=${companyId}&subProfessionId=${subProfessionId}`,
+      );
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+  deleteAllItems: async (userId, companyId) => {
+    try {
+      const response = await privateAPI.delete(
+        `/audition/cart/deleteAllItem?userId=${userId}&companyId=${companyId}`,
+      );
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  auditionLogin: async () => {
+    try {
+      const response = await privateAPI.post(`/api/companies/AuditionLogin`);
+      return response.data; // this is already an array of companies
+    } catch (error) {
+      console.error('Error in auditionLogin:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  statusChange: async (userId, companyId) => {
+    try {
+      const response = await privateAPI.post(
+        `/api/companies/StatusChange?userId=${userId}&companyId=${companyId}`,
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error in statusChange:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  companyAuditionLogin: async (filmHookCode, designation, accessCode) => {
+    try {
+      const res = await privateAPI.post(
+        `/api/companies/AuditionLogin`,
+        {},
+        {
+          params: {
+            filmHookCode,
+            designation,
+            accessCode,
+          },
+        },
+      );
+      return res.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  getAuditionCompany: async companyId => {
+    try {
+      const res = await privateAPI.get(`/api/companies/Auditioncompany/${companyId}`);
+      return res.data;
+    } catch (error) {
+      console.error('getAuditionCompany error:', error);
+      throw error;
+    }
+  },
+
+  assignAccessCode: async payload => {
+    try {
+      const response = await privateAPI.post(`/api/companies/assignAccessCode`, payload);
+      return response.data;
+    } catch (error) {
+      console.error('Error assigning access code:', error);
+      throw error;
+    }
+  },
+
+  billPayment: async (projectId = 1, userId, selectedDays = 3) => {
+    try {
+      const response = await privateAPI.get(
+        `/audition/auditionPayments?projectId=${projectId}&userId=${userId}&selectedDays=${selectedDays}`,
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  toggleLike: async teamNeedId => {
+    try {
+      const userId = await getUserId();
+      if (!userId) throw new Error('User ID not found in storage');
+
+      const response = await privateAPI.post(
+        `/audition/toggleLike?userId=${userId}&teamNeedId=${teamNeedId}`,
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error toggling like:', error);
+      throw error;
+    }
+  },
+
+  onSharePress: async (companyId, teamNeedId, professionId) => {
+    const deepLink = `https://filmhookapps.com/audition-post/${companyId}/${teamNeedId}/${professionId}`;
+
+    const options = {
+      title: 'Check out this audition!',
+      message: `🎬 Check out this audition on Filmhook:\n${deepLink}`,
+    };
+
+    try {
+      await Share.share(options);
+    } catch (error) {
+      console.log('Error sharing audition:', error.message);
+    }
+  },
+
+  addView: async (userId, teamNeedId) => {
+    try {
+      const response = await privateAPI.post(
+        `/audition/addView?userId=${userId}&teamNeedId=${teamNeedId}`,
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error adding view:', error);
+      throw error;
+    }
+  },
+
+  fetchAuditionsByCompany: async (companyId, teamLeadId, professionId) => {
+    try {
+      const response = await privateAPI.get(
+        `/audition/ByCompany?companyId=${companyId}&teamNeedId=${teamLeadId}&professionId=${professionId}`,
+      );
+      if (response.data.status === 1) {
+        return response.data.data;
+      } else {
+        console.warn('No auditions found for this company');
+        return [];
+      }
+    } catch (error) {
+      console.error('Error fetching auditions by company:', error);
+      throw error;
+    }
+  },
+  deleteUserByRole: async roleId => {
+    console.log('roleId', roleId);
+    try {
+      const response = await privateAPI.delete(
+        `/api/companies/user?roleId=${encodeURIComponent(roleId)}`,
+      );
+      return response.data;
+    } catch (error) {
+      console.error('deleteUserByRole error:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  getMoviesByCategories: async id => {
+    try {
+      const response = await privateAPI.get(`/movies/categories`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  getMoviesBySubcategories: async id => {
+    try {
+      const response = await privateAPI.get(`/movies/categories/${id}/subcategories`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  billPayment: async (projectId, userId, selectedDays) => {
+    try {
+      const response = await privateAPI.get(
+        `/audition/auditionPayments?projectId=${projectId}&userId=${userId}&selectedDays=${selectedDays}`,
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+  fetchAudtionPost: async companyId => {
+    try {
+      const response = await privateAPI.get(`/audition/BySubprofession/${companyId}`);
+      return response.data.data;
+    } catch (error) {
+      console.error('Error fetching audition post:', error);
+      throw error;
+    }
+  },
+  getActivityHistory: async companyId => {
+    try {
+      const response = await privateAPI.get(
+        `/audition/ByCompanyWithStatus?status=Success&companyId=${companyId}`,
+      );
+      return response.data.data;
+    } catch (error) {
+      console.error('Error fetching activity history:', error);
+      throw error;
+    }
+  },
+
+  getAssignedUsers: async (ownerId, companyId) => {
+    try {
+      const response = await privateAPI.get(
+        `/api/companies/assigned?ownerId=${ownerId}&companyId=${companyId}`,
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching activity history:', error);
+      throw error;
+    }
+  },
+
+  deleteAssignedUser: async roleIds => {
+    try {
+      const response = await privateAPI.delete('/api/companies/deleteUser', {
+        data: roleIds,
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to delete users');
+    }
+  },
+
+  removeAssignedUser: async AccessIds => {
+    try {
+      const response = await privateAPI.delete('/api/companies/remove-access', {
+        data: AccessIds,
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to delete users');
+    }
+  },
+  editAccessCode: async (userId, designation, accessKey) => {
+    try {
+      console.log(userId, designation, accessKey, '========debug log=====');
+      const response = await privateAPI.put(
+        `/api/companies/editAccessCode/${userId}`,
+        {
+          designation: designation.designation,
+          accessKey: designation.accessKey,
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            // Add authorization if needed
+            // 'Authorization': `Bearer ${token}`
+          },
+        },
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Edit access code error:', error.response?.data || error.message);
+      throw new Error(error.response?.data?.message || 'Failed to update access code');
+    }
+  },
+
+  companyDetails: async () => {
+    try {
+      const response = await privateAPI.get('/api/companies/companyDetails');
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching company details:', error);
+      throw new Error('Failed to fetch company details');
+    }
+  },
+
+  fetchAudtionPoststatus: async companyId => {
+    try {
+      const response = await privateAPI.get(`/audition/ByCompanyWithStatus`, {
+        params: { companyId },
+      });
+      return response.data.data;
+    } catch (error) {
+      console.error('Error fetching audition post:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  saveAudition: async payload => {
+    console.log('payload');
+    try {
+      const response = await privateAPI.post(`/audition/saveAuditions`, payload, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error saving audition:', error);
+      throw error;
+    }
+  },
+
+  deleteAuditionTeamNeed: async (teamNeedId, userId, companyId) => {
+    console.log('teamNeedId, userId, companyId', teamNeedId, userId, companyId);
+    try {
+      const response = await privateAPI.delete('/audition/deleteAuditionTeamNeed', {
+        params: {
+          teamNeedId: teamNeedId,
+          userId: userId,
+          companyId: companyId,
+        },
+      });
+      return response.data;
+    } catch (error) {
+      console.error(
+        '❌ Failed to delete audition team need:',
+        error.response?.data || error.message,
+      );
+      throw error;
+    }
+  },
+  getUserByFhid: async filmHookCode => {
+    try {
+      const response = await privateAPI.get('/user/getUserByFhid', {
+        params: { filmHookCode },
+      });
+      return response.data;
+    } catch (error) {
+      console.error('❌ Failed to fetch user by FH ID:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+};
+
+// ==================
+// SHOOTING LOCATIONS SERVICES
+// ==================
+
+export const shootingLocationServices = {
+  getReviews: async id => {
+    try {
+      const response = await privateAPI.get(`/api/shooting-location/property/${id}`);
+      return response.data.data || [];
+    } catch (error) {
+      console.error('Error fetching review:', error);
+      throw new Error('Failed to fetch review');
+    }
+  },
+};
+
+// ==================
+// LINK POSTS SERVICES
+// ==================
+
+export const LinkPostServices = {
+  getWatchLaterList: async userId => {
+    try {
+      const response = await privateAPI.get(`/watchLater/${userId}`);
+      return response.data || [];
+    } catch (error) {
+      console.error('Error fetching review:', error);
+      throw new Error('Failed to fetch review');
+    }
+  },
+};
+
+// ==================
+// MISC. SERVICES
+// ==================
+
+export const allCountries = {
+  fetchCountries: async () => {
+    try {
+      const response = await privateAPI.get('/masterData/getAllCountry');
+      return response.data.data || [];
+    } catch (error) {
+      console.error('Error fetching countries:', error);
+      throw new Error('Failed to fetch countries');
+    }
+  },
+  fetchIndustryById: async countryId => {
+    try {
+      const response = await privateAPI.post(`/user/getIndustryByCountry`, {
+        countryIds: [countryId],
+      });
+      return response.data.data[0].industryList || [];
+    } catch (error) {
+      console.error('Error fetching industries:', error);
+      throw new Error('Failed to fetch industries');
+    }
+  },
+
+  fetchAllPlatforms: async () => {
+    try {
+      const response = await privateAPI.get('/masterData/getAllPlatform');
+      return response.data.data || [];
+    } catch (error) {
+      console.error('Error fetching platforms:', error);
+      throw new Error('Failed to fetch platforms');
+    }
+  },
+};

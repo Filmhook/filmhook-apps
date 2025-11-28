@@ -1,0 +1,485 @@
+import { useNavigation } from '@react-navigation/native';
+import moment from 'moment';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import {
+  Alert,
+  AppState,
+  FlatList,
+  Image,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
+} from 'react-native';
+
+import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { SkeletonList } from '../../../../../src/components/SkeletonLoader';
+import TruncateText from '../../../../../src/components/TruncateText';
+import { Images } from '../../../../../src/constants/assetsImports';
+import { ChatServices, UserServices } from '../../../../../src/hooks/services';
+import { getUserId } from '../../../../../src/utils/utils';
+import privateAPI from '../../../../api/privateAPI';
+import { ThemeContext } from '../../../../theme/ThemeProvider';
+import eventEmitter from '../../../EventEmitter';
+
+export default function Chatprofiles() {
+  const [items, setItems] = useState([]);
+  const [filteredItems, setFilteredItems] = useState([]);
+  const [search, setSearch] = useState('');
+  const isSearchingRef = useRef(false); // Changed to useRef
+  const navigation = useNavigation();
+  const appState = useRef(AppState.currentState);
+  const { backgroundColor } = useContext(ThemeContext);
+
+  const [loading, setLoading] = useState(true);
+  const [profilepic, setProfilepic] = useState(undefined);
+  const [userId, setUserId] = useState(null);
+  const [review, setReview] = useState();
+  const [userType, setUserType] = useState();
+
+  useEffect(() => {
+    const fetchProfileData = async () => {
+      try {
+        const pic = await AsyncStorage.getItem('profilePic');
+        setUserId(userId);
+        setProfilepic(pic || null);
+      } catch (error) {
+        console.error('Error loading profile info:', error);
+      }
+    };
+
+    const fetchUserDetails = async () => {
+      try {
+        const response = await UserServices.getUsersById(userId);
+        setProfilepic(response.data.profilePicOutput.filePath);
+        setReview(response.data.adminReview.toFixed(1));
+        setUserType(response.data.userType);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchProfileData();
+    fetchUserDetails();
+
+    const listener = newProfilePic => {
+      setProfilepic(newProfilePic);
+    };
+
+    eventEmitter.on('updateProfilePic', listener);
+
+    return () => {
+      eventEmitter.removeListener('updateProfilePic', listener);
+    };
+  });
+
+  const handleProfilePress = () => {
+    if (userId) {
+      navigation.navigate('ProfileRoot', { userId });
+    } else {
+      console.warn('User ID not found in AsyncStorage.');
+    }
+  };
+
+  const updateOnlineStatus = async onlineStatus => {
+    try {
+      await privateAPI.post('/chat/updateOnlineStatus', {
+        userId,
+        onlineStatus,
+      });
+    } catch (error) {
+      console.error('API Error:', error);
+    }
+  };
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
+        updateOnlineStatus(true);
+      } else if (nextAppState.match(/inactive|background/)) {
+        updateOnlineStatus(false);
+      }
+      appState.current = nextAppState;
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  });
+
+  // Fixed useEffect - removed isSearching from dependency array
+  useEffect(() => {
+    const getLastestMessage = async () => {
+      try {
+        const response = await privateAPI.get('/chat/getAllUser');
+        setItems(response.data);
+
+        // Use ref instead of state
+        if (!isSearchingRef.current) {
+          setFilteredItems(response.data);
+        } else {
+        }
+
+        setLoading(false);
+      } catch (error) {
+        console.log('Error fetching message', error);
+        setLoading(false);
+      }
+    };
+
+    getLastestMessage();
+
+    const interval = setInterval(() => {
+      getLastestMessage();
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []); // Empty dependency array - interval won't restart
+
+  const handleHybridSearch = async text => {
+    console.log('🔍 Search text:', text);
+    setSearch(text);
+
+    if (text.trim() === '') {
+      isSearchingRef.current = false;
+      setFilteredItems(items);
+      return;
+    }
+
+    isSearchingRef.current = true;
+
+    // Always call API for search, don't filter locally first
+    try {
+      console.log('🌐 Calling API...');
+      const response = await privateAPI.get(`/chat/getAllSearchByChat?searchKey=${text}`);
+      console.log('📡 API Response:', response.data);
+
+      if (response.data.status === 1) {
+        console.log('✅ Setting filtered items:', response.data.data.length);
+        setFilteredItems(response.data.data);
+      } else {
+        setFilteredItems([]);
+      }
+    } catch (error) {
+      console.log('❌ Error searching:', error);
+      setFilteredItems([]);
+    }
+  };
+
+  // Skeleton Loader UI
+  const renderSkeleton = () => <SkeletonList count={10} />;
+
+  const handleDeleteChat = async receiverId => {
+    try {
+      const chatSenderId = await getUserId();
+      const response = await ChatServices.deleteChatProfile(chatSenderId, receiverId);
+      console.log('Chat deleted:', response);
+      const updatedItems = items.filter(item => item.userId !== receiverId);
+      setItems(updatedItems);
+
+      if (!isSearchingRef.current) {
+        setFilteredItems(updatedItems);
+      } else {
+        const updatedFiltered = filteredItems.filter(item => item.userId !== receiverId);
+        setFilteredItems(updatedFiltered);
+      }
+    } catch (error) {
+      console.error('Delete chat error:', error);
+    }
+  };
+
+  return (
+    <View style={[styles.scrollContainer, { backgroundColor: backgroundColor }]}>
+      <View style={styles.container}>
+        <TouchableOpacity
+          activeOpacity={1}
+          style={[styles.profileContainer, profilepic === undefined && { backgroundColor: '#ccc' }]}
+          onPress={handleProfilePress}
+        >
+          {profilepic !== undefined && (
+            <Image
+              source={profilepic ? { uri: profilepic } : Images.profile3d}
+              style={styles.profileImage}
+            />
+          )}
+        </TouchableOpacity>
+
+        {userType === 'Industry User' && (
+          <View style={styles.reviewBox}>
+            <Text style={styles.reviewText}>{review}</Text>
+            <FastImage source={Images.star} style={styles.starIcon} resizeMode="contain" />
+          </View>
+        )}
+
+        <View style={styles.inputField}>
+          <TextInput
+            placeholder="Search..."
+            placeholderTextColor="gray"
+            value={search}
+            style={styles.textInput}
+            onChangeText={handleHybridSearch}
+          />
+          <FontAwesome name="search" size={20} color="gray" style={styles.searchIcon} />
+        </View>
+      </View>
+
+      <FlatList
+        data={filteredItems}
+        keyExtractor={(item, index) => item.userId?.toString() || index.toString()}
+        contentContainerStyle={{ paddingBottom: 100 }}
+        ListEmptyComponent={
+          !loading && (
+            <View
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginTop: 200,
+              }}
+            >
+              <Text>No chats found</Text>
+            </View>
+          )
+        }
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            onPress={() => navigation.navigate('ChatScreen', { data: item })}
+            onLongPress={() =>
+              Alert.alert(
+                'Delete Chat',
+                `Are you sure you want to delete chat with ${item.userName}?`,
+                [
+                  { text: 'Cancel', style: 'cancel' },
+                  { text: 'Delete', onPress: () => handleDeleteChat(item.userId) },
+                ],
+              )
+            }
+          >
+            <View
+              style={{
+                paddingVertical: 10,
+                paddingHorizontal: 12,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <View style={styles.avatarWrapper}>
+                <View>
+                  <FastImage
+                    source={
+                      item?.profilePicUrl?.length > 0
+                        ? { uri: item.profilePicUrl }
+                        : Images.profile3d
+                    }
+                    style={styles.avatar}
+                  />
+
+                  {item.onlineStatus && <View style={styles.onlineDot} />}
+
+                  {item?.userType === 'Industry User' && (
+                    <View style={styles.ratingContainer}>
+                      <Text style={styles.ratingText}>
+                        {item?.adminReview?.toFixed(1) || '0.0'}
+                      </Text>
+                      <FastImage
+                        source={Images.star}
+                        style={styles.ratingStar}
+                        resizeMode="contain"
+                      />
+                    </View>
+                  )}
+                </View>
+                <View>
+                  <Text style={styles.name}>{item.userName}</Text>
+                  {item?.latestMessage === 'Photo' ? (
+                    <View style={styles.messageRow}>
+                      <FontAwesome name="photo" size={20} color="black" />
+                    </View>
+                  ) : (
+                    <TruncateText
+                      text={item.latestMessage}
+                      clickable={false}
+                      maxLength={30}
+                      fontSize={12}
+                      style={[
+                        styles.messageText,
+                        item.receiverUnreadCount > 0 ? { fontWeight: 'bold' } : null,
+                      ]}
+                    />
+                  )}
+                </View>
+              </View>
+
+              <View>
+                {item.latestMsgTime != null && (
+                  <View style={{ flexDirection: 'column', justifyContent: 'flex-start' }}>
+                    <Text style={[styles.time, { color: 'black' }]}>
+                      {moment(item.latestMsgTime).format('h:mm A')}{' '}
+                    </Text>
+                    {item.receiverUnreadCount > 0 ? (
+                      <Text style={styles.unreadBadge}>{item.receiverUnreadCount}</Text>
+                    ) : null}
+                  </View>
+                )}
+              </View>
+            </View>
+          </TouchableOpacity>
+        )}
+        ListHeaderComponent={loading ? renderSkeleton() : null}
+      />
+    </View>
+  );
+}
+
+// Styles remain the same
+const styles = StyleSheet.create({
+  scrollContainer: {
+    paddingBottom: 100,
+  },
+  chatRow: {
+    backgroundColor: 'green',
+  },
+  avatarWrapper: {
+    position: 'relative',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  avatar: {
+    width: 55,
+    height: 55,
+    borderRadius: 30,
+  },
+  onlineDot: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: 'green',
+    borderWidth: 2,
+    borderColor: 'white',
+  },
+  ratingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'absolute',
+    bottom: -8,
+    left: 6,
+    backgroundColor: '#000',
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: '#fff',
+  },
+  ratingText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: '800',
+    marginRight: 3,
+  },
+  ratingStar: {
+    width: 12,
+    height: 12,
+  },
+  name: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: 'black',
+  },
+  time: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  messageRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 3,
+  },
+  messageText: {
+    fontSize: 14,
+    marginTop: 3,
+    color: 'black',
+  },
+  unreadBadge: {
+    color: 'white',
+    backgroundColor: '#00a2e8',
+    alignItems: 'center',
+    textAlign: 'center',
+    width: 20,
+    height: 20,
+    borderRadius: 20,
+  },
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
+    marginTop: 10,
+    marginLeft: 15,
+  },
+  profileContainer: {
+    width: 50,
+    height: 50,
+    borderRadius: 5,
+    overflow: 'hidden',
+  },
+  profileImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  reviewBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#000',
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#fff',
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    position: 'absolute',
+    top: 40,
+    left: 3,
+  },
+  reviewText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: '800',
+    marginRight: 4,
+  },
+  starIcon: {
+    width: 12,
+    height: 12,
+  },
+  inputField: {
+    flex: 1,
+    marginLeft: 10,
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  textInput: {
+    width: '95%',
+    height: 50,
+    backgroundColor: 'lightgray',
+    borderRadius: 8,
+    paddingLeft: 10,
+    paddingRight: 35,
+    textAlign: 'center',
+    color: 'black',
+    fontSize: 16,
+  },
+  searchIcon: {
+    position: 'absolute',
+    right: 20,
+    top: 13,
+    width: 22,
+    height: 22,
+  },
+});

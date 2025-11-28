@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "196010594050",
+    "project_id": "filmhooks-app",
+    "storage_bucket": "filmhooks-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:196010594050:android:2520406d7f090d76b9fc1b",
+        "android_client_info": {
+          "package_name": "com.filmhookapps"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDnf2dVql-n1A8J-pvfkv5E1xExrZPobso"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

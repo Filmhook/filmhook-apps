@@ -1,0 +1,63 @@
+{
+  "project_info": {
+    "project_number": "159646328352",
+    "firebase_url": "https://filmhook-mediaapps-default-rtdb.firebaseio.com",
+    "project_id": "filmhook-mediaapps",
+    "storage_bucket": "filmhook-mediaapps.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:159646328352:android:b7704c02e946a5bde6be45",
+        "android_client_info": {
+          "package_name": "com.projectfh"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "159646328352-it6ac6ljmhujllo2jece2hqog4so1njg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.projectfh",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "159646328352-r2ldtbmjovk9nhnl7a2lsdf3qqudon1s.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.projectfh",
+            "certificate_hash": "934adb45b50b0378b5c6e29d76e4cd7c228280cd"
+          }
+        },
+        {
+          "client_id": "159646328352-68sst5cgb44mcvhsrsodjjo998q2oeue.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCQfkMaiMYRXLEhhX-eO5nibwM-PML6YDU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "159646328352-68sst5cgb44mcvhsrsodjjo998q2oeue.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "159646328352-74v1538epia2uj9i0feofcrm67da35sq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "org.reactjs.native.example.ProjectFH"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
