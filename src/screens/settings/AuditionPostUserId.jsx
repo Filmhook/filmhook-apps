@@ -1,28 +1,25 @@
+import FastImage from '@d11/react-native-fast-image';
+import { useNavigation } from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
 import {
+  Button,
   FlatList,
   Image,
   ImageBackground,
+  Linking,
+  Modal,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-  Linking,
-  Modal,
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import FastImage from '@d11/react-native-fast-image';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import privateAPI from '../../api/privateAPI';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import axios from 'axios';
-import { Button } from 'react-native';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const AuditionPostUserId = () => {
   const navigation = useNavigation();
@@ -354,7 +351,7 @@ const AuditionPostUserId = () => {
             </View>
 
             {/* <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                            <Icon name="times" size={responsiveFontSize(2)} color="red" style={{ marginRight: responsiveWidth(1) }} />
+                            <MaterialDesignIcons name="times" size={responsiveFontSize(2)} color="red" style={{ marginRight: responsiveWidth(1) }} />
                             <Text style={{ fontSize: responsiveFontSize(2), fontWeight: "500", color: "black" }}>Ignore</Text>
                         </View> */}
           </View>

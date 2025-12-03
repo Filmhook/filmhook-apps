@@ -6,69 +6,40 @@ import {
   Dimensions,
   FlatList,
   Image,
-  Modal,
-  PermissionsAndroid,
-  Platform,
+  Modal, Platform,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   ToastAndroid,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 // import Sound from 'react-native-sound';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Feather } from '@react-native-vector-icons/feather';
+import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useNavigation } from '@react-navigation/native';
+import GetLocation from 'react-native-get-location';
+import ImagePicker from 'react-native-image-crop-picker';
+import { PERMISSIONS, request } from 'react-native-permissions';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import privateAPI from '../../../api/privateAPI';
-import eventEmitter from '../../EventEmitter';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
-import GetLocation from 'react-native-get-location';
-import ImagePicker from 'react-native-image-crop-picker';
-import { PERMISSIONS, request } from 'react-native-permissions';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
-import { usePostStore } from '../../../stores/usePostStore.js';
-import { Button } from 'react-native';
 import Video from 'react-native-video';
-const { width, height } = Dimensions.get('window');
-import { Feather } from '@react-native-vector-icons/feather';
+import privateAPI from '../../api/privateAPI';
+import eventEmitter from '../../legacy/Screens/EventEmitter';
+import { usePostStore } from '../../state/zustand/usePostStore.js';
 // const audioRecorderPlayer = new Sound();
 import { createThumbnail } from 'react-native-create-thumbnail';
-import { ThemeContext } from '../../../theme/ThemeProvider.js';
-import { color } from 'react-native-elements/dist/helpers/index.js';
-import { Images } from '../../../../src/constants/assetsImports.js';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 // import PhotoEditor from '@baronha/react-native-photo-editor';
-import { Stickers } from '../../../../src/constants/stickersImports.jsx';
-import RNFS from 'react-native-fs';
 import FastImage from '@d11/react-native-fast-image';
-const requestPermissions = async () => {
-  if (Platform.OS === 'android') {
-    try {
-      const granted = await PermissionsAndroid.requestMultiple([
-        PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
-        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
-      ]);
-
-      const allGranted = Object.values(granted).every(
-        result => result === PermissionsAndroid.RESULTS.GRANTED,
-      );
-
-      if (!allGranted) {
-        return true;
-      }
-    } catch (err) {
-      console.log(err);
-      return false;
-    }
-  }
-  return true;
-};
+import RNFS from 'react-native-fs';
 
 const Postcontainer = ({ route }) => {
   const {
@@ -76,9 +47,6 @@ const Postcontainer = ({ route }) => {
     selectedUserNames = [],
     media,
     linkStory,
-    sharedPostId,
-    userId,
-    deepLink,
     postidud,
     postFileId,
     postDescription,
@@ -280,9 +248,6 @@ const Postcontainer = ({ route }) => {
     });
   };
 
-  const onPausePlay = async () => {
-    await audioRecorderPlayer.pausePlayer();
-  };
 
   const onStopPlay = async () => {
     setIsPlaying(false);
@@ -411,9 +376,6 @@ const Postcontainer = ({ route }) => {
     setSelectedMedia(updatedMedia);
   };
 
-  const handleAddLink = () => {
-    setLinkModalVisible(true);
-  };
 
   const handleSaveLink = () => {
     setLinkModalVisible(false);
@@ -565,9 +527,8 @@ const Postcontainer = ({ route }) => {
         try {
           console.log('📥 Downloading new remote file:', media.uri);
 
-          const fileName = `downloaded_${Date.now()}_${newFileIndex}.${
-            media.type?.includes('video') ? 'mp4' : 'jpg'
-          }`;
+          const fileName = `downloaded_${Date.now()}_${newFileIndex}.${media.type?.includes('video') ? 'mp4' : 'jpg'
+            }`;
           const downloadDest = `${RNFS.CachesDirectoryPath}/${fileName}`;
 
           const downloadResult = await RNFS.downloadFile({
@@ -641,9 +602,8 @@ const Postcontainer = ({ route }) => {
 
         selectedMedia.forEach(async (media, index) => {
           if (!media.isExisting && media.uri.startsWith('http')) {
-            const fileName = `downloaded_${Date.now()}_${index}.${
-              media.type?.includes('video') ? 'mp4' : 'jpg'
-            }`;
+            const fileName = `downloaded_${Date.now()}_${index}.${media.type?.includes('video') ? 'mp4' : 'jpg'
+              }`;
             const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
             try {
               await RNFS.unlink(filePath);
@@ -690,22 +650,6 @@ const Postcontainer = ({ route }) => {
     fetchData();
   }, []);
 
-  const handleCropFirst = async imagePath => {
-    const cropped = await ImagePicker.openCropper({
-      path: imagePath,
-      cropping: true,
-      hideBottomControls: false,
-      freeStyleCropEnabled: true,
-      showCropGuidelines: true,
-      cropperToolbarTitle: 'Crop Image',
-      cropperActiveWidgetColor: '#25D366',
-      cropperToolbarColor: '#00A2E8',
-      cropperStatusBarColor: '#075E54',
-      cropperToolbarWidgetColor: '#FFFFFF',
-      enableCenterCrop: true,
-    });
-    return cropped.path;
-  };
 
   // const handleEditImage = async (index) => {
   //   try {
@@ -743,7 +687,6 @@ const Postcontainer = ({ route }) => {
     }
     const isVideo = item.type.includes('video');
     const isPlaying = playingIndex === index;
-    const isUpdating = !!postIdUd; // Convert to boolean for clarity
 
     return (
       <View style={styles.postImageFullView}>

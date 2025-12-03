@@ -1,117 +1,22 @@
-// import React, { useState } from 'react';
-// import { View, Text, TouchableOpacity, FlatList, Image, ActivityIndicator } from 'react-native';
-// import { useNavigation } from '@react-navigation/native';
-// import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-// import FastImage from "@d11/react-native-fast-image";
-// // import StarRating from './StarRating'; // Adjust the import path as needed
-
-// const BuyProducts = ({ responseData }) => {
-//   const navigation = useNavigation();
-
-//   const renderItem = ({ item }) => (
-
-//     <View style={{ borderBottomWidth: responsiveWidth(2), borderBottomColor: '#9d9d9e', }}>
-//       <View style={{ padding: responsiveWidth(3), borderRadius: responsiveWidth(5), flexDirection: 'row' }}>
-//         <TouchableOpacity
-//           style={{ width: responsiveWidth(35) }}
-//           onPress={() => navigation.navigate('FullviewBuy', { filePath: item.fileOutputWebModel })}
-//         >
-//           <View style={{ height: responsiveHeight(15), width: responsiveWidth(35), borderRadius: responsiveWidth(3), justifyContent: 'center', alignItems: 'center' }}>
-//             {item.fileOutputWebModel && item.fileOutputWebModel.length > 0 ? (
-//               <Image source={{ uri: item.fileOutputWebModel[0].filePath }} style={{ width: '100%', height: '100%', borderRadius: responsiveWidth(5) }} resizeMode='stretch' />
-//             ) : (
-//               <Text style={{ color: 'black' }}>Empty</Text>
-//             )}
-//           </View>
-//         </TouchableOpacity>
-
-//         <View style={{ width: responsiveWidth(55), paddingLeft: responsiveWidth(5) }}>
-
-//           <Text style={{ fontSize: responsiveFontSize(2.5), fontWeight: 'bold', color: 'black', alignSelf: 'center', marginBottom: responsiveHeight(1.5) }}>{item.productName}</Text>
-//           <Text style={{ fontSize: responsiveFontSize(2), color: 'black', flexWrap: 'wrap', width: '100%', fontWeight: '600' }}>{item.productDescription}</Text>
-
-//           <View style={{ justifyContent: 'flex-end', alignItems: 'flex-end' }}>
-//             <Text style={{ fontSize: responsiveFontSize(2), fontWeight: 'bold', color: 'blue' }}>{item.companyName}</Text>
-//           </View>
-//         </View>
-
-//       </View>
-//       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: responsiveWidth(1) }}>
-//         <View style={{ width: responsiveWidth(50) }}>
-//           <Text style={{ fontSize: responsiveFontSize(2), color: 'black', fontWeight: '700', }}>₹ {item.cost}</Text>
-//         </View>
-//         <TouchableOpacity style={{ justifyContent: "center", alignItems: "center", borderWidth: responsiveWidth(0.5), width: responsiveWidth(15), height: responsiveHeight(4), borderRadius: responsiveWidth(1.5), backgroundColor: "black", left: responsiveWidth(5) }}>
-//           <Text style={{ color: "white", fontSize: responsiveFontSize(2) }}>Buy</Text>
-//         </TouchableOpacity>
-//       </View>
-//       <View style={{ left: responsiveWidth(40), bottom: responsiveHeight(5) }}></View>
-//       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', flexDirection: "row" }}>
-
-//       </View>
-//       <View>
-
-//       </View>
-
-//     </View>
-//   );
-
-//   return (
-//     <View style={{ height: '87%', }}>
-//       <FlatList
-//         data={responseData}
-//         renderItem={renderItem}
-//         keyExtractor={(item) => item.marketPlaceId.toString()}
-//         ListHeaderComponent={() => (
-//           <View style={{ borderTopWidth: 1, borderColor: '#ddd', padding: 10 }}>
-//             <Text style={{ fontSize: responsiveFontSize(2.5), fontWeight: 'bold', alignSelf: 'center', marginTop: 10, color: 'black' }}>
-//               Products For Sale
-//             </Text>
-
-//             <View style={{
-//               borderBottomWidth: responsiveWidth(1),
-//               borderBottomColor: '#9d9d9e',
-//               bottom: responsiveHeight(0.5)
-
-//             }} />
-//           </View>
-//         )}
-// onEndReachedThreshold={0.1}
-// onEndReached={() => {
-//   // Load more data here
-// }}
-
-//       />
-//     </View>
-//   );
-// };
-
-// export default BuyProducts;
-
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import { View, Text, Image, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import Ionicons from '@react-native-vector-icons/ionicons';
 
 const BuyProducts = ({ responseData, onLikeUpdate }) => {
   const navigation = useNavigation();
-  const [favorites, setFavorites] = useState({});
   const { backgroundColor, color } = useContext(ThemeContext);
 
-  // Toggle favorite and update impress count for a specific item
   const toggleFavorite = async id => {
-    // setFavorites(prevFavorites => ({
-    //   ...prevFavorites,
-    //   [id]: prevFavorites[id] ? { liked: !prevFavorites[id].liked, count: prevFavorites[id].liked ? prevFavorites[id].count - 1 : prevFavorites[id].count + 1 }
-    //                            : { liked: true, count: 1 }
-    // }));
+
     try {
       const userId = await AsyncStorage.getItem('userId');
       const response = await privateAPI.post('/marketPlace/addMarketPlaceLike', {
@@ -155,19 +60,19 @@ const BuyProducts = ({ responseData, onLikeUpdate }) => {
             {item.fileOutputWebModel && item.fileOutputWebModel.length > 0 ? (
               <Image
                 source={{ uri: item.fileOutputWebModel[0].filePath }}
-                style={{ width: '100%', height: '100%', borderRadius: 8 }}
+                style={styles.image1}
                 resizeMode="stretch"
               />
             ) : (
-              <Text style={{ color: 'black', textAlign: 'center' }}>Empty</Text>
+              <Text style={styles.text}>Empty</Text>
             )}
           </View>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => toggleFavorite(item.marketPlaceId)}
-          style={styles.heartIcon}
+          style={styles.heartIonicons}
         >
-          <Icon
+          <Ionicons
             name={isFavorite ? 'heart' : 'heart-outline'}
             size={24}
             color={isFavorite ? 'red' : 'gray'}
@@ -180,6 +85,13 @@ const BuyProducts = ({ responseData, onLikeUpdate }) => {
     );
   };
 
+  const headerComponent = () => {
+    <View style={styles.view}>
+      <Text style={[styles.headerText, { color: color }]}>Products For Sale</Text>
+      <View style={styles.headerLine} />
+    </View>
+  }
+
   return (
     <View style={{ height: '87%' }}>
       <FlatList
@@ -188,12 +100,7 @@ const BuyProducts = ({ responseData, onLikeUpdate }) => {
         keyExtractor={(item, index) => (item.id ? item.id.toString() : index.toString())}
         numColumns={2}
         contentContainerStyle={styles.container}
-        ListHeaderComponent={() => (
-          <View style={{ borderColor: '#ddd', padding: 10 }}>
-            <Text style={[styles.headerText, { color: color }]}>Products For Sale</Text>
-            <View style={styles.headerLine} />
-          </View>
-        )}
+        ListHeaderComponent={headerComponent}
         showsVerticalScrollIndicator={false}
         scrollEnabled={true}
       />
@@ -204,6 +111,9 @@ const BuyProducts = ({ responseData, onLikeUpdate }) => {
 export default BuyProducts;
 
 const styles = StyleSheet.create({
+  view: { borderColor: '#ddd', padding: 10 },
+  text: { color: 'black', textAlign: 'center' },
+  image1: { width: '100%', height: '100%', borderRadius: 8 },
   container: {
     padding: 10,
   },
@@ -221,7 +131,7 @@ const styles = StyleSheet.create({
     height: 150,
     borderRadius: 8,
   },
-  heartIcon: {
+  heartIonicons: {
     position: 'absolute',
     top: 10,
     right: 10,

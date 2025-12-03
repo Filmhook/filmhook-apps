@@ -1,38 +1,33 @@
-import React, { useState, useEffect, useRef, useContext } from 'react';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
   Dimensions,
   FlatList,
-  Button,
+  ScrollView,
+  StyleSheet,
   Switch,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
-import Icon from '@react-native-vector-icons/material-design-icons';
 
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import FastImage from '@d11/react-native-fast-image';
-import ImagePicker from 'react-native-image-crop-picker';
-import Video from 'react-native-video';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback } from 'react';
 import { createThumbnail } from 'react-native-create-thumbnail';
+import ImagePicker from 'react-native-image-crop-picker';
+import { TextInput } from 'react-native-paper';
+import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import Video from 'react-native-video';
+import { useDispatch, useSelector } from 'react-redux';
+import { setEntireStepData } from '../../state/redux/formSlice'; // adjust path if needed
+import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
+import { ThemeContext } from '../../theme/ThemeProvider';
 const { width } = Dimensions.get('window');
-import { Image } from 'react-native';
 const features = {
   'High-Quality Photos *': ['Day and Night Views', 'Indoor and Outdoor Shots'],
   'Video Walkthrough *': ['360-Degree Virtual Tour', 'Drone Footage'],
 };
-import { Alert } from 'react-native';
-import StepIndicator from 'react-native-step-indicator';
-import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../redux/stepSlice'; // adjust path
-import { setStep } from '../../redux/stepSlice';
-import { useCallback } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import { TextInput } from 'react-native-paper';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { setEntireStepData } from '../../redux/slices/formSlice'; // adjust path if needed
 const labels = [
   'Property Information',
   'Property Overview Tab',
@@ -162,7 +157,7 @@ const Photo_Video = ({ navigation }) => {
           style={styles.optionContainer}
           onPress={() => toggleFeature(categoryKey, feature)}
         >
-          <Icon
+          <MaterialDesignIcons
             name={
               selectedFeatures[categoryKey]?.includes(feature)
                 ? 'check-box'
@@ -485,7 +480,7 @@ const Photo_Video = ({ navigation }) => {
         {/* Header */}
         {/* <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Icon name="arrow-back" size={24} color="black" />
+          <MaterialDesignIcons name="arrow-back" size={24} color="black" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Property Details</Text>
       </View> */}
@@ -520,11 +515,11 @@ const Photo_Video = ({ navigation }) => {
 
           <View style={styles.buttonContainer}>
             <TouchableOpacity onPress={openCamera} style={styles.iconWrapper}>
-              <Icon name="camera-alt" size={30} color="#00A2E8" />
+              <MaterialDesignIcons name="camera-alt" size={30} color="#00A2E8" />
             </TouchableOpacity>
 
             <TouchableOpacity onPress={selectFromGallery} style={styles.iconWrapper}>
-              <Icon name="photo-library" size={30} color="#00A2E8" />
+              <MaterialDesignIcons name="photo-library" size={30} color="#00A2E8" />
             </TouchableOpacity>
           </View>
         </View>
@@ -607,7 +602,7 @@ const Photo_Video = ({ navigation }) => {
         <View style={styles.container1}>
           {/* Top Section */}
           <TouchableOpacity style={styles.checkboxRow} onPress={toggleCheckbox}>
-            <Icon
+            <MaterialDesignIcons
               name={isChecked ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -634,12 +629,12 @@ const Photo_Video = ({ navigation }) => {
               {/* Rules Box */}
               <View style={[styles.rulesBox, { backgroundColor }]}>
                 <View style={styles.rulesHeader}>
-                  <Icon name="info-outline" size={20} color={color} />
+                  <MaterialDesignIcons name="info-outline" size={20} color={color} />
                   <Text style={[styles.rulesTitle, { color: color }]}>
                     Rules for setting up a promotion
                   </Text>
                   <TouchableOpacity>
-                    <Icon name="close" size={20} color={color} />
+                    <MaterialDesignIcons name="close" size={20} color={color} />
                   </TouchableOpacity>
                 </View>
 

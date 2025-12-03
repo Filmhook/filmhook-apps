@@ -1,7 +1,7 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 // import { ZegoSendCallInvitationButton } from '@zegocloud/zego-uikit-prebuilt-call-rn';
 import moment from 'moment';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -33,13 +33,12 @@ import {
 } from 'react-native-responsive-dimensions';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import Icon from '@react-native-vector-icons/material-design-icons';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import Video from 'react-native-video';
 import EmojiPicker from 'rn-emoji-keyboard';
-import { ChatServices } from '../../src/hooks/services';
-import { formatDate, getUserId } from '../../src/utils/utils';
+import { ChatServices } from '../../hooks/services';
+import { formatDate, getUserId } from '../../utils/utils';
 import RenderVideo from './RenderVideo';
-import MaterialIcons from '@react-native-vector-icons/material-design-icons';
 import Clipboard from '@react-native-clipboard/clipboard';
 const { width, height } = Dimensions.get('window');
 import { PermissionsAndroid } from 'react-native';
@@ -48,6 +47,7 @@ import { NativeModules } from 'react-native';
 // import PhotoEditor from '@baronha/react-native-photo-editor';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Feather } from '@react-native-vector-icons/feather';
+import { Images } from '../../constants/assetsImports';
 
 const ChatScreen = () => {
   const navigation = useNavigation();
@@ -92,7 +92,7 @@ const ChatScreen = () => {
     Linking.openURL(url).catch(err => console.error('Failed to open URL:', err));
   };
 
-  const getAllMessages = async (isLoadMore = false) => {
+  const getAllMessages = useCallback(async (isLoadMore = false) => {
     try {
       if (isLoadMore) setLoadingMore(true);
       const newMessages = await ChatServices.getMessagesByUserId({
@@ -108,7 +108,7 @@ const ChatScreen = () => {
       setRefreshing(false);
       setLoadingMore(false);
     }
-  };
+  }, [username, pageNo, pageSize]);
   const [editingMessageId, setEditingMessageId] = useState(null);
 
   const saveMessages = async () => {
@@ -901,7 +901,7 @@ const ChatScreen = () => {
 
   useEffect(() => {
     getAllMessages(pageNo > 1);
-  }, [pageNo]);
+  }, [getAllMessages, pageNo]);
 
   // Modified useEffect for initial scroll
   useEffect(() => {
@@ -936,7 +936,7 @@ const ChatScreen = () => {
     return () => {
       clearInterval(chatInterval);
     };
-  }, [chatMessageStatus, scrollCount, username, pageNo]);
+  }, [chatMessageStatus, scrollCount, username, pageNo, getAllMessages]);
 
   const renderProfileImage = (profilePic, style, defaultImage) => (
     <Image
@@ -961,10 +961,10 @@ const ChatScreen = () => {
     const replyText = isMyReply
       ? 'You replied to the story '
       : item.storyMediaType
-      ? item.storyMediaType === '.webp'
-        ? 'Replied to your Story '
-        : 'Replied to your Story '
-      : 'Replied to your Story';
+        ? item.storyMediaType === '.webp'
+          ? 'Replied to your Story '
+          : 'Replied to your Story '
+        : 'Replied to your Story';
 
     return (
       <View style={styles.storyReplyContainer}>
@@ -1021,7 +1021,7 @@ const ChatScreen = () => {
           renderProfileImage(
             item?.senderProfilePic,
             styles.senderProfilePic,
-            require('../Assets/Home_Icon_And_Fonts/profile3d.png'),
+            Images.profile3d,
           )}
 
         <View
@@ -1041,7 +1041,7 @@ const ChatScreen = () => {
                 </Text>
               ) : item.replyToMessage.mediaUrl ? (
                 item.replyToMessage.mediaType === '.webm' ||
-                item.replyToMessage.mediaType === '.mp4' ? (
+                  item.replyToMessage.mediaType === '.mp4' ? (
                   <View style={styles.videoReplyContainer}>
                     <Image
                       source={{ uri: item.replyToMessage.mediaUrl }}
@@ -1111,7 +1111,7 @@ const ChatScreen = () => {
           renderProfileImage(
             item?.senderProfilePic,
             styles.receiverProfilePic,
-            require('../Assets/Home_Icon_And_Fonts/profile3d.png'),
+            Images.profile3d,
           )}
       </View>
     );
@@ -1133,7 +1133,7 @@ const ChatScreen = () => {
           renderProfileImage(
             item?.senderProfilePic,
             styles.senderProfilePicText,
-            require('../Assets/Home_Icon_And_Fonts/profile3d.png'),
+            Images.profile3d,
           )}
         <TouchableOpacity
           disabled={item.isDeletedForEveryone} // disables all interaction
@@ -1145,8 +1145,8 @@ const ChatScreen = () => {
               backgroundColor: item.isDeletedForEveryone
                 ? '#a8afe3ff'
                 : item.chatSenderId === uid
-                ? '#00A2E8'
-                : 'black',
+                  ? '#00A2E8'
+                  : 'black',
               opacity: item.isDeletedForEveryone ? 0.6 : 1,
               borderTopRightRadius: item.chatSenderId === uid ? 0 : 10,
               borderTopLeftRadius: item.chatSenderId === uid ? 10 : 0,
@@ -1193,7 +1193,7 @@ const ChatScreen = () => {
           renderProfileImage(
             item?.senderProfilePic,
             styles.receiverProfilePicText,
-            require('../Assets/Home_Icon_And_Fonts/profile3d.png'),
+            Images.profile3d,
           )}
       </View>
     );
@@ -1206,7 +1206,7 @@ const ChatScreen = () => {
       <View style={styles.ratingBadge}>
         <Text style={styles.ratingText}>{Number(adminReview ?? 0).toFixed(1)}</Text>
         <Image
-          source={require('../Assets/Home_Icon_And_Fonts/star.png')}
+          source={Images.star}
           style={styles.starIcon}
           resizeMode="contain"
         />
@@ -1220,7 +1220,7 @@ const ChatScreen = () => {
         <Ionicons
           name="arrow-back"
           size={25}
-          color={colors.black}
+          color="black"
           style={styles.backButton}
           onPress={() => navigation.goBack()}
         />
@@ -1228,7 +1228,7 @@ const ChatScreen = () => {
           {renderProfileImage(
             receiverProfilePic,
             styles.topBarProfilePic,
-            require('../Assets/Home_Icon_And_Fonts/profile3d.png'),
+            Images.profile3d,
           )}
           <Text style={styles.UsernameText}>{data?.userName}</Text>
           {renderRatingBadge()}
@@ -1236,7 +1236,7 @@ const ChatScreen = () => {
       </View>
 
       <View style={styles.TopBarRightIcons}>
-        <ZegoSendCallInvitationButton
+        {/* <ZegoSendCallInvitationButton
           invitees={[
             {
               userID: data?.userId?.toString(),
@@ -1250,7 +1250,7 @@ const ChatScreen = () => {
           invitees={[{ userID: data?.userId?.toString(), userName: data?.userName }]}
           isVideoCall={true}
           resourceID={'zego_call'}
-        />
+        /> */}
       </View>
     </View>
   );
@@ -1266,7 +1266,7 @@ const ChatScreen = () => {
       <View style={styles.WholeScreen}>
         <View style={styles.WholeContentView}>
           <ImageBackground
-            source={require('../Assets/Chats_Icon_And_Fonts/chat_bg.jpg')}
+            source={Images.chat_bg}
             style={styles.backgroundImage}
             resizeMode="cover"
           >
@@ -1310,12 +1310,12 @@ const ChatScreen = () => {
                         ]}
                       >
                         {(item?.chatFiles?.length > 0 && item?.chatFiles[0]?.filePath) ||
-                        item?.replyToMessage?.mediaUrl
+                          item?.replyToMessage?.mediaUrl
                           ? renderMediaMessage(item)
                           : renderTextMessage({
-                              ...item,
-                              isDeletedForEveryone: isDeleted,
-                            })}
+                            ...item,
+                            isDeletedForEveryone: isDeleted,
+                          })}
                       </View>
                     );
                   })}
@@ -1347,7 +1347,7 @@ const ChatScreen = () => {
             <View style={styles.MessageEnteringView}>
               <TouchableOpacity onPress={openEmojiPicker}>
                 <Image
-                  source={require('../Assets/Chats_Icon_And_Fonts/happy.png')}
+                  source={Images.happy}
                   style={styles.emojiIcon}
                   color="blue"
                 />
@@ -1376,7 +1376,7 @@ const ChatScreen = () => {
                     <ActivityIndicator size="small" color="#007AFF" />
                   ) : (
                     <Image
-                      source={require('../Assets/Chats_Icon_And_Fonts/sendicon3dlight.png')}
+                      source={Images.sendicon3dlight}
                       style={[styles.sendIcon, { opacity: isSending ? 0.5 : 1 }]}
                     />
                   )}
@@ -1390,7 +1390,7 @@ const ChatScreen = () => {
                     onPress={() => selectMedia('camera')}
                   >
                     <Image
-                      source={require('../Assets/Chats_Icon_And_Fonts/cameralight.png')}
+                      source={Images.cameralight}
                       style={styles.cameraIcon}
                     />
                   </TouchableOpacity>
@@ -1401,7 +1401,7 @@ const ChatScreen = () => {
                     onPress={() => selectMedia('gallery')}
                   >
                     <Image
-                      source={require('../Assets/Chats_Icon_And_Fonts/gallery.png')}
+                      source={Images.gallery}
                       style={styles.galleryIcon}
                     />
                   </TouchableOpacity>
@@ -1523,7 +1523,7 @@ const ChatScreen = () => {
                     {isSending || mediaLoading ? (
                       <ActivityIndicator size="small" color="#000" />
                     ) : (
-                      <Icon name="send" size={24} color="#000" />
+                      <MaterialDesignIcons name="send" size={24} color="#000" />
                     )}
                   </TouchableOpacity>
                 </View>

@@ -1,11 +1,10 @@
 import { View, Text } from 'react-native';
 import React from 'react';
-import Profilephoto from './ProfilePhoto/ProfilePhoto';
-import Thememode from './ThemeMode/ThemeMode';
-import Activestatus from './ActiveStatus/ActiveStatus';
-import Blockedchats from './BlockedChats/BlockedChats';
-import Neartome from './NearToMe/NearToMe';
-import Userid from './UserId/UserId';
+import Profilephoto from '../settings/ProfilePhoto';
+import Thememode from '../../theme/ThemeMode'
+import Activestatus from '../../screens/chat/ActiveStatus'
+import Blockedchats from '../../screens/chat/BlockedChats'
+import Neartome from '../../screens/settings/NearToMe'
 
 export default function ProfileModalRoot() {
   return (
@@ -16,7 +15,6 @@ export default function ProfileModalRoot() {
         <Activestatus />
         <Blockedchats />
         <Neartome />
-        <Userid />
       </View>
     </>
   );

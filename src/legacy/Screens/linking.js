@@ -1,6 +1,4 @@
 import { Linking } from 'react-native';
-import ProjectDetailsForm from '../screens/auditions/ProjectDetailsForm';
-import AuditionPayment from '../screens/auditions/AuditionPayment';
 
 const linking = {
   prefixes: ['https://filmhookapps.com', 'filmhook://'],

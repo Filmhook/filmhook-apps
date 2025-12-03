@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { RadioButton } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
-import { setTheme } from '../redux/themeSlice';
+import { setTheme } from '../state/redux/themeSlice';
 import { useContext } from 'react';
 import { ThemeContext } from '../theme/ThemeProvider';
 

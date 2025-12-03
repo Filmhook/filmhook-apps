@@ -1,32 +1,26 @@
-import React, { useState, useEffect, useContext } from 'react';
-import {
-  View,
-  Text,
-  Image,
-  TouchableOpacity,
-  StyleSheet,
-  Modal,
-  FlatList,
-  SafeAreaView,
-  ScrollView,
-  TextInput,
-} from 'react-native';
-import privateAPI from '../../api/privateAPI';
-import moment from 'moment';
+import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
+import moment from 'moment';
+import { useContext, useEffect, useState } from 'react';
+import {
+  FlatList,
+  Image,
+  Modal,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
+} from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { Ionicons } from '@expo/vector-icons';
-import MaterialIcons from '@react-native-vector-icons/material-design-icons';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import fallbackImage from '../../Assets/Userprofile_And_Fonts/Filmhook_UserProfileNew.png';
-import { Images } from '../../../src/constants/assetsImports';
 const InAppNotification = ({ openInApp, setInApp }) => {
   const navigation = useNavigation();
   const [refresh, setRefresh] = useState(false);
@@ -87,7 +81,7 @@ const InAppNotification = ({ openInApp, setInApp }) => {
         <View style={[styles.header, { backgroundColor, color: color }]}>
           <Text style={[styles.title, { backgroundColor, color: color }]}>Notifications</Text>
           <TouchableOpacity onPress={() => setInApp(false)} style={styles.touchableArea}>
-            <Icon name="close" size={30} color={color} />
+            <MaterialDesignIcons name="close" size={30} color={color} />
           </TouchableOpacity>
         </View>
 
@@ -123,7 +117,7 @@ const InAppNotification = ({ openInApp, setInApp }) => {
                 />
                 {item?.userType == 'chat' ? (
                   <View style={styles.iconContainer}>
-                    <Icon name="chat" size={20} color="white" />
+                    <MaterialDesignIcons name="chat" size={20} color="white" />
                   </View>
                 ) : item?.userType == 'Tagged' ? (
                   <View style={styles.iconContainer}>
@@ -204,7 +198,7 @@ const InAppNotification = ({ openInApp, setInApp }) => {
                         }}
                         onPress={() => decline(item.id, item.userType)}
                       >
-                        <Icon name="close" size={20} color="#ed5f22" />
+                        <MaterialDesignIcons name="close" size={20} color="#ed5f22" />
                         <Text
                           style={{
                             color: 'white',
@@ -232,7 +226,7 @@ const InAppNotification = ({ openInApp, setInApp }) => {
                         }}
                         onPress={() => accept(item.id, item.userType)}
                       >
-                        <Icon name="check" size={20} color="#37e85a" />
+                        <MaterialDesignIcons name="check" size={20} color="#37e85a" />
                         <Text
                           style={{
                             color: 'white',

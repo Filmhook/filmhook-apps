@@ -7,7 +7,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import TruncateText from '../../../../src/components/TruncateText';
-import { Images } from '../../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 import PropTypes from 'prop-types';
 import styles from './../.../screens/home/Posts/styles';
 

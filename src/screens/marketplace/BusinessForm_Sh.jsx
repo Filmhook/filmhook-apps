@@ -7,12 +7,12 @@ import { responsiveWidth } from 'react-native-responsive-dimensions';
 import { Dimensions } from 'react-native';
 import StepIndicator from 'react-native-step-indicator';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../redux/stepSlice'; // adjust path
-import { setStep } from '../../redux/stepSlice';
+import { nextStep } from '../../state/redux/stepSlice'; // adjust path
+import { setStep } from '../../state/redux/stepSlice';
 import { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { setEntireStepData } from '../../redux/slices/formSlice';
+import { setEntireStepData } from '../../state/redux/formSlice';
 const labels = [
   'Property Information',
   'Property Overview Tab',

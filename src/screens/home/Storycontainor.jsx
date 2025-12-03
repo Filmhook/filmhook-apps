@@ -11,7 +11,7 @@ import { useStoryStore } from '../../stores/useStoryStore';
 import { Animated, Easing } from 'react-native';
 import { useRef } from 'react';
 import { EventRegister } from 'react-native-event-listeners';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 let progressBarSibling = null;
 
 export default function StoryContainer() {

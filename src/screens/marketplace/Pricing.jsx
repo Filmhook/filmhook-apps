@@ -1,28 +1,22 @@
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  Alert,
   Dimensions,
   FlatList,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import { Picker } from '@react-native-picker/picker';
 
-import { Checkbox } from 'react-native-paper';
 
-import StepIndicator from 'react-native-step-indicator';
-import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../redux/stepSlice'; // adjust path
-import { setStep } from '../../redux/stepSlice';
-import { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
+import { useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { setEntireStepData } from '../../state/redux/formSlice';
+import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { setEntireStepData } from '../../redux/slices/formSlice';
 const labels = [
   'Property Information',
   'Property Overview Tab',
@@ -225,7 +219,7 @@ const Pricing = ({ navigation }) => {
         {/* Header */}
         {/* <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Icon name="arrow-back" size={24} color="black" />
+          <MaterialDesignIcons name="arrow-back" size={24} color="black" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Property Details</Text>
       </View> */}
@@ -246,7 +240,7 @@ const Pricing = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('rentalCost', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={
                 selectedFeatures.rentalCost.includes(feature)
                   ? 'check-box'
@@ -266,7 +260,7 @@ const Pricing = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('securityDeposit', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={
                 selectedFeatures.securityDeposit.includes(feature)
                   ? 'check-box'
@@ -286,7 +280,7 @@ const Pricing = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('additionalCharges', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={
                 selectedFeatures.additionalCharges.includes(feature)
                   ? 'check-box'
@@ -305,7 +299,7 @@ const Pricing = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('paymentModelsAccepted', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={
                 selectedFeatures.paymentModelsAccepted.includes(feature)
                   ? 'check-box'
@@ -325,7 +319,7 @@ const Pricing = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('cancellationPolicy', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={
                 selectedFeatures.cancellationPolicy.includes(feature)
                   ? 'check-box'

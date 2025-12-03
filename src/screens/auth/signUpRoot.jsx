@@ -1,11 +1,14 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import React from 'react';
-import ProfileRoot from '../.../screens/profile/ProfileMain/ProfileRoot';
-import Forgetpass from '../SignIn/ForgotPassword';
-import Login from '../SignIn/Login';
-import ChangePasswordScreen from '../SignIn/changePassword';
+
+import Tabbar from '../../navigation/Tabbar';
+import ProfileRoot from '../profile/ProfileRoot';
+import ChangePasswordScreen from '../settings/ChangePasswordScreen';
 import Industry_Ack from './Acknowledgement';
 import General_Ack from './AcknowledgrmentGeneral';
+import Forgetpass from './ForgotPassword';
+import ForgotPasswordsecondpage from './ForgotPasswordsecondpage';
+import SignUpCountry from './G_S_Country';
+import SignUpDob from './G_S_Dob';
 import SignUpOne from './G_S_One';
 import SignUpThree from './G_S_Three';
 import SignUpTwo from './G_S_Two';
@@ -15,22 +18,19 @@ import Industry_S_Four from './I_S_Four';
 import Industry_S_One from './I_S_One';
 import Industry_S_Three from './I_S_Three';
 import Industry_S_Two from './I_S_Two';
-import Subscription from './Subscription';
-import Terms_Conditions_Industry from './Term_Condition_Industry';
-import Terms_Conditions from './TermsAndConditions';
-
+import Login from './Login';
 import Logout from './Logout';
-import Tabbar from '../../tabbar';
-import ForgotPasswordsecondpage from '../SignIn/ForgotPasswordsecondpage';
-import SignOut_Login from '../SignIn/signout_login';
-import SignUp_Login from '../SignIn/signup_login';
-import SignUpCountry from './G_S_Country';
-import SignUpDob from './G_S_Dob';
 import Otp from './otp';
 import Otp_GS from './otp_gs';
 import ProfilePicture from './ProfilePicture';
 import ProfilePictureIndustryUser from './ProfilePictureIU';
-import ReportMailSignIn from '../SignIn/ReportMailSignIn';
+import ReportMailSignIn from './ReportMailSignIn';
+import SignOut_Login from './signout_login';
+import SignUp_Login from './signup_login';
+import Subscription from './Subscription';
+import Terms_Conditions_Industry from './Term_Condition_Industry';
+import Terms_Conditions from './TermsAndConditions';
+
 
 const Stack = createNativeStackNavigator();
 
@@ -139,15 +139,3 @@ export default function SignUpRoot() {
     </Stack.Navigator>
   );
 }
-
-// import { View, Text } from 'react-native'
-// import React from 'react'
-// import Login from '../SignIn/Login'
-
-// export default function Chatroot() {
-//   return (
-//     <View>
-//       <Login/>
-//     </View>
-//   )
-// }

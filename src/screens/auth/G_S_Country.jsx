@@ -1,27 +1,24 @@
-import React, { useState, useCallback, useContext } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  TextInput,
-  StyleSheet,
-  Image,
-  Dimensions,
-  ImageBackground,
-  FlatList,
-  KeyboardAvoidingView,
-} from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import React, { useContext, useState } from 'react';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+    Dimensions,
+    Image,
+    ImageBackground,
+    KeyboardAvoidingView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View
+} from 'react-native';
+import {
+    responsiveFontSize,
+    responsiveHeight,
+    responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import _ from 'lodash';
-import PublicAPI from '../../../api/publicAPI';
-import { ScrollView } from 'react-native';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const { height: windowHeight } = Dimensions.get('window');
 

@@ -1,12 +1,11 @@
-import { useContext, useEffect, useState, useCallback } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
-import { PostManagementServices } from '../../src/hooks/services.js';
 
 import { useRoute } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI.js';
-import PostContainer from '.../screens/home/PostContainer.js';
-import { ThemeContext } from '../../theme/ThemeProvider.js';
+import { ThemeContext } from '../../theme/ThemeProvider.jsx';
+import PostContainer from './../home/PostContainer.jsx';
 
 export default function TaggedPost() {
   const { backgroundColor } = useContext(ThemeContext);

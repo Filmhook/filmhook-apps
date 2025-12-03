@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
   ToastAndroid,
 } from 'react-native';
-import UserCart from '../../Assets/icons/user-cart-icon';
+import UserCart from '../../assets/user-cart-icon__1';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { AuditionServices } from '../../../src/hooks/services';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native'; // ✅ Add useFocusEffect
@@ -18,6 +18,7 @@ import Counter from './Counter';
 import { getUserId, CART_EVENTS } from '../../../src/utils/utils';
 import { DeviceEventEmitter } from 'react-native';
 import { tr } from 'rn-emoji-keyboard';
+import { Images } from '../../constants/assetsImports';
 
 const AuditionCart = () => {
   const [selectedItems, setSelectedItems] = useState([]);
@@ -313,7 +314,7 @@ const AuditionCart = () => {
                     source={
                       item.iconFilePath
                         ? { uri: item.iconFilePath }
-                        : require('./../../Assets/icons/directorImage.png')
+                        : Images.directorImage
                     }
                     style={{ width: 30, height: 30 }}
                   />

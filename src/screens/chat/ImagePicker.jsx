@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Image, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
-import { Images } from '../../../../../../../src/constants/assetsImports';
+import { Images } from '../../../../../../constants/assetsImports';
 //import ImagePicker from 'react-native-image-crop-picker';
 
 //import {launchImageLibrary} from 'react-native-image-picker'

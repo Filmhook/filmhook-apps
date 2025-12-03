@@ -15,10 +15,10 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import privateAPI from '../../../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 import { Alert } from 'react-native';
 import Video from 'react-native-video';
-import { ThemeContext } from '../../../theme/ThemeProvider';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const PromatePhoto = () => {
   const route = useRoute();

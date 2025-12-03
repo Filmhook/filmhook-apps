@@ -1,25 +1,26 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { useNavigation } from '@react-navigation/native';
+import moment from 'moment';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
+  AppState,
   FlatList,
   Image,
   StyleSheet,
-  TouchableOpacity,
-  AppState,
+  Text,
   TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import privateAPI from '../api/privateAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import moment from 'moment';
 import {
   responsiveFontSize,
-  responsiveWidth,
   responsiveHeight,
+  responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Images } from '../../src/constants/assetsImports';
+import privateAPI from '../../api/privateAPI';
+import { Images } from './../../constants/assetsImports';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 const ShootingLocationChatList = () => {
   const navigation = useNavigation();
   const [userList, setUserList] = useState([]);
@@ -178,7 +179,7 @@ const ShootingLocationChatList = () => {
             }}
             onChangeText={handleSearch}
           />
-          <Icon name="search" size={20} color="gray" style={styles.searchIcon} />
+          <MaterialDesignIcons name="search" size={20} color="gray" style={styles.searchIcon} />
         </View>
       </View>
       {loading ? (

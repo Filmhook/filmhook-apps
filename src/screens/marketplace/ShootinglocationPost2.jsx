@@ -3,16 +3,14 @@ import React, { useEffect, useState } from 'react';
 import { Picker } from '@react-native-picker/picker';
 
 import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ImageBackground,
-  TextInput,
-  ScrollView,
   Alert,
-  Pressable,
   FlatList,
+  ImageBackground,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -20,18 +18,14 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 
-import ImagePicker from 'react-native-image-crop-picker';
-import Checkbox from '@react-native-community/checkbox';
-import { title } from 'process';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
-import { black } from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
-import privateAPI from '../../api/privateAPI';
-import { color } from 'react-native-elements/dist/helpers';
-import Icon from '@react-native-vector-icons/material-design-icons';
 import FastImage from '@d11/react-native-fast-image';
-import CheckBox from '@react-native-community/checkbox';
-import { Images } from '../../../src/constants/assetsImports';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { default as Checkbox, default as CheckBox } from '@react-native-community/checkbox';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useNavigation } from '@react-navigation/native';
+import ImagePicker from 'react-native-image-crop-picker';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
 
 const ShootinglocationPost2 = () => {
   // const [name, setName] = useState('');
@@ -280,7 +274,7 @@ const ShootinglocationPost2 = () => {
             )
           ) : (
             <View style={styles.uploadContainer}>
-              <Icon name="photo-library" size={50} color="gray" />
+              <MaterialDesignIcons name="photo-library" size={50} color="gray" />
             </View>
           )}
         </View>
@@ -288,11 +282,11 @@ const ShootinglocationPost2 = () => {
         {/* Camera and Gallery Buttons */}
         <View style={styles.buttonContainer}>
           <TouchableOpacity onPress={openCamera} style={styles.iconWrapper}>
-            <Icon name="camera-alt" size={30} color="#3e56c4" />
+            <MaterialDesignIcons name="camera-alt" size={30} color="#3e56c4" />
           </TouchableOpacity>
 
           <TouchableOpacity onPress={selectFromGallery} style={styles.iconWrapper}>
-            <Icon name="photo-library" size={30} color="#3e56c4" />
+            <MaterialDesignIcons name="photo-library" size={30} color="#3e56c4" />
           </TouchableOpacity>
         </View>
         <View style={{ flexDirection: 'row' }}>

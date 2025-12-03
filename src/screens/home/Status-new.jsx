@@ -163,7 +163,7 @@ const Status = ({ route, navigation }) => {
           }}
         >
           <Image
-            source={require('../../../Assets/app_logo/8641606.jpg')}
+            source={Images.8641606}
             style={{
               width: responsiveWidth(14),
               height: responsiveHeight(7),

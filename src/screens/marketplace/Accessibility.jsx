@@ -1,4 +1,6 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   Dimensions,
   FlatList,
@@ -8,14 +10,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import { useFocusEffect } from '@react-navigation/native';
-import { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { setEntireStepData } from '../../redux/slices/formSlice';
-import { nextStep, setStep } from '../../redux/stepSlice'; // adjust path
+import { setEntireStepData } from '../../state/redux/formSlice';
+import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
 import { ThemeContext } from '../../theme/ThemeProvider';
-import RNPickerSelect from 'react-native-picker-select';
 const labels = [
   'Property Information',
   'Property Overview Tab',
@@ -241,7 +239,7 @@ const Accessibility = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('roadAccessAndCondition', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={
                 selectedFeatures.roadAccessAndCondition.includes(feature)
                   ? 'check-box'
@@ -261,7 +259,7 @@ const Accessibility = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('publicTransport', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={
                 selectedFeatures.publicTransport.includes(feature)
                   ? 'check-box'
@@ -281,7 +279,7 @@ const Accessibility = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('nearestAirportOrRailway', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={
                 selectedFeatures.nearestAirportOrRailway.includes(feature)
                   ? 'check-box'
@@ -300,7 +298,7 @@ const Accessibility = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('accommodationNearby', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={
                 selectedFeatures.accommodationNearby.includes(feature)
                   ? 'check-box'
@@ -320,7 +318,7 @@ const Accessibility = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('foodAndCatering', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={
                 selectedFeatures.foodAndCatering.includes(feature)
                   ? 'check-box'
@@ -340,7 +338,7 @@ const Accessibility = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('emergencyServicesNearby', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={
                 selectedFeatures.emergencyServicesNearby.includes(feature)
                   ? 'check-box'

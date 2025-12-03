@@ -1,8 +1,10 @@
+import FastImage from '@d11/react-native-fast-image';
+import { Octicons } from '@react-native-vector-icons/octicons';
+import { useNavigation } from '@react-navigation/native';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Dimensions,
-  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -10,15 +12,13 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
-import { Images } from '../../../../src/constants/assetsImports';
-import { getUserId } from '../../../../src/utils/utils';
-import privateAPI from '../../../api/privateAPI';
-import { Octicons } from '@react-native-vector-icons/octicons';
 import LinearGradient from 'react-native-linear-gradient';
-import { useNavigation } from '@react-navigation/native';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
+import { getUserId } from '../../utils/utils';
+;
 
 const { width, height } = Dimensions.get('window');
 const { height: screenHeight } = Dimensions.get('window');

@@ -1,25 +1,25 @@
-import React, { useState, useEffect, useContext } from 'react';
+import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useContext, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
-  View,
+  Dimensions,
+  Modal,
+  ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  Modal,
-  Dimensions,
+  View,
 } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useTranslation } from 'react-i18next';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ThemeContext } from './../../components/theme/ThemeProvider';
-import { Images } from './../../src/constants/assetsImports';
 import { CommentServices } from '../hooks/services';
+import { ThemeContext } from './../../components/theme/ThemeProvider';
+import { Images } from '././../../constants/assetsImports';
 
 const { width, height } = Dimensions.get('window');
 
@@ -47,7 +47,7 @@ const CommentModal = ({
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const id = await AsyncStorage.getItem('id');
+        const id = await AsyncStorage.getItem('userId');
         setLoginUserId(id);
 
         const storedLikedComments = await AsyncStorage.getItem('likedComments');

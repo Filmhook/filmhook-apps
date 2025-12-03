@@ -3,7 +3,7 @@ import { StatusBar, StyleSheet, View } from 'react-native';
 
 // import Video from 'react-native-fast-video';
 import Video from 'react-native-video';
-import { Images } from '../../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 const LoadingScreen = ({ navigation }) => {
   useEffect(() => {
     const timeout = setTimeout(() => {

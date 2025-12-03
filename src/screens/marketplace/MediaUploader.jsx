@@ -1,21 +1,21 @@
+import FastImage from '@d11/react-native-fast-image';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import React, { useState } from 'react';
 import {
-  View,
+  Dimensions,
+  FlatList,
+  Image,
+  ScrollView,
+  StyleSheet,
   Text,
   TouchableOpacity,
-  StyleSheet,
-  FlatList,
-  Dimensions,
-  ScrollView,
+  View,
 } from 'react-native';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import FastImage from '@d11/react-native-fast-image';
-import ImagePicker from 'react-native-image-crop-picker';
-import Video from 'react-native-video';
 import { createThumbnail } from 'react-native-create-thumbnail';
+import ImagePicker from 'react-native-image-crop-picker';
+import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import Video from 'react-native-video';
 const { width } = Dimensions.get('window');
-import { Image } from 'react-native';
 
 const MediaUploader = () => {
   const [mediaFiles, setMediaFiles] = useState([]);
@@ -185,11 +185,11 @@ const MediaUploader = () => {
 
         <View style={styles.buttonContainer}>
           <TouchableOpacity onPress={openCamera} style={styles.iconWrapper}>
-            <Icon name="camera-alt" size={30} color="#3e56c4" />
+            <MaterialDesignIcons name="camera-alt" size={30} color="#3e56c4" />
           </TouchableOpacity>
 
           <TouchableOpacity onPress={selectFromGallery} style={styles.iconWrapper}>
-            <Icon name="photo-library" size={30} color="#3e56c4" />
+            <MaterialDesignIcons name="photo-library" size={30} color="#3e56c4" />
           </TouchableOpacity>
         </View>
       </View>

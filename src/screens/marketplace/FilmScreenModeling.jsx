@@ -1,26 +1,26 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
   ActivityIndicator,
-  TextInput,
-  Image,
   Alert,
+  FlatList,
+  Image,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import privateAPI from '../../api/privateAPI';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../../src/constants/assetsImports';
 
 const FilmScreenModeling = ({ route }) => {
   const { selectedIndIds, selectedIds, platfornId } = route.params;
@@ -77,7 +77,7 @@ const FilmScreenModeling = ({ route }) => {
       <Text style={styles.cardText}>{professionName}</Text>
       {isSelected && (
         <Image
-          source={require('../../Assets/Login_page/greenTickmark-FilmHook.png')}
+          source={Images.greenTickmark_FilmHook}
           style={styles.checkmark}
         />
       )}
@@ -101,7 +101,7 @@ const FilmScreenModeling = ({ route }) => {
             value={search}
             onChangeText={setSearch}
           />
-          <Icon name="search" size={20} color="gray" />
+          <MaterialDesignIcons name="search" size={20} color="gray" />
         </View>
 
         <TouchableOpacity

@@ -1,10 +1,10 @@
-import { StyleSheet, Text, View, TextInput } from 'react-native';
-import { useContext, useEffect, useState, memo } from 'react';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import { t } from 'i18next';
 import FastImage from '@d11/react-native-fast-image';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import { t } from 'i18next';
+import { memo, useContext, useEffect, useState } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { ThemeContext } from 'react-native-elements';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 
 const CommentModal = ({ item }) => {
   const [profileURL, setProfileURL] = useState();
@@ -36,7 +36,7 @@ const CommentModal = ({ item }) => {
     const fetchInitialData = async () => {
       try {
         // Fetch profile picture and set login user ID
-        const id = await AsyncStorage.getItem('id');
+        const id = await AsyncStorage.getItem('userId');
         setLoginUserId(id);
 
         const profileResponse = await ProfileServices.getProfilePicture(id);

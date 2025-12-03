@@ -14,8 +14,9 @@
 // import { useEffect, useState, useRef } from 'react';
 // import { useStoryStore } from '../../../stores/useStoryStore';
 // import { useRoute, useNavigation } from '@react-navigation/native';
-// import { getUserId } from '../../../../src/utils/utils';
-// import { Images } from '../../../../src/constants/assetsImports';
+// import { getUserId } from '../../utils/utils';
+;
+// import { Images } from '../../constants/assetsImports';
 // import { StoryServices } from '../../../../src/hooks/services';
 // import { Ionicons } from '@react-native-vector-icons/ionicons';
 // import FAIcons from 'react-native-vector-icons/FontAwesome';
@@ -470,9 +471,9 @@
 
 // export default Status;
 
-import { StyleSheet, Text, View } from 'react-native';
-import React from 'react';
 import { useRoute } from '@react-navigation/native';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 const Status = () => {
   const route = useRoute();

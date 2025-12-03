@@ -1,13 +1,13 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { View, FlatList, Text, Button, Alert, StyleSheet, TouchableOpacity } from 'react-native';
-import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { useContext, useEffect, useState } from 'react';
+import { Alert, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { ThemeContext } from '../theme/ThemeProvider';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const GetBookingList = () => {
   const [bookings, setBookings] = useState([]);
@@ -15,7 +15,7 @@ const GetBookingList = () => {
 
   useEffect(() => {
     const fetchBookings = async () => {
-      const userId = await AsyncStorage.getItem('id');
+      const userId = await AsyncStorage.getItem('userId');
       try {
         const response = await axios.get(
           'https://filmhookapps.com/user/booking/getBookingsByUserId',
@@ -37,7 +37,7 @@ const GetBookingList = () => {
 
   const handleConfirmBooking = async (bookingId, bookingUserId) => {
     try {
-      const userId = await AsyncStorage.getItem('id');
+      const userId = await AsyncStorage.getItem('userId');
       const response = await axios.post(
         'https://filmhookapps.com/user/booking/updateBookingRequest',
         {
@@ -62,7 +62,7 @@ const GetBookingList = () => {
 
   const handleRejectBooking = async (bookingId, bookingUserId) => {
     try {
-      const userId = await AsyncStorage.getItem('id');
+      const userId = await AsyncStorage.getItem('userId');
       const response = await axios.post(
         'https://filmhookapps.com/user/booking/updateBookingRequest',
         {

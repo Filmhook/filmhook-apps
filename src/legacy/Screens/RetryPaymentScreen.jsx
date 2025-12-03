@@ -1,7 +1,7 @@
 // import React, { useEffect, useState } from 'react';
 // import { View, Text, ActivityIndicator, Button } from 'react-native';
 // import { useRoute } from '@react-navigation/native';
-// import privateAPI from '../api/privateAPI';
+// import privateAPI from '../../api/privateAPI';
 
 // const RetryPaymentScreen = () => {
 //     const route = useRoute();
@@ -74,7 +74,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator, Button, Alert } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
-import privateAPI from '../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 
 const RetryPaymentScreen = () => {
   const route = useRoute();

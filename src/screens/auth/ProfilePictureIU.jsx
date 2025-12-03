@@ -1,29 +1,25 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
-  FlatList,
-  ScrollView,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import axios from 'axios';
 import React, { useContext, useState } from 'react';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
+    ActivityIndicator,
+    Alert,
+    FlatList,
+    Image,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
-import axios from 'axios';
-import { useNavigation } from '@react-navigation/native';
-import PublicAPI from '../../../api/publicAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import loginCallInvitation from '../../../callInvitation/loginCallInvitation';
-import messaging from '@react-native-firebase/messaging';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
+import {
+    responsiveFontSize,
+    responsiveHeight,
+    responsiveWidth,
+} from 'react-native-responsive-dimensions';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 export default function ProfilePictureIndustryUser({ route }) {
   const navigation = useNavigation();

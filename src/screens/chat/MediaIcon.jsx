@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Image, StyleSheet, TouchableOpacity, Button, Text, View } from 'react-native';
 import Modal from 'react-native-modal';
 import Iconmodalsroot from './IconModalsRoot';
-import { Images } from '../../../../../../src/constants/assetsImports';
+import { Images } from '../../../../../constants/assetsImports';
 
 export default function Mediaicon() {
   const [Visible, setVisible] = useState(false);

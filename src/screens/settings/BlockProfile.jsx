@@ -1,14 +1,14 @@
+import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { useState, useEffect } from 'react';
-import { View, FlatList, Text, Image, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import FastImage from '@d11/react-native-fast-image';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const BlockedProfiles = ({ onPress }) => {
   const [blockedList, setBlockedList] = useState([]);
@@ -19,7 +19,7 @@ const BlockedProfiles = ({ onPress }) => {
   }, []);
 
   const fetchData = async () => {
-    const userId = await AsyncStorage.getItem('id');
+    const userId = await AsyncStorage.getItem('userId');
     const jwt = await AsyncStorage.getItem('jwt');
     console.log('idblack', userId);
     const url = 'http://3.27.207.83:8080/filmhook-0.1/block/getAllBlock';

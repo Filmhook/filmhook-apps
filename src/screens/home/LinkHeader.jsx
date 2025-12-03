@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Feather } from '@react-native-vector-icons/feather';
 import FastImage from '@d11/react-native-fast-image';
-import { Images } from '../../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 import { useNavigation } from '@react-navigation/native';
 
 export default function LinkHeader() {

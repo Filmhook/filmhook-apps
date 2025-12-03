@@ -1,32 +1,31 @@
+import { pick, types } from '@react-native-documents/picker';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import React, { useContext, useEffect, useState } from 'react';
 import {
-  StyleSheet,
-  Text,
-  View,
-  TextInput,
-  TouchableOpacity,
   Alert,
   FlatList,
+  Image,
+  Modal,
   ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import React, { useState, useEffect, useContext } from 'react';
-import axios from 'axios'; // Import axios for API call
+import { createThumbnail } from 'react-native-create-thumbnail';
+import ImageCropPicker from 'react-native-image-crop-picker';
+import * as Progress from 'react-native-progress';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import privateAPI from '../../../api/privateAPI';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import * as Progress from 'react-native-progress';
-import { pick, types } from '@react-native-documents/picker';
-import ImageCropPicker from 'react-native-image-crop-picker';
-import { Images } from '../../../../src/constants/assetsImports';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import { Image } from 'react-native';
-import { Modal } from 'react-native';
-import { createThumbnail } from 'react-native-create-thumbnail';
 import Video from 'react-native-video';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 // import PhotoEditor from '@baronha/react-native-photo-editor';
 
 const ActionButton = () => {
@@ -242,7 +241,7 @@ const ActionButton = () => {
       ) : (
         <View>
           <Image source={{ uri: item.thumbnail }} style={styles.filePreview} />
-          {/* Play Icon Overlay */}
+          {/* Play MaterialDesignIcons Overlay */}
           <View style={styles.playIconContainer}>
             <Text style={styles.playIcon}>▶</Text>
           </View>
@@ -277,7 +276,7 @@ const ActionButton = () => {
       <View style={styles.titleRow}>
         <Text style={styles.title}>
           Upload media (video & image) that represents your business story{' '}
-          <Icon name="info-outline" size={16} color="#007bff" />
+          <MaterialDesignIcons name="info-outline" size={16} color="#007bff" />
         </Text>
       </View>
 
@@ -298,7 +297,7 @@ const ActionButton = () => {
                   style={{ width: '100%', height: '100%', borderRadius: 8 }}
                   resizeMode="cover"
                 />
-                {/* Always show Play Icon overlay */}
+                {/* Always show Play MaterialDesignIcons overlay */}
                 <View style={styles.playIconContainerbox}>
                   <View style={styles.playCircle}>
                     <Text style={styles.playTriangle}>▶</Text>

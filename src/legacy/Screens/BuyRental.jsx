@@ -6,7 +6,7 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import privateAPI from '../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 
 const BuyRental = ({ route }) => {
   const { userId } = route.params;

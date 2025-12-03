@@ -1,11 +1,9 @@
 // services.js
-import privateAPI from '../../components/api/privateAPI';
-import { EventRegister } from 'react-native-event-listeners';
-import { useStoryStore } from './../../components/stores/useStoryStore';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getUserId } from '../utils/utils';
-import { AuditionCategories, AuditionRoles, AuditionSubCategories } from '../utils/data';
 import { Share } from 'react-native';
+
+import privateAPI from '../api/privateAPI';
+import { AuditionCategories, AuditionSubCategories } from '../utils/data';
+import { getUserId } from '../utils/utils';
 
 // ======================
 // USER SERVICES
@@ -17,7 +15,8 @@ export const UserServices = {
       const response = await privateAPI.get(`/user/getUserByUserId?userId=${userId}`);
       return response.data;
     } catch (error) {
-      throw new Error(error.response?.data?.message || 'Failed to fetch user');
+      console.log(error)
+      throw new Error(error.response?.data?.message);
     }
   },
   fetchUserDetails: async userId => {
@@ -685,26 +684,6 @@ export const AuditionServices = {
       const response = await privateAPI.get(`/movies/categories/${id}/subcategories`);
       return response.data;
     } catch (error) {
-      throw error;
-    }
-  },
-
-  billPayment: async (projectId, userId, selectedDays) => {
-    try {
-      const response = await privateAPI.get(
-        `/audition/auditionPayments?projectId=${projectId}&userId=${userId}&selectedDays=${selectedDays}`,
-      );
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
-  },
-  fetchAudtionPost: async companyId => {
-    try {
-      const response = await privateAPI.get(`/audition/BySubprofession/${companyId}`);
-      return response.data.data;
-    } catch (error) {
-      console.error('Error fetching audition post:', error);
       throw error;
     }
   },

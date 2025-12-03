@@ -6,8 +6,8 @@ import {
   responsiveHeight,
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
-import privateApi from '../../../api/privateApi'; // Adjust import as per your API file structure
-import { Images } from '../../../src/constants/assetsImports';
+import privateApi from '../../api/privateAPI'; // Adjust import as per your API file structure
+import { Images } from '../../constants/assetsImports';
 
 const CommentsSection = ({ postId, item }) => {
   const [isCommentVisible, setCommentVisible] = useState(false);

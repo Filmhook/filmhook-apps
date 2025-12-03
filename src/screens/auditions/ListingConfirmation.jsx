@@ -1,7 +1,7 @@
 import { Image, StyleSheet, Text, Touchable, View } from 'react-native';
 import React from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 import { ScrollView } from 'react-native-gesture-handler';
 import { TouchableOpacity } from 'react-native';
 

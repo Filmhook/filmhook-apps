@@ -6,7 +6,7 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Images } from '../../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const UserProfile = () => {
   const [name, setName] = useState('John Doe');

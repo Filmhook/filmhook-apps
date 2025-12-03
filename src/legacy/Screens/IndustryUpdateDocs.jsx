@@ -1,40 +1,38 @@
-import { useRoute, useNavigation } from '@react-navigation/native';
-import { Verify } from 'crypto';
-import React, { useState, useEffect, useContext } from 'react';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import React, { useContext, useEffect, useState } from 'react';
 import {
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  Text,
-  TextInput,
-  Image,
-  ScrollView,
+  ActivityIndicator,
   Alert,
   FlatList,
-  ActivityIndicator,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import Modal from 'react-native-modal';
 import {
   responsiveFontSize,
   responsiveHeight,
-  responsiveScreenHeight,
-  responsiveWidth,
+  responsiveWidth
 } from 'react-native-responsive-dimensions';
-import Modal from 'react-native-modal';
 
+import axios from 'axios';
 import ImagePicker from 'react-native-image-crop-picker';
-import axios, { Axios } from 'axios';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import Icon from '@react-native-vector-icons/material-design-icons';
-import Video from 'react-native-video';
-import { launchCamera } from 'react-native-image-picker';
 import messaging from '@react-native-firebase/messaging';
-import privateAPI from '../api/privateAPI';
-import PublicAPI from '../api/publicAPI';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { launchCamera } from 'react-native-image-picker';
+import Video from 'react-native-video';
+import privateAPI from '../../api/privateAPI';
+import PublicAPI from '../../api/publicAPI';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import loginCallInvitation from '../callInvitation/loginCallInvitation';
-import { ThemeContext } from '../theme/ThemeProvider';
-import { Images } from '../../src/constants/assetsImports';
+import { Images } from './../../constants/assetsImports';
 export default function IndustryUpdateDocs() {
   const route = useRoute();
   const { userId } = route.params || {};
@@ -160,7 +158,7 @@ export default function IndustryUpdateDocs() {
             style={styles.closeIconContainer}
             onPress={() => setModalVisibleAdhar(false)}
           >
-            <Icon name="close" size={30} color="black" />
+            <MaterialDesignIcons name="close" size={30} color="black" />
           </TouchableOpacity>
 
           {/* Full View of Image or Video */}
@@ -183,7 +181,7 @@ export default function IndustryUpdateDocs() {
               style={styles.editButton}
               onPress={() => handleEditImageAdhar(currentIndexAdhar)}
             >
-              <Icon name="edit" size={30} color="blue" />
+              <MaterialDesignIcons name="edit" size={30} color="blue" />
               <Text style={styles.buttonText}>Edit</Text>
             </TouchableOpacity>
           )}
@@ -193,7 +191,7 @@ export default function IndustryUpdateDocs() {
             style={styles.deleteButton}
             onPress={() => handleDeleteMediaAdhar(currentIndexAdhar)}
           >
-            <Icon name="delete" size={30} color="red" />
+            <MaterialDesignIcons name="delete" size={30} color="red" />
             <Text style={styles.buttonText}>Delete</Text>
           </TouchableOpacity>
         </View>
@@ -267,7 +265,7 @@ export default function IndustryUpdateDocs() {
                   repeat={true}
                 />
                 <View style={styles.playButtonOverlay}>
-                  <Icon name="play-circle-outline" size={40} color="white" />
+                  <MaterialDesignIcons name="play-circle-outline" size={40} color="white" />
                 </View>
               </View>
             </TouchableOpacity>
@@ -338,7 +336,7 @@ export default function IndustryUpdateDocs() {
             style={styles.closeIconContainer}
             onPress={() => setModalVisible(false)}
           >
-            <Icon name="close" size={30} color="black" />
+            <MaterialDesignIcons name="close" size={30} color="black" />
           </TouchableOpacity>
 
           {/* Full View of Image or Video */}
@@ -361,7 +359,7 @@ export default function IndustryUpdateDocs() {
               style={styles.editButton}
               onPress={() => handleEditImage(currentIndex)}
             >
-              <Icon name="edit" size={30} color="blue" />
+              <MaterialDesignIcons name="edit" size={30} color="blue" />
               <Text style={styles.buttonText}>Edit</Text>
             </TouchableOpacity>
           )}
@@ -371,7 +369,7 @@ export default function IndustryUpdateDocs() {
             style={styles.deleteButton}
             onPress={() => handleDeleteMedia(currentIndex)}
           >
-            <Icon name="delete" size={30} color="red" />
+            <MaterialDesignIcons name="delete" size={30} color="red" />
             <Text style={styles.buttonText}>Delete</Text>
           </TouchableOpacity>
         </View>
@@ -411,13 +409,13 @@ export default function IndustryUpdateDocs() {
       console.log('Triigger....');
       const jwt = response.data.jwt;
       const emailId = response.data.email;
-      const refreshToken = response.data.token;
+      const refreshToken = response.data.token; 
       await AsyncStorage.setItem('token', refreshToken);
       await AsyncStorage.setItem('jwt', jwt);
       await AsyncStorage.setItem('mail', emailId);
       // console.log("email",emailId)
       await AsyncStorage.setItem('id', response.data.id.toString());
-      await AsyncStorage.setItem('userId', response.data.id.toString());
+      await AsyncStorage.setItem('userId', response.data.id);
       await AsyncStorage.setItem('profilePic', response.data.profilePic);
       await AsyncStorage.setItem('fcmToken', token);
       await AsyncStorage.setItem('username', response.data.username);
@@ -573,7 +571,7 @@ export default function IndustryUpdateDocs() {
       mediaType: 'photo',
     })
       .then(handleImageUpload)
-      .catch(() => {});
+      .catch(() => { });
   };
 
   const openGallery = () => {
@@ -585,7 +583,7 @@ export default function IndustryUpdateDocs() {
       mediaType: 'photo',
     })
       .then(handleImageUpload)
-      .catch(() => {});
+      .catch(() => { });
   };
 
   useEffect(() => {
@@ -1533,12 +1531,12 @@ export default function IndustryUpdateDocs() {
 
                 <View style={styles.optionsRow}>
                   <TouchableOpacity style={styles.optionItem} onPress={openCamera}>
-                    <Icon name="photo-camera" size={30} color="#34a853" />
+                    <MaterialDesignIcons name="photo-camera" size={30} color="#34a853" />
                     <Text style={styles.optionText}>Camera</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity style={styles.optionItem} onPress={openGallery}>
-                    <Icon name="photo-library" size={30} color="#34a853" />
+                    <MaterialDesignIcons name="photo-library" size={30} color="#34a853" />
                     <Text style={styles.optionText}>Gallery</Text>
                   </TouchableOpacity>
                 </View>

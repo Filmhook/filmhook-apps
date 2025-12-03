@@ -1,19 +1,17 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons'; // Import the MaterialDesignIcons component
 import {
-  View,
-  Text,
-  Image,
-  TouchableOpacity,
-  ScrollView,
-  TextInput,
-  StyleSheet,
-  Button,
-  Modal,
   Alert,
-  FlatList,
+  Button, Modal,
   NativeEventEmitter,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -21,24 +19,20 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import SectionedMultiSelect from 'react-native-sectioned-multi-select';
-import Icon from '@react-native-vector-icons/material-design-icons'; // Import the Icon component
-import privateAPI from '../../../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 
-import Video from 'react-native-video';
-import Slider from '@react-native-community/slider';
-import RenderVideo from '../../RenderVideo';
-import CheckBox from '@react-native-community/checkbox';
-import PayUBizSdk from 'payu-non-seam-less-react';
-import { sha512 } from 'js-sha512';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import CheckBox from '@react-native-community/checkbox';
+import Slider from '@react-native-community/slider';
+import { sha512 } from 'js-sha512';
+import PayUBizSdk from 'payu-non-seam-less-react';
 import { PermissionsAndroid } from 'react-native';
-import axios from 'axios';
 // import { transliterate } from "transliteration";
 import transliterate from '@sindresorhus/transliterate';
-import { pinyinPro } from 'pinyin-pro'; // ✅ Use this for Chinese
-import { toHepburn } from 'hepburn';
 import { franc } from 'franc-all';
-import { ThemeContext } from '../../../theme/ThemeProvider';
+import { toHepburn } from 'hepburn';
+import { pinyinPro } from 'pinyin-pro'; // ✅ Use this for Chinese
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 // Function to detect and transliterate text properly
 const transliterateText = text => {
@@ -311,7 +305,7 @@ export default function PromoteEdit() {
     //console.log(selectedCountries)
   };
 
-  const CustomChipsRenderer = ({ selectedItems, onRemoveItem }) => {
+  const CustomChipsRenderer = ({ selectedItems }) => {
     return (
       <View
         style={{
@@ -353,7 +347,7 @@ export default function PromoteEdit() {
     setSelectedCountries(updatedSelectedCountries);
   };
 
-  const handleManualInputDate = value => {
+  const handleManualInputDate = () => {
     const numericdate = parseFloat(textInputDate);
     if (!isNaN(numericdate)) {
       setSelectedDays(numericdate);
@@ -367,7 +361,7 @@ export default function PromoteEdit() {
 
   const handlePromote = async () => {
     try {
-      // const id = await AsyncStorage.getItem('id');
+      // const id = await AsyncStorage.getItem('userId');
       const response = await privateAPI.post(`/promote/addPromote`, {
         amount: totalCost,
         numberOfDays: selectedDays,
@@ -467,10 +461,6 @@ export default function PromoteEdit() {
   const sendMailOnSuccess = async () => {
     try {
       const userId = await AsyncStorage.getItem('userId');
-      const response = await privateAPI.post(`/payment/emailSend`, {
-        userId: userId,
-        promoteId: promotionId,
-      });
 
       navigation.navigate('Homecontents');
     } catch (error) {
@@ -675,7 +665,7 @@ export default function PromoteEdit() {
     };
   }, [merchantSalt]);
 
-  const createPaymentParams = (key, merchantSalt) => {
+  const createPaymentParams = (key) => {
     var txnid = new Date().getTime().toString();
 
     var payUPaymentParams = {
@@ -982,7 +972,7 @@ export default function PromoteEdit() {
             borderBottomColor: '#BDBDBD',
             marginVertical: responsiveHeight(1),
           }}
-        ></View>
+         />
         <View style={{ left: responsiveWidth(4) }}>
           <Text
             style={{
@@ -1063,7 +1053,7 @@ export default function PromoteEdit() {
             borderBottomColor: '#BDBDBD',
             marginVertical: responsiveHeight(1),
           }}
-        ></View>
+         />
         <View style={{ left: responsiveWidth(4) }}>
           <Text
             style={{
@@ -1125,7 +1115,7 @@ export default function PromoteEdit() {
             readOnlyHeadings={false}
             onSelectedItemsChange={onSelectedItemsChange}
             selectedItems={selectedCountries}
-            IconRenderer={Icon}
+            IconRenderer={MaterialDesignIcons}
             hideSelect={false}
             selectChildren={false}
             showRemoveAll={true}

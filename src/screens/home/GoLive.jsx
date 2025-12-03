@@ -10,8 +10,8 @@ import {
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import privateAPI from '../../../api/privateAPI';
-import { ThemeContext } from '../../../theme/ThemeProvider';
+import privateAPI from '../../api/privateAPI';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 export default function GoLive() {
   const navigation = useNavigation();

@@ -1,48 +1,38 @@
-import React, { useEffect, useState, useRef } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AntDesign } from '@react-native-vector-icons/ant-design';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { useRoute } from '@react-navigation/native';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
+  Dimensions,
   Image,
+  ImageBackground,
+  RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
-  ScrollView,
-  ToastAndroid,
-  ImageBackground,
-  NativeEventEmitter,
-  RefreshControl,
-  NativeModules,
-  ActivityIndicator,
-  Dimensions,
-  AppState,
+  View
 } from 'react-native';
-import { isValidFile, showEditor, closeEditor } from 'react-native-video-trim';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AntDesign } from '@react-native-vector-icons/ant-design';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { useRoute } from '@react-navigation/native';
-import privateAPI from '../api/privateAPI';
 import EmojiPicker from 'rn-emoji-keyboard';
+import privateAPI from '../../api/privateAPI';
 
-import moment from 'moment';
-import { formatDate } from '../utlis';
 import { EvilIcons } from '@react-native-vector-icons/evil-icons';
-import ImagePicker from 'react-native-image-crop-picker';
+import moment from 'moment';
 import Modal from 'react-native-modal';
+import { Images } from '../../constants/assetsImports';
 // import { ZegoSendCallInvitationButton } from '@zegocloud/zego-uikit-prebuilt-call-rn';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useNavigation } from '@react-navigation/native';
+import { Alert, Platform } from 'react-native';
+import ImageCropPicker from 'react-native-image-crop-picker';
+import ImageZoomViewer from 'react-native-image-zoom-viewer';
+import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
+import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import RenderVideo from './RenderVideo';
 const { width, height } = Dimensions.get('window');
-import ImageZoomViewer from 'react-native-image-zoom-viewer';
-import ImageCropPicker from 'react-native-image-crop-picker';
-import { useNavigation } from '@react-navigation/native';
-import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import { Platform, Alert } from 'react-native';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import NetInfo from '@react-native-community/netinfo';
-import axios from 'axios';
-import { Images } from '../../src/constants/assetsImports';
 
 const ChatScreenShootingLocation = () => {
   const navigation = useNavigation();
@@ -79,7 +69,7 @@ const ChatScreenShootingLocation = () => {
   }, []);
 
   const GETAsyncStorage = async () => {
-    const UID = await AsyncStorage.getItem('id');
+    const UID = await AsyncStorage.getItem('userId');
     // const loginUserName = await AsyncStorage.getItem('username');
     setUid(parseInt(UID));
     // await loginCallInvitation(UID, loginUserName, navigation, receiverProfilePic);
@@ -643,7 +633,7 @@ const ChatScreenShootingLocation = () => {
                 }}
               >
                 <TouchableOpacity style={styles.SendBTN} onPress={SaveMessages}>
-                  <Icon name="send" size={34} color="#1042ad" />
+                  <MaterialDesignIcons name="send" size={34} color="#1042ad" />
                 </TouchableOpacity>
 
                 <Modal
@@ -682,7 +672,7 @@ const ChatScreenShootingLocation = () => {
                       )}
 
                       <TouchableOpacity style={styles.sendButton} onPress={SaveMessages}>
-                        <Icon name="send" size={24} color="#000" />
+                        <MaterialDesignIcons name="send" size={24} color="#000" />
                       </TouchableOpacity>
                     </View>
                   </View>

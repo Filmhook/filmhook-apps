@@ -18,16 +18,16 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import privateApi from '../../../api/privateAPI';
+import privateApi from '../../api/privateAPI';
 import Video from 'react-native-video';
 import { DefaultTheme, DarkTheme, Provider as PaperProvider, useTheme } from 'react-native-paper';
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
 import { error } from 'console';
 import { useNavigation } from '@react-navigation/native';
-import privateAPI from '../../../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Swiper from 'react-native-swiper';
-import RenderVideo from '../../RenderVideo';
+import RenderVideo from '../../../src/legacy/Screens/RenderVideo';
 import ImageCropPicker from 'react-native-image-crop-picker';
 
 export default function Promote() {
@@ -278,7 +278,7 @@ export default function Promote() {
               >
                 {/* {pinStatus === true && (
                   <Image
-                    source={require('../../../Assets/Home_Icon_And_Fonts/pin_icon.png')}
+                    source={Images.pin_icon}
                     style={{ width: '90%', height: '90%' }}
                     resizeMode='stretch'
                   />
@@ -298,9 +298,9 @@ export default function Promote() {
                 {/* <View
                   style={{ width: responsiveWidth(5), height: responsiveWidth(5), borderRadius: responsiveWidth(5) }}>
                   {privateOrPublic === true ?
-                    <Image source={require('../../../Assets/Home_Icon_And_Fonts/lock_icon.png')} style={{ width: "90%", height: '90%' }} resizeMode='stretch' />
+                    <Image source={Images.lock_icon} style={{ width: "90%", height: '90%' }} resizeMode='stretch' />
                     :
-                    <Image source={require('../../../../components/Assets/Home_Icon_And_Fonts/public_earth.png')} style={{ width: "90%", height: '90%' }} resizeMode='stretch' />
+                    <Image source={Images.public_earth} style={{ width: "90%", height: '90%' }} resizeMode='stretch' />
                   }
                 </View> */}
                 <View>

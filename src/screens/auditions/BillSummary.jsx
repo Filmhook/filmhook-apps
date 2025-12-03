@@ -1,18 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
-  TextInput,
   ActivityIndicator,
   Alert,
-  StyleSheet,
   ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import Icon from '@react-native-vector-icons/material-design-icons';
 import { AuditionServices } from '../../../src/hooks/services';
 import privateAPI from '../../api/privateAPI';
-import { useRoute, useNavigation } from '@react-navigation/native';
 
 const BillSummary = ({ teamNeed, finalGroupedArray }) => {
   const route = useRoute();
@@ -219,7 +219,7 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.modalContainerMain}>
         <View style={styles.billIcon}>
-          <Icon name="receipt" size={24} color="#666" />
+          <MaterialDesignIcons name="receipt" size={24} color="#666" />
         </View>
 
         <View>

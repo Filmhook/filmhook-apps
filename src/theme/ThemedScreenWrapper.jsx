@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { ThemeContext } from '../theme/ThemeProvider';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const ThemedScreenWrapper = ({ children }) => {
   const { backgroundColor, color } = useContext(ThemeContext); // Access theme colors

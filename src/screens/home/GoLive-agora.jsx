@@ -25,10 +25,10 @@
 // import { AntDesign } from '@react-native-vector-icons/ant-design';
 // import { Entypo } from '@react-native-vector-icons/entypo';
 // import AsyncStorage from '@react-native-async-storage/async-storage';
-// import privateAPI from '../../../api/privateAPI';
+// import privateAPI from '../../api/privateAPI';
 // const appId = '49c68e633e9c4a738530b1e37818b759'
 // import uuid from 'react-native-uuid';
-// import { Images } from '../../../../src/constants/assetsImports';
+// import { Images } from '../../constants/assetsImports';
 
 // export default function GoLive() {
 
@@ -55,7 +55,7 @@
 
 //   const GETAsuncStorage = async () => {
 //     console.log('setting GETAsuncStorage !')
-//     const UID = await AsyncStorage.getItem('id');
+//     const UID = await AsyncStorage.getItem('userId');
 //     setUid(parseInt(UID))
 //     setLoginedUserId(parseInt(UID))
 //     GenerateChaanelToken(UID)
@@ -69,7 +69,7 @@
 //   const setupVideoSDKEngine = async () => {
 //     try {
 //       // use the helper function to get permissions
-//       const UID = await AsyncStorage.getItem('id');
+//       const UID = await AsyncStorage.getItem('userId');
 //       const Uname = await AsyncStorage.getItem('username');
 //       agoraEngineRef.current = createAgoraRtcEngine();
 //       const agoraEngine = agoraEngineRef.current;
@@ -253,7 +253,7 @@
 //     }
 
 //   const JoinAsRemoteUser = async (item) => {
-//     const removeUserId = await AsyncStorage.getItem('id')
+//     const removeUserId = await AsyncStorage.getItem('userId')
 //     setUid(item.userId)
 //     setChannelName(item.channelName)
 //     setLiveChannelId(item.channelId)
@@ -793,37 +793,33 @@
 //   }
 
 // });
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AntDesign } from '@react-native-vector-icons/ant-design';
+import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { useNavigation } from '@react-navigation/native';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  SafeAreaView,
+  Alert,
+  FlatList,
+  Image,
   Modal,
+  SafeAreaView,
   StyleSheet,
   Text,
-  View,
-  Image,
-  FlatList,
-  TouchableOpacity,
   TextInput,
-  Alert,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import React, { useEffect, useRef, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
 import {
+  ChannelProfileType,
   ClientRoleType,
   createAgoraRtcEngine,
-  IRtcEngine,
-  RtcEngine,
-  RtcSurfaceView,
-  ChannelProfileType,
+  RtcSurfaceView
 } from 'react-native-agora';
-import { Platform } from 'react-native';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { AntDesign } from '@react-native-vector-icons/ant-design';
-import { Entypo } from '@react-native-vector-icons/entypo';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import privateAPI from '../../../api/privateAPI';
-const appId = '49c68e633e9c4a738530b1e37818b759';
 import uuid from 'react-native-uuid';
-import { Images } from '../../../../src/constants/assetsImports';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
+const appId = '49c68e633e9c4a738530b1e37818b759';
 
 export default function GoLive() {
   const navigation = useNavigation();
@@ -849,7 +845,7 @@ export default function GoLive() {
 
   const GETAsuncStorage = async () => {
     console.log('setting GETAsuncStorage !');
-    const UID = await AsyncStorage.getItem('id');
+    const UID = await AsyncStorage.getItem('userId');
     setUid(parseInt(UID));
     setLoginedUserId(parseInt(UID));
     GenerateChaanelToken(UID);
@@ -863,7 +859,7 @@ export default function GoLive() {
   const setupVideoSDKEngine = async () => {
     try {
       // use the helper function to get permissions
-      const UID = await AsyncStorage.getItem('id');
+      const UID = await AsyncStorage.getItem('userId');
       const Uname = await AsyncStorage.getItem('username');
       agoraEngineRef.current = createAgoraRtcEngine();
       const agoraEngine = agoraEngineRef.current;
@@ -1039,7 +1035,7 @@ export default function GoLive() {
   };
 
   const JoinAsRemoteUser = async item => {
-    const removeUserId = await AsyncStorage.getItem('id');
+    const removeUserId = await AsyncStorage.getItem('userId');
     setUid(item.userId);
     setChannelName(item.channelName);
     setLiveChannelId(item.channelId);

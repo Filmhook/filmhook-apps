@@ -15,17 +15,17 @@ import {
 } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { Images } from '../../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import privateAPI from '../../../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 import GetLocation from 'react-native-get-location';
 import { PERMISSIONS, request } from 'react-native-permissions';
 import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
 import axios from 'axios';
 import { useNavigation } from '@react-navigation/native';
-import eventEmitter from '../../EventEmitter';
-import { usePostStore } from '../../../stores/usePostStore';
-import { SkeletonList } from '../../../../src/components/SkeletonLoader';
+import eventEmitter from '../../legacy/Screens/EventEmitter';
+import { usePostStore } from '../../state/zustand/usePostStore';
+import { SkeletonList } from '../../components/SkeletonLoader';
 
 const CreateLinkPost = ({ route }) => {
   const { selectedUsers = [], selectedUserNames = [] } = route.params || {};

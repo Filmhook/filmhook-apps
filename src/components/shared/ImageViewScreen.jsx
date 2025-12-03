@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Image, Button, StyleSheet, ToastAndroid } from 'react-native';
-import privateAPI from '../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 
 const ImageViewScreen = ({ route, navigation }) => {
   const { image, username } = route?.params;

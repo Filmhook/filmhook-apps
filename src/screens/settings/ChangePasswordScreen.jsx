@@ -16,7 +16,7 @@ import { nativeViewHandlerName } from 'react-native-gesture-handler/lib/typescri
 import { privateDecrypt } from 'crypto';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 const ChangePasswordScreen = () => {
   const navigation = useNavigation();
   const [currentPassword, setCurrentPassword] = useState('');

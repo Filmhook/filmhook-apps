@@ -4,15 +4,15 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import Seperator from '../../../src/components/Seperator.jsx';
-import loginCallInvitation from '../../callInvitation/loginCallInvitation.js';
-import { usePostStore } from '../../stores/usePostStore.js';
-import eventEmitter from '../EventEmitter.js';
 import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants.js';
 import { HomescreenServices } from '../../../src/hooks/services.js';
 import { getCurrentLocation, getUserId } from '../../../src/utils/utils.js';
-import PostContainer from './PostContainer.js';
-import StatusPost from './statusPost.js';
-import Stories from './Stories.js';
+import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation.jsx';
+import eventEmitter from '../../legacy/Screens/EventEmitter';
+import { usePostStore } from '../../state/zustand/usePostStore.js';
+import PostContainer from './PostContainer.jsx';
+import StatusPost from './statusPost.jsx';
+import Stories from './Stories.jsx';
 
 export default function Postfeedcontainor() {
   const navigation = useNavigation();
@@ -85,17 +85,12 @@ export default function Postfeedcontainor() {
 
   // Event listeners
   useEffect(() => {
-    const refreshListener = eventEmitter.addListener('refreshPostfeedContainer', () => {
+    eventEmitter.addListener('refreshPostfeedContainer', () => {
       fetchPosts(1, false);
     });
-    const finishListener = eventEmitter.addListener('uploadFinished', () => {
+    eventEmitter.addListener('uploadFinished', () => {
       setIsUploading(false);
     });
-
-    return () => {
-      refreshListener.remove();
-      finishListener.remove();
-    };
   }, [fetchPosts, setIsUploading]);
 
   // Memoized handlers

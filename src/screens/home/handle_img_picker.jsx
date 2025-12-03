@@ -1,35 +1,31 @@
+import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
-  View,
-  Button,
+  ActivityIndicator,
+  Alert,
+  FlatList,
   Modal,
+  Switch,
   Text,
   TextInput,
   TouchableOpacity,
-  Switch,
-  Image,
-  Alert,
-  FlatList,
   TouchableWithoutFeedback,
-  ActivityIndicator,
+  View
 } from 'react-native';
-import Video from 'react-native-video';
-import Swiper from 'react-native-swiper';
-import axios from 'axios';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import privateAPI from '../../../api/privateAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
-import eventEmitter from '../../EventEmitter';
-import MaterialIcons from '@react-native-vector-icons/material-design-icons';
-import { useTranslation } from 'react-i18next';
-import FastImage from '@d11/react-native-fast-image';
-import { ThemeContext } from './../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
+import Swiper from 'react-native-swiper';
+import Video from 'react-native-video';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
+import eventEmitter from '../../legacy/Screens/EventEmitter';
+import { ThemeContext } from './../../theme/ThemeProvider';
 
 const hardcodedLocations = [
   'New York',
@@ -106,8 +102,6 @@ export const MediaUploadModal = ({ visible, onClose, selectedMedia }) => {
   const [location, setLocation] = useState('');
   const [description, setDescription] = useState('');
   const [filteredLocations, setFilteredLocations] = useState([]);
-  const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext); // Access theme colors
 
   const handleLocationChange = text => {
     setLocation(text);

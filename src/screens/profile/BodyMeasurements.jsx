@@ -1,30 +1,28 @@
+import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Picker } from '@react-native-picker/picker';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useEffect, useState } from 'react';
 import {
   Alert,
   Appearance,
   Image,
-  ImageBackground,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
   ToastAndroid,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
+import RNPickerSelect from 'react-native-picker-select';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Picker } from '@react-native-picker/picker';
-import FastImage from '@d11/react-native-fast-image';
-import privateAPI from '../../../api/privateAPI';
-import { Images } from '../../../../src/constants/assetsImports';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import RNPickerSelect from 'react-native-picker-select';
-import { getUserId } from '../../../../src/utils/utils';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
+import { getUserId } from '../../utils/utils';
 const InfoRow = ({ label, children }) => (
   <View
     style={{
@@ -199,12 +197,12 @@ const BodyMeasurement = ({ userId }) => {
         <View style={styles.bio_title}>
           <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleExpanded}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Icon name="male" size={20} color="black" style={styles.sectionIcon} />
+              <MaterialDesignIcons name="male" size={20} color="black" style={styles.sectionIcon} />
               <Text style={styles.bio_title_text}>BODY MEASUREMENT</Text>
             </View>
             <View style={styles.downArrowContainer}>
               <Image
-                source={require('../../../Assets/Userprofile_And_Fonts/update/down-arrow.png')}
+                source={Images.down_arrow}
                 style={[styles.downArrow, expanded ? null : { transform: [{ rotate: '-90deg' }] }]}
               />
             </View>
@@ -468,7 +466,7 @@ const BodyMeasurement = ({ userId }) => {
                           },
                         }}
                         useNativeAndroidPickerStyle={false}
-                        Icon={() => (
+                        MaterialDesignIcons={() => (
                           <View
                             style={{
                               backgroundColor: 'transparent',

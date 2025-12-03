@@ -17,7 +17,7 @@ export default function GoLiveAudience(props) {
 
   useEffect(() => {
     const getLoginUser = async () => {
-      const uid = await AsyncStorage.getItem('id');
+      const uid = await AsyncStorage.getItem('userId');
       const uname = await AsyncStorage.getItem('username');
       setUserId(uid);
       setUserName(uname);

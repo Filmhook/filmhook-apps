@@ -12,7 +12,7 @@ import { Image } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState } from 'react';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 import privateAPI from '../../api/privateAPI';
 import { UserServices } from '../../../src/hooks/services';
 

@@ -1,35 +1,33 @@
+import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { useNavigation } from '@react-navigation/native';
+import moment from 'moment';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-  TextInput,
+  Alert,
+  Appearance,
   Button,
-  Modal,
-  Text,
-  ImageBackground,
   Dimensions,
   FlatList,
-  Alert,
+  Image,
+  ImageBackground,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import React, { useEffect, useState, useRef } from 'react';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useNavigation } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import moment from 'moment';
-import PublicAPI from '../../api/publicAPI';
-import { Appearance } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import privateAPI from '../../api/privateAPI';
-import { Picker } from '@react-native-picker/picker';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { Images } from '../../../src/constants/assetsImports';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from '../../constants/assetsImports';
 
 const ProfilePic = (userId, userName, currentReview) => {
   const [filePaths, setFilePaths] = useState([]);
@@ -2253,7 +2251,7 @@ const Profession = (userId, currentReview) => {
                   <View style={{ width: responsiveWidth(58) }}>
                     {/* <View style={styleProfession.industriesContainer}>
                       {platform.industries.map((industry, index) => (
-                        <ImageBackground key={index} style={{ width: responsiveWidth(45), marginBottom: responsiveHeight(1), flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }} source={require("../../Assets/Login_page/Medium_B_User_Profile.png")} resizeMode="stretch">
+                        <ImageBackground key={index} style={{ width: responsiveWidth(45), marginBottom: responsiveHeight(1), flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }} source={Images.Medium_B_User_Profile} resizeMode="stretch">
                           <View style={{ width: responsiveWidth(9), height: responsiveHeight(5), right: responsiveWidth(2), }}>
                             <Image source={{ uri: industry.imageURL }} style={{ width: '90%', height: '80%', padding: 1 }} resizeMode='stretch' />
                           </View>
@@ -2450,7 +2448,7 @@ const Profession = (userId, currentReview) => {
                 >
                   {/* <View style={{ marginRight: responsiveWidth(2) }}>
                     <TouchableOpacity onPress={() => openImagePicker(platform.platformPermanentId)} style={{ width: 130, height: 150, borderWidth: 1, backgroundColor: "#F5F5F5", }} >
-                      <Image source={require('../../Assets/Home_Icon_And_Fonts/plus_icon.png')} style={{ width: 80, height: 80, alignSelf: 'center', top: 29 }} />
+                      <Image source={Images.plus_icon} style={{ width: 80, height: 80, alignSelf: 'center', top: 29 }} />
                     </TouchableOpacity>
                     <Modal
                       animationType="slide"
@@ -2842,7 +2840,7 @@ export default function UserProfileDetials({ route }) {
 
   const handleFollow = async userId => {
     try {
-      senderId = await AsyncStorage.getItem('id');
+      senderId = await AsyncStorage.getItem('userId');
       console.log('userId for folloow post ', userId);
       const response = await privateAPI.post(`friendRequest/saveFriendRequest`, {
         followersRequestSenderId: senderId,
@@ -2959,7 +2957,7 @@ export default function UserProfileDetials({ route }) {
 
       const formattedStartDate = moment(startDate).format('DD-MM-YYYY');
       const formattedEndDate = moment(endDate).format('DD-MM-YYYY');
-      const userIdLogin = await AsyncStorage.getItem('id');
+      const userIdLogin = await AsyncStorage.getItem('userId');
 
       console.log('Start Date:', formattedStartDate);
       console.log('End Date:', formattedEndDate);
@@ -3066,7 +3064,7 @@ export default function UserProfileDetials({ route }) {
               {/* Replace with your icon images */}
               {index === 0 && (
                 // <Image
-                //   source={require('../../Assets/Userprofile_And_Fonts/nine-Icons/hire.png')}
+                //   source={Images.hire}
                 //   style={styles.iconImage}
                 // />
                 <FastImage
@@ -3077,7 +3075,7 @@ export default function UserProfileDetials({ route }) {
               )}
               {index === 1 && (
                 // <Image
-                //   source={require('../../Assets/Userprofile_And_Fonts/nine-Icons//remove.png')}
+                //   source={Images.remove}
                 //   style={styles.iconImage}
                 // />
                 <FastImage
@@ -3087,7 +3085,7 @@ export default function UserProfileDetials({ route }) {
                 />
               )}
               {index === 2 && (
-                // <Image source={require('../../Assets/Userprofile_And_Fonts/nine-Icons/pin.png')} style={styles.iconImage} />
+                // <Image source={Images.pin} style={styles.iconImage} />
                 <FastImage
                   source={Images.pin}
                   style={styles.iconImage}
@@ -3095,7 +3093,7 @@ export default function UserProfileDetials({ route }) {
                 />
               )}
               {index === 3 && (
-                // <Image source={require('../../Assets/Userprofile_And_Fonts/nine-Icons/chat.png')} style={styles.iconImage} />
+                // <Image source={Images.chat} style={styles.iconImage} />
                 <FastImage
                   source={Images.chatNew}
                   style={styles.iconImage}
@@ -3103,7 +3101,7 @@ export default function UserProfileDetials({ route }) {
                 />
               )}
               {index === 4 && (
-                // <Image source={require('../../Assets/Userprofile_And_Fonts/nine-Icons/call.png')} style={styles.iconImage} />
+                // <Image source={Images.call} style={styles.iconImage} />
                 <FastImage
                   source={Images.call}
                   style={styles.iconImage}
@@ -3111,7 +3109,7 @@ export default function UserProfileDetials({ route }) {
                 />
               )}
               {index === 5 && (
-                // <Image source={require('../../Assets/Userprofile_And_Fonts/nine-Icons/project.png')} style={styles.iconImage} />
+                // <Image source={Images.project} style={styles.iconImage} />
                 <FastImage
                   source={Images.projectNew}
                   style={styles.iconImage}

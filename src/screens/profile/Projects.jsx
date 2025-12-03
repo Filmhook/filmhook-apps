@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Image, TextInput, ScrollView, Modal } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
-import { Images } from '../../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 export default function Profession_project() {
   const [selectedImages, setSelectedImages] = useState([]);

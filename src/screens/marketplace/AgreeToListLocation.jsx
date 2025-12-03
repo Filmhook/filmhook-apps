@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState, useCallback, useContext } from 'rea
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, FlatList } from 'react-native';
 import StepIndicator from 'react-native-step-indicator';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep, setStep } from '../../redux/stepSlice'; // adjust path
+import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
 import { Dimensions } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';

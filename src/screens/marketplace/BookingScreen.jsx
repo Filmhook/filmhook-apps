@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import Icon from '@react-native-vector-icons/material-design-icons';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
+import React, { useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const BookingScreen = () => {
   const [selectedOptions, setSelectedOptions] = useState([]);
@@ -40,7 +40,7 @@ const BookingScreen = () => {
         ]}
         onPress={() => toggleOption('entire_place')}
       >
-        <Icon name="home" size={30} color="black" style={styles.icon} />
+        <MaterialDesignIcons name="home" size={30} color="black" style={styles.icon} />
         <View style={styles.textContainer}>
           <Text style={styles.optionTitle}>Entire place</Text>
           <Text style={styles.optionDescription}>
@@ -49,7 +49,7 @@ const BookingScreen = () => {
           </Text>
         </View>
         {selectedOptions.includes('entire_place') && (
-          <Icon name="check-circle" size={24} color="blue" style={styles.checkIcon} />
+          <MaterialDesignIcons name="check-circle" size={24} color="blue" style={styles.checkIcon} />
         )}
       </TouchableOpacity>
 
@@ -61,7 +61,7 @@ const BookingScreen = () => {
         ]}
         onPress={() => toggleOption('private_room')}
       >
-        <Icon name="meeting-room" size={30} color="black" style={styles.icon} />
+        <MaterialDesignIcons name="meeting-room" size={30} color="black" style={styles.icon} />
         <View style={styles.textContainer}>
           <Text style={styles.optionTitle}>A private room</Text>
           <Text style={styles.optionDescription}>
@@ -70,7 +70,7 @@ const BookingScreen = () => {
           </Text>
         </View>
         {selectedOptions.includes('private_room') && (
-          <Icon name="check-circle" size={24} color="blue" style={styles.checkIcon} />
+          <MaterialDesignIcons name="check-circle" size={24} color="blue" style={styles.checkIcon} />
         )}
       </TouchableOpacity>
 

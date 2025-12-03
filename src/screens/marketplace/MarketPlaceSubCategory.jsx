@@ -1,15 +1,14 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet, TextInput } from 'react-native';
-import { useRoute, useNavigation } from '@react-navigation/native';
-import { Checkbox } from 'react-native-paper';
 import FastImage from '@d11/react-native-fast-image';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Checkbox } from 'react-native-paper';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const categories = {
   1: [
@@ -480,7 +479,7 @@ const MarketPlaceSubCategory = () => {
           onChangeText={setSearchTerm}
           style={styles.input}
         />
-        <Icon name="search" size={20} color="gray" style={styles.searchIcon} />
+        <MaterialDesignIcons name="search" size={20} color="gray" style={styles.searchIcon} />
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
         {filteredCategories.map(item => (

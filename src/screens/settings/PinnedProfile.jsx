@@ -16,7 +16,7 @@ import {
 } from 'react-native-responsive-dimensions';
 
 import FastImage from '@d11/react-native-fast-image';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { useNavigation } from '@react-navigation/native';

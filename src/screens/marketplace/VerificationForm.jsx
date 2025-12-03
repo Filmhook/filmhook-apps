@@ -1,21 +1,21 @@
-import React, { useContext, useRef, useState, useEffect, useCallback } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useNavigation } from '@react-navigation/native';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  ScrollView,
-  Alert,
   ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 import { TextInput } from 'react-native-paper';
-import { useForm, Controller } from 'react-hook-form';
-import { responsiveFontSize, responsiveWidth } from 'react-native-responsive-dimensions';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
+import { responsiveWidth } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const steps = [
   { label: 'Business Info', route: 'BusinessFormformarket' },
@@ -273,7 +273,7 @@ const VerificationForm = () => {
                   ]}
                 >
                   {isCompleted ? (
-                    <Icon name="check" size={16} color="#fff" />
+                    <MaterialDesignIcons name="check" size={16} color="#fff" />
                   ) : (
                     <Text style={styles.stepText}>{index + 1}</Text>
                   )}

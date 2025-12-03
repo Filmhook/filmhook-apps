@@ -2,28 +2,28 @@
 
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  View,
-  TextInput,
-  FlatList,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  ImageBackground,
-  Image,
+    FlatList,
+    Image,
+    ImageBackground,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+    responsiveFontSize,
+    responsiveHeight,
+    responsiveWidth,
 } from 'react-native-responsive-dimensions';
 
-import { useNavigation, useRoute } from '@react-navigation/native';
-import PublicAPI from '../../../api/publicAPI';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { Alert } from 'react-native';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const Industry_S_One = () => {
   const navigation = useNavigation();
@@ -389,7 +389,7 @@ const Industry_S_One = () => {
         <View style={styles.searchBox}>
           <ImageBackground
             style={styles.inputContainernew}
-            source={require('../../../Assets/Login_page/Medium_B_User_Profile.png')}
+            source={Images.Medium_B_User_Profile}
             resizeMode="stretch"
           >
             <TextInput
@@ -453,7 +453,7 @@ const Industry_S_One = () => {
         <View style={styles.searchBox}>
           <ImageBackground
             style={styles.inputContainernew}
-            source={require('../../../Assets/Login_page/Medium_B_User_Profile.png')}
+            source={Images.Medium_B_User_Profile}
             resizeMode="stretch"
           >
             <TextInput
@@ -504,7 +504,7 @@ const Industry_S_One = () => {
         <View style={styles.searchBox}>
           <ImageBackground
             style={styles.inputContainernew}
-            source={require('../../../Assets/Login_page/Medium_B_User_Profile.png')}
+            source={Images.Medium_B_User_Profile}
             resizeMode="stretch"
           >
             <TextInput
@@ -559,7 +559,7 @@ const Industry_S_One = () => {
         <View style={styles.searchBox}>
           <ImageBackground
             style={styles.inputContainernew}
-            source={require('../../../Assets/Login_page/Medium_B_User_Profile.png')}
+            source={Images.Medium_B_User_Profile}
             resizeMode="stretch"
           >
             <TextInput
@@ -873,7 +873,7 @@ export default Industry_S_One;
 //       <View style={styles.searchBox}>
 //         <ImageBackground
 //           style={styles.inputContainernew}
-//           source={require('../../../Assets/Login_page/Medium_B_User_Profile.png')}
+//           source={Images.Medium_B_User_Profile}
 //           resizeMode="stretch"
 //         >
 //           <TextInput
@@ -916,7 +916,7 @@ export default Industry_S_One;
 //       <View style={styles.searchBox}>
 //         <ImageBackground
 //           style={styles.inputContainernew}
-//           source={require('../../../Assets/Login_page/Medium_B_User_Profile.png')}
+//           source={Images.Medium_B_User_Profile}
 //           resizeMode="stretch"
 //         >
 //           <TextInput

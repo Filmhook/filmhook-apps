@@ -19,7 +19,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import FastImage from '@d11/react-native-fast-image';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 export default function Postview() {
   const [userData, setUserData] = useState([]);

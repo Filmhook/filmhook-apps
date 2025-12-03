@@ -18,10 +18,10 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Images } from '../../../../src/constants/assetsImports';
-import PublicAPI from '../../../api/publicAPI';
-import loginCallInvitation from '../../../callInvitation/loginCallInvitation';
-import { ThemeContext } from '../../../theme/ThemeProvider';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from '../../constants/assetsImports';
+import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 export default function Login() {
   const [email, setEmail] = useState('');

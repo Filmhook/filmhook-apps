@@ -18,7 +18,7 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import Images from './../../../../src/constants/assetsImports';
+import Images from './../../../constants/assetsImports';
 import { reactions } from './../../../../src/constants/constants';
 
 const PostFooter = memo(

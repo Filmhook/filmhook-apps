@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Image, TouchableOpacity, View, StyleSheet } from 'react-native';
 //import {DocumentPicker } from 'react-native-document-picker'
 // import DocumentPicker from "react-native-document-picker"
-import { Images } from '../../../../../../../src/constants/assetsImports';
+import { Images } from '../../../../../../constants/assetsImports';
 
 export default function Documentpicker() {
   //const [doc, setDoc] = useState(null);

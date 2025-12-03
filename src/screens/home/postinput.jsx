@@ -1,26 +1,24 @@
 import React, { useState } from 'react';
 import {
-  View,
+  FlatList,
+  Image,
+  Pressable,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  Image,
-  Pressable,
-  FlatList,
-  Platform,
-  StyleSheet,
+  View
 } from 'react-native';
 import Modal from 'react-native-modal'; // Import the Modal component
 
 // for firebase
 // import { app, database } from '../../../../FirebaseConfig';
-import { addDoc, collection, getFirestore, serverTimestamp } from 'firebase/firestore';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Images } from '../../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 // for firebase
 
@@ -35,43 +33,43 @@ const Post_input = () => {
     setVisible(!visible);
   };
 
-  const handlePost = () => {
-    const trimmedPost = textstory.trim();
+  // const handlePost = () => {
+  //   const trimmedPost = textstory.trim();
 
-    if (!trimmedPost) {
-      alert('Status field should not be empty');
-      return;
-    }
+  //   if (!trimmedPost) {
+  //     alert('Status field should not be empty');
+  //     return;
+  //   }
 
-    setPost(trimmedPost);
-    setTextstory('');
+  //   setPost(trimmedPost);
+  //   setTextstory('');
 
-    // Close the modal
-    setVisible(!visible);
+  //   // Close the modal
+  //   setVisible(!visible);
 
-    // Firebase code to save data to the database
-    postData();
-  };
+  //   // Firebase code to save data to the database
+  //   postData();
+  // };
 
   // Firebase Firestore setup
-  const firestore = getFirestore(app);
+  // const firestore = getFirestore(app);
   const collectionName = 'Homepage-post';
 
-  const postData = async () => {
-    try {
-      const docRef = await addDoc(collection(firestore, collectionName), {
-        caption: textstory,
-        view_type: postVisibility,
-        timestamp: serverTimestamp(),
-        postId: Math.random().toString(36).substring(2),
-      });
-      alert('Posted Successfully');
-      console.log('Document written with ID: ', docRef.id);
-      console.log('Post :', docRef);
-    } catch (error) {
-      console.log('Error adding document: ', error);
-    }
-  };
+  // const postData = async () => {
+  //   try {
+  //     const docRef = await addDoc(collection(firestore, collectionName), {
+  //       caption: textstory,
+  //       view_type: postVisibility,
+  //       timestamp: serverTimestamp(),
+  //       postId: Math.random().toString(36).substring(2),
+  //     });
+  //     alert('Posted Successfully');
+  //     console.log('Document written with ID: ', docRef.id);
+  //     console.log('Post :', docRef);
+  //   } catch (error) {
+  //     console.log('Error adding document: ', error);
+  //   }
+  // };
 
   const showDropdown = () => {
     setIsDropdownVisible(true);
@@ -215,7 +213,7 @@ const Post_input = () => {
               <Text style={{ fontWeight: 600 }}>{postVisibility}</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={handlePost}
+              // onPress={handlePost}
               style={{
                 width: responsiveWidth(20),
                 height: responsiveHeight(4),

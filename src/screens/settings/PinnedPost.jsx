@@ -1,8 +1,8 @@
-import { useContext, useEffect, useState, useCallback } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native';
-import { ThemeContext } from '../../theme/ThemeProvider.js';
-import PostContainer from '.../screens/home/PostContainer';
+import { ThemeContext } from '../../theme/ThemeProvider.jsx';
 import { PostManagementServices } from './../../../src/hooks/services.js';
+import PostContainer from './../home/PostContainer.jsx';
 
 export default function Postfeedcontainer() {
   const { backgroundColor } = useContext(ThemeContext);

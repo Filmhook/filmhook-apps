@@ -23,9 +23,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import moment from 'moment';
 import { Appearance } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import privateAPI from '../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 import axios from 'axios';
-import { Images } from '../../src/constants/assetsImports';
+import { Images } from './../../constants/assetsImports';
 const ProfilePic = () => {
   const [filePaths, setFilePaths] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);

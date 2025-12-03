@@ -95,7 +95,7 @@
 //         onPress={handleFloatingButtonPress}
 //       >
 //         <Image
-//         source={require('../../Assets/Audition_Icons_Fonts/write_icon_148501-removebg.png')}
+//         source={Images.write_icon_148501-removebg}
 //         style={{ width: 35, height: 36, tintColor: 'white', alignSelf:'center'}}
 //       />
 //       </TouchableOpacity>
@@ -144,7 +144,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import Modal from 'react-native-modal';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -389,7 +389,7 @@ const SearchBar = () => {
           onPress={handleFloatingButtonPress}
         >
           <Image
-            source={require('../../Assets/Audition_Icons_Fonts/write_icon_148501-removebg.png')}
+            source={Images.write_icon_148501-removebg}
             //   style={{ width: 35, height: 36, tintColor: 'white', alignSelf:'center'}}
             style={{ width: responsiveWidth(9), height: responsiveWidth(9),borderRadius:responsiveWidth(9),  alignSelf: 'center',  }}
           />

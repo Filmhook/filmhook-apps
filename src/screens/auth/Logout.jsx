@@ -1,18 +1,12 @@
-import React, { useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Alert } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import Modal from 'react-native-modal';
-import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
+import React, { useState } from 'react';
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Modal from 'react-native-modal';
 // import ZegoUIKitPrebuiltCallService from '@zegocloud/zego-uikit-prebuilt-call-rn';
 
-import FastImage from '@d11/react-native-fast-image';
 import { useDispatch } from 'react-redux';
-import { resetAll } from '../../../redux/store';
+import { resetAll } from '../../state/redux/store';
 
 export default function Logout() {
   const navigation = useNavigation();
@@ -29,7 +23,7 @@ export default function Logout() {
       // 2️⃣ Clear redux state
       dispatch(resetAll());
 
-      await ZegoUIKitPrebuiltCallService.uninit();
+      // await ZegoUIKitPrebuiltCallService.uninit();
 
       navigation.replace('SignUpRoot');
       console.log('✅ Logout complete — Redux and AsyncStorage cleared');

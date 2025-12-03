@@ -2,7 +2,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import moment from 'moment';
-import { Dimensions, Image, PermissionsAndroid, Platform } from 'react-native';
+import { Dimensions, Image, Linking, PermissionsAndroid, Platform } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
 import { MULTI_MEDIA_ASPECT_RATIO, SINGLE_MEDIA_ASPECT_RATIO } from '../constants/constants';
 
@@ -131,7 +131,7 @@ export const calculateCarouselHeight = (postFiles, callback) => {
           const maxHeight = Math.min(calculatedHeight, screenWidth * SINGLE_MEDIA_ASPECT_RATIO);
           callback(maxHeight);
         },
-        () => {}, // Ignoring errors
+        () => { }, // Ignoring errors
       );
     } else {
       callback(screenWidth * SINGLE_MEDIA_ASPECT_RATIO);
@@ -147,7 +147,7 @@ export const calculateCarouselHeight = (postFiles, callback) => {
             const maxHeight = Math.min(calculatedHeight, screenWidth * MULTI_MEDIA_ASPECT_RATIO);
             callback(maxHeight);
           },
-          () => {}, // Ignoring errors
+          () => { }, // Ignoring errors
         );
       }
     });
@@ -166,7 +166,8 @@ export const initiateWhatsApp = mobileNumber => {
 
 export const getUserId = async () => {
   try {
-    const userId = await AsyncStorage.getItem('userId');
+    const userId = Number(await AsyncStorage.getItem('userId'));
+    console.log(userId, typeof userId, "userid-----------")
     return userId;
   } catch (error) {
     console.error('Failed to get userId:', error);

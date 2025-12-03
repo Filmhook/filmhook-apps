@@ -1,11 +1,11 @@
-import { SafeAreaView, StyleSheet, View, TouchableOpacity, Text } from 'react-native';
-import React, { useEffect, useRef, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import privateAPI from '../../../api/privateAPI';
+import { useNavigation } from '@react-navigation/native';
 import ZegoUIKitPrebuiltLiveStreaming, {
   HOST_DEFAULT_CONFIG,
 } from '@zegocloud/zego-uikit-prebuilt-live-streaming-rn';
+import React, { useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import privateAPI from '../../api/privateAPI';
 
 const ZEGO_APP_ID = 2038844093;
 const ZEGO_APP_SIGN = '1abaa92247642c6864a909f6dc07a8d06629b4f93a89694b442cfb55625ca228';
@@ -19,7 +19,7 @@ export default function GoLiveHost() {
 
   useEffect(() => {
     const getLoginUser = async () => {
-      const uid = await AsyncStorage.getItem('id');
+      const uid = await AsyncStorage.getItem('userId');
       const uname = await AsyncStorage.getItem('username');
       setUserId(uid);
       setUserName(uname);

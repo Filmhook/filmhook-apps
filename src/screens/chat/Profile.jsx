@@ -16,14 +16,14 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { SkeletonList } from '../../../../../src/components/SkeletonLoader';
-import TruncateText from '../../../../../src/components/TruncateText';
-import { Images } from '../../../../../src/constants/assetsImports';
-import { ChatServices, UserServices } from '../../../../../src/hooks/services';
 import { getUserId } from '../../../../../src/utils/utils';
-import privateAPI from '../../../../api/privateAPI';
-import { ThemeContext } from '../../../../theme/ThemeProvider';
-import eventEmitter from '../../../EventEmitter';
+import privateAPI from '../../api/privateAPI';
+import { SkeletonList } from '../../components/SkeletonLoader';
+import TruncateText from '../../components/TruncateText';
+import { Images } from '../../constants/assetsImports';
+import { ChatServices, UserServices } from '../../hooks/services';
+import eventEmitter from '../../legacy/Screens/EventEmitter';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 export default function Chatprofiles() {
   const [items, setItems] = useState([]);
@@ -54,6 +54,7 @@ export default function Chatprofiles() {
     const fetchUserDetails = async () => {
       try {
         const response = await UserServices.getUsersById(userId);
+        console.log(response, "---------------------------------")
         setProfilepic(response.data.profilePicOutput.filePath);
         setReview(response.data.adminReview.toFixed(1));
         setUserType(response.data.userType);

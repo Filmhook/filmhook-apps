@@ -1,40 +1,28 @@
-import React, { useEffect, useState, useRef, useContext } from 'react';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { pick, types } from '@react-native-documents/picker';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
-  View,
+  Dimensions,
+  FlatList,
+  Image,
+  Pressable,
   ScrollView,
   StyleSheet,
-  Platform,
   Text,
-  Alert,
-  Pressable,
   TouchableOpacity,
-  FlatList,
+  View
 } from 'react-native';
-import { TextInput, Button, HelperText, Title } from 'react-native-paper';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { HelperText, TextInput, Title } from 'react-native-paper';
 import RNPickerSelect from 'react-native-picker-select';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { useNavigation } from '@react-navigation/native';
-import { Dimensions } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
-import ImagePicker from 'react-native-image-crop-picker';
-import Video from 'react-native-video';
-import { createThumbnail } from 'react-native-create-thumbnail';
-import { Image } from 'react-native';
-import StepIndicator from 'react-native-step-indicator';
-import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../redux/stepSlice'; // adjust path
-import { setStep } from '../../redux/stepSlice';
-import { useCallback } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { pick, types } from '@react-native-documents/picker';
 import Toast from 'react-native-toast-message';
-import { setEntireStepData } from '../../redux/slices/formSlice';
+import { useDispatch, useSelector } from 'react-redux';
 import privateAPI from '../../api/privateAPI'; // adjust path if needed
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
+import { setEntireStepData } from '../../state/redux/formSlice';
+import { setStep } from '../../state/redux/stepSlice';
+import { ThemeContext } from '../../theme/ThemeProvider';
 const labels = [
   'Property Information',
   'Property Overview Tab',

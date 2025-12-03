@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import { API_KEY, BASE_URL } from '@env';
+import { useEffect, useState } from 'react';
 import { Alert, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
-import PublicAPI from '../../../api/publicAPI';
-import { BASE_URL, API_KEY } from '@env';
+import PublicAPI from '../../api/publicAPI';
 
 const App = () => {
   const [countryData, setCountryData] = useState([]);

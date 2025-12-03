@@ -1,29 +1,29 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
-  FlatList,
-  ScrollView,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import messaging from '@react-native-firebase/messaging';
+import { useNavigation } from '@react-navigation/native';
+import axios from 'axios';
 import React, { useContext, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import ImagePicker from 'react-native-image-crop-picker';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import ImagePicker from 'react-native-image-crop-picker';
-import axios from 'axios';
-import { useNavigation } from '@react-navigation/native';
-import PublicAPI from '../../../api/publicAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import loginCallInvitation from '../../../callInvitation/loginCallInvitation';
-import messaging from '@react-native-firebase/messaging';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from '../../constants/assetsImports';
+import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 export default function ProfilePicture({ route }) {
   const navigation = useNavigation();
@@ -159,7 +159,7 @@ export default function ProfilePicture({ route }) {
       await AsyncStorage.setItem('mail', emailId);
       // console.log("email",emailId)
       await AsyncStorage.setItem('id', response.data.id.toString());
-      await AsyncStorage.setItem('userId', response.data.id.toString());
+      await AsyncStorage.setItem('userId', response.data.id);
       await AsyncStorage.setItem('profilePic', response.data.profilePic);
       await AsyncStorage.setItem('fcmToken', token);
       await AsyncStorage.setItem('username', response.data.username);

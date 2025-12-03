@@ -1,10 +1,15 @@
 import { useContext, useEffect, useState } from 'react';
-import { Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
+} from 'react-native';
 
+import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import FastImage from '@d11/react-native-fast-image';
 import ImagePicker from 'react-native-image-crop-picker';
 import Modal from 'react-native-modal';
 import {
@@ -12,13 +17,14 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Images } from '../../../src/constants/assetsImports';
 import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
+import eventEmitter from '../../legacy/Screens/EventEmitter';
+import { getUserId } from '../../utils/utils';
+import Handle_img_picker from './../home/handle_img_picker';
+import Postinputnew from './postinputnew';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import eventEmitter from '../EventEmitter';
-import Handle_img_picker from './homepage_functions/handle_img_picker';
-import Postinputnew from './homepage_functions/postinputnew';
-import { getUserId } from '../../../src/utils/utils';
+
 
 export default function StatusPost() {
   const { t } = useTranslation();
@@ -26,7 +32,7 @@ export default function StatusPost() {
   const navigation = useNavigation();
   const [imagePickerModalVisible, setImagePickerModalVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null); // State to store selected image URI
-  const [userId, setUserId] = useState();
+  const [userId, setUserId] = useState()
 
   const handleImageOption = async option => {
     try {
@@ -59,7 +65,7 @@ export default function StatusPost() {
   const { backgroundColor, color } = useContext(ThemeContext); // Access theme colors
 
   const handleFocus = () => {
-    navigation.navigate('LinkPost');
+    navigation.navigate("LinkPost")
   };
 
   const handlePost = () => {
@@ -79,7 +85,7 @@ export default function StatusPost() {
 
     // Set the link immediately and navigate, no need to use setLink here
     navigation.navigate('Postcontainer', {
-      linkStory: trimmedPost,
+      linkStory: trimmedPost
     });
 
     // Clear the input field
@@ -87,6 +93,9 @@ export default function StatusPost() {
     // Close the modal
     setVisible(!visible);
   };
+
+
+
 
   const hideDropdown = () => {
     setIsDropdownVisible(false);
@@ -96,6 +105,7 @@ export default function StatusPost() {
     setLinkVisibility(value);
     hideDropdown();
   };
+
 
   //====== for Link icon (link post) ==========
   //=====
@@ -149,7 +159,7 @@ export default function StatusPost() {
     fetchProfilePicture();
 
     // Listen for profile pic update via eventEmitter
-    const handleProfilePicUpdate = newProfilePic => {
+    const handleProfilePicUpdate = (newProfilePic) => {
       console.log('Profile picture updated via event:', newProfilePic);
       setFilePath(newProfilePic);
     };
@@ -164,12 +174,9 @@ export default function StatusPost() {
 
   return (
     <>
-      <View
-        style={{
-          backgroundColor: backgroundColor,
-          color: color,
-        }}
-      >
+      <View style={{
+        backgroundColor: backgroundColor, color: color
+      }}>
         <View
           style={{
             flexDirection: 'row',
@@ -177,8 +184,7 @@ export default function StatusPost() {
             width: '100%',
             columnGap: responsiveWidth(2),
             color: color, // Use theme text color
-          }}
-        >
+          }}>
           {/* User Profile Section */}
           <View
             style={{
@@ -186,6 +192,7 @@ export default function StatusPost() {
               height: responsiveHeight(5.9),
               borderRadius: responsiveWidth(3),
               marginTop: responsiveHeight(0.4),
+
             }}
           >
             {filePath !== undefined ? (
@@ -230,16 +237,14 @@ export default function StatusPost() {
                 top: responsiveHeight(6),
                 position: 'absolute',
                 left: responsiveWidth(4),
-              }}
-            >
+              }}>
               <Text
                 style={{
                   color: '#ffffff',
                   fontSize: responsiveFontSize(1.4),
                   fontWeight: '800',
                   marginLeft: responsiveWidth(0.9),
-                }}
-              >
+                }}>
                 {parseFloat(review).toFixed(1)}
               </Text>
               <View
@@ -248,8 +253,7 @@ export default function StatusPost() {
                   height: responsiveHeight(1.5),
                   left: responsiveWidth(5.3),
                   bottom: responsiveHeight(1.7),
-                }}
-              >
+                }}>
                 <FastImage
                   source={Images.star}
                   style={{ width: '100%', height: '100%' }}
@@ -260,7 +264,9 @@ export default function StatusPost() {
           )}
 
           <View style={{ width: responsiveWidth(82) }}>
+
             <Postinputnew />
+
           </View>
         </View>
 
@@ -271,8 +277,7 @@ export default function StatusPost() {
           //backdropTransitionOutTiming={0}
           animationIn={'fadeIn'}
           animationOut={'fadeOut'}
-          backdropOpacity={0.5}
-        >
+          backdropOpacity={0.5}>
           <View
             style={{
               backgroundColor: '#ffffff',
@@ -281,9 +286,9 @@ export default function StatusPost() {
               width: responsiveWidth(85),
               marginLeft: responsiveWidth(3),
               alignItems: 'center',
-            }}
-          >
-            <View style={{ alignItems: 'center', marginTop: responsiveHeight(2) }}>
+            }}>
+            <View
+              style={{ alignItems: 'center', marginTop: responsiveHeight(2) }}>
               <TextInput
                 value={linkstory}
                 placeholder="Add Your Link"
@@ -306,9 +311,8 @@ export default function StatusPost() {
                 marginTop: responsiveHeight(2),
                 flexDirection: 'row',
                 justifyContent: 'space-around',
-                marginBottom: responsiveHeight(1),
-              }}
-            >
+                marginBottom: responsiveHeight(1)
+              }}>
               <TouchableOpacity
                 onPress={() => setVisible(!visible)}
                 style={{
@@ -318,8 +322,7 @@ export default function StatusPost() {
                   borderRadius: responsiveWidth(2),
                   justifyContent: 'center',
                   alignItems: 'center',
-                }}
-              >
+                }}>
                 <Text style={{ color: '#ffffff', fontWeight: 600 }}>Cancel</Text>
               </TouchableOpacity>
 
@@ -335,8 +338,7 @@ export default function StatusPost() {
                   borderRadius: responsiveWidth(2),
                   justifyContent: 'center',
                   alignItems: 'center',
-                }}
-              >
+                }}>
                 <Text style={{ color: '#ffffff', fontWeight: 600 }}>Post</Text>
               </TouchableOpacity>
             </View>
@@ -351,8 +353,7 @@ export default function StatusPost() {
             height: responsiveHeight(11),
             left: responsiveWidth(6),
             backgroundColor: backgroundColor, // Use theme background color
-          }}
-        >
+          }}>
           {/* <TouchableOpacity  style={{
             width: responsiveWidth(12), height: responsiveWidth(12), borderRadius: responsiveWidth(12), backgroundColor: "#ffffff",
           }}>
@@ -370,8 +371,7 @@ export default function StatusPost() {
               borderRadius: responsiveWidth(12),
               backgroundColor: '#ffffff',
               right: responsiveWidth(35),
-            }}
-          >
+            }}>
             <FastImage
               source={Images.livelight}
               style={{ width: '87%', height: '95%', marginLeft: 5 }}
@@ -384,8 +384,7 @@ export default function StatusPost() {
                 letterSpacing: 0.5,
                 color: color,
                 fontWeight: 500,
-              }}
-            >
+              }}>
               {t('Live')}
             </Text>
           </TouchableOpacity>
@@ -399,8 +398,7 @@ export default function StatusPost() {
               backgroundColor: '#ffffff',
               right: responsiveWidth(22),
               top: responsiveHeight(0.1),
-            }}
-          >
+            }}>
             <FastImage
               source={Images.promotelight}
               style={{ width: '87%', height: '90%', marginLeft: 2 }}
@@ -417,8 +415,7 @@ export default function StatusPost() {
                   fontWeight: 500,
                   right: responsiveWidth(2.5),
                   top: responsiveHeight(0.2),
-                }}
-              >
+                }}>
                 {t('Promote')}
               </Text>
             </View>
@@ -432,8 +429,7 @@ export default function StatusPost() {
               borderRadius: responsiveWidth(12),
               backgroundColor: '#ffffff',
               right: responsiveWidth(10),
-            }}
-          >
+            }}>
             <FastImage
               source={Images.linklight}
               style={{
@@ -451,8 +447,7 @@ export default function StatusPost() {
                 letterSpacing: 0.5,
                 color: color,
                 fontWeight: 500,
-              }}
-            >
+              }}>
               {t('Link')}
             </Text>
           </TouchableOpacity>
@@ -460,13 +455,17 @@ export default function StatusPost() {
       </View>
       <Modal
         isVisible={imagePickerModalVisible}
-        onBackdropPress={() => setImagePickerModalVisible(false)}
-      >
-        <View style={{ backgroundColor: '#ffffff', padding: 10, borderRadius: 10 }}>
-          <TouchableOpacity style={{ padding: 10 }} onPress={() => handleImageOption('camera')}>
+        onBackdropPress={() => setImagePickerModalVisible(false)}>
+        <View
+          style={{ backgroundColor: '#ffffff', padding: 10, borderRadius: 10 }}>
+          <TouchableOpacity
+            style={{ padding: 10 }}
+            onPress={() => handleImageOption('camera')}>
             <Text>Open Camera</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={{ padding: 10 }} onPress={() => handleImageOption('gallery')}>
+          <TouchableOpacity
+            style={{ padding: 10 }}
+            onPress={() => handleImageOption('gallery')}>
             <Text>Choose from Gallery</Text>
           </TouchableOpacity>
           {/* <TouchableOpacity style={{ padding: 10 }} onPress={() => handleImageOption('gallery')}>
@@ -474,8 +473,7 @@ export default function StatusPost() {
           </TouchableOpacity> */}
           <TouchableOpacity
             style={{ padding: 10 }}
-            onPress={() => setImagePickerModalVisible(false)}
-          >
+            onPress={() => setImagePickerModalVisible(false)}>
             <Text>Cancel</Text>
           </TouchableOpacity>
         </View>

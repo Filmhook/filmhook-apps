@@ -1,24 +1,24 @@
+import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useState, useEffect, useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import {
-  View,
-  FlatList,
-  Text,
-  Image,
-  StyleSheet,
-  TouchableOpacity,
   Alert,
+  FlatList,
+  Image,
   SafeAreaView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import privateAPI from '../api/privateAPI';
-import FastImage from '@d11/react-native-fast-image';
-import { ThemeContext } from '../theme/ThemeProvider';
-import { Images } from '../../src/constants/assetsImports';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const BlockedProfiles = ({ onPress }) => {
   const [blockedList, setBlockedList] = useState([]);
@@ -30,7 +30,7 @@ const BlockedProfiles = ({ onPress }) => {
   }, [size]);
 
   const fetchData = async () => {
-    const userId = await AsyncStorage.getItem('id');
+    const userId = await AsyncStorage.getItem('userId');
     console.log('idblack', userId);
     const requestData = {
       blockedBy: userId,

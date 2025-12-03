@@ -7,8 +7,8 @@ import { Text } from 'react-native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import { useTranslation } from 'react-i18next';
 import FastImage from '@d11/react-native-fast-image';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { Images } from '../../constants/assetsImports';
 export default function UploadPhotos() {
   const navigation = useNavigation();
   const [selectedImages, setSelectedImages] = useState([]);

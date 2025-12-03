@@ -1,24 +1,23 @@
-import React, { useState, useEffect, useContext } from 'react';
+import FastImage from '@d11/react-native-fast-image';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useRoute } from '@react-navigation/native';
+import React, { useContext, useEffect, useState } from 'react';
 import {
-  View,
+  Button,
+  FlatList,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  FlatList,
-  StyleSheet,
-  Button,
+  View,
 } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
-import privateAPI from '../../../api/privateAPI';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { ThemeContext } from '../../../theme/ThemeProvider';
 import { HomescreenServices } from '../../../../src/hooks/services';
-import { useRoute } from '@react-navigation/native';
+import { ThemeContext } from '../../theme/ThemeProvider';
 const TagPeople = ({ navigation }) => {
   const route = useRoute();
   const fromScreen = route.params?.fromScreen;
@@ -113,7 +112,7 @@ const TagPeople = ({ navigation }) => {
           value={searchText}
           onChangeText={handleSearch}
         />
-        <Icon name="search" size={20} color="gray" style={styles.icon1} />
+        <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon1} />
       </View>
       <FlatList
         data={users}

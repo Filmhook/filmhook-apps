@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image, Modal } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
-import privateAPI from '../../../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function Profilepic_edit_page() {

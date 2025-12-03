@@ -1,22 +1,16 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Button, Image } from 'react-native';
-import SwipeButton from 'rn-swipe-button';
 import { useNavigation } from '@react-navigation/native';
+import React, { useState } from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import Login from '../SignIn/Login';
-import SignUpOne from './G_S_One';
-import { Images } from '../../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const General_Ack = () => {
   const navigation = useNavigation();
 
-  const handleSwipe = () => {
-    navigation.navigate('IndustryOne');
-  };
 
   //======================================
   const [checked, setChecked] = useState(false);
@@ -144,7 +138,7 @@ const General_Ack = () => {
                     bottom: responsiveHeight(0.8),
                     left: responsiveWidth(0.8),
                   }}
-                ></Image>
+                 />
               )}
             </View>
           </TouchableOpacity>

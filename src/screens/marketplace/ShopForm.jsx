@@ -1,19 +1,18 @@
-import { StyleSheet, Text, View, Pressable, ScrollView, Alert, Image } from 'react-native';
-import React, { useRef, useState, useEffect, useContext, useCallback } from 'react';
+import PhoneInput from '@perttu/react-native-phone-number-input';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useNavigation } from '@react-navigation/native';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { launchImageLibrary } from 'react-native-image-picker';
+import { TextInput } from 'react-native-paper';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useForm, Controller } from 'react-hook-form';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import { launchImageLibrary } from 'react-native-image-picker';
-import { useNavigation } from '@react-navigation/native';
-import { TextInput } from 'react-native-paper';
-import PhoneInput from '@perttu/react-native-phone-number-input';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Switch } from 'react-native';
 
 // Debounce utility to limit AsyncStorage writes
 const debounce = (func, delay) => {
@@ -159,7 +158,7 @@ const ShopForm = () => {
                   ]}
                 >
                   {isCompleted ? (
-                    <Icon name="check" size={16} color="#fff" />
+                    <MaterialDesignIcons name="check" size={16} color="#fff" />
                   ) : (
                     <Text style={styles.stepText}>{index + 1}</Text>
                   )}
@@ -252,7 +251,7 @@ const ShopForm = () => {
               {value?.uri ? (
                 <Image source={{ uri: value.uri }} style={styles.image} resizeMode="cover" />
               ) : (
-                <Icon name="add" size={36} color="#888" />
+                <MaterialDesignIcons name="add" size={36} color="#888" />
               )}
             </Pressable>
             {errors.shopLogo && <Text style={styles.errorText}>{errors.shopLogo.message}</Text>}
@@ -415,7 +414,7 @@ const ShopForm = () => {
                   }}
                   style={styles.removeButton}
                 >
-                  <Icon name="remove-circle-outline" size={26} color="red" />
+                  <MaterialDesignIcons name="remove-circle-outline" size={26} color="red" />
                 </Pressable>
               )}
             </View>
@@ -424,7 +423,7 @@ const ShopForm = () => {
             onPress={() => setSellingPlatforms([...sellingPlatforms, ''])}
             style={styles.addButton}
           >
-            <Icon name="add-circle-outline" size={26} color="#007bff" />
+            <MaterialDesignIcons name="add-circle-outline" size={26} color="#007bff" />
           </Pressable>
         </>
       )}

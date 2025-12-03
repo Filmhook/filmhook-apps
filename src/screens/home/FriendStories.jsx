@@ -12,7 +12,7 @@ import { useStoryStore } from '../../stores/useStoryStore';
 import FastImage from '@d11/react-native-fast-image';
 import { useFocusEffect } from '@react-navigation/native';
 import { EventRegister } from 'react-native-event-listeners';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 const FriendStories = () => {
   return (
     <>

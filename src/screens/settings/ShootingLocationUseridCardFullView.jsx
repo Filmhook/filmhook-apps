@@ -27,7 +27,7 @@ import { moderateScale, scale, verticalScale } from 'react-native-size-matters';
 // import Carousel from 'react-native-snap-carousel';
 
 import privateAPI from '../../api/privateAPI';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { shootingLocationServices } from '../../../src/hooks/services';

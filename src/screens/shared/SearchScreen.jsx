@@ -1,3 +1,5 @@
+import { Feather } from '@react-native-vector-icons/feather';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import { useCallback, useContext, useEffect, useState } from 'react';
@@ -17,11 +19,10 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { Feather } from '@react-native-vector-icons/feather';
-import { getUserId } from '../../src/utils/utils';
-import privateAPI from '../api/privateAPI';
-import { ThemeContext } from '../theme/ThemeProvider';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { getUserId } from '../../utils/utils';
 
 const SearchScreen = () => {
   const [searchKey, setSearchKey] = useState('');
@@ -253,7 +254,7 @@ const SearchScreen = () => {
               source={
                 !hasImageError && item.profilePicUrl && item.profilePicUrl.trim() !== ''
                   ? { uri: item.profilePicUrl }
-                  : require('./../../components/Assets/Home_Icon_And_Fonts/profile3d.png')
+                  : Images.profile3d
               }
               style={styles.profilePic}
               onError={handleImageError}
@@ -262,7 +263,7 @@ const SearchScreen = () => {
             {item.userType === 'Industry User' && item.adminReview ? (
               <View style={styles.reviewBadge}>
                 <Text style={styles.adminReview}>{item.adminReview}</Text>
-                <Icon name="star" size={10} color="#FFD700" style={{ marginRight: 4 }} />
+                <MaterialDesignIcons name="star" size={10} color="#FFD700" style={{ marginRight: 4 }} />
               </View>
             ) : null}
           </View>
@@ -282,11 +283,11 @@ const SearchScreen = () => {
         {/* Right Icons */}
         {showAllRecent ? (
           <TouchableOpacity onPress={() => handleDeleteByX(item.userId)}>
-            <Icon name="close" size={20} color="red" />
+            <MaterialDesignIcons name="close" size={20} color="red" />
           </TouchableOpacity>
         ) : (
           <TouchableOpacity onPress={() => handleMoreOptions(item)} style={{ padding: 10 }}>
-            <Icon
+            <MaterialDesignIcons
               name={isPinned(item.userId) ? 'thumb-tack' : 'ellipsis-v'}
               size={20}
               color={isPinned(item.userId) ? '#00A2E8' : 'gray'}
@@ -350,18 +351,18 @@ const SearchScreen = () => {
         <View style={styles.modalContent}>
           {isPinned(selectedItem?.userId) ? (
             <TouchableOpacity onPress={handleUnpin} style={styles.modalOption}>
-              <Icon name="thumb-tack" size={18} color="#00A2E8" style={styles.modalIcon} />
+              <MaterialDesignIcons name="thumb-tack" size={18} color="#00A2E8" style={styles.modalIcon} />
               <Text style={styles.modalOptionText}>Unpin User Search</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={handlePin} style={styles.modalOption}>
-              <Icon name="thumb-tack" size={18} color="#00A2E8" style={styles.modalIcon} />
+              <MaterialDesignIcons name="thumb-tack" size={18} color="#00A2E8" style={styles.modalIcon} />
               <Text style={styles.modalOptionText}>Pin User Search</Text>
             </TouchableOpacity>
           )}
 
           <TouchableOpacity onPress={handleDelete} style={styles.modalOption}>
-            <Icon name="trash" size={18} color="red" style={styles.modalIcon} />
+            <MaterialDesignIcons name="trash" size={18} color="red" style={styles.modalIcon} />
             <Text style={styles.modalOptionText}>Delete</Text>
           </TouchableOpacity>
         </View>

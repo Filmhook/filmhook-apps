@@ -1,27 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
+  Alert,
+  Image,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Switch,
   Text,
   TextInput,
   TouchableOpacity,
-  ScrollView,
-  Modal,
-  Switch,
-  Alert,
-  Image,
-  StyleSheet,
+  View,
 } from 'react-native';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import RNPickerSelect from 'react-native-picker-select';
 import ImagePicker from 'react-native-image-crop-picker';
-import privateAPI from '../../../api/privateAPI';
-import { getUserId } from '../../../../src/utils/utils';
-import { countries } from '../../../../src/utils/data';
+import RNPickerSelect from 'react-native-picker-select';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
+import privateAPI from '../../api/privateAPI';
+import { countries } from '../../utils/data';
+import { getUserId } from '../../utils/utils';
 
 const ProductionCompanyScreen = ({ navigation, route }) => {
   const [companyName, setCompanyName] = useState('');
@@ -163,7 +163,7 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
         <View style={styles.titleRow}>
           <Text style={styles.title}>Promote Your Content Reach More People </Text>
           <TouchableOpacity onPress={() => setIsInfoVisible(true)}>
-            <Icon name="info-outline" size={20} color="#007bff" />
+            <MaterialDesignIcons name="info-outline" size={20} color="#007bff" />
           </TouchableOpacity>
         </View>
         {/* First Modal */}
@@ -192,7 +192,7 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
         <View style={styles.titleRow}>
           <Text style={styles.label}>Choose your organization located</Text>
           <TouchableOpacity onPress={() => setIsNationInfoVisible(true)}>
-            <Icon name="info-outline" size={20} color="#007bff" />
+            <MaterialDesignIcons name="info-outline" size={20} color="#007bff" />
           </TouchableOpacity>
         </View>
         <Modal
@@ -261,7 +261,7 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
         <View style={styles.titleRow}>
           <Text style={styles.label}>Mention Your Products/Non-Products </Text>
           <TouchableOpacity onPress={() => setisBrandName(true)}>
-            <Icon name="info-outline" size={20} color="#007bff" />
+            <MaterialDesignIcons name="info-outline" size={20} color="#007bff" />
           </TouchableOpacity>
         </View>
         <Modal visible={isBrandName} transparent animationType="fade">
@@ -388,7 +388,7 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
             <View style={styles.titleRow}>
               <Text style={styles.label}>Mention Your Organization Name </Text>
               <TouchableOpacity onPress={() => SetisCompany(true)}>
-                <Icon name="info-outline" size={20} color="#007bff" />
+                <MaterialDesignIcons name="info-outline" size={20} color="#007bff" />
               </TouchableOpacity>
             </View>
             <TextInput

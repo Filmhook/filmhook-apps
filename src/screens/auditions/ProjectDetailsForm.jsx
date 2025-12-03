@@ -1,30 +1,28 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useCallback, useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
-  Button,
   Image,
-  KeyboardAvoidingView,
   Modal,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { ActivityIndicator, Checkbox, RadioButton, Switch } from 'react-native-paper';
 import RNPicker from '../../../src/components/RNPicker';
-import { Images } from '../../../src/constants/assetsImports';
 import { AuditionServices } from '../../../src/hooks/services';
 import { options } from '../../../src/utils/data';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
 
-import Icon from '@react-native-vector-icons/material-design-icons';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 
 import { Picker } from '@react-native-picker/picker';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -3396,14 +3394,14 @@ const ProjectDetailsForm = () => {
             }}
           >
             <View style={styles.billIcon}>
-              <Icon name="receipt" size={24} color="#666" />
+              <MaterialDesignIcons name="receipt" size={24} color="#666" />
             </View>
             <View>
               <Text style={styles.headerTitle}>Bill summary</Text>
               <Text style={styles.headerSubtitle}>Incl. all taxes & charges</Text>
             </View>
             <TouchableOpacity onPress={() => setShowSummaryModal(false)} style={styles.closeButton}>
-              <Icon name="keyboard-arrow-up" size={24} color="#666" />
+              <MaterialDesignIcons name="keyboard-arrow-up" size={24} color="#666" />
             </TouchableOpacity>
             {loading ? (
               <ActivityIndicator size="large" color="#007AFF" />

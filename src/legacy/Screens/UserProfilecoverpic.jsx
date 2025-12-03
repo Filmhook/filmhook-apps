@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Text, Dimensions } from 'react-native';
-import privateAPI from '../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 import ImageViewer from 'react-native-image-zoom-viewer';
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');

@@ -1,55 +1,36 @@
-import React, { useState, useEffect, useRef } from 'react';
+import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
+import { useEffect, useRef, useState } from 'react';
 import {
-  Text,
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-  ScrollView,
-  ImageBackground,
   Alert,
-  Pressable,
-  Button,
   Dimensions,
-  useColorScheme,
-  ActivityIndicator,
-  useWindowDimensions,
-  BackHandler,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
-import Biography from './BioGraphy';
-import Bodymeasurement from './BodyMeasurements';
-import Professionalinfo from './Professional_Info';
-import Education from './Education';
-import Profession from './Profession';
-import CurrentIndustry from './Current_Industry';
+import ImagePicker from 'react-native-image-crop-picker';
+import Modal from 'react-native-modal';
+import { TextInput } from 'react-native-paper';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import Swiper from 'react--swiper';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import ImagePicker from 'react-native-image-crop-picker';
-import Myactive from './Myactive';
-import privateAPI from '../../../api/privateAPI';
-import { TextInput } from 'react-native-paper';
-import Modal from 'react-native-modal';
-import FastImage from '@d11/react-native-fast-image';
-import { useNavigation } from '@react-navigation/native';
+import privateAPI from '../../api/privateAPI';
+import CurrentIndustry from './Current_Industry';
+import Profession from './Profession';
 // import Carousel from 'react-native-snap-carousel';
 
 const { width: screenWidth } = Dimensions.get('window');
 const { width, height } = Dimensions.get('window');
-import ImageViewer from 'react-native-image-zoom-viewer';
 // import ImageResizer from 'react-native-image-resizer';
-import RenderVideo from '../../RenderVideo';
-import AndroidDocumentPicker from 'react-native-document-picker';
-import { DefaultTheme, DarkTheme } from 'react-native-paper';
 // import Sound from 'react-native-sound';
-import eventEmitter from '../../EventEmitter';
-import { FlatList } from 'react-native';
-import { Images } from '../../../../src/constants/assetsImports';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { Images } from '../../constants/assetsImports';
 
 const UserProfileDetials = () => {
   const [userData, setUserData] = useState(null);
@@ -589,7 +570,7 @@ const UserProfileDetials = () => {
             top: responsiveHeight(26),
           }}
         >
-          <Icon name="camera" size={18} color="#fff" style={styles.cameraIconC} />
+          <MaterialDesignIcons name="camera" size={18} color="#fff" style={styles.cameraIconC} />
         </TouchableOpacity>
 
         <View style={styles.profilPic}>
@@ -673,7 +654,7 @@ const UserProfileDetials = () => {
             alignItems: 'center',
           }}
         >
-          <Icon name="camera" size={15} color="#fff" style={styles.cameraIcon} />
+          <MaterialDesignIcons name="camera" size={15} color="#fff" style={styles.cameraIcon} />
         </TouchableOpacity>
         <View
           style={{
@@ -724,7 +705,7 @@ const UserProfileDetials = () => {
             >
               <Text style={styles.profile_name}>{userName}</Text>
               {/* <TouchableOpacity onPress={editUserName}>
-                <Icon name="edit" size={responsiveWidth(5)} color="#000" />
+                <MaterialDesignIcons name="edit" size={responsiveWidth(5)} color="#000" />
               </TouchableOpacity> */}
             </View>
           )}

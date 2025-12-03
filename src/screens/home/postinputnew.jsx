@@ -8,12 +8,12 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import UploadPhotos from './UploadPhotos';
 import { useTranslation } from 'react-i18next';
-import { ThemeContext } from './../../../theme/ThemeProvider';
+import { ThemeContext } from './../../theme/ThemeProvider';
 
 const Postinputnew = () => {
   const navigation = useNavigation();
   const { t } = useTranslation();
-  const { backgroundColor, color } = useContext(ThemeContext); // Access theme colors
+  const { backgroundColor, color } = useContext(ThemeContext);
 
   return (
     <View style={[styles.container, { backgroundColor: backgroundColor }]}>
@@ -41,7 +41,7 @@ const Postinputnew = () => {
             left: responsiveWidth(56),
           }}
         >
-          {/* <Image source={require('../../../Assets/Chats_Icon_And_Fonts/Filmhook_mic.png')} style={{ width: "100%", height: "100%" }} resizeMode='stretch' /> */}
+          {/* <Image source={Images.Filmhook_mic} style={{ width: "100%", height: "100%" }} resizeMode='stretch' /> */}
         </TouchableOpacity>
       </View>
 

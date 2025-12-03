@@ -21,7 +21,7 @@ import {
 } from 'firebase/firestore';
 import { Share } from 'react-native';
 // import app from '../../../FirebaseConfig';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 export default function Posts() {
   const [posts, setPosts] = useState([]);

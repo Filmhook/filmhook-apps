@@ -1,13 +1,12 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useState } from 'react';
+import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import privateAPI from '../../api/privateAPI';
 
 const ReviewForm = ({ propertyId }) => {
@@ -59,7 +58,7 @@ const ReviewForm = ({ propertyId }) => {
       <View style={styles.ratingContainer}>
         {[1, 2, 3, 4, 5].map(star => (
           <TouchableOpacity key={star} onPress={() => handleRating(star)}>
-            <Icon
+            <MaterialDesignIcons
               name={star <= rating ? 'star' : 'star-o'}
               size={responsiveFontSize(3)}
               color={star <= rating ? '#FFD700' : '#A9A9A9'}

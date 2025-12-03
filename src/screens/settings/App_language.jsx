@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
-import { View, Text, TextInput, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import '../i18n';
+import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import '../../legacy/Screens/i18n';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 const LanguageSelector = () => {

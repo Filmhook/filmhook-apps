@@ -1,13 +1,13 @@
-import { useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useCallback, useEffect, useState } from 'react';
 // import Sound from 'react-native-sound';
+import { Share } from 'react-native';
 import {
+  CommentServices,
   ProfileServices,
   ReactServices,
   ShareServices,
-  CommentServices,
 } from './../../src/hooks/services';
-import { Share } from 'react-native';
 
 const usePostInteractions = item => {
   const [likeCount, setLikeCount] = useState(item.likeCount || 0);
@@ -39,7 +39,7 @@ const usePostInteractions = item => {
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const id = await AsyncStorage.getItem('id');
+        const id = await AsyncStorage.getItem('userId');
         const profileResponse = await ProfileServices.getProfilePicture(id);
         setProfileURL(profileResponse.status === 1 ? profileResponse.data.filePath : null);
       } catch (error) {

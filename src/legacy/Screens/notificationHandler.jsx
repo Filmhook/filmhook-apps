@@ -1,6 +1,6 @@
 import messaging from '@react-native-firebase/messaging';
 import { navigate } from '../Screens/navigationService';
-import privateAPI from '../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 
 let pendingNavigation = null;
 let isNavigationReady = false;

@@ -8,7 +8,7 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Images } from '../../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const ChangePasswordScreen = () => {
   const [email, setEmail] = useState('');

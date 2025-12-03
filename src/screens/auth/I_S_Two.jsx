@@ -1,41 +1,37 @@
 import { useNavigation } from '@react-navigation/native';
-import { Verify } from 'crypto';
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  Text,
-  TextInput,
-  Image,
-  ScrollView,
+  ActivityIndicator,
   Alert,
   FlatList,
-  ActivityIndicator,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { SelectList, MultipleSelectList } from 'react-native-dropdown-select-list';
+import Modal from 'react-native-modal';
 import {
   responsiveFontSize,
   responsiveHeight,
-  responsiveScreenHeight,
-  responsiveWidth,
+  responsiveWidth
 } from 'react-native-responsive-dimensions';
-import Modal from 'react-native-modal';
 
-import ImagePicker from 'react-native-image-crop-picker';
-import { pick, types } from '@react-native-documents/picker';
-import axios, { Axios } from 'axios';
-import PublicAPI from '../../../api/publicAPI';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import privateAPI from '../../../api/privateAPI';
-import { black } from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import Video from 'react-native-video';
-import { launchCamera } from 'react-native-image-picker';
+import { pick, types } from '@react-native-documents/picker';
 import messaging from '@react-native-firebase/messaging';
-import loginCallInvitation from '../../../callInvitation/loginCallInvitation';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import axios from 'axios';
+import ImagePicker from 'react-native-image-crop-picker';
+import { launchCamera } from 'react-native-image-picker';
+import Video from 'react-native-video';
+import privateAPI from '../../api/privateAPI';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from '../../constants/assetsImports';
+import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
+import { ThemeContext } from '../../theme/ThemeProvider';
 export default function Industry_S_Two({ route }) {
   const { mail, password } = route.params;
   const [story, setStory] = useState([]);
@@ -63,53 +59,53 @@ export default function Industry_S_Two({ route }) {
   //  setPanAadharImg([]);
   //  }, [])
 
-  const handleImageOption = async option => {
-    try {
-      if (option === 'camera') {
-        const image = await ImagePicker.openCamera({
-          cropping: true,
-        });
-        console.log(image);
-        //        updateStory(image);
-      } else if (option === 'gallery') {
-        const image = await AndroidDocumentPicker.pick({
-          type: [AndroidDocumentPicker.types.allFiles],
-        });
+  // const handleImageOption = async option => {
+  //   try {
+  //     if (option === 'camera') {
+  //       const image = await ImagePicker.openCamera({
+  //         cropping: true,
+  //       });
+  //       console.log(image);
+  //       //        updateStory(image);
+  //     } else if (option === 'gallery') {
+  //       const image = await AndroidDocumentPicker.pick({
+  //         type: [AndroidDocumentPicker.types.allFiles],
+  //       });
 
-        setSelectedImages(p => {
-          return [...p, image[0]];
-        });
-      }
-    } catch (error) {
-      console.log('Image picker operation canceled or failed:', error);
-    } finally {
-      setImagePickerModalVisible(false);
-    }
-  };
+  //       setSelectedImages(p => {
+  //         return [...p, image[0]];
+  //       });
+  //     }
+  //   } catch (error) {
+  //     console.log('Image picker operation canceled or failed:', error);
+  //   } finally {
+  //     setImagePickerModalVisible(false);
+  //   }
+  // };
 
-  const handleImageOptionPanAdhar = async option => {
-    try {
-      if (option === 'camera') {
-        const image = await ImagePicker.openCamera({
-          cropping: true,
-        });
-        console.log(image);
-        //        updateStory(image);
-      } else if (option === 'gallery') {
-        const image = await AndroidDocumentPicker.pick({
-          type: [AndroidDocumentPicker.types.allFiles],
-        });
+  // const handleImageOptionPanAdhar = async option => {
+  //   try {
+  //     if (option === 'camera') {
+  //       const image = await ImagePicker.openCamera({
+  //         cropping: true,
+  //       });
+  //       console.log(image);
+  //       //        updateStory(image);
+  //     } else if (option === 'gallery') {
+  //       const image = await AndroidDocumentPicker.pick({
+  //         type: [AndroidDocumentPicker.types.allFiles],
+  //       });
 
-        setPanAadharImg(p => {
-          return [...p, image[0]];
-        });
-      }
-    } catch (error) {
-      console.log('Image picker operation canceled or failed:', error);
-    } finally {
-      setImagePickerModalVisiblePan(false);
-    }
-  };
+  //       setPanAadharImg(p => {
+  //         return [...p, image[0]];
+  //       });
+  //     }
+  //   } catch (error) {
+  //     console.log('Image picker operation canceled or failed:', error);
+  //   } finally {
+  //     setImagePickerModalVisiblePan(false);
+  //   }
+  // };
   const { backgroundColor, color } = useContext(ThemeContext);
 
   const renderMediaPanAdhar = () => {
@@ -157,7 +153,7 @@ export default function Industry_S_Two({ route }) {
             style={styles.closeIconContainer}
             onPress={() => setModalVisibleAdhar(false)}
           >
-            <Icon name="close" size={30} color="black" />
+            <MaterialDesignIcons name="close" size={30} color="black" />
           </TouchableOpacity>
 
           {/* Full View of Image or Video */}
@@ -180,7 +176,7 @@ export default function Industry_S_Two({ route }) {
               style={styles.editButton}
               onPress={() => handleEditImageAdhar(currentIndexAdhar)}
             >
-              <Icon name="edit" size={30} color="blue" />
+              <MaterialDesignIcons name="edit" size={30} color="blue" />
               <Text style={styles.buttonText}>Edit</Text>
             </TouchableOpacity>
           )}
@@ -190,7 +186,7 @@ export default function Industry_S_Two({ route }) {
             style={styles.deleteButton}
             onPress={() => handleDeleteMediaAdhar(currentIndexAdhar)}
           >
-            <Icon name="delete" size={30} color="red" />
+            <MaterialDesignIcons name="delete" size={30} color="red" />
             <Text style={styles.buttonText}>Delete</Text>
           </TouchableOpacity>
         </View>
@@ -264,7 +260,7 @@ export default function Industry_S_Two({ route }) {
                   repeat={true}
                 />
                 <View style={styles.playButtonOverlay}>
-                  <Icon name="play-circle-outline" size={40} color="white" />
+                  <MaterialDesignIcons name="play-circle-outline" size={40} color="white" />
                 </View>
               </View>
             </TouchableOpacity>
@@ -335,7 +331,7 @@ export default function Industry_S_Two({ route }) {
             style={styles.closeIconContainer}
             onPress={() => setModalVisible(false)}
           >
-            <Icon name="close" size={30} color="black" />
+            <MaterialDesignIcons name="close" size={30} color="black" />
           </TouchableOpacity>
 
           {/* Full View of Image or Video */}
@@ -358,7 +354,7 @@ export default function Industry_S_Two({ route }) {
               style={styles.editButton}
               onPress={() => handleEditImage(currentIndex)}
             >
-              <Icon name="edit" size={30} color="blue" />
+              <MaterialDesignIcons name="edit" size={30} color="blue" />
               <Text style={styles.buttonText}>Edit</Text>
             </TouchableOpacity>
           )}
@@ -368,7 +364,7 @@ export default function Industry_S_Two({ route }) {
             style={styles.deleteButton}
             onPress={() => handleDeleteMedia(currentIndex)}
           >
-            <Icon name="delete" size={30} color="red" />
+            <MaterialDesignIcons name="delete" size={30} color="red" />
             <Text style={styles.buttonText}>Delete</Text>
           </TouchableOpacity>
         </View>
@@ -414,7 +410,7 @@ export default function Industry_S_Two({ route }) {
       await AsyncStorage.setItem('mail', emailId);
       // console.log("email",emailId)
       await AsyncStorage.setItem('id', response.data.id.toString());
-      await AsyncStorage.setItem('userId', response.data.id.toString());
+      await AsyncStorage.setItem('userId', response.data.id);
       await AsyncStorage.setItem('profilePic', response.data.profilePic);
       await AsyncStorage.setItem('fcmToken', token);
       await AsyncStorage.setItem('username', response.data.username);
@@ -1532,12 +1528,12 @@ export default function Industry_S_Two({ route }) {
 
                 <View style={styles.optionsRow}>
                   <TouchableOpacity style={styles.optionItem} onPress={openCamera}>
-                    <Icon name="photo-camera" size={30} color="#34a853" />
+                    <MaterialDesignIcons name="photo-camera" size={30} color="#34a853" />
                     <Text style={styles.optionText}>Camera</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity style={styles.optionItem} onPress={openGallery}>
-                    <Icon name="photo-library" size={30} color="#34a853" />
+                    <MaterialDesignIcons name="photo-library" size={30} color="#34a853" />
                     <Text style={styles.optionText}>Gallery</Text>
                   </TouchableOpacity>
                 </View>

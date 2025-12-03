@@ -1,28 +1,18 @@
+import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Easing, TextInput, ToastAndroid } from 'react-native';
-import {
-  View,
-  Text,
-  FlatList,
-  StyleSheet,
-  TouchableOpacity,
-  Modal,
-  ScrollView,
-} from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
-import {
-  responsiveWidth,
-  responsiveHeight,
-  responsiveFontSize,
-} from 'react-native-responsive-dimensions';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { AntDesign } from '@react-native-vector-icons/ant-design';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import privateAPI from '../../api/privateAPI';
+import { ActivityIndicator, Alert, Animated, Easing, FlatList, ScrollView, StyleSheet, Text, TextInput, ToastAndroid, TouchableOpacity, View } from 'react-native';
 import { Menu, MenuItem } from 'react-native-material-menu';
+import {
+  responsiveFontSize,
+  responsiveHeight,
+  responsiveWidth,
+} from 'react-native-responsive-dimensions';
+import privateAPI from '../../api/privateAPI';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const ShootingLocationUserId = ({ route }) => {
   const [searchText, setSearchText] = useState('');
@@ -288,7 +278,7 @@ const ShootingLocationUserId = ({ route }) => {
           resizeMode={FastImage.resizeMode.cover}
         />
 
-        {/* ❤️ Like Icon */}
+        {/* ❤️ Like MaterialDesignIcons */}
         <TouchableOpacity onPress={() => handleLike(item.id)} style={styles.heartIcon}>
           <Ionicons name={likedItems[item.id] ? 'heart' : 'heart-outline'} size={20} color="red" />
         </TouchableOpacity>
@@ -474,7 +464,7 @@ const ShootingLocationUserIdFullView = ({ route }) => {
         }}
       >
         <View style={styles.searchBarfull}>
-          <Icon name="search" size={20} color="gray" style={styles.icon} />
+          <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
           <TextInput
             style={styles.input}
             placeholder="Search Locations"

@@ -17,10 +17,10 @@ const Subscription = () => {
 
   return (
     <View style={styles.container}>
-      {/* <ImageBackground source={require('../../../assets/images/bg3-.jpg')} style={{width:412,height:710,}}> */}
+      {/* <ImageBackground source={Images.bg3-} style={{width:412,height:710,}}> */}
       {/* Company Logo */}
       {/* <Image 
-          source={require('../../../assets/images/new-logo.png')}
+          source={Images.new-logo}
           style={{ width: 180, height: 180, bottom: 0, left: 140, top: 28 }}
         /> */}
       <ScrollView style={{ height: 600, top: 70, marginBottom: 50 }}>

@@ -9,7 +9,7 @@ export default function Profession_tv_drama() {
         <View style={{ flex: 0.8 }}>
           <View style={{ width: 150, height: 100, marginLeft: 10, borderRadius: 10 }}>
             <Image
-              source={require('../../../../components/Assets/UserProfile_Icons_Fonts/drama_icon.png')}
+              source={Images.drama_icon}
               style={{ width: '70%', height: '85%', marginTop: 5, marginLeft: 30 }}
             />
           </View>
@@ -18,7 +18,7 @@ export default function Profession_tv_drama() {
         <View style={style.bio_content}>
           <View style={style.bio_content_section}>
             <Image
-              source={require('../../../../components/Assets/UserProfile_Icons_Fonts/tv_serial_icon.png')}
+              source={Images.tv_serial_icon}
               style={{ width: 30, height: 30, marginLeft: 10, marginTop: 2 }}
             />
             <Text
@@ -37,7 +37,7 @@ export default function Profession_tv_drama() {
           {/* ///////////////////////////////////////////////*/}
           <View style={style.bio_content_section}>
             <Image
-              source={require('../../../../components/Assets/UserProfile_Icons_Fonts/Net_worth_icon.png')}
+              source={Images.Net_worth_icon}
               style={{ width: 30, height: 30, marginLeft: 10, marginTop: 2 }}
             />
             <Text

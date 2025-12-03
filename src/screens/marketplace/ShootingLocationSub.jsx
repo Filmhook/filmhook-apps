@@ -1,30 +1,29 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  TouchableOpacity,
-  ScrollView,
-  StyleSheet,
-  Linking,
   Alert,
-  TextInput,
   Dimensions,
   ImageBackground,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
 // import Carousel from 'react-native-snap-carousel';
 import FastImage from '@d11/react-native-fast-image';
-import privateAPI from '../../api/privateAPI';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
-import { Images } from '../../../src/constants/assetsImports';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
 const { width: screenWidth } = Dimensions.get('window');
 
 const DetailsScreen = ({ route }) => {
@@ -210,18 +209,18 @@ const DetailsScreen = ({ route }) => {
 
       <View style={styles.dateSelection}>
         <TouchableOpacity onPress={() => setShowStartDatePicker(true)} style={styles.dateButton}>
-          <Icon name="calendar-outline" size={20} color="blue" style={styles.icon} />
+          <MaterialDesignIcons name="calendar-outline" size={20} color="blue" style={styles.icon} />
           <Text style={styles.dateText}>{startDates || 'Select Start Date'}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => setShowEndDatePicker(true)} style={styles.dateButton}>
-          <Icon name="calendar-outline" size={20} color="blue" style={styles.icon} />
+          <MaterialDesignIcons name="calendar-outline" size={20} color="blue" style={styles.icon} />
           <Text style={styles.dateText}>{endDates || 'Select End Date'}</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.inputContainer}>
         <View style={styles.messageHeader}>
-          <Icon name="chatbubble-outline" size={responsiveFontSize(3)} color="black" />
+          <MaterialDesignIcons name="chatbubble-outline" size={responsiveFontSize(3)} color="black" />
           <Text style={styles.messageHeaderText}>Send Owner a message</Text>
         </View>
         <TextInput

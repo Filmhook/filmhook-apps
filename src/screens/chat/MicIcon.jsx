@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, TouchableOpacity, Image, View, Button } from 'react-native';
-import { Images } from '../../../../../../src/constants/assetsImports';
+import { Images } from '../../../../../constants/assetsImports';
 //import AudioRecorderPlayer from 'react-native-audio-recorder-player'
 
 export default function Micicon() {

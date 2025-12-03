@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import MaterialIcons from '@react-native-vector-icons/material-design-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -24,12 +25,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MultiStory, ProfileHeader } from 'react-native-story-view';
-import { Images } from '../../../src/constants/assetsImports';
 import { StoryServices } from '../../../src/hooks/services';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
-import { useStoryStore } from '../../stores/useStoryStore';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { Images } from '../../constants/assetsImports';
+import { useStoryStore } from '../../state/zustand/useStoryStore';
 
 const { width, height } = Dimensions.get('window');
 

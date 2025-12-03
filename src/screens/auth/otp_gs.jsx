@@ -1,31 +1,28 @@
-import {
-  View,
-  TextInput,
-  Button,
-  TouchableOpacity,
-  Dimensions,
-  Text,
-  StyleSheet,
-  ImageBackground,
-  Image,
-  ActivityIndicator,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
-import React, { useContext, useEffect, useState } from 'react';
-import PublicAPI from '../../../api/publicAPI';
-import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { couldStartTrivia } from 'typescript';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
+import React, { useContext, useEffect, useState } from 'react';
+import {
+    ActivityIndicator,
+    Alert,
+    Image,
+    ImageBackground,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View
+} from 'react-native';
+import {
+    responsiveFontSize,
+    responsiveHeight,
+    responsiveWidth,
+} from 'react-native-responsive-dimensions';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 export default function Otp_GS({ route }) {
   const { password } = route.params;

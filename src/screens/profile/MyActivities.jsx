@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Image, Text, View } from 'react-native';
-import privateAPI from '../../../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 
 const YourComponent = () => {
   const [platformData, setPlatformData] = useState([]);

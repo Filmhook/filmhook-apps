@@ -13,14 +13,14 @@ import { AntDesign } from '@react-native-vector-icons/ant-design';
 import { Dimensions } from 'react-native';
 import StepIndicator from 'react-native-step-indicator';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../redux/stepSlice'; // adjust path
-import { setStep } from '../../redux/stepSlice';
+import { nextStep } from '../../state/redux/stepSlice'; // adjust path
+import { setStep } from '../../state/redux/stepSlice';
 import { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { useRoute } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
-import { updateStepField } from '../../redux/slices/formSlice';
+import { updateStepField } from '../../state/redux/formSlice';
 const labels = [
   'Agree',
   'Shooting Property',

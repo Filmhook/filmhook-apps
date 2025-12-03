@@ -9,10 +9,10 @@ import {
 } from 'react-native-responsive-dimensions';
 import { Checkbox } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import PublicAPI from '../api/publicAPI';
-import privateAPI from '../api/privateAPI';
+import PublicAPI from '../../api/publicAPI';
+import privateAPI from '../../api/privateAPI';
 import axios from 'axios';
-import { Images } from '../../src/constants/assetsImports';
+import { Images } from './../../constants/assetsImports';
 
 const IndustryUpdateTwo = () => {
   const navigation = useNavigation();
@@ -351,15 +351,15 @@ const IndustryUpdateTwo = () => {
                             >
                               {tempData[industries].platforms[platformInx].professions[profInx]
                                 .active && (
-                                <View
-                                  style={{
-                                    width: 10,
-                                    height: 10,
-                                    borderRadius: 5,
-                                    backgroundColor: 'black',
-                                  }}
-                                />
-                              )}
+                                  <View
+                                    style={{
+                                      width: 10,
+                                      height: 10,
+                                      borderRadius: 5,
+                                      backgroundColor: 'black',
+                                    }}
+                                  />
+                                )}
                             </TouchableOpacity>
                           </ImageBackground>
                         </View>

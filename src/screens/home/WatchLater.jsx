@@ -11,13 +11,13 @@ import {
   ToastAndroid,
 } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { Images } from '../../../../src/constants/assetsImports';
-import { DEFAULT_PAGE_SIZE } from '../../../../src/constants/constants.js';
-import { LinkPostServices } from '../../../../src/hooks/services.js';
-import { getUserId } from '../../../../src/utils/utils.js';
-import { ThemeContext } from '../../../theme/ThemeProvider.js';
-import PostContainer from '../PostContainer.js';
-import privateAPI from '../../../api/privateAPI.js';
+import { Images } from '../../constants/assetsImports';
+import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants.js';
+import { LinkPostServices } from '../../../src/hooks/services.js';
+import { getUserId } from '../../../src/utils/utils.js';
+import { ThemeContext } from '../../theme/ThemeProvider.jsx';
+import PostContainer from '../home/PostContainer.jsx';
+import privateAPI from '../../api/privateAPI.js';
 
 export default function WatchLater() {
   const { width } = useWindowDimensions();

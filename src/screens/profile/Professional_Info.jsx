@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useState, memo } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { memo, useCallback, useEffect, useState } from 'react';
 import {
-  Alert,
   ActivityIndicator,
+  Alert,
   FlatList,
   Image,
   StyleSheet,
@@ -10,15 +11,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import ModalLib from 'react-native-modal';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import privateAPI from '../../../api/privateAPI';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+  responsiveWidth
 } from 'react-native-responsive-dimensions';
+import privateAPI from '../../api/privateAPI';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { Images } from '../../constants/assetsImports';
 
 const RELIGIONS = [
   'Christianity',
@@ -107,10 +106,10 @@ const ListColumn = ({
                       placeholderTextColor={'black'}
                     />
                     <TouchableOpacity onPress={() => onSaveEdit(index)} style={{ marginLeft: 8 }}>
-                      <Icon name="check" size={20} color="green" />
+                      <Ionicons name="check" size={20} color="green" />
                     </TouchableOpacity>
                     <TouchableOpacity onPress={onCancelEdit} style={{ marginLeft: 10 }}>
-                      <Icon name="close" size={20} color="red" />
+                      <Ionicons name="close" size={20} color="red" />
                     </TouchableOpacity>
                   </View>
                 ) : (
@@ -126,7 +125,7 @@ const ListColumn = ({
                       <Text style={styles.displayText}>{value}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => onDelete(index)} style={{ marginLeft: 12 }}>
-                      <Icon name="trash" size={18} color="red" />
+                      <Ionicons name="trash" size={18} color="red" />
                     </TouchableOpacity>
                   </View>
                 )
@@ -504,12 +503,12 @@ export default function Professionalinfo({ userId }) {
       <View style={styles.bio_title}>
         <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleExpanded}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Icon name="user" size={20} color="black" style={{ marginRight: 14 }} />
+            <Ionicons name="user" size={20} color="black" style={{ marginRight: 14 }} />
             <Text style={styles.bio_title_text}>PERSONAL INFORMATION</Text>
           </View>
           <View style={styles.downArrowContainer}>
             <Image
-              source={require('../../../Assets/Userprofile_And_Fonts/update/down-arrow.png')}
+              source={Images.down_arrow}
               style={[styles.downArrow, expanded ? null : { transform: [{ rotate: '-90deg' }] }]}
             />
           </View>
@@ -519,7 +518,7 @@ export default function Professionalinfo({ userId }) {
       {expanded && (
         <View style={{ paddingHorizontal: 6 }}>
           <View style={{ alignSelf: 'flex-end' }}>
-            {userId == ownerId && (
+            {userId === ownerId && (
               <TouchableOpacity onPress={isEditing ? handleUpdatePersonalInfo : toggleEditing}>
                 <Text style={styles.editButton}>{isEditing ? 'Save' : 'Edit'}</Text>
               </TouchableOpacity>
@@ -540,7 +539,7 @@ export default function Professionalinfo({ userId }) {
                 <Text style={styles.displayText}>
                   {religion || (isEditing ? 'Select Religion' : 'Not Specified')}
                 </Text>
-                {isEditing && <Icon name="chevron-down" size={18} color="black" />}
+                {isEditing && <Ionicons name="chevron-down" size={18} color="black" />}
               </View>
             </TouchableOpacity>
 
@@ -581,7 +580,7 @@ export default function Professionalinfo({ userId }) {
                 <Text style={styles.displayText}>
                   {marital || (isEditing ? 'Select Status' : 'Not Specified')}
                 </Text>
-                {isEditing && <Icon name="chevron-down" size={18} color="black" />}
+                {isEditing && <Ionicons name="chevron-down" size={18} color="black" />}
               </View>
             </TouchableOpacity>
 

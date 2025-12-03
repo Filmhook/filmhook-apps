@@ -19,7 +19,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import ChangePasswordScreen from './ChangePasswordScreen';
 import NearBy from './NearBy';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 // pinnedprofile ===========
 function PinnedProfile() {

@@ -1,14 +1,12 @@
-import { StyleSheet, Text, View, TouchableOpacity, FlatList, Dimensions } from 'react-native';
-import React, { useEffect, useRef, useCallback, useContext } from 'react';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep, setStep } from '../../redux/stepSlice'; // adjust path
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { useState } from 'react';
 import privateAPI from '../../api/privateAPI';
-import { updateStepField } from '../../redux/slices/formSlice';
+import { updateStepField } from '../../state/redux/formSlice';
+import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const labels = [
   'Agree',
@@ -134,13 +132,13 @@ const ShootingLocationPostNew = () => {
                 style={styles.icon}
               />
             ) : (
-              <Icon name="home-outline" size={30} color="#00A2E8" style={styles.icon} />
+              <MaterialDesignIcons name="home-outline" size={30} color="#00A2E8" style={styles.icon} />
             )}
             <View style={styles.textContainer}>
               <Text style={[styles.title, { color }]}>{item.name}</Text>
               <Text style={[styles.description, { color }]}>{item.description}</Text>
             </View>
-            <Icon name="chevron-forward" size={25} color={color} style={styles.arrowIcon} />
+            <MaterialDesignIcons name="chevron-forward" size={25} color={color} style={styles.arrowIcon} />
           </TouchableOpacity>
         ))}
       </View>

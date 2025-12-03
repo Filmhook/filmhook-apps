@@ -7,10 +7,10 @@ import {
 } from 'react-native-responsive-dimensions';
 import { TouchableOpacity } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import privateAPI from '../../../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 import { Linking } from 'react-native';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { Images } from '../../constants/assetsImports';
 
 const ReportMailSignIn = () => {
   const [data, setData] = useState('');

@@ -1,37 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  View,
-  TextInput,
-  Button,
-  TouchableOpacity,
   Dimensions,
-  Text,
-  StyleSheet,
-  ImageBackground,
   Image,
+  ImageBackground,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
 
-import {
-  getAuth,
-  initializeAuth,
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-} from 'firebase/auth';
 
-import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
 // import app from '../../../../FirebaseConfig';
-import { collection, doc, documentId, getDoc, getFirestore } from 'firebase/firestore';
+import { Alert } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import PublicAPI from '../../../api/publicAPI';
-import { Alert } from 'react-native';
-import { resolve } from 'path';
-import { Images } from '../../../../src/constants/assetsImports';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from '../../constants/assetsImports';
 
 const width = Dimensions.get('screen').width;
 const height = Dimensions.get('screen').height;
@@ -111,7 +101,7 @@ export default function SignUp_Login() {
 
       // Log stored values for verification
       const storedJwt = await AsyncStorage.getItem('jwt');
-      const storedId = await AsyncStorage.getItem('id');
+      const storedId = await AsyncStorage.getItem('userId');
 
       console.log('Stored JWT token:', storedJwt);
       console.log('Stored ID:', storedId);
@@ -206,7 +196,7 @@ export default function SignUp_Login() {
         </View>
 
         <View style={styles.boxContent}>
-          {/* <Icon name="envelope" size={responsiveFontSize(5)} color="gray" style={styles.icon} /> */}
+          {/* <MaterialDesignIcons name="envelope" size={responsiveFontSize(5)} color="gray" style={styles.icon} /> */}
           <ImageBackground
             style={styles.inputContainer}
             source={Images.newBoxImage}
@@ -231,7 +221,7 @@ export default function SignUp_Login() {
             source={Images.newBoxImage}
             resizeMode="stretch"
           >
-            {/* <Icon name="lock" size={20} color="gray" style={styles.icon} /> */}
+            {/* <MaterialDesignIcons name="lock" size={20} color="gray" style={styles.icon} /> */}
 
             {/* <TextInput
               placeholder="Password"

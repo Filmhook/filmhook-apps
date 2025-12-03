@@ -11,10 +11,10 @@ import {
 } from 'react-native';
 import * as Progress from 'react-native-progress';
 import { pick, types } from '@react-native-documents/picker';
-import { Images } from '../../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { responsiveFontSize, responsiveHeight } from 'react-native-responsive-dimensions';
-import privateAPI from '../../../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 // import PhotoEditor from '@baronha/react-native-photo-editor';
 import { Modal } from 'react-native';
 import Video from 'react-native-video';

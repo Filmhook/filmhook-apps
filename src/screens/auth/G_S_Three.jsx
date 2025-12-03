@@ -28,7 +28,7 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Images } from '../../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 export default function SignUpThree({ route }) {
   const [show, setShow] = useState(false);
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
 //           style={styles.input}
 //         />
 //         <TouchableOpacity onPress={toggleShowPassword} style={styles.eyeIcon}>
-//           {showPassword ? <Image source={require("../../../Assets/SignIn&Up_And_Font/password_eye_show.png")}  style={styles.eyeIconImage} /> : <Image source={Images.eye} style={styles.eyeIconImage} />}
+//           {showPassword ? <Image source={Images.password_eye_show}  style={styles.eyeIconImage} /> : <Image source={Images.eye} style={styles.eyeIconImage} />}
 //         </TouchableOpacity>
 
 //         <TextInput

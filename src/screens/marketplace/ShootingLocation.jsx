@@ -1,32 +1,30 @@
-import React, { useCallback, useEffect, useState, useRef, useContext } from 'react';
+import FastImage from '@d11/react-native-fast-image';
+import { AntDesign } from '@react-native-vector-icons/ant-design';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { useNavigation } from '@react-navigation/native';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  FlatList,
-  TextInput,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-  Linking,
   Alert,
   Animated,
   Easing,
+  FlatList,
+  Image,
+  Linking,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { Calendar } from 'react-native-calendars';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useNavigation } from '@react-navigation/native';
 import privateApi from '../../api/privateAPI';
-import { blue } from 'react-native-reanimated/lib/typescript/reanimated2/Colors';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { AntDesign } from '@react-native-vector-icons/ant-design';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import FastImage from '@d11/react-native-fast-image';
+import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../../src/constants/assetsImports';
 const ShootingLocationPage = () => {
   const [searchText, setSearchText] = useState('');
   const [filteredData, setFilteredData] = useState([]);
@@ -176,7 +174,7 @@ const ShootingLocationPage = () => {
         }}
       >
         <View style={styles.searchBar}>
-          <Icon name="search" size={20} color="gray" style={styles.icon} />
+          <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
           <TextInput
             style={[styles.input, { fontSize: 18 }]}
             placeholder="Search Locations"
@@ -307,7 +305,7 @@ const ShootingLocationPage = () => {
                         style={{ flexDirection: 'row', alignItems: 'center' }}
                       >
                         {/* <Image
-                          source={require('../../Assets/AllSearch_Icon_And_Fonts/book.png')}
+                          source={Images.book}
 
                           style={{
                             width: responsiveWidth(5),

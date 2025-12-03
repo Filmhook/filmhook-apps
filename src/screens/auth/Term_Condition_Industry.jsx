@@ -8,7 +8,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import { TextInput } from 'react-native-paper';
-import { Images } from '../../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const Terms_Conditions_Industry = () => {
   const navigation = useNavigation();

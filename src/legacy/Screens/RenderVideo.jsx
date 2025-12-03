@@ -13,7 +13,7 @@ import { Feather } from '@react-native-vector-icons/feather';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import { t } from 'i18next';
 import { Image } from 'react-native';
-import { Images } from '../../src/constants/assetsImports';
+import { Images } from './../../constants/assetsImports';
 
 const RenderVideo = ({
   itemFile,

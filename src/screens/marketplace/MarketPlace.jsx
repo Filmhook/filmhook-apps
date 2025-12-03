@@ -1,16 +1,14 @@
+import { useNavigation } from '@react-navigation/native';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-  View,
+  Easing,
+  ImageBackground,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  Image,
-  ImageBackground,
-  Easing,
+  View
 } from 'react-native';
-import React, { useState, useEffect, useRef, useContext } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -22,10 +20,10 @@ import BuyProducts from './BuyProducts';
 import RentalProducts from './RentalProducts';
 
 import { AntDesign } from '@react-native-vector-icons/ant-design';
-import FastImage from '@d11/react-native-fast-image';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { Animated } from 'react-native';
+import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../../src/constants/assetsImports';
 
 const MarketPlace = () => {
   const navigation = useNavigation();
@@ -165,7 +163,7 @@ const MarketPlace = () => {
           }}
         >
           <TouchableOpacity onPress={() => handleSearchApi(searchText)}>
-            <Icon
+            <MaterialDesignIcons
               name="search"
               size={20}
               color="gray"
@@ -264,7 +262,7 @@ const MarketPlace = () => {
 
         {/* <TouchableOpacity style={style.floatingButton} onPress={handleFloatingButtonPress}>
           <Image
-            source={require('../../Assets/Audition_Icons_Fonts/write_icon_148501-removebg.png')}
+            source={Images.write_icon_148501-removebg}
             style={style.floatingButtonIcon}
           />
         </TouchableOpacity>
@@ -409,7 +407,7 @@ export default MarketPlace;
 //       <View style={styles.card}>
 //         <Image source={{ uri: item.imageUrl }} style={styles.image} />
 //         <TouchableOpacity onPress={() => toggleFavorite(item.id)} style={styles.heartIcon}>
-//           <Icon
+//           <MaterialDesignIcons
 //             name={isFavorite ? 'heart' : 'heart-outline'}
 //             size={24}
 //             color={isFavorite ? 'red' : 'gray'}

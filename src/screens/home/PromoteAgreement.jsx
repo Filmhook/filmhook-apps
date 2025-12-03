@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback, useContext } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, FlatList } from 'react-native';
-import { ThemeContext } from '../../../theme/ThemeProvider';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const PromoteAgreement = ({ navigation }) => {
   const [agreed, setAgreed] = useState(false);

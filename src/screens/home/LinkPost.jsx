@@ -11,14 +11,14 @@ import {
 } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { Feather } from '@react-native-vector-icons/feather';
-import { Images } from '../../../../src/constants/assetsImports';
-import { DEFAULT_PAGE_SIZE } from '../../../../src/constants/constants.js';
-import { HomescreenServices } from '../../../../src/hooks/services.js';
-import { getUserId } from '../../../../src/utils/utils.js';
-import { ThemeContext } from '../../../theme/ThemeProvider.js';
-import PostContainer from '../PostContainer.js';
+import { Images } from '../../constants/assetsImports';
+import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants';
+import { HomescreenServices } from '../../../src/hooks/services';
+import { getUserId } from '../../../src/utils/utils';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import PostContainer from '../home/PostContainer';
 import { useNavigation } from '@react-navigation/native';
-import privateAPI from '../../../api/privateAPI.js';
+import privateAPI from '../../api/privateAPI.js';
 import { ToastAndroid } from 'react-native';
 
 export default function LinkPost() {

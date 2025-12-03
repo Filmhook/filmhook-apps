@@ -1,18 +1,17 @@
-import { ImageBackground, StyleSheet, TextInput } from 'react-native';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import React, { useState, useEffect, useContext } from 'react';
-import { View, TouchableOpacity, Text, ScrollView, Image } from 'react-native';
-import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
-import { Checkbox } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import PublicAPI from '../../../api/publicAPI';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import axios from 'axios';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
+import React, { useContext, useEffect, useState } from 'react';
+import { Image, ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Checkbox } from 'react-native-paper';
+import {
+    responsiveFontSize,
+    responsiveHeight,
+    responsiveWidth,
+} from 'react-native-responsive-dimensions';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const Industry_S_Confirm = () => {
   const navigation = useNavigation();
@@ -520,7 +519,7 @@ const styles = StyleSheet.create({
 // import { Checkbox } from 'react-native-paper';
 // import AsyncStorage from '@react-native-async-storage/async-storage';
 // import { useNavigation, useRoute } from "@react-navigation/native";
-// import PublicAPI from '../../../api/publicAPI';
+// import PublicAPI from '../../api/publicAPI';
 // import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 
 // const Industry_S_Confirm = () => {
@@ -629,7 +628,7 @@ const styles = StyleSheet.create({
 //             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: responsiveHeight(6) }}>
 //                 <View style={{ height: responsiveHeight(14), width: responsiveWidth(89), marginBottom: responsiveHeight(5), flexDirection: 'row', position: 'relative', }}>
 //                     <Image style={{ height: responsiveHeight(15.2), width: responsiveWidth(30), alignSelf: 'center' }} source={Images.FH_logos} resizeMode="stretch" />
-//                     <Image style={{ height: responsiveHeight(6.2), width: responsiveWidth(65), position: 'absolute', left: responsiveWidth(15), top: responsiveHeight(8) }} source={require('../../../Assets/Login_page/Film_hook_name.png')} resizeMode="stretch" />
+//                     <Image style={{ height: responsiveHeight(6.2), width: responsiveWidth(65), position: 'absolute', left: responsiveWidth(15), top: responsiveHeight(8) }} source={Images.Film_hook_name} resizeMode="stretch" />
 //                     <Text style={{ color: 'blue', fontWeight: 'bold', position: 'absolute', left: responsiveWidth(60), top: responsiveHeight(14) }}> Industry User</Text>
 //                 </View>
 //                 {Object.keys(tempData).map((industries) => (

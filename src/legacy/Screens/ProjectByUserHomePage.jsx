@@ -1,6 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
-import Profession from '../screens/profile/ProfileMain/Profession';
+import { StyleSheet } from 'react-native';
 import { useRoute } from '@react-navigation/native';
+import Profession from '../../screens/profile/Profession';
 
 const ProjectByUserHomePage = () => {
   const route = useRoute();

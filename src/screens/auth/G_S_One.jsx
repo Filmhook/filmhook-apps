@@ -27,8 +27,8 @@ import DropDownPicker from 'react-native-dropdown-picker';
 import { Calendar } from 'react-native-calendars';
 
 import { Picker } from '@react-native-picker/picker';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { Images } from '../../constants/assetsImports';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export default function SignUpOne() {

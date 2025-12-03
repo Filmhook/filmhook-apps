@@ -1,13 +1,11 @@
 // components/AuditionList.js
-import React, { useEffect, useState } from 'react';
-import { FlatList, View, Image, Text, StyleSheet, ActivityIndicator } from 'react-native';
-import { Images } from '../constants/assetsImports';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { TouchableOpacity } from 'react-native';
-import { AuditionServices } from '../hooks/services';
-import { Share, Linking } from 'react-native';
-import { formatDate, formatDateToDDMMYYY, getUserId } from '../utils/utils';
 import { useNavigation } from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Images } from '../constants/assetsImports';
+import { AuditionServices } from '../hooks/services';
+import { getUserId } from '../utils/utils';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const AuditionList = ({ fetchData, header }) => {
   const navigation = useNavigation();
@@ -236,7 +234,7 @@ const AuditionList = ({ fetchData, header }) => {
                     }
                   }}
                 >
-                  <Icon
+                  <MaterialIcons
                     name={likedItems[item.teamNeeds?.[0]?.id] ? 'heart' : 'heart-outline'}
                     size={26}
                     color="#E91E63"
