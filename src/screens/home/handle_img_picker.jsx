@@ -308,7 +308,8 @@ const Handle_img_picker = () => {
             fontSize: responsiveFontSize(1.6),
             letterSpacing: 0.5,
             color: color,
-            fontWeight: 500,
+            fontWeight: 500, 
+            
           }}
         >
           {t('PostNew')}

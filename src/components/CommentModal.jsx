@@ -555,7 +555,7 @@ const CommentModal = ({
           {comments && comments.length > 0 ? (
             <ScrollView style={styles.commentsScrollView}>{renderComments(comments)}</ScrollView>
           ) : (
-            <Text style={{ color: color }}>{t('Nocomments')}</Text>
+            <Text style={{ color: "red" }}>{t('Nocomments')}</Text>
           )}
         </View>
       </View>

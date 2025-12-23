@@ -20,10 +20,10 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
 import Handle_img_picker from './../home/handle_img_picker';
 import Postinputnew from './postinputnew';
-import { ThemeContext } from '../../theme/ThemeProvider';
 
 
 export default function StatusPost() {

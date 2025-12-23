@@ -20,6 +20,7 @@ import {
   TextInput,
   ToastAndroid,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View
 } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -146,7 +147,6 @@ const useImageSelection = () => {
 
 const ProfileHeader = ({ imageURL, onPress, isLoading }) => {
   console.log("imageURL============", imageURL);
-
   return (
     <View style={styles.profilPic}>
       <Pressable
@@ -164,7 +164,7 @@ const ProfileHeader = ({ imageURL, onPress, isLoading }) => {
             source={
               imageURL
                 ? { uri: imageURL }
-                : Images.profile3d
+                : Images.Filmhook_UserProfileNew
             }
             style={styles.profileImage}
             resizeMode={FastImage.resizeMode.cover}
@@ -200,7 +200,7 @@ const ProfileStats = ({ userId, followerCount, followingCount, userType, loginUs
         </TouchableOpacity>
       </View>
 
-      {userType === 'Industry User' && loginUserReview && parseFloat(loginUserReview) > 0 && (
+      {userType === 'Industry User' && parseFloat(loginUserReview) > 0 && (
         <View style={{
           flexDirection: 'row',
           bottom: responsiveHeight(3),
@@ -245,7 +245,7 @@ const ProfileStats = ({ userId, followerCount, followingCount, userType, loginUs
 //           source={
 //             isValidFilePath
 //               ? { uri: item.filePath }
-//               : require('../../../Assets/SignIn&Up_And_Font/filmhook.png')
+//               : Images.filmhook
 //           }
 //           style={styles.coverimage}
 //           resizeMode='cover'
@@ -435,21 +435,25 @@ export default function ProfileRoot() {
   const [endPickerVisible, setEndPickerVisible] = useState(false);
   const [loginUserType, setloginUserType] = useState()
   const [loginReview, setloginReview] = useState(0.0);
+  console.log("loginReview======", loginUserType, loginReview)
 
   useEffect(() => {
-    const userType = async () => {
-      const response = await AsyncStorage.getItem('usertype')
-      const review = await AsyncStorage.getItem('review')
-      setloginUserType(response)
-      setloginReview(review)
-
-    }
-    userType()
-  }, [])
+    const fetchUserData = async () => {
+      try {
+        const response = await AsyncStorage.getItem('userType');
+        const review = await AsyncStorage.getItem('review');
+        setloginUserType(response);
+        setloginReview(parseFloat(review) || 0);
+      } catch (e) {
+        console.error('Error reading user data from AsyncStorage', e);
+      }
+    };
+    fetchUserData();
+  }, []);
 
   const navigation = useNavigation();
   const route = useRoute();
-  // console.log(route.params, "<<<<<<<<<<<receiving<<<<<<<")
+  console.log(route.params, "<<<<<<<<<<<receiving<<<<<<<")
   const { backgroundColor, color } = useContext(ThemeContext);
 
   const [userId, setUserId] = useState(route.params?.userId);
@@ -468,42 +472,53 @@ export default function ProfileRoot() {
   }, []);
 
   const handleChat = (userId, userName, profilePicUrl) => {
-    const data = { userId, userName: userName, profilePicUrl };
+    console.log('handleChat called with:', { profilePicUrl });
+
+    const currentReviewRaw = route.params.currentReview;
+    const currentReview = parseFloat(currentReviewRaw) || 0;
     const CurrentUserType = route.params.CurrentUserType;
-    const currentReview = route.params.currentReview;
-    if (loginUserType == "Industry User" && CurrentUserType == "Industry User" && route.params.currentReview > 5) {
-      navigation.navigate('ChatScreen', {
-        data: data
-      })
-    }
-    else if (loginUserType == "Industry User" && parseFloat(currentReview).toFixed(1) > 5) {
-      navigation.navigate('ChatScreen', {
-        data: data
-      })
-    }
-    else if (loginUserType == "Industry User" && CurrentUserType == "Industry User" && parseFloat(currentReview).toFixed(1) > 5) {
-      navigation.navigate('ChatScreen', {
-        data: data
-      })
-    }
-    else if (loginUserType == "Industry User" && CurrentUserType == "Public User") {
-      navigation.navigate('ChatScreen', {
-        data: data
-      })
-    }
-    else if (loginUserType == "Public User" && CurrentUserType == "Public User") {
-      navigation.navigate('ChatScreen', {
-        data: data
-      })
-    }
 
-  }
+    const data = {
+      userId,
+      userName,
+      profilePicUrl: route.params.profilePic,
+      userType: route.params.userType,
+      adminReview: route.params.review,
+    };
+    // console.log(data, ">>>>>>>>>>sending>>>>>>>>>>>")
+    // console.log('Inside handleChat - CurrentUserType:', CurrentUserType);
+    // console.log('Inside handleChat - currentReview (raw and parsed):', currentReviewRaw, currentReview);
+    // console.log('Inside handleChat - loginUserType:', loginUserType);
+    // console.log('Inside handleChat - loginReview:', loginReview);
 
+    if (loginUserType === "Public User" && CurrentUserType === "Public User") {
+      console.log('Case: Public User -> Public User');
+      navigation.navigate('ChatScreen', { data });
+    }
+    else if (loginUserType === "Industry User") {
+      if (loginReview > 5) {
+        console.log('Industry User with review > 5 can message anyone');
+        navigation.navigate('ChatScreen', { data });
+      } else {
+        // loginReview <= 5 case
+        if (CurrentUserType === "Public User" || currentReview <= 5) {
+          console.log('Industry User with review <= 5 can message Public User or Users with review <= 5');
+          navigation.navigate('ChatScreen', { data });
+        } else {
+          console.log('Industry User with review <= 5 cannot message this user');
+          Alert.alert('Cannot Chat', 'Your review rating must be above 5 to message industry users with higher review rating.');
+        }
+      }
+    } else {
+      console.log('No conditions matched - navigation prevented');
+      Alert.alert('Cannot Chat', 'Messaging is allowed only between users of compatible user types and review ratings.');
+    }
+  };
   const [userTypes, setUserTypes] = useState('');
 
   useEffect(() => {
     const jwt = async () => {
-      const userType = await AsyncStorage.getItem('usertype');
+      const userType = await AsyncStorage.getItem('userType');
       setUserTypes(userType);
 
     }
@@ -515,7 +530,7 @@ export default function ProfileRoot() {
     const apiUrl = 'block/addBlock';
 
     try {
-      const userLoginId = await AsyncStorage.getItem('userId');
+      const userLoginId = await getUserId();
       const response = await privateAPI.post(apiUrl, {
         blockedBy: userLoginId,
         blockedUser: userId
@@ -547,7 +562,7 @@ export default function ProfileRoot() {
 
   const handleFollow = async () => {
     try {
-      const senderId = await AsyncStorage.getItem('userId');
+      const senderId = await AsyncStorage.getItem('id');
       const response = await privateAPI.post('friendRequest/saveFriendRequest', {
         followersRequestSenderId: senderId,
         followersRequestReceiverId: userId,
@@ -581,7 +596,7 @@ export default function ProfileRoot() {
 
   const handleUnFollow = async userId => {
     try {
-      await AsyncStorage.getItem('userId')
+      senderId = await AsyncStorage.getItem('userId')
       const response = await privateAPI.put(`friendRequest/updateFriendRequest`, {
         followersRequestSenderId: senderId,
         followersRequestReceiverId: userId
@@ -623,7 +638,7 @@ export default function ProfileRoot() {
       }
       const formattedStartDate = moment(startDate).format('DD-MM-YYYY');
       const formattedEndDate = moment(endDate).format('DD-MM-YYYY');
-      const userIdLogin = await AsyncStorage.getItem('userId')
+      const userIdLogin = await AsyncStorage.getItem('id')
       const response = await privateAPI.post('user/booking/saveBookingRequest', {
         currentUserId: userIdLogin,
         bookingUserId: userId,
@@ -651,25 +666,25 @@ export default function ProfileRoot() {
 
   const handleFloatingButtonClick = () => {
     setShowIcons(!showIcons);
+    console.log(showIcons, "icons state");
   };
-  const items = { username: route.params?.userName, receiverProfilePic: route.params?.CurrentProfile, userType: route.params?.CurrentUserType, adminReview: route.params?.currentReview }
+  const items = { username: route.params.userName, receiverProfilePic: route.params.CurrentProfile, userType: route.params.CurrentUserType, adminReview: route.params.currentReview }
   const handleIconClick = (icon) => {
-    // Implement functionality for each icon
+    setShowIcons(false); // Close the menu first
+
     switch (icon) {
       case 'Icon 1':
-        handleFollow(route.params.userId)
+        handleFollow(route.params.userId);
         break;
       case 'Icon 2':
-        handleUnFollow(route.params.userId)
+        handleUnFollow(route.params.userId);
         break;
-
       case 'Icon 3':
-        pinProfile(route.params.userId)
+        pinProfile(route.params.userId);
         break;
       case 'Icon 4':
-        handleChat(route.params.userId, userDetails.name, route.params.CurrentProfile)
+        handleChat(route.params.userId, userDetails.name, route.params.profilePic, route.params.review, route.params.userType);
         break;
-
       case 'Icon 5':
         navigation.navigate('ProjectByUserHomePage', { userId: route.params.userId, userName: userDetails.name });
         break;
@@ -752,7 +767,7 @@ export default function ProfileRoot() {
         try {
           const response = await UserServices.fetchUserDetails(route.params.userId);
           setUserDetails(response);
-
+          console.log(userDetails, "userdetails)))))))))))))))))))))))))))))")
           // ✅ Fetch all data in parallel
           await Promise.allSettled([
             fetchProfilePicture(),
@@ -1195,7 +1210,7 @@ export default function ProfileRoot() {
 
   return (
     <>
-      {ownerId != userId &&
+      {ownerId !== userId &&
         <TouchableOpacity
           style={styles.floatingButton}
           onPress={handleFloatingButtonClick}>
@@ -1207,48 +1222,60 @@ export default function ProfileRoot() {
         </TouchableOpacity>
       }
       {showIcons && ownerId !== userId && (
-        <View style={styles.iconGrid}>
-          {/* Example icons */}
-          {Array.from({ length: 8 }, (_, index) => (
-            <TouchableOpacity
-              key={index}
-              style={styles.iconContainer}
-              onPress={() => handleIconClick(`Icon ${index + 1}`)}>
-              {/* Replace with your icon images */}
-              {index === 0 && (
-                <FastImage
-                  source={Images.hireNew}
-                  style={styles.iconImage}
-                />
-              )}
-              {index === 1 && (
-                <FastImage
-                  source={Images.pinNew}
-                  style={styles.iconImage}
-                />
-              )}
-              {index === 2 && (
-                <FastImage source={Images.pinNew} style={{ width: 50, height: 32 }} />
-              )}
-              {index === 3 && (
-                <FastImage source={Images.chatNew} style={{ width: 35, height: 35 }} />
-              )}
-              {index === 4 && (
-                <FastImage source={Images.projectNew} style={{ width: 36, height: 35 }} />
-              )}
-              {index === 5 && (
-                <FastImage source={Images.blockNew} style={{ width: 30, height: 30 }} />
-              )}
-              {index === 6 && (
-                <FastImage source={Images.BookingNew} style={styles.iconImage} />
-              )}
-              {index === 7 && (
-                <FastImage source={Images.market} style={styles.iconImage} />
-              )}
-            </TouchableOpacity>
-          ))}
-        </View>
+        <TouchableWithoutFeedback onPress={() => setShowIcons(false)}>
+          <View style={styles.iconGridOverlay}>
+            <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
+              <View style={styles.iconGrid}>
+                {Array.from({ length: 8 }, (_, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    style={styles.iconContainer}
+                    onPress={() => handleIconClick(`Icon ${index + 1}`)}>
+                    {/* Your existing icon code remains unchanged */}
+                    {index === 0 && (
+                      <FastImage
+                        source={Images.hireNew}
+                        style={styles.iconImage}
+                      />
+                    )}
+                    {index === 1 && (
+                      <FastImage
+                        source={Images.hireNew}
+                        style={styles.iconImage}
+                      />
+                    )}
+                    {index === 2 && (
+                      <FastImage source={Images.hireNew}
+                      />
+                    )}
+                    {index === 3 && (
+                      <FastImage source={Images.hireNew}
+                      />
+                    )}
+                    {index === 4 && (
+                      <FastImage source={Images.hireNew}
+                      />
+                    )}
+                    {index === 5 && (
+                      <FastImage source={Images.hireNew}
+                      />
+                    )}
+                    {index === 6 && (
+                      <FastImage source={Images.hireNew}
+                      />
+                    )}
+                    {index === 7 && (
+                      <FastImage source={Images.hireNew}
+                      />
+                    )}
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
       )}
+
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
@@ -1356,8 +1383,8 @@ export default function ProfileRoot() {
               followerCount={profileState.followerCount}
               followingCount={profileState.followingCount}
               userType={userDetails.userType}
-              loginUserReview={userId == ownerId ? loginReview : route.params.currentReview}
-              userId={route.params.userId} // ✅ Pass the profile userId, not the logged-in userId
+              loginUserReview={userId == ownerId ? loginReview : route.params.review || route.params.currentReview}
+              userId={route.params.userId}
             />
           </View>
 
@@ -1381,47 +1408,49 @@ export default function ProfileRoot() {
             animationType="slide"
             transparent={true}
             onRequestClose={() => setShowRequestModal(false)}>
-            <View style={styles.modalContainer}>
-              <View style={styles.modalContent}>
-                <TextInput
-                  style={styles.input}
-                  placeholderTextColor="black"
-                  placeholder="Project Name"
-                  value={projectName}
-                  onChangeText={setProjectName}
-                />
-                <TouchableOpacity onPress={() => setStartPickerVisible(true)}>
-                  <View style={styles.rowContainer}>
-                    <Text style={styles.label}>Start Date:</Text>
-                    <Image
-                      source={Images.BookingNew}
-                      style={styles.calendarIcon}
-                    />
-                    <Text style={styles.dateText}>
-                      {startDate.toLocaleDateString()}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
+            <TouchableWithoutFeedback onPress={() => setShowRequestModal(false)}>
+              <View style={styles.modalContainer}>
+                <View style={styles.modalContent}>
+                  <TextInput
+                    style={styles.input}
+                    placeholderTextColor="black"
+                    placeholder="Project Name"
+                    value={projectName}
+                    onChangeText={setProjectName}
+                  />
+                  <TouchableOpacity onPress={() => setStartPickerVisible(true)}>
+                    <View style={styles.rowContainer}>
+                      <Text style={styles.label}>Start Date:</Text>
+                      <Image
+                        source={Images.BookingNew}
+                        style={styles.calendarIcon}
+                      />
+                      <Text style={styles.dateText}>
+                        {startDate.toLocaleDateString()}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
 
-                <TouchableOpacity onPress={() => setEndPickerVisible(true)}>
-                  <View style={styles.rowContainer}>
-                    <Text style={styles.label}>End Date:</Text>
-                    <Image
-                      source={Images.BookingNew}
-                      style={styles.calendarIcon}
-                    />
-                    <Text style={styles.dateText}>
-                      {endDate.toLocaleDateString()}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
+                  <TouchableOpacity onPress={() => setEndPickerVisible(true)}>
+                    <View style={styles.rowContainer}>
+                      <Text style={styles.label}>End Date:</Text>
+                      <Image
+                        source={Images.BookingNew}
+                        style={styles.calendarIcon}
+                      />
+                      <Text style={styles.dateText}>
+                        {endDate.toLocaleDateString()}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
 
-                <View style={styles.buttonContainer}>
-                  <Button title="Submit" onPress={saveBookingRequest} />
-                  <Button title="Cancel" onPress={handleFormCancel} />
+                  <View style={styles.buttonContainer}>
+                    <Button title="Submit" onPress={saveBookingRequest} />
+                    <Button title="Cancel" onPress={handleFormCancel} />
+                  </View>
                 </View>
               </View>
-            </View>
+            </TouchableWithoutFeedback>
           </Modal>
 
           {startPickerVisible && (
@@ -1487,7 +1516,6 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(2),
     top: responsiveHeight(1),
   },
-
   fullScreenOverlay: {
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
     justifyContent: 'center',
@@ -1670,7 +1698,6 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     marginRight: 10,
   },
-
   buttonText: {
     color: 'white',
     fontSize: 16,
@@ -1832,4 +1859,16 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(2),
     marginTop: responsiveHeight(1),
   },
+  iconGridOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1000,
+  },
+
 })

@@ -12,6 +12,7 @@ import privateAPI from '../../api/privateAPI';
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
 export default function Education({ userId }) {
+  console.log(userId, "routed params userid")
   const [expanded, setExpanded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [school, setSchool] = useState();
@@ -42,7 +43,7 @@ export default function Education({ userId }) {
     };
 
     fetchData();
-  }, []);
+  });
 
   const handleSave = async () => {
     try {

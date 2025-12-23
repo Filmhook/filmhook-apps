@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -57,7 +58,7 @@ export default function Login() {
 
     try {
       // const token = await messaging().getToken();
-      const token = "igjrtjbhjrtjhbjkjrnfjkgtjhb";
+      const token = "ghrththjyjh";
       let processedEmail = email.trim();
 
       if (!processedEmail.endsWith('@gmail.com')) {
@@ -76,7 +77,6 @@ export default function Login() {
       await AsyncStorage.setItem('token', refreshToken);
       await AsyncStorage.setItem('jwt', jwt);
       await AsyncStorage.setItem('mail', emailId);
-      await AsyncStorage.setItem('id', response.data.id.toString());
       await AsyncStorage.setItem('userId', response.data.id.toString());
       await AsyncStorage.setItem('profilePic', response.data.profilePic);
       await AsyncStorage.setItem('fcmToken', token);
@@ -141,30 +141,16 @@ export default function Login() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: 'white' }}>
+    <ScrollView style={styles.scrollView}>
       <View style={[styles.container, { backgroundColor }]}>
         <View style={[styles.formContainer, { backgroundColor }]}>
           <View style={styles.headerContainer}>
             <Image
-              style={{
-                height: responsiveHeight(25),
-                width: responsiveWidth(41),
-                alignSelf: 'center',
-              }}
+              style={styles.logo}
               source={Images.FH_logos}
             />
           </View>
-          <View
-            style={{
-              height: responsiveHeight(7),
-              width: responsiveWidth(85),
-              marginBottom: responsiveHeight(2),
-              justifyContent: 'center',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              bottom: responsiveHeight(1),
-            }}
-          >
+          <View style={styles.imageContainer}>
             <Image
               style={{
                 height: responsiveHeight(7),
@@ -199,58 +185,37 @@ export default function Login() {
             />
             <TouchableOpacity
               onPress={toggleShowPassword}
-              style={{
-                position: 'absolute',
-                right: responsiveWidth(6),
-                height: responsiveHeight(2.8),
-                width: responsiveWidth(7),
-                top: 20,
-              }}
+              style={styles.showPassword}
             >
               {showPassword ? (
                 <Image
                   source={Images.password_eye}
-                  style={{ width: '100%', height: '100%', tintColor: '#00a2e8' }}
+                  style={styles.eyeIcon}
                 />
               ) : (
                 <Image
                   source={Images.eye}
-                  style={{ width: '100%', height: '100%', tintColor: '#00a2e8' }}
+                  style={styles.eyeIcon}
                 />
               )}
             </TouchableOpacity>
           </View>
           {passwordError ? <Text style={styles.errorText}>{passwordError}</Text> : null}
 
-          <View
-            style={{
-              width: responsiveWidth(85),
-              alignItems: 'center',
-              flexDirection: 'row',
-              justifyContent: 'space-around',
-              columnGap: responsiveWidth(5),
-            }}
-          >
-            <TouchableOpacity
+          <View style={styles.options}>
+            <Pressable
               onPress={() => navigation.navigate('SignUpOne')}
               style={styles.creatAccParant}
             >
               <Text style={styles.signUpButtonText}>Create an Account</Text>
-            </TouchableOpacity>
-            <Text style={{ fontSize: responsiveFontSize(2), fontWeight: 'bold', color }}>|</Text>
+            </Pressable>
+            <Text>|</Text>
             <TouchableOpacity style={styles.forgotPasswordButton} onPress={handle_forgotpass}>
               <Text style={styles.signUpButtonText}>Forgot Password?</Text>
             </TouchableOpacity>
           </View>
 
-          <View
-            style={{
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginTop: 20,
-              rowGap: responsiveHeight(16),
-            }}
-          >
+          <View style={styles.loginButtonContainer}>
             <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
               {isLoading ? (
                 <ActivityIndicator size="small" color="white" />
@@ -269,11 +234,47 @@ export default function Login() {
           </View>
         </View>
       </View>
-    </ScrollView>
+    </ScrollView >
   );
 }
 
 const styles = StyleSheet.create({
+  loginButtonContainer: {
+    width: "100%",
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 20,
+    rowGap: responsiveHeight(16),
+  },
+  options: {
+    width: "100%",
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  eyeIcon: { width: '100%', height: '100%', tintColor: '#00a2e8' },
+  showPassword: {
+    position: 'absolute',
+    right: responsiveWidth(6),
+    height: responsiveHeight(2.8),
+    width: responsiveWidth(7),
+    top: 20,
+  },
+  view: {
+    height: responsiveHeight(7),
+    width: responsiveWidth(85),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    bottom: responsiveHeight(1),
+  },
+  logo: {
+    height: responsiveHeight(25),
+    width: responsiveWidth(41),
+    alignSelf: 'center',
+  },
+  scrollView: { flex: 1, backgroundColor: 'white' },
   container: {
     flex: 1,
     alignItems: 'center',

@@ -6,6 +6,7 @@ import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimen
 
 import { useProfilePicture } from '../hooks/useProfilePicture';
 import { ThemeContext } from '../theme/ThemeProvider';
+import { getUserId } from '../utils/utils';
 import ProfileTab from './ProfileTab';
 import TabIcon from './TabIcon';
 
@@ -15,7 +16,29 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
     const animationRefs = useRef([]);
 
     const handleTabPress = useCallback(
-        (route, index) => {
+        async (route, index) => {
+            const tabInfo = tabConfig[index];
+            const isProfileTab = tabInfo?.isProfile;
+
+            // If this is the profile tab, navigate with params
+            if (isProfileTab) {
+                const userId = await getUserId();
+                navigation.navigate('ProfileRoot', { userId });
+                // optionally trigger animation
+                if (animationRefs.current[index]) {
+                    animationRefs.current[index].animate(
+                        {
+                            0: { scale: 0.8, rotate: '0deg', opacity: 0.7 },
+                            0.3: { scale: 1.2, rotate: '10deg', opacity: 1 },
+                            0.6: { scale: 1.1, rotate: '-10deg', opacity: 1 },
+                            1: { scale: 1, rotate: '0deg', opacity: 1 },
+                        },
+                        600
+                    );
+                }
+                return;
+            }
+
             const event = navigation.emit({
                 type: 'tabPress',
                 target: route.key,

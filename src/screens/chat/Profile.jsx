@@ -16,7 +16,6 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { getUserId } from '../../../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
 import { SkeletonList } from '../../components/SkeletonLoader';
 import TruncateText from '../../components/TruncateText';
@@ -24,6 +23,7 @@ import { Images } from '../../constants/assetsImports';
 import { ChatServices, UserServices } from '../../hooks/services';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { getUserId } from '../../utils/utils';
 
 export default function Chatprofiles() {
   const [items, setItems] = useState([]);
@@ -37,26 +37,27 @@ export default function Chatprofiles() {
   const [loading, setLoading] = useState(true);
   const [profilepic, setProfilepic] = useState(undefined);
   const [userId, setUserId] = useState(null);
-  const [review, setReview] = useState();
+  const [review, setReview] = useState(0);
   const [userType, setUserType] = useState();
+
+  console.log("usertype fetchUserDetails before----", userId, typeof userId)
 
   useEffect(() => {
     const fetchProfileData = async () => {
       try {
         const pic = await AsyncStorage.getItem('profilePic');
-        setUserId(userId);
+        const userid = await getUserId()
+        setUserId(userid);
         setProfilepic(pic || null);
       } catch (error) {
         console.error('Error loading profile info:', error);
       }
     };
-
     const fetchUserDetails = async () => {
       try {
         const response = await UserServices.getUsersById(userId);
-        console.log(response, "---------------------------------")
         setProfilepic(response.data.profilePicOutput.filePath);
-        setReview(response.data.adminReview.toFixed(1));
+        setReview(parseFloat(Number(response.data.adminReview).toFixed(1)));
         setUserType(response.data.userType);
       } catch (error) {
         console.error(error);

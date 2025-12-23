@@ -1,18 +1,15 @@
+import { Feather } from '@react-native-vector-icons/feather';
+import { useEffect, useRef, useState } from 'react';
 import {
-  Pressable,
-  ImageBackground,
-  View,
-  Text,
   ActivityIndicator,
-  Modal,
   BackHandler,
+  Image,
+  Modal,
+  Pressable,
+  Text,
+  View
 } from 'react-native';
 import Video from 'react-native-video';
-import { useState, useEffect, useRef } from 'react';
-import { Feather } from '@react-native-vector-icons/feather';
-import { createThumbnail } from 'react-native-create-thumbnail';
-import { t } from 'i18next';
-import { Image } from 'react-native';
 import { Images } from './../../constants/assetsImports';
 
 const RenderVideo = ({

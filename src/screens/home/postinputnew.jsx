@@ -1,14 +1,14 @@
-import { StyleSheet, Text, TextInput, TouchableOpacity, View, Pressable } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import React, { useContext } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useNavigation } from '@react-navigation/native';
-import UploadPhotos from './UploadPhotos';
-import { useTranslation } from 'react-i18next';
 import { ThemeContext } from './../../theme/ThemeProvider';
+import UploadPhotos from './UploadPhotos';
 
 const Postinputnew = () => {
   const navigation = useNavigation();

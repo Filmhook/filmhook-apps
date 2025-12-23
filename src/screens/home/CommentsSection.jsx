@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useState } from 'react';
+import { Image, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import {
-  responsiveWidth,
   responsiveHeight,
-  responsiveFontSize,
+  responsiveWidth
 } from 'react-native-responsive-dimensions';
 import privateApi from '../../api/privateAPI'; // Adjust import as per your API file structure
 import { Images } from '../../constants/assetsImports';
@@ -428,7 +427,7 @@ const CommentsSection = ({ postId, item }) => {
           ))}
         </ScrollView>
       ) : (
-        <Text>No comments yet.</Text>
+        <Text>No comment.</Text>
       )}
       <View style={styles.commentInputContainer}>
         <TextInput
