@@ -23,6 +23,8 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { getUserId } from '../../utils/utils';
+import FontAwesome5 from '@react-native-vector-icons/fontawesome5';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
 const InfoRow = ({ label, children }) => (
   <View
     style={{
@@ -197,7 +199,7 @@ const BodyMeasurement = ({ userId }) => {
         <View style={styles.bio_title}>
           <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleExpanded}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <MaterialDesignIcons name="male" size={20} color="black" style={styles.sectionIcon} />
+              <FontAwesome name="male" size={20} color="black" style={styles.sectionIcon} />
               <Text style={styles.bio_title_text}>BODY MEASUREMENT</Text>
             </View>
             <View style={styles.downArrowContainer}>

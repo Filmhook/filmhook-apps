@@ -196,7 +196,7 @@ import Termsofservice from '../screens/settings/Termsofservice';
 import TermsofUse from '../screens/settings/TermsofUse';
 import Verification_Issus from '../screens/settings/Verification_Issus';
 import UserProfile from "./../../src/legacy/Screens/UserProfile.jsx";
-import Industry_Ack from './../../src/screens/auth/Acknowledgement.jsx';
+// import Industry_Ack from './../../src/screens/auth/Acknowledgement.jsx';
 import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
 import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
 import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
@@ -228,10 +228,10 @@ import Terms_Conditions from './../../src/screens/auth/TermsAndConditions.jsx';
 import RetryPaymentScreen from './../legacy/Screens/RetryPaymentScreen.jsx';
 import ShootingLocationChatList from './../legacy/Screens/ShootingLocationChatList.jsx';
 import ShootingLocationFullView from './../legacy/Screens/ShootingLocationFullView.jsx';
+import Tabbar from './../navigation/tabbar.jsx';
 import PostDetails from './../screens/home/PostDetails';
 import NotificationScreen from './../screens/notifications/NotificationScreen.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
-import Tabbar from './Tabbar.jsx';
 
 const Stack = createNativeStackNavigator();
 
@@ -456,7 +456,6 @@ export default function Appnavigator() {
         <Stack.Screen component={Industry_S_Three} name="IndustryThree" />
         <Stack.Screen component={Industry_S_Four} name="IndustryFour" />
         <Stack.Screen component={Industry_S_Five} name="IndustryFive" />
-        <Stack.Screen component={Industry_Ack} name="IndustryAck" />
         <Stack.Screen component={Subscription} name="Subscription" />
         <Stack.Screen component={Terms_Conditions} name="Terms&Conditions" />
         <Stack.Screen name="SignUpLogin" component={SignUp_Login} />

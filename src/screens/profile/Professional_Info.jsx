@@ -16,8 +16,9 @@ import {
   responsiveWidth
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { Images } from '../../constants/assetsImports';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
 
 const RELIGIONS = [
   'Christianity',
@@ -79,8 +80,8 @@ const ListColumn = ({
   newValue,
   onChangeNew,
   onAddConfirm,
-  onDelete = () => {},
-  onEdit = () => {},
+  onDelete = () => { },
+  onEdit = () => { },
   editIndex,
   editValue,
   onChangeEdit,
@@ -503,7 +504,7 @@ export default function Professionalinfo({ userId }) {
       <View style={styles.bio_title}>
         <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleExpanded}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Ionicons name="user" size={20} color="black" style={{ marginRight: 14 }} />
+            <FontAwesome name="user" size={20} color="black" style={{ marginRight: 14 }} />
             <Text style={styles.bio_title_text}>PERSONAL INFORMATION</Text>
           </View>
           <View style={styles.downArrowContainer}>

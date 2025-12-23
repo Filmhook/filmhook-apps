@@ -1,15 +1,13 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-
-import Tabbar from '../../navigation/Tabbar';
+import Tabbar from '../../navigation/tabbar';
 import ProfileRoot from '../profile/ProfileRoot';
 import ChangePasswordScreen from '../settings/ChangePasswordScreen';
-import Industry_Ack from './Acknowledgement';
 import General_Ack from './AcknowledgrmentGeneral';
 import Forgetpass from './ForgotPassword';
 import ForgotPasswordsecondpage from './ForgotPasswordsecondpage';
 import SignUpCountry from './G_S_Country';
 import SignUpDob from './G_S_Dob';
-import SignUpOne from './G_S_One';
+import SignUpOne from './CreatAccount';
 import SignUpThree from './G_S_Three';
 import SignUpTwo from './G_S_Two';
 import Industry_S_Confirm from './I_S_Confirm';
@@ -67,7 +65,6 @@ export default function SignUpRoot() {
         name="IndustryFive"
         options={{ headerShown: false }}
       />
-      <Stack.Screen component={Industry_Ack} name="IndustryAck" options={{ headerShown: false }} />
       <Stack.Screen component={Subscription} name="Subscription" options={{ headerShown: false }} />
       <Stack.Screen
         component={Terms_Conditions}

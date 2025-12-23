@@ -1,4 +1,4 @@
-import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
 import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
@@ -33,7 +33,7 @@ export default function CurrentIndustry({ userId }) {
       <View style={style.bio_title}>
         <TouchableOpacity style={style.bio_title_touchable} onPress={toggleExpanded}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <FontAwesome5 name="film" size={20} color="black" style={{ marginRight: 10 }} />
+            <FontAwesome name="film" color="#000" size={16} />
             <Text style={style.bio_title_text}>CURRENTLY WORKING INDUSTRY</Text>
           </View>
           <View style={style.downArrowContainer}>
@@ -102,6 +102,7 @@ const style = StyleSheet.create({
     width: responsiveWidth(70),
     textAlign: 'left',
     right: 2,
+    marginLeft: 15
   },
   downArrowContainer: {
     width: responsiveWidth(6),
