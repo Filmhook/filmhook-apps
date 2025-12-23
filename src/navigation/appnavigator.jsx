@@ -126,9 +126,10 @@ import GoLiveHost from '../screens/home/GoLiveHost';
 import HomeRoot from '../screens/home/HomeRoot';
 import LinkPost from '../screens/home/LinkPost';
 import PaymentHome from '../screens/home/PaymentHome';
-import Postcontainer from '../screens/home/Postcontainer.js';
+// import Postcontainer from '../screens/home/Postcontainer.js';
 import Postfeedcontainor from '../screens/home/postfeedcontainor';
 import Postinputnew from '../screens/home/postinputnew';
+import PostNewContainer from '../screens/home/PostNewContainer.jsx';
 import Posts from '../screens/home/Posts';
 import PromatePhoto from '../screens/home/PromatePhoto';
 import Promote from '../screens/home/Promote';
@@ -376,7 +377,7 @@ export default function Appnavigator() {
         <Stack.Screen name="LinkPost" component={LinkPost} />
         <Stack.Screen name="WatchLater" component={WatchLater} />
         <Stack.Screen component={Postinputnew} name="postinputnew" />
-        <Stack.Screen component={Postcontainer} name="Postcontainer" />
+        <Stack.Screen component={PostNewContainer} name="Postcontainer" />
         {/* <Stack.Screen component={ImageViewScreen} name="ImageViewScreen" /> */}
         <Stack.Screen name="Status" component={Status} />
         <Stack.Screen component={BuyRental} name="BuyRental" />

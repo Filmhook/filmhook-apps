@@ -45,7 +45,7 @@ const TAB_CONFIG = [
     showLabel: false
   },
   {
-    name: 'User Profile',
+    name: 'ProfileRoot',
     component: ProfileRoot,
     icon: Images.profile3d,
     showLabel: false,
