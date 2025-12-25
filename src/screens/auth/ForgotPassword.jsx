@@ -27,19 +27,12 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 
 export default function Forgetpass() {
   const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor } = useContext(ThemeContext);
 
   const [email, setEmail] = useState('');
-  const [send, setSend] = useState('');
   const [otp, setOTP] = useState('');
-  const [verify, setVerify] = useState('');
   const [isSendClicked, setIsSendClicked] = useState(false);
   const [isEmailValid, setIsEmailValid] = useState(false);
-
-  const handleResetPassword = async () => {
-    // Implement your password reset logic here
-    Alert.alert('Password Reset Email Sent', 'Please check your email to reset your password.');
-  };
 
   const handleSendOTP = async () => {
     try {
@@ -92,19 +85,15 @@ export default function Forgetpass() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
+      style={styles.keyboardContainerStyle}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 20 : 0}
     >
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <View style={{ flex: 1 }}>
+        <View style={styles.keyboardContainerStyle}>
           <ScrollView
-            style={{ flex: 1, backgroundColor }}
-            contentContainerStyle={{
-              flexGrow: 1,
-              alignItems: 'center',
-              paddingBottom: responsiveHeight(5),
-            }}
+            style={[styles.keyboardContainerStyle, backgroundColor]}
+            contentContainerStyle={styles.scrollContentContainer}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
@@ -113,11 +102,7 @@ export default function Forgetpass() {
               {/* Logo */}
               <View style={styles.headerContainer}>
                 <Image
-                  style={{
-                    height: responsiveHeight(25),
-                    width: responsiveWidth(46),
-                    alignSelf: 'center',
-                  }}
+                  style={styles.headerImg}
                   source={Images.FH_logos}
                   resizeMode="stretch"
                 />
@@ -125,13 +110,7 @@ export default function Forgetpass() {
 
               {/* Film Hook Banner */}
               <View
-                style={{
-                  height: responsiveHeight(8),
-                  width: responsiveWidth(89),
-                  marginBottom: responsiveHeight(2),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
+                style={styles.imageContainer}
               >
                 <Image
                   style={{
@@ -219,9 +198,29 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  keyboardContainerStyle: {
+    flex: 1
+  },
+  scrollContentContainer: {
+    flexGrow: 1,
+    alignItems: 'center',
+    paddingBottom: responsiveHeight(5),
+  },
   headerContainer: {
     height: responsiveHeight(25),
     width: responsiveWidth(35),
+  },
+  imageContainer: {
+    height: responsiveHeight(8),
+    width: responsiveWidth(89),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  headerImg: {
+    height: responsiveHeight(25),
+    width: responsiveWidth(46),
+    alignSelf: 'center',
   },
   boxContent: {
     height: responsiveHeight(8),
@@ -241,7 +240,6 @@ const styles = StyleSheet.create({
     color: '#00A2E8',
     fontSize: responsiveFontSize(2),
     fontWeight: '400',
-    // textDecorationLine: 'underline',
     fontFamily: 'Quicksand-Medium',
   },
   inputContainer: {
@@ -289,7 +287,6 @@ const styles = StyleSheet.create({
   },
   resetButton: {
     backgroundColor: 'black',
-    borderRadius: responsiveWidth(2),
     padding: 3,
     justifyContent: 'center',
     alignItems: 'center',

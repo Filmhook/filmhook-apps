@@ -2,14 +2,13 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
 import { useContext, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Image, KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
+import { Image, KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View, ScrollView } from 'react-native';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import Feather from 'react-native-vector-icons/Feather';
-import { Images } from '../../../../src/constants/assetsImports';
-import { ThemeContext } from '../../../theme/ThemeProvider';
+import Feather from '@react-native-vector-icons/feather';
 // import { TextInput } from 'react-native-paper';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { Images } from '../../constants/assetsImports';
 
 const CreatAccount = () => {
     const navigation = useNavigation();
@@ -76,7 +75,6 @@ const CreatAccount = () => {
     };
 
 
-
     const handlePressNav = () => {
         let isError = false;
 
@@ -114,7 +112,6 @@ const CreatAccount = () => {
         } else {
             setLivingPlaceError('');
         }
-
 
         if (!watchedCountry) {
             setCountryError('Country must be selected.');

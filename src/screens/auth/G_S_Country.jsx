@@ -1,21 +1,22 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useContext, useState } from 'react';
 import {
-    Dimensions,
-    Image,
-    ImageBackground,
-    KeyboardAvoidingView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View
+  Dimensions,
+  Image,
+  ImageBackground,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import {
-    responsiveFontSize,
-    responsiveHeight,
-    responsiveWidth,
+  responsiveFontSize,
+  responsiveHeight,
+  responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -25,59 +26,13 @@ const { height: windowHeight } = Dimensions.get('window');
 export default function SignUpCountry() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { name, selectedDate, selectedGender, middleName, lastName } = route.params;
-
+  const { name, selectedDate, selectedGender, middleName, lastName } = route.params;                                                                
   const [searchQuery1, setSearchQuery1] = useState('');
-  const [addresses1, setAddresses1] = useState([]);
-  const [selectedAddress1, setSelectedAddress1] = useState(null);
-
   const [searchQuery2, setSearchQuery2] = useState('');
-  const [addresses2, setAddresses2] = useState([]);
-  const [selectedAddress2, setSelectedAddress2] = useState(null);
   const [birthPlaceError, setBirthPlaceError] = useState('');
   const [livingPlaceError, setLivingPlaceError] = useState('');
   const [country, SetCountry] = useState('');
   const [Countrypage, SetCountrypage] = useState('');
-
-  // const handleSearch = useCallback(
-  //   _.debounce(async (query, setAddresses) => {
-  //     if (query.length === 0) {
-  //       setAddresses([]);
-  //       return;
-  //     }
-  //     try {
-  //       const response = await PublicAPI.get(`user/getNewAddressListOnSignUp?address=${query}`);
-  //       setAddresses(response.data);
-  //     } catch (error) {
-  //       console.log('Error fetching addresses:', error);
-  //     }
-  //   }, 500),
-  //   []
-  // );
-
-  // const handleInputChange1 = (text) => {
-  //   setSearchQuery1(text.trim());
-  //   handleSearch(text.trim(), setAddresses1);
-  //   setSelectedAddress1(null);
-  // };
-
-  // const handleInputChange2 = (text) => {
-  //   setSearchQuery2(text.trim());
-  //   handleSearch(text.trim(), setAddresses2);
-  //   setSelectedAddress2(null);
-  // };
-
-  // const handleSelectAddress1 = (address) => {
-  //   setSelectedAddress1(address);
-  //   setSearchQuery1(address.address);
-  //   setAddresses1([]);
-  // };
-
-  // const handleSelectAddress2 = (address) => {
-  //   setSelectedAddress2(address);
-  //   setSearchQuery2(address.address);
-  //   setAddresses2([]);
-  // };
 
   const handlePressNav = () => {
     console.log('click button');
@@ -118,11 +73,11 @@ export default function SignUpCountry() {
     }
   };
   console.log('place', searchQuery1, searchQuery2, country, selectedDate, selectedGender);
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor } = useContext(ThemeContext);
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
+      style={styles.keyboardContainerStyle}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
     >
@@ -131,24 +86,14 @@ export default function SignUpCountry() {
           <View style={styles.formContainer}>
             <View style={styles.headerContainer}>
               <Image
-                style={{
-                  height: responsiveHeight(21),
-                  width: responsiveWidth(41),
-                  alignSelf: 'center',
-                }}
+                style={styles.headerImage}
                 source={Images.FH_logos}
                 resizeMode="stretch"
               />
             </View>
             <Text style={styles.header}>Welcome to</Text>
             <View
-              style={{
-                height: responsiveHeight(8),
-                width: responsiveWidth(85),
-                marginBottom: responsiveHeight(2),
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
+              style={styles.imgContainer}
             >
               <Image
                 style={{ height: responsiveHeight(7), width: responsiveWidth(85) }}
@@ -156,7 +101,7 @@ export default function SignUpCountry() {
                 resizeMode="stretch"
               />
             </View>
-            <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+            <View style={styles.boxContainer}>
               {/* <View style={{ width: responsiveWidth(83) }}>
             <Text style={{ fontSize: responsiveFontSize(2.5), fontWeight: '600', color: 'black' }}>Your Country Name?</Text>
           </View> */}
@@ -177,11 +122,7 @@ export default function SignUpCountry() {
               </View>
               {Countrypage ? (
                 <Text
-                  style={{
-                    color: 'red',
-                    right: responsiveWidth(18),
-                    bottom: responsiveHeight(1.8),
-                  }}
+                  style={styles.countryPageText}
                 >
                   {Countrypage}
                 </Text>
@@ -255,23 +196,18 @@ export default function SignUpCountry() {
           )} */}
 
               <View
-                style={{
-                  flexDirection: 'row',
-                  margin: responsiveHeight(4),
-                  columnGap: responsiveWidth(23),
-                  marginTop: responsiveHeight(3),
-                }}
+                style={styles.backButton2}
               >
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
                   <Text
-                    style={{ color: 'white', fontWeight: 'bold', fontSize: responsiveFontSize(2) }}
+                    style={styles.backText}
                   >
                     Back
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={handlePressNav} style={styles.nextButton}>
                   <Text
-                    style={{ color: 'white', fontWeight: 'bold', fontSize: responsiveFontSize(2) }}
+                    style={styles.stepText}
                   >
                     STEP 4 OF 4
                   </Text>
@@ -289,9 +225,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-
     width: '100%',
     height: '100%',
+  },
+  keyboardContainerStyle: {
+    flex: 1
   },
   errorMessage: {
     color: 'red',
@@ -307,6 +245,22 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(3.2),
     color: 'black',
     margin: 1,
+  },
+  backButton2: {
+    flexDirection: 'row',
+    margin: responsiveHeight(4),
+    columnGap: responsiveWidth(23),
+    marginTop: responsiveHeight(3),
+  },
+  backText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: responsiveFontSize(2)
+  },
+  stepText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: responsiveFontSize(2)
   },
   inputContainer: {
     flexDirection: 'row',
@@ -339,12 +293,28 @@ const styles = StyleSheet.create({
     width: responsiveWidth(35),
     bottom: responsiveHeight(1),
   },
+  headerImage: {
+    height: responsiveHeight(21),
+    width: responsiveWidth(41),
+    alignSelf: 'center',
+  },
   header: {
     fontSize: responsiveFontSize(3.5),
     fontWeight: 'bold',
     color: '#00A2E8',
     fontFamily: 'ArianaVioleta-dz2K',
     textAlign: 'center',
+  },
+  imgContainer: {
+    height: responsiveHeight(8),
+    width: responsiveWidth(85),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  boxContainer: {
+    justifyContent: 'center',
+    alignItems: 'center'
   },
   input: {
     height: responsiveHeight(6),
@@ -354,6 +324,11 @@ const styles = StyleSheet.create({
     color: 'black',
     fontWeight: '500',
     paddingLeft: 0, // No space before user input
+  },
+  countryPageText: {
+    color: 'red',
+    right: responsiveWidth(18),
+    bottom: responsiveHeight(1.8),
   },
   nextButton: {
     backgroundColor: '#00A2E8',

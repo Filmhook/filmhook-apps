@@ -1,13 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Image } from 'react-native';
-import SwipeButton from 'rn-swipe-button';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { TextInput } from 'react-native-paper';
 import { Images } from '../../constants/assetsImports';
 
 const Terms_Conditions_Industry = () => {
@@ -30,44 +28,20 @@ const Terms_Conditions_Industry = () => {
     <ScrollView style={{ marginTop: responsiveHeight(1) }}>
       <View style={styles.container}>
         <View
-          style={{
-            height: responsiveHeight(8),
-            width: responsiveWidth(50),
-            marginBottom: responsiveHeight(0.2),
-            flexDirection: 'row',
-            position: 'relative',
-            right: responsiveWidth(22),
-          }}
+          style={styles.box}
         >
           <Image
-            style={{
-              height: responsiveHeight(7),
-              width: responsiveWidth(18),
-              bottom: responsiveHeight(1),
-              alignSelf: 'center',
-            }}
+            style={styles.boxImage}
             source={Images.FH_logos}
           />
 
           <Image
-            style={{
-              height: responsiveHeight(3.5),
-              width: responsiveWidth(40),
-              position: 'absolute',
-              left: responsiveWidth(10),
-              top: responsiveHeight(3),
-            }}
+            style={styles.boxImage2}
+
             source={Images.Film_hook_name}
           />
           <Text
-            style={{
-              color: 'blue',
-              fontWeight: 'bold',
-              fontSize: responsiveFontSize(1.3),
-              position: 'absolute',
-              left: responsiveWidth(33),
-              top: responsiveHeight(6),
-            }}
+            style={styles.userType}
           >
             Industry User
           </Text>
@@ -77,7 +51,7 @@ const Terms_Conditions_Industry = () => {
           <View style={styles.headerContainer}>
             <Text style={styles.header}>Terms & Conditions</Text>
           </View>
-          <Text style={{ textAlign: 'justify' }}>
+          <Text style={styles.text}>
             Home Terms and Conditions General Site Usage Last Revised: December 16, 2013 Welcome to
             www.lorem-ipsum.info. This site is provided as a service to our visitors and may be used
             for informational purposes only. Because the Terms and Conditions contain legal
@@ -186,19 +160,9 @@ const Terms_Conditions_Industry = () => {
 
           <TouchableOpacity
             onPress={handleSwipe}
-            style={{
-              height: responsiveHeight(3),
-              borderWidth: 1,
-              width: responsiveWidth(18),
-              justifyContent: 'center',
-              alignItems: 'center',
-              borderRadius: responsiveWidth(2),
-              bottom: responsiveHeight(5),
-              backgroundColor: 'black',
-              alignSelf: 'flex-end',
-            }}
+            style={styles.agreeBtn}
           >
-            <Text style={{ color: 'white' }}>I Agree</Text>
+            <Text style={styles.agreeText}>I Agree</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -214,9 +178,37 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     padding: responsiveWidth(1),
   },
+  userType: {
+    color: 'blue',
+    fontWeight: 'bold',
+    fontSize: responsiveFontSize(1.3),
+    position: 'absolute',
+    left: responsiveWidth(33),
+    top: responsiveHeight(6),
+  },
+  box: {
+    height: responsiveHeight(8),
+    width: responsiveWidth(50),
+    marginBottom: responsiveHeight(0.2),
+    flexDirection: 'row',
+    position: 'relative',
+    right: responsiveWidth(22),
+  },
+  boxImage: {
+    height: responsiveHeight(7),
+    width: responsiveWidth(18),
+    bottom: responsiveHeight(1),
+    alignSelf: 'center',
+  },
+  boxImage2: {
+    height: responsiveHeight(3.5),
+    width: responsiveWidth(40),
+    position: 'absolute',
+    left: responsiveWidth(10),
+    top: responsiveHeight(3),
+  },
   formContainer: {
     width: '90%',
-    // height:'120%',
     // left:responsiveWidth(3),
     padding: 20,
     backgroundColor: '#fff',
@@ -225,7 +217,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     top: responsiveHeight(1),
-    //  marginTop:responsiveHeight(2)
+  },
+  agreeText: {
+    color: 'white'
+  },
+  agreeBtn: {
+    height: responsiveHeight(3),
+    borderWidth: 1,
+    width: responsiveWidth(18),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: responsiveWidth(2),
+    bottom: responsiveHeight(5),
+    backgroundColor: 'black',
+    alignSelf: 'flex-end',
+  },
+  text: {
+    textAlign: 'justify'
   },
   headerContainer: {
     flexDirection: 'row',
@@ -237,7 +245,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 20,
     color: 'black',
-    //  alignSelf: 'center',
     textAlign: 'center',
     textDecorationLine: 'underline',
   },

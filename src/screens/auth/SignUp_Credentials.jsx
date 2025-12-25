@@ -1,16 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useContext, useEffect, useRef, useState } from 'react';
-import { Alert, Image, KeyboardAvoidingView, Platform, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Image, KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, TouchableOpacity, useColorScheme, View, ScrollView } from 'react-native';
 import { CountryPicker } from "react-native-country-codes-picker";
-import { ScrollView } from 'react-native-gesture-handler';
 import { TextInput } from 'react-native-paper';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import Feather from 'react-native-vector-icons/Feather';
-import { Images } from '../../../../src/constants/assetsImports';
-import PublicAPI from '../../../api/publicAPI';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-
+import Feather from '@react-native-vector-icons/feather';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from '../../constants/assetsImports';
 
 const Signup_Credentials = () => {
     const navigation = useNavigation();
@@ -26,7 +23,6 @@ const Signup_Credentials = () => {
     const [isOtpSending, setIsOtpSending] = useState(false);
     const [isVerifying, setIsVerifying] = useState(false);
     const [validationErrors, setValidationErrors] = useState({});
-    const [showOtp, setShowOtp] = useState(false);
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState('')
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -44,16 +40,9 @@ const Signup_Credentials = () => {
     const [industryLoading, setIndustryLoading] = useState(false);
     const handleEmailChange = text => setEmail(text);
     const handleOtpChange = text => setOtp(text);
-    const toggleShowOtp = () => setShowOtp(prev => !prev);
     const toggleCreatePassword = () => setShowCreatePassword(prev => !prev);
     const toggleConfirmPassword = () => setShowConfirmPassword(prev => !prev);
     const [userId, setuserid] = useState("")
-
-    const darkTheme = {
-        backgroundColor: '#1a1a1a',
-        onBackgroundTextColor: '#ffffff',
-        primaryColor: '#000000',
-    };
 
     const {
         name: paramName,
@@ -73,7 +62,7 @@ const Signup_Credentials = () => {
             setLivingPlace(paramLivingPlace || '');
             setCountry(paramCountry || '');
         }
-    }, [route.params]);
+    }, [paramBirthPlace, paramCountry, paramDate, paramGender, paramLivingPlace, paramName, route.params]);
 
     const colorScheme = useColorScheme();
 
@@ -109,6 +98,7 @@ const Signup_Credentials = () => {
         }
     };
 
+    // eslint-disable-next-line no-shadow
     const verifyOtp = async (userId) => {
         try {
             setIsLoading(true);
@@ -143,30 +133,29 @@ const Signup_Credentials = () => {
     };
 
     const handlePressNav = async () => {
-        const errors = {};
+        const newValidationErrors = {};
+        if (!email?.trim()) newValidationErrors.email = 'Email is required';
+        if (!password?.trim()) newValidationErrors.password = 'Password is required';
+        if (!confirmPassword?.trim()) newValidationErrors.confirmPassword = 'Confirm password is required';
+        if (!phone?.trim()) newValidationErrors.phone = 'Phone number is required';
+        if (!gender?.trim()) newValidationErrors.gender = 'Gender is required';
+        if (!agree) newValidationErrors.agree = 'Please accept terms & conditions';
 
-        if (!email?.trim()) errors.email = 'Email is required';
-        if (!password?.trim()) errors.password = 'Password is required';
-        if (!confirmPassword?.trim()) errors.confirmPassword = 'Confirm password is required';
-        if (!phone?.trim()) errors.phone = 'Phone number is required';
-        if (!gender?.trim()) errors.gender = 'Gender is required';
-        if (!agree) errors.agree = 'Please accept terms & conditions';
-
-        if (Object.keys(errors).length > 0) {
-            setErrors(errors);
+        if (Object.keys(newValidationErrors).length > 0) {
+            setErrors(newValidationErrors);
             return;
         }
 
 
         if (!passwordsMatch) {
-            setErrors({ ...errors, password: 'Passwords do not match' });
+            setErrors({ ...newValidationErrors, password: 'Passwords do not match' });
             return;
         }
 
         const passwordValid = Object.values(passwordRules).every(rule => rule(password));
 
         if (!passwordValid) {
-            setErrors({ ...errors, password: 'Password must meet all requirements' });
+            setErrors({ ...newValidationErrors, password: 'Password must meet all requirements' });
             return;
         }
 
@@ -190,7 +179,7 @@ const Signup_Credentials = () => {
 
             const fullPhone = `${countryCode?.trim() || ''}${phone.trim()}`;
 
-            const response = await PublicAPI.post('/user/register', {
+            await PublicAPI.post('/user/register', {
                 userId: parseInt(storedUserId, 10),
                 email: email.trim(),
                 phoneNumber: fullPhone,
@@ -227,30 +216,29 @@ const Signup_Credentials = () => {
     };
 
     const handlePressVerifyIndustry = async () => {
-        const errors = {};
+        const newValidationErrors = {};
+        if (!email?.trim()) newValidationErrors.email = 'Email is required';
+        if (!password?.trim()) newValidationErrors.password = 'Password is required';
+        if (!confirmPassword?.trim()) newValidationErrors.confirmPassword = 'Confirm password is required';
+        if (!phone?.trim()) newValidationErrors.phone = 'Phone number is required';
+        if (!gender?.trim()) newValidationErrors.gender = 'Gender is required';
+        if (!agree) newValidationErrors.agree = 'Please accept terms & conditions';
 
-        if (!email?.trim()) errors.email = 'Email is required';
-        if (!password?.trim()) errors.password = 'Password is required';
-        if (!confirmPassword?.trim()) errors.confirmPassword = 'Confirm password is required';
-        if (!phone?.trim()) errors.phone = 'Phone number is required';
-        if (!gender?.trim()) errors.gender = 'Gender is required';
-        if (!agree) errors.agree = 'Please accept terms & conditions';
-
-        if (Object.keys(errors).length > 0) {
-            setErrors(errors);
+        if (Object.keys(newValidationErrors).length > 0) {
+            setErrors(newValidationErrors);
             return;
         }
 
 
         if (!passwordsMatch) {
-            setErrors({ ...errors, password: 'Passwords do not match' });
+            setErrors({ ...newValidationErrors, password: 'Passwords do not match' });
             return;
         }
 
         const passwordValid = Object.values(passwordRules).every(rule => rule(password));
 
         if (!passwordValid) {
-            setErrors({ ...errors, password: 'Password must meet all requirements' });
+            setErrors({ ...newValidationErrors, password: 'Password must meet all requirements' });
             return;
         }
 
@@ -263,7 +251,6 @@ const Signup_Credentials = () => {
 
         try {
             setIsLoading(true);
-
             const payload = {
                 userId: parseInt(storedUserId, 10),
                 email: email.trim(),
@@ -274,7 +261,7 @@ const Signup_Credentials = () => {
 
             const fullPhone = `${countryCode?.trim() || ''}${phone.trim()}`;
 
-            const response = await PublicAPI.post('/user/register', {
+            await PublicAPI.post('/user/register', {
                 userId: parseInt(storedUserId, 10),
                 email: email.trim(),
                 phoneNumber: fullPhone,
@@ -318,17 +305,15 @@ const Signup_Credentials = () => {
     // });
     // };
 
-    const passwordRules = {
+    const passwordRules = useMemo(() => ({
         length: pwd => pwd.length >= 8 && pwd.length <= 15,
         lower: pwd => /[a-z]/.test(pwd),
         upper: pwd => /[A-Z]/.test(pwd),
         number: pwd => /[0-9]/.test(pwd),
         special: pwd => /[^A-Za-z0-9]/.test(pwd),
-    };
+    }), []);
 
     useEffect(() => {
-        // console.log('Password changed:', password.length, 'chars');
-
         Object.entries(passwordRules).forEach(([key, rule]) => {
             if (password.length >= 3) {
                 console.log(`${key}:`, rule(password));
@@ -338,30 +323,29 @@ const Signup_Credentials = () => {
         if (password.length >= 8 && confirmPasswordInputRef.current) {
             confirmPasswordInputRef.current.focus();
         }
-    }, [password]);
+    }, [password, passwordRules]);
 
     const confirmPasswordInputRef = useRef(null);
 
-    const { backgroundColor, color } = useContext(ThemeContext)
     return (
         <KeyboardAvoidingView
-            style={{ flex: 1 }}
+            style={styles.mainContainer}
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
-            <ScrollView style={{ backgroundColor }}>
+            <ScrollView >
                 <View style={styles.container}>
                     <View style={styles.formContainer}>
-                        <View style={{ marginTop: 15, }}>
-                            <View style={{ height: responsiveHeight(7.5), width: responsiveWidth(85), marginBottom: responsiveHeight(5), justifyContent: 'center', alignItems: 'center', }}>
+                        <View style={styles.header}>
+                            <View style={styles.headerImgContainer}>
                                 <Image style={{ height: responsiveHeight(12), width: responsiveWidth(87) }} source={Images.filmhook} resizeMode="stretch" />
                             </View>
-                            <View style={{ position: 'absolute', top: '77%', width: '82%', justifyContent: 'flex-end', alignItems: 'flex-end', }}>
-                                <Text style={{ fontSize: responsiveFontSize(1.8), fontWeight: '600', color: '#00a2e8', }}>Public User</Text>
+                            <View style={styles.userTypeContainer}>
+                                <Text style={styles.userTypeText}>Public User</Text>
                             </View>
                         </View>
-                        <View style={{ justifyContent: 'center', marginTop: 15, flexDirection: 'column' }}>
-                            <Text style={{ fontSize: 20, fontWeight: 'bold', textAlign: 'center', color: '#00a2e8' }}>Credentials Details</Text>
+                        <View style={styles.credentialContainer}>
+                            <Text style={styles.detailsText}>Credentials Details</Text>
 
 
                             <View style={styles.group}>
@@ -379,7 +363,6 @@ const Signup_Credentials = () => {
                                         style={styles.input}
                                         keyboardType="email-address"
                                         autoCapitalize="none"
-                                        outlineStyle={{ borderRadius: 8 }}
                                         theme={{ colors: { outline: 'transparent' } }}
                                     />
                                 </View>
@@ -409,7 +392,6 @@ const Signup_Credentials = () => {
                                         keyboardType="number-pad"
                                         maxLength={15}
                                         outlineColor="transparent"
-                                        outlineStyle={{ borderRadius: 8 }}
                                         activeOutlineColor="gray"
                                         theme={{
                                             colors: {
@@ -444,7 +426,6 @@ const Signup_Credentials = () => {
                                         placeholderTextColor="gray"
                                         outlineColor={validationErrors.propertyName ? 'red' : 'transparent'}
                                         value={password}
-                                        outlineStyle={{ borderRadius: 8 }}
                                         onChangeText={setPassword}
                                         maxLength={15}
                                         style={styles.input1}
@@ -454,16 +435,11 @@ const Signup_Credentials = () => {
                                                 icon={() => (
                                                     <TouchableOpacity
                                                         onPress={toggleCreatePassword}
-                                                        style={{
-                                                            height: 24,
-                                                            width: 24,
-                                                            justifyContent: 'center',
-                                                            alignItems: 'center',
-                                                        }}
+                                                        style={styles.createPasswordStyle}
                                                     >
                                                         <Image
                                                             source={showCreatePassword ? Images.password_eye : Images.eye}
-                                                            style={{ width: '100%', height: '100%', tintColor: '#00a2e8' }}
+                                                            style={styles.passwordEyeIcon}
                                                             resizeMode="contain"
                                                         />
                                                     </TouchableOpacity>
@@ -479,13 +455,8 @@ const Signup_Credentials = () => {
 
 
                             {password.length >= 3 && (
-                                <View style={{ marginTop: 8, marginLeft: 15, marginRight: 15 }}>
-                                    <Text style={{
-                                        fontWeight: '600',
-                                        color: '#000',
-                                        fontSize: 15,
-                                        marginBottom: 0
-                                    }}>
+                                <View style={styles.passwordContainer}>
+                                    <Text style={styles.passwordText}>
                                         Your password must include:
                                     </Text>
 
@@ -500,32 +471,19 @@ const Signup_Credentials = () => {
                                         return (
                                             <View
                                                 key={item.key}
-                                                style={{
-                                                    flexDirection: 'row',
-                                                    alignItems: 'center',
-                                                    marginTop: 0,
-                                                    paddingVertical: 0,
-                                                    backgroundColor: !valid ? '#FFE6E6' : 'transparent',
-                                                    borderRadius: 4,
-                                                    paddingHorizontal: 8,
-                                                    marginVertical: 2
-                                                }}
+                                                style={[styles.boxContainer, valid ? styles.transparentBackground : styles.errorBackground,]}
                                             >
-                                                <Text style={{
-                                                    color: valid ? '#00A651' : '#D32F2F',
-                                                    fontSize: 16,
-                                                    fontWeight: valid ? 'bold' : 'bold', // Bold both for consistency
-                                                    minWidth: 20
-                                                }}>
+                                                <Text style={[
+                                                    styles.tickSize,
+                                                    valid ? styles.tickValid : styles.tickInvalid,
+                                                ]}>
                                                     {valid ? '✓' : '✗'}
                                                 </Text>
                                                 <Text
-                                                    style={{
-                                                        marginLeft: 8,
-                                                        color: valid ? '#00A651' : '#D32F2F',
-                                                        fontSize: 14,
-                                                        fontWeight: valid ? '600' : '600'
-                                                    }}
+                                                    style={[
+                                                        styles.boxText,
+                                                        valid ? styles.validText : styles.invalidText,
+                                                    ]}
                                                 >
                                                     {item.label}
                                                 </Text>
@@ -550,7 +508,6 @@ const Signup_Credentials = () => {
                                             setConfirmPassword(text);
                                             setPasswordsMatch(text === password);
                                         }}
-                                        outlineStyle={{ borderRadius: 8 }}
                                         style={styles.input1}
                                         secureTextEntry={!showConfirmPassword}
                                         right={
@@ -558,16 +515,11 @@ const Signup_Credentials = () => {
                                                 icon={() => (
                                                     <TouchableOpacity
                                                         onPress={toggleConfirmPassword}
-                                                        style={{
-                                                            height: 24,
-                                                            width: 24,
-                                                            justifyContent: 'center',
-                                                            alignItems: 'center',
-                                                        }}
+                                                        style={styles.confirmPasswordEye}
                                                     >
                                                         <Image
                                                             source={showConfirmPassword ? Images.password_eye : Images.eye}
-                                                            style={{ width: '100%', height: '100%', tintColor: '#00a2e8' }}
+                                                            style={styles.eyeImg}
                                                             resizeMode="contain"
                                                         />
                                                     </TouchableOpacity>
@@ -580,7 +532,7 @@ const Signup_Credentials = () => {
                             </View>
 
                             {!passwordsMatch && (
-                                <Text style={{ color: 'red', fontSize: 12, marginLeft: 15, marginTop: 4 }}>
+                                <Text style={styles.passwordText2}>
                                     Password missmatch
                                 </Text>
                             )}
@@ -588,37 +540,16 @@ const Signup_Credentials = () => {
                             {errors.confirmPassword ? <Text style={styles.errorMessage}>{errors.confirmPassword}</Text> : null}
 
 
-                            <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 10 }}>
+                            <View style={styles.countryContainer}>
                                 <TouchableOpacity
                                     onPress={() => setShow(true)}
-                                    style={{
-                                        width: responsiveWidth(20),
-                                        height: responsiveHeight(4.5),
-                                        // remove border
-                                        borderWidth: 0,
-                                        borderColor: 'transparent',
-                                        backgroundColor: '#fff',
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                        borderRadius: responsiveWidth(1),
-                                        marginRight: responsiveWidth(2),
-                                        marginLeft: 1,
-                                        flexDirection: 'row',
-                                        shadowColor: '#000',
-                                        shadowOffset: { width: 0, height: 2 },
-                                        shadowOpacity: 0.15,
-                                        shadowRadius: 4,
-                                        elevation: 4,
-                                    }}
+                                    style={styles.flagContainer}
                                 >
-                                    <Text style={{ fontSize: responsiveFontSize(2.3), marginRight: 4 }}>
+                                    <Text style={styles.flag}>
                                         {flag}
                                     </Text>
                                     <Text
-                                        style={{
-                                            color: 'gray',
-                                            fontSize: responsiveFontSize(1.6),
-                                        }}
+                                        style={styles.countryCode}
                                     >
                                         {countryCode}
                                     </Text>
@@ -631,7 +562,6 @@ const Signup_Credentials = () => {
                                         placeholderTextColor="gray"
                                         outlineColor={validationErrors.propertyName ? 'red' : 'transparent'}
                                         value={phone}
-                                        outlineStyle={{ borderRadius: 8 }}
                                         onChangeText={setPhone}
                                         style={styles.input}
                                         keyboardType="phone-pad"
@@ -648,68 +578,42 @@ const Signup_Credentials = () => {
                                 <CountryPicker
                                     show={show}
                                     style={{
-                                        height: 20,
-                                        paddingLeft: 5,
-                                        modal: {
-                                            height: responsiveHeight(55),
-                                        },
-                                        countryName: {
-                                            color: colorScheme === 'dark' ? '#000000' : '#FFFFFF',
-                                        },
-                                        dialCode: {
-                                            color: colorScheme === 'dark' ? '#000000' : '#FFFFFF',
-                                        },
+                                        ...pickerBaseStyle,
+                                        modal: pickerModalStyle,
+                                        countryName: colorScheme === 'dark' ? pickerTextDark : pickerTextLight,
+                                        dialCode: colorScheme === 'dark' ? pickerTextDark : pickerTextLight,
                                     }}
-                                    pickerButtonOnPress={item => {
-                                        setCountryCode(item.dial_code);
-                                        setFlag(item.flag);
-                                        setShow(false);
-                                    }}
-                                    onBackdropPress={() => setShow(false)}
                                 />
+
                             </View>
 
                             {errors.phone ? <Text style={styles.errorMessage}>{errors.phone}</Text> : null}
 
 
-                            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 25, marginLeft: 19 }}>
+                            <View style={styles.agreeContainer}>
                                 <TouchableOpacity
                                     onPress={() => setAgree(!agree)}
-                                    style={{
-                                        width: 18,
-                                        height: 18,
-                                        borderRadius: 4,
-                                        borderWidth: 1.5,
-                                        borderColor: '#00a2e8',
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                        marginRight: 6,
-                                    }}
+                                    style={styles.agreeBox}
                                 >
                                     {agree && (
                                         <View
-                                            style={{
-                                                width: 12,
-                                                height: 12,
-                                                backgroundColor: '#00a2e8',
-                                                borderRadius: 3,
-                                            }}
+                                            style={styles.agreeBox2}
                                         />
                                     )}
                                 </TouchableOpacity>
 
                                 {/* Text with clickable links */}
-                                <Text style={{ fontSize: 14, color: 'black' }}>
+                                <Text style={styles.agreeText}>
                                     I Agree to the{' '}
                                     <Text
-                                        style={{ color: '#00a2e8' }}
+                                        style={styles.termsConditionText}
                                         onPress={() => Linking.openURL('https://example.com/terms')}
                                     >
                                         Terms & Conditions
                                     </Text>{' '}
                                     and{' '}
                                     <Text
-                                        style={{ color: '#00a2e8' }}
+                                        style={styles.termsConditionText}
                                         onPress={() => Linking.openURL('https://example.com/privacy')}
                                     >
                                         Privacy Policy
@@ -717,39 +621,28 @@ const Signup_Credentials = () => {
                                 </Text>
                             </View>
 
-                            <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: responsiveHeight(1) }}>
+                            <View style={styles.finishBtn}>
                                 <TouchableOpacity
                                     onPress={handlePressNav}
-                                    style={[styles.nextButton, { zIndex: 10 }]}
+                                    style={styles.nextButton}
                                     disabled={publicLoading}
                                 >
-                                    <Text style={{
-                                        color: 'white',
-                                        fontWeight: 'bold',
-                                        fontSize: responsiveFontSize(2)
-                                    }}>
+                                    <Text style={styles.finishText}>
                                         {publicLoading ? 'Finishing...' : 'Finish'}
                                     </Text>
                                 </TouchableOpacity>
 
                             </View>
 
-                            <View
-                                style={{
-                                    flexDirection: 'row',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                    marginTop: 20,
-                                }}
-                            >
+                            <View style={styles.backBtnContainer}>
                                 {/* Back Button */}
                                 <TouchableOpacity
                                     onPress={() => navigation.navigate('SignUpOne')}
                                     activeOpacity={0.7}
-                                    style={{ flexDirection: 'row', alignItems: 'center' }}
+                                    style={styles.backBtn}
                                 >
-                                    <Feather name="arrow-left" size={28} color="#00a2e8" style={{ marginRight: 5 }} />
-                                    <Text style={{ color: '#00a2e8', fontWeight: 'bold', fontSize: 15 }}>
+                                    <Feather name="arrow-left" size={28} color="#00a2e8" style={styles.featherIcon} />
+                                    <Text style={styles.backText}>
                                         Back
                                     </Text>
                                 </TouchableOpacity>
@@ -758,22 +651,16 @@ const Signup_Credentials = () => {
                                 <TouchableOpacity
                                     onPress={handlePressVerifyIndustry}
                                     disabled={industryLoading}
-                                    style={[styles.verifyButton, { zIndex: 10 }]}
+                                    style={styles.verifyButton}
                                 >
                                     <Text
-                                        style={{
-                                            color: '#00a2e8',
-                                            fontWeight: 'bold',
-                                            fontSize: 15,
-                                            paddingHorizontal: 10,
-                                        }}
+                                        style={styles.verifyText}
                                     >
                                         Verify as Industry User
                                     </Text>
                                 </TouchableOpacity>
                             </View>
 
-                            {/* {nameError ? <Text style={styles.errorMessage}>{nameError}</Text> : null} */}
                         </View>
                     </View>
                 </View>
@@ -792,12 +679,110 @@ const styles = StyleSheet.create({
         width: '100%',
         height: '100%'
     },
+    header: {
+        marginTop: 15,
+    },
+    passwordText2: {
+        color: 'red',
+        fontSize: 12,
+        marginLeft: 15,
+        marginTop: 4
+    },
+    validText: {
+        color: '#00A651',
+    },
+    featherIcon: {
+        marginRight: 6,
+    },
+    invalidText: {
+        color: '#D32F2F',
+    },
+    tickValid: {
+        color: '#00A651',
+    },
+    tickInvalid: {
+        color: '#D32F2F',
+    },
+    passwordContainer: {
+        marginTop: 8,
+        marginLeft: 15,
+        marginRight: 15
+    },
+    headerImgContainer: {
+        height: responsiveHeight(7.5),
+        width: responsiveWidth(85),
+        marginBottom: responsiveHeight(5),
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    userTypeContainer: {
+        position: 'absolute',
+        top: '77%',
+        width: '82%',
+        justifyContent: 'flex-end',
+        alignItems: 'flex-end',
+    },
+    userTypeText: {
+        fontSize: responsiveFontSize(1.8),
+        fontWeight: '600',
+        color: '#00a2e8',
+    },
+    credentialContainer: {
+        justifyContent: 'center',
+        marginTop: 15,
+        flexDirection: 'column'
+    },
+    detailsText: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        textAlign: 'center',
+        color: '#00a2e8'
+    },
+    mainContainer: {
+        flex: 1
+    },
+    agreeText: {
+        fontSize: 14,
+        color: 'black'
+    },
+    finishBtn: {
+        flexDirection: 'row', justifyContent: 'center', marginTop: responsiveHeight(1)
+    },
+    verifyText: {
+        color: '#00a2e8',
+        fontWeight: 'bold',
+        fontSize: 15,
+        paddingHorizontal: 10,
+    },
+    finishText: {
+        color: 'white',
+        fontWeight: 'bold',
+        fontSize: responsiveFontSize(2)
+    },
+    backBtnContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: 20,
+    },
+    backBtn: {
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
+    backText: {
+        color: '#00a2e8',
+        fontWeight: 'bold',
+        fontSize: 15
+    },
     formContainer: {
         width: '100%',
         borderRadius: responsiveWidth(5),
         justifyContent: 'center',
         alignItems: 'center',
         marginTop: responsiveHeight(1),
+    },
+    termsConditionText: {
+        color: '#00a2e8'
     },
     otpButton: {
         marginLeft: 8,
@@ -835,6 +820,7 @@ const styles = StyleSheet.create({
         borderRadius: 20,
         justifyContent: 'center',
         backgroundColor: '#fff',
+        outlineStyle: { borderRadius: 8 },
     },
     input1: {
         height: responsiveHeight(4.5),
@@ -845,7 +831,113 @@ const styles = StyleSheet.create({
         color: 'black',
         paddingHorizontal: 12,
         borderRadius: 20,
-        backgroundColor: 'transparent'
+        backgroundColor: 'transparent',
+        outlineStyle: { borderRadius: 8 },
+    },
+    confirmPasswordEye: {
+        height: 24,
+        width: 24,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    eyeImg: {
+        width: '100%',
+        height: '100%',
+        tintColor: '#00a2e8'
+    },
+    createPasswordStyle: {
+        height: 24,
+        width: 24,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    passwordEyeIcon: {
+        width: '100%',
+        height: '100%',
+        tintColor: '#00a2e8'
+    },
+    passwordText: {
+        fontWeight: '600',
+        color: '#000',
+        fontSize: 15,
+        marginBottom: 0
+    },
+    boxContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: 0,
+        paddingVertical: 0,
+        borderRadius: 4,
+        paddingHorizontal: 8,
+        marginVertical: 2
+    },
+    transparentBackground: {
+        backgroundColor: 'transparent',
+    },
+    errorBackground: {
+        backgroundColor: 'transparent',
+    },
+    tickSize: {
+        fontSize: 16,
+        minWidth: 20
+    },
+    boxText: {
+        marginLeft: 8,
+        fontSize: 14,
+    },
+    flagContainer: {
+        width: responsiveWidth(20),
+        height: responsiveHeight(4.5),
+        borderWidth: 0,
+        borderColor: 'transparent',
+        backgroundColor: '#fff',
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: responsiveWidth(1),
+        marginRight: responsiveWidth(2),
+        marginLeft: 1,
+        flexDirection: 'row',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.15,
+        shadowRadius: 4,
+        elevation: 4,
+    },
+    countryContainer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 10
+    },
+    flag: {
+        fontSize: responsiveFontSize(2.3),
+        marginRight: 4
+    },
+    countryCode: {
+        color: 'gray',
+        fontSize: responsiveFontSize(1.6),
+    },
+    agreeContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: 25,
+        marginLeft: 19
+    },
+    agreeBox: {
+        width: 18,
+        height: 18,
+        borderRadius: 4,
+        borderWidth: 1.5,
+        borderColor: '#00a2e8',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginRight: 6,
+    },
+    agreeBox2: {
+        width: 12,
+        height: 12,
+        backgroundColor: '#00a2e8',
+        borderRadius: 3,
     },
     boxContent: {
         backgroundColor: '#fff',
@@ -905,6 +997,7 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.15,
         shadowRadius: 4,
         elevation: 4,
+        zIndex: 10
     },
     verifyButton: {
         backgroundColor: '#fff',
@@ -915,7 +1008,8 @@ const styles = StyleSheet.create({
         width: responsiveWidth(45),
         borderWidth: responsiveWidth(0.6),
         borderColor: '#fff',
-        color: '#00a2e8'
+        color: '#00a2e8',
+        zIndex: 10
     },
     errorMessage: {
         color: 'red',
@@ -925,3 +1019,20 @@ const styles = StyleSheet.create({
     },
 
 })
+
+const pickerBaseStyle = {
+    height: 20,
+    paddingLeft: 5,
+};
+
+const pickerModalStyle = {
+    height: responsiveHeight(55),
+};
+
+const pickerTextLight = {
+    color: '#FFFFFF',
+};
+
+const pickerTextDark = {
+    color: '#000000',
+};

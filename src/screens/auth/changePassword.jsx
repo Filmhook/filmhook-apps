@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ImageBackground, Text, TouchableOpacity } from 'react-native';
 import { Image } from 'react-native';
-import { View, TextInput, Button, Alert, StyleSheet } from 'react-native';
+import { View, TextInput, Alert, StyleSheet } from 'react-native';
 
 import {
   responsiveFontSize,
@@ -63,7 +63,7 @@ const ChangePasswordScreen = () => {
     //  console.log('password '+newSuggestions)
 
     // Determine password strength based on suggestions
-    if (input.length == 0) {
+    if (input.length === 0) {
       setStrength('Too Weak');
     } else if (input.length <= 3) {
       setStrength('Weak');
@@ -85,23 +85,13 @@ const ChangePasswordScreen = () => {
         <View style={styles.formContainer}>
           <View style={styles.headerContainer}>
             <Image
-              style={{
-                height: responsiveHeight(25),
-                width: responsiveWidth(35),
-                alignSelf: 'center',
-              }}
+              style={styles.headerImg}
               source={Images.FH_logos}
               resizeMode="stretch"
             />
           </View>
           <View
-            style={{
-              height: responsiveHeight(8),
-              width: responsiveWidth(89),
-              marginBottom: responsiveHeight(2),
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
+            style={styles.filmHookContainer}
           >
             <Image
               style={{ height: responsiveHeight(7), width: responsiveWidth(87) }}
@@ -191,6 +181,18 @@ const styles = StyleSheet.create({
     height: responsiveHeight(25),
     width: responsiveWidth(35),
   },
+  headerImg: {
+    height: responsiveHeight(25),
+    width: responsiveWidth(35),
+    alignSelf: 'center',
+  },
+  filmHookContainer: {
+    height: responsiveHeight(8),
+    width: responsiveWidth(89),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   boxContent: {
     height: responsiveHeight(8),
     width: responsiveWidth(85.1),
@@ -260,7 +262,6 @@ const styles = StyleSheet.create({
   },
   resetButton: {
     backgroundColor: '#00A2E8',
-    borderRadius: responsiveWidth(2),
     padding: responsiveWidth(2),
 
     justifyContent: 'center',
@@ -268,9 +269,7 @@ const styles = StyleSheet.create({
     top: responsiveHeight(2),
     marginTop: responsiveHeight(2),
     width: responsiveWidth(40),
-
     borderRadius: responsiveWidth(3),
-    // height: responsiveHeight(6),
   },
   resetButtonText: {
     color: 'white',

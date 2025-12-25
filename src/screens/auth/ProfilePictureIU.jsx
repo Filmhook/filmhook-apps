@@ -2,21 +2,21 @@ import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import React, { useContext, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    FlatList,
-    Image,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import {
-    responsiveFontSize,
-    responsiveHeight,
-    responsiveWidth,
+  responsiveFontSize,
+  responsiveHeight,
+  responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -46,11 +46,11 @@ export default function ProfilePictureIndustryUser({ route }) {
     ImagePicker.openPicker({
       multiple: true,
       mediaType: 'photo',
-      cropping: true, // Enables cropping
-      cropperToolbarTitle: 'Crop Your Cover Photo', // Title for the cropping screen
-      cropperActiveWidgetColor: '#FF5722', // Customizes the active widget color (optional)
-      width: 1200, // Desired width for the crop (adjust as needed)
-      height: 630, // Desired height for the crop (maintains a 16:9 aspect ratio)
+      cropping: true, 
+      cropperToolbarTitle: 'Crop Your Cover Photo', 
+      cropperActiveWidgetColor: '#FF5722', 
+      width: 1200, 
+      height: 630, 
     }).then(images => {
       const formattedImages = images.map(image => ({ path: image.path }));
       setCoverPics(formattedImages);
@@ -61,11 +61,11 @@ export default function ProfilePictureIndustryUser({ route }) {
     ImagePicker.openPicker({
       multiple: true,
       mediaType: 'photo',
-      cropping: true, // Enables cropping
-      cropperToolbarTitle: 'Crop Your Cover Photo', // Title for the cropping screen
-      cropperActiveWidgetColor: '#FF5722', // Customizes the active widget color (optional)
-      width: 1200, // Desired width for the crop (adjust as needed)
-      height: 630, // Desired height for the crop (maintains a 16:9 aspect ratio)
+      cropping: true, 
+      cropperToolbarTitle: 'Crop Your Cover Photo', 
+      cropperActiveWidgetColor: '#FF5722', 
+      width: 1200, 
+      height: 630, 
     }).then(images => {
       const additionalImages = images.map(image => ({ path: image.path }));
       setCoverPics([...coverPics, ...additionalImages]);
@@ -136,45 +136,22 @@ export default function ProfilePictureIndustryUser({ route }) {
     <ScrollView style={[styles.container, { backgroundColor }]}>
       <View style={styles.topbar}>
         <View
-          style={{
-            height: responsiveHeight(7),
-            width: responsiveWidth(60),
-            marginBottom: responsiveHeight(3),
-            flexDirection: 'row',
-            position: 'relative',
-          }}
+          style={styles.box}
         >
           <Image
-            style={{
-              height: responsiveHeight(6.9),
-              width: responsiveWidth(16),
-              alignSelf: 'center',
-              bottom: responsiveHeight(0.3),
-            }}
+            style={styles.boxImg}
             source={Images.FH_logos}
             resizeMode="stretch"
           />
           <Image
-            style={{
-              height: responsiveHeight(4),
-              width: responsiveWidth(45),
-              position: 'absolute',
-              left: responsiveWidth(11),
-              top: responsiveHeight(2.5),
-            }}
+            style={styles.boxImg2}
             source={Images.Film_hook_name}
             resizeMode="stretch"
           />
           <View
-            style={{
-              width: responsiveWidth(22),
-              position: 'absolute',
-              top: responsiveHeight(6),
-              left: responsiveWidth(33),
-              alignItems: 'flex-end',
-            }}
+            style={styles.boxText}
           >
-            <Text style={{ color: '#00A2E8', fontWeight: 'bold' }}>Industry User</Text>
+            <Text style={styles.userType}>Industry User</Text>
           </View>
         </View>
       </View>
@@ -197,7 +174,7 @@ export default function ProfilePictureIndustryUser({ route }) {
             <Image source={{ uri: profilePic }} style={styles.profilepicImage} />
           ) : (
             <View style={styles.profilepicImageContainer}>
-              <Image source={Images.photos3d} style={{ height: '70%', width: '70%' }} />
+              <Image source={Images.photos3d} style={styles.profilePlaceholder} />
             </View>
           )}
         </TouchableOpacity>
@@ -221,7 +198,7 @@ export default function ProfilePictureIndustryUser({ route }) {
             />
           ) : (
             <View style={styles.profilepicImageContainer}>
-              <Image source={Images.photos3d} style={{ height: '70%', width: '70%' }} />
+              <Image source={Images.photos3d} style={styles.profilePlaceholder} />
             </View>
           )}
         </TouchableOpacity>
@@ -242,15 +219,7 @@ export default function ProfilePictureIndustryUser({ route }) {
           disabled={isLoading} // Prevent multiple presses while uploading
         >
           <View
-            style={{
-              padding: responsiveWidth(1),
-              width: responsiveWidth(18),
-              justifyContent: 'center',
-              alignItems: 'center',
-              borderWidth: 1,
-              borderRadius: responsiveWidth(2),
-              backgroundColor: isLoading ? '#7DCFE8' : '#00A2E8',
-            }}
+            style={[styles.nextBtn, {backgroundColor: isLoading ? '#7DCFE8' : '#00A2E8'} ]}
           >
             {isLoading ? (
               <ActivityIndicator color="#fff" size="small" />
@@ -270,6 +239,49 @@ const styles = StyleSheet.create({
   },
   topbar: {
     height: responsiveHeight(10),
+  },
+  box: {
+    height: responsiveHeight(7),
+    width: responsiveWidth(60),
+    marginBottom: responsiveHeight(3),
+    flexDirection: 'row',
+    position: 'relative',
+  },
+  nextBtn: {
+    padding: responsiveWidth(1),
+    width: responsiveWidth(18),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: responsiveWidth(2),
+  },
+  userType: {
+    color: '#00A2E8',
+    fontWeight: 'bold'
+  },
+  profilePlaceholder: {
+    height: '70%',
+    width: '70%'
+  },
+  boxImg: {
+    height: responsiveHeight(6.9),
+    width: responsiveWidth(16),
+    alignSelf: 'center',
+    bottom: responsiveHeight(0.3),
+  },
+  boxImg2: {
+    height: responsiveHeight(4),
+    width: responsiveWidth(45),
+    position: 'absolute',
+    left: responsiveWidth(11),
+    top: responsiveHeight(2.5),
+  },
+  boxText: {
+    width: responsiveWidth(22),
+    position: 'absolute',
+    top: responsiveHeight(6),
+    left: responsiveWidth(33),
+    alignItems: 'flex-end',
   },
   heading: {
     padding: responsiveWidth(2),

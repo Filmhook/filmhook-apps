@@ -2,28 +2,19 @@ import React from 'react';
 import {
   View,
   Text,
-  Image,
   TouchableOpacity,
   StyleSheet,
-  ImageBackground,
   ScrollView,
 } from 'react-native';
 
 const Subscription = () => {
   const handleSubscribe = plan => {
-    // Add your subscription logic here
     alert(`Subscribed to ${plan} plan!`);
   };
 
   return (
     <View style={styles.container}>
-      {/* <ImageBackground source={Images.bg3-} style={{width:412,height:710,}}> */}
-      {/* Company Logo */}
-      {/* <Image 
-          source={Images.new-logo}
-          style={{ width: 180, height: 180, bottom: 0, left: 140, top: 28 }}
-        /> */}
-      <ScrollView style={{ height: 600, top: 70, marginBottom: 50 }}>
+      <ScrollView style={styles.scrollViewContainer}>
         <Text style={styles.subscriptionText}>Subscribe</Text>
 
         {/* Platinum Plan */}
@@ -85,6 +76,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'rgba(52, 52, 52, alpha)',
+  },
+  scrollViewContainer: {
+    height: 600,
+    top: 70,
+    marginBottom: 50
   },
   logo: {
     flex: 1,

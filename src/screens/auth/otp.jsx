@@ -2,20 +2,20 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    Image,
-    ImageBackground,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View
+  ActivityIndicator,
+  Alert,
+  Image,
+  ImageBackground,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import {
-    responsiveFontSize,
-    responsiveHeight,
-    responsiveWidth,
+  responsiveFontSize,
+  responsiveHeight,
+  responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
@@ -66,26 +66,13 @@ export default function Otp({ route }) {
 
   return (
     <View
-      style={{
-        flex: 1,
-        // justifyContent: 'center',
-        alignItems: 'center',
-        // padding: responsiveWidth(3),
-        backgroundColor,
-
-        width: '100%',
-        height: '100%',
-      }}
+      style={[styles.container, backgroundColor]}
     >
       {
         <>
           <View style={styles.headerContainer}>
             <Image
-              style={{
-                height: responsiveHeight(21),
-                width: responsiveWidth(41),
-                alignSelf: 'center',
-              }}
+              style={styles.headerImg}
               source={Images.FH_logos}
               resizeMode="stretch"
             />
@@ -95,13 +82,7 @@ export default function Otp({ route }) {
           <Text style={styles.header}>Welcome to</Text>
           {/* </View> */}
           <View
-            style={{
-              height: responsiveHeight(8),
-              width: responsiveWidth(85),
-              marginBottom: responsiveHeight(2),
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
+            style={styles.headerBox}
           >
             <Image
               style={{ height: responsiveHeight(7), width: responsiveWidth(85) }}
@@ -110,7 +91,7 @@ export default function Otp({ route }) {
             />
             <View style={{ left: responsiveWidth(30) }}>
               <Text
-                style={{ color: '#00A2E8', fontSize: responsiveFontSize(1.8), fontWeight: '700' }}
+                style={styles.userType}
               >
                 Industry User
               </Text>
@@ -118,7 +99,7 @@ export default function Otp({ route }) {
           </View>
 
           <View style={styles.text}>
-            <Text style={{ fontSize: responsiveFontSize(2.2), fontWeight: 'bold', color: color }}>
+            <Text style={[styles.enterText, color]}>
               Please enter the OTP sent to your Mail Id
             </Text>
           </View>
@@ -133,15 +114,8 @@ export default function Otp({ route }) {
                 value={otp}
                 placeholderTextColor={'black'}
                 onChangeText={setOTP}
+                style={styles.otpTextBox}
                 keyboardType={'numeric'}
-                style={{
-                  color: 'black',
-                  height: responsiveHeight(5),
-                  paddingHorizontal: responsiveWidth(4),
-                  fontSize: responsiveFontSize(1.8),
-                  fontWeight: '500',
-                  // borderWidth:5
-                }}
               />
             </ImageBackground>
             {/* <TouchableOpacity
@@ -158,24 +132,13 @@ export default function Otp({ route }) {
             </TouchableOpacity> */}
             <TouchableOpacity
               onPress={verifyOtp}
-              disabled={isLoading} // Prevent double taps
-              style={{
-                borderRadius: responsiveWidth(2),
-                marginBottom: responsiveHeight(2),
-                justifyContent: 'center',
-                alignItems: 'center',
-                backgroundColor: isLoading ? '#7DCFE8' : '#00A2E8',
-                height: responsiveHeight(5),
-                width: responsiveWidth(25),
-                borderWidth: responsiveWidth(0),
-                left: responsiveWidth(35),
-                marginTop: responsiveHeight(3),
-              }}
+              style={[styles.verifyBtn, { backgroundColor: isLoading ? '#7DCFE8' : '#00A2E8' }]}
+              disabled={isLoading}
             >
               {isLoading ? (
                 <ActivityIndicator color="white" size="small" />
               ) : (
-                <Text style={{ color: 'white' }}>Verify</Text>
+                <Text style={styles.verifyText} >Verify</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -188,16 +151,50 @@ const styles = StyleSheet.create({
   otpContainer: {
     justifyContent: 'center',
     alignItems: 'center',
-    // alignItems:'center',
-    // marginRight: responsiveWidth(16),
-    // marginLeft: responsiveWidth(20),
     marginBottom: responsiveHeight(1),
     height: responsiveHeight(9),
     width: responsiveWidth(88),
     borderRadius: responsiveWidth(2),
     marginTop: responsiveHeight(6.5),
     left: responsiveWidth(2),
-    // overflow: 'hidden',
+  },
+  verifyText: {
+    color: 'white'
+  },
+  otpTextBox: {
+    color: 'black',
+    height: responsiveHeight(5),
+    paddingHorizontal: responsiveWidth(4),
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '500',
+  },
+  verifyBtn: {
+    borderRadius: responsiveWidth(2),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+
+    height: responsiveHeight(5),
+    width: responsiveWidth(25),
+    borderWidth: responsiveWidth(0),
+    left: responsiveWidth(35),
+    marginTop: responsiveHeight(3),
+  },
+  enterText: {
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: 'bold',
+  },
+  headerBox: {
+    height: responsiveHeight(8),
+    width: responsiveWidth(85),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  userType: {
+    color: '#00A2E8',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '700'
   },
   text: {
     color: 'black',
@@ -212,6 +209,11 @@ const styles = StyleSheet.create({
     // borderWidth: 1
     marginTop: responsiveHeight(3),
   },
+  headerImg: {
+    height: responsiveHeight(21),
+    width: responsiveWidth(41),
+    alignSelf: 'center',
+  },
   header: {
     fontSize: responsiveFontSize(3.5),
     fontWeight: 'bold',
@@ -220,4 +222,10 @@ const styles = StyleSheet.create({
     fontFamily: 'ArianaVioleta-dz2K',
     textAlign: 'center',
   },
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    width: '100%',
+    height: '100%',
+  }
 });

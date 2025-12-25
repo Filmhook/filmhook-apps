@@ -43,7 +43,7 @@ const PhotoViewerScreenCover = ({ route }) => {
     if (photoIndex === currentIndex) {
       setCurrentIndex(prevIndex => (prevIndex > 0 ? prevIndex - 1 : 0));
     }
-    setEditingIndex(null); // Reset editing state
+    setEditingIndex(null);
   };
 
   return (

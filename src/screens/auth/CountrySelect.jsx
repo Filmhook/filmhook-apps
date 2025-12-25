@@ -100,7 +100,7 @@ const App = () => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
-      <View style={{ backgroundColor: '#fff', padding: 20, borderRadius: 15 }}>
+      <View style={styles.countryContainer}>
         <Dropdown
           style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
           placeholderStyle={styles.placeholderStyle}
@@ -170,12 +170,7 @@ const App = () => {
           }}
         />
         <TouchableOpacity
-          style={{
-            backgroundColor: '#0F3460',
-            padding: 20,
-            borderRadius: 15,
-            alignItems: 'center',
-          }}
+          style={styles.submitBtn}
           onPress={() =>
             Alert.alert(
               `You have selected\nCountry: ${countryName}\nState: ${stateName}\nCity: ${cityName}`,
@@ -183,11 +178,7 @@ const App = () => {
           }
         >
           <Text
-            style={{
-              color: '#fff',
-              textTransform: 'uppercase',
-              fontWeight: '600',
-            }}
+            style={styles.submitText}
           >
             Submit
           </Text>
@@ -215,8 +206,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     marginBottom: 10,
   },
+  countryContainer: {
+    backgroundColor: '#fff',
+    padding: 20,
+    borderRadius: 15
+  },
   icon: {
     marginRight: 5,
+  },
+  submitBtn: {
+    backgroundColor: '#0F3460',
+    padding: 20,
+    borderRadius: 15,
+    alignItems: 'center',
+  },
+  submitText: {
+    color: '#fff',
+    textTransform: 'uppercase',
+    fontWeight: '600',
   },
   label: {
     position: 'absolute',
