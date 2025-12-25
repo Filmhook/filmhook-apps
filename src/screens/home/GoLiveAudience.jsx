@@ -4,7 +4,8 @@ import ZegoUIKitPrebuiltLiveStreaming, {
   AUDIENCE_DEFAULT_CONFIG,
 } from '@zegocloud/zego-uikit-prebuilt-live-streaming-rn';
 import { useEffect, useState } from 'react';
-import { SafeAreaView, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const ZEGO_APP_ID = 2038844093;
 const ZEGO_APP_SIGN = '1abaa92247642c6864a909f6dc07a8d06629b4f93a89694b442cfb55625ca228';

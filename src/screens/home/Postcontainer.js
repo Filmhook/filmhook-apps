@@ -1,3 +1,5 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -6,21 +8,21 @@ import {
   Dimensions,
   FlatList,
   Image,
-  Modal, Platform,
+  Modal,
+  PermissionsAndroid,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   ToastAndroid,
   TouchableOpacity,
-  View
+  View,
 } from 'react-native';
-// import Sound from 'react-native-sound';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Feather } from '@react-native-vector-icons/feather';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
-import { useNavigation } from '@react-navigation/native';
+import { createThumbnail } from 'react-native-create-thumbnail';
+// import DocumentPicker from 'react-native-document-picker';
+import FastImage from '@d11/react-native-fast-image';
+import RNFS from 'react-native-fs';
 import GetLocation from 'react-native-get-location';
 import ImagePicker from 'react-native-image-crop-picker';
 import { PERMISSIONS, request } from 'react-native-permissions';
@@ -29,37 +31,59 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
+// import Icon from 'react-native-vector-icons/FontAwesome';
+// import Feather from 'react-native-vector-icons/Ionicons.js';
+import Feather from '@react-native-vector-icons/feather';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
-import eventEmitter from '../../legacy/Screens/EventEmitter';
-import { usePostStore } from '../../state/zustand/usePostStore.js';
-// const audioRecorderPlayer = new Sound();
-import { createThumbnail } from 'react-native-create-thumbnail';
 import { Images } from '../../constants/assetsImports';
+import eventEmitter from '../../legacy/Screens/EventEmitter';
+import { usePostStore } from '../../state/zustand/usePostStore';
 import { ThemeContext } from '../../theme/ThemeProvider';
-// import PhotoEditor from '@baronha/react-native-photo-editor';
-import FastImage from '@d11/react-native-fast-image';
-import RNFS from 'react-native-fs';
+const { width, height } = Dimensions.get('window');
+// const audioRecorderPlayer = new AudioRecorderPlayer();
+const requestPermissions = async () => {
+  if (Platform.OS === 'android') {
+    try {
+      const granted = await PermissionsAndroid.requestMultiple([
+        PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+      ]);
+
+      const allGranted = Object.values(granted).every(
+        result => result === PermissionsAndroid.RESULTS.GRANTED,
+      );
+
+      if (!allGranted) {
+        return true;
+      }
+    } catch (err) {
+      console.log(err);
+      return false;
+    }
+  }
+  return true;
+};
 
 const Postcontainer = ({ route }) => {
   const {
     selectedUsers = [],
     selectedUserNames = [],
     media,
-    linkStory,
-    postidud,
-    postFileId,
-    postDescription,
+    linkStory, sharedPostId, userId, deepLink, postidud, postFileId, postDescription
   } = route.params || {};
-  console.log('taggeduser', selectedUsers);
-  console.log('taggedusername', selectedUserNames);
+  console.log("taggeduser", selectedUsers)
+  console.log("taggedusername", selectedUserNames)
 
   const [postIdUd, setpostIdUd] = useState(postidud);
   const [originalTaggedUsers, setOriginalTaggedUsers] = useState([]);
   const [taggedUsers, setTaggedUsers] = useState([]);
   const [taggedUserNames, setTaggedUserNames] = useState([]);
   const [deletedTaggedUserIds, setDeletedTaggedUserIds] = useState([]);
-  const [newlyAddedTaggedUserIds, setNewlyAddedTaggedUserIds] = useState([]); // ✅ Track NEW additions
+  const [newlyAddedTaggedUserIds, setNewlyAddedTaggedUserIds] = useState([]);
   const [isInitialized, setIsInitialized] = useState(false);
 
   const prevSelectedUsersRef = useRef(null);
@@ -97,7 +121,7 @@ const Postcontainer = ({ route }) => {
     const namesChanged = hasArrayChanged(prevSelectedUserNamesRef.current, selectedUserNames);
 
     if (!usersChanged && !namesChanged) {
-      console.log('⏭️ Skipping - no changes detected');
+      console.log("⏭️ Skipping - no changes detected");
       return;
     }
 
@@ -112,50 +136,51 @@ const Postcontainer = ({ route }) => {
         setTaggedUsers([]);
         setTaggedUserNames([]);
         setIsInitialized(true);
-        console.log('💾 Post has no original tagged users');
+        console.log("💾 Post has no original tagged users");
       }
       return;
     }
 
     if (!selectedUsers || selectedUsers.length === 0) {
-      console.log('⚠️ No selected users');
+      console.log("⚠️ No selected users");
       return;
     }
 
-    console.log('🔄 Processing tagged users:', selectedUsers);
+    console.log("🔄 Processing tagged users:", selectedUsers);
 
     let ids, names;
 
     if (typeof selectedUsers[0] === 'object' && selectedUsers[0]?.userId) {
-      console.log('📦 Format: Objects from API');
+      console.log("📦 Format: Objects from API");
       ids = selectedUsers.map(u => u.userId);
-      names = selectedUsers.map(u => (u.username || '').replace('@', '').trim());
+      names = selectedUsers.map(u => (u.username || "").replace("@", "").trim());
     } else {
-      console.log('📦 Format: Arrays from Tagpeople');
+      console.log("📦 Format: Arrays from Tagpeople");
       ids = selectedUsers;
-      names = selectedUserNames.map(name => (name || '').replace('@', '').trim());
+      names = selectedUserNames.map(name => (name || "").replace("@", "").trim());
     }
 
     const { finalIds, finalNames } = uniqueTags(ids, names);
-    console.log('✅ Final IDs:', finalIds);
-    console.log('✅ Final Names:', finalNames);
+    console.log("✅ Final IDs:", finalIds);
+    console.log("✅ Final Names:", finalNames);
 
     if (postIdUd) {
       // ==================== EDIT MODE ====================
-      console.log('🔧 EDIT MODE');
+      console.log("🔧 EDIT MODE");
 
       if (!isInitialized) {
         // Store original (could be empty array)
         setOriginalTaggedUsers([...finalIds]);
         setIsInitialized(true);
-        console.log('💾 Stored original tagged users:', finalIds);
+        console.log("💾 Stored original tagged users:", finalIds);
       }
 
       setTaggedUsers([...finalIds]);
       setTaggedUserNames([...finalNames]);
+
     } else {
       // ==================== NEW POST MODE ====================
-      console.log('🆕 NEW POST MODE');
+      console.log("🆕 NEW POST MODE");
 
       setTaggedUsers(prev => {
         const combined = [...prev, ...finalIds];
@@ -167,7 +192,8 @@ const Postcontainer = ({ route }) => {
         return combined.filter((name, index) => combined.indexOf(name) === index);
       });
     }
-  }, [selectedUsers, selectedUserNames, postIdUd]);
+  }, [selectedUsers, selectedUserNames, postIdUd, isInitialized]);
+
 
   useEffect(() => {
     if (!postIdUd || !isInitialized) return;
@@ -176,26 +202,32 @@ const Postcontainer = ({ route }) => {
     if (originalTaggedUsers.length === 0) {
       setNewlyAddedTaggedUserIds([...taggedUsers]);
       setDeletedTaggedUserIds([]);
-      console.log('✨ All users are newly added (post had no original tags):', taggedUsers);
+      console.log("✨ All users are newly added (post had no original tags):", taggedUsers);
       return;
     }
 
     // Normal case: calculate differences
-    const deleted = originalTaggedUsers.filter(originalId => !taggedUsers.includes(originalId));
+    const deleted = originalTaggedUsers.filter(originalId =>
+      !taggedUsers.includes(originalId)
+    );
 
-    const newlyAdded = taggedUsers.filter(currentId => !originalTaggedUsers.includes(currentId));
+    const newlyAdded = taggedUsers.filter(currentId =>
+      !originalTaggedUsers.includes(currentId)
+    );
 
     setDeletedTaggedUserIds(deleted);
     setNewlyAddedTaggedUserIds(newlyAdded);
 
-    console.log('🗑️ Deleted user IDs:', deleted);
-    console.log('✨ Newly added user IDs:', newlyAdded);
+    console.log("🗑️ Deleted user IDs:", deleted);
+    console.log("✨ Newly added user IDs:", newlyAdded);
   }, [taggedUsers, originalTaggedUsers, postIdUd, isInitialized]);
 
-  const handleRemoveTaggedUser = index => {
+
+  const handleRemoveTaggedUser = (index) => {
     setTaggedUsers(prev => prev.filter((_, i) => i !== index));
     setTaggedUserNames(prev => prev.filter((_, i) => i !== index));
   };
+
 
   // const postIdRef = useRef(postIdUd);
   // console.log("postid",postIdUd)
@@ -218,49 +250,53 @@ const Postcontainer = ({ route }) => {
   const navigation = useNavigation();
 
   const [isLoading, setIsLoading] = useState(false);
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor, color } = useContext(ThemeContext)
 
   const [postVisibility, setPostVisibility] = useState('Public');
   const [isVisibilityDropdownOpen, setIsVisibilityDropdownOpen] = useState(false);
   const [deletedFileIds, setDeletedFileIds] = useState([]);
 
-  useEffect(() => {
-    let interval;
-    if (isRecording) {
-      interval = setInterval(() => {
-        setRecordSecs(prevSecs => prevSecs + 1);
-        // setRecordTime(audioRecorderPlayer.mmssss(recordSecs * 1000));
-      }, 1000);
-    } else if (!isRecording && recordSecs !== 0) {
-      clearInterval(interval);
-    }
-    return () => clearInterval(interval);
-  }, [isRecording, recordSecs]);
-
-  const onStartPlay = async () => {
-    setIsPlaying(true);
-    await audioRecorderPlayer.startPlayer(filePath);
-    audioRecorderPlayer.addPlayBackListener(e => {
-      if (e.currentPosition === e.duration) {
-        audioRecorderPlayer.stopPlayer();
-        setIsPlaying(false);
-      }
-    });
-  };
+  // useEffect(() => {
+  //   let interval;
+  //   if (isRecording) {
+  //     interval = setInterval(() => {
+  //       setRecordSecs(prevSecs => prevSecs + 1);
+  //       setRecordTime(audioRecorderPlayer.mmssss(recordSecs * 1000));
+  //     }, 1000);
+  //   } else if (!isRecording && recordSecs !== 0) {
+  //     clearInterval(interval);
+  //   }
+  //   return () => clearInterval(interval);
+  // }, [isRecording, recordSecs]);
 
 
-  const onStopPlay = async () => {
-    setIsPlaying(false);
-    await audioRecorderPlayer.stopPlayer();
-    audioRecorderPlayer.removePlayBackListener();
-  };
+  // const onStartPlay = async () => {
+  //   setIsPlaying(true);
+  //   await audioRecorderPlayer.startPlayer(filePath);
+  //   audioRecorderPlayer.addPlayBackListener(e => {
+  //     if (e.currentPosition === e.duration) {
+  //       audioRecorderPlayer.stopPlayer();
+  //       setIsPlaying(false);
+  //     }
+  //   });
+  // };
+
+  // const onPausePlay = async () => {
+  //   await audioRecorderPlayer.pausePlayer();
+  // };
+
+  // const onStopPlay = async () => {
+  //   setIsPlaying(false);
+  //   await audioRecorderPlayer.stopPlayer();
+  //   audioRecorderPlayer.removePlayBackListener();
+  // };
   useEffect(() => {
     // Generate thumbnails for videos if missing
     const generateThumbnails = async () => {
       if (!selectedMedia.length) return;
 
       const updated = await Promise.all(
-        selectedMedia.map(async item => {
+        selectedMedia.map(async (item) => {
           if (item.type.includes('video') && !item.thumbnail) {
             try {
               const { path } = await createThumbnail({
@@ -274,13 +310,13 @@ const Postcontainer = ({ route }) => {
             }
           }
           return item;
-        }),
+        })
       );
       setSelectedMedia(updated);
     };
 
     generateThumbnails();
-  }, [postIdUd, media, postFileId]); // Only run when these change
+  }, [postIdUd, media, postFileId, selectedMedia]); // Only run when these change
 
   // const [selectedMedia, setSelectedMedia] = useState(media || []);
   const [link, setLink] = useState(linkStory || '');
@@ -300,44 +336,45 @@ const Postcontainer = ({ route }) => {
     return media || [];
   });
 
-  const handleOpenModal = async () => {
-    try {
-      const res = await DocumentPicker.pick({
-        type: [DocumentPicker.types.images, DocumentPicker.types.video],
-        allowMultiSelection: true,
-      });
 
-      if (res) {
-        const mediaWithThumbnails = await Promise.all(
-          res.map(async item => {
-            const mediaItem = {
-              ...item,
-              isExisting: false, // Mark as new file
-            };
+  // const handleOpenModal = async () => {
+  //   try {
+  //     const res = await DocumentPicker.pick({
+  //       type: [DocumentPicker.types.images, DocumentPicker.types.video],
+  //       allowMultiSelection: true,
+  //     });
 
-            if (item.type.includes('video')) {
-              try {
-                const thumbnail = await createThumbnail({ url: item.uri });
-                return { ...mediaItem, thumbnail: thumbnail.path };
-              } catch (error) {
-                console.log('Failed to generate thumbnail:', error);
-                return mediaItem;
-              }
-            }
-            return mediaItem;
-          }),
-        );
+  //     if (res) {
+  //       const mediaWithThumbnails = await Promise.all(
+  //         res.map(async (item) => {
+  //           const mediaItem = {
+  //             ...item,
+  //             isExisting: false, // Mark as new file
+  //           };
 
-        // Add to existing media instead of replacing
-        setSelectedMedia(prevMedia => [...prevMedia, ...mediaWithThumbnails]);
-        console.log('📁 New files added from gallery:', mediaWithThumbnails.length);
-      }
-    } catch (err) {
-      if (!DocumentPicker.isCancel(err)) {
-        console.log('Error picking media file:', err);
-      }
-    }
-  };
+  //           if (item.type.includes('video')) {
+  //             try {
+  //               const thumbnail = await createThumbnail({ url: item.uri });
+  //               return { ...mediaItem, thumbnail: thumbnail.path };
+  //             } catch (error) {
+  //               console.log('Failed to generate thumbnail:', error);
+  //               return mediaItem;
+  //             }
+  //           }
+  //           return mediaItem;
+  //         })
+  //       );
+
+  //       // Add to existing media instead of replacing
+  //       setSelectedMedia(prevMedia => [...prevMedia, ...mediaWithThumbnails]);
+  //       console.log('📁 New files added from gallery:', mediaWithThumbnails.length);
+  //     }
+  //   } catch (err) {
+  //     if (!DocumentPicker.isCancel(err)) {
+  //       console.log('Error picking media file:', err);
+  //     }
+  //   }
+  // };
 
   const openCamera = () => {
     ImagePicker.openCamera({
@@ -349,7 +386,7 @@ const Postcontainer = ({ route }) => {
         setSelectedMedia(prevMedia => [
           ...prevMedia,
           {
-            uri: 'file://' + image.path,
+            uri: "file://" + image.path,
             type: image.mime,
             name: generateName,
             isExisting: false, // Mark as new file
@@ -362,7 +399,7 @@ const Postcontainer = ({ route }) => {
       });
   };
 
-  const handleRemoveImage = index => {
+  const handleRemoveImage = (index) => {
     const mediaToRemove = selectedMedia[index];
 
     if (mediaToRemove.isExisting && (mediaToRemove.id || mediaToRemove.fileId)) {
@@ -377,16 +414,23 @@ const Postcontainer = ({ route }) => {
   };
 
 
+
+  const handleAddLink = () => {
+    setLinkModalVisible(true);
+  };
+
   const handleSaveLink = () => {
     setLinkModalVisible(false);
   };
+
+
 
   const [location, setLocation] = useState(null);
   const [address, setAddress] = useState(null);
 
   useEffect(() => {
     requestLocationPermission();
-  }, []);
+  });
 
   const requestLocationPermission = async () => {
     try {
@@ -489,6 +533,7 @@ const Postcontainer = ({ route }) => {
         });
         console.log('🗑️ Sending deleted file IDs:', deletedFileIds);
       }
+
     } else {
       // ==================== NEW POST MODE ====================
 
@@ -527,8 +572,7 @@ const Postcontainer = ({ route }) => {
         try {
           console.log('📥 Downloading new remote file:', media.uri);
 
-          const fileName = `downloaded_${Date.now()}_${newFileIndex}.${media.type?.includes('video') ? 'mp4' : 'jpg'
-            }`;
+          const fileName = `downloaded_${Date.now()}_${newFileIndex}.${media.type?.includes('video') ? 'mp4' : 'jpg'}`;
           const downloadDest = `${RNFS.CachesDirectoryPath}/${fileName}`;
 
           const downloadResult = await RNFS.downloadFile({
@@ -592,7 +636,7 @@ const Postcontainer = ({ route }) => {
         ToastAndroid.show(successMessage, ToastAndroid.SHORT);
 
         eventEmitter.emit('refreshPostfeedContainer');
-        eventEmitter.emit('uploadFinished');
+        eventEmitter.emit("uploadFinished");
 
         if (responsePost && responsePost.postFiles) {
           setSaveUserPost(responsePost);
@@ -602,8 +646,7 @@ const Postcontainer = ({ route }) => {
 
         selectedMedia.forEach(async (media, index) => {
           if (!media.isExisting && media.uri.startsWith('http')) {
-            const fileName = `downloaded_${Date.now()}_${index}.${media.type?.includes('video') ? 'mp4' : 'jpg'
-              }`;
+            const fileName = `downloaded_${Date.now()}_${index}.${media.type?.includes('video') ? 'mp4' : 'jpg'}`;
             const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
             try {
               await RNFS.unlink(filePath);
@@ -618,10 +661,13 @@ const Postcontainer = ({ route }) => {
         } else {
           navigation.goBack();
         }
-      } else {
+
+      }
+      else {
         setIsLoading(false);
         Alert.alert('Failed to create post');
       }
+
     } catch (error) {
       setIsLoading(false);
       console.log('❌ Error with post:', error);
@@ -630,6 +676,7 @@ const Postcontainer = ({ route }) => {
       Alert.alert(errorMessage, error.response?.data?.message || error.message);
     }
   };
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -650,6 +697,22 @@ const Postcontainer = ({ route }) => {
     fetchData();
   }, []);
 
+  const handleCropFirst = async (imagePath) => {
+    const cropped = await ImagePicker.openCropper({
+      path: imagePath,
+      cropping: true,
+      hideBottomControls: false,
+      freeStyleCropEnabled: true,
+      showCropGuidelines: true,
+      cropperToolbarTitle: 'Crop Image',
+      cropperActiveWidgetColor: '#25D366',
+      cropperToolbarColor: '#00A2E8',
+      cropperStatusBarColor: '#075E54',
+      cropperToolbarWidgetColor: '#FFFFFF',
+      enableCenterCrop: true,
+    });
+    return cropped.path;
+  };
 
   // const handleEditImage = async (index) => {
   //   try {
@@ -677,7 +740,7 @@ const Postcontainer = ({ route }) => {
 
   const [playingIndex, setPlayingIndex] = useState(null);
 
-  const handleVideoToggle = index => {
+  const handleVideoToggle = (index) => {
     setPlayingIndex(prev => (prev === index ? null : index));
   };
 
@@ -687,6 +750,7 @@ const Postcontainer = ({ route }) => {
     }
     const isVideo = item.type.includes('video');
     const isPlaying = playingIndex === index;
+    const isUpdating = !!postIdUd; // Convert to boolean for clarity
 
     return (
       <View style={styles.postImageFullView}>
@@ -705,7 +769,7 @@ const Postcontainer = ({ route }) => {
                 repeat
                 controls
                 ignoreSilentSwitch="obey"
-                onError={error => console.log('Video error:', error)}
+                onError={(error) => console.log('Video error:', error)}
                 onLoadStart={() => console.log('Video loading start')}
                 onLoad={() => console.log('Video loaded')}
                 onBuffer={({ isBuffering }) => console.log('Buffering:', isBuffering)}
@@ -719,41 +783,44 @@ const Postcontainer = ({ route }) => {
                     resizeMode="cover"
                   />
                 ) : (
-                  <View
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      backgroundColor: 'rgba(0,0,0,0.3)',
-                    }}
-                  >
+                  <View style={{
+                    width: '100%',
+                    height: '100%',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    backgroundColor: 'rgba(0,0,0,0.3)'
+                  }}>
                     <ActivityIndicator size="large" color="#fff" />
                   </View>
                 )}
                 <View style={styles.playIconContainer}>
-                  <FontAwesome name="play-arrow" size={50} color="#fff" />
+                  <MaterialDesignIcons name="play-arrow" size={50} color="#fff" />
                 </View>
               </>
             )}
           </TouchableOpacity>
         ) : (
-          <FastImage source={{ uri: item.uri }} style={styles.postImageFull} />
+          <FastImage
+            source={{ uri: item.uri }}
+            style={styles.postImageFull}
+          />
         )}
 
         <View style={styles.topIcons}>
           {/* Hide edit button completely when updating existing post */}
-          {/* {!isVideo && !isUpdating && (
+          {!isVideo && !isUpdating && (
             <TouchableOpacity
-              onPress={() => handleEditImage(index)}
+              // onPress={() => handleEditImage(index)}
               style={styles.editImageIcon}>
               <Text style={{ color: '#00a2e8', fontSize: 18, fontWeight: "600" }}>Edit</Text>
             </TouchableOpacity>
-          )} */}
+          )}
 
           {/* Always show remove button */}
-          <TouchableOpacity onPress={() => handleRemoveImage(index)} style={styles.removeImageIcon}>
-            <Feather name="close-sharp" size={25} color="#00a2e8" />
+          <TouchableOpacity
+            onPress={() => handleRemoveImage(index)}
+            style={styles.removeImageIcon}>
+            <Feather name='close-sharp' size={25} color="#00a2e8" />
           </TouchableOpacity>
         </View>
       </View>
@@ -767,14 +834,11 @@ const Postcontainer = ({ route }) => {
       <View style={styles.container}>
         <View style={styles.imageContainer}>
           <TouchableOpacity style={styles.profileImageWrapper}>
-            <FastImage
-              source={
-                data?.userProfilePic && data.userProfilePic.trim() !== ''
-                  ? { uri: data.userProfilePic }
-                  : Images.profile3d
-              }
-              style={styles.profileImage}
-            />
+            <FastImage source={
+              data?.userProfilePic && data.userProfilePic.trim() !== ''
+                ? { uri: data.userProfilePic }
+                : Images.profile3d
+            } style={styles.profileImage} />
           </TouchableOpacity>
           <View style={styles.userInfo}>
             <Text style={[styles.userName, { color: color }]}>{data.userName}</Text>
@@ -782,15 +846,13 @@ const Postcontainer = ({ route }) => {
             <Text style={{ color: color }}>{address}</Text>
           </View>
         </View>
-        <View
-          style={{
-            flexDirection: 'row',
-            width: '100%',
-            flexWrap: 'wrap',
-            marginLeft: 6,
-            marginTop: responsiveHeight(1.5),
-          }}
-        >
+        <View style={{
+          flexDirection: "row",
+          width: "100%",
+          flexWrap: "wrap",
+          marginLeft: 6,
+          marginTop: responsiveHeight(1.5)
+        }}>
           {taggedUserNames.map((name, index) => (
             <View
               key={index}
@@ -802,27 +864,23 @@ const Postcontainer = ({ route }) => {
                 paddingHorizontal: 8,
                 paddingVertical: 4,
                 margin: 4,
-              }}
-            >
+              }}>
               <Text
                 style={{
                   color: 'blue',
                   fontSize: responsiveHeight(2),
                   fontWeight: '500',
-                }}
-              >
+                }}>
                 @{name.trim()}
               </Text>
 
               <TouchableOpacity onPress={() => handleRemoveTaggedUser(index)}>
-                <Text
-                  style={{
-                    color: 'red',
-                    fontSize: responsiveHeight(2),
-                    marginLeft: 6,
-                    fontWeight: '600',
-                  }}
-                >
+                <Text style={{
+                  color: 'red',
+                  fontSize: responsiveHeight(2),
+                  marginLeft: 6,
+                  fontWeight: '600'
+                }}>
                   ✕
                 </Text>
               </TouchableOpacity>
@@ -843,8 +901,10 @@ const Postcontainer = ({ route }) => {
         {link ? (
           <View style={styles.linkContainer}>
             <Text style={[styles.linkText, { color: color }]}>{link}</Text>
-            <TouchableOpacity onPress={() => setLink('')} style={styles.removeLinkButton}>
-              <MaterialDesignIcons name="trash" size={30} color="#900" />
+            <TouchableOpacity
+              onPress={() => setLink('')}
+              style={styles.removeLinkButton}>
+              <FontAwesome name="trash" size={30} color="#900" />
             </TouchableOpacity>
           </View>
         ) : null}
@@ -862,9 +922,9 @@ const Postcontainer = ({ route }) => {
           <View style={styles.playbackContainer}>
             <TouchableOpacity
               style={isPlaying ? styles.stopButton : styles.playButton}
-              onPress={isPlaying ? onStopPlay : onStartPlay}
+            // onPress={isPlaying ? onStopPlay : onStartPlay}
             >
-              <MaterialDesignIcons
+              <FontAwesome
                 name={isPlaying ? 'stop' : 'play'}
                 size={responsiveFontSize(2)}
                 color="#fff"
@@ -873,25 +933,32 @@ const Postcontainer = ({ route }) => {
           </View>
         ) : null}
         <View style={styles.iconRow}>
-          <TouchableOpacity style={styles.iconWrapper} onPress={() => openCamera()}>
-            <FastImage style={styles.icon} source={Images.cameralight} />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleOpenModal} style={styles.iconWrapper}>
-            <FastImage style={styles.icon} source={Images.photos3d} />
+          <TouchableOpacity
+            style={styles.iconWrapper}
+            onPress={() => openCamera()}>
+            <FastImage
+              style={styles.icon}
+              source={Images.cameralight}
+            />
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={() =>
-              navigation.navigate('Tagpeople', {
-                fromScreen: 'Postcontainer',
-                currentTaggedUsers: taggedUsers,
-                currentTaggedUserNames: taggedUserNames,
-                isEditMode: !!postIdUd,
-              })
-            }
+            // onPress={handleOpenModal}
+            style={styles.iconWrapper}>
+            <FastImage
+              style={styles.icon}
+              source={Images.photos3d}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Tagpeople', {
+              fromScreen: 'Postcontainer',
+              currentTaggedUsers: taggedUsers,
+              currentTaggedUserNames: taggedUserNames,
+              isEditMode: !!postIdUd
+            })}
             style={{
               width: responsiveWidth(13),
-              height: responsiveHeight(6),
-              bottom: responsiveHeight(0.7),
+              height: responsiveHeight(6), bottom: responsiveHeight(0.7)
             }}
           >
             <FastImage
@@ -900,26 +967,17 @@ const Postcontainer = ({ route }) => {
                 width: '90%',
               }}
               source={Images.tag}
-              resizeMode="stretch"
-            />
+              resizeMode='stretch' />
           </TouchableOpacity>
 
           <View style={styles.dropdownWrapper}>
             <TouchableOpacity
               style={styles.dropdownButton}
-              onPress={() => setIsVisibilityDropdownOpen(!isVisibilityDropdownOpen)}
-            >
+              onPress={() => setIsVisibilityDropdownOpen(!isVisibilityDropdownOpen)}>
               <View style={styles.dropdownButtonText}>
-                <Image
-                  source={postVisibility == 'Private' ? Images.lock : Images.worldlight}
-                  style={{ width: 20, height: 20 }}
-                />
+                <Image source={postVisibility == "Private" ? Images.lock : Images.worldlight} style={{ width: 20, height: 20 }} />
               </View>
-              <MaterialDesignIcons
-                name={isVisibilityDropdownOpen ? 'chevron-up' : 'chevron-down'}
-                size={12}
-                color="#333"
-              />
+              <FontAwesome name={isVisibilityDropdownOpen ? "chevron-up" : "chevron-down"} size={12} color="#333" />
             </TouchableOpacity>
             {isVisibilityDropdownOpen && (
               <View style={styles.dropdownList}>
@@ -928,8 +986,8 @@ const Postcontainer = ({ route }) => {
                   onPress={() => {
                     setPostVisibility('Public');
                     setIsVisibilityDropdownOpen(false);
-                  }}
-                >
+                  }}>
+
                   <Image source={Images.worldlight} style={{ width: 20, height: 20 }} />
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -937,8 +995,7 @@ const Postcontainer = ({ route }) => {
                   onPress={() => {
                     setPostVisibility('Private');
                     setIsVisibilityDropdownOpen(false);
-                  }}
-                >
+                  }}>
                   <Image source={Images.lock} style={{ width: 20, height: 20 }} />
                 </TouchableOpacity>
               </View>
@@ -954,9 +1011,12 @@ const Postcontainer = ({ route }) => {
               </Text>
             </View>
           ) : (
-            <Text style={styles.postButtonText}>{postIdUd ? 'Update' : 'Post'}</Text>
+            <Text style={styles.postButtonText}>
+              {postIdUd ? 'Update' : 'Post'}
+            </Text>
           )}
         </TouchableOpacity>
+
       </View>
       <Modal visible={isLinkModalVisible} transparent={true}>
         <View style={styles.modalContent}>
@@ -974,16 +1034,18 @@ const Postcontainer = ({ route }) => {
                 padding: responsiveWidth(2),
                 backgroundColor: 'black',
                 borderRadius: responsiveWidth(1),
-              }}
-            >
-              <Text style={{ color: 'white' }}>Cancel</Text>
+              }}>
+              <Text style={{ color: "white" }}>Cancel</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={handleSaveLink} style={styles.modalButton}>
-              <Text style={{ color: 'white' }}>Save</Text>
+            <TouchableOpacity
+              onPress={handleSaveLink}
+              style={styles.modalButton}>
+              <Text style={{ color: "white" }}>Save</Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
+
     </ScrollView>
   );
 };
@@ -1028,6 +1090,7 @@ const styles = StyleSheet.create({
     // backgroundColor: 'red'
   },
   userName: {
+
     fontSize: responsiveHeight(2),
     fontWeight: '600',
   },
@@ -1084,8 +1147,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     height: 40,
     borderRadius: 8,
-    alignSelf: 'flex-end', // ✅ moves button to the right naturally
-    marginRight: 10, // optional
+    alignSelf: 'flex-end',   // ✅ moves button to the right naturally
+    marginRight: 10,         // optional
   },
   postButtonText: {
     color: 'white',
@@ -1121,17 +1184,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 5,
     borderWidth: 2,
-    borderColor: 'rgba(0,0,0, 0.1)',
+    borderColor: "rgba(0,0,0, 0.1)"
   },
   removeImageIcon: {
     backgroundColor: 'white',
     width: 40,
     height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: 5,
     borderWidth: 2,
-    borderColor: 'rgba(0,0,0, 0.1)',
+    borderColor: "rgba(0,0,0, 0.1)"
   },
   thumbnailContainer: {
     position: 'relative',
@@ -1180,15 +1243,15 @@ const styles = StyleSheet.create({
     padding: responsiveWidth(1),
     margin: responsiveWidth(2),
     borderRadius: responsiveWidth(1),
-    gap: 4,
+    gap: 4
   },
   linkText: {
     fontSize: responsiveFontSize(2),
     color: '#00A2E8',
-    width: '95%',
+    width: "95%",
     backgroundColor: 'lightblue',
     borderRadius: 5,
-    paddingHorizontal: 4,
+    paddingHorizontal: 4
   },
   removeLinkButton: {
     // padding: responsiveWidth(1),
@@ -1331,3 +1394,19 @@ const styles = StyleSheet.create({
     color: '#333',
   },
 });
+
+
+// import React from 'react'
+// import { StyleSheet, Text, View } from 'react-native'
+
+// const Postcontainer = () => {
+//   return (
+//     <View>
+//       <Text>bvdfbhfhntgjhngjnyj</Text>
+//     </View>
+//   )
+// }
+
+// export default Postcontainer
+
+// const styles = StyleSheet.create({})

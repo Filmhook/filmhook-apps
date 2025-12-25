@@ -10,9 +10,9 @@ import CreateLinkPost from './CreatelinkPost';
 import GoLive from './GoLive';
 import GoLiveAudience from './GoLiveAudience';
 import GoLiveHost from './GoLiveHost';
+import HomePost from './HomePost';
 import LinkPost from './LinkPost';
 import PaymentHome from './PaymentHome';
-import Postcontainer from './PostContainer';
 import Postfeedcontainor from './postfeedcontainor';
 import Postinputnew from './postinputnew';
 import Posts from './Posts';
@@ -44,7 +44,8 @@ export default function HomeRoot() {
         <Stack.Screen name="LinkPost" component={LinkPost} />
         <Stack.Screen name="WatchLater" component={WatchLater} />
         <Stack.Screen component={Postinputnew} name="postinputnew" />
-        <Stack.Screen component={Postcontainer} name="Postcontainer" />
+        {/* <Stack.Screen component={Postcontainer} name="Postcontainer" /> */}
+        <Stack.Screen component={HomePost} name="HomePost" />
         <Stack.Screen component={ImageViewScreen} name="ImageViewScreen" />
         <Stack.Screen name="Status" component={Status} />
         <Stack.Screen component={BuyRental} name="BuyRental" />

@@ -27,6 +27,16 @@ import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 // import PhotoEditor from '@baronha/react-native-photo-editor';
+import RadioButton from './../../components/RadioButton';
+
+// const RadioButton = ({ label, value, selectedOption, onSelect, color }) => (
+//   <TouchableOpacity style={styles.radioButtonContainer} onPress={() => onSelect(value)}>
+//     <Text style={[styles.radioText, { color: color }]}>{label}</Text>
+//     <View style={[styles.radioCircle, { borderColor: color }]}>
+//       {selectedOption === value && <View style={styles.selectedRb} />}
+//     </View>
+//   </TouchableOpacity>
+// );
 
 const ActionButton = () => {
   const [selectedOption, setSelectedOption] = useState(null);
@@ -36,7 +46,7 @@ const ActionButton = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const { imageUrls = [], description = '', id = null, promotionId = null } = route.params || {};
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { color } = useContext(ThemeContext);
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [visible, setVisible] = useState(false);
@@ -110,15 +120,6 @@ const ActionButton = () => {
       Alert.alert('Error', 'Failed to submit the promotion option.');
     }
   };
-
-  const RadioButton = ({ label, value }) => (
-    <TouchableOpacity style={styles.radioButtonContainer} onPress={() => setSelectedOption(value)}>
-      <Text style={[styles.radioText, { color: color }]}>{label}</Text>
-      <View style={[styles.radioCircle, { borderColor: color }]}>
-        {selectedOption === value && <View style={styles.selectedRb} />}
-      </View>
-    </TouchableOpacity>
-  );
 
   const [uploads, setUploads] = useState([]);
   const [selectedFile, setSelectedFile] = useState(null);
@@ -248,7 +249,7 @@ const ActionButton = () => {
         </View>
       )}
 
-      <View style={{ flex: 1, marginLeft: 10 }}>
+      <View style={styles.view}>
         <Text numberOfLines={1} style={styles.fileName}>
           {item.name}
         </Text>
@@ -262,14 +263,13 @@ const ActionButton = () => {
           borderWidth={0}
         />
       </View>
-      {item.progress === 1 && <Text style={{ color: 'green' }}>✔</Text>}
+      {item.progress === 1 && <MaterialDesignIcons name='check' color="green" size={16} />}
     </TouchableOpacity>
   );
 
   return (
     <ScrollView
-      style={[styles.container, { backgroundColor }]}
-      contentContainerStyle={{ paddingBottom: 20 }}
+      style={styles.container}
       showsVerticalScrollIndicator={false}
     >
       {/* Upload Logo Section */}
@@ -286,15 +286,15 @@ const ActionButton = () => {
           selectedFile.type.startsWith('image') ? (
             <Image
               source={{ uri: selectedFile.uri }}
-              style={{ width: '100%', height: '100%', borderRadius: 8 }}
+              style={styles.uploadImage}
               resizeMode="cover"
             />
           ) : selectedFile.type.startsWith('video') ? (
             selectedFile.thumbnail ? (
-              <View style={{ flex: 1, width: '100%', height: '100%' }}>
+              <View style={styles.thumbnailContainer}>
                 <Image
                   source={{ uri: selectedFile.thumbnail }}
-                  style={{ width: '100%', height: '100%', borderRadius: 8 }}
+                  style={styles.thumbnailImage}
                   resizeMode="cover"
                 />
                 {/* Always show Play MaterialDesignIcons overlay */}
@@ -305,14 +305,14 @@ const ActionButton = () => {
                 </View>
               </View>
             ) : (
-              <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <Text style={{ color: 'gray' }}>Generating thumbnail...</Text>
+              <View style={styles.thumbnailLoader}>
+                <Text style={styles.thumbnailLoaderText}>Generating thumbnail...</Text>
               </View>
             )
           ) : null
         ) : (
           <>
-            <Image source={Images.gallery} style={{ width: 60, height: 60 }} />
+            <Image source={Images.gallery} style={styles.image} />
             <Text style={styles.uploadText}>Drop your image & video here</Text>
             <Text style={styles.supportText}>Supports PNG, JPG, JPEG, WEBP, MP4</Text>
           </>
@@ -324,7 +324,7 @@ const ActionButton = () => {
         data={uploads}
         renderItem={renderItem}
         keyExtractor={item => item.name}
-        style={{ marginTop: 15 }}
+        style={styles.flatList}
         scrollEnabled={false}
       />
 
@@ -370,7 +370,14 @@ const ActionButton = () => {
         <Text style={styles.label}>Select Visit Type</Text>
         {Array.isArray(visitTypes) &&
           visitTypes.map(item => (
-            <RadioButton key={item.visitPageId} label={item.data} value={item.visitPageId} />
+            <RadioButton
+              key={item.visitPageId}
+              label={item.data}
+              value={item.visitPageId}
+              selectedOption={selectedOption}
+              onSelect={setSelectedOption}
+              color={color}
+            />
           ))}
       </View>
 
@@ -414,7 +421,7 @@ const ActionButton = () => {
       >
         <View style={styles.fullImageOverlay}>
           <TouchableOpacity style={styles.fullImageClose} onPress={() => setFullImage(null)}>
-            <Text style={{ color: 'white', fontSize: 18 }}>✕</Text>
+            <Text style={styles.closeButton}>✕</Text>
           </TouchableOpacity>
           <Image source={{ uri: fullImage }} style={styles.fullImage} resizeMode="contain" />
         </View>
@@ -428,7 +435,7 @@ const ActionButton = () => {
       >
         <View style={styles.fullImageOverlay}>
           <TouchableOpacity style={styles.fullImageClose} onPress={() => setFullVideo(null)}>
-            <Text style={{ color: 'white', fontSize: 18 }}>✕</Text>
+            <Text style={styles.closeButton}>✕</Text>
           </TouchableOpacity>
           <Video
             source={{ uri: fullVideo }}
@@ -445,10 +452,19 @@ const ActionButton = () => {
 export default ActionButton;
 
 const styles = StyleSheet.create({
+    view: { flex: 1, marginLeft: 10 },
+  text: { color: 'white', fontSize: 18 },
+  flatList: { marginTop: 15 },
+  image: { width: 60, height: 60 },
+  thumbnailLoaderText: { color: 'gray' },
+  thumbnailLoader: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  thumbnailImage: { width: '100%', height: '100%', borderRadius: 8 },
+  thumbnailContainer: { flex: 1, width: '100%', height: '100%' },
+  uploadImage: { width: '100%', height: '100%', borderRadius: 8 },
   container: {
     flex: 1,
     padding: responsiveWidth(5),
-    // backgroundColor: '#f8f8f8',
+    paddingBottom: 20
   },
   title: {
     fontSize: responsiveFontSize(2.5),
@@ -532,13 +548,6 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    flex: 1,
-    color: 'black',
-    marginBottom: 10,
   },
   uploadBox: {
     borderWidth: 1.6,

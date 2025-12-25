@@ -16,8 +16,9 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { HomescreenServices } from '../../../../src/hooks/services';
+import { HomescreenServices } from '../../hooks/services';
 import { ThemeContext } from '../../theme/ThemeProvider';
+
 const TagPeople = ({ navigation }) => {
   const route = useRoute();
   const fromScreen = route.params?.fromScreen;

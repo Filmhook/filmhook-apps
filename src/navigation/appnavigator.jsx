@@ -126,14 +126,11 @@ import GoLiveHost from '../screens/home/GoLiveHost';
 import HomeRoot from '../screens/home/HomeRoot';
 import LinkPost from '../screens/home/LinkPost';
 import PaymentHome from '../screens/home/PaymentHome';
-// import Postcontainer from '../screens/home/Postcontainer.js';
 import Postfeedcontainor from '../screens/home/postfeedcontainor';
 import Postinputnew from '../screens/home/postinputnew';
-import PostNewContainer from '../screens/home/PostNewContainer.jsx';
 import Posts from '../screens/home/Posts';
 import PromatePhoto from '../screens/home/PromatePhoto';
 import Promote from '../screens/home/Promote';
-import PromoteAgreement from '../screens/home/PromoteAgreement';
 import PromoteEdit from '../screens/home/PromoteEdit';
 import PromoteObjective from '../screens/home/PromoteObjective';
 import Selectyourgoal from '../screens/home/Selectyourgoal';
@@ -148,7 +145,7 @@ import IndustryUpdateTwo from '../legacy/Screens/IndustryUpdateTwo';
 import linking from '../legacy/Screens/linking';
 import MarketPlaceFullView from '../legacy/Screens/MarketPlaceFullView';
 import ProjectByUserHomePage from '../legacy/Screens/RetryPaymentScreen.jsx';
-import Post from '../screens/home/Post.jsx';
+import Postcontainer from '../screens/home/Postcontainer.js';
 import CoverPicFullView from '../screens/profile/coverpicfullview';
 import Myactive from '../screens/profile/Myactive';
 import ProfilePicFullView from '../screens/profile/profilepicfullview.jsx';
@@ -354,7 +351,6 @@ export default function Appnavigator() {
         <Stack.Screen name="ChatScreen" component={ChatScreen} />
         <Stack.Screen name="AllUserList" component={AllUserList} />
         <Stack.Screen name="NotificationScreen" component={NotificationScreen} />
-        <Stack.Screen name="Post" component={Post} />
         <Stack.Screen name="AuditionStatus" component={AuditionStatus} />
         <Stack.Screen name="AuditionCompanyDetail" component={AuditionCompanyDetail} />
         <Stack.Screen component={FollowingList} name="FollowingList" />
@@ -377,7 +373,7 @@ export default function Appnavigator() {
         <Stack.Screen name="LinkPost" component={LinkPost} />
         <Stack.Screen name="WatchLater" component={WatchLater} />
         <Stack.Screen component={Postinputnew} name="postinputnew" />
-        <Stack.Screen component={PostNewContainer} name="Postcontainer" />
+        <Stack.Screen component={Postcontainer} name="Postcontainer" />
         {/* <Stack.Screen component={ImageViewScreen} name="ImageViewScreen" /> */}
         <Stack.Screen name="Status" component={Status} />
         <Stack.Screen component={BuyRental} name="BuyRental" />
@@ -388,7 +384,7 @@ export default function Appnavigator() {
         <Stack.Screen component={PromatePhoto} name="PromatePhoto" />
         <Stack.Screen name="PaymentHome" component={PaymentHome} options={{ title: 'PayU Integration' }} />
         <Stack.Screen name="PayUScreen" component={PayUScreen} options={{ title: 'PayU Payment' }} />
-        <Stack.Screen name="PromoteAgreement" component={PromoteAgreement} />
+        {/* <Stack.Screen name="PromoteAgreement" component={PromoteAgreement} /> */}
         <Stack.Screen name="PromoteObjective" component={PromoteObjective} />
         <Stack.Screen name="CreateLinkPost" component={CreateLinkPost} />
         <Stack.Screen component={CountryPage} name="CountryPage" />

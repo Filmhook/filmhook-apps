@@ -232,9 +232,10 @@ export const PostManagementServices = {
         postId,
         reason: 'report',
       });
+      console.log(response, "====================")
       return response.data;
     } catch (error) {
-      throw new Error(error.response?.data?.message || 'Failed to report post');
+      throw new Error(error || 'Failed to report post');
     }
   },
 

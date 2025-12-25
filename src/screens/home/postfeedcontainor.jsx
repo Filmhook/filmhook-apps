@@ -159,14 +159,18 @@ export default function Postfeedcontainor() {
   return (
     <View style={styles.container}>
       <FlatList
-        data={userPost}
-        renderItem={({ item, index }) => (
-          <PostContainer
-            isPaused={{ currentIndex, index }}
-            item={item}
-            onPostDeleted={handlePostDeleted}
-          />
-        )}
+        data={userPost.filter(item => item != null)} // ✅ Filter nulls
+        renderItem={({ item, index }) => {
+          if (!item) return null; // ✅ Guard clause
+          return (
+            <PostContainer
+              isPaused={{ currentIndex, index }}
+              item={item}
+              onPostDeleted={handlePostDeleted}
+            />
+          );
+        }}
+        extraData={isUploading}
         keyExtractor={(item, index) => item?.id?.toString() || item?.postId?.toString() || `post-${index}`}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
@@ -175,7 +179,6 @@ export default function Postfeedcontainor() {
         onEndReachedThreshold={0.7}
         ListHeaderComponent={HeaderComponent}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
-        extraData={isUploading}
         initialNumToRender={10}
         maxToRenderPerBatch={10}
         windowSize={10}
