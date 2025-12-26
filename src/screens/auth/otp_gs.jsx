@@ -75,7 +75,7 @@ export default function Otp_GS({ route }) {
       style={styles.keyboardView}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
     >
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container}>
         <View
           style={[styles.boxContainer, backgroundColor]}
         >
@@ -133,7 +133,10 @@ export default function Otp_GS({ route }) {
                 <TouchableOpacity
                   onPress={verifyOtp}
                   disabled={isLoading}
-                  style={[styles.verifyOtp, { backgroundColor: isLoading ? '#7DCFE8' : '#00A2E8' }]}
+                  style={[
+                    styles.verifyOtp,
+                    isLoading ? styles.verifyBtnLoading : styles.verifyBtnIdle,
+                  ]}
                 >
                   {isLoading ? (
                     <ActivityIndicator color="white" size="small" />
@@ -150,6 +153,9 @@ export default function Otp_GS({ route }) {
   );
 }
 const styles = StyleSheet.create({
+  container: {
+    flexGrow: 1
+  },
   otpContainer: {
     justifyContent: 'center',
     alignItems: 'center',
@@ -173,6 +179,30 @@ const styles = StyleSheet.create({
     borderWidth: responsiveWidth(0),
     left: responsiveWidth(35),
     marginTop: responsiveHeight(3),
+  },
+  verifyBtnLoading: {
+    borderRadius: responsiveWidth(2),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: responsiveHeight(5),
+    width: responsiveWidth(25),
+    borderWidth: responsiveWidth(0),
+    left: responsiveWidth(35),
+    marginTop: responsiveHeight(3),
+    backgroundColor: '#7DCFE8',
+  },
+  verifyBtnIdle: {
+    borderRadius: responsiveWidth(2),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: responsiveHeight(5),
+    width: responsiveWidth(25),
+    borderWidth: responsiveWidth(0),
+    left: responsiveWidth(35),
+    marginTop: responsiveHeight(3),
+    backgroundColor: '#00A2E8',
   },
   userType: {
     color: '#00A2E8',

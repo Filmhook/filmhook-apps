@@ -143,5 +143,6 @@ export const Images = {
   logo_fallback: require('./../assets/logo-fallback.png'),
   Film_hook_old: require('./../assets/Film_hook_old.png'),
   testImage: require('./../assets/testCompanyImage.jpeg'),
-  directorImage: require('./../assets/directorImage.png')
+  directorImage: require('./../assets/directorImage.png'),
+  calander_new: require('./../assets/calender-new.png'),
 };

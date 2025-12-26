@@ -260,15 +260,7 @@ const styles = StyleSheet.create({
     width: responsiveWidth(7),
     top: 20,
   },
-  view: {
-    height: responsiveHeight(7),
-    width: responsiveWidth(85),
-    marginBottom: responsiveHeight(2),
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    bottom: responsiveHeight(1),
-  },
+
   logo: {
     height: responsiveHeight(25),
     width: responsiveWidth(41),
@@ -324,11 +316,6 @@ const styles = StyleSheet.create({
     height: responsiveHeight(25),
     width: responsiveWidth(35),
     bottom: responsiveHeight(1),
-  },
-  forgotPasswordText: {
-    color: 'blue',
-    fontSize: responsiveFontSize(2.1),
-    fontWeight: 'bold',
   },
   loginButton: {
     backgroundColor: '#00A2E8',

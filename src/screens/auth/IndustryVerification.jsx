@@ -1,32 +1,28 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
-import { useContext, useEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Image, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import DocumentPicker from 'react-native-document-picker';
-import DropDownPicker from 'react-native-dropdown-picker';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useEffect, useMemo, useState } from 'react';
+import { Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+// import DocumentPicker from 'react-native-document-picker';
+// import DropDownPicker from 'react-native-dropdown-picker';
+import { Feather } from '@react-native-vector-icons/feather';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { launchImageLibrary } from 'react-native-image-picker';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import { default as Feather, default as Icon } from 'react-native-vector-icons/Feather';
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import { default as MaterialIcons, default as MIIcons } from 'react-native-vector-icons/MaterialIcons';
-import { Images } from '../../../../src/constants/assetsImports';
-import PublicAPI from '../../../api/publicAPI';
-import { ThemeContext } from '../../../theme/ThemeProvider';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from '../../constants/assetsImports';
 
-// import Icon from 'react-native-vector-icons/MaterialIcons';
-
-const IndustryVerification = ({ route }) => {
+const IndustryVerification = () => {
+    const route = useRoute();
+    console.log('Route:', route);
     const navigation = useNavigation();
-    const { backgroundColor } = useContext(ThemeContext)
-    const [docType, setDocType] = useState(null);
-    const [open, setOpen] = useState(false);
-    const [openDoc, setOpenDoc] = useState(false)
-    const [value, setValue] = useState(null);
+    const docType = null;
+    const open = 'false';
+    const [value, ] = (null);
     const [industry, setIndustry] = useState(null);
-    const [selectedDocument, setSelectedDocument] = useState(null);
+    const [selectedDocument, ] = useState(null);
     const [selectedMedia, setSelectedMedia] = useState(null);
-    const [verificationCode, setVerificationCode] = useState(null);
+    const [verificationCode, ] = useState(null);
     const [name, setName] = useState('');
     const [experience, setExperience] = useState('');
     const [formComplete, setFormComplete] = useState(false);
@@ -45,7 +41,7 @@ const IndustryVerification = ({ route }) => {
     const [country, setCountry] = useState(null);
     const [countryItems, setCountryItems] = useState([]);
     const [countryData, setCountryData] = useState([]);
-    const [isLoading, setIsLoading] = useState(false)
+    const [isLoading, ] = (false)
     const [countryModalVisible, setCountryModalVisible] = useState(false);
     const [industryModalVisible, setIndustryModalVisible] = useState(false);
     const [platformModalVisible, setPlatformModalVisible] = useState(false);
@@ -66,18 +62,6 @@ const IndustryVerification = ({ route }) => {
 
     const canGoStep2 = isStep1Valid;
 
-    const [items, setItems] = useState([
-        { label: 'Working Image/Video', value: 'skills' },
-        { label: 'Valid Union Card', value: 'unionCard' },
-    ]);
-
-    const [docTypeItems, setDocTypeItems] = useState([
-        { label: 'PAN Card', value: 'pan' },
-        { label: 'Aadhar Card', value: 'aadhar' },
-        { label: 'Passport', value: 'passport' },
-        { label: 'Driving License', value: 'dl' },
-        { label: 'Voter ID', value: 'voter' },
-    ]);
 
     useEffect(() => {
         const fetchIndustries = async () => {
@@ -246,42 +230,42 @@ const IndustryVerification = ({ route }) => {
     }, []);
 
 
-    const pickDocument = async () => {
-        if (!docType) {
-            Alert.alert('Document Type Required', 'Please select a document type first.');
-            return;
-        }
+    // const pickDocument = async () => {
+    //     if (!docType) {
+    //         Alert.alert('Document Type Required', 'Please select a document type first.');
+    //         return;
+    //     }
 
-        try {
-            const result = await DocumentPicker.pick({
-                type: [DocumentPicker.types.images],
-                copyTo: 'documentDirectory',
-            });
+    //     try {
+    //         const result = await DocumentPicker.pick({
+    //             type: [DocumentPicker.types.images],
+    //             copyTo: 'documentDirectory',
+    //         });
 
-            if (result && result[0]) {
-                setSelectedDocument(result[0]);
+    //         if (result && result[0]) {
+    //             setSelectedDocument(result[0]);
 
-                const code = Math.floor(1000 + Math.random() * 9000);
-                setVerificationCode(code);
+    //             const code = Math.floor(1000 + Math.random() * 9000);
+    //             setVerificationCode(code);
 
-                console.log(
-                    'Selected file:',
-                    result[0].name,
-                    result[0].type,
-                    'Type:',
-                    docType,
-                    'Code:',
-                    code,
-                );
-            }
-        } catch (err) {
-            if (DocumentPicker.isCancel(err)) {
-                console.log('Document picker cancelled');
-            } else {
-                console.log('Document picker error:', err);
-            }
-        }
-    };
+    //             console.log(
+    //                 'Selected file:',
+    //                 result[0].name,
+    //                 result[0].type,
+    //                 'Type:',
+    //                 docType,
+    //                 'Code:',
+    //                 code,
+    //             );
+    //         }
+    //     } catch (err) {
+    //         if (DocumentPicker.isCancel(err)) {
+    //             console.log('Document picker cancelled');
+    //         } else {
+    //             console.log('Document picker error:', err);
+    //         }
+    //     }
+    // };
 
     const pickVideosOneByOne = async () => {
         const videos = [];
@@ -432,7 +416,6 @@ const IndustryVerification = ({ route }) => {
                     body: formData,
                     headers: {
                         Accept: 'application/json',
-                        // do NOT set Content-Type manually
                     },
                 },
             );
@@ -553,7 +536,7 @@ const IndustryVerification = ({ route }) => {
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
-            <ScrollView style={{ backgroundColor }}>
+            <ScrollView>
                 <View style={styles.container}>
                     <View>
                         <View style={styles.headerContainer}>
@@ -566,7 +549,7 @@ const IndustryVerification = ({ route }) => {
                         </View>
 
                         <View style={styles.verifiedContainer}>
-                            <MIIcons
+                            <MaterialIcons
                                 name="verified"
                                 size={28}
                                 color="#00a2e8"
@@ -589,7 +572,7 @@ const IndustryVerification = ({ route }) => {
                                 open ? styles.pickerOpen : styles.pickerClosed,
                             ]}
                         >
-                            <DropDownPicker
+                            {/* <DropDownPicker
                                 open={open}
                                 value={value}
                                 items={items}
@@ -600,14 +583,14 @@ const IndustryVerification = ({ route }) => {
                                 placeholderStyle={styles.pickerPlaceholder}
                                 style={styles.pickerStyle}
                                 dropDownContainerStyle={styles.pickerDropdown}
-                            />
+                            /> */}
                         </View>
 
                         {value && (
                             <View style={styles.card}>
                                 <View style={styles.leftRow}>
                                     <View style={styles.iconCircle}>
-                                        <Icon
+                                        <MaterialIcons
                                             name={value === 'skills' ? 'image' : 'id-card'}
                                             size={22}
                                             color="#000"
@@ -694,8 +677,8 @@ const IndustryVerification = ({ route }) => {
                         )}
 
                         <View
-                            style={{ opacity: canGoStep2 ? 1 : 0.3 }}
-                            pointerEvents={isStep1Valid ? 'auto' : 'none'}
+                        // style={{ opacity: canGoStep2 ? 1 : 0.3 }}
+                        // pointerEvents={isStep1Valid ? 'auto' : 'none'}
                         >
                             <Text style={styles.stepText}>Step 2: Confirming your Secure Identity</Text>
                             <Text style={styles.stepSubTitle} >We require official government identification to confirm your identity and ensure the security of your account</Text>
@@ -703,13 +686,11 @@ const IndustryVerification = ({ route }) => {
                             <View
                                 style={[
                                     styles.pickerContainer,
-                                    {
-                                        zIndex: open ? 3000 : 1,
-                                        elevation: open ? 10 : 1,
-                                    },
+                                    open ? styles.highZIndex : styles.lowZIndex,
                                 ]}
+
                             >
-                                <DropDownPicker
+                                {/* <DropDownPicker
                                     open={openDoc}
                                     setOpen={setOpenDoc}
                                     value={docType}
@@ -722,7 +703,7 @@ const IndustryVerification = ({ route }) => {
                                     dropDownContainerStyle={styles.pickerDropdown}
                                     zIndex={1000}
                                     zIndexInverse={false}
-                                />
+                                /> */}
                             </View>
 
                             <View style={styles.cardContainer}>
@@ -730,17 +711,14 @@ const IndustryVerification = ({ route }) => {
 
                                 <View style={styles.contentRow}>
                                     <View style={styles.uploadWrapper}>
-                                        <Image source={Images.pixelcut_export} style={{ width: 23, height: 23 }} />
+                                        <Image source={Images.pixelcut_export} style={styles.uploadIcon} />
                                     </View>
 
                                     <TouchableOpacity style={[
                                         styles.primaryButton,
-                                        {
-                                            opacity: !docType ? 0.5 : 1,
-                                            backgroundColor: !docType ? '#d6d6d6' : undefined
-                                        }
+                                        !docType ? styles.disabledButton : styles.enabledButton,
                                     ]}
-                                        onPress={pickDocument}
+                                        // onPress={pickDocument}
                                         disabled={!docType}
                                     >
                                         <Text style={styles.primaryButtonText}>
@@ -814,8 +792,8 @@ const IndustryVerification = ({ route }) => {
                         </View>
 
                         <View
-                            style={{ opacity: isStep2Valid ? 1 : 0.3 }}
-                            pointerEvents={isStep2Valid ? 'auto' : 'none'}
+                        // style={{ opacity: isStep2Valid ? 1 : 0.3 }}
+                        // pointerEvents={isStep2Valid ? 'auto' : 'none'}
                         >
 
                             <Text style={styles.step3Text}>Step 3: Final Video Confirmation</Text>
@@ -829,7 +807,7 @@ const IndustryVerification = ({ route }) => {
                                 <View
                                     style={styles.smallBoxInner}
                                 >
-                                    <Icon
+                                    <MaterialIcons
                                         name="sun"
                                         size={20}
                                         color="#333"
@@ -844,7 +822,7 @@ const IndustryVerification = ({ route }) => {
                                 <View
                                     style={styles.smallBoxInner}
                                 >
-                                    <Icon
+                                    <MaterialIcons
                                         name="clock"
                                         size={20}
                                         color="#333"
@@ -859,12 +837,7 @@ const IndustryVerification = ({ route }) => {
                                 <View
                                     style={styles.smallBoxInner}
                                 >
-                                    <Icon
-                                        name="map-pin"
-                                        size={20}
-                                        color="#333"
-                                        style={styles.sunIcon}
-                                    />
+                                    <MaterialIcons name="location-on" size={22} color="#0077cc" />
                                     <Text style={styles.tipText}>
                                         Begin your video from any location, but ensure you speak only
                                         the provided script.
@@ -875,14 +848,14 @@ const IndustryVerification = ({ route }) => {
                             <View style={styles.enablePermission}>
                                 <Text style={styles.enableText}>Enable Permissions</Text>
                                 <View style={styles.imagesContainer}>
-                                    <View style={styles.locationCircle}><Icon name="map-pin" size={22} color="#0077cc" /></View>
-                                    <View style={styles.cameraCircle}><Icon name="camera" size={26} color="#0077cc" /></View>
-                                    <View style={styles.micCircle}><Icon name="mic" size={22} color="#0077cc" /></View>
+                                    <View style={styles.locationCircle}><MaterialIcons name="location-on" size={22} color="#0077cc" /></View>
+                                    <View style={styles.cameraCircle}><MaterialIcons name="camera" size={26} color="#0077cc" /></View>
+                                    <View style={styles.micCircle}><MaterialIcons name="mic" size={22} color="#0077cc" /></View>
                                 </View>
                                 <Text style={styles.almostText}>Almost there! We just need quick access to:</Text>
                                 <View style={styles.permissionBottomDiv}>
                                     <View style={styles.locationDiv}>
-                                        <Icon name="map-pin" size={20} color="#000" />
+                                        <MaterialIcons name="location-on" size={20} color="#000" />
                                         <Text style={styles.locationText}>Location</Text>
                                     </View>
                                     <View style={styles.locationDiv}>
@@ -890,7 +863,7 @@ const IndustryVerification = ({ route }) => {
                                         <Text style={styles.locationText}>Camera</Text>
                                     </View>
                                     <View style={styles.locationDiv}>
-                                        <Icon name="mic" size={20} color="#000" />
+                                        <MaterialIcons name="mic" size={20} color="#000" />
                                         <Text style={styles.locationText}>Microphone</Text>
                                     </View>
                                 </View>
@@ -906,8 +879,8 @@ const IndustryVerification = ({ route }) => {
                                         value={name}
                                         onChangeText={setName}
                                     />
-                                    <Icon
-                                        name="edit-2"
+                                    <MaterialIcons
+                                        name="edit"
                                         size={16}
                                         color="#000"
                                         style={styles.editIcon}
@@ -930,8 +903,7 @@ const IndustryVerification = ({ route }) => {
                                             <Text
                                                 style={[
                                                     styles.countryText,
-                                                    { fontWeight: 'bold' },
-                                                    !country && { color: 'black' },
+                                                    !country && styles.countryTextNoCountry,
                                                 ]}
                                                 numberOfLines={1}
                                             >
@@ -1221,7 +1193,7 @@ const IndustryVerification = ({ route }) => {
                                                         activeOpacity={0.7}
                                                         onPress={() => {
                                                             console.log('Selected subProfessionId:', item.value);
-                                                            setSubProfession(item.value); // id only
+                                                            setSubProfession(item.value); 
                                                             setSubProfessionModalVisible(false);
                                                         }}
                                                     >
@@ -1250,7 +1222,7 @@ const IndustryVerification = ({ route }) => {
                                         />
 
                                         <Feather
-                                            name="edit-2"
+                                            name="edit"
                                             size={14}
                                             color="#000"
                                             style={styles.editExperienceIcon}
@@ -1293,16 +1265,16 @@ const IndustryVerification = ({ route }) => {
                                 </View>
 
 
-                                <View style={{ width: '100%', alignItems: 'flex-end' }}>
+                                <View style={styles.submitBtnBox}>
                                     <TouchableOpacity
                                         style={[
                                             styles.submitBnt,
-                                            { backgroundColor: formComplete ? '#00a2e8' : '#9e9e9e' }
+                                            formComplete ? styles.submitEnabled : styles.submitDisabled,
                                         ]}
                                         disabled={!formComplete}
                                         onPress={handleSubmit}
                                     >
-                                        <Text style={{ fontSize: 16, color: '#fff', fontWeight: 'bold' }}>
+                                        <Text style={styles.sub}>
                                             Submit
                                         </Text>
                                     </TouchableOpacity>
@@ -1313,9 +1285,13 @@ const IndustryVerification = ({ route }) => {
                             <View
                                 style={styles.videoBtn}>
                                 <TouchableOpacity
-                                    style={[styles.videoVerificationBtn, { backgroundColor: formComplete ? '#00a2e8' : '#9e9e9e' }]}
+                                    style={[
+                                        styles.videoVerificationBtn,
+                                        formComplete ? styles.videoVerificationEnabled : styles.videoVerificationDisabled,
+                                    ]}
+
                                     onPress={() =>
-                                        navigation.navigate('VideoVerificationScreen', {
+                                        navigation.navigate('VideoVerificationPage', {
                                             userId: paramUserId,
                                             email,
                                             password
@@ -1408,6 +1384,19 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
+    sub: {
+        fontSize: 16,
+        color: '#fff',
+        fontWeight: 'bold'
+    },
+    highZIndex: {
+        zIndex: 3000,
+        elevation: 10,
+    },
+    lowZIndex: {
+        zIndex: 1,
+        elevation: 1,
+    },
     industryUserTextContainer: {
         position: 'absolute',
         top: '85%',
@@ -1484,35 +1473,6 @@ const styles = StyleSheet.create({
     text2: { fontSize: 14, color: 'black', textAlign: 'justify' },
     stepText: { fontSize: 17, fontWeight: 'bold', color: 'black', textAlign: 'left', paddingHorizontal: 30, marginTop: 10 },
     stepSubTitle: { fontSize: 14, color: 'black', paddingHorizontal: 30, marginTop: 5 },
-    formContainer: {
-        width: '100%',
-        borderRadius: responsiveWidth(5),
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    picker: {
-        color: '#444',
-        fontSize: 14,
-    },
-    pickerContainer: {
-        marginHorizontal: 30,
-        marginTop: 20,
-        zIndex: 1000
-    },
-    pickerPlaceholder: {
-        fontWeight: 'bold'
-    },
-    pickerStyle: {
-        borderColor: 'gray',
-        borderWidth: 1,
-        borderRadius: 4,
-    },
-    pickerDropdown: {
-        borderColor: 'gray',
-        borderWidth: 1,
-        zIndex: 3000,
-        elevation: 10,
-    },
     card: {
         backgroundColor: '#E9F7FF',
         borderRadius: 8,
@@ -1623,17 +1583,6 @@ const styles = StyleSheet.create({
         shadowRadius: 4,
         elevation: 4,
     },
-    iconWrapper: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        borderWidth: 1,
-        borderColor: '#00A0E3',
-        backgroundColor: '#ffffff',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginRight: 10,
-    },
     uploadWrapper: {
         width: 40,
         height: 40,
@@ -1643,6 +1592,10 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         marginRight: 10,
     },
+    uploadIcon: {
+        width: 23,
+        height: 23
+    },
     primaryButton: {
         flex: 1,
         // backgroundColor: '#00A0E3',
@@ -1651,6 +1604,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: 1,
+    },
+    disabledButton: {
+        opacity: 0.5,
+        backgroundColor: '#d6d6d6',
+    },
+    enabledButton: {
+        opacity: 1,
     },
     primaryButtonText: {
         color: '#ffffff',
@@ -2014,7 +1974,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     videoVerificationBtn: {
-        // backgroundColor: '#9e9e9e',
         width: 200,
         paddingVertical: 20,
         borderRadius: 15,
@@ -2025,11 +1984,29 @@ const styles = StyleSheet.create({
         shadowRadius: 4,
         elevation: 4,
     },
-    noteSection: {
-        backgroundColor: "#f5f5f5",
-        marginHorizontal: 10,
-        paddingVertical: 5,
-        paddingHorizontal: 10
+    videoVerificationEnabled: {
+        width: 200,
+        paddingVertical: 20,
+        borderRadius: 15,
+        textAlign: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.15,
+        shadowRadius: 4,
+        elevation: 4,
+        backgroundColor: '#00a2e8',
+    },
+    videoVerificationDisabled: {
+        width: 200,
+        paddingVertical: 20,
+        borderRadius: 15,
+        textAlign: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.15,
+        shadowRadius: 4,
+        elevation: 4,
+        backgroundColor: '#9e9e9e',
     },
     finishBtn: {
         marginHorizontal: 16,
@@ -2090,16 +2067,25 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     submitBnt: {
-        // backgroundColor: '#9e9e9e',
         paddingHorizontal: 15,
         paddingVertical: 5,
         borderRadius: 5,
-
     },
-    imagesRow: {
-        marginTop: 6,
-        paddingVertical: 10,
-        marginBottom: 10
+    submitEnabled: {
+        paddingHorizontal: 15,
+        paddingVertical: 5,
+        borderRadius: 5,
+        backgroundColor: '#00a2e8',
+    },
+    submitDisabled: {
+        paddingHorizontal: 15,
+        paddingVertical: 5,
+        borderRadius: 5,
+        backgroundColor: '#9e9e9e',
+    },
+    submitBtnBox: {
+        width: '100%',
+        alignItems: 'flex-end'
     },
     imagesScroll: {
         paddingHorizontal: 4,
@@ -2129,28 +2115,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-    badge: {
-        position: 'absolute',
-        bottom: -4,
-        left: -4,
-        backgroundColor: '#3b82f6',
-        borderRadius: 10,
-        minWidth: 20,
-        height: 20,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    badgeText: {
-        color: '#fff',
-        fontSize: 10,
-        fontWeight: 'bold',
-    },
-    remainingText: {
-        fontSize: 12,
-        color: '#6b7280',
-        textAlign: 'center',
-        marginTop: 8,
-    },
     videoIcon: {
         position: 'absolute',
         top: '50%',
@@ -2172,6 +2136,10 @@ const styles = StyleSheet.create({
     countryText: {
         fontSize: 12,
         color: '#000',
+        fontWeight: 'bold',
+    },
+    countryTextNoCountry: {
+        color: 'black',
     },
     backdrop: {
         flex: 1,

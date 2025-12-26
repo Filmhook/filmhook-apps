@@ -17,13 +17,9 @@ export default function Logout() {
     try {
       setModalVisible(false);
 
-      // 1️⃣ Clear async storage
       await AsyncStorage.clear();
 
-      // 2️⃣ Clear redux state
       dispatch(resetAll());
-
-      // await ZegoUIKitPrebuiltCallService.uninit();
 
       navigation.replace('SignUpRoot');
       console.log('✅ Logout complete — Redux and AsyncStorage cleared');

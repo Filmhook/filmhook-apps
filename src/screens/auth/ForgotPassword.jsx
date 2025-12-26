@@ -59,12 +59,9 @@ export default function Forgetpass() {
   };
 
   const validateEmail = text => {
-    // Basic email validation
     const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
     setIsEmailValid(isValid);
     setEmail(text);
-
-    // Check if the email is not valid, then show an alert
   };
   const getHelpReport = async () => {
     navigation.navigate(' ReportMailSignIn');
@@ -191,13 +188,6 @@ export default function Forgetpass() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    backgroundColor: '#f5f5f5',
-    width: '100%',
-    height: '100%',
-  },
   keyboardContainerStyle: {
     flex: 1
   },
@@ -252,12 +242,6 @@ const styles = StyleSheet.create({
     color: 'black',
     resizeMode: 'cover',
   },
-  header: {
-    color: '#3545ec',
-    fontFamily: 'Italic-trial',
-    fontSize: responsiveFontSize(3),
-    fontWeight: '500',
-  },
   input: {
     height: responsiveHeight(6),
     // borderColor: 'black',
@@ -273,65 +257,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: responsiveHeight(3),
-  },
-  signInButtonText: {
-    color: 'blue',
-    fontSize: responsiveFontSize(2),
-    fontWeight: 'bold',
-    textDecorationLine: 'underline',
-  },
-  backTopic: {
-    color: 'black',
-    fontSize: responsiveFontSize(2),
-    fontWeight: '500',
-  },
-  resetButton: {
-    backgroundColor: 'black',
-    padding: 3,
-    justifyContent: 'center',
-    alignItems: 'center',
-    top: responsiveHeight(8),
-    marginTop: responsiveHeight(2),
-    width: responsiveWidth(36),
-    borderRadius: responsiveWidth(3),
-    height: responsiveHeight(6),
-  },
-  resetButtonText: {
-    color: 'white',
-    fontSize: responsiveFontSize(2.3),
-    fontWeight: 'bold',
-  },
-  boxContent1: {
-    height: responsiveHeight(4),
-    width: responsiveWidth(18),
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: responsiveHeight(1),
-    borderRadius: responsiveWidth(2),
-    // borderWidth: responsiveWidth(0.3),
-    color: 'black',
-    backgroundColor: 'black',
-  },
-  inputContainer1: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: responsiveHeight(4),
-    width: responsiveWidth(18),
-    margin: responsiveWidth(1),
-    color: 'black',
-    resizeMode: 'cover',
-    backgroundColor: 'black',
-  },
-  input2: {
-    height: responsiveHeight(6),
-    borderColor: 'black',
-    width: '90%',
-    fontSize: responsiveFontSize(2),
-    color: 'white',
-    fontWeight: '500',
-    top: responsiveHeight(1.5),
-    left: responsiveWidth(2),
   },
   loginButton: {
     backgroundColor: '#00A2E8',

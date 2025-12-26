@@ -21,7 +21,6 @@ const VideoVerificationScreen = ({ route }) => {
     const [recordSeconds, setRecordSeconds] = useState(0);
     const [showGuide, setShowGuide] = useState(false);
     const [recordState, setRecordState] = useState('idle');
-    const [savedVideoData, setSavedVideoData] = useState(null);
     const { email, password } = route?.params || {};
 
     const openGuide = () => setShowGuide(prev => !prev);
@@ -81,7 +80,6 @@ const VideoVerificationScreen = ({ route }) => {
         setRecording(true);
         setPaused(false);
         setRecordState('recording');
-        setSavedVideoData(null);
 
         cameraRef.current.startRecording({
             onRecordingFinished: async video => {
@@ -113,7 +111,6 @@ const VideoVerificationScreen = ({ route }) => {
                 setRecording(false);
                 setPaused(false);
                 setRecordState('idle');
-                setSavedVideoData(null);
                 console.error('record error', error);
             },
         });
@@ -293,14 +290,6 @@ const styles = StyleSheet.create({
         padding: 16,
     },
     cardTitle: { fontWeight: 'bold', fontSize: 16, marginBottom: 8, color: 'black' },
-    cardItem: { fontSize: 14, marginTop: 2, color: 'black' },
-    stopBtn: {
-        marginTop: 12,
-        paddingHorizontal: 20,
-        paddingVertical: 8,
-        backgroundColor: 'red',
-        borderRadius: 20,
-    },
     row: {
         flexDirection: 'row',
         alignItems: 'flex-start',
@@ -356,12 +345,6 @@ const styles = StyleSheet.create({
         height: 60,
         borderRadius: 30,
         backgroundColor: '#660000'
-    },
-    recordInnerRecording: {
-        width: 40,
-        height: 40,
-        borderRadius: 5,
-        backgroundColor: '#660000',
     },
     tickContainer: {
         width: 60,

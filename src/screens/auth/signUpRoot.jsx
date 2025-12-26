@@ -6,16 +6,10 @@ import General_Ack from './AcknowledgrmentGeneral';
 import Forgetpass from './ForgotPassword';
 import ForgotPasswordsecondpage from './ForgotPasswordsecondpage';
 import SignUpCountry from './G_S_Country';
-import SignUpDob from './G_S_Dob';
 import SignUpOne from './CreateAccount';
-import SignUpThree from './G_S_Three';
+import SignUpThree from './RegisterProfilePic';
 import SignUpTwo from './SignUp_Credentials';
-import Industry_S_Confirm from './I_S_Confirm';
-import Industry_S_Five from './I_S_Five';
-import Industry_S_Four from './I_S_Four';
-import Industry_S_One from './I_S_One';
-import Industry_S_Three from './I_S_Three';
-import Industry_S_Two from './I_S_Two';
+import SignUpFour from './IndustryVerification';
 import Login from './Login';
 import Logout from './Logout';
 import Otp from './otp';
@@ -28,6 +22,8 @@ import SignUp_Login from './signup_login';
 import Subscription from './Subscription';
 import Terms_Conditions_Industry from './Term_Condition_Industry';
 import Terms_Conditions from './TermsAndConditions';
+import RetakePage from './RetakePage';
+import VideoVerificationPage from './VideoVerification'
 
 
 const Stack = createNativeStackNavigator();
@@ -40,31 +36,9 @@ export default function SignUpRoot() {
       <Stack.Screen component={SignUpOne} name="SignUpOne" options={{ headerShown: false }} />
       <Stack.Screen component={SignUpTwo} name="SignUpTwo" options={{ headerShown: false }} />
       <Stack.Screen component={SignUpThree} name="SignUpThree" options={{ headerShown: false }} />
-      <Stack.Screen
-        component={Industry_S_One}
-        name="IndustryOne"
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        component={Industry_S_Two}
-        name="IndustryTwo"
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        component={Industry_S_Three}
-        name="IndustryThree"
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        component={Industry_S_Four}
-        name="IndustryFour"
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        component={Industry_S_Five}
-        name="IndustryFive"
-        options={{ headerShown: false }}
-      />
+      <Stack.Screen component={SignUpFour} name="SignUpFour" options={{ headerShown: false }} />
+      <Stack.Screen component={RetakePage} name="RetakePage" options={{ headerShown: false }} />
+      <Stack.Screen component={VideoVerificationPage} name="VideoVerificationPage" options={{ headerShown: false }} />
       <Stack.Screen component={Subscription} name="Subscription" options={{ headerShown: false }} />
       <Stack.Screen
         component={Terms_Conditions}
@@ -101,14 +75,6 @@ export default function SignUpRoot() {
         component={Terms_Conditions_Industry}
         options={{ headerShown: false }}
       />
-
-      <Stack.Screen
-        name="Industry_S_Confirm"
-        component={Industry_S_Confirm}
-        options={{ headerShown: false }}
-      />
-
-      <Stack.Screen name="SignUpDob" component={SignUpDob} options={{ headerShown: false }} />
 
       <Stack.Screen
         name="SignUpCountry"

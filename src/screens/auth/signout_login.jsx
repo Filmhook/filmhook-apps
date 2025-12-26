@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Dimensions,
   Image,
   ImageBackground,
   StyleSheet,
@@ -13,7 +12,6 @@ import {
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-// import app from '../../../../FirebaseConfig';
 import { Alert } from 'react-native';
 import {
   responsiveFontSize,
@@ -23,8 +21,6 @@ import {
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
 
-const width = Dimensions.get('screen').width;
-const height = Dimensions.get('screen').height;
 
 export default function SignOut_Login() {
   const [email, setEmail] = useState('');
@@ -32,42 +28,6 @@ export default function SignOut_Login() {
   const [showPassword, setShowPassword] = useState('');
 
   const navigation = useNavigation();
-
-  // const isDarkMode = useColorScheme() === 'dark';
-  // const backgroundStyle = {
-  //   backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
-  // };
-
-  // const  collectionName='IndutryUser';
-
-  // const firestore=getFirestore();
-
-  //  const handleLogin = async () => {
-  //     try {
-
-  //       if (!email.trim() || !password.trim()) {
-  //         // Check if email or password is empty or contains only whitespace
-  //         alert('Please enter valid email and password');
-  //         return;
-  //       }
-
-  //       const authInstance = getAuth(app)
-  //       const {user} = await signInWithEmailAndPassword(authInstance, email, password);
-
-  //      if (user.emailVerified){
-  //           navigation.navigate('Tabbar');
-  //           console.log('login succesfull',user.uid);
-  //           setEmail('')
-  //           setPassword('')
-  //       }else {
-  //         // Email is not verified
-  //         alert('Email verification is pending. Please check your email and verify. Else Try Signup Again');
-  //       }
-  //     } catch (error) {
-  //       //alert('email or password is invalid');
-  //       console.log('Login Error:', error.message);
-  //     }
-  //   };
 
   const handle_forgotpass = async () => {
     console.log('clicked');
@@ -78,7 +38,6 @@ export default function SignOut_Login() {
     setShowPassword(!showPassword);
   };
 
-  //======================================================================
 
   const handlePasswordChange = text => {
     setPassword(text);
@@ -117,39 +76,15 @@ export default function SignOut_Login() {
     }
   };
 
-  //=======================================================================
-
-  const handleLogin = () => {
-    const emailRegex = /\S+@\S+\.\S+/; // Regex pattern for a basic email format check
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/; // Regex pattern to check password length (at least 6 characters)
-
-    if (!emailRegex.test(email.trim())) {
-      alert('Please enter a valid email address');
-      return;
-    } else if (!passwordRegex.test(password.trim())) {
-      alert('Password contains "0-9, A-Z, a-z, @-$"');
-      return;
-    } else if (password.trim().length < 8) {
-      alert('password length at least 8 characters');
-    } else {
-      // handleLoginAuth();
-      navigation.navigate('Tabbar');
-    }
-  };
 
   return (
     <View style={styles.container}>
       <View style={styles.formContainer}>
         <View style={styles.headerContainer}>
           <Image
-            style={{
-              height: responsiveHeight(25),
-              width: responsiveWidth(41),
-              alignSelf: 'center',
-            }}
+            style={styles.headerImg}
             source={Images.FH_logos}
           />
-          {/* <Text style={styles.header}>Login</Text> */}
         </View>
         <View
           style={{
@@ -184,7 +119,7 @@ export default function SignOut_Login() {
               // placeholderTextColor={'black'}
               keyboardType="email-address"
               autoCapitalize="none"
-              //onLongPress={handlePaste}
+            //onLongPress={handlePaste}
             />
           </ImageBackground>
         </View>
@@ -194,15 +129,6 @@ export default function SignOut_Login() {
             source={Images.newBoxImage}
             resizeMode="stretch"
           >
-            {/* <MaterialDesignIcons name="lock" size={20} color="gray" style={styles.icon} /> */}
-
-            {/* <TextInput
-              placeholder="Password"
-              value={password}
-              onChangeText={(text) => setPassword(text)}
-              secureTextEntry={!showPassword}
-              style={styles.input}
-            /> */}
             <TextInput
               placeholder="Password"
               value={password}
@@ -257,18 +183,10 @@ export default function SignOut_Login() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // justifyContent: 'center',
     alignItems: 'center',
-    // padding: responsiveWidth(3),
     backgroundColor: '#f5f5f5',
-
     width: '100%',
     height: '100%',
-  },
-  icon: {
-    marginRight: 10,
-    width: responsiveWidth(4),
-    height: responsiveHeight(7),
   },
 
   boxContent: {
@@ -280,12 +198,6 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(3.2),
     borderWidth: responsiveWidth(0.3),
     color: 'black',
-    // backgroundColor: 'rgba(162, 161, 151, 0.05)',
-    // //shadowOffset: {width: 1, height: 4}, // Shadow offset
-    // shadowOpacity: 1, // Shadow opacity
-    // shadowRadius: 2, // Shadow radius
-    // elevation: 0.2,
-    // shadowColor: 'gray',
   },
 
   inputContainer: {
@@ -294,67 +206,47 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: responsiveHeight(8.4),
     width: responsiveWidth(86.7),
-    //   bottom:responsiveHeight(1),
     margin: responsiveHeight(1),
-    //   margin: responsiveWidth(1),
     color: 'black',
     resizeMode: 'cover',
   },
-  inputContainerO: {
-    height: responsiveHeight(8),
-    width: responsiveWidth(84),
-  },
+
   formContainer: {
     width: '100%',
-
-    // padding: responsiveWidth(3),
     backgroundColor: '#f5f5f5',
     borderRadius: responsiveWidth(5),
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: responsiveHeight(3),
-    // borderWidth:1
   },
   forgotPasswordButton: {
     bottom: responsiveHeight(1),
 
     left: responsiveWidth(22),
   },
-  header: {
-    color: 'black',
-    fontFamily: 'Italic-trial',
-    fontSize: responsiveFontSize(4),
-    marginBottom: responsiveHeight(2),
-    // borderWidth:1,
-  },
   headerContainer: {
-    // flexDirection: 'row',
-    // alignSelf: 'center',
-    //  borderWidth:1,
-    //bottom:responsiveHeight(5),
-
     height: responsiveHeight(25),
     width: responsiveWidth(35),
     bottom: responsiveHeight(1),
+  },
+  headerImg: {
+    height: responsiveHeight(25),
+    width: responsiveWidth(41),
+    alignSelf: 'center',
   },
   input: {
     height: responsiveHeight(5.6),
     borderColor: 'black',
     width: '93%',
     fontSize: responsiveFontSize(2),
-    // right: responsiveWidth(2),
     color: 'black',
     fontWeight: '500',
-    //backgroundColor: 'rgba(162,161,151,0.18)'
   },
 
   forgotPasswordText: {
     color: 'blue',
     fontSize: responsiveFontSize(2.1),
-    // left: responsiveWidth(15),
-    // top: responsiveHeight(0.5),
     fontWeight: 'bold',
-    //  textDecorationLine: "underline"
   },
   loginButton: {
     backgroundColor: 'black',
@@ -371,16 +263,11 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(2.3),
     fontWeight: '800',
   },
-  signUpButton: {
-    // alignSelf: 'center',
-    // bottom: responsiveHeight(1.8)
-  },
   signUpButtonText: {
     color: 'blue',
     fontSize: responsiveFontSize(2.1),
     fontWeight: 'bold',
     textDecorationLine: 'underline',
-    // top:responsiveHeight(0.1)
   },
   signupTopic: {
     color: 'black',

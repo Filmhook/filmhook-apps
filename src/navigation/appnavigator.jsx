@@ -201,16 +201,9 @@ import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
 import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
 import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
 import SignUpCountry from './../../src/screens/auth/G_S_Country.jsx';
-import SignUpDob from './../../src/screens/auth/G_S_Dob.jsx';
-import SignUpOne from './../../src/screens/auth/G_S_One.jsx';
-import SignUpThree from './../../src/screens/auth/G_S_Three.jsx';
-import SignUpTwo from './../../src/screens/auth/G_S_Two.jsx';
-import Industry_S_Confirm from './../../src/screens/auth/I_S_Confirm.jsx';
-import Industry_S_Five from './../../src/screens/auth/I_S_Five.jsx';
-import Industry_S_Four from './../../src/screens/auth/I_S_Four.jsx';
-import Industry_S_One from './../../src/screens/auth/I_S_One.jsx';
-import Industry_S_Three from './../../src/screens/auth/I_S_Three.jsx';
-import Industry_S_Two from './../../src/screens/auth/I_S_Two.jsx';
+import SignUpOne from './../../src/screens/auth/CreateAccount.jsx';
+import SignUpThree from './../../src/screens/auth/RegisterProfilePic.jsx';
+import SignUpTwo from './../../src/screens/auth/SignUp_Credentials.jsx';
 import LoadingScreen from './../../src/screens/auth/LoadinScreen.jsx';
 import Login from './../../src/screens/auth/Login.jsx';
 import Logout from './../../src/screens/auth/Logout.jsx';
@@ -317,9 +310,6 @@ export default function Appnavigator() {
         <Stack.Screen component={ReportMail} name="ReportMail" />
         <Stack.Screen name="IndustryUpdateOne" component={IndustryUpdateOne} />
         <Stack.Screen name="IndustryUpdateTwo" component={IndustryUpdateTwo} />
-        <Stack.Screen name="Industry_S_One" component={Industry_S_One} />
-        <Stack.Screen name="Industry_S_Confirm" component={Industry_S_Confirm} />
-        <Stack.Screen name="IndustryTwo" component={Industry_S_Two} />
         <Stack.Screen name="TaggedPost" component={TaggedPost} />
         <Stack.Screen name="MarketPlace" component={MarketPlace} />
         <Stack.Screen name="MarketPlaceRequest" component={MarketPlaceRequest} />
@@ -452,10 +442,6 @@ export default function Appnavigator() {
         <Stack.Screen component={SignUpOne} name="SignUpOne" />
         <Stack.Screen component={SignUpTwo} name="SignUpTwo" />
         <Stack.Screen component={SignUpThree} name="SignUpThree" />
-        <Stack.Screen component={Industry_S_One} name="IndustryOne" />
-        <Stack.Screen component={Industry_S_Three} name="IndustryThree" />
-        <Stack.Screen component={Industry_S_Four} name="IndustryFour" />
-        <Stack.Screen component={Industry_S_Five} name="IndustryFive" />
         <Stack.Screen component={Subscription} name="Subscription" />
         <Stack.Screen component={Terms_Conditions} name="Terms&Conditions" />
         <Stack.Screen name="SignUpLogin" component={SignUp_Login} />
@@ -467,7 +453,6 @@ export default function Appnavigator() {
         <Stack.Screen name="changePassword" component={ChangePasswordScreen} />
         <Stack.Screen name="GeneralAck" component={General_Ack} />
         <Stack.Screen name="Terms_Conditions_Industry" component={Terms_Conditions_Industry} />
-        <Stack.Screen name="SignUpDob" component={SignUpDob} />
         <Stack.Screen name="SignUpCountry" component={SignUpCountry} />
         <Stack.Screen component={ProfilePicture} name="ProfilePicture" />
         <Stack.Screen component={ProfilePictureIndustryUser} name="ProfilePictureIndustryUser" />

@@ -5,27 +5,25 @@ import { Controller, useForm } from 'react-hook-form';
 import { Image, KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View, ScrollView } from 'react-native';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import Feather from '@react-native-vector-icons/feather';
-// import { TextInput } from 'react-native-paper';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from '../../constants/assetsImports';
 
 const CreatAccount = () => {
     const navigation = useNavigation();
-
     const [name, setName] = useState('');
-    const [nameError, setNameError] = useState('');
+    const nameError = '';
     const [dobError, setDobError] = useState('');
     const [date, setDate] = useState(new Date());
     const [showPicker, setShowPicker] = useState(false);
     const { backgroundColor, color } = useContext(ThemeContext)
     const [selectedGender, setSelectedGender] = useState(null);
-    const [genderError, setGenderError] = useState('');
+    const genderError = '';
     const [searchQuery1, setSearchQuery1] = useState('');
     const [searchQuery2, setSearchQuery2] = useState('');
-    const [birthPlaceError, setBirthPlaceError] = useState('');
-    const [livingPlaceError, setLivingPlaceError] = useState('');
-    const [countryError, setCountryError] = useState('')
+    const birthPlaceError = '';
+    const livingPlaceError = '';
+    const countryError = '';
     const [countryModalVisible, setCountryModalVisible] = useState(false);
     const [isDateSelected, setIsDateSelected] = useState(false);
     const [genderModalVisible, setGenderModalVisible] = useState(false);
@@ -75,75 +73,75 @@ const CreatAccount = () => {
     };
 
 
-    const handlePressNav = () => {
-        let isError = false;
-
-        if (name.trim() === '') {
-            setNameError('Full Name cannot be empty.');
-            isError = true;
-        } else {
-            setNameError('');
-        }
-
-        if (!date) {
-            setDobError('Date of birth cannot be empty.');
-            isError = true;
-        } else {
-            setDobError('');
-        }
-
-        if (!selectedGender) {
-            setGenderError('Gender must be selected.');
-            isError = true;
-        } else {
-            setGenderError('');
-        }
-
-        if (searchQuery1.trim() === '') {
-            setBirthPlaceError('Birth place cannot be empty.');
-            isError = true;
-        } else {
-            setBirthPlaceError('');
-        }
-
-        if (searchQuery2.trim() === '') {
-            setLivingPlaceError('Living place cannot be empty.');
-            isError = true;
-        } else {
-            setLivingPlaceError('');
-        }
-
-        if (!watchedCountry) {
-            setCountryError('Country must be selected.');
-            isError = true;
-        } else {
-            setCountryError('');
-        }
-
-
-        if (!isError) {
-            navigation.navigate('SignUpTwo', {
-                name,
-                date,
-                selectedGender,
-                birthPlace: searchQuery1,
-                livingPlace: searchQuery2,
-                country: watchedCountry,
-            });
-        }
-    };
-
     // const handlePressNav = () => {
-    //     navigation.navigate('SignUpFour', {
-    //         name,
-    //         date,
-    //         selectedGender,
-    //         birthPlace: searchQuery1,
-    //         livingPlace: searchQuery2,
-    //         country: watchedCountry,
-    //         userType: 'Public',
-    //     });
+    //     let isError = false;
+
+    //     if (name.trim() === '') {
+    //         setNameError('Full Name cannot be empty.');
+    //         isError = true;
+    //     } else {
+    //         setNameError('');
+    //     }
+
+    //     if (!date) {
+    //         setDobError('Date of birth cannot be empty.');
+    //         isError = true;
+    //     } else {
+    //         setDobError('');
+    //     }
+
+    //     if (!selectedGender) {
+    //         setGenderError('Gender must be selected.');
+    //         isError = true;
+    //     } else {
+    //         setGenderError('');
+    //     }
+
+    //     if (searchQuery1.trim() === '') {
+    //         setBirthPlaceError('Birth place cannot be empty.');
+    //         isError = true;
+    //     } else {
+    //         setBirthPlaceError('');
+    //     }
+
+    //     if (searchQuery2.trim() === '') {
+    //         setLivingPlaceError('Living place cannot be empty.');
+    //         isError = true;
+    //     } else {
+    //         setLivingPlaceError('');
+    //     }
+
+    //     if (!watchedCountry) {
+    //         setCountryError('Country must be selected.');
+    //         isError = true;
+    //     } else {
+    //         setCountryError('');
+    //     }
+
+
+    //     if (!isError) {
+    //         navigation.navigate('SignUpTwo', {
+    //             name,
+    //             date,
+    //             selectedGender,
+    //             birthPlace: searchQuery1,
+    //             livingPlace: searchQuery2,
+    //             country: watchedCountry,
+    //         });
+    //     }
     // };
+
+    const handlePressNav = () => {
+        navigation.navigate('SignUpTwo', {
+            name,
+            date,
+            selectedGender,
+            birthPlace: searchQuery1,
+            livingPlace: searchQuery2,
+            country: watchedCountry,
+            userType: 'Public',
+        });
+    };
 
 
     const formatDate = (dateObj) => {
@@ -427,12 +425,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingTop: 16
     },
-    areaInput: {
-        width: '100%',
-        height: 50,
-        backgroundColor: '#eee',
-        borderRadius: 8,
-    },
     errorMessage: {
         color: 'red',
         right: responsiveWidth(20),
@@ -458,9 +450,6 @@ const styles = StyleSheet.create({
     dateOfBirthtext: {
         fontSize: responsiveFontSize(2.0),
         fontWeight: '600',
-    },
-    pickerContainer: {
-        color: 'gray'
     },
     formContainer: {
         width: '100%',
@@ -516,17 +505,6 @@ const styles = StyleSheet.create({
         elevation: 4,
         alignSelf: 'center',
         justifyContent: 'center'
-    },
-    inputContainer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: responsiveHeight(8.4),
-        width: responsiveWidth(86.7),
-        margin: responsiveWidth(1),
-        color: 'black',
-        resizeMode: 'contain',
-        zIndex: -1
     },
     nextButton: {
         backgroundColor: '#00A2E8',
@@ -600,29 +578,6 @@ const styles = StyleSheet.create({
         shadowRadius: 4,
         elevation: 4,
         marginTop: 10
-    },
-    inputContainerPicker: {
-        height: responsiveHeight(8.3),
-        width: responsiveWidth(86),
-        justifyContent: 'center',
-        right: responsiveWidth(2),
-        marginTop: responsiveHeight(1),
-    },
-    countryBox: {
-        borderWidth: 1,
-        backgroundColor: 'white',
-        borderColor: 'gray',
-        borderRadius: 8,
-        padding: 12,
-        marginBottom: 10,
-        color: 'gray',
-        width: responsiveWidth(85),
-        justifyContent: 'space-between',
-        flexDirection: 'row',
-    },
-    inputText: {
-        fontSize: 16,
-        color: 'gray',
     },
     genderField: {
         borderWidth: 1,

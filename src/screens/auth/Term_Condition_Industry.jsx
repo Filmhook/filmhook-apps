@@ -248,36 +248,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     textDecorationLine: 'underline',
   },
-  subHeader: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  description: {
-    textAlign: 'justify',
-    marginBottom: 10,
-  },
-  nextSteps: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  impact: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  thankYou: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    bottom: 30,
-  },
-  termsButton: {
-    color: 'blue',
-    textDecorationLine: 'underline',
-    textAlign: 'center',
-    marginBottom: 20,
-  },
 });
 
 export default Terms_Conditions_Industry;
