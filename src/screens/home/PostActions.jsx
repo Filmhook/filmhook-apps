@@ -59,6 +59,7 @@ const PostActions = ({
 
   useEffect(() => {
     if (handlePinTrigger) {
+      // console.log('PostAction Sending pinTrigger to parent:', pinTrigger, 'for postId:', postId);
       handlePinTrigger(pinTrigger, postId);
     }
   }, [pinTrigger, postId, handlePinTrigger]);
@@ -172,15 +173,20 @@ const PostActions = ({
     try {
       const reasonsString = selectedReasons.join('; ');
       const subject = subjectText.trim();
-      const description = customReason.trim();
+      // const description = customReason.trim();
 
+      // const reportData = {
+      //   postId,
+      //   reasons: reasonsString,
+      //   subject,
+      //   description,
+      //   userId: loginId,
+      // };
 
       await reportPost({
         postId,
-        reasons: reasonsString,
+        reason: reasonsString,
         subject,
-        description,
-        userId: loginId,
       });
       setSelectedReasons([]);
       setCustomReason('');

@@ -1,23 +1,23 @@
+import { useNavigation, useRoute } from '@react-navigation/native';
+import React, { useContext, useEffect, useState } from 'react';
 import {
+  Alert,
   FlatList,
   Image,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, { useContext, useEffect, useState } from 'react';
-import { TextInput } from 'react-native';
-import { useRoute, useNavigation } from '@react-navigation/native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import privateAPI from '../../api/privateAPI';
-import { Alert } from 'react-native';
 import Video from 'react-native-video';
+import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 const PromatePhoto = () => {
@@ -26,12 +26,10 @@ const PromatePhoto = () => {
 
   const { imageUrls = [], description: initialDescription, id, promotionId } = route.params;
   console.log(' promotionId: promotionId,', promotionId);
-
-  const [isEditing, setIsEditing] = useState(!initialDescription); // Default to editing if no description exists
   const [description, setDescription] = useState(initialDescription || ''); // Use the initial description if available
 
   const [currentIndex, setCurrentIndex] = useState(0); // For tracking the current item index
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor } = useContext(ThemeContext);
 
   const isVideo = url => {
     return url.endsWith('.mp4') || url.endsWith('.mov');
@@ -57,27 +55,7 @@ const PromatePhoto = () => {
     fetchDescription();
   }, [id]);
 
-  // Function to handle updating the description
-  const handleUpdateDescription = async () => {
-    try {
-      const response = await privateAPI.post('/promote/updateDescriptionByPostId', {
-        id: id,
-        description: description,
-      });
 
-      if (response.status === 200) {
-        Alert.alert('Success', 'Description updated successfully.');
-        setIsEditing(false); // Exit editing mode after saving
-      } else {
-        Alert.alert('Error', 'Failed to update the description.');
-      }
-    } catch (error) {
-      console.error('API call error:', error);
-      Alert.alert('Error', 'Failed to update the description.');
-    }
-  };
-
-  // Function to handle the FlatList scroll event and update the current index
   const handleScroll = event => {
     const contentOffsetX = event.nativeEvent.contentOffset.x;
     const viewSize = event.nativeEvent.layoutMeasurement.width;
@@ -85,9 +63,7 @@ const PromatePhoto = () => {
     setCurrentIndex(newIndex);
   };
 
-  // Function to handle Next button press
   const handleNextPress = async () => {
-    // navigation.navigate('PromoteEdit', { id, description,promotionId, });
     try {
       const response = await privateAPI.post('/promote/updateDescriptionByPostId', {
         id: id,
@@ -153,8 +129,8 @@ const PromatePhoto = () => {
         )}
       </View>
 
-      <View style={{ marginTop: 3, marginLeft: responsiveWidth(2) }}>
-        <Text style={{ color: color, fontSize: responsiveFontSize(2.5), fontWeight: '700' }}>
+      <View style={style.descHeading}>
+        <Text style={style.descHeadingText}>
           Description
         </Text>
       </View>
@@ -181,6 +157,8 @@ const PromatePhoto = () => {
 export default PromatePhoto;
 
 const style = StyleSheet.create({
+  descHeadingText: { color: "black", fontSize: responsiveFontSize(2.5), fontWeight: '700' },
+  descHeading: { marginTop: 3, marginLeft: responsiveWidth(2) },
   container: {
     flex: 1,
   },

@@ -226,16 +226,23 @@ export const PostManagementServices = {
     }
   },
 
-  reportPost: async postId => {
+  reportPost: async (postId, reason, subject) => {
     try {
       const response = await privateAPI.post('/report/addPostReport', {
         postId,
-        reason: 'report',
+        reason,
+        subject
       });
+
       console.log(response, "====================")
       return response.data;
     } catch (error) {
-      throw new Error(error || 'Failed to report post');
+      console.log(
+        'REPORT API ERROR:',
+        error.response?.status,
+        error.response?.data
+      );
+      throw error;
     }
   },
 

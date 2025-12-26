@@ -6,7 +6,7 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } f
 import Seperator from '../../../src/components/Seperator.jsx';
 import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants.js';
 import { HomescreenServices } from '../../../src/hooks/services.js';
-import { getCurrentLocation, getUserId } from '../../../src/utils/utils.js';
+import { getUserId } from '../../../src/utils/utils.js';
 import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation.jsx';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
 import { usePostStore } from '../../state/zustand/usePostStore.js';
@@ -20,8 +20,6 @@ export default function Postfeedcontainor() {
 
   const [pageNo, setPageNo] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [lat, setLat] = useState(0);
-  const [lon, setLon] = useState(0);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState(null);
@@ -79,7 +77,6 @@ export default function Postfeedcontainor() {
     useCallback(() => {
       setPageNo(1);
       fetchPosts(1, false);
-      getCurrentLocation(setLat, setLon);
     }, [fetchPosts])
   );
 

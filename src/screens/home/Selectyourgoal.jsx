@@ -1,25 +1,24 @@
+import { useNavigation, useRoute } from '@react-navigation/native';
+import React, { useContext, useState } from 'react';
 import {
+  Alert,
+  FlatList,
+  Image,
+  ScrollView,
   StyleSheet,
   Text,
-  View,
-  Image,
-  FlatList,
   TouchableOpacity,
-  Alert,
-  ScrollView,
+  View,
 } from 'react-native';
-import React, { useContext, useState } from 'react';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import Video from 'react-native-video';
-import axios from 'axios'; // Import axios
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import LinearGradient from 'react-native-linear-gradient';
+import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import RadioButton from '../../components/RadioButton';
 
 const Selectyourgoal = () => {
   const navigation = useNavigation();
@@ -29,45 +28,21 @@ const Selectyourgoal = () => {
   console.log('description', description);
   console.log('id', id);
   const { backgroundColor, color } = useContext(ThemeContext);
-
-  // Check if imageUrls is a string and convert it to an array
   const mediaUrls = typeof imageUrls === 'string' ? [imageUrls] : imageUrls;
 
-  const [currentIndex, setCurrentIndex] = useState(0); // For tracking the current item index
-  const [selectedOption, setSelectedOption] = useState(null); // For handling selected radio button
+  const [selectedOption, setSelectedOption] = useState(null);
 
   const isVideo = url => {
     return url.endsWith('.mp4') || url.endsWith('.mov');
   };
-
-  // Function to handle the FlatList scroll event and update the current index
-  const handleScroll = event => {
-    const contentOffsetX = event.nativeEvent.contentOffset.x;
-    const viewSize = event.nativeEvent.layoutMeasurement.width;
-    const newIndex = Math.floor(contentOffsetX / viewSize);
-    setCurrentIndex(newIndex);
-  };
-
-  const RadioButton = ({ label, value }) => (
-    <TouchableOpacity style={styles.radioButtonContainer} onPress={() => setSelectedOption(value)}>
-      <Text style={styles.radioText}>{label}</Text>
-      <View style={[styles.radioCircle, { borderColor: color }]}>
-        {selectedOption === value && <View style={styles.selectedRb} />}
-      </View>
-    </TouchableOpacity>
-  );
-
-  // Function to handle the API call when "Next" is pressed
   const handleNextPress = async () => {
     if (!selectedOption) {
       Alert.alert('Please select a goal.');
       return;
     }
 
-    // Mapping radio button value to visitPage value
     const visitPage = selectedOption === 'website_visits' ? '1' : '2';
 
-    // Prepare the body of the POST request
     const requestBody = {
       postId: id,
       visitPage: visitPage,
@@ -79,13 +54,12 @@ const Selectyourgoal = () => {
       if (response.status === 200) {
         const promotionId = response.data.response.promotionId;
 
-        // Navigate based on the selected option and pass promotionId
         if (selectedOption === 'website_visits') {
           navigation.navigate('Actionbutton', {
             imageUrls: mediaUrls,
             description: description,
             id: id,
-            promotionId: promotionId, // Passing promotionId to the next screen
+            promotionId: promotionId,
           });
         } else if (selectedOption === 'message_visits') {
           navigation.navigate('SocialMediaOptions', {
@@ -110,7 +84,6 @@ const Selectyourgoal = () => {
         {description && <Text style={styles.description}>Post Description: {description}</Text>}
 
         <View style={styles.mediaContainer}>
-          {/* Check if mediaUrls is an array and has at least one item */}
           {Array.isArray(mediaUrls) && mediaUrls.length > 0 ? (
             <FlatList
               data={mediaUrls}
@@ -118,7 +91,6 @@ const Selectyourgoal = () => {
               pagingEnabled
               showsHorizontalScrollIndicator={false}
               keyExtractor={(item, index) => index.toString()}
-              onScroll={handleScroll}
               renderItem={({ item }) => (
                 <View style={styles.mediaItem}>
                   {isVideo(item) ? (
@@ -127,7 +99,7 @@ const Selectyourgoal = () => {
                       style={styles.mediaVideo}
                       resizeMode="cover"
                       repeat={true}
-                      controls={true} // Enables play/pause, seek, and fullscreen controls
+                      controls={true}
                     />
                   ) : (
                     <Image source={{ uri: item }} style={styles.mediaImage} />
@@ -158,10 +130,9 @@ const Selectyourgoal = () => {
           />
         </View>
 
-        {/* Next button with gradient background */}
         <View style={styles.gradientButton}>
           <TouchableOpacity
-            onPress={handleNextPress} // Call the API on button press
+            onPress={handleNextPress}
             style={styles.nextButton}
           >
             <Text style={styles.nextButtonText}>Next</Text>

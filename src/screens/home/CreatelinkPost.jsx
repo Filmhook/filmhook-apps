@@ -36,7 +36,6 @@ const CreateLinkPost = ({ route }) => {
   const [selectedVisibility, setSelectedVisibility] = useState('public');
   const [isLoading, setIsLoading] = useState(false);
   const [description, setDescription] = useState('');
-  const [selectedMedia, setSelectedMedia] = useState([]);
   const { setSaveUserPost } = usePostStore(s => s);
   const [userLoading, setUserLoading] = useState(true);
   const [review, setReview] = useState(null);
@@ -112,8 +111,8 @@ const CreateLinkPost = ({ route }) => {
       } else {
         console.log('Location permission denied');
       }
-    } catch (error) {
-      console.log('Error requesting location permission', error);
+    } catch (err) {
+      console.log('Error requesting location permission', err);
     }
   };
 
@@ -139,28 +138,19 @@ const CreateLinkPost = ({ route }) => {
   };
 
   const fetchAddress = async (latitude, longitude) => {
-    if (!latitude || !longitude) {
-      console.log('Invalid coordinates:', latitude, longitude);
-      return;
-    }
-
     const API_KEY = 'AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE';
     const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${API_KEY}`;
 
     try {
       const response = await axios.get(url);
-      const results = response.data.results;
-      if (results?.length) {
-        const address = results[0].formatted_address;
-        setAddress(address);
-        console.log('Fetched address:', address);
-      } else {
-        console.log('No address found');
-      }
-    } catch (error) {
-      console.log('Error fetching address:', error);
+      const address = response.data.results[4].formatted_address;
+      setAddress(address);
+    } catch (err) {
+      console.log('Error fetching address:', err);
     }
   };
+
+
 
   const handlePost = async () => {
     try {
@@ -179,9 +169,10 @@ const CreateLinkPost = ({ route }) => {
       formData.append('description', description.trim());
       formData.append('taggedUsers', selectedUsers);
       formData.append('postLinkUrl', link.trim());
-      formData.append('address', address);
-      formData.append('latitude', location.latitude);
-      formData.append('longitude', location.longitude);
+      formData.append('latitude', location?.latitude ?? '');
+      formData.append('longitude', location?.longitude ?? '');
+      formData.append('address', address ?? '');
+
       formData.append('privateOrPublic', selectedVisibility === 'Private');
 
       // ✅ API call
@@ -217,7 +208,7 @@ const CreateLinkPost = ({ route }) => {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: '#fff' }}
+      style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={80}
     >
@@ -243,34 +234,34 @@ const CreateLinkPost = ({ route }) => {
                 style={styles.avatar}
               />
               <View style={styles.ratingBadge}>
-                <Text style={styles.ratingText}>9.6⭐</Text>
+                <Text style={styles.ratingText}>{review}⭐</Text>
               </View>
             </View>
-            <View style={{ flex: 1, marginLeft: 10 }}>
+            <View style={styles.innerContainer}>
               <Text style={styles.userName}>{data.userName}</Text>
               <Text style={styles.userType}>{data.professionNames}</Text>
-              <Text style={styles.userLocation}>📍 {address}</Text>
+              <View style={styles.loaderContainer}>
+                <Text style={styles.userLocation}>📍 </Text>
+
+                {loading ? (
+                  <ActivityIndicator size="small" color="#00a2e8" />
+                ) : (
+                  <Text style={styles.userLocation}>
+                    {address || 'Fetching location...'}
+                  </Text>
+                )}
+              </View>
             </View>
           </View>
         )}
 
         <View
-          style={{
-            flexDirection: 'row',
-            width: '100%',
-            flexWrap: 'wrap',
-            marginLeft: 6,
-            marginTop: 5,
-          }}
+          style={styles.selectedUserContainer}
         >
           {selectedUserNames.map((name, index) => (
             <Text
               key={index}
-              style={{
-                color: '#00a2e8',
-                fontSize: 18,
-                fontWeight: '400',
-              }}
+              style={styles.usernameContainer}
             >
               @{name}
             </Text>
@@ -351,7 +342,21 @@ const CreateLinkPost = ({ route }) => {
 export default CreateLinkPost;
 
 const styles = StyleSheet.create({
-  container: { padding: 12 },
+  usernameContainer: {
+    color: '#00a2e8',
+    fontSize: 18,
+    fontWeight: '400',
+  },
+  selectedUserContainer: {
+    flexDirection: 'row',
+    width: '100%',
+    flexWrap: 'wrap',
+    marginLeft: 6,
+    marginTop: 5,
+  },
+  innerContainer: { flex: 1, marginLeft: 10 },
+  loaderContainer: { flexDirection: 'row', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 12 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -412,4 +417,5 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   postText: { color: '#fff', fontWeight: 'bold' },
+
 });

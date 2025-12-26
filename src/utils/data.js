@@ -447,3 +447,30 @@ export const experience = [
     name: '9-12yrs',
   },
 ];
+
+export const promoteObjectives = [
+  {
+    key: 'Solo Proprietorship',
+    label: 'Solo Proprietorship',
+    description:
+      'Sole Proprietorship (sometimes written “Solo Proprietorship”) is the simplest type of business, owned and managed by one individual only.',
+  },
+  {
+    key: 'Partnership',
+    label: 'Partnership',
+    description:
+      'A Partnership = A business owned and managed by two or more people who share profits, losses, and responsibilities.',
+  },
+  {
+    key: 'Corporation',
+    label: 'Corporation',
+    description:
+      'A Corporation = A business that exists as an independent legal entity, owned by shareholders, managed by directors, with limited liability for its owners.',
+  },
+  {
+    key: 'Individual',
+    label: 'Individual',
+    description:
+      'An Individual = A single person acting independently, not representing a company or partnership.',
+  },
+];

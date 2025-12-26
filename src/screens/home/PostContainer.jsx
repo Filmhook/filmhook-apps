@@ -47,6 +47,7 @@ import Feather from '@react-native-vector-icons/feather';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import ImageViewer from 'react-native-image-zoom-viewer';
 import { TextInput } from 'react-native-paper';
+import globals from '../../styles/globalStyles';
 import LongTextComponent from './../../components/LongTextComponent';
 import PostActions from './../home/PostActions';
 
@@ -106,7 +107,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const { backgroundColor, color } = useContext(ThemeContext);
   const commentInputRef = useRef(null);
-  let timeoutId = null;
   const flatListRef = useRef(null);
   const viewabilityConfig = useRef({
     itemVisiblePercentThreshold: 80,
@@ -303,12 +303,14 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     }
   };
 
-  const reportPost = async (postId, reason, subject) => {
+  const reportPost = async (postId) => {
     try {
-      await PostManagementServices.reportPost(postId, reason, subject);
+      console.log(postId.postId, postId.reason, postId.subject, "-----------------")
+      await PostManagementServices.reportPost(postId.postId, postId.reason, postId.subject);
       ToastAndroid.show("Post reported successfully", ToastAndroid.LONG);
       setReportError(true);
     } catch (error) {
+      console.log(error, "}}}}}}}}}}}}")
       ToastAndroid.show("Error posting report. Please try again!", ToastAndroid.SHORT);
     }
   };
@@ -550,13 +552,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   };
 
-  const submitReply = commentId => {
-
-    handleReplyPress(commentId);
-    setReplyText('');
-    setReplyToCommentId(null);
-  };
-
   const toggleChildComments = commentId => {
     setChildCommentsVisibility(prev => ({
       ...prev,
@@ -573,11 +568,11 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         key={`${comment.commentId}-${index}`} // ✅ Unique key prevents re-render issues
         style={[
           styles.commentItem,
-          comment.parentCommentId ? { marginLeft: 20 } : { marginLeft: 0 }
+          comment.parentCommentId ? globals.ml_20 : globals.ml_0
         ]}
       >
         <View style={styles.postCommentHeader}>
-          <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
+          <View style={[globals.fdRow, globals.align_flex_start]}>
             <TouchableOpacity style={styles.profileContainer}>
               <FastImage
                 source={
@@ -589,8 +584,8 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 resizeMode="cover"
               />
             </TouchableOpacity>
-            <View style={{ flex: 1 }}>
-              <TouchableOpacity style={{ flexDirection: 'row', alignItems: "center" }}>
+            <View style={globals.flex_1}>
+              <TouchableOpacity style={[globals.fdRow, globals.align_center]}>
                 <Text style={styles.userName}>{comment.userName}</Text>
                 <Text style={styles.smallElapsedTime}>{comment.time.split(" ")}</Text>
               </TouchableOpacity>
@@ -777,10 +772,10 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const renderItem = ({ item: file, index }) => (
     <View style={[styles.slide, { height: carouselHeight }]} key={file.id}>
       {file.filePath.endsWith('webm') || file.filePath.endsWith('.mov') ? (
-        <View style={{ position: 'relative', width: '100%', height: '100%' }}>
+        <View style={styles.videoContainer}>
           <RenderVideo
             itemFile={file}
-            style={{ width: '100%', height: '100%', position: "absolute", }}
+            style={styles.renderVideo}
             resizeMode="cover"
             repeat={true}
             play={index === playingIndex}
@@ -791,24 +786,27 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
               }
             }}
             view={view}
+            showEye={true}
           />
-
+          <View style={styles.eyeViewContainer}>
+            <Text style={globals.textWhite}>{view}</Text>
+            <Image source={Images.password_eye} style={styles.password_eye} />
+          </View>
         </View>
       ) : (
         <Pressable
-          style={{ position: 'relative', width: '100%', height: '100%' }}
+          style={styles.videoContainer}
           onPress={() => openModal(file.filePath)}
         >
           <FastImage
             source={{ uri: file.filePath }}
-            style={{ width: '100%', height: '100%' }}
+            style={globals.width_height_full}
             resizeMode={FastImage.resizeMode.cover}
           />
-          <Text style={{
-            color: "white", fontSize: 12, position: "absolute", left: 10, top: 10, zIndex: 99, backgroundColor: 'rgba(0, 0, 0, 0.5)', paddingHorizontal: 4, paddingVertical: 3, borderRadius: 4
-          }}>
-            {view} <Image source={Images.password_eye} style={{ width: 20, height: 20, tintColor: "white" }} />
-          </Text>
+          <View style={styles.eyeViewContainer}>
+            <Text style={globals.textWhite}>{view}</Text>
+            <Image source={Images.password_eye} style={styles.password_eye} />
+          </View>
         </Pressable>
       )
       }
@@ -862,7 +860,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const initiateWhatsApp = (mobileNumber) => {
     // Check for perfect 10 digit length
-    if (mobileNumber.length != 10) {
+    if (mobileNumber.length !== 10) {
       ToastAndroid.show("Invalid WhatsApp number", ToastAndroid.LONG)
       return;
     }
@@ -915,12 +913,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
 
   const navigateToUserProfile = async (item) => {
-    // console.log(item.userProfilePic, "____________")
     try {
-      const loggedInUserId = await AsyncStorage.getItem('userId');
-      const loggedInUserIdNumber = parseInt(loggedInUserId, 10);
-      const itemUserIdNumber = parseInt(item.userId, 10);
-
       navigation.navigate('ProfileRoot', {
         userId: item.userId,
         userName: item.userName,
@@ -928,7 +921,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         CurrentUserType: item.userType,
         CurrentProfile: item.userProfilePic,
       });
-      // console.log(item, ">>>>>>>>>>>>Sending>>>>>>>>>>>")
     } catch (error) {
       ToastAndroid.show('Error fetching userId', ToastAndroid.SHORT);
     }
@@ -967,35 +959,35 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
               <View style={styles.profileImageButton}>
                 <TouchableOpacity onPress={() => navigateToUserProfile(item)} >
                   <Image source={item?.userProfilePic?.length > 0 ? { uri: item.userProfilePic } : Images.profile3d}
-                    style={{ width: "100%", height: "100%", borderRadius: 12 }} />
+                    style={styles.userProfilePic} />
                 </TouchableOpacity>
                 {usertype === 'Industry User' && (
                   <View style={styles.ratingContainer}>
                     <Text style={styles.ratingText}>{parseFloat(item.adminReview).toFixed(1)} </Text>
                     <View style={styles.starIcon}>
-                      <FastImage source={Images.star} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                      <FastImage source={Images.star} style={globals.width_height_full} resizeMode="cover" />
                     </View>
                   </View>
                 )}
               </View>
-              <View style={{ marginLeft: 8 }}>
+              <View style={globals.ml_8}>
                 <TouchableOpacity
                   onPress={() => navigateToUserProfile(item)}
                 >
                   <Text style={styles.userNameText}>{item.userName}</Text>
                 </TouchableOpacity>
                 <Text style={styles.elapsedtime}>{item.professionNames.join(',')}</Text>
-                <View style={{ maxWidth: 40 }}>
+                <View style={globals.max_w_40}>
                   {item.address && <TruncateText text={item.address} maxLength={30} />}
                 </View>
               </View>
             </View>
             <View style={styles.postHeaderRight}>
-              <View style={{ width: 30, height: 30 }} >
+              <View style={styles.pinStatusContainer} >
                 {pinStatus === true ? (
                   <FastImage
                     source={Images.pin}
-                    style={{ width: '100%', height: '100%' }}
+                    style={globals.width_height_full}
                     resizeMode="cover"
                   />
                 ) : null}
@@ -1032,7 +1024,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 onPostDeleted={onPostDeleted}
                 onPostUnpinned={onPostUnpinned}
                 pinTrigger={pinStatus}
-                // handlePinTrigger={handlePinTrigger}
                 showSaveToWatchlist={showSaveToWatchlist}
                 onSaveToWatchlist={onSaveToWatchlist}
                 isInWatchlist={isInWatchlist}
@@ -1044,13 +1035,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
               />
             </View>
           </View>
-          <View style={{
-            flexDirection: "column",
-            width: responsiveWidth(94),
-            padding: responsiveWidth(1),
-            left: responsiveWidth(2),
-            marginTop: responsiveWidth(2),
-          }}>
+          <View style={styles.descriptionContainer}>
             {item.description ? (
               <View style={{ right: responsiveWidth(2) }}>
                 <LongTextComponent text={item.description} />
@@ -1059,7 +1044,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
             {item.postLinkUrl ? (
               <TouchableOpacity onPress={() => handlePress(item.postLinkUrl)}>
-                <Text style={[styles.linkText, { color: "#00A2E8" }]}>
+                <Text style={[styles.linkText, globals.colorPrimary]}>
                   {item.postLinkUrl}
                 </Text>
               </TouchableOpacity>
@@ -1076,7 +1061,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                           style={styles.nameContainer}
                           onPress={() => navigation.navigate('ProfileRoot', { userId: user.userId })}
                         >
-                          <Text style={[styles.usernameText, { color: "black" }]}>{user.username}</Text>
+                          <Text style={[styles.usernameText, globals.textBlack]}>{user.username}</Text>
                         </TouchableOpacity>
                       ))}
                     </View>
@@ -1164,26 +1149,14 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
           {item.promoteFlag && (
             <TouchableOpacity
               onPress={() => handlePressNavigate(item.webSiteLink, item.whatsAppNumber, item.visitPage)}
-              style={{ position: 'relative' }}
+              style={globals.position_relative}
             >
               <Text
-                style={{
-                  color: 'white',
-                  fontSize: responsiveFontSize(2),
-                  backgroundColor: 'gray',
-                  padding: responsiveWidth(3),
-                  fontWeight: '800',
-                  paddingRight: responsiveWidth(6),
-                }}
+                style={styles.visitPageData}
               >
                 {item.visitPageData}
               </Text>
-              <View style={{
-                position: 'absolute',
-                right: responsiveWidth(2),
-                top: '30%',
-                transform: [{ translateY: -responsiveWidth(1) }],
-              }}>
+              <View style={styles.chevron_rightContainer}>
                 <Feather name='chevron-right' color='white' size={30} />
               </View>
             </TouchableOpacity>
@@ -1191,7 +1164,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
           <View style={styles.postFooterButtonContainer}>
             {/* Likes Section */}
-            <View style={{ width: "30%", alignItems: "center" }}>
+            <View style={styles.layoutView}>
               <Text
                 style={[
                   styles.postFooterButtonTitle,
@@ -1213,7 +1186,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
               </TouchableOpacity>
             </View>
 
-            <View style={{ width: "30%" }}>
+            <View style={styles.layoutView}>
               <Text style={styles.postFooterButtonTitle}>{commentCount} {t(`Comment${commentCount !== 0 || 1 ? "" : "s"}`)} </Text>
               <View >
                 <TouchableOpacity onPress={() => onCommentPress(item.id)} style={[styles.buttonContent, { backgroundColor, borderColor: color }]} >
@@ -1221,7 +1194,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 </TouchableOpacity>
               </View>
             </View>
-            <View style={{ width: "30%" }}>
+            <View style={styles.layoutView}>
               <Text style={styles.postFooterButtonTitle}>{shareCount} {t(`Share${shareCount !== 0 || 1 ? "" : "s"}`)} </Text>
               <View>
                 {/* Share Button */}
@@ -1262,7 +1235,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                       {renderComments(comments)}
                     </ScrollView>
                   ) : (
-                    <Text style={{ color: "black" }}>{t("Nocomments")}</Text>
+                    <Text style={globals.textBlack}>{t("Nocomments")}</Text>
                   )}
                 </View>
                 <View style={styles.postCommentsContainer}>
@@ -1310,7 +1283,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
               {selectedFileType === 'video' ? (
                 <RenderVideo
                   itemFile={selectedImage}
-                  style={{ width: '100%', height: '100%', position: "absolute" }}
+                  style={styles.renderVideo}
                   resizeMode="contain"
                   repeat={true}
                   views={view}
@@ -1379,6 +1352,40 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 );
 
 const styles = StyleSheet.create({
+  layoutView: { width: "30%", alignItems: "center" },
+  chevron_rightContainer: {
+    translateY: -responsiveWidth(1)
+  },
+  visitPageData: {
+    color: 'white',
+    fontSize: responsiveFontSize(2),
+    backgroundColor: 'gray',
+    padding: responsiveWidth(3),
+    fontWeight: '800',
+    paddingRight: responsiveWidth(6),
+  },
+  descriptionContainer: {
+    flexDirection: "column",
+    width: responsiveWidth(94),
+    padding: responsiveWidth(1),
+    left: responsiveWidth(2),
+    marginTop: responsiveWidth(2),
+  },
+  pinStatusContainer: { width: 30, height: 30 },
+  userProfilePic: { width: "100%", height: "100%", borderRadius: 12 },
+  password_eye: { width: 20, height: 20, tintColor: "white" },
+  eyeViewContainer: {
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    position: "absolute",
+    top: 10,
+    left: 10,
+    flexDirection: "row",
+    gap: 7,
+    padding: 5,
+    borderRadius: 7
+  },
+  renderVideo: { width: '100%', height: '100%' },
+  videoContainer: { position: 'relative', width: '100%', height: '100%' },
   actionSheetContainerMain: {
     borderWidth: 1,
     height: "100%",
@@ -1478,10 +1485,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "rgba(0,0,0, 0.1)"
   },
-  closeButtonText: {
-    color: '#000',
-    fontWeight: 'bold',
-  },
   commentInput: {
     backgroundColor: "#f2f2f2",
     position: "relative",
@@ -1524,31 +1527,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#007BFF',
   },
-  replyContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginLeft: responsiveWidth(8),
-    marginTop: responsiveHeight(1),
-  },
-  replyInput: {
-    borderColor: '#ccc',
-    borderWidth: 1,
-    borderRadius: 5,
-    padding: 5,
-    width: '80%',
-    fontSize: responsiveFontSize(1.5),
-  },
-  replyButton: {
-    backgroundColor: '#00A2E8',
-    borderRadius: 5,
-    marginLeft: 5,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-  },
-  replyButtonText: {
-    color: '#fff',
-    fontSize: responsiveFontSize(1.5),
-  },
+
   buttonContent: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -1565,18 +1544,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
   },
-  reactions: {
-    flexDirection: 'row',
-    position: 'absolute',
-    bottom: 50,
-    backgroundColor: 'white',
-    padding: 10,
-    borderRadius: 30,
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowOffset: { width: 0, height: 2 },
-  },
+
   linkText: {
     left: responsiveWidth(1),
     textDecorationLine: 'underline',
@@ -1652,10 +1620,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  followersCount: {
-    color: "black",
-    fontSize: 14
-  },
   followersIcon: {
     width: responsiveWidth(4.8),
     height: responsiveHeight(3.2),
@@ -1704,10 +1668,7 @@ const styles = StyleSheet.create({
     color: 'black',
     textAlign: "left"
   },
-  actionSheetModal: {
-    justifyContent: 'flex-end',
-    margin: 0,
-  },
+
   actionSheetContainer: {
     backgroundColor: 'white',
     paddingVertical: 20,

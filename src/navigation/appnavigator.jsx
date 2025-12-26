@@ -128,10 +128,7 @@ import LinkPost from '../screens/home/LinkPost';
 import PaymentHome from '../screens/home/PaymentHome';
 import Postfeedcontainor from '../screens/home/postfeedcontainor';
 import Postinputnew from '../screens/home/postinputnew';
-import Posts from '../screens/home/Posts';
 import PromatePhoto from '../screens/home/PromatePhoto';
-import Promote from '../screens/home/Promote';
-import PromoteEdit from '../screens/home/PromoteEdit';
 import PromoteObjective from '../screens/home/PromoteObjective';
 import Selectyourgoal from '../screens/home/Selectyourgoal';
 import SocialMediaOptions from '../screens/home/SocialMediaOptions';
@@ -363,13 +360,10 @@ export default function Appnavigator() {
         <Stack.Screen name="VideoCallingScreen" component={VideoCallingScreen} />
         <Stack.Screen name="VoiceCalling" component={VoiceCalling} />
         <Stack.Screen name="Homecontents" component={Postfeedcontainor} />
-        <Stack.Screen name="Posts" component={Posts} />
         <Stack.Screen name="profilepage" component={ProfileRoot} />
         <Stack.Screen name="GoLive" component={GoLive} />
         <Stack.Screen name="GoLiveHost" component={GoLiveHost} />
         <Stack.Screen name="GoLiveAudience" component={GoLiveAudience} />
-        <Stack.Screen name="PromoteEdit" component={PromoteEdit} />
-        <Stack.Screen name="Promote" component={Promote} />
         <Stack.Screen name="LinkPost" component={LinkPost} />
         <Stack.Screen name="WatchLater" component={WatchLater} />
         <Stack.Screen component={Postinputnew} name="postinputnew" />

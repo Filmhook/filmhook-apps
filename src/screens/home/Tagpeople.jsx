@@ -50,7 +50,7 @@ const TagPeople = ({ navigation }) => {
       );
       setUsers(filteredUsers);
     } else {
-      getUsers(); // Reset to full user list if search text is cleared
+      getUsers();
     }
   };
 
@@ -68,17 +68,12 @@ const TagPeople = ({ navigation }) => {
 
     setSelectedUsers(updatedSelectedUsers);
     setSelectedUserNames(updatedSelectedUserNames);
-
-    // Call a function or update state in a parent component
     updateParentComponent(updatedSelectedUsers, updatedSelectedUserNames);
   };
 
   const updateParentComponent = (selectedUserIds, selectedUserNames) => {
-    // Convert the selectedUserIds array to a comma-separated string
     const userIdsString = selectedUserIds.join(',');
-    // Convert the selectedUserNames array to a comma-separated string
     const userNamesString = selectedUserNames.join(',');
-    // Logic to update the parent component or call an API with selectedUserIds
     console.log('Updating parent component with selected user IDs:', userIdsString);
     console.log('Updating parent component with selected user names:', userNamesString);
   };
@@ -97,17 +92,7 @@ const TagPeople = ({ navigation }) => {
     <View style={[styles.container, { backgroundColor }]}>
       <View style={styles.searchBar}>
         <TextInput
-          style={{
-            borderRadius: responsiveWidth(2),
-            width: '86%',
-            textAlign: 'center',
-            margin: responsiveHeight(0.8),
-            backgroundColor: 'lightgray',
-            color: 'black',
-            fontSize: responsiveFontSize(2),
-            fontWeight: '400',
-            height: responsiveHeight(5.4),
-          }}
+          style={styles.searchInput}
           placeholder="Search..."
           placeholderTextColor="gray"
           value={searchText}
@@ -115,6 +100,7 @@ const TagPeople = ({ navigation }) => {
         />
         <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon1} />
       </View>
+
       <FlatList
         data={users}
         renderItem={renderItem}
@@ -132,21 +118,18 @@ const TagPeople = ({ navigation }) => {
         title="Go back"
         color={'#00A2E8'}
         onPress={() => {
-          // Fix: Add currentTaggedUserNames to destructuring
           const {
             isEditMode,
             currentTaggedUsers = [],
-            currentTaggedUserNames = [], // ✅ Add this line
+            currentTaggedUserNames = [],
           } = route.params || {};
 
           let finalSelectedUsers, finalSelectedUserNames;
 
           if (isEditMode) {
-            // For edit mode: send all current selections (new + existing)
             finalSelectedUsers = [...new Set([...currentTaggedUsers, ...selectedUsers])];
             finalSelectedUserNames = [...currentTaggedUserNames, ...selectedUserNames];
           } else {
-            // For new post: send only newly selected
             finalSelectedUsers = selectedUsers;
             finalSelectedUserNames = selectedUserNames;
           }
@@ -169,31 +152,28 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   searchBar: {
-    flexDirection: 'row', // Align items horizontally
+    flexDirection: 'row',
     alignItems: 'center',
     width: '98%',
     height: responsiveHeight(5.4),
-    // marginTop: '3%',
     backgroundColor: 'lightgray',
     borderRadius: responsiveWidth(3),
     paddingHorizontal: responsiveWidth(2),
   },
   searchText: {
-    flex: 1, // Take up the remaining space
+    flex: 1,
     height: '100%',
     color: 'black',
     fontSize: responsiveFontSize(2),
     paddingHorizontal: responsiveWidth(2),
   },
   icon1: {
-    marginLeft: responsiveWidth(2), // Space between text and icon
+    marginLeft: responsiveWidth(2),
   },
   userItem: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 10,
-    // borderBottomWidth: 1,
-    // borderBottomColor: '#ccc',
   },
   selectedUserItem: {
     backgroundColor: '#e0e0e0',
@@ -218,5 +198,21 @@ const styles = StyleSheet.create({
     color: '#333',
     marginRight: 10,
     marginBottom: 10,
+  },
+  searchBar2: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  searchInput: {
+    borderRadius: responsiveWidth(2),
+    width: '86%',
+    textAlign: 'center',
+    margin: responsiveHeight(0.8),
+    backgroundColor: 'lightgray',
+    color: 'black',
+    fontSize: responsiveFontSize(2),
+    fontWeight: '400',
+    height: responsiveHeight(5.4),
   },
 });

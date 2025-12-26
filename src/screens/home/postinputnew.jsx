@@ -1,7 +1,6 @@
-import { useNavigation } from '@react-navigation/native';
 import React, { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -11,7 +10,6 @@ import { ThemeContext } from './../../theme/ThemeProvider';
 import UploadPhotos from './UploadPhotos';
 
 const Postinputnew = () => {
-  const navigation = useNavigation();
   const { t } = useTranslation();
   const { backgroundColor, color } = useContext(ThemeContext);
 
@@ -19,29 +17,15 @@ const Postinputnew = () => {
     <View style={[styles.container, { backgroundColor: backgroundColor }]}>
       <View style={[styles.postnaviage, { backgroundColor: backgroundColor }]}>
         <Pressable>
-          <View style={{ pointerEvents: 'none' }}>
+          <View >
             <TextInput
               placeholder={t('type')}
               showSoftInputOnFocus={false}
               placeholderTextColor={color}
-              style={{
-                fontSize: responsiveFontSize(2.3),
-                textAlign: 'center',
-                right: responsiveWidth(1),
-                color: color,
-              }}
+              style={styles.textInput}
             />
           </View>
         </Pressable>
-        <TouchableOpacity
-          style={{
-            width: responsiveWidth(6),
-            height: responsiveHeight(3),
-            position: 'absolute',
-            left: responsiveWidth(56),
-          }}
-        >
-        </TouchableOpacity>
       </View>
 
       <UploadPhotos />
@@ -52,6 +36,12 @@ const Postinputnew = () => {
 export default Postinputnew;
 
 const styles = StyleSheet.create({
+  textInput: {
+    fontSize: responsiveFontSize(2.3),
+    textAlign: 'center',
+    right: responsiveWidth(1),
+    color: "black",
+  },
   container: {
     flexDirection: 'row',
     alignItems: 'center',
