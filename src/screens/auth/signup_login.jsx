@@ -106,47 +106,19 @@ export default function SignUp_Login() {
 
   //=======================================================================
 
-  const handleLogin = () => {
-    const emailRegex = /\S+@\S+\.\S+/; // Regex pattern for a basic email format check
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/; // Regex pattern to check password length (at least 6 characters)
-
-    if (!emailRegex.test(email.trim())) {
-      alert('Please enter a valid email address');
-      return;
-    } else if (!passwordRegex.test(password.trim())) {
-      alert('Password contains "0-9, A-Z, a-z, @-$"');
-      return;
-    } else if (password.trim().length < 8) {
-      alert('password length at least 8 characters');
-    } else {
-      // handleLoginAuth();
-      navigation.navigate('Tabbar');
-    }
-  };
 
   return (
     <View style={styles.container}>
       <View style={styles.formContainer}>
         <View style={styles.headerContainer}>
           <Image
-            style={{
-              height: responsiveHeight(25),
-              width: responsiveWidth(41),
-              alignSelf: 'center',
-            }}
+            style={styles.headerImg}
             source={Images.FH_logos}
           />
           {/* <Text style={styles.header}>Login</Text> */}
         </View>
         <View
-          style={{
-            height: responsiveHeight(8),
-            width: responsiveWidth(85),
-            marginBottom: responsiveHeight(2),
-            justifyContent: 'center',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-          }}
+          style={styles.imgContainer}
         >
           <Image
             style={{ height: responsiveHeight(7), width: responsiveWidth(85) }}
@@ -201,20 +173,15 @@ export default function SignUp_Login() {
 
             <TouchableOpacity
               onPress={toggleShowPassword}
-              style={{
-                position: 'absolute',
-                right: responsiveWidth(6),
-                height: responsiveHeight(2.8),
-                width: responsiveWidth(7),
-              }}
+              style={styles.showPassword}
             >
               {showPassword ? (
                 <Image
                   source={Images.password_eye_show}
-                  style={{ width: '100%', height: '100%' }}
+                  style={styles.eyeIcon}
                 />
               ) : (
-                <Image source={Images.eye} style={{ width: '100%', height: '100%' }} />
+                <Image source={Images.eye} style={styles.eyeIcon} />
               )}
             </TouchableOpacity>
           </ImageBackground>
@@ -227,7 +194,7 @@ export default function SignUp_Login() {
           <Text style={styles.loginButtonText}>Login</Text>
         </TouchableOpacity>
 
-        <View style={{ flexDirection: 'row', top: responsiveHeight(20) }}>
+        <View style={styles.createAccountBtn}>
           <Text style={styles.signupTopic}>I don't have an account?/</Text>
           <TouchableOpacity
             onPress={() => navigation.navigate('SignUpOne')}
@@ -288,6 +255,19 @@ const styles = StyleSheet.create({
     width: responsiveWidth(35),
     bottom: responsiveHeight(1),
   },
+  headerImg: {
+    height: responsiveHeight(25),
+    width: responsiveWidth(41),
+    alignSelf: 'center',
+  },
+  imgContainer: {
+    height: responsiveHeight(8),
+    width: responsiveWidth(85),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+  },
   input: {
     height: responsiveHeight(5.6),
     borderColor: 'black',
@@ -296,7 +276,16 @@ const styles = StyleSheet.create({
     color: 'black',
     fontWeight: '500',
   },
-
+  showPassword: {
+    position: 'absolute',
+    right: responsiveWidth(6),
+    height: responsiveHeight(2.8),
+    width: responsiveWidth(7),
+  },
+  eyeIcon: {
+    width: '100%',
+    height: '100%'
+  },
   forgotPasswordText: {
     color: 'blue',
     fontSize: responsiveFontSize(2.1),
@@ -316,6 +305,10 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: responsiveFontSize(2.3),
     fontWeight: '800',
+  },
+  createAccountBtn: {
+    flexDirection: 'row',
+    top: responsiveHeight(20)
   },
   signUpButtonText: {
     color: 'blue',

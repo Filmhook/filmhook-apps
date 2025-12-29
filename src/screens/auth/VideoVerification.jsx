@@ -1,14 +1,21 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Camera } from 'expo-camera';
-import { FontAwesome6 } from "@react-native-vector-icons/fontawesome6";
-import { useNavigation } from '@react-navigation/native';
-import Feather from '@react-native-vector-icons/feather';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+    Platform,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View
+} from 'react-native';
+import { Camera, CameraCapture } from 'react-native-camera-kit';
+import { check, PERMISSIONS, RESULTS } from 'react-native-permissions';
+import Feather from 'react-native-vector-icons/Feather';
+import FontAwesome6 from 'react-native-vector-icons/FontAwesome6';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 
 const VideoVerificationScreen = ({ route }) => {
-    // const route = useRoute();
     const navigation = useNavigation();
     const [formData, setFormData] = useState(null);
     const cameraRef = useRef(null);
@@ -18,21 +25,28 @@ const VideoVerificationScreen = ({ route }) => {
     const [showGuide, setShowGuide] = useState(false);
     const [recordState, setRecordState] = useState('idle');
     const { email, password } = route?.params || {};
-    const [cameraType, setCameraType] = useState(Camera.Constants.Type.back);
+    const [cameraType, setCameraType] = useState('back');
     const [hasPermission, setHasPermission] = useState(false);
 
     const openGuide = () => setShowGuide(prev => !prev);
 
     useEffect(() => {
         (async () => {
-            const cam = await Camera.requestCameraPermissionsAsync();
-            const mic = await Camera.requestMicrophonePermissionsAsync();
+            const cam = await check(
+                Platform.OS === 'ios'
+                    ? PERMISSIONS.IOS.CAMERA
+                    : PERMISSIONS.ANDROID.CAMERA
+            );
+            const mic = await check(
+                Platform.OS === 'ios'
+                    ? PERMISSIONS.IOS.MICROPHONE
+                    : PERMISSIONS.ANDROID.RECORD_AUDIO
+            );
             setHasPermission(
-                cam.status === 'granted' && mic.status === 'granted'
+                cam === RESULTS.GRANTED && mic === RESULTS.GRANTED
             );
         })();
     }, []);
-
 
     useEffect(() => {
         const loadForm = async () => {
@@ -72,60 +86,45 @@ const VideoVerificationScreen = ({ route }) => {
 
     const toggleCamera = () => {
         setCameraType(prev =>
-            prev === Camera.Constants.Type.back
-                ? Camera.Constants.Type.front
-                : Camera.Constants.Type.back
+            prev === 'back'
+                ? 'front'
+                : 'back'
         );
     };
 
+    const onVideoRecorded = async (videoPath) => {
+        const data = {
+            uri: videoPath,
+            durationSec: recordSeconds,
+        };
 
-    const startVideoRecording = async () => {
-        if (!cameraRef.current) return;
+        await AsyncStorage.setItem(
+            'lastRecordedVideo',
+            JSON.stringify(data)
+        );
 
+        setRecording(false);
+        setRecordState('idle');
+
+        navigation.navigate('RetakePage', {
+            videoUri: data.uri,
+            userId: route.params.userId,
+            email,
+            password,
+        });
+    };
+
+    const startVideoRecording = () => {
         setRecordSeconds(0);
         setRecording(true);
         setPaused(false);
         setRecordState('recording');
-
-        try {
-            const video = await cameraRef.current.recordAsync({
-                maxDuration: 60,
-                quality: Camera.Constants.VideoQuality['1080p'],
-            });
-
-            const data = {
-                uri: video.uri,   // ✅ Expo uses uri, NOT path
-                durationSec: recordSeconds,
-            };
-
-            await AsyncStorage.setItem(
-                'lastRecordedVideo',
-                JSON.stringify(data)
-            );
-
-            setRecording(false);
-            setRecordState('idle');
-
-            navigation.navigate('RetakePage', {
-                videoUri: data.uri,
-                userId: route.params.userId,
-                email,
-                password,
-            });
-        } catch (e) {
-            console.error('Recording error:', e);
-            setRecording(false);
-            setRecordState('idle');
-        }
     };
-
 
     const stopVideoRecording = () => {
-        if (cameraRef.current) {
-            cameraRef.current.stopRecording();
-        }
+        setRecording(false);
+        setRecordState('idle');
     };
-
 
     const onRecordPress = () => {
         if (recordState === 'idle') {
@@ -142,11 +141,23 @@ const VideoVerificationScreen = ({ route }) => {
         <View style={styles.container}>
             <Camera
                 ref={cameraRef}
-                style={StyleSheet.absoluteFill}
-                type={cameraType}
-                ratio="16:9"
+                style={[StyleSheet.absoluteFill]}
+                cameraType={cameraType}
+                focusMode="on"
             />
 
+            {recording && (
+                <CameraCapture
+                    style={StyleSheet.absoluteFill}
+                    cameraType={cameraType}
+                    video={true}
+                    audio={true}
+                    maxDuration={60}
+                    onVideoRecorded={onVideoRecorded}
+                />
+            )}
+
+            {/* Top timer placeholder */}
             <View style={styles.timerContainer}>
                 {recording && (
                     <Text style={styles.timerText}>{mm}:{ss}</Text>
@@ -154,7 +165,9 @@ const VideoVerificationScreen = ({ route }) => {
             </View>
 
             {recording && formData && (
-                <View style={styles.recordingDiv} pointerEvents="none">
+                <View
+                    style={styles.recordingDiv}
+                >
                     <Text style={styles.formText}>
                         Hello, I'm {formData.name} from {formData.country}.
                     </Text>
@@ -168,30 +181,63 @@ const VideoVerificationScreen = ({ route }) => {
                 </View>
             )}
 
+            {/* Bottom buttons */}
             <View style={styles.bottomBar}>
-                <TouchableOpacity
-                    onPress={toggleCamera}
-                    style={styles.smallBtn}
-                    disabled={recordState === 'recording'}
-                >
+                <TouchableOpacity onPress={toggleCamera} style={styles.smallBtn}>
                     <FontAwesome6 name="arrows-rotate" size={30} color="#000" />
                 </TouchableOpacity>
 
-                <TouchableOpacity
-                    onPress={onRecordPress}
-                    style={styles.recordOuter}
-                >
-                    {recordState === 'idle' && <View style={styles.recordInner1} />}
-                    {recordState === 'recording' && <View style={styles.recordInner} />}
+                <TouchableOpacity onPress={onRecordPress} style={styles.recordOuter}>
+                    {recordState === 'idle' && (
+                        <View style={styles.recordInner1} />
+                    )}
+
+                    {recordState === 'recording' && (
+                        <View style={styles.recordInner} />
+                    )}
+
+                    {recordState === 'finished' && (
+                        <View style={styles.tickContainer}>
+                            <Text style={styles.tickText}>✓</Text>
+                        </View>
+                    )}
                 </TouchableOpacity>
 
                 <TouchableOpacity onPress={openGuide} style={styles.smallBtn}>
                     <Feather name="book" size={28} color="#000" />
                 </TouchableOpacity>
-
                 {showGuide && (
                     <View style={styles.cardContainer}>
-                        {/* guide content unchanged */}
+                        <Text style={styles.cardTitle}>Capture all three requirements</Text>
+
+                        {/* Location */}
+                        <View style={styles.row}>
+                            <MaterialIcons name="location-on" size={24} color="#000" style={styles.icon} />
+                            <View>
+                                <Text style={styles.itemTitle}>Location</Text>
+                                <Text style={styles.itemSub}>Street sign</Text>
+                            </View>
+                        </View>
+
+                        {/* Code */}
+                        <View style={styles.row}>
+                            <MaterialIcons name="keyboard" size={24} color="#000" style={styles.icon} />
+                            <View>
+                                <Text style={styles.itemTitle}>Code</Text>
+                                <Text style={styles.itemSub}>4 digit verification OTP</Text>
+                            </View>
+                        </View>
+
+                        {/* Proof of management */}
+                        <View style={styles.row}>
+                            <MaterialIcons name="keyboard-voice" size={24} color="#000" style={styles.icon} />
+                            <View>
+                                <Text style={styles.itemTitle}>Proof Of Management</Text>
+                                <Text style={styles.itemSub}>
+                                    Record a short video stating your identity, role, experience, verification code
+                                </Text>
+                            </View>
+                        </View>
                     </View>
                 )}
             </View>

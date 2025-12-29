@@ -1,13 +1,31 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Feather from '@react-native-vector-icons/feather';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Image, KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, TouchableOpacity, useColorScheme, View, ScrollView } from 'react-native';
+import { Alert, Image, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import { CountryPicker } from "react-native-country-codes-picker";
 import { TextInput } from 'react-native-paper';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import Feather from '@react-native-vector-icons/feather';
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
+
+const PasswordEyeIcon = ({ showPassword, onPress }) => (
+    <TouchableOpacity
+        onPress={onPress}
+        style={styles.createPasswordStyle}
+    >
+        <Image
+            source={showPassword ? Images.password_eye : Images.eye}
+            style={styles.passwordEyeIcon}
+            resizeMode="contain"
+        />
+    </TouchableOpacity>
+);
+
+// Wrapper component to pass props to icon
+const CreatePasswordIconWrapper = (props) => (
+    <PasswordEyeIcon showPassword={props.showPassword} onPress={props.onPress} />
+);
 
 const Signup_Credentials = () => {
     const navigation = useNavigation();
@@ -97,6 +115,8 @@ const Signup_Credentials = () => {
             setIsOtpSending(false);
         }
     };
+
+
 
     const verifyOtp = async (userId) => {
         try {
@@ -422,13 +442,23 @@ const Signup_Credentials = () => {
 
                                 <View style={[styles.boxContent1, validationErrors.propertyName ? styles.errorBorder : null]}>
                                     <TextInput
+                                        mode="outlined"
+                                        label="Create Password"
+                                        activeOutlineColor="gray"
+                                        placeholderTextColor="gray"
+                                        outlineColor={validationErrors.propertyName ? 'red' : 'transparent'}
                                         placeholder="Create Password"
                                         value={password}
-                                        placeholderTextColor={'gray'}
                                         onChangeText={setPassword}
-                                        secureTextEntry={!showCreatePassword}
-                                        style={[styles.input1, validationErrors.propertyName ? styles.errorInput : null]}
                                         maxLength={15}
+                                        secureTextEntry={!showCreatePassword}
+                                        right={
+                                            <TextInput.Icon
+                                                icon={PasswordEyeIcon}
+                                                forceTextInputFocus={false}
+                                            />
+                                        }
+                                        style={[styles.input1, validationErrors.propertyName ? styles.errorInput : null]}
                                     />
                                     <TouchableOpacity
                                         onPress={toggleCreatePassword}
@@ -841,17 +871,6 @@ const styles = StyleSheet.create({
         height: '100%',
         tintColor: '#00a2e8'
     },
-    createPasswordStyle: {
-        height: 24,
-        width: 24,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    passwordEyeIcon: {
-        width: '100%',
-        height: '100%',
-        tintColor: '#00a2e8'
-    },
     passwordText: {
         fontWeight: '600',
         color: '#000',
@@ -904,6 +923,17 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         marginTop: 10
+    },
+    createPasswordStyle: {
+        height: 24,
+        width: 24,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    passwordEyeIcon: {
+        width: '100%',
+        height: '100%',
+        tintColor: '#00a2e8'
     },
     flag: {
         fontSize: responsiveFontSize(2.3),

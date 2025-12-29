@@ -87,14 +87,7 @@ export default function SignOut_Login() {
           />
         </View>
         <View
-          style={{
-            height: responsiveHeight(8),
-            width: responsiveWidth(85),
-            marginBottom: responsiveHeight(2),
-            justifyContent: 'center',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-          }}
+          style={styles.imgContainer}
         >
           <Image
             style={{ height: responsiveHeight(7), width: responsiveWidth(85) }}
@@ -140,20 +133,15 @@ export default function SignOut_Login() {
 
             <TouchableOpacity
               onPress={toggleShowPassword}
-              style={{
-                position: 'absolute',
-                right: responsiveWidth(6),
-                height: responsiveHeight(2.8),
-                width: responsiveWidth(7),
-              }}
+              style={styles.passwordShow}
             >
               {showPassword ? (
                 <Image
                   source={Images.password_eye_show}
-                  style={{ width: '100%', height: '100%' }}
+                  style={styles.eyeIcon}
                 />
               ) : (
-                <Image source={Images.eye} style={{ width: '100%', height: '100%' }} />
+                <Image source={Images.eye} style={styles.eyeIcon} />
               )}
             </TouchableOpacity>
           </ImageBackground>
@@ -166,7 +154,7 @@ export default function SignOut_Login() {
           <Text style={styles.loginButtonText}>Login</Text>
         </TouchableOpacity>
 
-        <View style={{ flexDirection: 'row', top: responsiveHeight(20) }}>
+        <View style={styles.createAccountBtn}>
           <Text style={styles.signupTopic}>I don't have an account?/</Text>
           <TouchableOpacity
             onPress={() => navigation.navigate('SignUpOne')}
@@ -188,7 +176,24 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-
+  imgContainer: {
+    height: responsiveHeight(8),
+    width: responsiveWidth(85),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+  },
+  passwordShow: {
+    position: 'absolute',
+    right: responsiveWidth(6),
+    height: responsiveHeight(2.8),
+    width: responsiveWidth(7),
+  },
+  eyeIcon: {
+    width: '100%',
+    height: '100%'
+  },
   boxContent: {
     height: responsiveHeight(8),
     width: responsiveWidth(85.1),
@@ -262,6 +267,10 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: responsiveFontSize(2.3),
     fontWeight: '800',
+  },
+  createAccountBtn: {
+    flexDirection: 'row',
+    top: responsiveHeight(20)
   },
   signUpButtonText: {
     color: 'blue',

@@ -3,10 +3,10 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 // import DocumentPicker from 'react-native-document-picker';
-// import DropDownPicker from 'react-native-dropdown-picker';
 import { Feather } from '@react-native-vector-icons/feather';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import DropDownPicker from 'react-native-dropdown-picker';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
@@ -16,18 +16,19 @@ const IndustryVerification = () => {
     const route = useRoute();
     console.log('Route:', route);
     const navigation = useNavigation();
-    const docType = null;
-    const open = 'false';
-    const [value, ] = (null);
+    const [docType, setDocType] = useState(null);
+    const [open, setOpen] = useState(false);
+    const [value, setValue] = useState(null);
     const [industry, setIndustry] = useState(null);
-    const [selectedDocument, ] = useState(null);
+    const [selectedDocument, setSelectedDocument] = useState(null);
     const [selectedMedia, setSelectedMedia] = useState(null);
-    const [verificationCode, ] = useState(null);
+    const [verificationCode, setVerificationCode] = useState(null);
     const [name, setName] = useState('');
     const [experience, setExperience] = useState('');
     const [formComplete, setFormComplete] = useState(false);
     const [pickerItems, setPickerItems] = useState([]);
     const [platform, setPlatform] = useState(null);
+    const [openDoc, setOpenDoc] = useState(false)
     const [platformItems, setPlatformItems] = useState([]);
     const [platformData, setPlatformData] = useState([]);
     const [originalPlatformData, setOriginalPlatformData] = useState([]);
@@ -41,7 +42,7 @@ const IndustryVerification = () => {
     const [country, setCountry] = useState(null);
     const [countryItems, setCountryItems] = useState([]);
     const [countryData, setCountryData] = useState([]);
-    const [isLoading, ] = (false)
+    const isLoading = false;
     const [countryModalVisible, setCountryModalVisible] = useState(false);
     const [industryModalVisible, setIndustryModalVisible] = useState(false);
     const [platformModalVisible, setPlatformModalVisible] = useState(false);
@@ -54,6 +55,19 @@ const IndustryVerification = () => {
         if (value === 'unionCard') return selectedMedia.length === 1;
         return value === 'skills' && selectedMedia.length === 5;
     }, [value, selectedMedia]);
+
+    const [items, setItems] = useState([
+        { label: 'Working Image/Video', value: 'skills' },
+        { label: 'Valid Union Card', value: 'unionCard' },
+    ]);
+
+    const [docTypeItems, setDocTypeItems] = useState([
+        { label: 'PAN Card', value: 'pan' },
+        { label: 'Aadhar Card', value: 'aadhar' },
+        { label: 'Passport', value: 'passport' },
+        { label: 'Driving License', value: 'dl' },
+        { label: 'Voter ID', value: 'voter' },
+    ]);
 
 
     const isStep2Valid = useMemo(() => {
@@ -230,96 +244,112 @@ const IndustryVerification = () => {
     }, []);
 
 
-    // const pickDocument = async () => {
-    //     if (!docType) {
-    //         Alert.alert('Document Type Required', 'Please select a document type first.');
-    //         return;
-    //     }
-
-    //     try {
-    //         const result = await DocumentPicker.pick({
-    //             type: [DocumentPicker.types.images],
-    //             copyTo: 'documentDirectory',
-    //         });
-
-    //         if (result && result[0]) {
-    //             setSelectedDocument(result[0]);
-
-    //             const code = Math.floor(1000 + Math.random() * 9000);
-    //             setVerificationCode(code);
-
-    //             console.log(
-    //                 'Selected file:',
-    //                 result[0].name,
-    //                 result[0].type,
-    //                 'Type:',
-    //                 docType,
-    //                 'Code:',
-    //                 code,
-    //             );
-    //         }
-    //     } catch (err) {
-    //         if (DocumentPicker.isCancel(err)) {
-    //             console.log('Document picker cancelled');
-    //         } else {
-    //             console.log('Document picker error:', err);
-    //         }
-    //     }
-    // };
-
-    const pickVideosOneByOne = async () => {
-        const videos = [];
-
-        for (let i = 0; i < 2; i++) {
-            const res = await launchImageLibrary({
-                mediaType: 'video',
-                selectionLimit: 1,
-                videoQuality: 'medium',
-                durationLimit: 60,
-            });
-
-            if (!res || !res.assets || res.assets.length === 0) {
-                return null;
-            }
-
-            videos.push(res.assets[0]);
+    const pickDocument = async () => {
+        if (!docType) {
+            Alert.alert('Document Type Required', 'Please select a document type first.');
+            return;
         }
 
-        return videos;
+        const options = {
+            mediaType: 'photo',  // images only
+            selectionLimit: 1,
+            includeBase64: false,
+        };
+
+        launchImageLibrary(options, (response) => {
+            if (response.didCancel) {
+                console.log('Image picker cancelled');
+                return;
+            }
+
+            if (response.errorCode) {
+                console.log('ImagePicker Error:', response.errorMessage);
+                return;
+            }
+
+            if (response.assets && response.assets[0]) {
+                const file = response.assets[0];
+
+                setSelectedDocument({
+                    uri: file.uri,
+                    name: file.fileName || 'image.jpg',
+                    type: file.type || 'image/jpeg',
+                    size: file.fileSize || 0,
+                });
+
+                const code = Math.floor(1000 + Math.random() * 9000);
+                setVerificationCode(code);
+
+                console.log(
+                    'Selected image:',
+                    file.fileName,
+                    file.type,
+                    'Type:',
+                    docType,
+                    'Code:',
+                    code,
+                );
+            }
+        });
     };
+
+    // const pickVideosOneByOne = async () => {
+    //     const videos = [];
+
+    //     for (let i = 0; i < 2; i++) {
+    //         const res = await launchImageLibrary({
+    //             mediaType: 'video',
+    //             selectionLimit: 1,
+    //             videoQuality: 'medium',
+    //             durationLimit: 60,
+    //         });
+
+    //         if (!res || !res.assets || res.assets.length === 0) {
+    //             return null;
+    //         }
+
+    //         videos.push(res.assets[0]);
+    //     }
+
+    //     return videos;
+    // };
 
     const pickMedia = async () => {
         try {
             if (value !== 'skills') {
+                // Union Card: single photo
                 const res = await launchImageLibrary({
                     mediaType: 'photo',
                     selectionLimit: 1,
                 });
-
-                if (res && res.assets && res.assets.length > 0) {
+                if (res?.assets?.length > 0) {
                     setSelectedMedia(res.assets);
                 }
                 return;
             }
 
+            // Skills: 3 images + 2 videos (allow incremental)
             const imgRes = await launchImageLibrary({
                 mediaType: 'photo',
                 selectionLimit: 3,
             });
 
-            if (!imgRes || !imgRes.assets || imgRes.assets.length !== 3) {
-                Alert.alert('Error', 'Please select exactly 3 images');
-                return;
+            if (imgRes?.assets?.length > 0) {
+                // Add images (don't require exactly 3)
+                setSelectedMedia(imgRes.assets);
             }
 
-            const videos = await pickVideosOneByOne();
+            // Videos: use single picker for up to 2 (much better UX)
+            const videoRes = await launchImageLibrary({
+                mediaType: 'video',
+                selectionLimit: 2,
+                videoQuality: 'medium',
+                durationLimit: 60,
+            });
 
-            if (!videos) {
-                console.log('Video selection cancelled');
-                return;
+            if (videoRes?.assets?.length > 0) {
+                setSelectedMedia(prev => [...prev, ...videoRes.assets]);
             }
-
-            setSelectedMedia([...imgRes.assets, ...videos]);
 
         } catch (e) {
             console.log('PICKER ERROR:', e);
@@ -572,7 +602,7 @@ const IndustryVerification = () => {
                                 open ? styles.pickerOpen : styles.pickerClosed,
                             ]}
                         >
-                            {/* <DropDownPicker
+                            <DropDownPicker
                                 open={open}
                                 value={value}
                                 items={items}
@@ -583,7 +613,7 @@ const IndustryVerification = () => {
                                 placeholderStyle={styles.pickerPlaceholder}
                                 style={styles.pickerStyle}
                                 dropDownContainerStyle={styles.pickerDropdown}
-                            /> */}
+                            />
                         </View>
 
                         {value && (
@@ -626,7 +656,7 @@ const IndustryVerification = () => {
                                             {isLoading
                                                 ? 'Uploading...'
                                                 : selectedMedia.length === 0
-                                                    ? 'Upload'
+                                                    ? 'Select Media'
                                                     : `Save (${selectedMedia.length}/${value === 'skills' ? 5 : 1})`}
                                         </Text>
                                     </TouchableOpacity>
@@ -690,7 +720,7 @@ const IndustryVerification = () => {
                                 ]}
 
                             >
-                                {/* <DropDownPicker
+                                <DropDownPicker
                                     open={openDoc}
                                     setOpen={setOpenDoc}
                                     value={docType}
@@ -703,7 +733,7 @@ const IndustryVerification = () => {
                                     dropDownContainerStyle={styles.pickerDropdown}
                                     zIndex={1000}
                                     zIndexInverse={false}
-                                /> */}
+                                />
                             </View>
 
                             <View style={styles.cardContainer}>
@@ -718,7 +748,7 @@ const IndustryVerification = () => {
                                         styles.primaryButton,
                                         !docType ? styles.disabledButton : styles.enabledButton,
                                     ]}
-                                        // onPress={pickDocument}
+                                        onPress={pickDocument}
                                         disabled={!docType}
                                     >
                                         <Text style={styles.primaryButtonText}>
@@ -1193,7 +1223,7 @@ const IndustryVerification = () => {
                                                         activeOpacity={0.7}
                                                         onPress={() => {
                                                             console.log('Selected subProfessionId:', item.value);
-                                                            setSubProfession(item.value); 
+                                                            setSubProfession(item.value);
                                                             setSubProfessionModalVisible(false);
                                                         }}
                                                     >
@@ -1452,6 +1482,11 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: '#00a2e8',
         marginTop: 5
+    },
+    pickerContainer: {
+        marginHorizontal: 30,
+        marginTop: 20,
+        zIndex: 1000
     },
     noteText: {
         color: 'black',
