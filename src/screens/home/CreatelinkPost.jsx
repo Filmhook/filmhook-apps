@@ -1,31 +1,31 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { useNavigation } from '@react-navigation/native';
+import axios from 'axios';
 import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  KeyboardAvoidingView,
   ActivityIndicator,
   Alert,
-  ToastAndroid,
+  Image,
+  KeyboardAvoidingView,
   Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  ToastAndroid,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { Images } from '../../constants/assetsImports';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import privateAPI from '../../api/privateAPI';
 import GetLocation from 'react-native-get-location';
 import { PERMISSIONS, request } from 'react-native-permissions';
-import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
-import axios from 'axios';
-import { useNavigation } from '@react-navigation/native';
+import privateAPI from '../../api/privateAPI';
+import { SkeletonList } from '../../components/SkeletonLoader';
+import { Images } from '../../constants/assetsImports';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
 import { usePostStore } from '../../state/zustand/usePostStore';
-import { SkeletonList } from '../../components/SkeletonLoader';
 
 const CreateLinkPost = ({ route }) => {
   const { selectedUsers = [], selectedUserNames = [] } = route.params || {};

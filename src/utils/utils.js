@@ -5,9 +5,9 @@ import moment from 'moment';
 import { Dimensions, Image, Linking, PermissionsAndroid, Platform } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
 import { MULTI_MEDIA_ASPECT_RATIO, SINGLE_MEDIA_ASPECT_RATIO } from '../constants/constants';
+const { width: screenWidth } = Dimensions.get('window');
 
 const API_KEY = 'AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE';
-const { width: screenWidth } = Dimensions.get('window');
 
 export const requestLocationPermission = async () => {
   try {
@@ -167,8 +167,7 @@ export const initiateWhatsApp = mobileNumber => {
 export const getUserId = async () => {
   try {
     const userId = Number(await AsyncStorage.getItem('userId'));
-    // const userId = await AsyncStorage.getItem('userId');
-    console.log(userId, typeof userId, "userid-----------")
+    // console.log(userId, typeof userId, "userid-----------")
     return userId;
   } catch (error) {
     console.error('Failed to get userId:', error);

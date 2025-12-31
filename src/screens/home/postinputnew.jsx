@@ -18,7 +18,7 @@ const Postinputnew = () => {
   return (
     <View style={[styles.container, { backgroundColor: backgroundColor }]}>
       <View style={[styles.postnaviage, { backgroundColor: backgroundColor }]}>
-        <Pressable onPress={() => navigation.navigate('Postcontainer')}>
+        <Pressable>
           <View style={{ pointerEvents: 'none' }}>
             <TextInput
               placeholder={t('type')}
@@ -41,7 +41,6 @@ const Postinputnew = () => {
             left: responsiveWidth(56),
           }}
         >
-          {/* <Image source={Images.Filmhook_mic} style={{ width: "100%", height: "100%" }} resizeMode='stretch' /> */}
         </TouchableOpacity>
       </View>
 

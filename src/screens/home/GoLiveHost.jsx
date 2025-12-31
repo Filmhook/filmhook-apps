@@ -31,7 +31,7 @@ export default function GoLiveHost() {
 
   const handleStartLive = async () => {
     try {
-      const res = await privateAPI.post('/live/saveLiveChannelDetails', {
+      await privateAPI.post('/live/saveLiveChannelDetails', {
         userId: userId,
         channelName: 'channelName-zego',
         startTime: new Date(),

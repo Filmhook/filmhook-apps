@@ -3,12 +3,9 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Provider as PaperProvider } from 'react-native-paper';
-
 import { ThemeContext } from '../theme/ThemeProvider';
 import CustomTabBar from './CustomTabbar';
 import TopBar from './Topbar';
-
-// Screens
 import { Images } from '../constants/assetsImports';
 import AuditionRoot from '../screens/auditions/AuditionRoot';
 import ChatuserRoot from '../screens/chat/ChatUserRoot';
@@ -18,7 +15,6 @@ import ProfileRoot from '../screens/profile/ProfileRoot';
 
 const Tab = createBottomTabNavigator();
 
-// Tab configuration - easy to maintain and extend
 const TAB_CONFIG = [
   {
     name: 'Home',

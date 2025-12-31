@@ -68,7 +68,6 @@ const AllUserList = () => {
     }
   };
 
-  // Helper function to convert file extension to proper MIME type
   const getMediaType = fileType => {
     const typeMap = {
       '.webp': 'image/webp',
