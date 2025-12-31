@@ -9,6 +9,7 @@ const globals = StyleSheet.create({
     ml_20: { marginLeft: 20 },
     ml_0: { marginLeft: 0 },
 
+    mr_4: { marginRight: 4 },
     mt_15: { marginTop: 15 },
 
     m_0: { margin: 0 },
@@ -17,10 +18,9 @@ const globals = StyleSheet.create({
 
     mv_12: { marginVertical: 12 },
 
-    p_0: { padding: 10 },
-
+    p_0: { padding: 0 },
+    p_10: { padding: 10 },
     pb_20: { paddingBottom: 20 },
-
 
     fdColumn: {
         flexDirection: 'column'
@@ -36,7 +36,7 @@ const globals = StyleSheet.create({
     textGray: {
         color: "gray"
     },
-    flex_1: { flex: 1 },
+    // flex_1: { flex: 1 },
     textWhite: {
         color: "white"
     },
@@ -48,6 +48,7 @@ const globals = StyleSheet.create({
     colorPrimary: { color: "#00A2E8" },
     colorSuccess: { color: 'green' },
     bgColorGray: { backgroundColor: '#aaa' },
+    bgColorPrimary: { backgroundColor: "#00A2E8" },
     position_relative: { position: 'relative' }
 });
 

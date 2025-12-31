@@ -19,11 +19,9 @@ function EmptyComponent({ loading, error }) {
 }
 
 export default function Postfeedcontainer() {
-  const [pinnedPosts, setPinnedPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(null);
-  const [error, setError] = useState('');
   const [userPosts, setUserPosts] = useState();
 
   const route = useRoute();
@@ -73,9 +71,6 @@ export default function Postfeedcontainer() {
     }
   }, []);
 
-  const handlePostUnpinned = useCallback(unpinnedPostId => {
-    setPinnedPosts(prevPosts => prevPosts.filter(post => post.id !== unpinnedPostId));
-  }, []);
 
   const viewabilityConfig = { itemVisiblePercentThreshold: 50 };
   return (
@@ -88,7 +83,6 @@ export default function Postfeedcontainer() {
             key={item.id}
             isPaused={{ currentIndex, index }}
             item={item}
-            onPostUnpinned={handlePostUnpinned}
           />
         )}
         keyExtractor={item => item?.id?.toString() || Math.random().toString()}
@@ -96,7 +90,7 @@ export default function Postfeedcontainer() {
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
-        ListEmptyComponent={<EmptyComponent loading={loading} error={error} />}
+        ListEmptyComponent={<EmptyComponent loading={loading} />}
       />
     </View>
   );

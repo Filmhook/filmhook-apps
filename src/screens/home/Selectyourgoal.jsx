@@ -200,32 +200,6 @@ const styles = StyleSheet.create({
   radioGroup: {
     marginTop: responsiveHeight(2),
   },
-  radioButtonContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: responsiveHeight(2),
-    marginHorizontal: responsiveWidth(5),
-  },
-  radioText: {
-    fontSize: responsiveFontSize(2),
-    color: 'black',
-    flex: 1,
-  },
-  radioCircle: {
-    height: 20,
-    width: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  selectedRb: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#00A2E8',
-  },
   gradientButton: {
     position: 'absolute',
     bottom: 30,

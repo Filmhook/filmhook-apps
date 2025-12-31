@@ -1,7 +1,6 @@
-// HomeScreen.js
 import FastImage from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
@@ -40,7 +39,6 @@ export default function UploadPhotos() {
       </View>
       <Text style={[styles.albumText, { color }]}>{t('Albums')}</Text>
     </TouchableOpacity>
-
   );
 }
 
@@ -51,7 +49,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: responsiveHeight(1),
   },
-
   albumIconWrapper: {
     backgroundColor: 'white',
     width: responsiveWidth(11),
@@ -60,13 +57,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: responsiveHeight(5),
   },
-
   albumIcon: {
     width: '76%',
     height: '88%',
     marginLeft: 3,
   },
-
   albumText: {
     marginTop: 2,
   },

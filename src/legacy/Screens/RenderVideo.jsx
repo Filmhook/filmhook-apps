@@ -19,40 +19,37 @@ const RenderVideo = ({
   repeat = false,
   play = true,
   onLongPress = null,
-  view,
-  showEye = true,
 }) => {
   const [fullView, setFullView] = useState(false);
   const [muted, setMuted] = useState(true);
   const [videoError, setVideoError] = useState(false);
-  console.log(view, "|||||||||||||||")
+
   if (videoError) {
     return (
       <View style={[style, styles.videoError]}>
-        <Text>Could not load video</Text>
+        <Text>Could not load video!</Text>
       </View>
     );
   }
 
   return (
-    <Pressable
-      onLongPress={onLongPress}
-      onPress={() => setFullView(true)}
-      style={style}
-    >
+    <View style={style}>
       {itemFile?.filePath && (
         <>
           <Video
             source={{ uri: itemFile.filePath }}
-            style={style}
+            style={StyleSheet.absoluteFill}
             resizeMode={resizeMode}
             repeat={repeat}
             paused={!play}
             muted={muted}
-            onError={e => {
-              console.log('Video error', e);
-              setVideoError(true);
-            }}
+            onError={() => setVideoError(true)}
+          />
+
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setFullView(true)}
+            onLongPress={onLongPress}
           />
 
           <Pressable
@@ -75,10 +72,9 @@ const RenderVideo = ({
         muted={muted}
         setMuted={setMuted}
       />
-    </Pressable>
+    </View>
   );
 };
-
 
 const FullScreenVideo = ({ filePath, fullView, setFullView, muted, setMuted }) => {
   const [loading, setLoading] = useState(true);

@@ -185,7 +185,6 @@ export default function Postfeedcontainor() {
   );
 }
 const styles = StyleSheet.create({
-  activityIndicator1: { marginVertical: 20 },
   text3: { color: '#585858', fontSize: 15, padding: 10, textAlign: 'center' },
   text2: { color: '#000', marginBottom: 20, fontSize: 15, textAlign: 'center' },
   text1: { color: '#000', fontSize: 50 },

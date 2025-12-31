@@ -32,33 +32,27 @@ export default function StatusPost() {
   const { t } = useTranslation();
   const navigation = useNavigation();
   const [imagePickerModalVisible, setImagePickerModalVisible] = useState(false);
-  const [selectedImage, setSelectedImage] = useState(null);
   const [userId, setUserId] = useState()
   const [userType, setUserType] = useState(null);
   const [review, setReview] = useState(null);
   const [filePath, setFilePath] = useState(undefined);
   const [visible, setVisible] = useState(false);
   const [linkstory, setLinkstory] = useState('');
-
   const { backgroundColor, color } = useContext(ThemeContext);
 
   const handleImageOption = async option => {
     try {
-      let image;
       if (option === 'camera') {
-        image = await ImagePicker.openCamera({
+        await ImagePicker.openCamera({
           multiple: true,
           cropping: true,
         });
       } else if (option === 'gallery') {
-        image = await ImagePicker.openPicker({
+        await ImagePicker.openPicker({
           cropping: true,
           multiple: true,
         });
       }
-
-      // Set the selected image in state
-      setSelectedImage(image.path);
     } catch (error) {
       console.log('Image picker operation canceled or failed:', error);
     } finally {
@@ -99,7 +93,6 @@ export default function StatusPost() {
   const handlePromote = () => {
     navigation.navigate('PromoteAgreement');
   };
-
 
   useEffect(() => {
     const fetchProfilePicture = async () => {
@@ -201,12 +194,8 @@ export default function StatusPost() {
               </View>
             </View>
           )}
-
-
           <View style={{ width: responsiveWidth(82) }}>
-
             <Postinputnew />
-
           </View>
         </View>
 

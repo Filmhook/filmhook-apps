@@ -227,24 +227,7 @@ const style = StyleSheet.create({
     shadowRadius: 5,
     elevation: 3,
   },
-  descriptionText: {
-    color: 'black',
-    fontSize: responsiveFontSize(2),
-    marginBottom: responsiveHeight(1),
-  },
-  editButton: {
-    backgroundColor: '#4c669f',
-    paddingVertical: responsiveHeight(1.2),
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: responsiveHeight(1),
-    width: responsiveWidth(20),
-  },
-  editButtonText: {
-    color: 'white',
-    fontSize: responsiveFontSize(2.2),
-    fontWeight: 'bold',
-  },
+
   input: {
     borderWidth: 1,
     borderColor: '#ddd',
@@ -253,23 +236,6 @@ const style = StyleSheet.create({
     color: 'black',
     fontSize: responsiveFontSize(2),
     backgroundColor: '#f9f9f9',
-  },
-  saveButton: {
-    backgroundColor: '#007bff',
-    paddingVertical: responsiveHeight(2),
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: responsiveHeight(2),
-    shadowColor: '#007bff',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    width: responsiveWidth(20),
-  },
-  saveButtonText: {
-    fontSize: responsiveFontSize(2.2),
-    color: '#fff',
-    fontWeight: 'bold',
   },
   nextButton: {
     width: responsiveWidth(20),

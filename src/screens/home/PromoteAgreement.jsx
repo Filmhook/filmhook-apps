@@ -109,7 +109,6 @@ const styles = StyleSheet.create({
     textAlign: 'justify',
   },
   bold: { fontWeight: 'bold', color: 'gray' },
-  red: { color: 'red', fontWeight: 'bold' },
   footer: {
     position: 'absolute',
     bottom: 0,

@@ -26,17 +26,7 @@ import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-// import PhotoEditor from '@baronha/react-native-photo-editor';
 import RadioButton from './../../components/RadioButton';
-
-// const RadioButton = ({ label, value, selectedOption, onSelect, color }) => (
-//   <TouchableOpacity style={styles.radioButtonContainer} onPress={() => onSelect(value)}>
-//     <Text style={[styles.radioText, { color: color }]}>{label}</Text>
-//     <View style={[styles.radioCircle, { borderColor: color }]}>
-//       {selectedOption === value && <View style={styles.selectedRb} />}
-//     </View>
-//   </TouchableOpacity>
-// );
 
 const ActionButton = () => {
   const [selectedOption, setSelectedOption] = useState(null);
@@ -452,8 +442,7 @@ const ActionButton = () => {
 export default ActionButton;
 
 const styles = StyleSheet.create({
-    view: { flex: 1, marginLeft: 10 },
-  text: { color: 'white', fontSize: 18 },
+  view: { flex: 1, marginLeft: 10 },
   flatList: { marginTop: 15 },
   image: { width: 60, height: 60 },
   thumbnailLoaderText: { color: 'gray' },
@@ -472,12 +461,7 @@ const styles = StyleSheet.create({
     color: '#333',
     marginBottom: responsiveHeight(2),
   },
-  subTitle: {
-    fontSize: responsiveFontSize(2),
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: responsiveHeight(2),
-  },
+
   inputContainer: {
     marginBottom: responsiveHeight(3),
   },
@@ -505,31 +489,6 @@ const styles = StyleSheet.create({
   },
   radioGroup: {
     marginBottom: responsiveHeight(4),
-  },
-  radioButtonContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: responsiveHeight(2),
-  },
-  radioText: {
-    fontSize: responsiveFontSize(2),
-    color: '#333',
-    flex: 1,
-  },
-  radioCircle: {
-    height: 20,
-    width: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#333',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  selectedRb: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#00A2E8',
   },
   nextButton: {
     backgroundColor: '#00A2E8',
@@ -587,23 +546,6 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 6,
   },
-  videoPreview: {
-    width: 50,
-    height: 50,
-    borderRadius: 6,
-    backgroundColor: '#007bff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  videoPreviewBox: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#007bff',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 8,
-  },
   fileName: {
     fontSize: 13,
     fontWeight: 'bold',
@@ -621,7 +563,10 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 10,
   },
-  selectorText: { fontSize: 16, color: '#333' },
+  selectorText: {
+    fontSize: 16,
+    color: '#333'
+  },
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',

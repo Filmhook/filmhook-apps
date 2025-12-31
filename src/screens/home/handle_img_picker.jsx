@@ -243,7 +243,6 @@ const styles = StyleSheet.create({
   textBlack: { color: 'black', padding: 10 },
   filteredLocations: { borderWidth: 1, borderColor: 'gray', maxHeight: 100 },
   switch: { borderWidth: 1, bottom: responsiveHeight(3) },
-  text: { color: 'black' },
   textInput: {
     marginTop: 20,
     borderWidth: 1,

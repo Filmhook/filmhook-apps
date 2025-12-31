@@ -1,10 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -35,10 +34,12 @@ const CreateLinkPost = ({ route }) => {
   const navigation = useNavigation();
   const [selectedVisibility, setSelectedVisibility] = useState('public');
   const [isLoading, setIsLoading] = useState(false);
-  const [description, setDescription] = useState('');
   const { setSaveUserPost } = usePostStore(s => s);
   const [userLoading, setUserLoading] = useState(true);
   const [review, setReview] = useState(null);
+  const [location, setLocation] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [address, setAddress] = useState(null);
 
   useEffect(() => {
     const loadReview = async () => {
@@ -87,16 +88,8 @@ const CreateLinkPost = ({ route }) => {
     fetchData();
   }, []);
 
-  const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [location, setLocation] = useState(null);
-  const [address, setAddress] = useState(null);
 
-  useEffect(() => {
-    requestLocationPermission();
-  }, []);
-
-  const requestLocationPermission = async () => {
+  const requestLocationPermission = useCallback(async () => {
     try {
       let permission;
       if (Platform.OS === 'ios') {
@@ -114,11 +107,15 @@ const CreateLinkPost = ({ route }) => {
     } catch (err) {
       console.log('Error requesting location permission', err);
     }
-  };
+  }, [getLocation]);
 
-  const getLocation = () => {
+  useEffect(() => {
+    requestLocationPermission();
+  }, [requestLocationPermission]);
+
+
+  const getLocation = useCallback(async () => {
     setLoading(true);
-    setError(null);
 
     GetLocation.getCurrentPosition({
       enableHighAccuracy: true,
@@ -132,10 +129,9 @@ const CreateLinkPost = ({ route }) => {
       })
       .catch(error => {
         setLoading(false);
-        setError(error);
         console.log('Error getting location', error);
       });
-  };
+  }, []);
 
   const fetchAddress = async (latitude, longitude) => {
     const API_KEY = 'AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE';
@@ -149,8 +145,6 @@ const CreateLinkPost = ({ route }) => {
       console.log('Error fetching address:', err);
     }
   };
-
-
 
   const handlePost = async () => {
     try {
@@ -166,7 +160,6 @@ const CreateLinkPost = ({ route }) => {
 
       const formData = new FormData();
       formData.append('userId', userId);
-      formData.append('description', description.trim());
       formData.append('taggedUsers', selectedUsers);
       formData.append('postLinkUrl', link.trim());
       formData.append('latitude', location?.latitude ?? '');
@@ -213,13 +206,11 @@ const CreateLinkPost = ({ route }) => {
       keyboardVerticalOffset={80}
     >
       <ScrollView contentContainerStyle={styles.container}>
-        {/* Header */}
         <View style={styles.header}>
           <Ionicons name="create-outline" size={20} color="#000" />
           <Text style={styles.headerText}>Create Link Post</Text>
         </View>
 
-        {/* User Info */}
         {userLoading ? (
           <SkeletonList count={10} />
         ) : (
@@ -289,15 +280,13 @@ const CreateLinkPost = ({ route }) => {
           </View>
         )}
 
-        {/* Visibility Row */}
         <View style={styles.visibilityRow}>
           <TouchableOpacity
             onPress={() => navigation.navigate('Tagpeople', { fromScreen: 'CreateLinkPost' })}
           >
-            <FontAwesome5 name="user-tag" size={30} color="#00a2e8" />
+            <FontAwesome name="tag" size={30} color="#00a2e8" />
           </TouchableOpacity>
 
-          {/* Globe (Public) */}
           <TouchableOpacity
             style={[
               styles.iconContainer,
@@ -312,7 +301,6 @@ const CreateLinkPost = ({ route }) => {
             />
           </TouchableOpacity>
 
-          {/* Lock (Private) */}
           <TouchableOpacity
             style={[
               styles.iconContainer,

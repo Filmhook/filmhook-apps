@@ -3,20 +3,21 @@ import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-
 import { useRoute } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  Button,
   FlatList,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 import {
-  responsiveFontSize,
   responsiveHeight,
-  responsiveWidth,
+  responsiveWidth
 } from 'react-native-responsive-dimensions';
+import { Images } from '../../constants/assetsImports';
 import { HomescreenServices } from '../../hooks/services';
+import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 const TagPeople = ({ navigation }) => {
@@ -26,8 +27,8 @@ const TagPeople = ({ navigation }) => {
   const [users, setUsers] = useState([]);
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [selectedUserNames, setSelectedUserNames] = useState([]);
-
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const [allUsers, setAllUsers] = useState([]);
+  const { color } = useContext(ThemeContext);
 
   useEffect(() => {
     getUsers();
@@ -36,6 +37,7 @@ const TagPeople = ({ navigation }) => {
   const getUsers = async () => {
     try {
       const data = await HomescreenServices.fetchUsers();
+      setAllUsers(data);
       setUsers(data);
     } catch (error) {
       console.error('Error fetching users:', error);
@@ -44,20 +46,19 @@ const TagPeople = ({ navigation }) => {
 
   const handleSearch = text => {
     setSearchText(text);
-    if (text) {
-      const filteredUsers = users.filter(user =>
-        user.name.toLowerCase().includes(text.toLowerCase()),
+
+    if (text.trim()) {
+      const filteredUsers = allUsers.filter(user =>
+        user.name?.toLowerCase().includes(text.toLowerCase())
       );
       setUsers(filteredUsers);
     } else {
-      getUsers();
+      setUsers(allUsers);
     }
   };
-
   const handleSelectUser = (userId, userName) => {
     let updatedSelectedUsers = [...selectedUsers];
     let updatedSelectedUserNames = [...selectedUserNames];
-
     if (updatedSelectedUsers.includes(userId)) {
       updatedSelectedUsers = updatedSelectedUsers.filter(id => id !== userId);
       updatedSelectedUserNames = updatedSelectedUserNames.filter(name => name !== userName);
@@ -65,17 +66,8 @@ const TagPeople = ({ navigation }) => {
       updatedSelectedUsers.push(userId);
       updatedSelectedUserNames.push(userName);
     }
-
     setSelectedUsers(updatedSelectedUsers);
     setSelectedUserNames(updatedSelectedUserNames);
-    updateParentComponent(updatedSelectedUsers, updatedSelectedUserNames);
-  };
-
-  const updateParentComponent = (selectedUserIds, selectedUserNames) => {
-    const userIdsString = selectedUserIds.join(',');
-    const userNamesString = selectedUserNames.join(',');
-    console.log('Updating parent component with selected user IDs:', userIdsString);
-    console.log('Updating parent component with selected user names:', userNamesString);
   };
 
   const renderItem = ({ item }) => (
@@ -83,13 +75,13 @@ const TagPeople = ({ navigation }) => {
       style={[styles.userItem, selectedUsers.includes(item.userId) && styles.selectedUserItem]}
       onPress={() => handleSelectUser(item.userId, item.name)}
     >
-      <FastImage style={styles.icon} source={{ uri: item.profilePicOutput?.filePath }} />
+      <FastImage style={styles.icon} source={item.profilePicOutput?.filePath ? { uri: item.profilePicOutput?.filePath } : Images.profile3d} />
       <Text style={[styles.username, { color: color }]}>{item.name}</Text>
     </TouchableOpacity>
   );
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
       <View style={styles.searchBar}>
         <TextInput
           style={styles.searchInput}
@@ -98,7 +90,7 @@ const TagPeople = ({ navigation }) => {
           value={searchText}
           onChangeText={handleSearch}
         />
-        <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon1} />
+        <MaterialDesignIcons name="magnify" size={30} color="gray" style={styles.icon1} />
       </View>
 
       <FlatList
@@ -107,6 +99,7 @@ const TagPeople = ({ navigation }) => {
         keyExtractor={item => item.userId.toString()}
         extraData={selectedUsers}
       />
+
       <View style={styles.selectedUserNamesContainer}>
         {selectedUserNames.map((name, index) => (
           <Text key={index} style={styles.selectedUserName}>
@@ -114,9 +107,7 @@ const TagPeople = ({ navigation }) => {
           </Text>
         ))}
       </View>
-      <Button
-        title="Go back"
-        color={'#00A2E8'}
+      <Pressable
         onPress={() => {
           const {
             isEditMode,
@@ -127,19 +118,28 @@ const TagPeople = ({ navigation }) => {
           let finalSelectedUsers, finalSelectedUserNames;
 
           if (isEditMode) {
-            finalSelectedUsers = [...new Set([...currentTaggedUsers, ...selectedUsers])];
-            finalSelectedUserNames = [...currentTaggedUserNames, ...selectedUserNames];
+            finalSelectedUsers = [
+              ...new Set([...currentTaggedUsers, ...selectedUsers]),
+            ];
+            finalSelectedUserNames = [
+              ...currentTaggedUserNames,
+              ...selectedUserNames,
+            ];
           } else {
             finalSelectedUsers = selectedUsers;
             finalSelectedUserNames = selectedUserNames;
           }
-
           navigation.navigate(fromScreen, {
             selectedUsers: finalSelectedUsers,
             selectedUserNames: finalSelectedUserNames,
           });
         }}
-      />
+        style={[styles.pressable, globals.bgColorPrimary]}
+      >
+        <Text style={styles.goBack}>
+          Go back
+        </Text>
+      </Pressable>
     </View>
   );
 };
@@ -147,9 +147,17 @@ const TagPeople = ({ navigation }) => {
 export default TagPeople;
 
 const styles = StyleSheet.create({
+  pressable: {
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 6,
+    alignItems: 'center',
+  },
+  goBack: { color: '#fff', fontSize: 16, fontWeight: '600' },
   container: {
     flex: 1,
     padding: 16,
+    backgroundColor: "white"
   },
   searchBar: {
     flexDirection: 'row',
@@ -158,13 +166,6 @@ const styles = StyleSheet.create({
     height: responsiveHeight(5.4),
     backgroundColor: 'lightgray',
     borderRadius: responsiveWidth(3),
-    paddingHorizontal: responsiveWidth(2),
-  },
-  searchText: {
-    flex: 1,
-    height: '100%',
-    color: 'black',
-    fontSize: responsiveFontSize(2),
     paddingHorizontal: responsiveWidth(2),
   },
   icon1: {
@@ -199,20 +200,13 @@ const styles = StyleSheet.create({
     marginRight: 10,
     marginBottom: 10,
   },
-  searchBar2: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
   searchInput: {
     borderRadius: responsiveWidth(2),
-    width: '86%',
-    textAlign: 'center',
-    margin: responsiveHeight(0.8),
+    margin: 4,
     backgroundColor: 'lightgray',
     color: 'black',
-    fontSize: responsiveFontSize(2),
+    fontSize: 16,
     fontWeight: '400',
-    height: responsiveHeight(5.4),
+    width: "80%"
   },
 });

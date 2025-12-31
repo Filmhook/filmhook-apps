@@ -132,7 +132,6 @@ import PromatePhoto from '../screens/home/PromatePhoto';
 import PromoteObjective from '../screens/home/PromoteObjective';
 import Selectyourgoal from '../screens/home/Selectyourgoal';
 import SocialMediaOptions from '../screens/home/SocialMediaOptions';
-import Status from '../screens/home/Status';
 import TagPeople from '../screens/home/Tagpeople';
 import WatchLater from '../screens/home/WatchLater';
 
@@ -369,7 +368,6 @@ export default function Appnavigator() {
         <Stack.Screen component={Postinputnew} name="postinputnew" />
         <Stack.Screen component={Postcontainer} name="Postcontainer" />
         {/* <Stack.Screen component={ImageViewScreen} name="ImageViewScreen" /> */}
-        <Stack.Screen name="Status" component={Status} />
         <Stack.Screen component={BuyRental} name="BuyRental" />
         <Stack.Screen component={ProjectByUserHomePage} name="ProjectByUserHomePage" />
         <Stack.Screen component={TagPeople} name="Tagpeople" />

@@ -1,4 +1,3 @@
-/* eslint-disable no-undef */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { memo, useCallback, useContext, useEffect, useRef, useState } from 'react';
@@ -24,67 +23,54 @@ import {
   View
 } from 'react-native';
 
+import Feather from '@react-native-vector-icons/feather';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import ImageViewer from 'react-native-image-zoom-viewer';
+import { TextInput } from 'react-native-paper';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import Sound from "react-native-sound";
 import Toast from 'react-native-toast-message';
 import privateAPI from '../../api/privateAPI';
 import TruncateText from '../../components/TruncateText';
 import { Images } from '../../constants/assetsImports';
 import { MULTI_MEDIA_ASPECT_RATIO, reactions, SINGLE_MEDIA_ASPECT_RATIO } from '../../constants/constants';
 import RenderVideo from '../../legacy/Screens/RenderVideo';
+import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
 import {
   CommentServices,
   PostManagementServices,
-  ProfileServices,
   ReactServices,
   ShareServices
 } from './../../../src/hooks/services';
-import './../../legacy/Screens/i18n';
-const { width, height } = Dimensions.get('window');
-// import { Alert } from 'react-native';
-import Feather from '@react-native-vector-icons/feather';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import ImageViewer from 'react-native-image-zoom-viewer';
-import { TextInput } from 'react-native-paper';
-import globals from '../../styles/globalStyles';
 import LongTextComponent from './../../components/LongTextComponent';
+import './../../legacy/Screens/i18n';
 import PostActions from './../home/PostActions';
+const { width, height } = Dimensions.get('window');
 
 const { width: screenWidth } = Dimensions.get('window');
-
 
 LogBox.ignoreLogs(["Failed to get size for image"]);
 const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, }) => {
   const { isUploading } = item;
-
-  const [imageUrl, setImageUrl] = useState(item.postFiles[0]?.filePath || '');
   const navigation = useNavigation();
-  const [hitLike, setHitLike] = useState(item.likeStatus || false);
-  const [likeId, setLikeId] = useState(item.likeId);
   const [likeCount, setLikeCount] = useState(item.likeCount);
   const [likeStatus, setLikeStatus] = useState(item.likeStatus);
   const [shareCount, setShareCount] = useState(item.shareCount);
   const [commentCount, setCommentCount] = useState(item.commentCount);
-  const [view, setView] = useState(item.viewsCount);
-  const [usertype, setUsertype] = useState(item.userType);
-  const [privateOrPublic, setPrivateOrPublic] = useState(item.privateOrPublic);
   const [pinStatus, setPinStatus] = useState(item.pinMediaStatus);
-  const [profileURL, setProfileURL] = useState();
   const [isCommentVisible, setCommentVisible] = useState(false);
   const [commentText, setCommentText] = useState('');
   const [comments, setComments] = useState([]);
   const [activeCommentId, setActiveCommentId] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [replyText, setReplyText] = useState('');
   const [replyToCommentId, setReplyToCommentId] = useState(null);
-  const [likedComments, setLikedComments] = useState({});
   const [childCommentsVisibility, setChildCommentsVisibility] = useState({});
   const [paused, setPaused] = useState(true);
   const [postId, setPostId] = useState(null);
-  const [postIdUd, setpostIdUd] = useState(null)
+  const [postIdUd, setpostIdUd] = useState(null);
   const [userId, setUserId] = useState(null);
-  const [elapsedTime, setElapsedTime] = useState('');
   const [visible, setVisible] = useState(false);
   const [loginUserId, setLoginUserId] = useState();
   const [modalVisible, setModalVisible] = useState(false);
@@ -102,8 +88,12 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [loading, setLoading] = useState(false)
   const [postFileId, setPostFileId] = useState([]);
   const [PostFile, setPostFile] = useState([])
-  const [description, setDescription] = useState(item.description)
   const [commentActionButton, setCommentActionButton] = useState(false)
+
+  const view = item.viewsCount
+  const usertype = item.userType;
+  const privateOrPublic = item.privateOrPublic;
+  const description = item.description;
 
   const { backgroundColor, color } = useContext(ThemeContext);
   const commentInputRef = useRef(null);
@@ -112,14 +102,12 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     itemVisiblePercentThreshold: 80,
   });
 
-
   (prevProps, nextProps) => {
     return prevProps.item === nextProps.item;
   }
 
   useEffect(() => {
     if (item.postFiles && item.postFiles.length > 0) {
-      const firstPostFile = item.postFiles[0];
       const formattedFiles = item.postFiles.map(file => {
         const isVideo =
           file.fileType?.includes("mp4") ||
@@ -133,10 +121,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         };
       });
       const allFileIds = item.postFiles.map(file => file.id);
-      console.log("🎥 Formatted post files:", formattedFiles);
       setPostFile(formattedFiles)
-      setImageUrl(firstPostFile?.filePath);
-      setElapsedTime(firstPostFile.elapsedTime)
       setPostFileId(allFileIds);
 
     }
@@ -147,59 +132,60 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
       try {
         const id = await getUserId();
         setLoginUserId(id);
-        const profileResponse = await ProfileServices.getProfilePicture(id);
-        setProfileURL(profileResponse.status === 1 ? profileResponse.data.filePath : null);
-        const storedLikedComments = await AsyncStorage.getItem('likedComments');
-        if (storedLikedComments) {
-          setLikedComments(JSON.parse(storedLikedComments));
-        }
         if (item.userId === id) {
           setOwnPost(true)
         } else setOwnPost(false)
       } catch (error) {
         console.log('Error in initial data fetch:', error.message);
-        setProfileURL(null);
       }
     };
     fetchInitialData();
   }, [item.id, item.postFiles, item.postId, item.userId]);
 
-  // const likeSound = new Sound('like_sound.mp3', Sound.MAIN_BUNDLE, (error) => {
-  //   if (error) {
-  //     console.log('Failed to load the like sound', error);
-  //     return;
-  //   }
-  // });
+  Sound.setCategory('Playback');
 
-  // const unlikeSound = new Sound('like_sound.mp3', Sound.MAIN_BUNDLE, (error) => {
-  //   if (error) {
-  //     console.log('Failed to load the unlike sound', error);
-  //     return;
-  //   }
-  // });
+  const useLikeSound = () => {
+    const likeSoundRef = useRef(null);
+    useEffect(() => {
+      likeSoundRef.current = new Sound(
+        'like_sound.mp3',
+        Sound.MAIN_BUNDLE,
+        error => {
+          if (error) {
+            console.log('Failed to load the like sound', error);
+            return;
+          }
+        }
+      );
+      return () => {
+        likeSoundRef.current?.release();
+      };
+    }, []);
 
+    const playLikeSound = () => {
+      if (!likeSoundRef.current) return;
+      likeSoundRef.current.stop(() => {
+        likeSoundRef.current.play();
+      });
+    };
+    return playLikeSound;
+  };
+
+  const playLikeSound = useLikeSound()
   const handleLikePress = async (id, likeIds, reactionType = 'like') => {
     try {
-      const response = await ReactServices.addLike(category = "Post", postId, likeIds, loginUserId, reactionType);
-
+      const response = await ReactServices.addLike("Post", postId, likeIds, loginUserId, reactionType);
       const isLiked = response.data.status;
       setLikeStatus(isLiked);
-      setHitLike(isLiked);
-      setLikeId(response.data.likeId);
       setLikeCount(response.data.totalLikesCount);
-
-      // if (isLiked) likeSound.play();
-      // else unlikeSound.play();
-
+      playLikeSound();
     } catch (error) {
       console.log('Error handling like:', error.message);
     }
   };
 
   const onSharePress = async (id, loginUserId, postId) => {
-
     const deepLink = `https://filmhookapps.com/media/${postId}`;
-
     const shareOptions = {
       title: 'Check out this post!',
       message: `Check out this post on Filmhook:\n${deepLink}`,
@@ -209,9 +195,9 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     try {
       const result = await Share.open(shareOptions);
       console.log('✅ Shared Result:', result);
-
       if (result.success) {
         const response = await ShareServices.addShare(loginUserId, id);
+        console.log(response, "..........................")
         if (response?.status === 1) {
           setTimeout(() => {
             Toast.show({
@@ -220,7 +206,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
               visibilityTime: 2000,
             });
           }, 500);
-
           setShareCount(response.data.totalSharesCount);
         }
       } else {
@@ -235,7 +220,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     }
   };
 
-  // Custom alert to choose where to share
   const handleShareOption = (item) => {
     const deepLink = `https://filmhookapps.com/media/${item.postId}`;
 
@@ -305,12 +289,10 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const reportPost = async (postId) => {
     try {
-      console.log(postId.postId, postId.reason, postId.subject, "-----------------")
       await PostManagementServices.reportPost(postId.postId, postId.reason, postId.subject);
       ToastAndroid.show("Post reported successfully", ToastAndroid.LONG);
       setReportError(true);
     } catch (error) {
-      console.log(error, "}}}}}}}}}}}}")
       ToastAndroid.show("Error posting report. Please try again!", ToastAndroid.SHORT);
     }
   };
@@ -401,11 +383,10 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
           });
         }
       });
-      setLikedComments(newLikedComments);
       await AsyncStorage.setItem('likedComments', JSON.stringify(newLikedComments));
     } catch (error) {
-      console.log('Error fetching comments:', error.message);
       setComments([]);
+      throw error;
     } finally {
       setLoading(false);
     }
@@ -419,7 +400,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         postId: postId,
         userId: userId,
         parentCommentId: commentId,
-        content: commentText, // Changed from replyText
+        content: commentText,
       };
 
       const response = await privateAPI.post(
@@ -430,7 +411,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
       if (data.status === 1) {
         console.log('Reply sent successfully:', data);
-        setCommentText(''); // Changed from setReplyText
+        setCommentText('');
         setReplyToCommentId(null);
         fetchComment(postId);
       } else {
@@ -471,12 +452,10 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
       const isCurrentlyLiked = targetComment.likeStatus;
 
-      // Prepare request body
       const optimisticLikeCount = isCurrentlyLiked
         ? (targetComment.totalLikesCount < 0 ? targetComment.totalLikesCount : targetComment.totalLikesCount)
         : (targetComment.totalLikesCount + 1);
 
-      // Optimistic update
       setComments(prevComments => {
         const updateCommentInArray = (commentsArray) => {
           return commentsArray.map(comment => {
@@ -499,7 +478,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         return updateCommentInArray(prevComments);
       });
 
-      // API call
       const requestBody = {
         category: 'Comment',
         userId: userId,
@@ -508,20 +486,14 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         likeId: targetComment.likeId,
         reactionType: isCurrentlyLiked ? "unlike" : "like"
       };
-
-      // API call (server should handle like/unlike)
       await privateAPI.post('/user/post/addLike', requestBody);
-
-      // Refresh from server after API completes
       await fetchComment(targetComment.postId);
 
     } catch (error) {
-      console.log('Error liking/unliking comment:', error);
-      // Still refresh from server in case of failure
+      console.error('Error liking/unliking comment:', error);
       await fetchComment(postId);
     }
   };
-
 
   const handleDeleteComment = async (commentId) => {
     Alert.alert(
@@ -565,7 +537,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     }
     return comments.map((comment, index) => (
       <View
-        key={`${comment.commentId}-${index}`} // ✅ Unique key prevents re-render issues
+        key={`${comment.commentId}-${index}`}
         style={[
           styles.commentItem,
           comment.parentCommentId ? globals.ml_20 : globals.ml_0
@@ -589,14 +561,12 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 <Text style={styles.userName}>{comment.userName}</Text>
                 <Text style={styles.smallElapsedTime}>{comment.time.split(" ")}</Text>
               </TouchableOpacity>
-
-              {/* ✅ Simplified long press - just set ID, no modal here */}
               <TouchableOpacity
                 onLongPress={() => {
                   setSelectedCommentId(comment.commentId);
-                  setCommentActionButton(loginUserId === comment.createdBy); // ✅ Only owner sees modal
+                  setCommentActionButton(loginUserId === comment.createdBy);
                 }}
-                delayLongPress={500} // ✅ Prevent accidental triggers
+                delayLongPress={500}
               >
                 <Text style={styles.commentContent}>{comment.content}</Text>
               </TouchableOpacity>
@@ -643,13 +613,9 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
         {childCommentsVisibility[comment.commentId] &&
           renderComments(comment.childComments || [])}
-
       </View>
     ));
   };
-
-
-
 
   const openModal = (filePath) => {
     const fileType = filePath.endsWith('webm') || filePath.endsWith('.mov') ? 'video' : 'image';
@@ -762,7 +728,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
       if (lastPlayingIndex !== null) {
         setPlayingIndex(lastPlayingIndex);
       }
-
       return () => {
         setPlayingIndex(null);
       };
@@ -824,13 +789,12 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
       const storedId = await AsyncStorage.getItem('userId');
       const uid = Number(storedId);
       if (!uid) {
-        console.log("⚠️ Cannot send viewPost — no userId found");
+        console.error("⚠️ Cannot send viewPost — no userId found");
         return;
       }
 
       await privateAPI.post(
         `/user/post/posts/${postId}/view`,
-        {},
         {
           params: { userId: uid },
         }
@@ -859,7 +823,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   }, [item.taggedUserss]);
 
   const initiateWhatsApp = (mobileNumber) => {
-    // Check for perfect 10 digit length
     if (mobileNumber.length !== 10) {
       ToastAndroid.show("Invalid WhatsApp number", ToastAndroid.LONG)
       return;
@@ -906,7 +869,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const getLikeTextColor = () => {
     if (selectedReaction && selectedReaction !== "like") {
-      return "#007BFF"; // blue for other reactions
+      return "#007BFF";
     }
     return selectedReaction === "like" || likeStatus ? "#007BFF" : "#000";
   };
@@ -939,7 +902,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     const match = url.match(regExp);
     return match && match[2].length === 11 ? match[2] : null;
   };
-
 
   return (
     <>
@@ -1105,7 +1067,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 />
               </View>
             ) : isYouTubeLink(item?.postLinkUrl) ? (
-              // ✅ YouTube Thumbnail preview
               <TouchableOpacity
                 onPress={() => Linking.openURL(item.postLinkUrl)}
                 activeOpacity={0.8}
@@ -1121,7 +1082,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 </View>
               </TouchableOpacity>
             ) : (
-              // ❌ No post available
               <View style={styles.emptyContainer}>
                 <Text>No post</Text>
               </View>
@@ -1188,7 +1148,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
             <View style={styles.layoutView}>
               <Text style={styles.postFooterButtonTitle}>{commentCount} {t(`Comment${commentCount !== 0 || 1 ? "" : "s"}`)} </Text>
-              <View >
+              <View>
                 <TouchableOpacity onPress={() => onCommentPress(item.id)} style={[styles.buttonContent, { backgroundColor, borderColor: color }]} >
                   <FastImage source={Images.messagelight} style={styles.postFooterIcon} resizeMode="cover" />
                 </TouchableOpacity>
@@ -1197,7 +1157,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
             <View style={styles.layoutView}>
               <Text style={styles.postFooterButtonTitle}>{shareCount} {t(`Share${shareCount !== 0 || 1 ? "" : "s"}`)} </Text>
               <View>
-                {/* Share Button */}
                 <TouchableOpacity
                   onPress={() => handleShareOption(item)}
                   style={[styles.buttonContent, { backgroundColor, borderColor: color }]}
@@ -1220,7 +1179,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
             animationType='slide'
             transparent
           >
-            <Pressable style={styles.actionSheetContainerMain} onPress={closeCommentModal}>
+            <Pressable style={styles.actionSheetContainerMain}>
               <View style={styles.modalContainer}>
                 <Pressable
                   style={styles.closeButton}
@@ -1278,7 +1237,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
           >
             <View style={styles.modalContainerImage}>
               <TouchableOpacity style={styles.closeButton} onPress={closeModal}>
-                <Feather name='close-sharp' size={25} color="#00a2e8" />
+                <Feather name='x' size={25} color="#00a2e8" />
               </TouchableOpacity>
               {selectedFileType === 'video' ? (
                 <RenderVideo
@@ -1300,7 +1259,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
               )}
             </View>
           </Modal>
-          {/* ✅ SINGLE MODAL - Renders once per PostContainer */}
           {commentActionButton && selectedCommentId && (
             <Modal
               onRequestClose={() => setCommentActionButton(false)}
@@ -1345,7 +1303,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
         </View>
         <View style={styles.divider} />
-      </View >
+      </View>
     </>
   );
 },

@@ -494,23 +494,6 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 6,
   },
-  videoPreview: {
-    width: 50,
-    height: 50,
-    borderRadius: 6,
-    backgroundColor: '#007bff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  videoPreviewBox: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#007bff',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 8,
-  },
   fileName: {
     fontSize: 13,
     fontWeight: 'bold',

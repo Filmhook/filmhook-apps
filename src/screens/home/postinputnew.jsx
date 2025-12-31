@@ -1,33 +1,24 @@
-import React, { useContext } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { ThemeContext } from './../../theme/ThemeProvider';
 import UploadPhotos from './UploadPhotos';
 
 const Postinputnew = () => {
-  const { t } = useTranslation();
-  const { backgroundColor, color } = useContext(ThemeContext);
+
+  const navigation = useNavigation()
 
   return (
-    <View style={[styles.container, { backgroundColor: backgroundColor }]}>
-      <View style={[styles.postnaviage, { backgroundColor: backgroundColor }]}>
-        <Pressable>
-          <View >
-            <TextInput
-              placeholder={t('type')}
-              showSoftInputOnFocus={false}
-              placeholderTextColor={color}
-              style={styles.textInput}
-            />
-          </View>
+    <View style={styles.container}>
+      <View style={styles.postNavigate}>
+        <Pressable style={styles.pressable} onPress={() => navigation.navigate("Postcontainer")}>
+          <Text style={styles.textInput}>What's on your mind?</Text>
         </Pressable>
       </View>
-
       <UploadPhotos />
     </View>
   );
@@ -35,35 +26,45 @@ const Postinputnew = () => {
 
 export default Postinputnew;
 
+
 const styles = StyleSheet.create({
-  textInput: {
-    fontSize: responsiveFontSize(2.3),
-    textAlign: 'center',
-    right: responsiveWidth(1),
-    color: "black",
-  },
   container: {
     flexDirection: 'row',
     alignItems: 'center',
     height: responsiveHeight(7),
     width: responsiveWidth(83),
     borderRadius: responsiveWidth(2),
+    backgroundColor: "white"
   },
-  postnaviage: {
+
+  postNavigate: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#d3d3d3', // Light gray border color
+    justifyContent: 'center',
     height: responsiveHeight(6),
     width: responsiveWidth(68),
     borderRadius: responsiveWidth(3),
+    borderWidth: 2,
+    borderColor: '#d3d3d3',
     backgroundColor: 'white',
+
+    // Shadow
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 5,
+  },
+
+  pressable: {
     justifyContent: 'center',
-    // Shadow properties
-    shadowColor: '#000', // Shadow color (black)
-    shadowOffset: { width: 0, height: 2 }, // Shadow offset (horizontal and vertical)
-    shadowOpacity: 0.2, // Shadow opacity
-    shadowRadius: 3, // Shadow blur radius
-    elevation: 5, // Elevation for Android shadow
+    alignItems: 'center',
+  },
+
+  textInput: {
+    fontSize: responsiveFontSize(2.3),
+    color: 'black',
+    textAlign: 'center',
+    right: responsiveWidth(1),
   },
 });

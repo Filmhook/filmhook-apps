@@ -20,7 +20,6 @@ import PromoteAgreement from './PromoteAgreement';
 import PromoteObjective from './PromoteObjective';
 import Selectyourgoal from './Selectyourgoal';
 import SocialMediaOptions from './SocialMediaOptions';
-import Status from './Status';
 import TagPeople from './Tagpeople';
 import WatchLater from './WatchLater';
 
@@ -40,7 +39,6 @@ export default function HomeRoot() {
         <Stack.Screen component={Postinputnew} name="postinputnew" />
         <Stack.Screen component={HomePost} name="HomePost" />
         <Stack.Screen component={ImageViewScreen} name="ImageViewScreen" />
-        <Stack.Screen name="Status" component={Status} />
         <Stack.Screen component={BuyRental} name="BuyRental" />
         <Stack.Screen component={ProjectByUserHomePage} name="ProjectByUserHomePage" />
         <Stack.Screen component={TagPeople} name="Tagpeople" />

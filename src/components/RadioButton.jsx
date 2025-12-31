@@ -13,9 +13,6 @@ const RadioButton = ({ label, value, selectedOption, onSelect, color }) => (
 export default RadioButton
 
 const styles = StyleSheet.create({
-    radioGroup: {
-        marginBottom: responsiveHeight(4),
-    },
     radioButtonContainer: {
         flexDirection: 'row',
         alignItems: 'center',

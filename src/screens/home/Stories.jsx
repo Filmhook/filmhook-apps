@@ -883,12 +883,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     minHeight: 150,
   },
-  profilePic: {
-    width: 50,
-    height: 50,
-    resizeMode: 'cover',
-    borderRadius: 99,
-  },
   storyItem: {
     alignItems: 'center',
     flexDirection: 'column',
