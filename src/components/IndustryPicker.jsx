@@ -61,7 +61,7 @@ const IndustryPicker = ({ countryId, onSelect }) => {
   };
 
   return (
-    <View style={{ flexGrow: 1, marginBottom: 30 }}>
+    <View style={styles.view}>
       <TouchableOpacity
         style={selectedIndustries.length > 0 ? null : styles.selector}
         onPress={chooseIndustries}
@@ -104,6 +104,7 @@ const IndustryPicker = ({ countryId, onSelect }) => {
 export default IndustryPicker;
 
 const styles = StyleSheet.create({
+    view: { flexGrow: 1, marginBottom: 30 },
   selector: {
     borderWidth: 1,
     borderColor: '#ccc',

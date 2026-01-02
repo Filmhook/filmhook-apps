@@ -26,19 +26,19 @@ const AllUserList = () => {
   const [users, setUsers] = useState([]);
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [messagesToForward, setMessagesToForward] = useState([]);
-  const [sent, setSent] = useState(true); // Start as true, set to false when sending
+  const [sent, setSent] = useState(true); 
   const [forwardCaption, setForwardCaption] = useState('');
   const route = useRoute();
   const navigation = useNavigation();
-  const [filteredUsers, setFilteredUsers] = useState([]); // 👈 Add this
-  const [searchQuery, setSearchQuery] = useState(''); // 👈 Add this
+  const [filteredUsers, setFilteredUsers] = useState([]); 
+  const [searchQuery, setSearchQuery] = useState(''); 
 
   useEffect(() => {
     const fetchUsers = async () => {
       try {
         const res = await ChatServices.getAllUsers();
         setUsers(res);
-        setFilteredUsers(res); // 👈 Initialize filtered users
+        setFilteredUsers(res); 
       } catch (error) {
         console.log('Error getting users', error);
       }
@@ -84,7 +84,6 @@ const AllUserList = () => {
     return typeMap[fileType] || 'application/octet-stream';
   };
 
-  // Toggle user selection
   const toggleUserSelection = user => {
     setSelectedUsers(prevSelected => {
       const isAlreadySelected = prevSelected.find(u => u.userId === user.userId);
@@ -118,12 +117,11 @@ const AllUserList = () => {
 
       for (const message of messagesToForward) {
         const actualMessage = message.originalMessage || message;
-        let mediaUriCache = {}; // 👈 cache per fileId
+        let mediaUriCache = {};
 
         for (const user of selectedUsers) {
           let captionSent = false;
 
-          // Handle text message
           if (
             actualMessage.message &&
             actualMessage.message.trim() &&
@@ -138,15 +136,12 @@ const AllUserList = () => {
             );
             captionSent = true;
           }
-
-          // Handle media
           if (actualMessage.chatFiles?.length > 0) {
             for (const file of actualMessage.chatFiles) {
               if (file.filePath) {
                 let mediaUri = mediaUriCache[file.fileId];
 
                 if (!mediaUri) {
-                  // Only download once per file
                   if (file.filePath.startsWith('http')) {
                     const fileExt = file.filePath.split('.').pop();
                     const uniqueName = `${file.fileId}_${Date.now()}.${fileExt}`;
@@ -210,12 +205,9 @@ const AllUserList = () => {
     }
   };
 
-  // Check if user is selected
   const isUserSelected = userId => {
     return selectedUsers.find(u => u.userId === userId) !== undefined;
   };
-
-  // Get preview text for the messages being forwarded
   const getForwardPreview = () => {
     if (messagesToForward.length === 0) return '';
 
@@ -238,7 +230,7 @@ const AllUserList = () => {
   return (
     <SafeAreaProvider>
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={styles.keyboardAvoidingView}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 50}
       >
@@ -253,8 +245,6 @@ const AllUserList = () => {
                 <Feather name="arrow-left" size={24} color="black" />
               </TouchableOpacity>
               <Text style={styles.headerText}>Forward To...</Text>
-
-              {/* 👇 Add Search Bar */}
               <View style={styles.searchContainer}>
                 <Feather name="search" size={20} color="#666" />
                 <TextInput
@@ -321,11 +311,10 @@ const AllUserList = () => {
 
         {selectedUsers.length > 0 && (
           <View style={styles.sendButtonContainer}>
-            {/* Selected Users List */}
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingRight: 10 }}
+              contentContainerStyle={styles.scrollViewContent}
             >
               {selectedUsers.map(user => (
                 <Text key={user.userId} style={styles.receiverNameChip}>
@@ -347,8 +336,6 @@ const AllUserList = () => {
                 multiline
               />
             )}
-
-            {/* Send Button */}
             <TouchableOpacity
               style={[styles.sendButton, !sent && styles.disabledButton]}
               onPress={sendMessageToSelectedUsers}
@@ -370,10 +357,6 @@ const AllUserList = () => {
 export default AllUserList;
 
 const styles = StyleSheet.create({
-  mainContainer: {
-    flex: 1,
-    backgroundColor: 'white',
-  },
   container: {
     padding: 14,
     paddingBottom: 100,
@@ -401,11 +384,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
     fontStyle: 'italic',
-  },
-  selectedCountText: {
-    fontSize: 16,
-    color: '#007AFF',
-    fontWeight: '600',
   },
   userListContainer: {
     flexDirection: 'row',
@@ -527,25 +505,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#f0f0f0',
     opacity: 0.7,
   },
-  sendButtonText: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  disabledButtonText: {
-    color: '#888888',
-  },
-  receiverNames: {
-    fontSize: 14,
-    color: 'white',
-    fontWeight: '500',
-  },
-  forwardingText: {
-    fontSize: 12,
-    color: 'white',
-    opacity: 0.8,
-    marginTop: 2,
-  },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -561,5 +520,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#000',
     paddingVertical: 0,
+  },
+  keyboardAvoidingView: {
+    flex: 1,
   },
 });

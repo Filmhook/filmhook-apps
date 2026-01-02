@@ -30,6 +30,7 @@ import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { useStoryStore } from '../../state/zustand/useStoryStore';
+import globals from '../../styles/globalStyles';
 
 const { width, height } = Dimensions.get('window');
 
@@ -58,16 +59,11 @@ const StatusViewer = () => {
   const [footerRerenderKey, setFooterRerenderKey] = useState(0);
 
   const insets = useSafeAreaInsets();
-  // Add these after your existing useState declarations
-
-  // Animated progress bar width
   const progressWidth = useSharedValue(0);
-
   const progressBarStyle = useAnimatedStyle(() => ({
     width: `${progressWidth.value}%`,
   }));
 
-  // Update progress animation when uploadProgress changes
   useEffect(() => {
     progressWidth.value = withTiming(uploadProgress, {
       duration: 300,
@@ -118,9 +114,6 @@ const StatusViewer = () => {
         });
       }
 
-      // TODO: Actually send the formData to your API endpoint here
-      // await yourAPI.post('/chat/send', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
-
       ToastAndroid.show('Message Sent', ToastAndroid.SHORT);
 
       setMessageByStoryId(prev => ({ ...prev, [storyId]: '' }));
@@ -134,7 +127,7 @@ const StatusViewer = () => {
     } finally {
       setIsSending(false);
     }
-  }, [isSending, messageByStoryId, selectedMedia]); // Stable dependencies
+  }, [isSending, messageByStoryId, selectedMedia]);
 
 
   const fetchData = useCallback(async () => {
@@ -172,21 +165,20 @@ const StatusViewer = () => {
               };
             }) ?? [];
 
-          // Get latest story thumbnail
           let latestStoryThumb = user.profileUrl;
 
           if (stories.length > 0) {
             const latestStory = stories[stories.length - 1];
 
             if (latestStory.type === 'image') {
-              latestStoryThumb = latestStory.url; // ✅ Use the image URL directly
+              latestStoryThumb = latestStory.url;
             } else if (latestStory.type === 'video') {
               try {
                 const thumbnail = await generateThumbnail(latestStory.url);
-                latestStoryThumb = thumbnail || user.profileUrl; // ✅ Use generated thumbnail
+                latestStoryThumb = thumbnail || user.profileUrl;
               } catch (error) {
                 console.error('Failed to generate thumbnail:', error);
-                latestStoryThumb = user.profileUrl; // Fallback
+                latestStoryThumb = user.profileUrl;
               }
             }
           }
@@ -195,8 +187,8 @@ const StatusViewer = () => {
             userId: user.userId,
             username: user.userName,
             title: user.professionNames?.join(', ') ?? '',
-            profile: latestStoryThumb, // ✅ Thumbnail for avatar list
-            actualProfile: user.profileUrl, // ✅ Real profile pic for header
+            profile: latestStoryThumb,
+            actualProfile: user.profileUrl,
             stories,
           };
         }),
@@ -418,8 +410,8 @@ const StatusViewer = () => {
 
       if (!storyId) {
         return (
-          <View style={{ width: '100%', position: 'absolute', paddingHorizontal: 10, bottom: 10 }}>
-            <Text style={{ color: 'white', textAlign: 'center' }}>No valid story selected</Text>
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No valid story selected</Text>
           </View>
         );
       }
@@ -492,28 +484,28 @@ const StatusViewer = () => {
       }, [storyId, isMyStory, currentStory, updateStoryState]);
 
       return (
-        <View style={{ width: '100%', position: 'absolute', paddingHorizontal: 10, paddingBottom: insets.bottom, bottom: 10 }}>
+        <View
+          style={[
+            styles.storyBottomContainer,
+            { paddingBottom: insets.bottom },
+          ]}
+        >
           {currentStory?.description ? (
-            <Text style={{ color: '#fff', fontSize: 18, fontStyle: 'italic', textAlign: 'center', marginBottom: 10 }}>
+            <Text style={styles.storyDescription}>
               {currentStory.description}
             </Text>
           ) : null}
 
           {isMyStory ? (
-            <View style={{ alignItems: 'center', marginBottom: 20 }}>
+            <View style={styles.myStoryContainer}>
               <TouchableOpacity
-                onPress={() => updateStoryState({ showViewers: !storyState.showViewers })}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                  paddingHorizontal: 15,
-                  paddingVertical: 8,
-                  borderRadius: 20,
-                }}
+                onPress={() =>
+                  updateStoryState({ showViewers: !storyState.showViewers })
+                }
+                style={styles.statsButton}
               >
-                <Ionicons name="eye" size={20} color="white" style={{ marginRight: 5 }} />
-                <Text style={{ color: 'white', fontSize: 16 }}>
+                <Ionicons name="eye" size={20} color="white" style={styles.iconMarginRight} />
+                <Text style={styles.statsText}>
                   {viewCount} {viewCount === 1 ? 'view' : 'views'}
                 </Text>
 
@@ -521,46 +513,34 @@ const StatusViewer = () => {
                   name={storyState.localIsLiked ? 'heart' : 'heart-outline'}
                   size={24}
                   color={storyState.localIsLiked ? '#ff3040' : 'white'}
-                  style={{ marginLeft: 15, marginRight: 5 }}
+                  style={styles.iconMarginLeft}
                 />
-                <Text style={{ color: 'white', fontSize: 16 }}>
-                  {storyState.localLikedCount} {storyState.localLikedCount === 1 ? 'like' : 'likes'}
+                <Text style={styles.statsText}>
+                  {storyState.localLikedCount}{' '}
+                  {storyState.localLikedCount === 1 ? 'like' : 'likes'}
                 </Text>
               </TouchableOpacity>
 
               {storyState.showViewers && viewedBy.length > 0 && (
-                // ... keep your existing viewers list JSX exactly the same, but replace setShowViewers(false) with:
-                // updateStoryState({ showViewers: false })
                 <TouchableOpacity
-                  style={{
-                    position: 'absolute',
-                    bottom: 50,
-                    left: 0,
-                    right: 0,
-                    backgroundColor: 'transparent',
-                  }}
+                  style={styles.viewerOverlay}
                   activeOpacity={1}
                   onPress={() => updateStoryState({ showViewers: false })}
                 >
-                  {/* Rest of your viewers JSX stays identical */}
                   <TouchableOpacity
-                    style={{
-                      backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                      borderRadius: 10,
-                      padding: 15,
-                      maxHeight: 200,
-                    }}
+                    style={styles.viewerModal}
                     activeOpacity={1}
                     onPress={e => e.stopPropagation()}
                   >
                     <ScrollView showsVerticalScrollIndicator={false}>
-                      <Text style={{ color: 'white', fontSize: 16, fontWeight: 'bold', marginBottom: 10, textAlign: 'center' }}>
-                        Viewed by
-                      </Text>
+                      <Text style={styles.viewerTitle}>Viewed by</Text>
+
                       {viewedBy.map(viewer => (
-                        // ... keep your existing viewer item JSX exactly the same
-                        <View key={viewer.id} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8, paddingVertical: 5 }}>
-                          {/* Your existing viewer JSX */}
+                        <View
+                          key={viewer.id}
+                          style={styles.viewerItem}
+                        >
+                          {/* existing viewer JSX */}
                         </View>
                       ))}
                     </ScrollView>
@@ -570,50 +550,45 @@ const StatusViewer = () => {
             </View>
           ) : (
             <View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingBottom: 20 }}>
-                <TouchableOpacity onPress={handleLikeStory} style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                  paddingHorizontal: 15,
-                  paddingVertical: 8,
-                  borderRadius: 20,
-                }}>
+              <View style={styles.replyRow}>
+                <TouchableOpacity
+                  onPress={handleLikeStory}
+                  style={styles.likeButton}
+                >
                   <Ionicons
                     name={storyState.localIsLiked ? 'heart' : 'heart-outline'}
                     size={24}
                     color={storyState.localIsLiked ? '#ff3040' : 'white'}
-                    style={{ marginRight: 5 }}
+                    style={styles.iconMarginRight}
                   />
                 </TouchableOpacity>
+
                 <TextInput
                   ref={textInputRef}
                   placeholder="Enter message..."
-                  style={{
-                    backgroundColor: 'gray',
-                    borderRadius: 10,
-                    flex: 1,
-                    color: 'white',
-                    padding: 10,
-                  }}
+                  style={styles.replyInput}
                   placeholderTextColor="white"
                   value={storyState.localMessage}
                   onChangeText={text => {
                     updateStoryState({ localMessage: text });
                     setMessageByStoryId(prev => ({ ...prev, [storyId]: text }));
                   }}
-                  multiline={false}
                   autoCorrect={false}
                   autoCapitalize="none"
                   keyboardType="default"
                 />
-                <TouchableOpacity style={{ paddingLeft: 10 }} onPress={handleSendMsg}>
+
+                <TouchableOpacity
+                  style={styles.sendButton}
+                  onPress={handleSendMsg}
+                >
                   <Ionicons name="send" size={30} color="white" />
                 </TouchableOpacity>
               </View>
             </View>
           )}
         </View>
+
       );
     },
     [insets, messageByStoryId, myUserId, fetchData, SaveMessages, storyFooterStates] // Updated deps
@@ -623,10 +598,17 @@ const StatusViewer = () => {
   if (loading) {
     return (
       <View style={styles.container}>
-        <Text style={{ color: 'white' }}>Loading stories...</Text>
+        <Text style={globals.textWhite}>Loading stories...</Text>
       </View>
     );
   }
+
+  const handleUpload = () => {
+    uploadStory(selectedMedia, storyDescription);
+    setModalVisible(false);
+    setStoryDescription('');
+    setSelectedMedia([]);
+  };
 
   return (
     <SafeAreaProvider style={styles.container}>
@@ -647,38 +629,25 @@ const StatusViewer = () => {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.storyContainer}
       >
-        <TouchableOpacity onPress={openGallery} onLongPress={openCamera} style={styles.storyItem}>
+        <TouchableOpacity
+          onPress={openGallery}
+          onLongPress={openCamera}
+          style={styles.storyItem}
+        >
           <View style={styles.storyCircle}>
-            <View
-              style={{
-                width: 90,
-                height: 130,
-                borderRadius: 10,
-                overflow: 'hidden',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderColor: 'black',
-                borderWidth: 1,
-              }}
-            >
+            <View style={styles.storyCard}>
               <Image
                 source={profilePic ? { uri: profilePic } : Images.profile3d}
-                style={{ width: '100%', height: '100%', resizeMode: 'cover' }}
+                style={styles.storyImage}
               />
-              <View
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  alignItems: 'center',
-                  padding: 5,
-                  width: '100%',
-                }}
-              >
+
+              <View style={styles.addIconWrapper}>
                 <Ionicons name="add-circle" size={40} color="#00A2E8" />
               </View>
             </View>
           </View>
         </TouchableOpacity>
+
         <MultiStory
           horizontal
           stories={storyData}
@@ -714,7 +683,7 @@ const StatusViewer = () => {
                     }
                     userName={userStories.username}
                     userMessage={userStories.title}
-                    closeIconStyle={{ display: 'none' }}
+                    closeIconStyle={styles.closeIconStyle}
                   />
                   <View style={styles.moreIconContainer}>
                     <TouchableOpacity
@@ -779,18 +748,18 @@ const StatusViewer = () => {
         transparent={false}
         onRequestClose={() => setModalVisible(false)}
       >
-        <View style={{ flex: 1, backgroundColor: '#000' }}>
-          <ScrollView contentContainerStyle={{ padding: 12 }}>
+        <View style={styles.container2}>
+          <ScrollView contentContainerStyle={styles.scrollContent}>
             {selectedMedia.map((file, index) => {
               const isImage = file.type.startsWith('image');
               const isVideo = file.type.startsWith('video');
 
               return (
-                <View key={index} style={{ marginBottom: 20 }}>
+                <View key={index} style={styles.mediaWrapper}>
                   {isImage && (
                     <Image
                       source={{ uri: file.uri }}
-                      style={{ width: '100%', height: height - 300 }}
+                      style={[styles.mediaPreview, { height: height - 300 }]}
                       resizeMode="cover"
                     />
                   )}
@@ -798,13 +767,15 @@ const StatusViewer = () => {
                   {isVideo && (
                     <Image
                       source={{ uri: videoThumbs[file.uri] }}
-                      style={{ width: '100%', height: height - 300 }}
+                      style={[styles.mediaPreview, { height: height - 300 }]}
                       resizeMode="cover"
                     />
                   )}
 
                   {!isImage && !isVideo && (
-                    <Text style={{ color: 'white' }}>📁 Unsupported file: {file.name}</Text>
+                    <Text style={styles.unsupportedText}>
+                      📁 Unsupported file: {file.name}
+                    </Text>
                   )}
                 </View>
               );
@@ -816,85 +787,56 @@ const StatusViewer = () => {
               value={storyDescription}
               onChangeText={setStoryDescription}
               multiline
-              style={{
-                borderColor: '#ccc',
-                borderWidth: 1,
-                borderRadius: 8,
-                padding: 10,
-                color: 'white',
-                backgroundColor: '#223',
-              }}
+              style={styles.descriptionInput}
             />
 
             <TouchableOpacity
               disabled={isUploading}
-              onPress={() => {
-                uploadStory(selectedMedia, storyDescription);
-                setModalVisible(false);
-                setStoryDescription('');
-                setSelectedMedia([]);
-              }}
-              style={{
-                backgroundColor: isUploading ? '#999' : '#00A2E8',
-                padding: 15,
-                marginTop: 20,
-                borderRadius: 8,
-                opacity: isUploading ? 0.7 : 1,
-              }}
+              onPress={handleUpload}
+              style={[
+                styles.uploadButton,
+                isUploading ? styles.uploadDisabled : styles.uploadEnabled,
+              ]}
             >
-              <Text style={{ color: 'white', textAlign: 'center', fontSize: 16 }}>
+              <Text style={styles.uploadText}>
                 {isUploading ? 'Uploading...' : 'Upload Story'}
               </Text>
             </TouchableOpacity>
           </ScrollView>
         </View>
+
       </Modal>
 
       {/* More Modal */}
       <Modal
         visible={moreModal}
         animationType="slide"
-        transparent={true}
+        transparent
         onRequestClose={() => setMoreModal(false)}
       >
         <TouchableOpacity
-          onPress={() => setMoreModal(false)}
           style={styles.moreModalButton}
           activeOpacity={1}
+          onPress={() => setMoreModal(false)}
         >
-          <View
-            style={{
-              backgroundColor: '#fff',
-              padding: 20,
-              borderTopLeftRadius: 20,
-              borderTopRightRadius: 20,
-              maxHeight: '70%',
-            }}
-          >
+          <View style={styles.moreModalContainer}>
             {String(currentStoryOwnerId) !== String(myUserId) ? (
               <>
-                <Text
-                  style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 10, color: 'black' }}
-                >
-                  Report Story
-                </Text>
+                <Text style={styles.modalTitle}>Report Story</Text>
+
                 {['Spam', 'Nudity', 'Violence', 'Hate Speech', 'Other'].map(reason => (
                   <TouchableOpacity
                     key={reason}
+                    style={styles.reasonRow}
                     onPress={() => setReportReason(reason)}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      paddingVertical: 10,
-                    }}
                   >
                     <Ionicons
                       name={reportReason === reason ? 'radio-button-on' : 'radio-button-off'}
                       size={20}
                       color="#00A2E8"
-                      style={{ marginRight: 10 }}
+                      style={styles.radioIcon}
                     />
-                    <Text style={{ fontSize: 16, color: 'black' }}>{reason}</Text>
+                    <Text style={styles.reasonText}>{reason}</Text>
                   </TouchableOpacity>
                 ))}
 
@@ -905,61 +847,41 @@ const StatusViewer = () => {
                     value={customComment}
                     onChangeText={setCustomComment}
                     multiline
-                    style={{
-                      borderWidth: 1,
-                      borderColor: '#ccc',
-                      borderRadius: 8,
-                      padding: 10,
-                      marginTop: 10,
-                      color: 'black',
-                    }}
+                    style={styles.customReasonInput}
                   />
                 )}
 
-                <TouchableOpacity
-                  onPress={handleReport}
-                  style={{
-                    backgroundColor: '#00A2E8',
-                    padding: 15,
-                    borderRadius: 10,
-                    marginTop: 20,
-                  }}
-                >
-                  <Text style={{ color: 'white', textAlign: 'center', fontSize: 16 }}>
-                    Submit Report
-                  </Text>
+                <TouchableOpacity style={styles.submitButton} onPress={handleReport}>
+                  <Text style={styles.submitButtonText}>Submit Report</Text>
                 </TouchableOpacity>
               </>
             ) : (
               <TouchableOpacity
-                onPress={() => {
+                onPress={() =>
                   Alert.alert('Confirm Delete', 'Are you sure you want to delete this story?', [
                     { text: 'Cancel', style: 'cancel' },
                     { text: 'Delete', onPress: handleDelete, style: 'destructive' },
-                  ]);
-                }}
+                  ])
+                }
               >
-                <Text style={{ fontSize: 16, paddingVertical: 10, color: 'black' }}>Delete</Text>
+                <Text style={styles.deleteText}>Delete</Text>
               </TouchableOpacity>
             )}
           </View>
         </TouchableOpacity>
       </Modal>
+
     </SafeAreaProvider>
   );
 };
 
 const styles = StyleSheet.create({
+  emptyText: { color: 'white', textAlign: 'center' },
+  emptyContainer: { width: '100%', position: 'absolute', paddingHorizontal: 10, bottom: 10 },
   container: {
     width,
     backgroundColor: '#fff',
     minHeight: 150,
-  },
-  profilePic: {
-    width: 50,
-    height: 50,
-    resizeMode: 'cover',
-    borderRadius: 99,
   },
   storyItem: {
     alignItems: 'center',
@@ -987,6 +909,7 @@ const styles = StyleSheet.create({
   moreModalButton: {
     flex: 1,
     justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0,0,0,0.4)',
   },
   uploadProgressContainer: {
     backgroundColor: '#f5f5f5',
@@ -1013,6 +936,229 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: '500',
   },
+  storyBottomContainer: {
+    width: '100%',
+    position: 'absolute',
+    paddingHorizontal: 10,
+    bottom: 10,
+  },
+
+  storyDescription: {
+    color: '#fff',
+    fontSize: 18,
+    fontStyle: 'italic',
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+
+  myStoryContainer: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+
+  statsButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+
+  statsText: {
+    color: 'white',
+    fontSize: 16,
+  },
+
+  iconMarginRight: {
+    marginRight: 5,
+  },
+
+  iconMarginLeft: {
+    marginLeft: 15,
+    marginRight: 5,
+  },
+
+  viewerOverlay: {
+    position: 'absolute',
+    bottom: 50,
+    left: 0,
+    right: 0,
+    backgroundColor: 'transparent',
+  },
+
+  viewerModal: {
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    borderRadius: 10,
+    padding: 15,
+    maxHeight: 200,
+  },
+
+  viewerTitle: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+
+  viewerItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+    paddingVertical: 5,
+  },
+
+  replyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingBottom: 20,
+  },
+
+  likeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 2
+  },
+  container2: {
+    flex: 1,
+    backgroundColor: '#000',
+  },
+
+  scrollContent: {
+    padding: 12,
+  },
+
+  mediaWrapper: {
+    marginBottom: 20,
+  },
+
+  mediaPreview: {
+    width: '100%',
+  },
+
+  unsupportedText: {
+    color: 'white',
+  },
+
+  descriptionInput: {
+    borderColor: '#ccc',
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 10,
+    color: 'white',
+    backgroundColor: '#223',
+  },
+
+  uploadButton: {
+    padding: 15,
+    marginTop: 20,
+    borderRadius: 8,
+  },
+
+  uploadEnabled: {
+    backgroundColor: '#00A2E8',
+    opacity: 1,
+  },
+
+  uploadDisabled: {
+    backgroundColor: '#999',
+    opacity: 0.7,
+  },
+
+  uploadText: {
+    color: 'white',
+    textAlign: 'center',
+    fontSize: 16,
+  },
+  storyCard: {
+    width: 90,
+    height: 130,
+    borderRadius: 10,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderColor: 'black',
+    borderWidth: 1,
+  },
+
+  storyImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+
+  addIconWrapper: {
+    position: 'absolute',
+    bottom: 0,
+    width: '100%',
+    alignItems: 'center',
+    padding: 5,
+  },
+
+  moreModalContainer: {
+    backgroundColor: '#fff',
+    padding: 20,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: '70%',
+  },
+
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 10,
+    color: 'black',
+  },
+
+  reasonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+  },
+
+  radioIcon: {
+    marginRight: 10,
+  },
+
+  reasonText: {
+    fontSize: 16,
+    color: 'black',
+  },
+
+  customReasonInput: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    padding: 10,
+    marginTop: 10,
+    color: 'black',
+  },
+
+  submitButton: {
+    backgroundColor: '#00A2E8',
+    padding: 15,
+    borderRadius: 10,
+    marginTop: 20,
+  },
+
+  submitButtonText: {
+    color: 'white',
+    textAlign: 'center',
+    fontSize: 16,
+  },
+
+  deleteText: {
+    fontSize: 16,
+    paddingVertical: 10,
+    color: 'black',
+  },
+  closeIconStyle: { display: 'none' }
 });
 
 export default StatusViewer;

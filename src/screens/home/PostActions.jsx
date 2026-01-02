@@ -59,6 +59,7 @@ const PostActions = ({
 
   useEffect(() => {
     if (handlePinTrigger) {
+      // console.log('PostAction Sending pinTrigger to parent:', pinTrigger, 'for postId:', postId);
       handlePinTrigger(pinTrigger, postId);
     }
   }, [pinTrigger, postId, handlePinTrigger]);
@@ -92,7 +93,6 @@ const PostActions = ({
   const iconRef = useRef(null);
 
   const handleIconPress = () => {
-    // eslint-disable-next-line no-shadow
     iconRef.current?.measure((x, y, width, height, pageX, pageY) => {
       setIconPosition({
         x: pageX,
@@ -172,15 +172,20 @@ const PostActions = ({
     try {
       const reasonsString = selectedReasons.join('; ');
       const subject = subjectText.trim();
-      const description = customReason.trim();
+      // const description = customReason.trim();
 
+      // const reportData = {
+      //   postId,
+      //   reasons: reasonsString,
+      //   subject,
+      //   description,
+      //   userId: loginId,
+      // };
 
       await reportPost({
         postId,
-        reasons: reasonsString,
+        reason: reasonsString,
         subject,
-        description,
-        userId: loginId,
       });
       setSelectedReasons([]);
       setCustomReason('');
@@ -697,9 +702,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     textAlign: 'left',
   },
-  reasonsList: {
-    marginBottom: 15,
-  },
+
   reasonOption: {
     paddingVertical: 12,
     paddingHorizontal: 16,
@@ -781,12 +784,6 @@ const styles = StyleSheet.create({
     minHeight: 80,
     borderWidth: 1,
     borderColor: '#555',
-  },
-  characterCount: {
-    color: '#999',
-    fontSize: 12,
-    textAlign: 'right',
-    marginTop: 5,
   },
   selectedCount: {
     color: '#666',
@@ -932,67 +929,7 @@ const styles = StyleSheet.create({
     lineHeight: 30,
     paddingVertical: 12,
   },
-  successModalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  successModalContainer: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
-    flex: 1,
-    padding: 16,
-    width: '100%',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  successIconContainer: {
-    marginBottom: 24,
-  },
-  successIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: '#4CAF50',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  successTitle: {
-    color: '#333333',
-    fontSize: 20,
-    fontWeight: '600',
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  successMessage: {
-    color: '#666666',
-    fontSize: 15,
-    lineHeight: 22,
-    textAlign: 'center',
-    marginBottom: 28,
-    paddingHorizontal: 8,
-  },
-  successOkButton: {
-    backgroundColor: '#f5f5f5',
-    paddingVertical: 12,
-    paddingHorizontal: 40,
-    borderRadius: 8,
-    minWidth: 100,
-  },
-  successOkButtonText: {
-    color: '#333333',
-    fontSize: 16,
-    fontWeight: '500',
-    textAlign: 'center',
-  },
+
   fullscreenGradient: {
     flex: 1,
     width,

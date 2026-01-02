@@ -2,7 +2,7 @@ import { Feather } from '@react-native-vector-icons/feather';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
   Image,
@@ -21,6 +21,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
+import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
 
@@ -34,7 +35,8 @@ const SearchScreen = () => {
   const [userId, setUserId] = useState(null);
   const [imageErrors, setImageErrors] = useState({});
   const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor } = useContext(ThemeContext);
+
   useEffect(() => {
     const loadUserIdAndFetchRecentSearches = async () => {
       try {
@@ -67,7 +69,6 @@ const SearchScreen = () => {
     try {
       await privateAPI.post(
         `/api/user/recent/search/save`,
-        {},
         {
           params: {
             userId,
@@ -83,23 +84,36 @@ const SearchScreen = () => {
     }
   };
 
-  const fetchData = async query => {
-    if (!query) {
+  const fetchData = useCallback(
+    async query => {
+      if (!query) {
+        setResults([]);
+        return;
+      }
+      try {
+        const response = await privateAPI.get(
+          `/user/getUserByName?name=${query}`
+        );
+        setResults(response.data.data);
+      } catch (error) {
+        console.log('Error fetching data:', error);
+      }
+    },
+    []
+  );
+
+  const debouncedFetchData = useMemo(
+    () => _.debounce(fetchData, 500),
+    [fetchData]
+  );
+
+  useEffect(() => {
+    if (searchKey.trim().length < 2) {
       setResults([]);
       return;
     }
-    try {
-      const response = await privateAPI.get(`/user/getUserByName?name=${query}`);
-      setResults(response.data.data);
-    } catch (error) {
-      console.log('Error fetching data:', error);
-    }
-  };
-
-  const debouncedFetchData = useCallback(_.debounce(fetchData, 500), []);
-  useEffect(() => {
     debouncedFetchData(searchKey);
-  }, [searchKey]);
+  }, [searchKey, debouncedFetchData]);
 
   const isPinned = userId => {
     return recentSearches.some(user => user.userId === userId && user.pinProfile === true);
@@ -230,13 +244,11 @@ const SearchScreen = () => {
     } catch (error) {
       console.error('Error pinning user:', error);
     }
-
     setModalVisible(false);
   };
 
   const renderItem = item => {
     const hasImageError = imageErrors[item.userId];
-
     const handleImageError = () => {
       setImageErrors(prev => ({ ...prev, [item.userId]: true }));
     };
@@ -247,9 +259,9 @@ const SearchScreen = () => {
           onPress={() =>
             handlePress(item.userId, item.name, item.userType, item.adminReview, item.profilePicUrl)
           }
-          style={{ flexDirection: 'row', flex: 1 }}
+          style={styles.touchableOpacity}
         >
-          <View style={{ alignItems: 'center', marginRight: 10 }}>
+          <View style={styles.view}>
             <Image
               source={
                 !hasImageError && item.profilePicUrl && item.profilePicUrl.trim() !== ''
@@ -262,33 +274,35 @@ const SearchScreen = () => {
 
             {item.userType === 'Industry User' && item.adminReview ? (
               <View style={styles.reviewBadge}>
-                <Text style={styles.adminReview}>{item.adminReview}</Text>
-                <MaterialDesignIcons name="star" size={10} color="#FFD700" style={{ marginRight: 4 }} />
+                <Text style={styles.adminReview}>{item.adminReview.toFixed(1)}</Text>
+                <MaterialDesignIcons name="star" size={10} color="#FFD700" style={globals.mr_4} />
               </View>
             ) : null}
           </View>
 
-          {/* Name, Type, Time */}
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.userName, { color }]}>{item.name}</Text>
+          <View style={styles.nameContainer}>
             <View style={styles.rowSpaceBetween}>
-              <Text style={styles.userType}>{item.userType}</Text>
-              {item.lastInteractionTime && (
-                <Text style={styles.timeText}>{item.lastInteractionTime}</Text>
-              )}
+              <View>
+                <Text style={styles.userName}>{item.name}</Text>
+                <Text style={styles.userType}>{item.userType}</Text>
+              </View>
+              <View>
+                {item.lastInteractionTime && (
+                  <Text style={styles.timeText}>{item.lastInteractionTime}</Text>
+                )}
+              </View>
             </View>
           </View>
         </TouchableOpacity>
 
-        {/* Right Icons */}
         {showAllRecent ? (
           <TouchableOpacity onPress={() => handleDeleteByX(item.userId)}>
-            <MaterialDesignIcons name="close" size={20} color="red" />
+            <Feather name="x" size={20} color="red" />
           </TouchableOpacity>
         ) : (
-          <TouchableOpacity onPress={() => handleMoreOptions(item)} style={{ padding: 10 }}>
+          <TouchableOpacity onPress={() => handleMoreOptions(item)} style={globals.p_10}>
             <MaterialDesignIcons
-              name={isPinned(item.userId) ? 'thumb-tack' : 'ellipsis-v'}
+              name={isPinned(item.userId) ? 'pin' : 'dots-vertical'}
               size={20}
               color={isPinned(item.userId) ? '#00A2E8' : 'gray'}
             />
@@ -346,23 +360,23 @@ const SearchScreen = () => {
         isVisible={modalVisible}
         onBackdropPress={() => setModalVisible(false)}
         onBackButtonPress={() => setModalVisible(false)}
-        style={{ justifyContent: 'flex-end', margin: 0 }}
+        style={styles.modal}
       >
         <View style={styles.modalContent}>
           {isPinned(selectedItem?.userId) ? (
             <TouchableOpacity onPress={handleUnpin} style={styles.modalOption}>
-              <MaterialDesignIcons name="thumb-tack" size={18} color="#00A2E8" style={styles.modalIcon} />
+              <MaterialDesignIcons name="pin" size={18} color="#00A2E8" style={styles.modalIcon} />
               <Text style={styles.modalOptionText}>Unpin User Search</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={handlePin} style={styles.modalOption}>
-              <MaterialDesignIcons name="thumb-tack" size={18} color="#00A2E8" style={styles.modalIcon} />
+              <MaterialDesignIcons name="pin" size={18} color="#00A2E8" style={styles.modalIcon} />
               <Text style={styles.modalOptionText}>Pin User Search</Text>
             </TouchableOpacity>
           )}
 
           <TouchableOpacity onPress={handleDelete} style={styles.modalOption}>
-            <MaterialDesignIcons name="trash" size={18} color="red" style={styles.modalIcon} />
+            <MaterialDesignIcons name="trash-can" size={18} color="red" style={styles.modalIcon} />
             <Text style={styles.modalOptionText}>Delete</Text>
           </TouchableOpacity>
         </View>
@@ -372,6 +386,10 @@ const SearchScreen = () => {
 };
 
 const styles = StyleSheet.create({
+  nameContainer: { width: "80%" },
+  modal: { justifyContent: 'flex-end', margin: 0 },
+  view: { alignItems: 'center', marginRight: 10 },
+  touchableOpacity: { flexDirection: 'row', width: "80%", alignItems: 'center' },
   container: { flex: 1, padding: 15 },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   searchInput: {
@@ -392,13 +410,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   profilePic: { width: 40, height: 40, borderRadius: 20, marginRight: 10 },
-  profilePicPlaceholder: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#eee',
-    marginRight: 10,
-  },
   userName: { fontSize: 16, fontWeight: 'bold' },
   sectionTitle: { fontWeight: 'bold', fontSize: responsiveFontSize(2) },
   seeAll: { color: '#00A2E8', fontSize: responsiveFontSize(1.8) },
@@ -429,13 +440,13 @@ const styles = StyleSheet.create({
   userType: { fontSize: 13, color: '#00A2E8', marginTop: 2 },
   reviewBadge: {
     backgroundColor: 'black',
-    paddingHorizontal: 6,
+    paddingHorizontal: 2,
     paddingVertical: 2,
     borderRadius: 10,
     flexDirection: 'row',
     alignItems: 'center',
     bottom: 5,
-    right: 2,
+    right: 4,
   },
   adminReview: {
     fontSize: 11,
@@ -445,7 +456,16 @@ const styles = StyleSheet.create({
     maxWidth: 100,
     flexShrink: 1,
   },
-  rowSpaceBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  rowSpaceBetween: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center"
+  },
+  timeText: {
+    fontSize: 14,
+    color: "black",
+
+  }
 });
 
 export default SearchScreen;

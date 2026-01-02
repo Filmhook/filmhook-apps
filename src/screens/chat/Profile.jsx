@@ -29,7 +29,7 @@ export default function Chatprofiles() {
   const [items, setItems] = useState([]);
   const [filteredItems, setFilteredItems] = useState([]);
   const [search, setSearch] = useState('');
-  const isSearchingRef = useRef(false); // Changed to useRef
+  const isSearchingRef = useRef(false);
   const navigation = useNavigation();
   const appState = useRef(AppState.currentState);
   const { backgroundColor } = useContext(ThemeContext);
@@ -39,8 +39,6 @@ export default function Chatprofiles() {
   const [userId, setUserId] = useState(null);
   const [review, setReview] = useState(0);
   const [userType, setUserType] = useState();
-
-  console.log("usertype fetchUserDetails before----", userId, typeof userId)
 
   useEffect(() => {
     const fetchProfileData = async () => {
@@ -112,7 +110,6 @@ export default function Chatprofiles() {
     };
   });
 
-  // Fixed useEffect - removed isSearching from dependency array
   useEffect(() => {
     const getLastestMessage = async () => {
       try {
@@ -139,7 +136,7 @@ export default function Chatprofiles() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, []); // Empty dependency array - interval won't restart
+  }, []);
 
   const handleHybridSearch = async text => {
     console.log('🔍 Search text:', text);
@@ -153,9 +150,7 @@ export default function Chatprofiles() {
 
     isSearchingRef.current = true;
 
-    // Always call API for search, don't filter locally first
     try {
-      console.log('🌐 Calling API...');
       const response = await privateAPI.get(`/chat/getAllSearchByChat?searchKey=${text}`);
       console.log('📡 API Response:', response.data);
 
@@ -171,7 +166,6 @@ export default function Chatprofiles() {
     }
   };
 
-  // Skeleton Loader UI
   const renderSkeleton = () => <SkeletonList count={10} />;
 
   const handleDeleteChat = async receiverId => {
@@ -198,7 +192,7 @@ export default function Chatprofiles() {
       <View style={styles.container}>
         <TouchableOpacity
           activeOpacity={1}
-          style={[styles.profileContainer, profilepic === undefined && { backgroundColor: '#ccc' }]}
+          style={[styles.profileContainer, profilepic === undefined && styles.subprofile]}
           onPress={handleProfilePress}
         >
           {profilepic !== undefined && (
@@ -231,16 +225,11 @@ export default function Chatprofiles() {
       <FlatList
         data={filteredItems}
         keyExtractor={(item, index) => item.userId?.toString() || index.toString()}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={styles.scrollContainer}
         ListEmptyComponent={
           !loading && (
             <View
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginTop: 200,
-              }}
+              style={styles.textcontainer}
             >
               <Text>No chats found</Text>
             </View>
@@ -261,13 +250,7 @@ export default function Chatprofiles() {
             }
           >
             <View
-              style={{
-                paddingVertical: 10,
-                paddingHorizontal: 12,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
+              style={styles.avatarcontainer}
             >
               <View style={styles.avatarWrapper}>
                 <View>
@@ -309,7 +292,7 @@ export default function Chatprofiles() {
                       fontSize={12}
                       style={[
                         styles.messageText,
-                        item.receiverUnreadCount > 0 ? { fontWeight: 'bold' } : null,
+                        item.receiverUnreadCount > 0 && styles.latestmessagebold
                       ]}
                     />
                   )}
@@ -318,8 +301,8 @@ export default function Chatprofiles() {
 
               <View>
                 {item.latestMsgTime != null && (
-                  <View style={{ flexDirection: 'column', justifyContent: 'flex-start' }}>
-                    <Text style={[styles.time, { color: 'black' }]}>
+               <View style={styles.timeColumn}>
+                    <Text style={styles.time}>
                       {moment(item.latestMsgTime).format('h:mm A')}{' '}
                     </Text>
                     {item.receiverUnreadCount > 0 ? (
@@ -337,13 +320,9 @@ export default function Chatprofiles() {
   );
 }
 
-// Styles remain the same
 const styles = StyleSheet.create({
   scrollContainer: {
     paddingBottom: 100,
-  },
-  chatRow: {
-    backgroundColor: 'green',
   },
   avatarWrapper: {
     position: 'relative',
@@ -399,6 +378,7 @@ const styles = StyleSheet.create({
   time: {
     fontSize: 11,
     fontWeight: '600',
+    color: 'black',
   },
   messageRow: {
     flexDirection: 'row',
@@ -483,5 +463,28 @@ const styles = StyleSheet.create({
     top: 13,
     width: 22,
     height: 22,
+  },
+  subprofile: {
+    backgroundColor: '#ccc'
+  },
+  textcontainer: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 200,
+  },
+  avatarcontainer: {
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  latestmessagebold: {
+    fontWeight: 'bold',
+  },
+   timeColumn: {
+    flexDirection: 'column',
+    justifyContent: 'flex-start',
   },
 });

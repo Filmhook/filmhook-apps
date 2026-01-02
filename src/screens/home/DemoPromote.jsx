@@ -16,8 +16,7 @@ import ImagePicker from 'react-native-image-crop-picker';
 import RNPickerSelect from 'react-native-picker-select';
 import {
   responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+  responsiveHeight
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import RadioButton from '../../components/RadioButton';
@@ -29,7 +28,6 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
   const [Brandname, setBrandname] = useState('');
   const [location, setLocation] = useState(null);
   const [selectedMedia, setSelectedMedia] = useState(null);
-  const [selectedOption, setSelectedOption] = useState(null);
   const { selectedObjective } = route.params;
   const [isInfoVisible, setIsInfoVisible] = useState(false);
   const [isNationInfoVisible, setIsNationInfoVisible] = useState(false);
@@ -37,6 +35,8 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
   const [isCompany, SetisCompany] = useState(false);
   const [hasCompany, setHasCompany] = useState(false);
   const [uid, setUid] = useState(null);
+
+  const selectedOption = null
 
   useEffect(() => {
     getAsyncStorage();
@@ -453,11 +453,6 @@ const styles = StyleSheet.create({
     color: 'black',
     marginBottom: 5,
   },
-  helper: {
-    fontSize: 12,
-    color: 'gray',
-    lineHeight: 16,
-  },
   customInput: {
     borderWidth: 2,
     borderColor: '#000',
@@ -531,31 +526,6 @@ const styles = StyleSheet.create({
   },
   radioGroup: {
     marginTop: responsiveHeight(2),
-  },
-  radioButtonContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: responsiveHeight(2),
-    marginHorizontal: responsiveWidth(5),
-  },
-  radioText: {
-    fontSize: responsiveFontSize(2),
-    color: 'black',
-    flex: 1,
-  },
-  radioCircle: {
-    height: 20,
-    width: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  selectedRb: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#00A2E8',
   },
   button: {
     backgroundColor: '#00A2E8',

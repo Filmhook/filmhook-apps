@@ -46,9 +46,8 @@ import ScreenThree from '../screens/auditions/SThree';
 import ScreenTwo from '../screens/auditions/STwo';
 import Subcategory from '../screens/auditions/Subcategory';
 import ViewCart from '../screens/auditions/ViewCart';
+import ChatScreen from '../screens/chat/ChatScreen.jsx';
 import ChatuserRoot from '../screens/chat/ChatUserRoot.jsx';
-import VideoCallingScreen from '../screens/chat/VideoCallingScreen';
-import VoiceCalling from '../screens/chat/VoiceCalling';
 import Accessibility from '../screens/marketplace/Accessibility';
 import AgreeToMarket from '../screens/marketplace/AgreeToMarket';
 import AnimalSingleSelectList from '../screens/marketplace/AnimalSingleSelectList';
@@ -115,9 +114,14 @@ import HotelDetailsScreen from "./../../src/screens/marketplace/HotelDetailsScre
 import MapIframe from "./../../src/screens/marketplace/MapIframe";
 import BlockedProfiles from './../legacy/Screens/BlockedProfiles.jsx';
 import BuyRental from './../legacy/Screens/BuyRental.jsx';
-import ChatScreen from './../legacy/Screens/ChatScreen.jsx';
 import AppearanceMode from './../theme/AppearanceMode.jsx';
 
+import IndustryUpdateDocs from '../legacy/Screens/IndustryUpdateDocs.jsx';
+import IndustryUpdateOne from '../legacy/Screens/IndustryUpdateOne';
+import IndustryUpdateTwo from '../legacy/Screens/IndustryUpdateTwo';
+import linking from '../legacy/Screens/linking';
+import MarketPlaceFullView from '../legacy/Screens/MarketPlaceFullView';
+import ProjectByUserHomePage from '../legacy/Screens/RetryPaymentScreen.jsx';
 import ActionButton from '../screens/home/Actionbutton.jsx';
 import CreateLinkPost from '../screens/home/CreatelinkPost';
 import GoLive from '../screens/home/GoLive';
@@ -126,25 +130,15 @@ import GoLiveHost from '../screens/home/GoLiveHost';
 import HomeRoot from '../screens/home/HomeRoot';
 import LinkPost from '../screens/home/LinkPost';
 import PaymentHome from '../screens/home/PaymentHome';
+import Postcontainer from '../screens/home/Postcontainer.js';
 import Postfeedcontainor from '../screens/home/postfeedcontainor';
 import Postinputnew from '../screens/home/postinputnew';
-import Posts from '../screens/home/Posts';
 import PromatePhoto from '../screens/home/PromatePhoto';
-import Promote from '../screens/home/Promote';
-import PromoteEdit from '../screens/home/PromoteEdit';
 import PromoteObjective from '../screens/home/PromoteObjective';
 import Selectyourgoal from '../screens/home/Selectyourgoal';
 import SocialMediaOptions from '../screens/home/SocialMediaOptions';
-import Status from '../screens/home/Status';
 import TagPeople from '../screens/home/Tagpeople';
 import WatchLater from '../screens/home/WatchLater';
-import IndustryUpdateDocs from '../legacy/Screens/IndustryUpdateDocs.jsx';
-import IndustryUpdateOne from '../legacy/Screens/IndustryUpdateOne';
-import IndustryUpdateTwo from '../legacy/Screens/IndustryUpdateTwo';
-import linking from '../legacy/Screens/linking';
-import MarketPlaceFullView from '../legacy/Screens/MarketPlaceFullView';
-import ProjectByUserHomePage from '../legacy/Screens/RetryPaymentScreen.jsx';
-import Postcontainer from '../screens/home/Postcontainer.js';
 import CoverPicFullView from '../screens/profile/coverpicfullview';
 import Myactive from '../screens/profile/Myactive';
 import ProfilePicFullView from '../screens/profile/profilepicfullview.jsx';
@@ -359,22 +353,15 @@ export default function Appnavigator() {
         <Stack.Screen name="VerificationForm" component={VerificationForm} />
         <Stack.Screen name="chatuser" component={ChatuserRoot} />
         <Stack.Screen name="userprofile" component={ProfileRoot} />
-        <Stack.Screen name="VideoCallingScreen" component={VideoCallingScreen} />
-        <Stack.Screen name="VoiceCalling" component={VoiceCalling} />
         <Stack.Screen name="Homecontents" component={Postfeedcontainor} />
-        <Stack.Screen name="Posts" component={Posts} />
         <Stack.Screen name="profilepage" component={ProfileRoot} />
         <Stack.Screen name="GoLive" component={GoLive} />
         <Stack.Screen name="GoLiveHost" component={GoLiveHost} />
         <Stack.Screen name="GoLiveAudience" component={GoLiveAudience} />
-        <Stack.Screen name="PromoteEdit" component={PromoteEdit} />
-        <Stack.Screen name="Promote" component={Promote} />
         <Stack.Screen name="LinkPost" component={LinkPost} />
         <Stack.Screen name="WatchLater" component={WatchLater} />
         <Stack.Screen component={Postinputnew} name="postinputnew" />
-        <Stack.Screen component={Postcontainer} name="Postcontainer" />
-        {/* <Stack.Screen component={ImageViewScreen} name="ImageViewScreen" /> */}
-        <Stack.Screen name="Status" component={Status} />
+        <Stack.Screen component={Postcontainer} name="Postcontainer" /> 
         <Stack.Screen component={BuyRental} name="BuyRental" />
         <Stack.Screen component={ProjectByUserHomePage} name="ProjectByUserHomePage" />
         <Stack.Screen component={TagPeople} name="Tagpeople" />
