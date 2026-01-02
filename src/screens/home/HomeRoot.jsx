@@ -13,6 +13,7 @@ import GoLiveHost from './GoLiveHost';
 import HomePost from './HomePost';
 import LinkPost from './LinkPost';
 import PaymentHome from './PaymentHome';
+import Postcontainer from './PostContainer';
 import Postfeedcontainor from './postfeedcontainor';
 import Postinputnew from './postinputnew';
 import PromatePhoto from './PromatePhoto';
@@ -60,6 +61,7 @@ export default function HomeRoot() {
         <Stack.Screen name="PromoteAgreement" component={PromoteAgreement} />
         <Stack.Screen name="PromoteObjective" component={PromoteObjective} />
         <Stack.Screen name="CreateLinkPost" component={CreateLinkPost} />
+        <Stack.Screen name="PostHander" component={Postcontainer} />
       </Stack.Navigator>
     </>
   );

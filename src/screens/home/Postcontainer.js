@@ -62,7 +62,7 @@ const Postcontainer = ({ route }) => {
   const [location, setLocation] = useState(null);
   const [address, setAddress] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
-  const { backgroundColor, color } = useContext(ThemeContext)
+  const { color } = useContext(ThemeContext)
   const [postVisibility, setPostVisibility] = useState('Public');
   const [isVisibilityDropdownOpen, setIsVisibilityDropdownOpen] = useState(false);
   const [deletedFileIds, setDeletedFileIds] = useState([]);
@@ -90,7 +90,6 @@ const Postcontainer = ({ route }) => {
 
   const handlePickImage = async (source) => {
     const result = await pickImage(source);
-
     if (result.success && result.assets) {
       const newMedia = result.assets.map((asset) => ({
         uri: asset.uri,
@@ -105,7 +104,6 @@ const Postcontainer = ({ route }) => {
       }));
 
       setSelectedMedia(prev => [...prev, ...newMedia]);
-      console.log('✅ Added new media:', newMedia);
     } else if (result.cancelled) {
       console.log('User cancelled picker');
     } else if (result.error) {
@@ -156,34 +154,24 @@ const Postcontainer = ({ route }) => {
         setTaggedUsers([]);
         setTaggedUserNames([]);
         setIsInitialized(true);
-        console.log("💾 Post has no original tagged users");
       }
       return;
     }
 
     if (!selectedUsers || selectedUsers.length === 0) {
-      console.log("⚠️ No selected users");
       return;
     }
-
-    console.log("🔄 Processing tagged users:", selectedUsers);
-
     let ids, names;
 
     if (typeof selectedUsers[0] === 'object' && selectedUsers[0]?.userId) {
-      console.log("📦 Format: Objects from API");
       ids = selectedUsers.map(u => u.userId);
       names = selectedUsers.map(u => (u.username || "").replace("@", "").trim());
     } else {
-      console.log("📦 Format: Arrays from Tagpeople");
       ids = selectedUsers;
       names = selectedUserNames.map(name => (name || "").replace("@", "").trim());
     }
 
     const { finalIds, finalNames } = uniqueTags(ids, names);
-    console.log("✅ Final IDs:", finalIds);
-    console.log("✅ Final Names:", finalNames);
-
     if (postidud) {
       console.log("🔧 EDIT MODE");
 
@@ -193,13 +181,11 @@ const Postcontainer = ({ route }) => {
       }
       setTaggedUsers([...finalIds]);
       setTaggedUserNames([...finalNames]);
-
     } else {
       setTaggedUsers(prev => {
         const combined = [...prev, ...finalIds];
         return [...new Set(combined)];
       });
-
       setTaggedUserNames(prev => {
         const combined = [...prev, ...finalNames];
         return combined.filter((name, index) => combined.indexOf(name) === index);
@@ -218,19 +204,16 @@ const Postcontainer = ({ route }) => {
         console.error('Error fetching review:', error);
       }
     };
-
     getReview();
   }, []);
 
   useEffect(() => {
     if (!postidud || !isInitialized) return;
-
     if (originalTaggedUsers.length === 0) {
       setNewlyAddedTaggedUserIds([...taggedUsers]);
       setDeletedTaggedUserIds([]);
       return;
     }
-
     const deleted = originalTaggedUsers.filter(originalId =>
       !taggedUsers.includes(originalId)
     );
@@ -238,12 +221,8 @@ const Postcontainer = ({ route }) => {
     const newlyAdded = taggedUsers.filter(currentId =>
       !originalTaggedUsers.includes(currentId)
     );
-
     setDeletedTaggedUserIds(deleted);
     setNewlyAddedTaggedUserIds(newlyAdded);
-
-    console.log("🗑️ Deleted user IDs:", deleted);
-    console.log("✨ Newly added user IDs:", newlyAdded);
   }, [taggedUsers, originalTaggedUsers, postidud, isInitialized]);
 
   const handleRemoveTaggedUser = (index) => {
@@ -313,6 +292,20 @@ const Postcontainer = ({ route }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    console.log(route.params, "---Route params---")
+    if (route.params?.selectedMedia) {
+      setSelectedMedia(route.params.selectedMedia);
+    }
+    if (route.params?.description) {
+      setDescription(route.params.description);
+    }
+    if (route.params?.link) {
+      setLink(route.params.link);
+    }
+  }, [route.params]);
+
+
   const requestLocationPermission = async () => {
     try {
       let permission;
@@ -375,7 +368,6 @@ const Postcontainer = ({ route }) => {
     }
 
     const formData = new FormData();
-
     formData.append('postLinkUrl', link.trim());
     formData.append('address', address || '');
     formData.append('userId', userId);
@@ -470,7 +462,8 @@ const Postcontainer = ({ route }) => {
 
         const responsePost = response.data?.data;
         const successMessage = postidud ? 'Post updated successfully' : 'Post created successfully';
-        ToastAndroid.show(successMessage, ToastAndroid.SHORT);
+        ToastAndroid.show(successMessage, ToastAndroid.LONG);
+        navigation.navigate("Homecontents");
 
         eventEmitter.emit('refreshPostfeedContainer');
         eventEmitter.emit("uploadFinished");
@@ -479,12 +472,6 @@ const Postcontainer = ({ route }) => {
           setSaveUserPost(responsePost);
         } else {
           Alert.alert('Error', 'Invalid response from server');
-        }
-
-        if (postidud) {
-          navigation.goBack();
-        } else {
-          navigation.goBack();
         }
 
       } else {
@@ -509,14 +496,13 @@ const Postcontainer = ({ route }) => {
         userId: userId,
       };
       try {
-        const response = await privateAPI.post(url, data, {});
+        const response = await privateAPI.post(url, data);
         console.log(response.data);
         setData(response.data.data);
       } catch (err) {
         console.log('Error:', err);
       }
     };
-
     fetchData();
   }, []);
 
@@ -557,7 +543,6 @@ const Postcontainer = ({ route }) => {
       }
     }
   };
-
 
   const renderItem = ({ item, index }) => {
     if (!item.uri) {
@@ -615,7 +600,7 @@ const Postcontainer = ({ route }) => {
         }
 
         <View style={styles.topIcons}>
-          {!isVideo && !isUpdating && (
+          {!isVideo &&  (
             <TouchableOpacity
               onPress={() => handleEditImage(index)}
               style={styles.removeImageIcon}>
@@ -635,21 +620,26 @@ const Postcontainer = ({ route }) => {
 
   const filteredMedia = selectedMedia.filter(item => item.uri);
   return (
-    <ScrollView style={{ backgroundColor }}>
-      <View style={styles.container}>
-        <View style={styles.imageContainer}>
-          <TouchableOpacity style={styles.profileImageWrapper}>
-            <FastImage source={
-              data?.userProfilePic && data.userProfilePic.trim() !== ''
-                ? { uri: data.userProfilePic }
-                : Images.profile3d
-            } style={styles.profileImage} />
+    <ScrollView style={globals.flex_1}>
+      <View style={styles.containerMain}>
+        <View style={styles.container}>
+          <TouchableOpacity style={styles.imageWrapper}>
+            <FastImage
+              source={data?.userProfilePic ? { uri: data.userProfilePic } : Images.profile3d}
+              style={styles.profileImage}
+              resizeMode={FastImage.resizeMode.cover}
+            />
+
             {userType === 'Industry User' && (
               <View style={styles.ratingContainer}>
-                <Text style={styles.ratingText}>{parseFloat(review).toFixed(1)} </Text>
-                <View style={styles.starIcon}>
-                  <FastImage source={Images.star} style={globals.width_height_full} resizeMode="cover" />
-                </View>
+                <Text style={styles.ratingText}>
+                  {Number(review).toFixed(1)}
+                </Text>
+                <FastImage
+                  source={Images.star}
+                  style={styles.starIcon}
+                  resizeMode="contain"
+                />
               </View>
             )}
           </TouchableOpacity>
@@ -728,12 +718,15 @@ const Postcontainer = ({ route }) => {
               source={Images.photos3d}
             />
           </TouchableOpacity>
+
           <TouchableOpacity
             onPress={() => navigation.navigate('Tagpeople', {
               fromScreen: 'Postcontainer',
               currentTaggedUsers: taggedUsers,
               currentTaggedUserNames: taggedUserNames,
-              isEditMode: !!postidud
+              isEditMode: !!postidud,
+              selectedMedia: selectedMedia,
+              description: description,
             })}
           >
             <FastImage
@@ -822,40 +815,13 @@ const Postcontainer = ({ route }) => {
 export default Postcontainer;
 
 const styles = StyleSheet.create({
-  container: {
+  containerMain: {
     flex: 1,
-  },
-  profileImageWrapper: {
-    borderRadius: responsiveHeight(4),
-    width: responsiveWidth(12),
-    height: responsiveHeight(6),
-    top: responsiveHeight(0.5),
-    left: responsiveWidth(1.5),
-  },
-  profileImage: {
-    height: '100%',
-    width: '100%',
-    borderRadius: responsiveHeight(5),
-  },
-  imageContainer: {
-    flexDirection: 'row',
-    marginLeft: responsiveWidth(3),
-    marginTop: responsiveHeight(2),
-    backgroundColor: 'white',
-    borderRadius: responsiveHeight(5),
-    width: responsiveWidth(15),
-    height: responsiveHeight(7),
-    shadowColor: 'blue',
-    shadowOffset: { width: 0, height: 0.1 },
-    shadowOpacity: 0.8,
-    shadowRadius: 10,
-    elevation: 10,
   },
   userInfo: {
     flexDirection: 'column',
-    width: responsiveWidth(78),
-    left: responsiveWidth(5),
-    height: 70,
+    width: "80%",
+    marginLeft: 10
   },
   userName: {
     fontSize: responsiveHeight(2),
@@ -865,13 +831,9 @@ const styles = StyleSheet.create({
     color: 'black',
     fontWeight: '400',
   },
-  textInputWrapper: {
-    left: responsiveWidth(1.5),
-  },
   textInput: {
-    width: responsiveWidth(93),
     color: 'black',
-    paddingTop: 30,
+    marginTop: 30,
   },
 
   iconRow: {
@@ -879,8 +841,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
   iconWrapper: {
-    width: responsiveWidth(9),
-    height: responsiveHeight(4),
+    width: 40,
+    height: 40,
   },
 
   icon: {
@@ -897,6 +859,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignSelf: 'flex-end',
     marginRight: 10,
+    marginBottom: 80
   },
   postButtonText: {
     color: 'white',
@@ -921,6 +884,7 @@ const styles = StyleSheet.create({
     top: 10,
     right: 10,
     flexDirection: 'row',
+    gap: 10
   },
 
   removeImageIcon: {
@@ -1034,17 +998,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20
   },
-  ratingContainer: {
-    position: "absolute",
-    bottom: -5,
-    left: 0,
-    backgroundColor: "black",
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 3
-  },
+
   ratingText: {
     color: '#ffffff',
     fontSize: 12,
@@ -1054,4 +1008,51 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
   },
+  taggedUserNamesContainerMain: {
+    flexDirection: "row",
+    width: "100%",
+    flexWrap: "wrap",
+    marginLeft: 6,
+  },
+  taggedUserNamesContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E0F7FA',
+    borderRadius: 15,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    margin: 4,
+  },
+  taggedUsers: {
+    color: 'blue',
+    fontSize: responsiveHeight(2),
+    fontWeight: '500',
+  },
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  imageWrapper: {
+    position: 'relative',
+  },
+
+  profileImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+  },
+
+  ratingContainer: {
+    position: 'absolute',
+    bottom: -5,
+    left: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#000',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 12,
+  },
+
 });

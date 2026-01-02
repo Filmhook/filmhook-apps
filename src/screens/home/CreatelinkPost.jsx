@@ -21,7 +21,7 @@ import {
 import GetLocation from 'react-native-get-location';
 import { PERMISSIONS, request } from 'react-native-permissions';
 import privateAPI from '../../api/privateAPI';
-import { SkeletonList } from '../../components/SkeletonLoader';
+import { SkeletonLoader } from '../../components/SkeletonLoader';
 import { Images } from '../../constants/assetsImports';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
 import { usePostStore } from '../../state/zustand/usePostStore';
@@ -212,7 +212,7 @@ const CreateLinkPost = ({ route }) => {
         </View>
 
         {userLoading ? (
-          <SkeletonList count={10} />
+          <SkeletonLoader count={10} />
         ) : (
           <View style={styles.userInfo}>
             <View style={styles.avatarContainer}>

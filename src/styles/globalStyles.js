@@ -36,14 +36,13 @@ const globals = StyleSheet.create({
     textGray: {
         color: "gray"
     },
-    // flex_1: { flex: 1 },
+    flex_1: { flex: 1 },
     textWhite: {
         color: "white"
     },
     textRed: {
         color: "red"
     },
-
     max_w_40: { maxWidth: 40 },
     colorPrimary: { color: "#00A2E8" },
     colorSuccess: { color: 'green' },

@@ -10,12 +10,13 @@ import {
   Dimensions,
   FlatList,
   Image,
+  KeyboardAvoidingView,
   Linking,
   LogBox,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
-  Share,
   StyleSheet,
   Text,
   ToastAndroid,
@@ -28,6 +29,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import ImageViewer from 'react-native-image-zoom-viewer';
 import { TextInput } from 'react-native-paper';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import Share from 'react-native-share';
 import Sound from "react-native-sound";
 import Toast from 'react-native-toast-message';
 import privateAPI from '../../api/privateAPI';
@@ -48,8 +50,6 @@ import LongTextComponent from './../../components/LongTextComponent';
 import './../../legacy/Screens/i18n';
 import PostActions from './../home/PostActions';
 const { width, height } = Dimensions.get('window');
-
-const { width: screenWidth } = Dimensions.get('window');
 
 LogBox.ignoreLogs(["Failed to get size for image"]);
 const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, }) => {
@@ -148,7 +148,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     const likeSoundRef = useRef(null);
     useEffect(() => {
       likeSoundRef.current = new Sound(
-        'like_sound.mp3',
+        './../../assets/like_sound.mp3',
         Sound.MAIN_BUNDLE,
         error => {
           if (error) {
@@ -171,7 +171,8 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     return playLikeSound;
   };
 
-  const playLikeSound = useLikeSound()
+  const playLikeSound = useLikeSound();
+
   const handleLikePress = async (id, likeIds, reactionType = 'like') => {
     try {
       const response = await ReactServices.addLike("Post", postId, likeIds, loginUserId, reactionType);
@@ -197,7 +198,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
       console.log('✅ Shared Result:', result);
       if (result.success) {
         const response = await ShareServices.addShare(loginUserId, id);
-        console.log(response, "..........................")
         if (response?.status === 1) {
           setTimeout(() => {
             Toast.show({
@@ -636,7 +636,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     if (item.postFiles.length === 1) {
       const singleFile = item.postFiles[0];
       if (singleFile.filePath.endsWith("webm") || singleFile.filePath.endsWith(".mov")) {
-        setCarouselHeight(screenWidth * SINGLE_MEDIA_ASPECT_RATIO);
+        setCarouselHeight(width * SINGLE_MEDIA_ASPECT_RATIO);
         return;
       }
 
@@ -645,10 +645,10 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         (width, height) => {
           const aspectRatio = width / height;
           const calculatedHeight = responsiveWidth(100) / aspectRatio;
-          const maxHeight = Math.min(calculatedHeight, screenWidth * SINGLE_MEDIA_ASPECT_RATIO);
+          const maxHeight = Math.min(calculatedHeight, width * SINGLE_MEDIA_ASPECT_RATIO);
           setCarouselHeight(maxHeight);
         },
-        () => setCarouselHeight(screenWidth * SINGLE_MEDIA_ASPECT_RATIO)
+        () => setCarouselHeight(width * SINGLE_MEDIA_ASPECT_RATIO)
       );
       return;
     }
@@ -663,7 +663,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     }
 
     if (!hasImages) {
-      setCarouselHeight(screenWidth * MULTI_MEDIA_ASPECT_RATIO);
+      setCarouselHeight(width * MULTI_MEDIA_ASPECT_RATIO);
       return;
     }
 
@@ -674,7 +674,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
           (width, height) => {
             const aspectRatio = width / height;
             const calculatedHeight = responsiveWidth(100) / aspectRatio;
-            const maxHeight = Math.min(calculatedHeight, screenWidth * MULTI_MEDIA_ASPECT_RATIO);
+            const maxHeight = Math.min(calculatedHeight, width * MULTI_MEDIA_ASPECT_RATIO);
             setCarouselHeight(maxHeight);
           },
           () => { }
@@ -775,7 +775,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         </Pressable>
       )
       }
-    </View >
+    </View>
   );
 
   const handleMomentumScrollEnd = (event) => {
@@ -786,19 +786,12 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const viewPost = async (postId) => {
     try {
-      const storedId = await AsyncStorage.getItem('userId');
-      const uid = Number(storedId);
-      if (!uid) {
+      const userId = await getUserId();
+      if (!userId) {
         console.error("⚠️ Cannot send viewPost — no userId found");
         return;
       }
-
-      await privateAPI.post(
-        `/user/post/posts/${postId}/view`,
-        {
-          params: { userId: uid },
-        }
-      );
+      await privateAPI.post(`/user/post/posts/${postId}/view`, {}, { params: { userId } });
     } catch (error) {
       console.error('❌ Error viewing post:', error?.response?.data || error);
     }
@@ -1171,22 +1164,23 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
             </View>
           </View>
         </View>
-
-        <View>
-          <Modal
-            visible={isCommentVisible}
-            onRequestClose={closeCommentModal}
-            animationType='slide'
-            transparent
+        <Modal
+          visible={isCommentVisible}
+          onRequestClose={closeCommentModal}
+          animationType='slide'
+          transparent
+        >
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0} // adjust to your header height
+            style={globals.flex_1}
           >
-            <Pressable style={styles.actionSheetContainerMain}>
-              <View style={styles.modalContainer}>
-                <Pressable
-                  style={styles.closeButton}
-                  onPress={closeCommentModal}>
-                  <Feather name="x" size={20} color="red" />
-                </Pressable>
-                <View>
+            <Pressable style={styles.modalContainer} onPress={closeCommentModal}>
+              <View style={styles.modalContent}
+                onStartShouldSetResponder={() => true}
+                onTouchEnd={(e) => e.stopPropagation()}
+              >
+                <>
                   {loading ? (
                     <ActivityIndicator size="large" color="#00A2E8" />
                   ) : comments && comments.length > 0 ? (
@@ -1196,7 +1190,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   ) : (
                     <Text style={globals.textBlack}>{t("Nocomments")}</Text>
                   )}
-                </View>
+                </>
                 <View style={styles.postCommentsContainer}>
                   <TextInput
                     ref={commentInputRef}
@@ -1206,6 +1200,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                     placeholderTextColor="gray"
                     value={commentText}
                     onChangeText={setCommentText}
+                    textColor='black'
                   />
 
                   <TouchableOpacity
@@ -1214,94 +1209,95 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                       if (isEditing && activeCommentId) {
                         handleCommentUpdate(activeCommentId);
                       } else if (replyToCommentId) {
+                        // Send as reply
                         handleReplyPress(replyToCommentId);
-                        setReplyToCommentId(null);
+                        setReplyToCommentId(null); // Clear reply mode
                       } else {
+                        // Send as regular comment
                         handleCommentSubmit();
                       }
                     }}
                   >
-                    <Feather name="send" size={15} color="white" />
+                    <Feather name="send" size={20} color="white" />
                   </TouchableOpacity>
 
                 </View>
               </View>
             </Pressable>
-          </Modal>
+          </KeyboardAvoidingView>
+        </Modal>
+        <Modal
+          visible={modalVisible}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={closeModal}
+          style={styles.modalfullview}
+        >
+          <View style={styles.modalContainerImage}>
+            <TouchableOpacity style={styles.closeButton} onPress={closeModal}>
+              <Feather name='x' size={25} color="#00a2e8" />
+            </TouchableOpacity>
+            {selectedFileType === 'video' ? (
+              <RenderVideo
+                itemFile={selectedImage}
+                style={styles.renderVideo}
+                resizeMode="contain"
+                repeat={true}
+                views={view}
+              />
+            ) : (
+              <ImageViewer
+                imageUrls={[{ url: selectedImage }]}
+                enableSwipeDown={true}
+                onSwipeDown={closeModal}
+                backgroundColor="black"
+                style={styles.imageViewer}
+                renderIndicator={() => null}
+              />
+            )}
+          </View>
+        </Modal>
+        {commentActionButton && selectedCommentId && (
           <Modal
-            visible={modalVisible}
-            transparent={true}
-            animationType="fade"
-            onRequestClose={closeModal}
-            style={styles.modalfullview}
+            onRequestClose={() => setCommentActionButton(false)}
+            visible={commentActionButton}
+            animationType='slide'
+            transparent
           >
-            <View style={styles.modalContainerImage}>
-              <TouchableOpacity style={styles.closeButton} onPress={closeModal}>
-                <Feather name='x' size={25} color="#00a2e8" />
-              </TouchableOpacity>
-              {selectedFileType === 'video' ? (
-                <RenderVideo
-                  itemFile={selectedImage}
-                  style={styles.renderVideo}
-                  resizeMode="contain"
-                  repeat={true}
-                  views={view}
-                />
-              ) : (
-                <ImageViewer
-                  imageUrls={[{ url: selectedImage }]}
-                  enableSwipeDown={true}
-                  onSwipeDown={closeModal}
-                  backgroundColor="black"
-                  style={styles.imageViewer}
-                  renderIndicator={() => null}
-                />
-              )}
-            </View>
-          </Modal>
-          {commentActionButton && selectedCommentId && (
-            <Modal
-              onRequestClose={() => setCommentActionButton(false)}
-              visible={commentActionButton}
-              animationType='slide'
-              transparent
+            <Pressable
+              style={styles.actionSheetContainerMain}
+              onPress={() => setCommentActionButton(false)}
             >
-              <Pressable
-                style={styles.actionSheetContainerMain}
-                onPress={() => setCommentActionButton(false)}
-              >
-                <View style={styles.actionSheetContainer}>
-                  <Pressable
-                    style={styles.actionSheetButton}
-                    onPress={() => {
-                      const { comment: commentToEdit } = findComment(comments, selectedCommentId);
-                      if (commentToEdit) {
-                        setIsEditing(true);
-                        setActiveCommentId(commentToEdit.commentId);
-                        setCommentText(commentToEdit.content);
-                        commentInputRef?.current?.focus();
-                      }
-                      setCommentActionButton(false); // ✅ Use same state
-                    }}
-                  >
-                    <Text style={styles.actionSheetText}>Edit</Text>
-                  </Pressable>
+              <View style={styles.actionSheetContainer}>
+                <Pressable
+                  style={styles.actionSheetButton}
+                  onPress={() => {
+                    const { comment: commentToEdit } = findComment(comments, selectedCommentId);
+                    if (commentToEdit) {
+                      setIsEditing(true);
+                      setActiveCommentId(commentToEdit.commentId);
+                      setCommentText(commentToEdit.content);
+                      commentInputRef?.current?.focus();
+                    }
+                    setCommentActionButton(false); // ✅ Use same state
+                  }}
+                >
+                  <Text style={styles.actionSheetText}>Edit</Text>
+                </Pressable>
 
-                  <Pressable
-                    style={styles.actionSheetButton}
-                    onPress={() => {
-                      handleDeleteComment(selectedCommentId);
-                      setCommentActionButton(false);
-                    }}
-                  >
-                    <Text style={styles.actionSheetText}>Delete</Text>
-                  </Pressable>
-                </View>
-              </Pressable>
-            </Modal>
-          )}
-
-        </View>
+                <Pressable
+                  style={styles.actionSheetButton}
+                  onPress={() => {
+                    handleDeleteComment(selectedCommentId);
+                    setCommentActionButton(false);
+                  }}
+                >
+                  <Text style={styles.actionSheetText}>Delete</Text>
+                </Pressable>
+              </View>
+            </Pressable>
+          </Modal>
+        )}
         <View style={styles.divider} />
       </View>
     </>
@@ -1414,13 +1410,9 @@ const styles = StyleSheet.create({
     margin: 0,
   },
   modalContainer: {
-    padding: 12,
-    borderTopLeftRadius: 15,
-    borderTopRightRadius: 15,
-    borderWidth: 1,
-    height: "60%",
-    justifyContent: "flex-end",
-    backgroundColor: "white"
+    flex: 1,
+    justifyContent: 'flex-end', // This pushes content to the bottom
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
   },
   modalContainerImage: {
     backgroundColor: '#F3F3F3',
@@ -1446,19 +1438,18 @@ const styles = StyleSheet.create({
   commentInput: {
     backgroundColor: "#f2f2f2",
     position: "relative",
-    width: '90%',
+    width: '85%',
     borderRadius: 10,
-    color: "black",
-    height: 50
+    height: 50,
+
   },
   submitButton: {
     backgroundColor: "#00A2E8",
     padding: 10,
     borderRadius: 99,
-    width: 35
   },
   commentsScrollView: {
-    maxHeight: 380,
+    height: "100%",
   },
   commentItem: {
     width: "100%",
@@ -1606,7 +1597,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
   },
   postCommentHeader: {
     flexDirection: "row",
@@ -1701,6 +1692,14 @@ const styles = StyleSheet.create({
     top: '40%',
     left: '45%',
   },
+  modalContent: {
+    backgroundColor: 'white',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    padding: 20,
+    height: '70%',
+    justifyContent: "flex-end"
+  }
 });
 
 export default PostContainer;
