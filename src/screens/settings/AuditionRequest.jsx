@@ -23,7 +23,7 @@ import { Images } from '../../constants/assetsImports';
 
 const AuditionRequest = () => {
   const [userData, setUserData] = useState([]);
-  const [acceptanceDetails, setAcceptanceDetails] = useState([]);
+  const acceptanceDetails = [];
   const [modalVisible, setModalVisible] = useState(false);
 
   const renderItemModal = ({ item }) => (

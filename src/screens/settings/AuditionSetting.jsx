@@ -1,41 +1,39 @@
 import { StyleSheet, Text, TouchableOpacity, View, ScrollView } from 'react-native';
-import React, { useContext } from 'react';
+import React from 'react';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import { useNavigation } from '@react-navigation/native';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import Feather from '@react-native-vector-icons/feather';
 
 const AuditionSetting = () => {
   const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext);
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
-      <View style={[styles.header, { backgroundColor }]}>
-        <Text style={[styles.headerText, { color: color }]}>Audition</Text>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.headerText}>Audition</Text>
       </View>
       <ScrollView contentContainerStyle={styles.scrollViewContainer}>
         <TouchableOpacity
-          style={[styles.option, { backgroundColor }]}
+          style={styles.option}
           onPress={() => navigation.navigate('AuditionPostUserId')}
         >
-          <Text style={[styles.optionText, { color: color }]}>Post Info</Text>
+          <Text style={styles.optionText}>Post Info</Text>
           <View style={styles.iconContainer}>
-            <Feather name="chevron-right" color={color} size={30} />
+            <Feather name="chevron-right" size={30} />
           </View>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.option, { backgroundColor }]}
+          style={[styles.option, {  }]}
           onPress={() => navigation.navigate('AuditionRequest')}
         >
-          <Text style={[styles.optionText, { color: color }]}>Request</Text>
+          <Text style={styles.optionText}>Request</Text>
           <View style={styles.iconContainer}>
-            <Feather name="chevron-right" color={color} size={30} />
+            <Feather name="chevron-right" size={30} />
           </View>
         </TouchableOpacity>
       </ScrollView>

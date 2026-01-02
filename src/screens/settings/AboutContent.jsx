@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import React, { useContext } from 'react';
+import React from 'react';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -8,14 +8,12 @@ import {
 import { TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import FastImage from '@d11/react-native-fast-image';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from '../../constants/assetsImports';
 
 export default function AboutContent() {
-  const { backgroundColor, color } = useContext(ThemeContext);
   const navigation = useNavigation();
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
       <View style={styles.logoContainer}>
         <FastImage
           source={Images.FH_logos}
@@ -24,9 +22,9 @@ export default function AboutContent() {
         />
       </View>
       <View style={styles.body}>
-        <Text style={[styles.heading, { color: color }]}>Film-hook for Android {'\n'}</Text>
+        <Text style={styles.heading}>Film-hook for Android {'\n'}</Text>
 
-        <Text style={[styles.bodyTop, { color: color }]}>
+        <Text style={styles.bodyTop}>
           Version {'\n'}5(1.4) {'\n'}
           {'\n'}Film-hook and the Film-hook logos are trademarks of Film-hook. All rights reserved.
           {'\n'}

@@ -27,7 +27,8 @@ function EmptyListComponent({ loading, error }) {
 
 export default function TaggedPost() {
   const { backgroundColor } = useContext(ThemeContext);
-  const [pinnedPosts, setPinnedPosts] = useState([]);
+  const [, setPinnedPosts] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [pageNo, setPageNo] = useState('');
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);

@@ -28,6 +28,7 @@ export default function Postfeedcontainer() {
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(null);
+  // eslint-disable-next-line no-unused-vars
   const [pageNo, setPageNo] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState('');

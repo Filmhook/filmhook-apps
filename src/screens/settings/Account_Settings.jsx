@@ -19,23 +19,17 @@ const Account_Settings = () => {
   const [gender, setGender] = useState('');
   const [country, setCountry] = useState();
   const [state, setState] = useState();
-  const [district, setDistrict] = useState();
+  const [, setDistrict] = useState();
   const [workExperience, setworkExperience] = useState();
   const [workSchedule, setWorkSchedule] = useState('N/A');
   const [selectedDate, setSelectedDate] = useState(null);
 
-  const [userType, setuserType] = useState('');
   useEffect(() => {
     fetchData();
   }, []);
   const fetchData = async () => {
     try {
       const userId = await AsyncStorage.getItem('userId');
-      const value = await AsyncStorage.getItem('usertype');
-      if (value !== null) {
-        setuserType(value);
-      }
-      console.log('usertype:', value);
 
       const response = await privateAPI.get(`user/getUserByUserId?userId=${userId}`, {});
 

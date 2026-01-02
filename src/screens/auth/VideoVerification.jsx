@@ -1,35 +1,34 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import FontAwesome6Icon from 'react-native-vector-icons/FontAwesome6';
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { Camera, useCameraDevice } from 'react-native-vision-camera';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+// import { Camera, useCameraDevice } from 'react-native-vision-camera';
 
 
 const VideoVerificationScreen = ({ route }) => {
     const navigation = useNavigation();
     const [formData, setFormData] = useState(null);
-    const [position, setPosition] = useState('back');
-    const device = useCameraDevice(position);
+    // const [position, setPosition] = useState('back');
+    // const device = useCameraDevice(position);
     const cameraRef = useRef(null);
     const [recording, setRecording] = useState(false);
     const [paused, setPaused] = useState(false);
     const [recordSeconds, setRecordSeconds] = useState(0);
     const [showGuide, setShowGuide] = useState(false);
     const [recordState, setRecordState] = useState('idle');
-    const [savedVideoData, setSavedVideoData] = useState(null);
+    // const [savedVideoData, setSavedVideoData] = useState(null);
     const { email, password } = route?.params || {};
 
     const openGuide = () => setShowGuide(prev => !prev);
 
     useEffect(() => {
         (async () => {
-            const cameraPermission = await Camera.requestCameraPermission();
-            const micPermission = await Camera.requestMicrophonePermission();
-            console.log('Permissions:', cameraPermission, micPermission);
+            // const cameraPermission = await Camera.requestCameraPermission();
+            // const micPermission = await Camera.requestMicrophonePermission();
+            // console.log('Permissions:', cameraPermission, micPermission);
         })();
     }, []);
 
@@ -61,17 +60,17 @@ const VideoVerificationScreen = ({ route }) => {
         };
     }, [recording, paused]);
 
-    if (device == null) {
-        return (
-            <View style={styles.noCameraBox}>
-                <Text>No camera device</Text>
-            </View>
-        );
-    }
+    // if (device == null) {
+    //     return (
+    //         <View style={styles.noCameraBox}>
+    //             <Text>No camera device</Text>
+    //         </View>
+    //     );
+    // }
 
-    const toggleCamera = () => {
-        setPosition(prev => (prev === 'back' ? 'front' : 'back'));
-    };
+    // const toggleCamera = () => {
+    //     setPosition(prev => (prev === 'back' ? 'front' : 'back'));
+    // };
 
     const startVideoRecording = () => {
         if (!cameraRef.current) return;
@@ -80,7 +79,7 @@ const VideoVerificationScreen = ({ route }) => {
         setRecording(true);
         setPaused(false);
         setRecordState('recording');
-        setSavedVideoData(null);
+        // setSavedVideoData(null);
 
         cameraRef.current.startRecording({
             onRecordingFinished: async video => {
@@ -112,7 +111,7 @@ const VideoVerificationScreen = ({ route }) => {
                 setRecording(false);
                 setPaused(false);
                 setRecordState('idle');
-                setSavedVideoData(null);
+                // setSavedVideoData(null);
                 console.error('record error', error);
             },
         });
@@ -138,14 +137,14 @@ const VideoVerificationScreen = ({ route }) => {
 
     return (
         <View style={styles.mainContainer}>
-            <Camera
+            {/* <Camera
                 ref={cameraRef}
                 style={[StyleSheet.absoluteFill]}
                 device={device}
                 isActive={true}
                 video={true}
                 audio={true}
-            />
+            /> */}
 
             {/* Top timer placeholder */}
             <View style={styles.timerContainer}>
@@ -175,8 +174,10 @@ const VideoVerificationScreen = ({ route }) => {
 
             {/* Bottom buttons */}
             <View style={styles.bottomBar}>
-                <TouchableOpacity onPress={toggleCamera} style={styles.smallBtn}>
-                    <FontAwesome6Icon name="arrows-rotate" size={30} color="#000" />
+                <TouchableOpacity
+                    // onPress={toggleCamera}
+                    style={styles.smallBtn}>
+                    <FontAwesome name="arrows-rotate" size={30} color="#000" />
                 </TouchableOpacity>
 
                 <TouchableOpacity onPress={onRecordPress} style={styles.recordOuter}>
@@ -215,7 +216,7 @@ const VideoVerificationScreen = ({ route }) => {
 
                         {/* Code */}
                         <View style={styles.row}>
-                            <MaterialCommunityIcons name="keyboard" size={24} color="#000" style={styles.icon} />
+                            <MaterialIcons name="keyboard" size={24} color="#000" style={styles.icon} />
                             <View>
                                 <Text style={styles.itemTitle}>Code</Text>
                                 <Text style={styles.itemSub}>4 digit verification OTP</Text>
@@ -244,11 +245,11 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: 'black'
     },
-    noCameraBox: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center'
-    },
+    // noCameraBox: {
+    //     flex: 1,
+    //     justifyContent: 'center',
+    //     alignItems: 'center'
+    // },
     formContainer: {
         position: 'absolute',
         top: 80,

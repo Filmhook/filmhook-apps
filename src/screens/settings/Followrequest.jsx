@@ -1,15 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import privateAPI from '../../api/privateAPI';
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  SafeAreaView,
-  View,
+  FlatList,
+  Image,
+  StyleSheet,
   Text,
   TouchableOpacity,
-  Image,
-  FlatList,
-  StyleSheet,
+  View,
 } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import privateAPI from '../../api/privateAPI';
 
 export default function Followrequest() {
   const [response, setResponse] = useState('');
@@ -74,7 +74,7 @@ export default function Followrequest() {
   );
 
   return (
-    <SafeAreaView style={styles.container1}>
+    <SafeAreaProvider style={styles.container1}>
       <View style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.title}>Follow Requests</Text>
@@ -85,7 +85,7 @@ export default function Followrequest() {
           keyExtractor={item => item.toString()}
         />
       </View>
-    </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 

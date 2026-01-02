@@ -9,7 +9,7 @@ const LanguageSelector = () => {
   const [selectedLanguage, setSelectedLanguage] = useState({ name: 'English (US)', code: 'en' });
   const [searchQuery, setSearchQuery] = useState('');
   const [confirmedLanguage, setConfirmedLanguage] = useState('English (US)');
-  const { backgroundColor, color } = useContext(ThemeContext); // Access theme colors
+  const { backgroundColor, color } = useContext(ThemeContext);
   const languagesYouMayKnow = [
     { id: '1', name: 'English (US)', subtitle: 'English (US)', code: 'en' },
     { id: '2', name: 'हिंदी', subtitle: 'Hindi', code: 'hi' },

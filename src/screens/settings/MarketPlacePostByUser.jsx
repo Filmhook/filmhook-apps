@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -16,12 +16,10 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ThemeContext } from '../../theme/ThemeProvider';
 
 const MarketPlacePostByUser = () => {
   const [marketPlaces, setMarketPlaces] = useState([]);
   const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext);
   useEffect(() => {
     const fetchMarketPlaces = async () => {
       try {
@@ -74,9 +72,9 @@ const MarketPlacePostByUser = () => {
   );
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor }]}>
-      <View style={[styles.header, { backgroundColor }]}>
-        <Text style={[styles.headerT, { color: color }]}>Market Place</Text>
+    <ScrollView style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.headerT}>Market Place</Text>
       </View>
       <FlatList
         data={marketPlaces}

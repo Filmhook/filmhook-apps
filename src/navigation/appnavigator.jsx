@@ -194,7 +194,6 @@ import TaggedPost from '../screens/settings/TaggedPost';
 import TermsAndLegalPolicies from '../screens/settings/TermsAndLegalPolicies';
 import Termsofservice from '../screens/settings/Termsofservice';
 import TermsofUse from '../screens/settings/TermsofUse';
-import Verification_Issus from '../screens/settings/Verification_Issus';
 import UserProfile from "./../../src/legacy/Screens/UserProfile.jsx";
 // import Industry_Ack from './../../src/screens/auth/Acknowledgement.jsx';
 import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
@@ -298,7 +297,6 @@ export default function Appnavigator() {
         <Stack.Screen name="Help_Department" component={Help_Department} />
         <Stack.Screen name="Account_Settings" component={Account_Settings} />
         <Stack.Screen name="Login_and_Password" component={Login_and_Password} />
-        <Stack.Screen name="Verification_Issus" component={Verification_Issus} />
         <Stack.Screen name="Shooting_location" component={Shooting_location} />
         <Stack.Screen name="Market_Place" component={Market_Place} />
         <Stack.Screen name="App_language" component={App_language} />

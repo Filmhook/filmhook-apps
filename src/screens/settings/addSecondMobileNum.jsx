@@ -19,44 +19,15 @@ const AddSecondMobileNumber = () => {
   const [show, setShow] = useState(false);
   const [otp, setOtp] = useState('');
   const showOtpField = "false";
-  const { backgroundColor } = useContext(ThemeContext);   
-
-  // const ChangeNumber = async () => {
-  //   try {
-  //     const userId = await AsyncStorage.getItem('userId');
-
-  //     if (!newPhoneNumber) {
-  //       Alert.alert('Error', 'Please enter a phone number.');
-  //       return;
-  //     }
-  //     if (newPhoneNumber.length !== 10) {
-  //       Alert.alert('Error', 'Enter a valid number.');
-  //       return;
-  //     }
-
-  //     const response = await privateAPI.post('/user/addSecondaryMobileNo', {
-  //       flag: 1,
-  //       userId: userId,
-  //       phoneNumber: newPhoneNumber,
-  //     });
-
-  //     console.log('Number added', response.data);
-  //     Alert.alert('Success', response.data.message);
-  //     setShowOtpField(true);
-  //   } catch (error) {
-  //     console.log('Error:', error);
-  //     Alert.alert('Error', 'An error occurred while changing the number.');
-  //   }
-  // };
-
+  const { backgroundColor } = useContext(ThemeContext);
   const [phoneNumber, setPhoneNumber] = useState();
   const [code, setCode] = useState('');
+
   const fetchNumber = async () => {
     const userId = await AsyncStorage.getItem('userId');
     try {
       const response = await privateAPI.get(`/user/getUserByUserId?userId=${userId}`);
       if (response.data.status === 1) {
-        console.log('fetch mobile number');
         setPhoneNumber(response.data.data.phoneNumber);
         setCode(response.data.data.countryCode);
         setCountryCode(response.data.data.countryCode);
@@ -68,7 +39,6 @@ const AddSecondMobileNumber = () => {
   useEffect(() => {
     fetchNumber();
   }, [phoneNumber, code]);
-  console.log('mobile number ', phoneNumber);
 
   const ChangeNumberNew = async () => {
     try {
@@ -79,13 +49,12 @@ const AddSecondMobileNumber = () => {
         return;
       }
 
-      const response = await privateAPI.post('/user/updateSecondaryMobileNumber', {
+      await privateAPI.post('/user/updateSecondaryMobileNumber', {
         userId: userId,
         phoneNumber: newPhoneNumber,
         countryCode: countryCode,
       });
 
-      console.log('Number added', response.data);
       Alert.alert(
         'Success',
         'New Mobile Number update successfully',
@@ -101,30 +70,6 @@ const AddSecondMobileNumber = () => {
     }
   };
 
-  // const verifyOtp = async () => {
-  //   try {
-  //     const userId = await AsyncStorage.getItem('userId');
-  //     console.log('userotp', userId);
-  //     if (!otp) {
-  //       Alert.alert('Error', 'Please enter OTP.');
-  //       return;
-  //     }
-
-  //     const response = await privateAPI.post('user/verifyOtps', {
-  //       flag: 1,
-  //       userId: userId,
-  //       phoneNumber: newPhoneNumber,
-  //       otp: otp,
-  //     });
-
-  //     console.log('OTP verified', response.data);
-  //     Alert.alert('Success', 'OTP verified successfully');
-  //     // Navigate to another screen or perform other actions after OTP verification
-  //   } catch (error) {
-  //     console.log('Error:', error);
-  //     Alert.alert('Error', 'An error occurred while verifying OTP.');
-  //   }
-  // };
 
   return (
     <View style={[styles.container, { backgroundColor }]}>

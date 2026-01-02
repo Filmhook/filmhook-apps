@@ -25,6 +25,7 @@ const PinnedProfile = ({ onPress }) => {
   const [pinnedProfiles, setPinnedProfiles] = useState([]);
   const { backgroundColor, color } = useContext(ThemeContext);
   const [size, setSize] = useState(0);
+  // eslint-disable-next-line no-unused-vars
   const [error, setError] = useState('false')
 
   const navigation = useNavigation();
