@@ -1,6 +1,5 @@
 import React from 'react';
 import { ScrollView, Text, StyleSheet } from 'react-native';
-import { responsiveHeight } from 'react-native-responsive-dimensions';
 
 const Termsofservice = () => {
   return (
@@ -142,7 +141,7 @@ const Termsofservice = () => {
         regarding their personal information.13.Disclaimer of Liability
       </Text>
       <Text style={styles.subHeader}>12.Disclaimer of Liability</Text>
-      <Text style={{ fontSize: 16, lineHeight: 24, color: '#333', marginBottom: 25 }}>
+      <Text style={styles.text}>
         The site owner disclaims all responsibility for any illegal or unauthorized use of this
         site, including any actions by users that may contravene applicable laws. Users are solely
         responsible for ensuring their use of the site complies with all relevant legal
@@ -165,14 +164,14 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 10,
-    textAlign: 'center', // Centers the text horizontally
+    textAlign: 'center', 
     color: 'black',
   },
 
   subHeader: {
-    fontSize: 18, // Increased font size
+    fontSize: 18, 
     fontWeight: 'bold',
-    color: 'black', // Set color to black
+    color: 'black', 
     marginTop: 20,
     marginBottom: 5,
   },
@@ -181,4 +180,10 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: '#333',
   },
+  text: {
+    fontSize: 16,
+    lineHeight: 24,
+    color: '#333',
+    marginBottom: 25
+  }
 });

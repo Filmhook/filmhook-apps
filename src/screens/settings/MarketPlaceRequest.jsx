@@ -16,12 +16,8 @@ const MarketPlaceRequest = () => {
   const [buyingData, setBuyingData] = useState([]);
   const [sellingData, setSellingData] = useState([]);
   const { backgroundColor, color } = useContext(ThemeContext);
-  const token =
-    'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyTmFtZSI6Im1kZGluZXNoMTA4QGdtYWlsLmNvbSIsInVzZXJUeXBlIjoiSW5kdXN0cnkgVXNlciIsImlhdCI6MTczMDgxMzE2NSwiZXhwIjoxNzMwODE0MzY1fQ.RB7mhStNDZojCLFt8MnBdppUHSRRAJ2GOH3u0zmWGPJ6uI-uQUGiLnTz4CK4LlKeAX1xwqPjZleBgFd8h2ggAw'; // Replace with your actual token
-
-  useEffect(() => {
-    fetchData();
-  }, [selectedOption]);
+  
+  
 
   const fetchData = async () => {
     try {
@@ -40,6 +36,10 @@ const MarketPlaceRequest = () => {
       console.error('Error fetching data:', error);
     }
   };
+
+  useEffect(() => {
+    fetchData();
+  });
 
   const handleItemPress = data => {
     setSelectedItem(data);

@@ -7,13 +7,32 @@ import privateAPI from '../../api/privateAPI.js';
 import { ThemeContext } from '../../theme/ThemeProvider.jsx';
 import PostContainer from './../home/PostContainer.jsx';
 
+function EmptyListComponent({ loading, error }) {
+  if (loading) {
+    return <ActivityIndicator size="large" color="#0000ff" style={styles.loadingIndicator} />;
+  }
+  if (error) {
+    return (
+      <View style={styles.centeredContainer}>
+        <Text>Error: {error}</Text>
+      </View>
+    );
+  }
+  return (
+    <View style={styles.centeredContainer}>
+      <Text>No tagged post found.</Text>
+    </View>
+  );
+}
+
 export default function TaggedPost() {
   const { backgroundColor } = useContext(ThemeContext);
   const [pinnedPosts, setPinnedPosts] = useState([]);
+  const [pageNo, setPageNo] = useState('');
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(null);
-  const [error, setError] = useState('');
+  const error = '';
 
   const route = useRoute();
   const { PostId, notificationtype } = route.params || {};
@@ -56,12 +75,12 @@ export default function TaggedPost() {
 
   useEffect(() => {
     fetchPost();
-  }, []);
+  });
 
   const onRefresh = async () => {
     setIsRefreshing(true);
     setPageNo(1);
-    await fetchPosts(1, false);
+    await fetchPost(1, false);
     setIsRefreshing(false);
   };
 
@@ -77,7 +96,7 @@ export default function TaggedPost() {
 
   const viewabilityConfig = { itemVisiblePercentThreshold: 50 };
   return (
-    <View style={{ flex: 1, backgroundColor }}>
+    <View style={[styles.container, { backgroundColor }]}>
       <View style={styles.titleContainer}>
         <Text style={styles.title}>{getTitle()}</Text>
       </View>
@@ -96,40 +115,27 @@ export default function TaggedPost() {
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
-        ListEmptyComponent={() => {
-          return loading ? (
-            <ActivityIndicator size="large" color="#0000ff" style={{ marginTop: 20 }} />
-          ) : error ? (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <Text>Error: {error}</Text>
-            </View>
-          ) : (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <Text>No tagged post found.</Text>
-            </View>
-          );
-        }}
+        ListEmptyComponent={<EmptyListComponent loading={loading} error={error} />}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1
+  },
   titleContainer: {
-    backgroundColor: '#fff', // box background
+    backgroundColor: '#fff', 
     marginHorizontal: 15,
     marginVertical: 10,
-    borderRadius: 10, // smooth corners
+    borderRadius: 10, 
     paddingVertical: 5,
     paddingHorizontal: 15,
-
-    // Shadow for iOS
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
-
-    // Shadow for Android
     elevation: 5,
   },
 
@@ -138,5 +144,13 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '700',
     paddingBottom: 5,
+  },
+  loadingIndicator: {
+    marginTop: 20,
+  },
+  centeredContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

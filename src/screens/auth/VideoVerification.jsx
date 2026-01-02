@@ -1,50 +1,35 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
-import {
-    Platform,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View
-} from 'react-native';
-import { Camera, CameraCapture } from 'react-native-camera-kit';
-import { check, PERMISSIONS, RESULTS } from 'react-native-permissions';
-import Feather from 'react-native-vector-icons/Feather';
-import FontAwesome6 from 'react-native-vector-icons/FontAwesome6';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import FontAwesome6Icon from 'react-native-vector-icons/FontAwesome6';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { Camera, useCameraDevice } from 'react-native-vision-camera';
 
 
 const VideoVerificationScreen = ({ route }) => {
     const navigation = useNavigation();
     const [formData, setFormData] = useState(null);
+    const [position, setPosition] = useState('back');
+    const device = useCameraDevice(position);
     const cameraRef = useRef(null);
     const [recording, setRecording] = useState(false);
     const [paused, setPaused] = useState(false);
     const [recordSeconds, setRecordSeconds] = useState(0);
     const [showGuide, setShowGuide] = useState(false);
     const [recordState, setRecordState] = useState('idle');
+    const [savedVideoData, setSavedVideoData] = useState(null);
     const { email, password } = route?.params || {};
-    const [cameraType, setCameraType] = useState('back');
-    const [hasPermission, setHasPermission] = useState(false);
 
     const openGuide = () => setShowGuide(prev => !prev);
 
     useEffect(() => {
         (async () => {
-            const cam = await check(
-                Platform.OS === 'ios'
-                    ? PERMISSIONS.IOS.CAMERA
-                    : PERMISSIONS.ANDROID.CAMERA
-            );
-            const mic = await check(
-                Platform.OS === 'ios'
-                    ? PERMISSIONS.IOS.MICROPHONE
-                    : PERMISSIONS.ANDROID.RECORD_AUDIO
-            );
-            setHasPermission(
-                cam === RESULTS.GRANTED && mic === RESULTS.GRANTED
-            );
+            const cameraPermission = await Camera.requestCameraPermission();
+            const micPermission = await Camera.requestMicrophonePermission();
+            console.log('Permissions:', cameraPermission, micPermission);
         })();
     }, []);
 
@@ -76,55 +61,69 @@ const VideoVerificationScreen = ({ route }) => {
         };
     }, [recording, paused]);
 
-    if (!hasPermission) {
+    if (device == null) {
         return (
-            <View style={styles.cameraBox}>
-                <Text>Camera permission required</Text>
+            <View style={styles.noCameraBox}>
+                <Text>No camera device</Text>
             </View>
         );
     }
 
     const toggleCamera = () => {
-        setCameraType(prev =>
-            prev === 'back'
-                ? 'front'
-                : 'back'
-        );
-    };
-
-    const onVideoRecorded = async (videoPath) => {
-        const data = {
-            uri: videoPath,
-            durationSec: recordSeconds,
-        };
-
-        await AsyncStorage.setItem(
-            'lastRecordedVideo',
-            JSON.stringify(data)
-        );
-
-        setRecording(false);
-        setRecordState('idle');
-
-        navigation.navigate('RetakePage', {
-            videoUri: data.uri,
-            userId: route.params.userId,
-            email,
-            password,
-        });
+        setPosition(prev => (prev === 'back' ? 'front' : 'back'));
     };
 
     const startVideoRecording = () => {
+        if (!cameraRef.current) return;
+
         setRecordSeconds(0);
         setRecording(true);
         setPaused(false);
         setRecordState('recording');
+        setSavedVideoData(null);
+
+        cameraRef.current.startRecording({
+            onRecordingFinished: async video => {
+                setRecording(false);
+                setPaused(false);
+
+                const data = {
+                    path: video.path,
+                    durationSec: recordSeconds,
+                };
+
+
+                await AsyncStorage.setItem(
+                    'lastRecordedVideo',
+                    JSON.stringify(data),
+                );
+
+                console.log('Video recorded:', data.path);
+
+                setRecordState('idle');
+                navigation.navigate('RetakePage', {
+                    videoUri: data.path,
+                    userId: route.params.userId,
+                    email,
+                    password
+                });
+            },
+            onRecordingError: error => {
+                setRecording(false);
+                setPaused(false);
+                setRecordState('idle');
+                setSavedVideoData(null);
+                console.error('record error', error);
+            },
+        });
     };
 
-    const stopVideoRecording = () => {
-        setRecording(false);
-        setRecordState('idle');
+
+    const stopVideoRecording = async () => {
+        if (!cameraRef.current) return;
+        await cameraRef.current.stopRecording();
     };
+
 
     const onRecordPress = () => {
         if (recordState === 'idle') {
@@ -138,24 +137,15 @@ const VideoVerificationScreen = ({ route }) => {
     const ss = String(recordSeconds % 60).padStart(2, '0');
 
     return (
-        <View style={styles.container}>
+        <View style={styles.mainContainer}>
             <Camera
                 ref={cameraRef}
                 style={[StyleSheet.absoluteFill]}
-                cameraType={cameraType}
-                focusMode="on"
+                device={device}
+                isActive={true}
+                video={true}
+                audio={true}
             />
-
-            {recording && (
-                <CameraCapture
-                    style={StyleSheet.absoluteFill}
-                    cameraType={cameraType}
-                    video={true}
-                    audio={true}
-                    maxDuration={60}
-                    onVideoRecorded={onVideoRecorded}
-                />
-            )}
 
             {/* Top timer placeholder */}
             <View style={styles.timerContainer}>
@@ -166,25 +156,27 @@ const VideoVerificationScreen = ({ route }) => {
 
             {recording && formData && (
                 <View
-                    style={styles.recordingDiv}
+                    style={styles.formContainer}
                 >
-                    <Text style={styles.formText}>
+                    <Text style={styles.textOne}>
                         Hello, I'm {formData.name} from {formData.country}.
                     </Text>
-                    <Text style={styles.formText1}>
+                    <Text style={styles.textTwo}>
                         I work in {formData.industry} as a {formData.profession} specialized in {formData.subProfession},
                         and I have {formData.experience} years of experience.
                     </Text>
-                    <Text style={styles.verificationText}>
+                    <Text style={styles.textTwo}>
                         My verification code is [{formData.verificationCode}].
                     </Text>
                 </View>
             )}
 
+
+
             {/* Bottom buttons */}
             <View style={styles.bottomBar}>
                 <TouchableOpacity onPress={toggleCamera} style={styles.smallBtn}>
-                    <FontAwesome6 name="arrows-rotate" size={30} color="#000" />
+                    <FontAwesome6Icon name="arrows-rotate" size={30} color="#000" />
                 </TouchableOpacity>
 
                 <TouchableOpacity onPress={onRecordPress} style={styles.recordOuter}>
@@ -193,7 +185,7 @@ const VideoVerificationScreen = ({ route }) => {
                     )}
 
                     {recordState === 'recording' && (
-                        <View style={styles.recordInner} />
+                        <View style={styles.recordInner2} />
                     )}
 
                     {recordState === 'finished' && (
@@ -203,8 +195,10 @@ const VideoVerificationScreen = ({ route }) => {
                     )}
                 </TouchableOpacity>
 
+
+
                 <TouchableOpacity onPress={openGuide} style={styles.smallBtn}>
-                    <Feather name="book" size={28} color="#000" />
+                    <Ionicons name="book" size={28} color="#000" />
                 </TouchableOpacity>
                 {showGuide && (
                     <View style={styles.cardContainer}>
@@ -221,7 +215,7 @@ const VideoVerificationScreen = ({ route }) => {
 
                         {/* Code */}
                         <View style={styles.row}>
-                            <MaterialIcons name="keyboard" size={24} color="#000" style={styles.icon} />
+                            <MaterialCommunityIcons name="keyboard" size={24} color="#000" style={styles.icon} />
                             <View>
                                 <Text style={styles.itemTitle}>Code</Text>
                                 <Text style={styles.itemSub}>4 digit verification OTP</Text>
@@ -246,25 +240,16 @@ const VideoVerificationScreen = ({ route }) => {
 };
 
 const styles = StyleSheet.create({
-    container: {
+    mainContainer: {
         flex: 1,
         backgroundColor: 'black'
     },
-    cameraBox: {
+    noCameraBox: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center'
     },
-    timerContainer: {
-        position: 'absolute',
-        top: 40,
-        alignSelf: 'center',
-        backgroundColor: 'rgba(0,0,0,0.6)',
-        paddingHorizontal: 16,
-        paddingVertical: 6,
-        borderRadius: 20,
-    },
-    recordingDiv: {
+    formContainer: {
         position: 'absolute',
         top: 80,
         left: 16,
@@ -275,17 +260,26 @@ const styles = StyleSheet.create({
         zIndex: 10,
         elevation: 10,
     },
-    formText: {
+    textOne: {
         color: '#fff',
         fontSize: 16,
         fontWeight: 'bold',
         textAlign: 'center'
     },
-    formText1: {
+    textTwo: {
         color: '#fff',
         fontSize: 14,
         textAlign: 'center',
         marginTop: 4
+    },
+    timerContainer: {
+        position: 'absolute',
+        top: 40,
+        alignSelf: 'center',
+        backgroundColor: 'rgba(0,0,0,0.6)',
+        paddingHorizontal: 16,
+        paddingVertical: 6,
+        borderRadius: 20,
     },
     timerText: { color: '#fff', fontWeight: 'bold' },
     cardContainer: {
@@ -297,11 +291,21 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         padding: 16,
     },
-    verificationText: {
-        color: '#fff',
+    cardTitle: { fontWeight: 'bold', fontSize: 16, marginBottom: 8, color: 'black' },
+    row: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        marginBottom: 10,
+        columnGap: 5,
+    },
+    itemTitle: {
         fontSize: 14,
-        textAlign: 'center',
-        marginTop: 4
+        fontWeight: '600',
+        color: 'black'
+    },
+    itemSub: {
+        fontSize: 12,
+        color: '#555',
     },
     bottomBar: {
         position: 'absolute',
@@ -332,17 +336,30 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         elevation: 10,
     },
-    recordInner: {
-        width: 60,
-        height: 60,
-        borderRadius: 30,
-        backgroundColor: '#660000',
-    },
     recordInner1: {
         width: 60,
         height: 60,
         borderRadius: 30,
-        backgroundColor: '#fff',
+        backgroundColor: '#fff'
+    },
+    recordInner2: {
+        width: 60,
+        height: 60,
+        borderRadius: 30,
+        backgroundColor: '#660000'
+    },
+    tickContainer: {
+        width: 60,
+        height: 60,
+        borderRadius: 30,
+        backgroundColor: '#00C851',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    tickText: {
+        color: '#fff',
+        fontSize: 32,
+        fontWeight: 'bold',
     },
 
 });

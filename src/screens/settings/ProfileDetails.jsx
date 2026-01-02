@@ -1,16 +1,14 @@
-import { StyleSheet, Text, TouchableOpacity, View, ScrollView, Image } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, Image } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useNavigation } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
-// Reusable components
 const SectionHeader = ({ title, color }) => (
   <View style={styles.sectionHeader}>
     <Text style={[styles.sectionHeaderText, { color }]}>{title}</Text>
@@ -34,10 +32,8 @@ const InfoRowWithImage = ({ label, value, imageUri, color, backgroundColor }) =>
 );
 
 const ProfileDetails = () => {
-  const navigation = useNavigation();
   const { backgroundColor, color } = useContext(ThemeContext);
 
-  // Personal details state
   const [personalDetails, setPersonalDetails] = useState({
     height: '',
     weight: '',
@@ -65,7 +61,7 @@ const ProfileDetails = () => {
 
   useEffect(() => {
     fetchAllData();
-  }, []);
+  });
 
   const fetchAllData = async () => {
     await Promise.all([

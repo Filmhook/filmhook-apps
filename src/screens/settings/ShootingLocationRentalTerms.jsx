@@ -102,19 +102,14 @@ const ShootingLocationRentalTerms = () => {
 
       <Text style={styles.subHeader}>11. Changes to Terms</Text>
       <Text
-        style={{
-          fontSize: 16,
-          lineHeight: 24,
-          color: '#333',
-          marginBottom: 25,
-        }}
+        style={styles.text}
       >
         Updates: We may modify these Terms and Conditions at any time. Notice of changes will be
         provided, and your continued use of the platform constitutes acceptance of the revised
         terms. Contact Us If you have questions or need clarification on these Terms and Conditions,
         please contact our support team at:{' '}
         <TouchableOpacity onPress={() => openEmail('support@film-hookmediaapps.com')}>
-          <Text style={{ color: 'blue' }}>support@film-hookmediaapps.com</Text>
+          <Text style={styles.emailText}>support@film-hookmediaapps.com</Text>
         </TouchableOpacity>
       </Text>
     </ScrollView>
@@ -133,14 +128,14 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 10,
-    textAlign: 'center', // Centers the text horizontally
+    textAlign: 'center',
     color: 'black',
   },
 
   subHeader: {
-    fontSize: 18, // Increased font size
+    fontSize: 18,
     fontWeight: 'bold',
-    color: 'black', // Set color to black
+    color: 'black',
     marginTop: 20,
     marginBottom: 5,
   },
@@ -149,4 +144,13 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: '#333',
   },
+  text: {
+    fontSize: 16,
+    lineHeight: 24,
+    color: '#333',
+    marginBottom: 25,
+  },
+  emailText: {
+    color: 'blue'
+  }
 });

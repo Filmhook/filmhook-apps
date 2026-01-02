@@ -1,12 +1,12 @@
-import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React from 'react';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
+import Feather from '@react-native-vector-icons/feather';
 const TermsAndLegalPolicies = () => {
   const navigation = useNavigation();
 
@@ -43,305 +43,140 @@ const TermsAndLegalPolicies = () => {
   };
   return (
     <View style={styles.container}>
-      {/* <View style={{ width: "98%", height: responsiveHeight(9), backgroundColor: '#3B3B3C', borderRadius: responsiveHeight(1), marginTop: responsiveHeight(0.2), justifyContent: "center", left: responsiveWidth(1) }}>
-        <Text style={{ color: "white", fontSize: responsiveFontSize(3.5), fontWeight: "900", height: responsiveHeight(8), left: responsiveWidth(3), top: responsiveHeight(1) }}>Help And Support</Text>
-      </View> */}
       <View>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+          style={styles.privacyDiv}
           onPress={() => PrivacyPolicyLink()}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+            style={styles.privacyText}
           >
             Privacy Policy
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+            style={styles.privacyArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+          style={styles.termsDiv}
           onPress={() => TermConditionLink()}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+            style={styles.termsText}
           >
             Terms & Condition
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+          style={styles.privacyArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+        style={styles.privacyDiv}
           onPress={() => navigation.navigate('CookiesPolicy')}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+          style={styles.termsText}
           >
             Cookies Policy
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+          style={styles.privacyArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+        style={styles.privacyDiv} 
           onPress={() => navigation.navigate('TermsofUse')}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+          style={styles.termsText}
           >
             Terms of Use
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+          style={styles.privacyArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+        style={styles.privacyDiv}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+          style={styles.termsText}
             onPress={() => navigation.navigate('Termsofservice')}
           >
             Terms of Service
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+          style={styles.privacyArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+        style={styles.privacyDiv}
           onPress={() => navigation.navigate('MarketTermCondition')}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+          style={styles.termsText}
           >
             Market Terms & Condition
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+          style={styles.privacyArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+        style={styles.privacyDiv}
           onPress={() => navigation.navigate('ShootingLocationRentalTerms')}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+          style={styles.privacyText}
           >
             Shooting Location Terms & Condition
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+          style={styles.privacyArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+        style={styles.privacyDiv}
           onPress={() => navigation.navigate('PromotionTerms')}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+          style={styles.privacyText}
           >
             Promotion Terms & Condition
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+          style={styles.privacyArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+        style={styles.privacyDiv}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+          style={styles.termsText}
           >
             Audition Terms & Condition
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+          style={styles.privacyArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
       </View>
@@ -354,5 +189,42 @@ export default TermsAndLegalPolicies;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  privacyDiv: {
+    width: '97%',
+    height: responsiveHeight(6),
+    backgroundColor: '#3B3B3C',
+    borderRadius: responsiveHeight(1),
+    marginTop: responsiveHeight(1),
+    alignSelf: 'center',
+    justifyContent: 'center',
+  },
+  privacyText: {
+    color: 'white',
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '700',
+    left: responsiveWidth(3),
+    top: responsiveHeight(1.6),
+  },
+  privacyArrow: {
+    justifyContent: 'flex-start',
+    alignItems: 'flex-end',
+    bottom: responsiveHeight(1.7),
+  },
+  termsDiv: {
+    width: '97%',
+    height: responsiveHeight(6),
+    backgroundColor: '#3B3B3C',
+    borderRadius: responsiveHeight(1),
+    marginTop: responsiveHeight(1),
+    alignSelf: 'center',
+    justifyContent: 'center',
+  },
+  termsText: {
+    color: 'white',
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '700',
+    left: responsiveWidth(3),
+    top: responsiveHeight(1.6),
   },
 });

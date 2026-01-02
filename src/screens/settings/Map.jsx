@@ -21,6 +21,7 @@ import { Entypo } from '@react-native-vector-icons/entypo';
 import { TextInput } from 'react-native';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 const Map = () => {
   const mapViewRef = useRef(null);
   const [currentLocation, setCurrentLocation] = useState(null);
@@ -30,7 +31,6 @@ const Map = () => {
   const [search, setSearch] = useState('');
   const [filteredSearch, setFilteredSearch] = useState([]);
   const { backgroundColor, color } = useContext(ThemeContext);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [locationName, setLocationName] = useState('Fetching...');
 
   useEffect(() => {
@@ -62,23 +62,21 @@ const Map = () => {
               );
               const data = await response.json();
               if (data.status === 'OK' && data.results.length > 0) {
-                // Extract city + state from address components
                 let city = '';
                 let state = '';
                 const addressComponents = data.results[0].address_components;
                 addressComponents.forEach(comp => {
                   if (comp.types.includes('locality')) {
-                    city = comp.long_name; // e.g. Parle
+                    city = comp.long_name;
                   }
                   if (comp.types.includes('administrative_area_level_1')) {
-                    state = comp.long_name; // e.g. Maharashtra
+                    state = comp.long_name;
                   }
                 });
 
                 if (city && state) {
                   setLocationName(`${city}, ${state}`);
                 } else {
-                  // fallback to formatted address if city/state missing
                   setLocationName(data.results[0].formatted_address);
                 }
               } else {
@@ -124,7 +122,7 @@ const Map = () => {
       );
       setFilteredSearch(filtered);
     }
-  }, [search]);
+  }, [search, nearbyUsers]);
 
   const api = async () => {
     try {
@@ -187,7 +185,6 @@ const Map = () => {
           })
         }
       >
-        {/* Profile Image + Review (Industry only) */}
         <View style={styles.imageOuterContainer}>
           <View style={styles.imageWhiteWrapper}>
             <Image
@@ -196,7 +193,6 @@ const Map = () => {
             />
           </View>
 
-          {/* ⭐ Show review only for Industry Users */}
           {isIndustryUser && item.review != null && (
             <View style={styles.ratingContainer}>
               <Text style={styles.rating}> {item.review?.toFixed(1)}⭐</Text>
@@ -204,20 +200,16 @@ const Map = () => {
           )}
         </View>
 
-        {/* Text Info */}
         <View style={styles.textContainer}>
           <Text style={[styles.name, { color: color }]}>{item.userName}</Text>
 
-          {/* Industry → Show profession (if exists) */}
           {isIndustryUser && item.professionNames[0] ? (
             <Text style={[styles.role, { color: color }]}>{item.professionNames[0]}</Text>
           ) : null}
 
-          {/* Public → Always show "Public User" */}
           {isPublicUser && <Text style={[styles.role, { color: color }]}>Public User</Text>}
         </View>
 
-        {/* Distance + Rate */}
         <View style={styles.detailsContainer}>
           <Text style={[styles.distance, { color: color }]}>
             {item.distance} {item?.distanceUnit}
@@ -235,7 +227,6 @@ const Map = () => {
       ) : (
         <>
           <View style={styles.containertop}>
-            {/* Top row: Title + Location */}
             <View style={styles.topRow}>
               <Text style={styles.title}>
                 <Text style={styles.blue}>N</Text>ear to me
@@ -246,7 +237,6 @@ const Map = () => {
               </View>
             </View>
 
-            {/* Bottom row: Search */}
             <View style={styles.searchparant}>
               <View style={styles.searchContainer}>
                 <Entypo name="magnifying-glass" size={18} color="gray" style={styles.searchIcon} />
@@ -259,7 +249,7 @@ const Map = () => {
                 />
               </View>
 
-              <Image source={Images.filter_tickmark} style={{ width: 30, height: 30 }}></Image>
+              <Image source={Images.filter_tickmark} style={styles.tickImg} />
             </View>
           </View>
 
@@ -296,7 +286,7 @@ const Map = () => {
                   ) : (
                     <Image
                       source={Images.profile3d}
-                      style={{ width: 40, height: 40, borderRadius: 40 }}
+                      style={styles.profile3d}
                     />
                   )}
                 </View>
@@ -307,7 +297,7 @@ const Map = () => {
       )}
 
       <TouchableOpacity
-        style={{ top: '20%', position: 'absolute', left: 5 }}
+        style={styles.arrow}
         onPress={() => {
           navigation.goBack();
         }}
@@ -315,9 +305,9 @@ const Map = () => {
         <Ionicons name="arrow-back" size={30} color="#000" />
       </TouchableOpacity>
       <TouchableOpacity style={styles.centerButton} onPress={centerMapOnCurrentLocation}>
-        <MaterialCommunityIcons name="crosshairs-gps" size={30} color="#00A2E8" />
+        <MaterialIcons name="crosshairs-gps" size={30} color="#00A2E8" />
       </TouchableOpacity>
-      <View style={{ backgroundColor: 'white', flex: 1 }}>
+      <View style={styles.searchDiv}>
         <View>
           <FlatList data={filteredSearch} renderItem={renderItem} keyExtractor={item => item.id} />
         </View>
@@ -370,7 +360,6 @@ const styles = StyleSheet.create({
     borderBottomColor: '#ccc',
   },
 
-  // Outer layer → glow shadow
   imageOuterContainer: {
     width: 60,
     height: 60,
@@ -378,7 +367,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
 
-    // Light blue shadow
     shadowColor: '#00A2E8',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.9,
@@ -386,7 +374,6 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
 
-  // Middle layer → white padding
   imageWhiteWrapper: {
     width: 50,
     height: 50,
@@ -396,14 +383,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  // Actual image
   image: {
     width: 44,
     height: 44,
     borderRadius: 22,
   },
 
-  // Rating badge
   ratingContainer: {
     position: 'absolute',
     bottom: -3,
@@ -434,6 +419,10 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: 'gray',
   },
+  tickImg: {
+    width: 30,
+    height: 30
+  },
   detailsContainer: {
     flexDirection: 'column',
     justifyContent: 'center',
@@ -452,7 +441,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
 
-  // Row for Near to me + Location chip
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -510,4 +498,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: 'black',
   },
+  searchDiv: {
+    backgroundColor: 'white',
+    flex: 1
+  },
+  profile3d: {
+    width: 40,
+    height: 40,
+    borderRadius: 40
+  },
+  arrow: {
+    top: '20%',
+    position: 'absolute',
+    left: 5
+  }
 });

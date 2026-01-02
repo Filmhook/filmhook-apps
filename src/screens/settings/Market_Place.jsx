@@ -5,228 +5,103 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
-import { useNavigation } from '@react-navigation/native';
+import Feather from '@react-native-vector-icons/feather';
 
 const Market_Place = () => {
-  const navigation = useNavigation();
   return (
     <View style={styles.container}>
       <View
-        style={{
-          width: '98%',
-          height: responsiveHeight(9),
-          backgroundColor: '#3B3B3C',
-          borderRadius: responsiveHeight(1),
-          marginTop: responsiveHeight(0.2),
-          justifyContent: 'center',
-          left: responsiveWidth(1),
-        }}
+        style={styles.mainContainer}
       >
         <Text
-          style={{
-            color: 'white',
-            fontSize: responsiveFontSize(3.5),
-            fontWeight: '900',
-            height: responsiveHeight(8),
-            left: responsiveWidth(3),
-            top: responsiveHeight(1),
-          }}
+          style={styles.marketPlace}
         >
           Market Place
         </Text>
       </View>
       <View>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+          style={styles.bookingBox}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+            style={styles.bookingText}
           >
             Booking Issue
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+            style={styles.bookingArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+          style={styles.paymentBox}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+            style={styles.paymentText}
           >
             Payment Issue
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+            style={styles.bookingArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+          style={styles.fixBox}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+            style={styles.problemText}
           >
             Fix a Problem
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+          style={styles.bookingArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+        style={styles.fixBox}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+          style={styles.problemText}
           >
             Get Location Verified
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+          style={styles.bookingArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+        style={styles.fixBox}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+          style={styles.problemText}
           >
             Get Location Verified
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+          style={styles.bookingArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor: '#3B3B3C',
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+        style={styles.fixBox}
         >
           <Text
-            style={{
-              color: 'white',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+          style={styles.problemText}
           >
             Report a Problem
           </Text>
           <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
+          style={styles.bookingArrow}
           >
-            <FeatherIcon name="chevron-right" color="white" size={30} />
+            <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
       </View>
@@ -240,4 +115,74 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  mainContainer: {
+    width: '98%',
+    height: responsiveHeight(9),
+    backgroundColor: '#3B3B3C',
+    borderRadius: responsiveHeight(1),
+    marginTop: responsiveHeight(0.2),
+    justifyContent: 'center',
+    left: responsiveWidth(1),
+  },
+  marketPlace: {
+    color: 'white',
+    fontSize: responsiveFontSize(3.5),
+    fontWeight: '900',
+    height: responsiveHeight(8),
+    left: responsiveWidth(3),
+    top: responsiveHeight(1),
+  },
+  bookingBox: {
+    width: '97%',
+    height: responsiveHeight(6),
+    backgroundColor: '#3B3B3C',
+    borderRadius: responsiveHeight(1),
+    marginTop: responsiveHeight(1),
+    alignSelf: 'center',
+    justifyContent: 'center',
+  },
+  bookingText: {
+    color: 'white',
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '700',
+    left: responsiveWidth(3),
+    top: responsiveHeight(1.6),
+  },
+  bookingArrow: {
+    justifyContent: 'flex-start',
+    alignItems: 'flex-end',
+    bottom: responsiveHeight(1.7),
+  },
+  paymentBox: {
+    width: '97%',
+    height: responsiveHeight(6),
+    backgroundColor: '#3B3B3C',
+    borderRadius: responsiveHeight(1),
+    marginTop: responsiveHeight(1),
+    alignSelf: 'center',
+    justifyContent: 'center',
+  },
+  paymentText: {
+    color: 'white',
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '700',
+    left: responsiveWidth(3),
+    top: responsiveHeight(1.6),
+  },
+  fixBox: {
+    width: '97%',
+    height: responsiveHeight(6),
+    backgroundColor: '#3B3B3C',
+    borderRadius: responsiveHeight(1),
+    marginTop: responsiveHeight(1),
+    alignSelf: 'center',
+    justifyContent: 'center',
+  },
+  problemText: {
+    color: 'white',
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '700',
+    left: responsiveWidth(3),
+    top: responsiveHeight(1.6),
+  }
 });

@@ -8,48 +8,46 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useNavigation } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
 import { CountryPicker } from 'react-native-country-codes-picker';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from '../../constants/assetsImports';
 
 const AddSecondMobileNumber = () => {
-  const navigation = useNavigation();
   const [newPhoneNumber, setNewPhoneNumber] = useState('');
   const [countryCode, setCountryCode] = useState();
   const [show, setShow] = useState(false);
   const [otp, setOtp] = useState('');
-  const [showOtpField, setShowOtpField] = useState(false);
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const showOtpField = "false";
+  const { backgroundColor } = useContext(ThemeContext);   
 
-  const ChangeNumber = async () => {
-    try {
-      const userId = await AsyncStorage.getItem('userId');
+  // const ChangeNumber = async () => {
+  //   try {
+  //     const userId = await AsyncStorage.getItem('userId');
 
-      if (!newPhoneNumber) {
-        Alert.alert('Error', 'Please enter a phone number.');
-        return;
-      }
-      if (newPhoneNumber.length !== 10) {
-        Alert.alert('Error', 'Enter a valid number.');
-        return;
-      }
+  //     if (!newPhoneNumber) {
+  //       Alert.alert('Error', 'Please enter a phone number.');
+  //       return;
+  //     }
+  //     if (newPhoneNumber.length !== 10) {
+  //       Alert.alert('Error', 'Enter a valid number.');
+  //       return;
+  //     }
 
-      const response = await privateAPI.post('/user/addSecondaryMobileNo', {
-        flag: 1,
-        userId: userId,
-        phoneNumber: newPhoneNumber,
-      });
+  //     const response = await privateAPI.post('/user/addSecondaryMobileNo', {
+  //       flag: 1,
+  //       userId: userId,
+  //       phoneNumber: newPhoneNumber,
+  //     });
 
-      console.log('Number added', response.data);
-      Alert.alert('Success', response.data.message);
-      setShowOtpField(true);
-    } catch (error) {
-      console.log('Error:', error);
-      Alert.alert('Error', 'An error occurred while changing the number.');
-    }
-  };
+  //     console.log('Number added', response.data);
+  //     Alert.alert('Success', response.data.message);
+  //     setShowOtpField(true);
+  //   } catch (error) {
+  //     console.log('Error:', error);
+  //     Alert.alert('Error', 'An error occurred while changing the number.');
+  //   }
+  // };
 
   const [phoneNumber, setPhoneNumber] = useState();
   const [code, setCode] = useState('');
@@ -89,12 +87,12 @@ const AddSecondMobileNumber = () => {
 
       console.log('Number added', response.data);
       Alert.alert(
-        'Success', // Title of the alert
-        'New Mobile Number update successfully', // Message below the title
+        'Success',
+        'New Mobile Number update successfully',
         [
-          { text: 'OK', onPress: () => console.log('OK Pressed') }, // Button options
+          { text: 'OK', onPress: () => console.log('OK Pressed') },
         ],
-        { cancelable: false }, // Optional: prevent dismissal by tapping outside
+        { cancelable: false },
       );
       fetchNumber();
     } catch (error) {
@@ -103,53 +101,43 @@ const AddSecondMobileNumber = () => {
     }
   };
 
-  const verifyOtp = async () => {
-    try {
-      const userId = await AsyncStorage.getItem('userId');
-      console.log('userotp', userId);
-      if (!otp) {
-        Alert.alert('Error', 'Please enter OTP.');
-        return;
-      }
+  // const verifyOtp = async () => {
+  //   try {
+  //     const userId = await AsyncStorage.getItem('userId');
+  //     console.log('userotp', userId);
+  //     if (!otp) {
+  //       Alert.alert('Error', 'Please enter OTP.');
+  //       return;
+  //     }
 
-      const response = await privateAPI.post('user/verifyOtps', {
-        flag: 1,
-        userId: userId,
-        phoneNumber: newPhoneNumber,
-        otp: otp,
-      });
+  //     const response = await privateAPI.post('user/verifyOtps', {
+  //       flag: 1,
+  //       userId: userId,
+  //       phoneNumber: newPhoneNumber,
+  //       otp: otp,
+  //     });
 
-      console.log('OTP verified', response.data);
-      Alert.alert('Success', 'OTP verified successfully');
-      // Navigate to another screen or perform other actions after OTP verification
-    } catch (error) {
-      console.log('Error:', error);
-      Alert.alert('Error', 'An error occurred while verifying OTP.');
-    }
-  };
+  //     console.log('OTP verified', response.data);
+  //     Alert.alert('Success', 'OTP verified successfully');
+  //     // Navigate to another screen or perform other actions after OTP verification
+  //   } catch (error) {
+  //     console.log('Error:', error);
+  //     Alert.alert('Error', 'An error occurred while verifying OTP.');
+  //   }
+  // };
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <View style={[styles.formContainer, { backgroundColor }]}>
         <View style={styles.headerContainer}>
           <Image
-            style={{
-              height: responsiveHeight(25),
-              width: responsiveWidth(35),
-              alignSelf: 'center',
-            }}
+            style={styles.imgContainer}
             source={Images.FH_logos}
             resizeMode="stretch"
           />
         </View>
         <View
-          style={{
-            height: responsiveHeight(8),
-            width: responsiveWidth(89),
-            marginBottom: responsiveHeight(2),
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
+          style={styles.filmHookContainer}
         >
           <Image
             style={{ height: responsiveHeight(7), width: responsiveWidth(87) }}
@@ -157,7 +145,6 @@ const AddSecondMobileNumber = () => {
             resizeMode="stretch"
           />
         </View>
-        <View></View>
         <View style={styles.boxContent}>
           <ImageBackground
             style={styles.inputContainer}
@@ -165,13 +152,7 @@ const AddSecondMobileNumber = () => {
             resizeMode="stretch"
           >
             <Text
-              style={{
-                borderColor: 'black',
-                width: '90%',
-                fontSize: responsiveFontSize(2),
-                color: 'black',
-                fontWeight: '500',
-              }}
+              style={styles.codeText}
             >
               {code + ' ' + phoneNumber}
             </Text>
@@ -179,11 +160,7 @@ const AddSecondMobileNumber = () => {
         </View>
 
         <View
-          style={{
-            flexDirection: 'row',
-            width: responsiveWidth(85),
-            columnGap: responsiveWidth(3.5),
-          }}
+          style={styles.countryCode}
         >
           <TouchableOpacity onPress={() => setShow(true)}>
             <ImageBackground
@@ -192,13 +169,7 @@ const AddSecondMobileNumber = () => {
               resizeMode="stretch"
             >
               <Text
-                style={{
-                  color: 'gray',
-                  fontSize: responsiveFontSize(2),
-
-                  alignSelf: 'center',
-                  fontWeight: '500',
-                }}
+                style={styles.countryCodeText}
               >
                 {countryCode || `+${countryCode}`}
               </Text>
@@ -240,33 +211,12 @@ const AddSecondMobileNumber = () => {
 
         <CountryPicker
           show={show}
-          style={{
-            height: 20,
-            paddingLeft: 5,
-            modal: {
-              height: responsiveHeight(55),
-              backgroundColor: 'white',
-            },
-          }}
+          style={styles.countryPickerContainer}
           pickerButtonOnPress={item => {
             setCountryCode(item.dial_code);
             setShow(false);
           }}
         />
-
-        {/* {!showOtpField ? (
-                    <TouchableOpacity
-                        style={styles.resetButton}
-                        onPress={ChangeNumber}>
-                        <Text style={styles.resetButtonText}>Change Number</Text>
-                    </TouchableOpacity>
-                ) : (
-                    <TouchableOpacity
-                        style={styles.resetButton}
-                        onPress={verifyOtp}>
-                        <Text style={styles.resetButtonText}>Verify OTP</Text>
-                    </TouchableOpacity>
-                )} */}
         <TouchableOpacity style={styles.resetButton} onPress={ChangeNumberNew}>
           <Text style={styles.resetButtonText}>Change Number</Text>
         </TouchableOpacity>
@@ -286,6 +236,18 @@ const styles = StyleSheet.create({
   headerContainer: {
     height: responsiveHeight(25),
     width: responsiveWidth(35),
+  },
+  imgContainer: {
+    height: responsiveHeight(25),
+    width: responsiveWidth(35),
+    alignSelf: 'center',
+  },
+  filmHookContainer: {
+    height: responsiveHeight(8),
+    width: responsiveWidth(89),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   boxContent: {
     height: responsiveHeight(8),
@@ -320,10 +282,22 @@ const styles = StyleSheet.create({
     color: 'black',
     resizeMode: 'cover',
   },
-  header: {
-    color: '#3545ec',
-    fontFamily: 'Italic-trial',
-    fontSize: responsiveFontSize(3),
+  codeText: {
+    borderColor: 'black',
+    width: '90%',
+    fontSize: responsiveFontSize(2),
+    color: 'black',
+    fontWeight: '500',
+  },
+  countryCode: {
+    flexDirection: 'row',
+    width: responsiveWidth(85),
+    columnGap: responsiveWidth(3.5),
+  },
+  countryCodeText: {
+    color: 'gray',
+    fontSize: responsiveFontSize(2),
+    alignSelf: 'center',
     fontWeight: '500',
   },
   input: {
@@ -334,6 +308,14 @@ const styles = StyleSheet.create({
     color: 'black',
     fontWeight: '500',
   },
+  countryPickerContainer: {
+    height: 20,
+    paddingLeft: 5,
+    modal: {
+      height: responsiveHeight(55),
+      backgroundColor: 'white',
+    },
+  },
   formContainer: {
     width: '100%',
     backgroundColor: '#f5f5f5',
@@ -341,17 +323,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: responsiveHeight(3),
-  },
-  signInButtonText: {
-    color: 'blue',
-    fontSize: responsiveFontSize(2),
-    fontWeight: 'bold',
-    textDecorationLine: 'underline',
-  },
-  backTopic: {
-    color: 'black',
-    fontSize: responsiveFontSize(2),
-    fontWeight: '500',
   },
   resetButton: {
     backgroundColor: '#00A2E8',

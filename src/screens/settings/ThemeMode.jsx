@@ -11,7 +11,7 @@ export default function Thememode() {
     <View style={style.containerFive}>
       <Text style={style.text}>Dark mode</Text>
 
-      <Switch value={theme} onValueChange={toggleSwitch} style={{ marginTop: -25 }} />
+      <Switch value={theme} onValueChange={toggleSwitch} style={style.switch} />
     </View>
   );
 }
@@ -30,4 +30,7 @@ const style = StyleSheet.create({
     marginLeft: 20,
     marginTop: 20,
   },
+  switch: {
+    marginTop: -25
+  }
 });

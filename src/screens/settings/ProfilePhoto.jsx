@@ -10,7 +10,6 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 
-// Import the background image (fix for Metro Bundler)
 import { Images } from '../../constants/assetsImports';
 
 export default function Profilephoto() {
@@ -67,27 +66,26 @@ export default function Profilephoto() {
   return (
     <View style={styles.container}>
       <View style={{ width: responsiveWidth(28) }}>
-        <Text style={{ color: 'white', fontSize: responsiveFontSize(2.2) }}>{userType}</Text>
+        <Text style={styles.userTypeText}>{userType}</Text>
       </View>
 
       <ImageBackground
         source={Images.profilebg}
         style={styles.background}
         resizeMode="cover"
-        // key={filePath} // Ensure re-render when filePath changes
       >
         <TouchableOpacity style={styles.imgdiv} onPress={handleProfileNavigation}>
           {filePath ? (
             <FastImage
               source={{ uri: filePath }}
-              style={{ width: '100%', height: '100%' }}
+              style={styles.userImg}
               resizeMode={FastImage.resizeMode.stretch}
             />
           ) : (
             <FastImage
               source={Images.Filmhook_UserProfileNew}
               resizeMode={FastImage.resizeMode.stretch}
-              style={{ width: '100%', height: '100%' }}
+              style={styles.userImg}
             />
           )}
         </TouchableOpacity>
@@ -100,7 +98,6 @@ export default function Profilephoto() {
         </View>
       )}
 
-      {/* {userType === 'Industry User' && ( */}
       <View style={styles.filmCodeContainer}>
         <Text style={styles.filmCodeText}>ID : {filmCode}</Text>
       </View>
@@ -167,4 +164,12 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     fontSize: responsiveFontSize(2),
   },
+  userTypeText: {
+    color: 'white',
+    fontSize: responsiveFontSize(2.2)
+  },
+  userImg: {
+    width: '100%',
+    height: '100%'
+  }
 });

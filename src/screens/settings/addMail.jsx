@@ -15,13 +15,11 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useNavigation } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from '../../constants/assetsImports';
 
 const Addmail = () => {
-  const navigation = useNavigation();
   const [addMail, setAddMail] = useState('');
   const [otp, setOtp] = useState('');
   const [newOtp, setNewOtp] = useState('');
@@ -33,7 +31,7 @@ const Addmail = () => {
     verifyOtp: false,
     verifyNewOtp: false,
   });
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor } = useContext(ThemeContext);
   const SendOtp = async () => {
     setLoading({ ...loading, sendOtp: true });
     try {
@@ -49,7 +47,6 @@ const Addmail = () => {
         secondaryEmail: addMail,
       });
       setNewMail(response.data.newEmail);
-      console.log('Number added', response.data);
       Alert.alert('Success', response.data.oldEmailMessage);
       setShowOtpField(true);
     } catch (error) {
@@ -102,7 +99,6 @@ const Addmail = () => {
 
       console.log('New OTP verified', response.data);
       Alert.alert('Success', response.data.message);
-      // Navigate to another screen or perform other actions after new OTP verification
     } catch (error) {
       console.log('Error:', error);
       Alert.alert('Error', 'An error occurred while verifying new OTP.');
@@ -116,23 +112,13 @@ const Addmail = () => {
       <View style={[styles.formContainer, { backgroundColor }]}>
         <View style={styles.headerContainer}>
           <Image
-            style={{
-              height: responsiveHeight(25),
-              width: responsiveWidth(35),
-              alignSelf: 'center',
-            }}
+            style={styles.filmhookLogo}
             source={Images.FH_logos}
             resizeMode="stretch"
           />
         </View>
         <View
-          style={{
-            height: responsiveHeight(8),
-            width: responsiveWidth(89),
-            marginBottom: responsiveHeight(2),
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
+          style={styles.filmHookContainer}
         >
           <Image
             style={{ height: responsiveHeight(7), width: responsiveWidth(87) }}
@@ -246,6 +232,11 @@ const styles = StyleSheet.create({
     height: responsiveHeight(25),
     width: responsiveWidth(35),
   },
+  filmhookLogo: {
+    height: responsiveHeight(25),
+    width: responsiveWidth(35),
+    alignSelf: 'center',
+  },
   boxContent: {
     height: responsiveHeight(8),
     width: responsiveWidth(85.1),
@@ -266,12 +257,6 @@ const styles = StyleSheet.create({
     color: 'black',
     resizeMode: 'cover',
   },
-  header: {
-    color: '#3545ec',
-    fontFamily: 'Italic-trial',
-    fontSize: responsiveFontSize(3),
-    fontWeight: '500',
-  },
   input: {
     height: responsiveHeight(6),
     borderColor: 'black',
@@ -287,17 +272,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: responsiveHeight(3),
-  },
-  signInButtonText: {
-    color: 'blue',
-    fontSize: responsiveFontSize(2),
-    fontWeight: 'bold',
-    textDecorationLine: 'underline',
-  },
-  backTopic: {
-    color: 'black',
-    fontSize: responsiveFontSize(2),
-    fontWeight: '500',
   },
   resetButton: {
     backgroundColor: '#00A2E8',
@@ -320,6 +294,13 @@ const styles = StyleSheet.create({
     marginBottom: responsiveHeight(2),
     color: 'black',
   },
+  filmHookContainer: {
+    height: responsiveHeight(8),
+    width: responsiveWidth(89),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+  }
 });
 
 export default Addmail;

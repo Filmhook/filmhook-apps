@@ -1,4 +1,4 @@
-import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import React, { useContext } from 'react';
 import {
   responsiveFontSize,
@@ -12,21 +12,6 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from '../../constants/assetsImports';
 
 export default function AboutContent() {
-  const TermConditionLink = async () => {
-    const url = 'https://film-hookapps.com/terms-and-conditions';
-
-    try {
-      const supported = await Linking.canOpenURL(url);
-      if (supported) {
-        await Linking.openURL(url);
-      } else {
-        Alert.alert('Error', 'Cannot open the URL. Please try again later.');
-      }
-    } catch (error) {
-      Alert.alert('Error', 'Something went wrong. Please try again.');
-      console.error(error);
-    }
-  };
   const { backgroundColor, color } = useContext(ThemeContext);
   const navigation = useNavigation();
   return (
@@ -58,7 +43,6 @@ export default function AboutContent() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // justifyContent: 'center',
     alignItems: 'center',
     padding: responsiveWidth(5),
   },

@@ -13,27 +13,13 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const ShootingLocationUserId = ({ route }) => {
-  const [searchText, setSearchText] = useState('');
   const navigation = useNavigation();
   const colorAnimation = useRef(new Animated.Value(0)).current;
   const { backgroundColor, color: textColor } = useContext(ThemeContext); // Access theme colors
-  // const getFilteredLocations = () => {
-  //   if (!searchText.trim()) return shootingLocations;
-  //   let filteredResults = {};
-  //   Object.entries(shootingLocations).forEach(([state, locations]) => {
-  //     const filteredLocations = locations.filter(
-  //       (item) =>
-  //         item.title.toLowerCase().includes(searchText.toLowerCase()) ||
-  //         item.price.toLowerCase().includes(searchText.toLowerCase())
-  //     );
-  //     if (filteredLocations.length > 0) {
-  //       filteredResults[state] = filteredLocations;
-  //     }
-  //   });
-  //   return filteredResults;
-  // };
+
 
   useEffect(() => {
     const startAnimation = () => {
@@ -56,12 +42,7 @@ const ShootingLocationUserId = ({ route }) => {
     };
 
     startAnimation();
-  }, []);
-
-  const color = colorAnimation.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['#FF0000', '#0000FF'],
-  });
+  }, [colorAnimation]);
 
   const [locations, setLocations] = useState([]);
 
@@ -294,7 +275,7 @@ const ShootingLocationUserId = ({ route }) => {
             onRequestClose={() => closeMenu(item.id)}
           >
             <MenuItem onPress={() => handleDelete(item.id)}>
-              <Text style={{ color: 'black' }}>Delete</Text>
+              <Text style={styles.deleteText}>Delete</Text>
             </MenuItem>
           </Menu>
         </View>
@@ -321,40 +302,28 @@ const ShootingLocationUserId = ({ route }) => {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor }}>
-      {/* Loading Indicator */}
+    <ScrollView style={[styles.container, { backgroundColor }]}>
       {loading ? (
-        <ActivityIndicator size="large" color="#00A2E8" style={{ marginTop: 20 }} />
+        <ActivityIndicator size="large" color="#00A2E8" style={styles.activityIndicator} />
       ) : noPostsFound ? (
-        // No Posts Found View
-        <View style={{ alignItems: 'center', marginTop: 40 }}>
-          <Text style={{ fontSize: 16, color: '#777' }}>No properties found</Text>
+        <View style={styles.propertyDiv}>
+          <Text style={styles.propertyText}>No properties found</Text>
         </View>
       ) : (
-        // Properties List
         <>
           {Object.entries(locations).map(([industryName, props]) => {
             const indoorItems = props.filter(item => item.type === 'Indoor Shooting Location');
             const outdoorItems = props.filter(item => item.type === 'Outdoor Shooting Location');
 
             return (
-              <View key={industryName} style={{ paddingVertical: 5, paddingHorizontal: 15 }}>
-                {/* Industry Header */}
+              <View key={industryName} style={styles.industryContainer}>
                 <View style={styles.headerRow}>
                   <Text style={[styles.sectionTitle, { color: textColor }]}>{industryName}</Text>
-                  <TouchableOpacity
-                  // onPress={() =>
-                  //   navigation.navigate('ShootingLocationsFullView', {
-                  //     industryName,
-                  //     props,
-                  //   })
-                  // }
-                  >
+                  <TouchableOpacity>
                     <Text style={styles.seeAll}>See All</Text>
                   </TouchableOpacity>
                 </View>
 
-                {/* Indoor Section */}
                 {indoorItems.length > 0 && (
                   <>
                     <Text style={[styles.subSectionTitle, { color: textColor }]}>
@@ -371,7 +340,6 @@ const ShootingLocationUserId = ({ route }) => {
                   </>
                 )}
 
-                {/* Outdoor Section */}
                 {outdoorItems.length > 0 && (
                   <>
                     <Text style={[styles.subSectionTitle, { color: textColor }]}>
@@ -400,17 +368,15 @@ const ShootingLocationUserIdFullView = ({ route }) => {
   const { industryName, props = [] } = route.params;
   const navigation = useNavigation();
   const { backgroundColor, color: textColor } = useContext(ThemeContext);
-  // ✅ Add State for Search Text
   const [searchText, setSearchText] = useState('');
   const [likedItems, setLikedItems] = useState({});
   useEffect(() => {
-    // Create a mapping of propertyId => likedByUser
     const initialLikedMap = {};
     props.forEach(item => {
       initialLikedMap[item.id] = item.likedByUser || false;
     });
     setLikedItems(initialLikedMap);
-  }, [props]); // Run when props changes
+  }, [props]);
 
   const handleLike = async propertyId => {
     try {
@@ -431,7 +397,6 @@ const ShootingLocationUserIdFullView = ({ route }) => {
 
       console.log('✅ Like successful:', response.data);
 
-      // Toggle like/unlike
       setLikedItems(prev => ({
         ...prev,
         [propertyId]: !prev[propertyId],
@@ -441,46 +406,29 @@ const ShootingLocationUserIdFullView = ({ route }) => {
     }
   };
 
-  // ✅ Function to Filter Locations Based on Search Input
-  const getFilteredLocations = () => {
-    if (!searchText.trim()) return locations; // If no search text, return all locations
 
-    return locations.filter(
-      item =>
-        item.title.toLowerCase().includes(searchText.toLowerCase()) ||
-        item.price.toLowerCase().includes(searchText.toLowerCase()),
-    );
-  };
 
   return (
     <ScrollView style={{ backgroundColor }}>
-      {/* 🔹 Search Bar */}
       <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'center',
-          alignItems: 'center',
-          marginTop: responsiveHeight(1),
-        }}
+        style={styles.searchBarBox}
       >
         <View style={styles.searchBarfull}>
-          <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
+          <MaterialIcons name="search" size={20} color="gray" style={styles.icon} />
           <TextInput
             style={styles.input}
             placeholder="Search Locations"
             placeholderTextColor="gray"
             value={searchText}
-            onChangeText={setSearchText} // ✅ Update state
+            onChangeText={setSearchText}
           />
         </View>
       </View>
 
-      {/* 🔹 Display State Title */}
       <Text
         style={[styles.fullViewTitle, { color: textColor }]}
       >{`Shooting Locations in ${industryName}`}</Text>
 
-      {/* 🔹 Filtered List */}
       {props.map(item => (
         <TouchableOpacity
           key={item.id.toString()}
@@ -513,7 +461,6 @@ const ShootingLocationUserIdFullView = ({ route }) => {
           <Text style={[styles.location, { color: textColor }]}>📍{item.location}</Text>
           <Text style={[styles.price, { color: textColor }]}>
             {item.priceCustomerPay}
-            <Text style={styles.month}></Text>
           </Text>
         </TouchableOpacity>
       ))}
@@ -524,6 +471,16 @@ const ShootingLocationUserIdFullView = ({ route }) => {
 export { ShootingLocationUserId, ShootingLocationUserIdFullView };
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  activityIndicator: {
+    marginTop: 20
+  },
+  propertyDiv: {
+    alignItems: 'center',
+    marginTop: 40
+  },
   sectionTitle: {
     fontSize: responsiveFontSize(2.2),
     fontWeight: 'bold',
@@ -605,57 +562,6 @@ const styles = StyleSheet.create({
     color: '#4A80F0',
     marginTop: 8,
   },
-  month: {
-    fontWeight: 'normal',
-    color: '#666',
-  },
-  modalContainer: {
-    flex: 1,
-    backgroundColor: '#fff',
-    paddingTop: responsiveHeight(5),
-    paddingHorizontal: responsiveWidth(5),
-  },
-  modalTitle: {
-    fontSize: responsiveFontSize(3),
-    fontWeight: 'bold',
-    marginBottom: responsiveHeight(2),
-    textAlign: 'center',
-  },
-  fullCard: {
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    marginBottom: responsiveHeight(2),
-  },
-
-  closeButton: {
-    backgroundColor: '#00A2E8',
-    padding: responsiveHeight(2),
-    alignItems: 'center',
-  },
-  closeButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-  },
-  title: {
-    fontSize: responsiveFontSize(2),
-    fontWeight: 'bold',
-    color: '#333',
-    padding: responsiveWidth(2),
-    textAlign: 'center',
-  },
-
-  searchBar: {
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    height: responsiveHeight(5.5),
-    width: '53%',
-    backgroundColor: 'lightgray',
-    borderRadius: responsiveWidth(2),
-    paddingHorizontal: 7,
-    marginTop: 4,
-    columnGap: responsiveWidth(1),
-  },
   icon: {
     marginRight: responsiveWidth(2),
   },
@@ -670,27 +576,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     elevation: 3,
     alignItems: 'center',
-  },
-  fullImage: { width: '100%', height: 200, borderRadius: 10 },
-  floatingButton: {
-    borderRadius: responsiveWidth(2),
-    backgroundColor: 'white',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: '99%',
-    flexDirection: 'row',
-    width: '30%',
-  },
-  floatingButtonIcon: {
-    height: responsiveHeight(4),
-    width: responsiveWidth(9),
-  },
-  chatIconContainer: {
-    backgroundColor: 'white',
-    borderRadius: responsiveWidth(2),
-    padding: 8,
-    elevation: 5,
-    shadowColor: '#000',
   },
   searchBarfull: {
     flexDirection: 'row',
@@ -714,5 +599,22 @@ const styles = StyleSheet.create({
     top: 18,
     right: 5,
     zIndex: 10,
+  },
+  deleteText: {
+    color: 'black'
+  },
+  propertyText: {
+    fontSize: 16,
+    color: '#777'
+  },
+  industryContainer: {
+    paddingVertical: 5,
+    paddingHorizontal: 15
+  },
+  searchBarBox: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: responsiveHeight(1),
   },
 });

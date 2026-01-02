@@ -14,23 +14,18 @@ import {
 export default function Followrequest() {
   const [response, setResponse] = useState('');
 
-  const [userId, setUserId] = useState('');
 
   useEffect(() => {
     const fetchFollow = async () => {
       try {
         const userId = await AsyncStorage.getItem('userId');
         if (!userId) {
-          // console.error("userId is undefined");
           return;
         }
-        const id = userId;
-        // console.log("userid in the follow api", id);
         const response = await privateAPI.get(
           `friendRequest/getFriendRequest?userId=${userId}&friendRequestSenderStatus=pending`,
         );
         setResponse(response.data);
-        // console.log("response from the follow api", response.data);
       } catch (error) {
         console.error('error for the follow api', error);
       }
@@ -79,13 +74,10 @@ export default function Followrequest() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#f6f6f6' }}>
+    <SafeAreaView style={styles.container1}>
       <View style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.title}>Follow Requests</Text>
-          {/* <Text style={styles.subtitle}>
-            Lorem ipsum dolor sit amet consectetur.
-          </Text> */}
         </View>
         <FlatList
           data={response}
@@ -98,6 +90,10 @@ export default function Followrequest() {
 }
 
 const styles = StyleSheet.create({
+  container1: {
+    flex: 1,
+    backgroundColor: '#f6f6f6'
+  },
   containernew: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -137,11 +133,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#1d1d1d',
     marginBottom: 6,
-  },
-  subtitle: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#929292',
   },
   profile: {
     paddingVertical: 16,

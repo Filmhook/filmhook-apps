@@ -1,4 +1,4 @@
-import { Alert, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
   responsiveFontSize,
@@ -63,16 +63,11 @@ const ReportMail = () => {
   }, []);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor }}>
-      <View style={{ flex: 1, paddingVertical: responsiveHeight(2), backgroundColor }}>
-        <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+    <ScrollView style={[styles.container, { backgroundColor }]}>
+      <View style={[styles.mainContainer, { backgroundColor }]}>
+        <View style={styles.reportTextBox}>
           <Text
-            style={{
-              fontSize: responsiveFontSize(4),
-              fontWeight: '900',
-              color: color,
-              textDecorationLine: 'underline',
-            }}
+            style={[styles.reportText, { color: color }]}
           >
             Report Issues
           </Text>
@@ -90,14 +85,7 @@ const ReportMail = () => {
 
           <View style={{ marginTop: responsiveHeight(3) }}>
             <Text
-              style={{
-                flexDirection: 'row',
-                marginLeft: responsiveWidth(5),
-                color: color,
-                fontWeight: '500',
-                fontSize: responsiveHeight(3),
-                marginBottom: responsiveHeight(2),
-              }}
+              style={[styles.subjectText, { color: color }]}
             >
               Subject:
             </Text>
@@ -136,6 +124,22 @@ const ReportMail = () => {
 export default ReportMail;
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1
+  },
+  mainContainer: {
+    flex: 1,
+    paddingVertical: responsiveHeight(2),
+  },
+  reportTextBox: {
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  reportText: {
+    fontSize: responsiveFontSize(4),
+    fontWeight: '900',
+    textDecorationLine: 'underline',
+  },
   profileImageWrapper: {
     borderRadius: responsiveHeight(4),
     width: responsiveWidth(12),
@@ -178,8 +182,14 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(1.5),
     fontWeight: '600',
   },
+  subjectText: {
+    flexDirection: 'row',
+    marginLeft: responsiveWidth(5),
+    fontWeight: '500',
+    fontSize: responsiveHeight(3),
+    marginBottom: responsiveHeight(2),
+  },
   inputContainer: {
-    // borderWidth: 1.5,
     height: responsiveHeight(5),
     width: responsiveWidth(70),
     marginLeft: responsiveWidth(22),
@@ -201,7 +211,6 @@ const styles = StyleSheet.create({
     marginBottom: responsiveWidth(2),
   },
   multilineInputContainer: {
-    // borderWidth: 1.5,
     height: responsiveHeight(15),
     width: responsiveWidth(70),
     marginLeft: responsiveWidth(22),

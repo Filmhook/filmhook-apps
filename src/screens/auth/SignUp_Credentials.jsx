@@ -9,23 +9,6 @@ import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-nat
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
 
-const PasswordEyeIcon = ({ showPassword, onPress }) => (
-    <TouchableOpacity
-        onPress={onPress}
-        style={styles.createPasswordStyle}
-    >
-        <Image
-            source={showPassword ? Images.password_eye : Images.eye}
-            style={styles.passwordEyeIcon}
-            resizeMode="contain"
-        />
-    </TouchableOpacity>
-);
-
-// Wrapper component to pass props to icon
-const CreatePasswordIconWrapper = (props) => (
-    <PasswordEyeIcon showPassword={props.showPassword} onPress={props.onPress} />
-);
 
 const Signup_Credentials = () => {
     const navigation = useNavigation();
@@ -58,9 +41,15 @@ const Signup_Credentials = () => {
     const [industryLoading, setIndustryLoading] = useState(false);
     const handleEmailChange = text => setEmail(text);
     const handleOtpChange = text => setOtp(text);
-    const toggleCreatePassword = () => setShowCreatePassword(prev => !prev);
-    const toggleConfirmPassword = () => setShowConfirmPassword(prev => !prev);
     const [userId, setuserid] = useState("")
+
+    const toggleShowPassword = () => {
+        setShowPassword(!showPassword);
+    };
+    
+    const toggleShowConfirmPassword = () => {
+        setShowConfirmPassword(!showConfirmPassword)
+    };
 
     const {
         name: paramName,
@@ -440,35 +429,50 @@ const Signup_Credentials = () => {
 
                             <View style={styles.group}>
 
-                                <View style={[styles.boxContent1, validationErrors.propertyName ? styles.errorBorder : null]}>
+                                <View style={styles.boxContent1}>
                                     <TextInput
                                         mode="outlined"
                                         label="Create Password"
                                         activeOutlineColor="gray"
                                         placeholderTextColor="gray"
                                         outlineColor={validationErrors.propertyName ? 'red' : 'transparent'}
-                                        placeholder="Create Password"
                                         value={password}
                                         onChangeText={setPassword}
                                         maxLength={15}
+                                        style={styles.input1}
                                         secureTextEntry={!showCreatePassword}
-                                        right={
-                                            <TextInput.Icon
-                                                icon={PasswordEyeIcon}
-                                                forceTextInputFocus={false}
-                                            />
-                                        }
-                                        style={[styles.input1, validationErrors.propertyName ? styles.errorInput : null]}
+                                    // right={
+                                    //     <TextInput.Icon
+                                    //         icon={() => (
+                                    //             <TouchableOpacity
+                                    //                 onPress={toggleCreatePassword}
+                                    //                 style={styles.createPasswordStyle}
+                                    //             >
+                                    //                 <Image
+                                    //                     source={showCreatePassword ? Images.password_eye : Images.eye}
+                                    //                     style={styles.passwordEyeIcon}
+                                    //                 />
+                                    //             </TouchableOpacity>
+                                    //         )}
+                                    //         forceTextInputFocus={false}
+                                    //     />
+                                    // }
                                     />
                                     <TouchableOpacity
-                                        onPress={toggleCreatePassword}
-                                        style={styles.createPasswordStyle}
+                                        onPress={toggleShowPassword}
+                                        style={styles.showPassword}
                                     >
-                                        <Image
-                                            source={showCreatePassword ? Images.password_eye : Images.eye}
-                                            style={styles.passwordEyeIcon}
-                                            resizeMode="contain"
-                                        />
+                                        {showPassword ? (
+                                            <Image
+                                                source={Images.password_eye}
+                                                style={styles.eyeIcon}
+                                            />
+                                        ) : (
+                                            <Image
+                                                source={Images.eye}
+                                                style={styles.eyeIcon}
+                                            />
+                                        )}
                                     </TouchableOpacity>
                                 </View>
                             </View>
@@ -518,29 +522,55 @@ const Signup_Credentials = () => {
 
                             <View style={styles.group}>
 
-                                <View style={[styles.boxContent1, !passwordsMatch ? styles.errorBorder : null]}>
+                                <View style={styles.boxContent1}>
                                     <TextInput
-                                        placeholder="Confirm Password"
+                                        mode="outlined"
+                                        label="Confirm Password"
+                                        activeOutlineColor="gray"
+                                        placeholderTextColor="gray"
+                                        outlineColor={!passwordsMatch ? 'red' : 'transparent'}
                                         value={confirmPassword}
-                                        placeholderTextColor={'gray'}
                                         onChangeText={(text) => {
                                             setConfirmPassword(text);
                                             setPasswordsMatch(text === password);
                                         }}
+                                        style={styles.input1}
                                         secureTextEntry={!showConfirmPassword}
-                                        style={[styles.input1, !passwordsMatch ? styles.errorInput : null]}
-                                        maxLength={15}
+                                    // right={
+                                    //     <TextInput.Icon
+                                    //         icon={() => (
+                                    //             <TouchableOpacity
+                                    //                 onPress={toggleConfirmPassword}
+                                    //                 style={styles.confirmPasswordEye}
+                                    //             >
+                                    //                 <Image
+                                    //                     source={showConfirmPassword ? Images.password_eye : Images.eye}
+                                    //                     style={styles.eyeImg}
+                                    //                     resizeMode="contain"
+                                    //                 />
+                                    //             </TouchableOpacity>
+                                    //         )}
+                                    //         forceTextInputFocus={false}
+                                    //     />
+                                    // }
                                     />
                                     <TouchableOpacity
-                                        onPress={toggleConfirmPassword}
-                                        style={styles.confirmPasswordEye}
+                                        onPress={toggleShowConfirmPassword}
+                                        style={styles.showPassword}
                                     >
-                                        <Image
-                                            source={showConfirmPassword ? Images.password_eye : Images.eye}
-                                            style={styles.eyeImg}
-                                            resizeMode="contain"
-                                        />
+                                        {showPassword ? (
+                                            <Image
+                                                source={Images.password_eye}
+                                                style={styles.eyeIcon}
+                                            />
+                                        ) : (
+                                            <Image
+                                                source={Images.eye}
+                                                style={styles.eyeIcon}
+                                            />
+                                        )}
                                     </TouchableOpacity>
+
                                 </View>
                             </View>
 
@@ -734,6 +764,18 @@ const styles = StyleSheet.create({
         marginLeft: 15,
         marginRight: 15
     },
+    showPassword: {
+        position: 'absolute',
+        right: responsiveWidth(6),
+        height: responsiveHeight(2.8),
+        width: responsiveWidth(7),
+        top: 20,
+    },
+    eyeIcon: {
+        width: '100%',
+        height: '100%',
+        tintColor: '#00a2e8'
+    },
     headerImgContainer: {
         height: responsiveHeight(7.5),
         width: responsiveWidth(85),
@@ -860,17 +902,6 @@ const styles = StyleSheet.create({
         backgroundColor: 'transparent',
         outlineStyle: { borderRadius: 8 },
     },
-    confirmPasswordEye: {
-        height: 24,
-        width: 24,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    eyeImg: {
-        width: '100%',
-        height: '100%',
-        tintColor: '#00a2e8'
-    },
     passwordText: {
         fontWeight: '600',
         color: '#000',
@@ -923,17 +954,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         marginTop: 10
-    },
-    createPasswordStyle: {
-        height: 24,
-        width: 24,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    passwordEyeIcon: {
-        width: '100%',
-        height: '100%',
-        tintColor: '#00a2e8'
     },
     flag: {
         fontSize: responsiveFontSize(2.3),

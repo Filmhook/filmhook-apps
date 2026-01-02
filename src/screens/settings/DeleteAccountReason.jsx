@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useState } from 'react';
 import { ImageBackground, Text, TouchableOpacity } from 'react-native';
 import { Image } from 'react-native';
-import { View, TextInput, Button, Alert, StyleSheet } from 'react-native';
+import { View, TextInput, Alert, StyleSheet } from 'react-native';
 
 import {
   responsiveFontSize,
@@ -20,7 +20,6 @@ const DeleteAccountReason = () => {
   const sendDeleteReason = async () => {
     const userId = await AsyncStorage.getItem('userId');
     const url = 'https://filmhook.annularprojects.com/filmhook-0.1/user/saveDeleteReason';
-    const token = 'your-bearer-token'; // Replace this with your actual Bearer token
     const body = {
       userId: userId,
       deleteReason: reason,
@@ -29,7 +28,6 @@ const DeleteAccountReason = () => {
     try {
       const response = await privateAPI.post(url, body);
 
-      // Check if the status code is 200
       if (response.status === 200) {
         Alert.alert('Success', 'Reason has been sent to Admin.');
         navigation.goBack('Tabbar');
@@ -48,23 +46,13 @@ const DeleteAccountReason = () => {
         <View style={styles.formContainer}>
           <View style={styles.headerContainer}>
             <Image
-              style={{
-                height: responsiveHeight(25),
-                width: responsiveWidth(35),
-                alignSelf: 'center',
-              }}
+              style={styles.image}
               source={Images.FH_logos}
               resizeMode="stretch"
             />
           </View>
           <View
-            style={{
-              height: responsiveHeight(8),
-              width: responsiveWidth(89),
-              marginBottom: responsiveHeight(2),
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
+            style={styles.imgContainer}
           >
             <Image
               style={{ height: responsiveHeight(7), width: responsiveWidth(87) }}
@@ -73,8 +61,8 @@ const DeleteAccountReason = () => {
             />
           </View>
 
-          <View style={{ borderColor: 'black', width: '85%', height: '8%' }}>
-            <Text style={{ color: 'black', fontSize: responsiveFontSize(2), fontWeight: '500' }}>
+          <View style={styles.deleteSection}>
+            <Text style={styles.reasonText}>
               Reason for Deleting your account
             </Text>
           </View>
@@ -105,22 +93,36 @@ const DeleteAccountReason = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // justifyContent: 'center',
     alignItems: 'center',
-    //padding: responsiveWidth(3),
     backgroundColor: '#f5f5f5',
-
     width: '100%',
     height: '100%',
   },
   headerContainer: {
-    // flexDirection: 'row',
-    // alignSelf: 'center',
-    // borderWidth:1,
-    //bottom:responsiveHeight(5),
-
     height: responsiveHeight(25),
     width: responsiveWidth(35),
+  },
+  image: {
+    height: responsiveHeight(25),
+    width: responsiveWidth(35),
+    alignSelf: 'center',
+  },
+  imgContainer: {
+    height: responsiveHeight(8),
+    width: responsiveWidth(89),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  deleteSection: {
+    borderColor: 'black',
+    width: '85%',
+    height: '8%'
+  },
+  reasonText: {
+    color: 'black',
+    fontSize: responsiveFontSize(2),
+    fontWeight: '500'
   },
   boxContent: {
     height: responsiveHeight(8),
@@ -137,77 +139,43 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    //marginBottom: responsiveHeight(2),
-
-    //borderWidth: responsiveWidth(0.4),
-    //paddingHorizontal: responsiveWidth(8),
-    // borderRadius: responsiveWidth(1),
     height: responsiveHeight(8.4),
     width: responsiveWidth(86.7),
-
     margin: responsiveWidth(1),
     color: 'black',
     resizeMode: 'cover',
   },
 
-  header: {
-    color: '#3545ec',
-    fontFamily: 'Italic-trial',
-    fontSize: responsiveFontSize(3),
-    fontWeight: '500',
-  },
   input: {
     height: responsiveHeight(6),
     borderColor: 'black',
     width: '90%',
     fontSize: responsiveFontSize(2),
-    // right: responsiveWidth(2),
     color: 'black',
     fontWeight: '500',
   },
   formContainer: {
     width: '100%',
-    // height: '60%',
-    // padding: responsiveWidth(3),
     backgroundColor: '#f5f5f5',
     borderRadius: responsiveWidth(5),
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: responsiveHeight(3),
-    //  paddingTop: 0,
-    // bottom:responsiveHeight(2)
-    // borderWidth:1
-  },
-  signInButtonText: {
-    color: 'blue',
-    fontSize: responsiveFontSize(2),
-    fontWeight: 'bold',
-    textDecorationLine: 'underline',
-  },
-  backTopic: {
-    color: 'black',
-    fontSize: responsiveFontSize(2),
-    fontWeight: '500',
   },
   resetButton: {
     backgroundColor: '#00A2E8',
-    borderRadius: responsiveWidth(2),
     padding: responsiveWidth(2),
-
     justifyContent: 'center',
     alignItems: 'center',
     top: responsiveHeight(2),
     marginTop: responsiveHeight(2),
     width: responsiveWidth(40),
-
     borderRadius: responsiveWidth(3),
-    // height: responsiveHeight(6),
   },
   resetButtonText: {
     color: 'white',
     fontSize: responsiveFontSize(2.3),
     fontWeight: 'bold',
-    textAlign: '',
   },
 });
 export default DeleteAccountReason;

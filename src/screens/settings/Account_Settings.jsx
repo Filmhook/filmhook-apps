@@ -5,29 +5,23 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
-import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import privateAPI from '../../api/privateAPI';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { TextInput } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { Pressable } from 'react-native';
-import { Icon } from 'react-native-paper';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 const Account_Settings = () => {
-  const navigation = useNavigation();
   const { backgroundColor, color } = useContext(ThemeContext);
   const [isEditing, setIsEditing] = useState(false);
-  //const [dob, setDob] = useState('131');
   const [gender, setGender] = useState('');
   const [country, setCountry] = useState();
   const [state, setState] = useState();
   const [district, setDistrict] = useState();
   const [workExperience, setworkExperience] = useState();
   const [workSchedule, setWorkSchedule] = useState('N/A');
-  const [dob, setDob] = useState('');
   const [selectedDate, setSelectedDate] = useState(null);
 
   const [userType, setuserType] = useState('');
@@ -37,7 +31,6 @@ const Account_Settings = () => {
   const fetchData = async () => {
     try {
       const userId = await AsyncStorage.getItem('userId');
-      const jwt = await AsyncStorage.getItem('jwt');
       const value = await AsyncStorage.getItem('usertype');
       if (value !== null) {
         setuserType(value);
@@ -57,7 +50,6 @@ const Account_Settings = () => {
       setWorkSchedule(user.bookingAvailableDate);
     } catch (error) {
       const customError = 'usertype not get from AsyncStorage';
-      // console.log(error,"usertype not get from AsyncStorage")
 
       console.log('Error', customError);
     }
@@ -65,14 +57,13 @@ const Account_Settings = () => {
 
   const handleUpdatePersonalInfo = async () => {
     const userId = await AsyncStorage.getItem('userId');
-    const jwt = await AsyncStorage.getItem('jwt');
 
     console.log('updatebiograt', userId, gender, country, state, workExperience);
     console.log(selectedDate);
     const url = 'user/updateBiographyDetails';
     const requestBody = {
       userId: userId,
-      dob: selectedDate, // Format dob as 'yyyy-mm-dd'
+      dob: selectedDate,
       gender: gender,
       livingPlace: state,
       birthPlace: country,
@@ -80,7 +71,7 @@ const Account_Settings = () => {
     };
 
     try {
-      const response = await privateAPI.put(url, requestBody, {
+      await privateAPI.put(url, requestBody, {
         headers: {
           'Content-Type': 'application/json',
         },
@@ -125,7 +116,7 @@ const Account_Settings = () => {
         const response = await privateAPI.post('user/getUserId', {
           userId: userId,
         });
-        data = response.data.data;
+        const data = response.data.data;
         const firstname = data.firstName;
         const lastname = data.lastName;
         const username = data.userName;
@@ -133,7 +124,6 @@ const Account_Settings = () => {
         setUserName(username);
         setFirstName(firstname);
         setLastName(lastname);
-        // console.log('username fectched successfully', data.firstName);
       } catch (err) {
         console.log('error fetching username ', err);
       }
@@ -141,9 +131,6 @@ const Account_Settings = () => {
     fetchUserName();
   }, []);
 
-  const editUserName = async () => {
-    setEditing(true);
-  };
   const openEditModal = () => setEditing(true);
   const closeEditModal = () => setEditing(false);
 
@@ -157,7 +144,7 @@ const Account_Settings = () => {
       });
       const name = updateResponse.data.data.name;
       setUserName(name);
-      setEditing(false); // Close editing mode after successful update
+      setEditing(false);
     } catch (error) {
       console.log('Error updating the name', error);
     }
@@ -189,62 +176,34 @@ const Account_Settings = () => {
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <View
-        style={{
-          width: '98%',
-          height: responsiveHeight(9),
-          backgroundColor,
-          borderRadius: responsiveHeight(1),
-          marginTop: responsiveHeight(0.2),
-          justifyContent: 'center',
-          left: responsiveWidth(1),
-        }}
+        style={styles.mainContainer}
       >
         <Text
-          style={{
-            color: color,
-            fontSize: responsiveFontSize(3.5),
-            fontWeight: '900',
-            height: responsiveHeight(8),
-            left: responsiveWidth(3),
-            top: responsiveHeight(1),
-          }}
+          style={styles.header}
         >
           Account Settings
         </Text>
       </View>
       <View>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor,
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+          style={styles.biographyText}
         >
           <Text
-            style={{
-              color: color,
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-            }}
+            style={styles.biographyHeading}
           >
             Biography
           </Text>
         </TouchableOpacity>
 
-        <View style={{ alignSelf: 'flex-end' }}>
+        <View style={styles.editBox}>
           {isEditing ? null : (
-            <TouchableOpacity onPress={() => setIsEditing(true)} style={{ color: 'black' }}>
+            <TouchableOpacity onPress={() => setIsEditing(true)} style={styles.editText}>
               <Text style={[styles.editButton, { color }]}>Edit</Text>
             </TouchableOpacity>
           )}
 
           {isEditing && (
-            <TouchableOpacity onPress={handleUpdatePersonalInfo} style={{ color: 'black' }}>
+            <TouchableOpacity onPress={handleUpdatePersonalInfo} style={styles.editText} >
               <Text style={[styles.editButton, { color }]}>Save</Text>
             </TouchableOpacity>
           )}
@@ -252,25 +211,11 @@ const Account_Settings = () => {
 
         {/* Name */}
         <View
-          style={{
-            flexDirection: 'row',
-            backgroundColor,
-            width: '97%',
-            height: responsiveHeight(6),
-            marginTop: responsiveHeight(1),
-            borderRadius: responsiveHeight(1),
-            marginLeft: responsiveWidth(1.5),
-          }}
+          style={styles.nameField}
         >
-          <View style={{ justifyContent: 'flex-start', alignItems: 'flex-start', width: '42%' }}>
+          <View style={styles.nameFieldView}>
             <Text
-              style={{
-                color: color,
-                fontWeight: '700',
-                fontSize: responsiveFontSize(2.5),
-                top: responsiveHeight(1.2),
-                paddingLeft: responsiveWidth(2),
-              }}
+              style={styles.nameText}
             >
               Name
             </Text>
@@ -314,12 +259,7 @@ const Account_Settings = () => {
           ) : (
             <TouchableOpacity onPress={openEditModal} style={styles.nameEditButton}>
               <Text
-                style={{
-                  color: color,
-                  fontWeight: '700',
-                  fontSize: responsiveFontSize(2),
-                  top: responsiveHeight(1.5),
-                }}
+                style={styles.userName}
               >
                 {userName}
               </Text>
@@ -331,7 +271,7 @@ const Account_Settings = () => {
         <View style={styles.infoRow}>
           <Text style={styles.infoLabel}>D O B</Text>
           {isEditing ? (
-            <Pressable style={{ flex: 1 }} onPress={showDatePicker}>
+            <Pressable style={styles.calender} onPress={showDatePicker}>
               <TextInput style={styles.infoInput} value={selectedDate} editable={false} />
             </Pressable>
           ) : (
@@ -354,12 +294,7 @@ const Account_Settings = () => {
             <Picker
               selectedValue={gender}
               onValueChange={itemValue => setGender(itemValue)}
-              style={{
-                flex: 1,
-                backgroundColor: '#3B3B3C',
-                color: 'white',
-                fontSize: responsiveFontSize(2),
-              }}
+              style={styles.genderPicker}
             >
               <Picker.Item label="Male" value="Male" />
               <Picker.Item label="Female" value="Female" />
@@ -418,7 +353,62 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-
+  mainContainer: {
+    width: '98%',
+    height: responsiveHeight(9),
+    borderRadius: responsiveHeight(1),
+    marginTop: responsiveHeight(0.2),
+    justifyContent: 'center',
+    left: responsiveWidth(1),
+  },
+  header: {
+    fontSize: responsiveFontSize(3.5),
+    fontWeight: '900',
+    height: responsiveHeight(8),
+    left: responsiveWidth(3),
+    top: responsiveHeight(1),
+  },
+  nameField: {
+    flexDirection: 'row',
+    width: '97%',
+    height: responsiveHeight(6),
+    marginTop: responsiveHeight(1),
+    borderRadius: responsiveHeight(1),
+    marginLeft: responsiveWidth(1.5),
+  },
+  calender: {
+    flex: 1
+  },
+  nameFieldView: {
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+    width: '42%'
+  },
+  nameText: {
+    fontWeight: '700',
+    fontSize: responsiveFontSize(2.5),
+    top: responsiveHeight(1.2),
+    paddingLeft: responsiveWidth(2),
+  },
+  biographyText: {
+    width: '97%',
+    height: responsiveHeight(6),
+    borderRadius: responsiveHeight(1),
+    marginTop: responsiveHeight(1),
+    alignSelf: 'center',
+    justifyContent: 'center',
+  },
+  biographyHeading: {
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '700',
+    left: responsiveWidth(3),
+  },
+  editBox: {
+    alignSelf: 'flex-end'
+  },
+  editText: {
+    color: 'black'
+  },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -431,6 +421,12 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(2.3),
     width: '40%',
     color: 'black',
+  },
+  genderPicker: {
+    flex: 1,
+    backgroundColor: '#3B3B3C',
+    color: 'white',
+    fontSize: responsiveFontSize(2),
   },
   infoValue: {
     fontSize: responsiveFontSize(2),
@@ -518,26 +514,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
   },
-  modal: {
-    justifyContent: 'flex-end',
-    margin: 0,
-  },
-  modalContent: {
-    backgroundColor: 'white',
-    padding: 20,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    alignItems: 'center',
-  },
-  button: {
-    width: '100%',
-    padding: 15,
-    marginVertical: 10,
-    backgroundColor: '#007BFF',
-    borderRadius: 10,
-    alignItems: 'center',
-  },
   nameEditButton: {
     alignItems: 'center',
   },
+  userName: {
+    fontWeight: '700',
+    fontSize: responsiveFontSize(2),
+    top: responsiveHeight(1.5),
+  }
 });

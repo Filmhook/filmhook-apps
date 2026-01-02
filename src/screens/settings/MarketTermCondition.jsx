@@ -84,11 +84,7 @@ const MarketTermCondition = () => {
 
       <Text style={styles.subHeader}>10. Contact Information</Text>
       <Text
-        style={{
-          fontSize: 16,
-          lineHeight: 24,
-          color: '#333',
-        }}
+        style={styles.quoteText}
       >
         {' '}
         For questions or concerns about these terms, please contact Film-Hook at website:{' '}
@@ -118,26 +114,26 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 10,
-    textAlign: 'center', // Centers the text horizontally
+    textAlign: 'center',
     color: 'black',
   },
 
   subHeader: {
-    fontSize: 18, // Increased font size
+    fontSize: 18,
     fontWeight: 'bold',
-    color: 'black', // Set color to black
+    color: 'black',
     marginTop: 20,
     marginBottom: 5,
+  },
+  quoteText: {
+    fontSize: 16,
+    lineHeight: 24,
+    color: '#333',
   },
   body: {
     fontSize: 16,
     lineHeight: 24,
     color: '#333',
-  },
-  subHeader: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 10,
   },
   row: {
     flexDirection: 'row',
@@ -146,11 +142,11 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 16,
-    color: '#000', // Black text
+    color: '#000',
   },
   link: {
     fontSize: 16,
-    color: 'blue', // Blue text for email link
+    color: 'blue',
     textDecorationLine: 'underline',
   },
 });

@@ -1,37 +1,83 @@
-import React, { useContext, useState, useRef, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  StyleSheet,
-  Modal,
-  Linking,
-  Alert,
-  useWindowDimensions,
-  FlatList,
-  TextInput,
-  Image,
-  ActivityIndicator,
-  ToastAndroid,
-} from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import { useRoute } from '@react-navigation/native';
 import FastImage from '@d11/react-native-fast-image';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import MaterialIcons from '@react-native-vector-icons/material-design-icons';
-
+import { useRoute } from '@react-navigation/native';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Image,
+  Linking,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  ToastAndroid,
+  TouchableOpacity,
+  View
+} from 'react-native';
+import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import { moderateScale, scale, verticalScale } from 'react-native-size-matters';
-// import Carousel from 'react-native-snap-carousel';
-
-import privateAPI from '../../api/privateAPI';
-import { Images } from '../../constants/assetsImports';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { shootingLocationServices } from '../../../src/hooks/services';
 import { getUserId } from '../../../src/utils/utils';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
+
+const RatingOverview = ({ reviewsData, ratingDistribution, renderStars }) => (
+  <View style={styles.ratingOverview}>
+    <View style={styles.ratingLeft}>
+      <Text style={styles.ratingScore}>{reviewsData.averageRating}</Text>
+      <View style={styles.starsOverview}>{renderStars(4)}</View>
+      <Text style={styles.reviewTotal}>({reviewsData.totalReviews})</Text>
+    </View>
+
+    <View style={styles.ratingRight}>
+      {ratingDistribution.map((item, index) => (
+        <View key={index} style={styles.ratingBar}>
+          <View style={styles.barBackground}>
+            <View style={[styles.barFill, { width: `${item.percentage * 100}%` }]} />
+          </View>
+        </View>
+      ))}
+    </View>
+  </View>
+);
+
+const Section = ({ title, data }) => {
+  const visibleItems = data.filter(item => {
+    if (Array.isArray(item.value)) {
+      return item.value.length > 0;
+    }
+    return !!item.value;
+  });
+
+  if (visibleItems.length === 0) return null;
+
+  return (
+    <>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      <View style={styles.section}>
+        {visibleItems.map((item, index) => (
+          <View key={index} style={styles.row}>
+            <View style={styles.labelContainer}>
+              <MaterialIcons name={item.icon} size={18} color="#00A2E8" style={styles.icon} />
+              <Text style={styles.label}>{item.label}</Text>
+            </View>
+            <Text style={styles.value}>
+              {Array.isArray(item.value) ? item.value.join(', ') : String(item.value)}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </>
+  );
+};
 
 const ShootingLocationUseridCardFullView = () => {
   const route = useRoute();
@@ -101,7 +147,6 @@ const ShootingLocationUseridCardFullView = () => {
     govtLicenseAndPermissions,
     id,
   } = locationDetails;
-  // ✅ Place your checks **right after destructuring**
   console.log('id', id);
 
   const subCategoryImageUrl = locationDetails.subCategoryImageUrl;
@@ -109,7 +154,6 @@ const ShootingLocationUseridCardFullView = () => {
   const isOutdoor = locationDetails?.type === 'Outdoor Shooting Location';
 
   console.log('Subcategory imageUrl:', subCategoryImageUrl);
-  // Ensure `imageUrl` is always an array
   const imagesArray = imageUrls ? (Array.isArray(imageUrls) ? imageUrls : [imageUrls]) : [];
 
   console.log('imageUrls:', imageUrls);
@@ -120,7 +164,6 @@ const ShootingLocationUseridCardFullView = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const { backgroundColor, color, borderColor } = useContext(ThemeContext);
 
-  // Facilities
   const facilities = [
     { label: 'Power Supply', value: powerSupply, icon: 'bolt' },
     { label: 'Backup Generators and Voltage', value: bakupGeneratorsAndVoltage, icon: 'power' },
@@ -141,7 +184,6 @@ const ShootingLocationUseridCardFullView = () => {
     { label: 'Parking Capacity', value: parkingCapacity, icon: 'airport-shuttle' },
   ];
 
-  // Filming Requirements
   const filmingRequirements = [
     { label: 'Drone Usage Allowed', value: droneUsage, icon: 'flight' },
     { label: 'Firearms & Explosive', value: firearms, icon: 'security' },
@@ -157,7 +199,6 @@ const ShootingLocationUseridCardFullView = () => {
     { label: 'Legal Agreements Needed', value: legalAgreements, icon: 'gavel' },
   ];
 
-  // Accessibility Requirements
   const accessibility = [
     { label: 'Road Access & Condition', value: roadAccessAndCondition, icon: 'directions-car' },
     { label: 'Public Transport Availability', value: publicTransport, icon: 'directions-bus' },
@@ -171,17 +212,14 @@ const ShootingLocationUseridCardFullView = () => {
     { label: 'Emergency Services Nearby', value: emergencyServicesNearby, icon: 'local-hospital' },
   ];
 
-  // Pricing Requirements
   const pricing = [
     { label: 'Rental Cost', value: rentalCost, icon: 'attach-money' },
     { label: 'Security Deposit Required', value: securityDeposit, icon: 'verified' },
     { label: 'Additional Charges', value: additionalCharges, icon: 'receipt' },
     { label: 'Payment Models Accepted', value: paymentModelsAccepted, icon: 'payment' },
     { label: 'Cancellation Policy', value: cancellationPolicy, icon: 'cancel' },
-    // { label: 'Price Customer Pay', value: priceCustomerPay, icon: 'monetization-on' },
   ];
 
-  // Photo / Video
   const media = [
     { label: 'Description', value: description, icon: 'info' },
     { label: 'High-Quality Photos', value: highQualityPhotos, icon: 'photo-library' },
@@ -204,38 +242,7 @@ const ShootingLocationUseridCardFullView = () => {
     { label: 'Industrial Style', value: industrial, icon: 'factory' },
     { label: 'Traditional Style', value: traditional, icon: 'house' },
   ];
-  // Helper: Section component
-  const Section = ({ title, data }) => {
-    // Filter out items with no value
-    const visibleItems = data.filter(item => {
-      if (Array.isArray(item.value)) {
-        return item.value.length > 0;
-      }
-      return !!item.value;
-    });
 
-    // If no data, don't render the section
-    if (visibleItems.length === 0) return null;
-
-    return (
-      <>
-        <Text style={styles.sectionTitle}>{title}</Text>
-        <View style={styles.section}>
-          {visibleItems.map((item, index) => (
-            <View key={index} style={styles.row}>
-              <View style={styles.labelContainer}>
-                <MaterialIcons name={item.icon} size={18} color="#00A2E8" style={styles.icon} />
-                <Text style={styles.label}>{item.label}</Text>
-              </View>
-              <Text style={styles.value}>
-                {Array.isArray(item.value) ? item.value.join(', ') : String(item.value)}
-              </Text>
-            </View>
-          ))}
-        </View>
-      </>
-    );
-  };
 
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(new Date());
@@ -259,7 +266,6 @@ const ShootingLocationUseridCardFullView = () => {
 
   const closeReviewModal = () => {
     setModalVisible(false);
-    // Reset edit state when closing modal
     setIsEditing(false);
     setEditingReviewId(null);
     setExistingFiles([]);
@@ -277,7 +283,7 @@ const ShootingLocationUseridCardFullView = () => {
   }, []);
 
   const formatDate = date => {
-    return date.toISOString().split('T')[0]; // yyyy-mm-dd
+    return date.toISOString().split('T')[0];
   };
 
   const handleSaveDates = async () => {
@@ -382,7 +388,6 @@ const ShootingLocationUseridCardFullView = () => {
       formData.append('rating', rating);
       formData.append('reviewText', reviewText);
 
-      // Add new files (images/videos)
       selectedImages.forEach((file, index) => {
         formData.append('files', {
           uri: file.uri,
@@ -390,10 +395,6 @@ const ShootingLocationUseridCardFullView = () => {
           name: file.fileName || `file_${index}.${file.type.split('/')[1]}`,
         });
       });
-
-      const endpoint = isEditing
-        ? '/api/shooting-location/updateReview'
-        : '/api/shooting-location/review';
 
       Alert.alert(
         'Success',
@@ -407,7 +408,6 @@ const ShootingLocationUseridCardFullView = () => {
       setEditingReviewId(null);
       setExistingFiles([]);
 
-      // Refresh reviews
       await fetchReviews();
     } catch (error) {
       console.error('Error submitting review:', error);
@@ -438,13 +438,10 @@ const ShootingLocationUseridCardFullView = () => {
         onPress: async () => {
           const userId = await getUserId();
 
-          // Start loading
           setDeletingReviewId(reviewId);
 
-          // Store original reviews for rollback
           const originalReviews = [...reviews];
 
-          // Optimistically update UI
           const updatedReviews = reviews.filter(r => r.id !== reviewId);
           setReviews(updatedReviews);
           try {
@@ -454,17 +451,14 @@ const ShootingLocationUseridCardFullView = () => {
             console.log(reviewId, userId, 'Deleted successfully');
 
             ToastAndroid.show('Review deleted successfully', ToastAndroid.SHORT);
-            // Refresh to get updated stats
             await fetchReviews();
           } catch (error) {
             console.error('Error deleting review:', error);
 
-            // Rollback on error
             setReviews(originalReviews);
 
             Alert.alert('Error', 'Failed to delete review. Please try again.');
           } finally {
-            // Stop loading
             setDeletingReviewId(null);
           }
         },
@@ -472,7 +466,6 @@ const ShootingLocationUseridCardFullView = () => {
     ]);
   };
 
-  const { width } = useWindowDimensions();
 
   const renderStars = (rating, size) => {
     const stars = [];
@@ -493,15 +486,13 @@ const ShootingLocationUseridCardFullView = () => {
           name={iconName}
           size={size}
           color="#FFD700"
-          style={{ marginHorizontal: 2 }}
+          style={styles.starIcons}
         />,
       );
     }
     return stars;
   };
 
-  const [showControls, setShowControls] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [reviewsData, setReviewsData] = useState([]);
 
   useEffect(() => {
@@ -521,32 +512,12 @@ const ShootingLocationUseridCardFullView = () => {
     { stars: 1, percentage: reviewsData.oneStarPercentage / 100 },
   ];
 
-  const RatingOverview = () => (
-    <View style={styles.ratingOverview}>
-      <View style={styles.ratingLeft}>
-        <Text style={styles.ratingScore}>{reviewsData.averageRating}</Text>
-        <View style={styles.starsOverview}>{renderStars(4)}</View>
-        <Text style={styles.reviewTotal}>({reviewsData.totalReviews})</Text>
-      </View>
-
-      <View style={styles.ratingRight}>
-        {ratingDistribution.map((item, index) => (
-          <View key={index} style={styles.ratingBar}>
-            <View style={styles.barBackground}>
-              <View style={[styles.barFill, { width: `${item.percentage * 100}%` }]} />
-            </View>
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-
   const renderReview = ({ item }) => {
     const isOwnReview = currentUserId && item.userId === currentUserId;
     const isDeleting = deletingReviewId === item.id;
 
     return (
-      <View style={[styles.reviewCard, isDeleting && { opacity: 0.5 }]}>
+      <View style={[styles.reviewCard, isDeleting && styles.reviewCardDelete]}>
         <View style={styles.reviewCardHeader}>
           <View style={styles.userInfoRow}>
             <View style={styles.avatarContainer}>
@@ -612,26 +583,13 @@ const ShootingLocationUseridCardFullView = () => {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor }}>
+    <ScrollView style={[styles.container2, { backgroundColor }]}>
       <View>
-        {imagesArray.length > 1 ? // Show Carousel if there are multiple images
-        // <Carousel
-        //   data={imagesArray}
-        //   renderItem={({ item }) => (
-        //     <FastImage source={{ uri: item }} style={{ width, height: 400 }} />
-        //   )}
-        //   sliderWidth={width}
-        //   itemWidth={width}
-        //   loop
-        //   autoplay
-        //   dotStyle={{ display: imagesArray.length > 1 ? 'flex' : 'none' }} // Hide dots for single image
-        // />
-        null : (
-          // Show a single image without Carousel
-          <FastImage source={{ uri: imagesArray[0] }} style={{ width, height: 400 }} />
-        )}
+        {imagesArray.length > 1 ?
+          null : (
+            <FastImage source={{ uri: imagesArray[0] }} style={styles.imageFastImg} />
+          )}
 
-        {/* Show Options Button only if there are multiple images */}
         {imagesArray.length > 1 && (
           <TouchableOpacity style={styles.optionsButton} onPress={() => setModalVisible(true)}>
             <Ionicons name="ellipsis-horizontal" size={24} color="white" />
@@ -639,54 +597,33 @@ const ShootingLocationUseridCardFullView = () => {
         )}
       </View>
       <View
-        style={{
-          padding: 16,
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
+        style={styles.container3}
       >
-        {/* LEFT SECTION */}
-        <View style={{ flex: 1, paddingRight: 8 }}>
-          {/* If Outdoor, show Type Location */}
+        <View style={styles.Box}>
 
           <Text
-            style={{
-              fontSize: 22,
-              fontWeight: 'bold',
-              color,
-              flexShrink: 1,
-            }}
+            style={[styles.outDoor, { color }]}
             numberOfLines={2}
           >
             {isOutdoor ? typeLocation : propertyName}
           </Text>
 
           {!isOutdoor && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
-              <Text style={{ fontSize: 14, fontWeight: 'bold', color }}>Owner: </Text>
-              <Text style={{ fontSize: 14, color: '#00A2E8' }}>
+            <View style={styles.nameSection}>
+              <Text style={[styles.ownerText, { color }]} >Owner: </Text>
+              <Text style={styles.name}>
                 {firstName} {middleName} {lastName}
               </Text>
             </View>
           )}
         </View>
 
-        {/* RIGHT SECTION */}
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text style={{ fontSize: 16, fontWeight: 'bold', color }}>Rating</Text>
+        <View style={styles.ratingDiv}>
+          <Text style={[styles.ratingText, { color }]}>Rating</Text>
           <View
-            style={{
-              backgroundColor: 'black',
-              borderRadius: 15,
-              width: responsiveWidth(15),
-              height: responsiveHeight(3),
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: 8,
-            }}
+            style={styles.averageRating}
           >
-            <Text style={{ fontSize: 16, fontWeight: 'bold', color: 'white' }}>
+            <Text style={styles.averageRatingText}>
               {averageRating}⭐
             </Text>
           </View>
@@ -725,8 +662,8 @@ const ShootingLocationUseridCardFullView = () => {
               setShowStartPicker(false);
               if (selectedDate) {
                 setStartDate(selectedDate);
-                setEndDate(selectedDate); // Optional: default end date same as start
-                setShowEndPicker(true); // Automatically open End Date picker
+                setEndDate(selectedDate);
+                setShowEndPicker(true);
               }
             }}
           />
@@ -737,7 +674,7 @@ const ShootingLocationUseridCardFullView = () => {
             value={endDate}
             mode="date"
             display="default"
-            minimumDate={startDate} // Prevent earlier dates
+            minimumDate={startDate}
             onChange={(event, selectedDate) => {
               setShowEndPicker(false);
               if (selectedDate) setEndDate(selectedDate);
@@ -748,75 +685,43 @@ const ShootingLocationUseridCardFullView = () => {
           onPress={handleSaveDates}
           disabled={isLoading}
           activeOpacity={0.7}
-          style={{
-            alignSelf: 'flex-end', // moves button to the right
-            backgroundColor: isLoading ? '#ccc' : '#00A2E8', // grey when loading, blue otherwise
-            paddingVertical: 12,
-            paddingHorizontal: 20,
-            borderRadius: 8,
-            opacity: isLoading ? 0.7 : 1, // visual feedback when disabled
-            top: 8,
-          }}
+          style={[styles.saveTouch, isLoading ? styles.buttonLoading : styles.buttonIdle]}
         >
-          <Text style={{ color: '#fff', fontWeight: 'bold' }}>
+          <Text style={styles.loadingText}>
             {isLoading ? 'Saving...' : 'Save Availability Dates'}
           </Text>
         </TouchableOpacity>
       </View>
 
       {/* Property Info */}
-      <View style={{ paddingHorizontal: 16 }}>
-        <View style={{ marginTop: 8 }}>
-          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#00A2E8', padding: 11 }}>
+      <View style={styles.propertyDiv}>
+        <View style={styles.locationDiv}>
+          <Text style={styles.locationText}>
             Location Type
           </Text>
-          {/* <Text
-            style={{
-              fontSize: 16,
-              fontWeight: 'bold',
-              color: '#00A2E8',
-              marginTop: 2, // spacing between label and value
-            }}
-          >
-            {categoryName || 'N/A'}
-          </Text> */}
         </View>
 
         {isOutdoor && locationLink && (
           <TouchableOpacity
             onPress={() => Linking.openURL(locationLink)}
-            style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}
+            style={styles.viewLocationDiv}
           >
-            <MaterialIcons name="link" size={16} color="#00A2E8" style={{ marginRight: 6 }} />
-            <Text style={{ color: '#00A2E8', fontSize: 14 }}>View Location</Text>
+            <MaterialIcons name="link" size={16} color="#00A2E8" style={styles.linkIcon} />
+            <Text style={styles.viewLocationText}>View Location</Text>
           </TouchableOpacity>
         )}
 
         {govtLicenseAndPermissions ? (
           <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              marginTop: 8,
-              flexWrap: 'wrap',
-            }}
+            style={styles.govtBox}
           >
             <Text
-              style={{
-                fontSize: 16,
-                fontWeight: 'bold',
-                color: 'black',
-              }}
+              style={styles.govtText}
             >
               Govt License & Permissions:
             </Text>
             <Text
-              style={{
-                fontSize: 16,
-                // color: '#00A2E8',
-                marginLeft: 6,
-                flexShrink: 1,
-              }}
+              style={styles.govntPermissionText}
             >
               {govtLicenseAndPermissions}
             </Text>
@@ -825,35 +730,25 @@ const ShootingLocationUseridCardFullView = () => {
 
         {!isOutdoor && (
           <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              marginVertical: 10,
-              justifyContent: 'flex-start',
-            }}
+            style={styles.subCategorySection}
           >
             <FastImage
               source={
-                subCategoryImageUrl ? { uri: subCategoryImageUrl } : Images.Caves // fallback if null
+                subCategoryImageUrl ? { uri: subCategoryImageUrl } : Images.Caves
               }
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                marginRight: 8,
-              }}
+              style={styles.subCategoryImg}
             />
-            <Text style={{ fontSize: 18, color, fontWeight: '900' }}>{subCategoryName}</Text>
+            <Text style={[styles.subCategoryText, { color }]}>{subCategoryName}</Text>
           </View>
         )}
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 }}>
+      <View style={styles.locationSection}>
         <MaterialIcons name="location-on" size={16} color="#4A80F0" />
-        <Text style={{ marginLeft: 4, fontSize: 15, color, fontWeight: '700' }}>
+        <Text style={[styles.locationText2, { color }]}>
           {location ? location.charAt(0).toUpperCase() + location.slice(1) : ''}
         </Text>
       </View>
-      <View style={{ padding: 18 }}>
+      <View style={styles.sectionText}>
         <Section title="Describe Service" data={describeService} />
         <Section title="Facilities" data={facilities} />
         <Section title="Filming Requirements" data={filmingRequirements} />
@@ -888,7 +783,7 @@ const ShootingLocationUseridCardFullView = () => {
               keyExtractor={item => item.id.toString()}
               ListHeaderComponent={
                 <>
-                  <RatingOverview />
+                  <RatingOverview reviewsData={reviewsData} ratingDistribution={ratingDistribution} renderStars={renderStars} />
 
                   <View style={styles.writeReviewContainer}>
                     <Text style={styles.modalTitle}>
@@ -972,7 +867,7 @@ const ShootingLocationUseridCardFullView = () => {
                     )}
 
                     <TouchableOpacity
-                      style={[styles.submitButton, { opacity: loadingReview ? 0.6 : 1 }]}
+                      style={[styles.submitButton, { opacity: loadingReview ? styles.submitOpacityLow : styles.submitOpacityHigh }]}
                       onPress={submitReview}
                       disabled={loadingReview}
                     >
@@ -990,17 +885,16 @@ const ShootingLocationUseridCardFullView = () => {
       </Modal>
 
       {/* Bottom Section */}
-      {!isOutdoor && (
-        <View style={styles.bottomContainer}>
-          {/* <TouchableOpacity style={styles.bookNowButton}>
-            <Text style={styles.bookNowText}>Book Now!</Text>
-          </TouchableOpacity> */}
-          <View>
-            <Text style={[styles.price, { color }]}>₹{priceCustomerPay}</Text>
-            <Text style={{ fontSize: 10, color: '#00A2E8' }}>+899 GST Including fees</Text>
+      {
+        !isOutdoor && (
+          <View style={styles.bottomContainer}>
+            <View>
+              <Text style={[styles.price, { color }]}>₹{priceCustomerPay}</Text>
+              <Text style={styles.feeText}>+899 GST Including fees</Text>
+            </View>
           </View>
-        </View>
-      )}
+        )
+      }
 
       {/* Menu Modal for Edit/Delete */}
       <Modal
@@ -1039,18 +933,115 @@ const ShootingLocationUseridCardFullView = () => {
               }}
             >
               <MaterialIcons name="trash" size={20} color="#FF3B30" />
-              <Text style={[styles.menuOptionText, { color: '#FF3B30' }]}>Delete Review</Text>
+              <Text style={styles.menuOptionText2}>Delete Review</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
       </Modal>
-    </ScrollView>
+    </ScrollView >
   );
 };
 const styles = StyleSheet.create({
   container: {
     padding: 20,
     alignItems: 'center',
+  },
+  container2: {
+    flex: 1
+  },
+  imageFastImg: {
+    height: 400
+  },
+  reviewCardDelete: {
+    opacity: 0.5
+  },
+  saveTouch: {
+    alignSelf: 'flex-end',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    top: 8,
+  },
+  loadingText: {
+    color: '#fff',
+    fontWeight: 'bold'
+  },
+  propertyDiv: {
+    paddingHorizontal: 16
+  },
+  locationDiv: {
+    marginTop: 8
+  },
+  locationText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#00A2E8',
+    padding: 11
+  },
+  viewLocationDiv: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8
+  },
+  linkIcon: {
+    marginRight: 6
+  },
+  viewLocationText: {
+    color: '#00A2E8',
+    fontSize: 14
+  },
+  govtBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+    flexWrap: 'wrap',
+  },
+  govtText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: 'black',
+  },
+  govntPermissionText: {
+    fontSize: 16,
+    marginLeft: 6,
+    flexShrink: 1,
+  },
+  subCategorySection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 10,
+    justifyContent: 'flex-start',
+  },
+  subCategoryImg: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: 8,
+  },
+  subCategoryText: {
+    fontSize: 18,
+    fontWeight: '900'
+  },
+  locationSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16
+  },
+  locationText2: {
+    marginLeft: 4,
+    fontSize: 15,
+    fontWeight: '700'
+  },
+  sectionText: {
+    padding: 18
+  },
+  buttonLoading: {
+    backgroundColor: '#ccc',
+    opacity: 0.7,
+  },
+  buttonIdle: {
+    backgroundColor: '#00A2E8',
+    opacity: 1,
   },
   dateContainer: {
     flexDirection: 'row',
@@ -1060,16 +1051,59 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 10,
   },
+  ratingDiv: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  ratingText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  averageRating: {
+    backgroundColor: 'black',
+    borderRadius: 15,
+    width: responsiveWidth(15),
+    height: responsiveHeight(3),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 8,
+  },
+  averageRatingText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: 'white'
+  },
+  starIcons: {
+    marginHorizontal: 2
+  },
+  container3: {
+    padding: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  Box: {
+    flex: 1,
+    paddingRight: 8
+  },
   dateBox: {
     alignItems: 'center',
     justifyContent: 'center',
     flex: 1,
   },
-  // label: {
-  //     fontSize: 12,
-  //     color: 'gray',
-  //     marginBottom: 5,
-  // },
+  nameSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4
+  },
+  ownerText: {
+    fontSize: 14,
+    fontWeight: 'bold'
+  },
+  name: {
+    fontSize: 14,
+    color: '#00A2E8'
+  },
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1106,13 +1140,15 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderColor: 'lightgray',
   },
-  bookNowButton: {
-    backgroundColor: 'black',
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 5,
+  outDoor: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    flexShrink: 1,
   },
-  bookNowText: { color: 'white', fontWeight: 'bold' },
+  feeText: {
+    fontSize: 10,
+    color: '#00A2E8'
+  },
   price: { fontSize: 18, fontWeight: 'bold', color: 'black', textAlign: 'center' },
   section: {
     marginBottom: 20,
@@ -1165,24 +1201,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: '#fff',
-  },
-  customControls: {
-    position: 'absolute',
-    bottom: 20,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    paddingVertical: 10,
-  },
-  playButton: {
-    padding: 15,
-  },
-  location: {
-    fontSize: 14,
-    color: '#555',
   },
   modalBackground: {
     flex: 1,
@@ -1295,6 +1313,13 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     marginTop: 8,
   },
+
+  submitOpacityLow: {
+    opacity: 0.6,
+  },
+  submitOpacityHigh: {
+    opacity: 1,
+  },
   submitText: {
     color: '#fff',
     fontSize: moderateScale(15),
@@ -1304,6 +1329,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#1a1a1a',
     marginBottom: 8,
     padding: 16,
+    opacity: 0.5
   },
   reviewCardHeader: {
     flexDirection: 'row',
@@ -1427,6 +1453,12 @@ const styles = StyleSheet.create({
     marginLeft: 12,
     fontSize: 16,
     color: '#333',
+    fontWeight: '500',
+  },
+  menuOptionText2: {
+    marginLeft: 12,
+    fontSize: 16,
+    color: '#FF3B30',
     fontWeight: '500',
   },
   menuDivider: {
