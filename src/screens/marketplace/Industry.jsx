@@ -111,7 +111,7 @@ const India = ({ route }) => {
           </TouchableOpacity>
         </View>
       </View>
-      {loading ? ( // Show loading indicator while loading is true
+      {loading ? (
         <ActivityIndicator
           size="large"
           color="#0000ff"
@@ -131,13 +131,13 @@ const India = ({ route }) => {
             >
               <IndustryList
                 industryName={item.industryName}
-                iconFilePath={item.iconFilePath} // ✅ match prop name exactly
+                iconFilePath={item.iconFilePath} 
                 stateCode={item.stateCode}
                 isSelected={selectedItems.some(selectedItem => selectedItem.id === item.id)}
               />
             </TouchableOpacity>
           )}
-          refreshing={refreshing} // Add refreshing state to FlatList
+          refreshing={refreshing}
           onRefresh={onRefresh}
         />
       )}
@@ -216,25 +216,13 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   searchBar: {
-    flexDirection: 'row', // Align items horizontally
+    flexDirection: 'row',
     alignItems: 'center',
     width: '64%',
     height: responsiveHeight(5),
-    // marginTop: '3%',
     borderRadius: responsiveWidth(3),
     paddingHorizontal: responsiveWidth(2),
     backgroundColor: 'lightgray',
-  },
-
-  textInput: {
-    flex: 1, // Take up the remaining space
-    height: '100%',
-    color: 'black',
-    fontSize: responsiveFontSize(2),
-    paddingHorizontal: responsiveWidth(2),
-  },
-  icon: {
-    marginLeft: responsiveWidth(1), // Space between text and icon
   },
   imageContainer1: {
     flexDirection: 'row',
@@ -248,10 +236,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     marginVertical: 4,
-  },
-  logo: {
-    backgroundColor: '#E9E5E5',
-    bottom: responsiveHeight(0.4),
   },
   title: {
     fontSize: responsiveFontSize(2.3),
@@ -281,11 +265,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 3,
-    // Android shadow
     elevation: 3,
-  },
-  state: {
-    ignItems: 'center',
   },
   stateText: {
     textAlign: 'center',

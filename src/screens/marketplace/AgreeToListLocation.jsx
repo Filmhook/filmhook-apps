@@ -1,50 +1,31 @@
 import React, { useEffect, useRef, useState, useCallback, useContext } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, FlatList } from 'react-native';
-import StepIndicator from 'react-native-step-indicator';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
-import { Dimensions } from 'react-native';
+import { nextStep, setStep } from '../../state/redux/stepSlice'; 
 import { useFocusEffect } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
-const labels = [
-  'Agree',
-  'Shooting Property',
-  'Indoor/Outdoor',
-  'Select City',
-  'Upload Images',
-  'Write Description',
-  'Set Pricing',
-  'Choose Schedule',
-  'Confirm Dates',
-  'Add Equipment',
-  'Review',
-  'Preview',
-  'Post',
-  'Done',
-];
-const screenWidth = Dimensions.get('window').width;
-const STEP_WIDTH = 100; // Approximate width per step (adjust as needed)
 
-const StepItem = ({ label, index, isCurrent, isFinished, isLast }) => {
-  return (
-    <TouchableOpacity style={styles.stepItem}>
-      <View style={styles.stepWrapper}>
-        <View
-          style={[
-            styles.circle,
-            isFinished && styles.finishedCircle,
-            isCurrent && styles.currentCircle,
-          ]}
-        >
-          <Text style={styles.circleText}>{isFinished ? '✓' : index + 1}</Text>
-        </View>
-      </View>
-      <Text numberOfLines={2} style={[styles.label, isCurrent && styles.currentLabel]}>
-        {label}
-      </Text>
-    </TouchableOpacity>
-  );
-};
+
+// const StepItem = ({ label, index, isCurrent, isFinished, isLast }) => {
+//   return (
+//     <TouchableOpacity style={styles.stepItem}>
+//       <View style={styles.stepWrapper}>
+//         <View
+//           style={[
+//             styles.circle,
+//             isFinished && styles.finishedCircle,
+//             isCurrent && styles.currentCircle,
+//           ]}
+//         >
+//           <Text style={styles.circleText}>{isFinished ? '✓' : index + 1}</Text>
+//         </View>
+//       </View>
+//       <Text numberOfLines={2} style={[styles.label, isCurrent && styles.currentLabel]}>
+//         {label}
+//       </Text>
+//     </TouchableOpacity>
+//   );
+// };
 
 const ShootingLocationAgreement = ({ navigation }) => {
   const [agreed, setAgreed] = useState(false);
@@ -54,8 +35,8 @@ const ShootingLocationAgreement = ({ navigation }) => {
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(setStep(0)); // Reset step to 0 when this screen comes into focus
-      setAgreed(false); // Optional: reset agreement if needed
+      dispatch(setStep(0)); 
+      setAgreed(false); 
     }, [dispatch]),
   );
 
@@ -71,44 +52,15 @@ const ShootingLocationAgreement = ({ navigation }) => {
 
   const handleAgree = () => {
     setAgreed(true);
-    dispatch(nextStep()); // go to next step
+    dispatch(nextStep());
     navigation.navigate('Shootinglocatiopostnew');
   };
 
-  const handleStepPress = index => {
-    dispatch(setStep(index));
-  };
 
   const { backgroundColor, color } = useContext(ThemeContext);
 
   return (
     <View style={styles.container}>
-      {/* <View style={{ backgroundColor: '#f8f8f8', paddingVertical: 10 }}>
-        <FlatList
-          ref={flatListRef}
-          horizontal
-          data={labels}
-          keyExtractor={(_, index) => index.toString()}
-          renderItem={({ item, index }) => (
-            <StepItem
-              label={item}
-              index={index}
-              isCurrent={index === currentStep}
-              isFinished={index === 0 ? agreed : index < currentStep}
-              isLast={index === labels.length - 1}
-              onPress={handleStepPress}
-            />
-          )}
-          showsHorizontalScrollIndicator={false}
-          getItemLayout={(_, index) => ({
-            length: STEP_WIDTH,
-            offset: STEP_WIDTH * index,
-            index,
-          })}
-          initialScrollIndex={currentStep}
-          contentContainerStyle={{ paddingHorizontal: screenWidth / 2 - STEP_WIDTH / 2 }}
-        />
-      </View> */}
 
       <ScrollView contentContainerStyle={[styles.scrollContent, { backgroundColor }]}>
         <Text style={[styles.header, { color }]}>AGREEMENT FOR SHOOTING LOCATION</Text>
@@ -279,55 +231,52 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
   },
-  buttonDisabled: {
-    backgroundColor: '#aaa',
-  },
   footerText: {
     fontSize: 16,
     marginTop: 15,
     textAlign: 'center',
   },
-  stepItem: {
-    width: STEP_WIDTH,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  circle: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 2,
-    borderColor: '#aaa',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff',
-  },
-  finishedCircle: {
-    backgroundColor: '#00A2E8',
-    borderColor: 'black',
-  },
-  currentCircle: {
-    borderColor: '#00A2E8',
-    borderWidth: 3,
-  },
-  circleText: {
-    color: '#000',
-    fontWeight: 'bold',
-  },
-  label: {
-    fontSize: 12,
-    color: '#999',
-    textAlign: 'center',
-    marginTop: 4,
-  },
-  currentLabel: {
-    color: '#00A2E8',
-    fontWeight: 'bold',
-  },
+  // stepItem: {
+  //   width: STEP_WIDTH,
+  //   alignItems: 'center',
+  //   justifyContent: 'center',
+  // },
+  // stepWrapper: {
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  // },
+  // circle: {
+  //   width: 30,
+  //   height: 30,
+  //   borderRadius: 15,
+  //   borderWidth: 2,
+  //   borderColor: '#aaa',
+  //   alignItems: 'center',
+  //   justifyContent: 'center',
+  //   backgroundColor: '#fff',
+  // },
+  // finishedCircle: {
+  //   backgroundColor: '#00A2E8',
+  //   borderColor: 'black',
+  // },
+  // currentCircle: {
+  //   borderColor: '#00A2E8',
+  //   borderWidth: 3,
+  // },
+  // circleText: {
+  //   color: '#000',
+  //   fontWeight: 'bold',
+  // },
+  // label: {
+  //   fontSize: 12,
+  //   color: '#999',
+  //   textAlign: 'center',
+  //   marginTop: 4,
+  // },
+  // currentLabel: {
+  //   color: '#00A2E8',
+  //   fontWeight: 'bold',
+  // },
 });
 
 export default ShootingLocationAgreement;

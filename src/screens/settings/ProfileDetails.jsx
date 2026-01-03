@@ -57,6 +57,7 @@ const ProfileDetails = () => {
 
   const [industryData, setIndustryData] = useState([]);
   const [industryDataCurrent, setIndustryDataCurrent] = useState([]);
+  // eslint-disable-next-line no-unused-vars
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {

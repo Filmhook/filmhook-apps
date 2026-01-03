@@ -130,18 +130,6 @@ const PetCards = () => {
         onChangeText={setSearchText}
       />
 
-      {/* <View style={styles.sortButtons}>
-        <TouchableOpacity onPress={() => setSortBy('name')} style={styles.sortButton}>
-          <Text style={styles.sortText}>N</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => setSortBy('price')} style={styles.sortButton}>
-          <Text style={styles.sortText}>Price</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => setSortBy('type')} style={styles.sortButton}>
-          <Text style={styles.sortText}>Type</Text>
-        </TouchableOpacity>
-      </View> */}
-
       <FlatList
         data={filteredData}
         numColumns={2}
@@ -179,22 +167,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 4,
     elevation: 2,
-  },
-  sortButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  sortButton: {
-    backgroundColor: '#ffffff',
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    elevation: 2,
-  },
-  sortText: {
-    color: '#333',
-    fontWeight: '600',
   },
   card: {
     backgroundColor: '#fff',

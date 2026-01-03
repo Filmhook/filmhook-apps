@@ -546,18 +546,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     paddingHorizontal: 20,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 15,
-    marginBottom: 20,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginLeft: 10,
-    color: 'black',
-  },
   title: {
     fontSize: 16,
     fontWeight: 'bold',
@@ -574,12 +562,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: 'gray',
   },
-  tooltipContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 15,
-  },
-
   pickerContainer: {
     borderWidth: 0.5,
     width: responsiveWidth(80),
@@ -596,66 +578,18 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   disabledButton: {
-    backgroundColor: '#B0C4DE', // Light blue-gray color when disabled
+    backgroundColor: '#B0C4DE',
   },
   nextButtonText: {
     fontSize: 16,
     fontWeight: 'bold',
     color: 'white',
   },
-  icon: {
-    marginLeft: 5,
-  },
-  tooltipText: {
-    fontSize: 14,
-    color: 'black',
-    padding: 10,
-  },
   label: {
     fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 5,
     color: 'black',
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 10,
-    fontSize: 14,
-    minHeight: 55,
-  },
-  areaContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  areaInput: {
-    flex: 1,
-    padding: 10,
-    fontSize: 16,
-  },
-  pickerWrapper: {
-    width: 150, // Small size for the picker
-    // backgroundColor: "#EFEFEF",
-    borderLeftWidth: 1,
-    borderLeftColor: '#ccc',
-  },
-  picker: {
-    width: '100%',
-    height: 50,
-  },
-  categoryContainer: {
-    marginBottom: 10,
-  },
-  categoryTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: 'gray',
-    marginBottom: 5,
   },
   optionContainer: {
     flexDirection: 'row',
@@ -667,23 +601,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginLeft: 8,
     color: 'gray',
-  },
-  checkboxContainer: {
-    marginTop: 10,
-  },
-  checkboxRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 5,
-  },
-  checkboxLabel: {
-    fontSize: 14,
-    marginLeft: 8,
-  },
-  checkboxWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 5,
   },
   row: {
     flexDirection: 'row',
@@ -706,10 +623,6 @@ const styles = StyleSheet.create({
     width: responsiveWidth(40),
     borderRadius: 3,
     backgroundColor: 'lightgray',
-    // width: 120,
-  },
-  pickers: {
-    height: 40,
   },
   stepItem: {
     width: STEP_WIDTH,
@@ -758,15 +671,15 @@ const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
     padding: 10,
-    color: 'black', // Ensures selected text is black
+    color: 'black', 
   },
   inputAndroid: {
     fontSize: 16,
     padding: 10,
-    color: 'black', // Ensures selected text is black
+    color: 'black', 
   },
   placeholder: {
-    color: 'black', // Ensures placeholder text is also black
+    color: 'black', 
   },
 };
 

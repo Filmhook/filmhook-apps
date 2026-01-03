@@ -33,7 +33,6 @@ const ProfilePic = (userId, userName, currentReview) => {
   const [filePaths, setFilePaths] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [filePath, setFilePath] = useState('');
-  const [userType, setUserType] = useState('');
   const [noCoverPic, setNoCoverPic] = useState(false);
   const [noProfilePic, setNoProfilePic] = useState(false);
 
@@ -81,23 +80,9 @@ const ProfilePic = (userId, userName, currentReview) => {
     fetchProfilePic();
   }, [userId]);
 
-  // useEffect(() => {
-  //   const fetchUserName = async () => {
-  //     const username = await AsyncStorage.getItem('username');
-  //     setUserName(username);
-  //   };
-  //   fetchUserName();
-  // }, [userName]);
 
   const renderItem = ({ item }) => <Image source={{ uri: item }} style={styleProfileCover.image} />;
 
-  const handleNext = () => {
-    setCurrentIndex(prevIndex => (prevIndex + 1) % filePaths.length);
-  };
-
-  const handlePrev = () => {
-    setCurrentIndex(prevIndex => (prevIndex === 0 ? filePaths.length - 1 : prevIndex - 1));
-  };
   const [followingCount, setFollowingCount] = useState(0);
   const [followerCount, setFollowerCount] = useState(0);
   useEffect(() => {
@@ -314,43 +299,12 @@ const styleProfileCover = StyleSheet.create({
     resizeMode: 'cover',
     backgroundColor: 'Gray',
   },
-  indicatorContainer: {
-    flexDirection: 'row',
-    position: 'absolute',
-    top: '104%',
-    right: responsiveWidth(50),
-    borderWidth: 1,
-  },
-  indicator: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#ccc',
-    marginHorizontal: 5,
-  },
-  activeIndicator: {
-    backgroundColor: 'red',
-  },
-  prevButton: {
-    borderWidth: 1,
-    position: 'absolute',
-    left: 10,
-    top: '40%',
-    transform: [{ translateY: -20 }],
-  },
 
   noCoverText: {
     fontSize: responsiveFontSize(2.3),
     color: 'black',
     textAlign: 'center',
     marginTop: responsiveHeight(10),
-    //  borderWidth:1
-  },
-  noProfileText: {
-    fontSize: responsiveFontSize(2.3),
-    color: 'black',
-    textAlign: 'center',
-    marginTop: responsiveHeight(12),
   },
 });
 
@@ -1700,99 +1654,11 @@ const Education = userid => {
 };
 
 const styleEducation = StyleSheet.create({
-  container: {
-    marginBottom: responsiveHeight(1),
-  },
-  headder_text: {
-    fontWeight: 'bold',
-    fontSize: responsiveFontSize(2.2),
-    color: '#323232',
-    marginLeft: responsiveWidth(2),
-    fontFamily: 'Times New Roman',
-    textDecorationLine: 'underline',
-  },
-  bio_title_text: {
-    fontWeight: 'bold',
-    fontSize: responsiveFontSize(2.2),
-    color: 'black',
-    marginLeft: responsiveWidth(2),
-    fontFamily: 'Cochin',
-    // textDecorationLine: "underline",
-    //  borderWidth:1,
-    width: responsiveWidth(70),
-  },
-  bio_title: {
-    flex: responsiveWidth(0.2),
-    width: '100%',
-    flexDirection: 'row',
-    columnGap: responsiveWidth(20),
-    marginTop: responsiveHeight(1),
-    marginTop: responsiveHeight(1),
-    // borderWidth:1
-  },
   downArrow: {
     width: 20,
     height: 20,
     marginRight: responsiveWidth(2),
     // Add styles for your down arrow icon
-  },
-  Lhs: {
-    height: responsiveHeight(5),
-    width: responsiveWidth(50),
-    marginLeft: responsiveWidth(2),
-  },
-  Lhs_text: {
-    fontWeight: 'bold',
-    fontSize: responsiveFontSize(2.8),
-    color: '#323232',
-    marginLeft: responsiveWidth(1.5),
-    fontFamily: 'Times New Roman',
-  },
-  Rhs: {
-    height: responsiveHeight(8),
-    width: responsiveWidth(88),
-
-    //borderWidth: responsiveWidth(0.3),
-    borderColor: 'black',
-    borderRadius: responsiveWidth(2),
-    marginLeft: responsiveWidth(5.7),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  inputContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: '101%',
-    height: '100%',
-  },
-  Rhs_text: {
-    fontSize: responsiveFontSize(2),
-    color: '#000000',
-    fontWeight: '500',
-    fontFamily: 'Times New Roman',
-    // borderWidth: 1
-  },
-  hr_tag: {
-    borderBottomWidth: 4,
-    borderBottomColor: '#D7D7D7',
-    marginVertical: responsiveHeight(1),
-  },
-  editButton: {
-    fontSize: responsiveFontSize(2.2),
-    color: 'black',
-    fontWeight: 'bold',
-    marginBottom: 10,
-    textDecorationLine: 'underline',
-    alignSelf: 'flex-end',
-    paddingRight: responsiveWidth(3),
-  },
-  bio_title: {
-    width: '100%',
-    flexDirection: 'row',
-    backgroundColor: '#d3d3d3', // Light gray background color
-    padding: responsiveWidth(4),
-    borderRadius: 8,
-    marginTop: responsiveHeight(1),
   },
   bio_title_touchable: {
     flexDirection: 'row',
@@ -1800,25 +1666,13 @@ const styleEducation = StyleSheet.create({
     justifyContent: 'space-between',
     width: '100%',
   },
-  bio_title_text: {
-    fontWeight: 'bold',
-    fontSize: responsiveFontSize(2.2),
-    color: 'black',
-    fontFamily: 'Cochin',
-    width: responsiveWidth(70),
-  },
   downArrowContainer: {
     width: responsiveWidth(6),
     height: responsiveHeight(4),
     alignItems: 'center',
     justifyContent: 'center',
   },
-  downArrow: {
-    width: 20,
-    height: 20,
-  },
 });
-// profession
 
 const Profession = (userId, currentReview) => {
   const us = userId;
@@ -1841,81 +1695,6 @@ const Profession = (userId, currentReview) => {
   const [endYear, setEndYear] = useState('');
   const [currentSubProfessionId, setCurrentSubProfessionId] = useState(null);
   const [subProfessions, setSubProfessions] = useState([]);
-  // const toggleModal = () => {
-  //   setModalVisibleExp(!isModalVisibleExp);
-  // };
-
-  // const years = Array.from(new Array(124), (val, index) => 1900 + index).concat('Present');
-
-  // const toggleEditMode = (platformId) => {
-
-  //   setIsEditing(true)
-  //   if (platformId === editingPlatformId) {
-  //     // Save changes and exit edit mode
-  //     handleSave();
-  //     setEditingPlatformId(null);
-  //   } else {
-  //     // Enter edit mode for the selected platform
-  //     setEditingPlatformId(platformId);
-  //   }
-  // };
-
-  // // useEffect(() => {
-
-  // //   fetchData(); // Fetch data initially when component mounts if expanded
-
-  // // }, []);
-
-  // const handleSave = async () => {
-  //   setIsEditing(false)
-  //   try {
-  //     const platform = platformData.find(platform => platform.platformPermanentId === editingPlatformId);
-  //     if (!platform) {
-  //       console.log('Platform not found for editing.');
-  //       return;
-  //     }
-
-  //     const response = await privateAPI.post(
-  //       'industryUser/updateIndustryUserPermanentDetails',
-  //       {
-  //         platformPermanentId: editingPlatformId,
-  //         filmCount: filmCountInput,
-  //         netWorth: netWorthInput,
-  //         dailySalary: dailySalaryInput,
-
-  //         // subProfession: subProfessionsInput.map((sp) => ({
-  //         //   subProfessionId: sp.subProfessionId,
-  //         //   startingYear: sp.startYear,
-  //         //   endingYear: sp.endYear,
-  //         // })),
-  //       },
-  //     );
-  //     Alert.alert('Update', `${platform.platformName} Updated`);
-
-  //     console.log('Platform details updated successfully:', response.data);
-
-  //     setFilmCountInput('');
-  //     setNetWorthInput('');
-  //     setDailySalaryInput('');
-  //     setEditingPlatformId(null); // Reset editingPlatformId after saving changes
-  //     // Update the state with the new values
-  //     setPlatformData(prevState =>
-  //       prevState.map(p => {
-  //         if (p.platformPermanentId === editingPlatformId) {
-  //           return {
-  //             ...p,
-  //             filmCount: filmCountInput,
-  //             netWorth: netWorthInput,
-  //             dailySalary: dailySalaryInput,
-  //           };
-  //         }
-  //         return p;
-  //       })
-  //     );
-  //   } catch (error) {
-  //     console.log('Error updating platform details:', error);
-  //   }
-  // };
 
   const years = Array.from(new Array(124), (val, index) => 1900 + index).concat('Present');
 

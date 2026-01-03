@@ -7,7 +7,6 @@ import {
   FlatList,
   StyleSheet,
   TouchableOpacity,
-  Modal,
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
@@ -221,13 +220,7 @@ const FavoriteDetails = () => {
         </Text>
 
         <Text style={[styles.location, { color: textColor }]}>📍 {item.location}</Text>
-        {/* <Text style={{
-  color: '#4A80F0',
-  fontSize: 14,
-  fontWeight: 'bold'
-}}>
-  Likes❤️: {item.likeCount}
-</Text> */}
+
 
         {/* ✅ Show price only if not Outdoor */}
         {!isOutdoor && (
@@ -316,11 +309,7 @@ const styles = StyleSheet.create({
     paddingLeft: responsiveWidth(2),
     color: '#333',
   },
-  seeAll: {
-    fontSize: responsiveFontSize(2),
-    color: '#4A80F0',
-    paddingRight: responsiveWidth(2),
-  },
+
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

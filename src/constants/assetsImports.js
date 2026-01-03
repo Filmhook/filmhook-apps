@@ -145,4 +145,6 @@ export const Images = {
   testImage: require('./../assets/testCompanyImage.jpeg'),
   directorImage: require('./../assets/directorImage.png'),
   calander_new: require('./../assets/calender-new.png'),
+  setting_new: require('./../assets/setting-new.png'),
+  handshake: require('./../assets/handshake.png')
 };

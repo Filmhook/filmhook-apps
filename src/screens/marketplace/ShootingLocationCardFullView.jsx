@@ -23,7 +23,6 @@ import FastImage from '@d11/react-native-fast-image';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import { moderateScale, scale, verticalScale } from 'react-native-size-matters';
-// import Carousel from 'react-native-snap-carousel';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
@@ -40,11 +39,10 @@ const { width } = Dimensions.get('window');
 const ShootingLocationCardFullView = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const { locationDetails, onUpdateReviews } = route.params;
+  const { locationDetails } = route.params;
   const {
     imageUrls,
     propertyName,
-    averageRating,
     priceCustomerPay,
     typeLocation,
     firstName,
@@ -130,15 +128,13 @@ const ShootingLocationCardFullView = () => {
   };
 
   const closeReviewModal = () => {
-    // setModalVisible(false);
-    // Reset edit state when closing modal
     setIsEditing(false);
     setEditingReviewId(null);
     setExistingFiles([]);
     setRating(0);
     setReviewText('');
     setSelectedImages([]);
-    setDeletedFileIds([]); // Add this line
+    setDeletedFileIds([]); 
   };
 
   useEffect(() => {
@@ -528,7 +524,7 @@ const ShootingLocationCardFullView = () => {
         ? 'api/shooting-location/updateReview'
         : 'api/shooting-location/review';
 
-      const response = await privateAPI({
+     await privateAPI({
         method: isEditing ? 'PUT' : 'POST',
         url: endpoint,
         data: formData,
@@ -549,10 +545,8 @@ const ShootingLocationCardFullView = () => {
       setIsEditing(false);
       setEditingReviewId(null);
       setExistingFiles([]);
-      setDeletedFileIds([]); // Add this line
-
+      setDeletedFileIds([]); 
       await fetchReviews();
-      // closeReviewModal();
     } catch (error) {
       console.error('Error submitting review:', error);
       if (error.response) {
@@ -572,7 +566,7 @@ const ShootingLocationCardFullView = () => {
       setReviewText(reviewToEdit.reviewText);
       setExistingFiles(reviewToEdit.files ? [...reviewToEdit.files] : []);
       setSelectedImages([]);
-      setDeletedFileIds([]); // Add this line
+      setDeletedFileIds([]); 
       setIsEditing(true);
       setEditingReviewId(reviewId);
       openReviewModal();
@@ -623,7 +617,6 @@ const ShootingLocationCardFullView = () => {
   };
 
   const { width } = useWindowDimensions();
-  const fontScale = width / 400;
 
   const renderStars = (rating, size) => {
     const stars = [];
@@ -662,7 +655,7 @@ const ShootingLocationCardFullView = () => {
       setReviews(response.reviews || []);
     };
     getReviews(id);
-  }, []);
+  });
 
   const ratingDistribution = [
     { stars: 5, percentage: reviewsData.fiveStarPercentage / 100 },

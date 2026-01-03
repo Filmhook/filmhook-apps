@@ -7,6 +7,7 @@ import privateAPI from '../../api/privateAPI';
 import { updateStepField } from '../../state/redux/formSlice';
 import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const labels = [
   'Agree',
@@ -65,7 +66,7 @@ const ShootingLocationPostNew = () => {
     try {
       const response = await privateAPI.get('api/shooting-location/types');
       if (response.data.status === 1) {
-        setLocationTypes(response.data.data); // Assuming `data` is an array
+        setLocationTypes(response.data.data); 
       } else {
         console.log('Failed to fetch data:', response.data.message);
       }
@@ -125,14 +126,14 @@ const ShootingLocationPostNew = () => {
             }
           >
             {item.id === 2 ? (
-              <MaterialCommunityIcons
+              <MaterialIcons
                 name="image-filter-hdr"
                 size={30}
                 color="#00A2E8"
                 style={styles.icon}
               />
             ) : (
-              <MaterialDesignIcons name="home-outline" size={30} color="#00A2E8" style={styles.icon} />
+              <MaterialIcons name="home-outline" size={30} color="#00A2E8" style={styles.icon} />
             )}
             <View style={styles.textContainer}>
               <Text style={[styles.title, { color }]}>{item.name}</Text>

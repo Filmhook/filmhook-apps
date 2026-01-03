@@ -42,7 +42,6 @@ const ShopForm = () => {
   const {
     control,
     handleSubmit,
-    setValue,
     formState: { errors },
     trigger,
     reset,
@@ -82,7 +81,6 @@ const ShopForm = () => {
     loadFormData();
   }, [reset]);
 
-  // Save form data to AsyncStorage on every form field change (debounced)
   const saveFormData = useCallback(
     debounce(async data => {
       try {
@@ -469,40 +467,10 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     color: 'black',
   },
-  section: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: 'black',
-    marginTop: responsiveHeight(2),
-  },
   guideText: {
     fontSize: 12,
     color: '#666',
     marginBottom: 8,
-  },
-  businessNameHint: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: 4,
-    fontWeight: '700',
-  },
-  businessTypeHint: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: responsiveHeight(2),
-    paddingHorizontal: responsiveWidth(2),
-  },
-  inputBox: {
-    borderWidth: 1,
-    backgroundColor: 'lightgray',
-    borderColor: 'gray',
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 10,
-    color: 'black',
-    width: responsiveWidth(70),
-    justifyContent: 'space-between',
-    flexDirection: 'row',
   },
   countryBox: {
     backgroundColor: 'lightgray',
@@ -512,120 +480,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     flexDirection: 'row',
   },
-  nameListBox: {
-    flex: 1,
-    backgroundColor: 'lightgray',
-  },
-  statePostal: {
-    backgroundColor: 'lightgray',
-    marginBottom: 10,
-    color: 'black',
-    width: responsiveWidth(32),
-    justifyContent: 'space-between',
-    alignSelf: 'center',
-  },
-  state: {
-    flexDirection: 'row',
-    borderWidth: 1,
-    marginTop: responsiveHeight(1),
-    backgroundColor: 'lightgray',
-    borderColor: 'gray',
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 10,
-    width: responsiveWidth(32),
-    justifyContent: 'space-between',
-    alignSelf: 'center',
-  },
-  nameBox: {
-    width: responsiveWidth(30),
-    borderWidth: 1,
-    borderColor: 'gray',
-    borderRadius: 8,
-    padding: 12,
-    color: 'black',
-  },
-  inputText: {
-    fontSize: 16,
-    color: '#000',
-  },
-  optionCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'gray',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 3,
-  },
-  selectedCard: {
-    borderColor: '#00A2E8',
-    backgroundColor: '#EAF8FF',
-  },
-  submitButton: {
-    marginTop: 30,
-    backgroundColor: '#00A2E8',
-    padding: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  submitText: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: '600',
-  },
   errorText: {
     color: 'red',
     fontSize: 12,
     bottom: responsiveHeight(1),
-  },
-  stateErrorText: {
-    color: 'red',
-    fontSize: 12,
-  },
-  agreementContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginTop: 16,
-    paddingRight: 10,
-  },
-  checkbox: {
-    width: 20,
-    height: 20,
-    borderWidth: 1,
-    borderColor: '#999',
-    marginRight: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  checkedBox: {
-    width: 12,
-    height: 12,
-    backgroundColor: '#333',
-  },
-  agreementText: {
-    flex: 1,
-    fontSize: 14,
-    color: '#333',
-  },
-  dropdownContainer: {
-    backgroundColor: 'white',
-    borderRadius: 6,
-    paddingVertical: 8,
-    marginTop: 4,
-    elevation: 4,
-    zIndex: 10,
-  },
-  dropdownItem: {
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  dropdownText: {
-    fontSize: responsiveFontSize(1.8),
-    color: 'black',
   },
   phoneContainer: {
     width: '75%',
@@ -659,18 +517,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  emailInput: {
-    flex: 1,
-  },
   addButton: {
     marginLeft: 8,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  addedEmailText: {
-    marginTop: 4,
-    fontSize: 14,
-    color: '#444',
   },
   emailRow: {
     flexDirection: 'row',

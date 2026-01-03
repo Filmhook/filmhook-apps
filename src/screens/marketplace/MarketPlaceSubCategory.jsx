@@ -9,6 +9,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import { Images } from '../../constants/assetsImports';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const categories = {
   1: [
@@ -479,7 +480,7 @@ const MarketPlaceSubCategory = () => {
           onChangeText={setSearchTerm}
           style={styles.input}
         />
-        <MaterialDesignIcons name="search" size={20} color="gray" style={styles.searchIcon} />
+        <MaterialIcons name="search" size={20} color="gray" style={styles.searchIcon} />
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
         {filteredCategories.map(item => (
@@ -564,22 +565,6 @@ const MarketPlaceSubCategory = () => {
   );
 };
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    padding: 16,
-  },
-  header: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    color: 'gray',
-  },
-  subHeader: {
-    fontSize: 15,
-    marginBottom: 10,
-    color: 'gray',
-  },
   inputField: {
     backgroundColor: 'lightgray',
     borderRadius: 10,
@@ -593,18 +578,6 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(2),
     color: 'black',
     textAlign: 'left',
-  },
-  serviceContainer: {
-    marginBottom: 10,
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    elevation: 2,
-  },
-  itemContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    backgroundColor: '#fff',
   },
   icon: {
     width: 50,
@@ -631,25 +604,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 15,
     top: 13,
-  },
-  subOptionsContainer: {
-    padding: 10,
-    backgroundColor: '#f9f9f9',
-    borderRadius: 8,
-    marginTop: 5,
-  },
-  optionsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  optionContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  optionText: {
-    marginLeft: 8,
-    fontSize: 14,
-    color: '#333',
   },
   continueText: {
     color: '#fff',

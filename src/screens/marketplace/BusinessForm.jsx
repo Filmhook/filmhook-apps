@@ -740,18 +740,6 @@ const styles = StyleSheet.create({
 
     height: 50,
   },
-  postalInput: {
-    flex: 1,
-    // borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 15,
-    // width: responsiveWidth(40),
-    backgroundColor: 'lightgray',
-    height: 5,
-  },
   nextButton: {
     backgroundColor: '#00A2E8',
     paddingVertical: 15,

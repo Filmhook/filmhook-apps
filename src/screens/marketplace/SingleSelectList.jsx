@@ -6,12 +6,9 @@ import {
   TouchableOpacity,
   ScrollView,
   StyleSheet,
-  FlatList,
   ActivityIndicator,
 } from 'react-native';
-import { AntDesign } from '@react-native-vector-icons/ant-design';
 import { Dimensions } from 'react-native';
-import StepIndicator from 'react-native-step-indicator';
 import { useDispatch, useSelector } from 'react-redux';
 import { nextStep } from '../../state/redux/stepSlice'; // adjust path
 import { setStep } from '../../state/redux/stepSlice';
@@ -112,12 +109,12 @@ const SingleSelectList = () => {
     };
 
     fetchOptions();
-  }, []);
-  const { backgroundColor, color, borderColor, buttonColor } = useContext(ThemeContext);
+  });
+  const { backgroundColor } = useContext(ThemeContext);
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(setStep(2)); // Reset step to 0 when this screen comes into focus
+      dispatch(setStep(2));
     }, [dispatch]),
   );
 

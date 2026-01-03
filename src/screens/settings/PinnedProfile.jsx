@@ -3,7 +3,6 @@ import {
   Alert,
   FlatList,
   Image,
-  SafeAreaView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -20,6 +19,7 @@ import { Images } from '../../constants/assetsImports';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { useNavigation } from '@react-navigation/native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const PinnedProfile = ({ onPress }) => {
   const [pinnedProfiles, setPinnedProfiles] = useState([]);
@@ -103,7 +103,7 @@ const PinnedProfile = ({ onPress }) => {
   );
 
   return (
-    <SafeAreaView
+    <SafeAreaProvider
       style={[styles.container, { backgroundColor }]}
     >
       <View style={[styles.header, { backgroundColor, borderColor: color }]}>
@@ -119,7 +119,7 @@ const PinnedProfile = ({ onPress }) => {
         renderItem={renderProfile}
         keyExtractor={item => item.toString()}
       />
-    </SafeAreaView >
+    </SafeAreaProvider >
   );
 };
 

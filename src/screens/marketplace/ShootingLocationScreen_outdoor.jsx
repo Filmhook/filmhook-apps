@@ -18,6 +18,7 @@ import {
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 import privateAPI from '../../api/privateAPI';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const ShootingLocationScreen_outdoor = () => {
   const [selectedService, setSelectedService] = useState(false);
@@ -79,7 +80,7 @@ const ShootingLocationScreen_outdoor = () => {
 
   useEffect(() => {
     fetchSubcategories();
-  }, []);
+  });
   const renderServiceItem = ({ item }) => (
     <View style={styles.serviceContainer}>
       <View style={[styles.itemContainer, { backgroundColor }]}>
@@ -147,7 +148,7 @@ const ShootingLocationScreen_outdoor = () => {
           }}
           onChangeText={text => setSearch(text)}
         />
-        <MaterialDesignIcons name="search" size={20} color="gray" style={styles.searchIcon} />
+        <MaterialIcons name="search" size={20} color="gray" style={styles.searchIcon} />
       </View>
 
       <FlatList data={data} keyExtractor={item => item.id} renderItem={renderServiceItem} />
@@ -156,7 +157,7 @@ const ShootingLocationScreen_outdoor = () => {
           styles.continueButton,
           (!selectedService || selectedOptions[selectedService]?.length === 0) && {
             backgroundColor: '#ccc',
-          }, // Disable if nothing is selected
+          }, 
         ]}
         onPress={handleAgree}
         disabled={!selectedService || selectedOptions[selectedService]?.length === 0} // Disable button
@@ -191,12 +192,6 @@ const styles = StyleSheet.create({
     width: responsiveWidth(90),
     marginBottom: 10,
   },
-  input: {
-    height: responsiveHeight(5.4),
-    fontSize: responsiveFontSize(2),
-    color: 'black',
-    textAlign: 'left',
-  },
   serviceContainer: {
     marginBottom: 10,
     backgroundColor: '#fff',
@@ -207,12 +202,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-  },
-  icon: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    marginRight: 12,
   },
   textContainer: {
     flex: 1,

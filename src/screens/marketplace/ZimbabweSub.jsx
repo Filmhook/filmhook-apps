@@ -7,10 +7,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
-  Dimensions,
-  useWindowDimensions,
   ImageBackground,
 } from 'react-native';
+import { Images } from '../constants/assetsImports';
 import { useNavigation } from '@react-navigation/native';
 
 import {
@@ -18,14 +17,8 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 const ZimbabweSub = () => {
-  const { height, width, scale, fontScale } = useWindowDimensions();
 
   const navigation = useNavigation();
   const [search, setSearch] = useState('');
@@ -34,31 +27,8 @@ const ZimbabweSub = () => {
     {
       id: '1',
       industry: 'ZOLLYWOOD',
-
-      // companyLogo: Images.Screenshot_2023-11-13_085839-removebg-preview,
-      //  logo: Images.Filmhook-Tamil-Nadu-PhotoRoom,
-
-      // state:'TN'
-    },
-    // {
-    //   id: '2',
-    //   industry: 'LOLLYWOOD',
-
-    // //  logo: Images.FH_PK_LH,
-    //   //state:'BR'
-
-    // },
+    }
   ];
-  //-------------------------------------------------------------
-  // const IndustryList = ({ industry, logo }) => (
-  //   <View style={styles.logowithText}>
-  //     <View style={{ display: 'flex', left: responsiveWidth(2), flexWrap: 'wrap' }}>
-  //       <Image source={logo} style={styles.logo} />
-  //     </View>
-  //     <Text style={styles.title}>{industry}</Text>
-
-  //   </View>
-  //----------------------------------------------------------------
 
   const IndustryList = ({ industry, logo, state }) => (
     <ImageBackground
@@ -86,7 +56,7 @@ const ZimbabweSub = () => {
   const [select, setSelect] = useState(zimbabwe);
   const handleOnPress = item => {
     const newItem = select.map(value => {
-      if (item.industry == 'ZOLLYWOOD') {
+      if (item.industry === 'ZOLLYWOOD') {
         return navigation.navigate('IndustryScreenOthers');
       }
     });
@@ -136,9 +106,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     flexDirection: 'column',
-    // borderWidth: 1,
-    // borderColor: 'red',
-
     alignItems: 'center',
   },
 
@@ -148,43 +115,21 @@ const styles = StyleSheet.create({
     marginTop: '1%',
     justifyContent: 'center',
     alignItems: 'center',
-    //borderWidth: 1
-  },
-
-  textInput: {
-    borderWidth: 1,
-    width: '95%',
-    padding: responsiveWidth(2),
-    textAlign: 'center',
-    alignContent: 'center',
-    borderRadius: responsiveWidth(5),
   },
   imageContainer: {
     left: responsiveWidth(3),
     width: responsiveWidth(16),
     height: responsiveHeight(8),
-    // backgroundColor: '#edf1ed',
     borderRadius: responsiveWidth(35),
     alignItems: 'center',
     justifyContent: 'center',
   },
   flatListContainer: {
-    // borderWidth: 2,
-    // borderColor: 'yellow',
     width: '100%',
     height: '90%',
     alignItems: 'center',
     paddingTop: '1%',
   },
-  // box: {
-
-  //   width: responsiveWidth(95),
-  //   height: responsiveHeight(9),
-  //   margin: responsiveHeight(0.3),
-  //   borderRadius: responsiveWidth(5),
-  //   backgroundColor: '#fff',
-  //   borderWidth: 1,
-  // },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -201,10 +146,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
   },
-  logo: {
-    backgroundColor: '#E9E5E5',
-    bottom: responsiveHeight(0.4),
-  },
   title: {
     fontSize: responsiveFontSize(2.3),
     fontWeight: 'bold',
@@ -217,21 +158,6 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(25),
     top: responsiveHeight(0.9),
     left: responsiveWidth(1.5),
-  },
-  state: {
-    position: 'absolute',
-    borderRadius: responsiveWidth(1.5),
-    height: responsiveHeight(2),
-    width: responsiveWidth(7),
-    backgroundColor: '#1c00d6',
-    top: responsiveHeight(6),
-    left: responsiveWidth(4.5),
-    //opacity:2
-  },
-  stateText: {
-    textAlign: 'center',
-    fontWeight: 'bold',
-    color: 'white',
   },
   imgbg: {
     width: responsiveWidth(16),

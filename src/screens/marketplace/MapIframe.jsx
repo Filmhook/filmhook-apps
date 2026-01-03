@@ -8,6 +8,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const ReviewForm = ({ propertyId }) => {
   const [rating, setRating] = useState(0);
@@ -58,7 +59,7 @@ const ReviewForm = ({ propertyId }) => {
       <View style={styles.ratingContainer}>
         {[1, 2, 3, 4, 5].map(star => (
           <TouchableOpacity key={star} onPress={() => handleRating(star)}>
-            <MaterialDesignIcons
+            <MaterialIcons
               name={star <= rating ? 'star' : 'star-o'}
               size={responsiveFontSize(3)}
               color={star <= rating ? '#FFD700' : '#A9A9A9'}

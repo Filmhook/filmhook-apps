@@ -23,6 +23,7 @@ import { Images } from '../../constants/assetsImports';
 import { setEntireStepData } from '../../state/redux/formSlice';
 import { setStep } from '../../state/redux/stepSlice';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 const labels = [
   'Property Information',
   'Property Overview Tab',
@@ -278,7 +279,6 @@ const ServiceNameScreen = () => {
   const [propertyAddress, setPropertyAddress] = useState('');
   const { backgroundColor, color } = useContext(ThemeContext);
   const [selectedDoc, setSelectedDoc] = useState(null);
-  const [isOwnerEnabled, setIsOwnerEnabled] = useState(true);
   const onChangeDate = (event, selectedDate) => {
     setShowDatePicker(false);
     if (selectedDate && selectedDate <= new Date()) {
@@ -618,8 +618,7 @@ const ServiceNameScreen = () => {
             style={styles.nameInput}
             value={firstName}
             onChangeText={setFirstName}
-            // outlineColor="gray"            // border color when not focused
-            activeOutlineColor="#00A2E8" // border color when focused
+            activeOutlineColor="#00A2E8" 
           />
           <TextInput
             mode="outlined"
@@ -696,7 +695,7 @@ const ServiceNameScreen = () => {
           }}
         >
           <Text style={{ fontSize: 16, color: 'black' }}>{dob.toLocaleDateString()}</Text>
-          <MaterialCommunityIcons name="calendar" size={22} color="#00A2E8" />
+          <MaterialIcons name="calendar" size={22} color="#00A2E8" />
         </Pressable>
 
         {showDatePicker && (
@@ -875,24 +874,6 @@ const styles = StyleSheet.create({
     color: '#00A2E8',
     fontWeight: 'bold',
   },
-  box: {
-    height: 55,
-    width: '87%',
-    margin: 2,
-    borderWidth: 1,
-    borderColor: '#999',
-    borderRadius: 2,
-    backgroundColor: 'lightgray',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 15,
-  },
-  text: {
-    color: '#333',
-    fontSize: 16,
-    flex: 1,
-  },
   icon: {
     width: 43,
     height: 43,
@@ -914,14 +895,14 @@ const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
     padding: 10,
-    color: 'black', // Ensures selected text is black
+    color: 'black',
   },
   inputAndroid: {
     fontSize: 16,
     padding: 10,
-    color: 'black', // Ensures selected text is black
+    color: 'black', 
   },
   placeholder: {
-    color: 'black', // Ensures placeholder text is also black
+    color: 'black',
   },
 };

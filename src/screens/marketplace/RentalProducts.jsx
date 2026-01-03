@@ -122,11 +122,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     elevation: 3,
   },
-  image: {
-    width: '100%',
-    height: 150,
-    borderRadius: 8,
-  },
   heartIcon: {
     position: 'absolute',
     top: 10,

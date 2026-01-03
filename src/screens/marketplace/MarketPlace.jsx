@@ -77,11 +77,11 @@ const MarketPlace = () => {
     };
 
     startAnimation();
-  }, []);
+  });
 
   const color = colorAnimation.interpolate({
     inputRange: [0, 1],
-    outputRange: ['#FF0000', '#0000FF'], // Red to Blue
+    outputRange: ['#FF0000', '#0000FF'], 
   });
 
   useEffect(() => {
@@ -321,36 +321,7 @@ const style = StyleSheet.create({
     fontSize: responsiveFontSize(2.8),
   },
   activeButtonText: {
-    color: '#00A2E8', // Change text color to blue for active button
-  },
-  floatingButton: {
-    position: 'absolute',
-    backgroundColor: '#656ce6',
-    borderRadius: responsiveWidth(15),
-    height: responsiveWidth(11),
-    padding: responsiveWidth(2.5),
-    width: responsiveWidth(11),
-    elevation: 10,
-    left: responsiveWidth(76),
-    top: responsiveHeight(66),
-    zIndex: 1,
-  },
-  floatingButtonIcon: {
-    width: '110%',
-    height: '110%',
-    alignSelf: 'center',
-    top: -2,
-  },
-  searchBox: {
-    width: '90%',
-    borderWidth: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: responsiveHeight(6),
-    top: responsiveHeight(2),
-    borderRadius: responsiveWidth(3),
-    flexDirection: 'row',
-    marginBottom: responsiveHeight(4),
+    color: '#00A2E8', 
   },
   chatIconContainer: {
     backgroundColor: 'white',
@@ -363,130 +334,3 @@ const style = StyleSheet.create({
 
 export default MarketPlace;
 
-// import React, { useState } from 'react';
-// import { View, Text, Image, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
-// import { color } from 'react-native-elements/dist/helpers';
-// import { responsiveHeight } from 'react-native-responsive-dimensions';
-// import { Ionicons } from '@react-native-vector-icons/ionicons';
-
-// const data = [
-//   {
-//     id: '1',
-//     imageUrl: 'https://m.media-amazon.com/images/I/61Rx9tHudUL._AC_UF1000,1000_QL80_.jpg',
-//     companyName: 'Comfy Sensational Men Shirts',
-//     price: '₹367',
-//     discount: 'Impress Count(18)',
-
-//   },
-//   {
-//     id: '2',
-//     imageUrl: 'https://m.media-amazon.com/images/I/61Rx9tHudUL._AC_UF1000,1000_QL80_.jpg',
-//     companyName: 'STI Men\'s Shirts',
-//     price: '₹1,017',
-//     discount: 'Impress Count(7)',
-
-//   },
-//   // Add more items as needed
-// ];
-
-// const MarketPlace = () => {
-//   const [favorites, setFavorites] = useState([]);
-
-//   const toggleFavorite = (id) => {
-//     if (favorites.includes(id)) {
-//       setFavorites(favorites.filter(fav => fav !== id));
-//     } else {
-//       setFavorites([...favorites, id]);
-//     }
-//   };
-
-//   const renderItem = ({ item }) => {
-//     const isFavorite = favorites.includes(item.id);
-
-//     return (
-//       <View style={styles.card}>
-//         <Image source={{ uri: item.imageUrl }} style={styles.image} />
-//         <TouchableOpacity onPress={() => toggleFavorite(item.id)} style={styles.heartIcon}>
-//           <MaterialDesignIcons
-//             name={isFavorite ? 'heart' : 'heart-outline'}
-//             size={24}
-//             color={isFavorite ? 'red' : 'gray'}
-//           />
-//         </TouchableOpacity>
-//         <Text style={styles.companyName}>{item.companyName}</Text>
-//         <Text style={styles.price}>{item.price}</Text>
-//         <Text style={styles.discount}>{item.discount}</Text>
-
-//       </View>
-//     );
-//   };
-
-//   return (
-//     <FlatList
-//       data={data}
-//       renderItem={renderItem}
-//       keyExtractor={(item) => item.id}
-//       numColumns={2}
-//       contentContainerStyle={styles.container}
-//     />
-//   );
-// };
-
-// const styles = StyleSheet.create({
-//   container: {
-//     padding: 10,
-//   },
-//   card: {
-//     backgroundColor: '#fff',
-//     borderRadius: 8,
-//     margin: 8,
-//     padding: 10,
-//     width: '45%',
-//     alignItems: 'center',
-//     elevation: 3,
-//   },
-//   image: {
-//     width: '100%',
-//     height: 150,
-//     borderRadius: 8,
-//   },
-//   heartIcon: {
-//     position: 'absolute',
-//     top: 10,
-//     right: 10,
-//     backgroundColor: 'rgba(0, 0, 0, 0.5)', // Dark semi-transparent background
-//     padding: 6, // Padding to give some space around the icon
-//     borderRadius: 20, // Make it fully circular
-// },
-//   companyName: {
-//     fontSize: 16,
-//     fontWeight: 'bold',
-//     textAlign: 'center',
-//     marginVertical: 8,
-//   },
-//   price: {
-//     fontSize: 16,
-//     color: '#333',
-//   },
-//   discount: {
-//     fontSize: 14,
-//     color: 'green',
-//     marginVertical: 4,
-//   },
-//   ratingContainer: {
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//     marginTop: 4,
-//   },
-//   rating: {
-//     fontSize: 14,
-//     color: '#333',
-//   },
-//   reviews: {
-//     fontSize: 12,
-//     color: '#666',
-//     marginLeft: 4,
-//   },
-// });
-
-// export default MarketPlace;

@@ -2,7 +2,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Animated,
@@ -24,14 +24,12 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateApi from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
-import { ThemeContext } from '../../theme/ThemeProvider';
 const ShootingLocationPage = () => {
   const [searchText, setSearchText] = useState('');
   const [filteredData, setFilteredData] = useState([]);
   const [locationDates, setLocationDates] = useState({});
   const [responseData, setResponseData] = useState([]);
   const navigation = useNavigation();
-  const { backgroundColor, color: textColor, borderColor } = useContext(ThemeContext);
   useEffect(() => {
     const fetchUserPost = async () => {
       try {
@@ -139,15 +137,15 @@ const ShootingLocationPage = () => {
     };
 
     startAnimation();
-  }, []);
+  });
 
   const color = colorAnimation.interpolate({
     inputRange: [0, 1],
-    outputRange: ['#FF0000', '#0000FF'], // Red to Blue
+    outputRange: ['#FF0000', '#0000FF'], 
   });
 
   const handleConfirm = date => {
-    const formattedDate = date.toISOString().split('T')[0]; // Format date to 'YYYY-MM-DD'
+    const formattedDate = date.toISOString().split('T')[0]; 
     const newLocationDates = { ...locationDates };
 
     if (isStartDate) {
@@ -163,7 +161,7 @@ const ShootingLocationPage = () => {
     setDatePickerVisibility(false);
   };
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
       <View
         style={{
           flexDirection: 'row',
@@ -448,11 +446,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  hr_tag: {
-    borderBottomWidth: responsiveWidth(1.5),
-    borderBottomColor: '#D7D7D7',
-    marginVertical: responsiveHeight(0.5),
-  },
   floatingButton: {
     borderRadius: responsiveWidth(2),
     backgroundColor: 'white',
@@ -465,12 +458,6 @@ const styles = StyleSheet.create({
   floatingButtonIcon: {
     height: responsiveHeight(4),
     width: responsiveWidth(9),
-  },
-  calendar: {
-    borderWidth: 2,
-    bottom: '140%',
-    borderColor: '#ccc',
-    borderRadius: 5,
   },
   imageStyle: {
     width: responsiveWidth(43),
@@ -505,8 +492,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     width: responsiveWidth(95),
     borderRadius: 5,
-    marginBottom: responsiveWidth(2),
-    // borderBottomWidth: responsiveWidth(1.5),
     borderBottomColor: '#D7D7D7',
     marginVertical: responsiveHeight(0.5),
   },
@@ -515,11 +500,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: responsiveHeight(1),
     color: 'black',
-  },
-  imageContainer: {
-    width: responsiveWidth(43),
-    height: responsiveHeight(20),
-    borderRadius: responsiveWidth(5),
   },
   chatIconContainer: {
     backgroundColor: 'white',

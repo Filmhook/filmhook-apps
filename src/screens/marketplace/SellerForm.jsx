@@ -9,6 +9,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
   Alert,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -781,28 +782,10 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     color: 'black',
   },
-  section: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: 'black',
-    marginTop: responsiveHeight(2),
-  },
   guideText: {
     fontSize: 12,
     color: '#666',
     marginBottom: 8,
-  },
-  businessNameHint: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: 4,
-    fontWeight: '700',
-  },
-  businessTypeHint: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: responsiveHeight(2),
-    paddingHorizontal: responsiveWidth(2),
   },
   inputBox: {
     backgroundColor: 'lightgray',
@@ -859,47 +842,10 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 10,
   },
-  nameBox: {
-    width: responsiveWidth(30),
-    borderWidth: 1,
-    borderColor: 'gray',
-    borderRadius: 8,
-    padding: 12,
-    color: 'black',
-  },
+
   inputText: {
     fontSize: 16,
     color: '#000',
-  },
-  optionCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'gray',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 3,
-  },
-  selectedCard: {
-    borderColor: '#00A2E8',
-    backgroundColor: '#EAF8FF',
-  },
-  optionText: {
-    fontSize: 16,
-    color: '#333',
-    fontWeight: '400',
-  },
-  submitButton: {
-    marginTop: 30,
-    backgroundColor: '#00A2E8',
-    padding: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  submitText: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: '600',
   },
   errorText: {
     color: 'red',
@@ -935,24 +881,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
     color: '#333',
-  },
-  dropdownContainer: {
-    backgroundColor: 'white',
-    borderRadius: 6,
-    paddingVertical: 8,
-    marginTop: 4,
-    elevation: 4,
-    zIndex: 10,
-  },
-  dropdownItem: {
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  dropdownText: {
-    fontSize: responsiveFontSize(1.8),
-    color: 'black',
   },
   container: {
     flexDirection: 'row',
@@ -1038,12 +966,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     padding: 5,
     borderRadius: 5,
-  },
-  uploadContainer: {
-    width: responsiveWidth(90),
-    height: responsiveHeight(30),
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   buttonContainer: {
     flexDirection: 'row',

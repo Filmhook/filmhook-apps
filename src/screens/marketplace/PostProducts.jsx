@@ -3,9 +3,9 @@ import { useNavigation } from '@react-navigation/native';
 import { doc, getFirestore, updateDoc } from 'firebase/firestore';
 import React, { useMemo, useState } from 'react';
 import {
+  Alert,
   Image,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -13,12 +13,12 @@ import {
 } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import RadioGroup from 'react-native-radio-buttons-group';
+import RazorpayCheckout from 'react-native-razorpay';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-// import app from '../../../FirebaseConfig';
 
 export default function PostProdcuts() {
   const [CompanyName, setCompanyName] = useState('');
@@ -26,16 +26,11 @@ export default function PostProdcuts() {
   const [productDescription, setProductDescription] = useState('');
   const [productType, setProductType] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const [checked, setChecked] = useState('Rental');
-  //  const [selectedImage, setSelectedImage] = useState(null);
-  //  const [selectedImageProduct, setSelectedImageProduct] = useState(null);
   const navigation = useNavigation();
-  const firestore = getFirestore(app);
+  const firestore = getFirestore();
   const [selectedId, setSelectedId] = useState();
-  const [selectedCurrency, setSelectedCurrency] = useState('INR');
   const [selectedPriceType, setSelectedPriceType] = useState('');
   const [priceValue, setPriceValue] = useState('');
-
   const [selectedImage, setSelectedLogo] = useState(null);
   const [selectedProductImage, setSelectedProductImage] = useState(null);
 
@@ -48,8 +43,8 @@ export default function PostProdcuts() {
       selectedId !== '' &&
       priceValue.trim() !== '' &&
       quantity > 0 &&
-      selectedImage !== null && // Check if company logo is selected
-      selectedProductImage !== null // Check if product image is selected
+      selectedImage !== null && 
+      selectedProductImage !== null 
     );
   };
 
@@ -89,7 +84,7 @@ export default function PostProdcuts() {
 
   const postContent = async () => {
     if (!isFormValid()) {
-      alert('Please fill in all the required fields.');
+      Alert.alert('Please fill in all the required fields.');
       return;
     }
     try {
@@ -102,13 +97,13 @@ export default function PostProdcuts() {
         Price: priceValue,
         Quantity: quantity,
         ProductCondition: productType,
-        ProductImage: selectedImageProduct,
+        ProductImage: selectedProductImage,
       });
       const productId = docRef.id;
       await updateDoc(doc(firestore, collectionName, productId), {
         ProductId: productId,
       });
-      alert('Product Added to Market Successfully');
+      Alert.alert('Product Added to Market Successfully');
       console.log('Document written with ID: ', docRef.id);
       navigation.navigate('RentalProducts', {
         CompanyName,
@@ -121,7 +116,7 @@ export default function PostProdcuts() {
         productType,
         collectionName,
         productId,
-        selectedImageProduct,
+        selectedProductImage,
       });
       console.log('Product Id:', productId);
     } catch (error) {
@@ -139,7 +134,7 @@ export default function PostProdcuts() {
       label: 'For Sale',
       value: 'For Sale',
     },
-  ]);
+  ], []);
 
   const makePayment = () => {
     var options = {

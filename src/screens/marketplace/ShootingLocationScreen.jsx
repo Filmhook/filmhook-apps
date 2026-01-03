@@ -181,7 +181,7 @@ const ShootingLocationScreen = () => {
 
   useEffect(() => {
     fetchSubcategories();
-  }, []);
+});
   const renderServiceItem = ({ item }) => (
     <View style={styles.serviceContainer}>
       <View style={[styles.itemContainer, { backgroundColor }]}>
@@ -240,7 +240,7 @@ const ShootingLocationScreen = () => {
             styles.continueButton,
             (!selectedService || selectedOptions[selectedService]?.length === 0) && {
               backgroundColor: '#ccc',
-            }, // Disable if nothing is selected
+            }, 
           ]}
           onPress={handleAgree}
           disabled={!selectedService || selectedOptions[selectedService]?.length === 0} // Disable button
@@ -268,20 +268,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     marginBottom: 10,
     color: 'gray',
-  },
-  inputField: {
-    backgroundColor: 'lightgray',
-    borderRadius: 10,
-    paddingRight: 15,
-    paddingLeft: responsiveHeight(1),
-    width: responsiveWidth(90),
-    marginBottom: 10,
-  },
-  input: {
-    height: responsiveHeight(5.4),
-    fontSize: responsiveFontSize(2),
-    color: 'black',
-    textAlign: 'left',
   },
   serviceContainer: {
     marginBottom: 10,
@@ -313,17 +299,8 @@ const styles = StyleSheet.create({
     color: '#666',
     marginTop: 4,
   },
-  searchIcon: {
-    height: 22,
-    width: 22,
-    position: 'absolute',
-    right: 15,
-    top: 13,
-  },
   subOptionsContainer: {
     padding: 10,
-    // borderRadius: 8,
-    // marginTop: 5,
   },
   optionsRow: {
     flexDirection: 'row',

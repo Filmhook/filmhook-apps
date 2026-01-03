@@ -50,81 +50,6 @@ const ProjectByUser = ({ route }) => {
   const [endYear, setEndYear] = useState('');
   const [currentSubProfessionId, setCurrentSubProfessionId] = useState(null);
   const [subProfessions, setSubProfessions] = useState([]);
-  // const toggleModal = () => {
-  //   setModalVisibleExp(!isModalVisibleExp);
-  // };
-
-  // const years = Array.from(new Array(124), (val, index) => 1900 + index).concat('Present');
-
-  // const toggleEditMode = (platformId) => {
-
-  //   setIsEditing(true)
-  //   if (platformId === editingPlatformId) {
-  //     // Save changes and exit edit mode
-  //     handleSave();
-  //     setEditingPlatformId(null);
-  //   } else {
-  //     // Enter edit mode for the selected platform
-  //     setEditingPlatformId(platformId);
-  //   }
-  // };
-
-  // // useEffect(() => {
-
-  // //   fetchData(); // Fetch data initially when component mounts if expanded
-
-  // // }, []);
-
-  // const handleSave = async () => {
-  //   setIsEditing(false)
-  //   try {
-  //     const platform = platformData.find(platform => platform.platformPermanentId === editingPlatformId);
-  //     if (!platform) {
-  //       console.log('Platform not found for editing.');
-  //       return;
-  //     }
-
-  //     const response = await privateAPI.post(
-  //       'industryUser/updateIndustryUserPermanentDetails',
-  //       {
-  //         platformPermanentId: editingPlatformId,
-  //         filmCount: filmCountInput,
-  //         netWorth: netWorthInput,
-  //         dailySalary: dailySalaryInput,
-
-  //         // subProfession: subProfessionsInput.map((sp) => ({
-  //         //   subProfessionId: sp.subProfessionId,
-  //         //   startingYear: sp.startYear,
-  //         //   endingYear: sp.endYear,
-  //         // })),
-  //       },
-  //     );
-  //     Alert.alert('Update', `${platform.platformName} Updated`);
-
-  //     console.log('Platform details updated successfully:', response.data);
-
-  //     setFilmCountInput('');
-  //     setNetWorthInput('');
-  //     setDailySalaryInput('');
-  //     setEditingPlatformId(null); // Reset editingPlatformId after saving changes
-  //     // Update the state with the new values
-  //     setPlatformData(prevState =>
-  //       prevState.map(p => {
-  //         if (p.platformPermanentId === editingPlatformId) {
-  //           return {
-  //             ...p,
-  //             filmCount: filmCountInput,
-  //             netWorth: netWorthInput,
-  //             dailySalary: dailySalaryInput,
-  //           };
-  //         }
-  //         return p;
-  //       })
-  //     );
-  //   } catch (error) {
-  //     console.log('Error updating platform details:', error);
-  //   }
-  // };
 
   const years = Array.from(new Array(124), (val, index) => 1900 + index).concat('Present');
 
@@ -263,13 +188,7 @@ const ProjectByUser = ({ route }) => {
     };
 
     fetchData();
-  }, []);
-
-  const toggleExpanded = () => {
-    setExpanded(!expanded);
-  };
-
-  //project
+  });
 
   const [description, setDescription] = useState('');
   const [platformId, setPlatformId] = useState(null);
@@ -766,44 +685,6 @@ const ProjectByUser = ({ route }) => {
                   contentContainerStyle={{ margin: 1 }}
                   style={{ width: '100%', padding: responsiveWidth(1) }}
                 >
-                  {/* <View style={{ marginRight: responsiveWidth(2) }}>
-                                        <TouchableOpacity onPress={() => openImagePicker(platform.platformPermanentId)} style={{ width: 130, height: 150, borderWidth: 1, backgroundColor: "#F5F5F5", }} >
-                                            <Image source={Images.plus_icon} style={{ width: 80, height: 80, alignSelf: 'center', top: 29 }} />
-                                        </TouchableOpacity>
-                                        <Modal
-                                            animationType="slide"
-                                            transparent={true}
-                                            visible={modalVisible}
-                                            onRequestClose={() => {
-                                                setModalVisible(!modalVisible);
-                                            }}
-                                        >
-                                            <View style={styles.modalView}>
-                                                {selectedImage && (
-                                                    <Image source={{ uri: selectedImage.uri }} style={styles.image} />
-                                                )}
-                                                <TextInput
-                                                    style={styles.textInput}
-                                                    placeholder="Enter description"
-                                                    value={description}
-                                                    onChangeText={setDescription}
-                                                    placeholderTextColor={'black'}
-                                                />
-                                                <TouchableOpacity
-                                                    style={styles.uploadButton}
-                                                    onPress={uploadImage}
-                                                >
-                                                    <Text style={styles.textStyle}>Upload Image</Text>
-                                                </TouchableOpacity>
-                                                <TouchableOpacity
-                                                    style={styles.cancelButton}
-                                                    onPress={() => setModalVisible(!modalVisible)}
-                                                >
-                                                    <Text style={styles.textStyle}>Cancel</Text>
-                                                </TouchableOpacity>
-                                            </View>
-                                        </Modal>
-                                    </View> */}
 
                   {platform.outputWebModelList.map((file, index) => (
                     <View
@@ -847,23 +728,7 @@ const styles = StyleSheet.create({
   horizontalLine: {
     borderBottomWidth: 6,
     borderBottomColor: 'black',
-    marginVertical: 5, // Adjust the vertical margin as needed
-  },
-  editButton: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    textDecorationLine: 'underline',
-    alignSelf: 'flex-end',
-    paddingRight: responsiveWidth(3),
-    top: responsiveHeight(0.5),
-    color: 'black',
-  },
-  downArrow: {
-    width: 20,
-    height: 20,
-    marginRight: responsiveWidth(2),
-    // Add styles for your down arrow icon
+    marginVertical: 5, 
   },
   bio_title_text: {
     fontWeight: 'bold',
@@ -871,8 +736,6 @@ const styles = StyleSheet.create({
     color: 'black',
     marginLeft: responsiveWidth(2),
     fontFamily: 'Cochin',
-    // textDecorationLine: "underline",
-    //  borderWidth:1,
     width: responsiveWidth(70),
   },
   bio_title: {
@@ -885,13 +748,7 @@ const styles = StyleSheet.create({
   },
   platformContainer: {
     flex: 1,
-
     alignItems: 'center',
-  },
-  bottomLine: {
-    borderBottomWidth: 6,
-    borderBottomColor: 'red',
-    marginBottom: responsiveHeight(1),
   },
   platformName: {
     fontSize: 20,
@@ -927,94 +784,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     width: responsiveWidth(22),
   },
-  image: {
-    alignSelf: 'center',
-    width: 300,
-    height: 300,
-    // marginVertical: 16,
-  },
-  textInput: {
-    width: '100%',
-    padding: 8,
-    borderColor: '#ccc',
-    borderWidth: 1,
-    marginVertical: 8,
-  },
-  modalView: {
-    margin: 20,
-    backgroundColor: 'white',
-    borderRadius: 20,
-    padding: 35,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  uploadButton: {
-    backgroundColor: '#2196F3',
-    borderRadius: 20,
-    padding: 10,
-    elevation: 2,
-  },
-  cancelButton: {
-    backgroundColor: '#f44336',
-    borderRadius: 20,
-    padding: 10,
-    elevation: 2,
-    marginTop: 10,
-  },
-  textStyle: {
-    color: 'white',
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  bio_title: {
-    width: '100%',
-    // flexDirection: 'row',
-    //backgroundColor: '#d3d3d3', // Light gray background color
-    padding: responsiveWidth(4),
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 8,
-    marginTop: responsiveHeight(1),
-  },
-  bio_title_touchable: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  bio_title_text: {
-    fontWeight: 'bold',
-    fontSize: responsiveFontSize(2.2),
-    color: 'black',
-    fontFamily: 'Cochin',
-    // width: responsiveWidth(70),
-  },
-  downArrowContainer: {
-    width: responsiveWidth(6),
-    height: responsiveHeight(4),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  downArrow: {
-    width: 20,
-    height: 20,
-  },
-  button: {
-    padding: 10,
-    backgroundColor: '#007BFF',
-    borderRadius: 5,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
-  },
   modalContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -1042,6 +811,6 @@ const styles = StyleSheet.create({
     height: 50,
   },
 });
-export default ProjectByUser;
 
-//-------------------------------------
+
+export default ProjectByUser;

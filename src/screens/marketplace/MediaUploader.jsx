@@ -2,7 +2,6 @@ import FastImage from '@d11/react-native-fast-image';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import React, { useState } from 'react';
 import {
-  Dimensions,
   FlatList,
   Image,
   ScrollView,
@@ -15,7 +14,6 @@ import { createThumbnail } from 'react-native-create-thumbnail';
 import ImagePicker from 'react-native-image-crop-picker';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import Video from 'react-native-video';
-const { width } = Dimensions.get('window');
 
 const MediaUploader = () => {
   const [mediaFiles, setMediaFiles] = useState([]);
@@ -243,12 +241,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     padding: 5,
     borderRadius: 5,
-  },
-  uploadContainer: {
-    width: responsiveWidth(90),
-    height: responsiveHeight(30),
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   buttonContainer: {
     flexDirection: 'row',

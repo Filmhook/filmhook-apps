@@ -5,9 +5,7 @@ import { TextInput } from 'react-native-paper';
 import RNPickerSelect from 'react-native-picker-select';
 import { responsiveWidth } from 'react-native-responsive-dimensions';
 import { Dimensions } from 'react-native';
-import StepIndicator from 'react-native-step-indicator';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../state/redux/stepSlice'; // adjust path
 import { setStep } from '../../state/redux/stepSlice';
 import { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
@@ -47,7 +45,7 @@ const StepItem = ({ label, index, isCurrent, isFinished, isLast, onPress }) => {
   );
 };
 const screenWidth = Dimensions.get('window').width;
-const STEP_WIDTH = 100; // Approximate width per step (adjust as needed)
+const STEP_WIDTH = 100;
 
 const countries = [
   { label: 'Afghanistan', value: 'Afghanistan' },
@@ -417,7 +415,6 @@ const BusinessForm_Sh = () => {
       return;
     }
 
-    // Save data to Redux if needed
     dispatch(
       setEntireStepData({
         step: 'businessForm',
@@ -436,14 +433,13 @@ const BusinessForm_Sh = () => {
       }),
     );
 
-    // Proceed to navigation
     dispatch(setStep(index));
     navigation.navigate(screens[index]);
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
-      <View style={{ paddingVertical: 10 }}>
+    <View style={[styles.mainContainer, { backgroundColor }]}>
+      <View style={styles.container2}>
         <FlatList
           ref={flatListRef}
           horizontal
@@ -466,8 +462,8 @@ const BusinessForm_Sh = () => {
             index,
           })}
           initialScrollIndex={currentStep}
-          snapToInterval={STEP_WIDTH} // 👈 Add this
-          decelerationRate="fast" // 👈 Add this
+          snapToInterval={STEP_WIDTH}
+          decelerationRate="fast"
           contentContainerStyle={{ paddingHorizontal: screenWidth / 2 - STEP_WIDTH / 2 }}
         />
       </View>
@@ -498,7 +494,7 @@ const BusinessForm_Sh = () => {
         </Text>
 
         {businessTypes.map(type => (
-          <View key={type.key} style={{ marginBottom: 20 }}>
+          <View key={type.key} style={styles.keyStyle}>
             <TouchableOpacity
               style={[styles.optionContainer, selectedType === type.key && styles.selectedOption]}
               onPress={() => setSelectedType(type.key)}
@@ -512,8 +508,6 @@ const BusinessForm_Sh = () => {
           </View>
         ))}
 
-        {/* Business Name Section */}
-        {/* Business Name Section -- only if not "Individual" */}
         {selectedType !== 'Individual' && (
           <>
             <Text style={[styles.sectionTitle, { color: color }]}>Business Name & Address *</Text>
@@ -532,7 +526,6 @@ const BusinessForm_Sh = () => {
               value={description}
               onChangeText={setDescription}
               multiline={true}
-              // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
               style={{
                 marginTop: 8,
@@ -705,6 +698,12 @@ const BusinessForm_Sh = () => {
 };
 
 const styles = StyleSheet.create({
+  mainContainer: {
+    flex: 1
+  },
+  container2: {
+    paddingVertical: 10
+  },
   container: {
     padding: 20,
     paddingBottom: 40,
@@ -788,6 +787,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 12,
   },
+  keyStyle: {
+    marginBottom: 20
+  },
   selectedRb: {
     width: 10,
     height: 10,
@@ -822,18 +824,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
 
     height: 50,
-  },
-  postalInput: {
-    flex: 1,
-    // borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 15,
-    // width: responsiveWidth(40),
-    backgroundColor: 'lightgray',
-    height: 5,
   },
   nextButton: {
     backgroundColor: '#00A2E8',

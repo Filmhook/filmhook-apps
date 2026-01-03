@@ -174,8 +174,7 @@ const DescribeServiceScreen = ({ navigation }) => {
     vintageStyles,
     industrialStyles,
     traditionalStyles,
-    dispatch,
-    outdoorOptions,
+    dispatch
   ]);
 
   // Generate numbers from 1 to 100 for the picker
@@ -553,38 +552,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     paddingHorizontal: 20,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 15,
-    marginBottom: 20,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginLeft: 10,
-    color: 'black',
-  },
   title: {
     fontSize: 20,
     fontWeight: 'bold',
     marginBottom: 5,
     color: 'gray',
-  },
-  textBox: {
-    backgroundColor: '#F5F5F5',
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 20,
-  },
-  description: {
-    fontSize: 14,
-    color: 'gray',
-  },
-  tooltipContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 15,
   },
   pickerContainer: {
     borderWidth: 0.5,
@@ -609,14 +581,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     color: 'white',
-  },
-  icon: {
-    marginLeft: 5,
-  },
-  tooltipText: {
-    fontSize: 14,
-    color: 'black',
-    padding: 10,
   },
   label: {
     fontSize: 16,
@@ -646,21 +610,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'lightgray',
     top: 3,
-  },
-
-  picker: {
-    width: '100%',
-    height: '100%',
-  },
-
-  categoryContainer: {
-    marginBottom: 10,
-  },
-  categoryTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: 'black',
-    marginBottom: 5,
   },
   optionContainer: {
     flexDirection: 'row',
@@ -711,15 +660,6 @@ const styles = StyleSheet.create({
   },
   currentLabel: {
     color: '#00A2E8',
-    fontWeight: 'bold',
-  },
-  errorBorder: {
-    borderColor: '#FF0000',
-    borderWidth: 2,
-  },
-  errorLabel: {
-    color: '#FF0000',
-    fontSize: 16,
     fontWeight: 'bold',
   },
 });

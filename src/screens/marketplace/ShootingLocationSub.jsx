@@ -131,26 +131,13 @@ const DetailsScreen = ({ route }) => {
     }
   };
 
-  handleLink = () => {
+  const handleLink = () => {
     Linking.openURL(link);
   };
 
   return (
     <ScrollView style={{ flex: 1 }}>
       <View style={styles.carouselContainer}>
-        {/* {images && images.length > 0 && (
-                    <Carousel
-                        ref={carouselRef}
-                        data={images}
-                        sliderWidth={screenWidth}
-                        itemWidth={screenWidth}
-                        renderItem={renderItem}
-                        loop={true}
-                        autoplay={true}
-                        autoplayInterval={3000}
-                        onSnapToItem={(index) => setActiveIndex(index)}
-                    />
-                )} */}
         {images.length > 1 && (
           <View style={styles.dotContainer}>
             {images.map((_, index) => (
@@ -169,17 +156,6 @@ const DetailsScreen = ({ route }) => {
           ₹{rate} / {day}
         </Text>
       </View>
-
-      {/* <TouchableOpacity onPress={async () => {
-                const supported = await Linking.canOpenURL(link);
-                if (supported) {
-                    await Linking.openURL(link);
-                } else {
-                    Alert.alert(`Your URL is Incorrect Please Check: ${link}`);
-                }
-            }}>
-                <Text style={styles.linkText}>{link}</Text>
-            </TouchableOpacity> */}
       <Text
         style={{
           fontSize: responsiveFontSize(2),
@@ -302,12 +278,6 @@ const DetailsScreen = ({ route }) => {
 };
 
 const styles = StyleSheet.create({
-  calendar: {
-    borderWidth: 2,
-    bottom: responsiveHeight(40),
-    borderColor: '#ccc',
-    borderRadius: 5,
-  },
   inputContainer: {
     borderWidth: 1,
     width: responsiveWidth(90),
@@ -389,12 +359,6 @@ const styles = StyleSheet.create({
     color: 'black',
     fontWeight: 'bold',
   },
-  linkText: {
-    color: 'blue',
-    fontSize: responsiveFontSize(2),
-    paddingHorizontal: responsiveWidth(4),
-    marginVertical: responsiveHeight(1),
-  },
   descriptionText: {
     fontSize: responsiveFontSize(1.8),
     paddingHorizontal: responsiveWidth(4),
@@ -413,12 +377,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(4),
-  },
-  sellerImage: {
-    width: responsiveWidth(8),
-    height: responsiveWidth(8),
-    borderRadius: responsiveWidth(4),
-    marginRight: responsiveWidth(3),
   },
   sellerName: {
     fontSize: responsiveFontSize(2),
@@ -446,11 +404,6 @@ const styles = StyleSheet.create({
     height: responsiveHeight(5),
     backgroundColor: 'lightgray',
     marginBottom: responsiveHeight(1),
-  },
-  dateIcon: {
-    width: responsiveWidth(5),
-    height: responsiveWidth(5),
-    marginRight: responsiveWidth(2),
   },
   dateText: {
     fontSize: responsiveFontSize(1.8),

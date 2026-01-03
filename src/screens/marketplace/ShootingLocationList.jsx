@@ -383,9 +383,6 @@ const ShootingLocationList = ({ route }) => {
             <View key={industryName} style={{ paddingVertical: 5, paddingHorizontal: 15 }}>
               <View style={styles.headerRow}>
                 <Text style={[styles.sectionTitle, { color: textColor }]}>{industryName}</Text>
-                {/* <TouchableOpacity>
-                  <Text style={styles.seeAll}>See All</Text>
-                </TouchableOpacity> */}
               </View>
 
               {indoorItems.length > 0 && (
@@ -423,14 +420,6 @@ const ShootingLocationList = ({ route }) => {
           );
         })}
       </ScrollView>
-
-      {/* <TouchableOpacity
-        onPress={() => navigation.navigate('Chatbot')}
-        // onPress={() => navigation.navigate('MapIframe')}
-        style={styles.globalChatIcon}
-      >
-        <AntDesign name="message1" size={28} color="#00A2E8" />
-      </TouchableOpacity> */}
     </View>
   );
 };
@@ -565,11 +554,6 @@ const styles = StyleSheet.create({
     paddingLeft: responsiveWidth(2),
     color: '#333',
   },
-  seeAll: {
-    fontSize: responsiveFontSize(2),
-    color: '#4A80F0',
-    paddingRight: responsiveWidth(2),
-  },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -577,7 +561,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: responsiveWidth(2),
   },
   listContainer: {
-    // paddingHorizontal: responsiveWidth(2),
     alignItems: 'center',
   },
   card: {
@@ -642,40 +625,6 @@ const styles = StyleSheet.create({
     fontWeight: 'normal',
     color: '#666',
   },
-  modalContainer: {
-    flex: 1,
-    backgroundColor: '#fff',
-    paddingTop: responsiveHeight(5),
-    paddingHorizontal: responsiveWidth(5),
-  },
-  modalTitle: {
-    fontSize: responsiveFontSize(3),
-    fontWeight: 'bold',
-    marginBottom: responsiveHeight(2),
-    textAlign: 'center',
-  },
-  fullCard: {
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    marginBottom: responsiveHeight(2),
-  },
-
-  closeButton: {
-    backgroundColor: '#00A2E8',
-    padding: responsiveHeight(2),
-    alignItems: 'center',
-  },
-  closeButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-  },
-  title: {
-    fontSize: responsiveFontSize(2),
-    fontWeight: 'bold',
-    color: '#333',
-    padding: responsiveWidth(2),
-    textAlign: 'center',
-  },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -702,7 +651,6 @@ const styles = StyleSheet.create({
     elevation: 3,
     alignItems: 'center',
   },
-  fullImage: { width: '100%', height: 200, borderRadius: 10 },
   floatingButton: {
     borderRadius: responsiveWidth(2),
     backgroundColor: 'white',
@@ -734,18 +682,5 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginTop: 10,
     marginBottom: 10,
-  },
-  globalChatIcon: {
-    position: 'absolute',
-    bottom: 20,
-    right: 20,
-    backgroundColor: 'white',
-    borderRadius: 30,
-    padding: 12,
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.5,
   },
 });

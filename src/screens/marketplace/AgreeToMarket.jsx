@@ -200,12 +200,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     color: 'black',
   },
-  subHeader: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginTop: 15,
-    color: 'gray',
-  },
   paragraph: {
     fontSize: 16,
     marginBottom: 10,

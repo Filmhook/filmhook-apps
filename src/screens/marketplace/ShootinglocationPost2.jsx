@@ -28,22 +28,20 @@ import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 
 const ShootinglocationPost2 = () => {
-  // const [name, setName] = useState('');
   const [number, setNumber] = useState('');
   const [title, setTitle] = useState('');
   const [productDescription, setProductDescription] = useState('');
   const [shootingTermsAndCondition, setTerms] = useState('');
   const [locationUrl, setLocationUrl] = useState();
   const [fullAdress, SetfullAdress] = useState();
-
+  const [selectedMedia, setSelectedMedia] = useState([])
   const navigation = useNavigation();
   const [profilepics, setProfilePics] = useState([]);
-  // Select multiple images from the gallery
   const selectFromGallery = async () => {
     try {
       const images = await ImagePicker.openPicker({
         cropping: false,
-        multiple: true, // Allow multiple image selection
+        multiple: true,
         mediaType: 'photo',
       });
 
@@ -53,14 +51,13 @@ const ShootinglocationPost2 = () => {
           type: image.mime,
           name: image.path.split('/').pop(),
         }));
-        setProfilePics(selectedImages); // Save selected images to state
+        setProfilePics(selectedImages); 
       }
     } catch (error) {
       console.log('Image picker operation canceled or failed:', error);
     }
   };
 
-  // Capture photo using the camera
   const openCamera = async () => {
     try {
       const capturedMedia = await ImagePicker.openCamera({

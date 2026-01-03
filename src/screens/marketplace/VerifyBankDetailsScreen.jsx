@@ -9,13 +9,14 @@ import {
   Dimensions,
   FlatList,
   KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { TextInput, Button } from 'react-native-paper';
 import axios from 'axios';
 import { TouchableOpacity } from 'react-native';
 import { responsiveWidth } from 'react-native-responsive-dimensions';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../state/redux/stepSlice'; // adjust path
+import { nextStep } from '../../state/redux/stepSlice'; 
 import { setStep } from '../../state/redux/stepSlice';
 import { useCallback } from 'react';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -500,43 +501,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
   },
-  ifscSearchButton: {
-    marginLeft: 10,
-    marginTop: 8,
-    backgroundColor: '#00A2E8',
-  },
-  bankInfoBox: {
-    backgroundColor: '#F0F4F8',
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 20,
-  },
-  bankInfoText: {
-    fontSize: 14,
-    color: '#333',
-    marginBottom: 4,
-  },
   continueButton: {
     marginTop: 10,
     paddingVertical: 8,
     backgroundColor: '#00A2E8',
-  },
-  ifscDetailsBox: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 15,
-    marginBottom: 20,
-    backgroundColor: '#f9f9f9',
-  },
-  ifscLabel: {
-    fontWeight: 'bold',
-    color: '#555',
-    marginTop: 10,
-  },
-  ifscValue: {
-    fontSize: 14,
-    color: '#222',
   },
   overlay: {
     flex: 1,
@@ -577,17 +545,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     color: '#111',
-  },
-  confirmBtn: {
-    backgroundColor: '#009688',
-    paddingVertical: 12,
-    borderRadius: 10,
-  },
-  confirmText: {
-    textAlign: 'center',
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
   },
   closeButton: {
     position: 'absolute',

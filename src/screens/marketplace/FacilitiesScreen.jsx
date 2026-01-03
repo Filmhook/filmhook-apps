@@ -630,28 +630,6 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     color: 'black',
   },
-  title: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 5,
-    color: 'gray',
-  },
-  textBox: {
-    backgroundColor: '#F5F5F5',
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 20,
-  },
-  description: {
-    fontSize: 14,
-    color: 'gray',
-  },
-  tooltipContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 15,
-  },
-
   pickerContainer: {
     borderWidth: 0.5,
     width: responsiveWidth(80),
@@ -668,58 +646,18 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   disabledButton: {
-    backgroundColor: '#B0C4DE', // Light blue-gray color when disabled
+    backgroundColor: '#B0C4DE', 
   },
   nextButtonText: {
     fontSize: 16,
     fontWeight: 'bold',
     color: 'white',
   },
-  icon: {
-    marginLeft: 5,
-  },
-  tooltipText: {
-    fontSize: 14,
-    color: 'black',
-    padding: 10,
-  },
   label: {
     fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 5,
     color: 'black',
-  },
-  areaContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  areaInput: {
-    flex: 1,
-    padding: 10,
-    fontSize: 16,
-  },
-  pickerWrapper: {
-    width: 170, // Small size for the picker
-    // backgroundColor: "#EFEFEF",
-    borderLeftWidth: 1,
-    borderLeftColor: '#ccc',
-  },
-  picker: {
-    width: '100%',
-    height: 50,
-  },
-  categoryContainer: {
-    marginBottom: 10,
-  },
-  categoryTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: 'gray',
-    marginBottom: 5,
   },
   optionContainer: {
     flexDirection: 'row',

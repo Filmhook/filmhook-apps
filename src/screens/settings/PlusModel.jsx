@@ -1,21 +1,13 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
-  styles,
-} from 'react-native';
-import Logout from '.../screens/auth/SignUp/Logout';
+import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import Logout from '../UsersLogState/SignUp/Logout'
 import Profilephoto from './ProfilePhoto';
 import { useNavigation } from '@react-navigation/native';
-import {
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
+import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import NearBy from './NearBy';
-import { Images } from '../../constants/assetsImports';
+import { Images } from '../../../src/constants/assetsImports';
+import styles from 'react-native-gifted-chat/src/styles';
+
 
 function PinnedProfile() {
   const navigation = useNavigation();
@@ -85,6 +77,76 @@ function BlockedProfiles() {
   );
 }
 
+// function PinnedPost() {
+//   const navigation = useNavigation();
+
+//   const handlePinnedPost = () => {
+//     navigation.navigate('PinnedPost');
+//     console.log('PinnedPost');
+//   };
+
+//   const styles = StyleSheet.create({
+//     containerFour: {
+//       height: responsiveHeight(7),
+//       width: responsiveWidth(65),
+//       borderRadius: responsiveWidth(4),
+//       marginTop: responsiveHeight(2),
+//       backgroundColor: '#3B3B3C',
+//       justifyContent: 'center',
+//       alignItems: 'center',
+//       borderWidth: 1,
+//       borderColor: 'white',
+//     },
+//     text: {
+//       color: 'white',
+//       fontSize: responsiveWidth(4),
+//       marginLeft: responsiveWidth(2),
+//     },
+//   });
+
+//   return (
+//     <TouchableOpacity onPress={handlePinnedPost} style={styles.containerFour}>
+//       <Text style={styles.text}>Pinned Post</Text>
+//     </TouchableOpacity>
+//   );
+// }
+
+function NearToMe() {
+  const navigation = useNavigation();
+
+  const handle_Neartome = () => {
+    navigation.navigate('GetBookingList')
+    console.log('GetBookingList');
+  }
+
+  const styles = StyleSheet.create({
+    containerFour: {
+      height: responsiveHeight(7),
+      width: responsiveWidth(65),
+      borderRadius: responsiveWidth(4),
+      marginTop: responsiveHeight(2),
+      backgroundColor: '#3B3B3C',
+      justifyContent: 'center',
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: 'white',
+    },
+    text: {
+      color: 'white',
+      fontSize: responsiveWidth(4),
+      marginLeft: responsiveWidth(2),
+    },
+  });
+
+  return (
+    <View >
+      <TouchableOpacity
+        onPress={handle_Neartome}
+        style={styles.containerFour}><Text style={styles.text}>Get BookingList</Text></TouchableOpacity>
+    </View>
+  )
+}
+
 function HelpAndSupport() {
   const navigation = useNavigation();
 
@@ -120,6 +182,12 @@ function HelpAndSupport() {
 }
 
 function Settings() {
+  const navigation = useNavigation();
+
+  const handle_Settings = () => {
+    navigation.navigate('Settings')
+    console.log('Settings');
+  };
 
   const styles = StyleSheet.create({
     containerSix: {
@@ -138,41 +206,45 @@ function Settings() {
       fontSize: responsiveWidth(4),
       marginLeft: responsiveWidth(2),
     },
-    nextImg: {
+    image: {
       width: '18%',
       height: '6%',
       position: 'absolute',
       right: '105%',
       backgroundColor: 'gray',
-      top: '2%',
-    }
+      top: '2%'
+    },
   });
 
   return (
-    <TouchableOpacity style={styles.containerSix}>
+    <TouchableOpacity onPress={handle_Settings} style={styles.containerSix}>
       <Text style={styles.text}>Settings</Text>
     </TouchableOpacity>
   );
 }
 
+
+
 function ProfileModalRoot({ isVisible, setIsVisible }) {
   return (
     <>
       <View style={{ width: responsiveWidth(70), height: responsiveHeight(88) }}>
-        <Image
-          source={Images.next}
-          style={styles.nextImg}
+        <Image source={Images.next} style={styles.image} />
+        <Profilephoto
+          setIsVisible={setIsVisible}
+          IsVisible={isVisible}
         />
-        <Profilephoto setIsVisible={setIsVisible}  />
         <PinnedProfile />
         <BlockedProfiles />
+        <NearToMe />
+        {/* <Thememode/> */}
         <HelpAndSupport />
         <Settings />
         <NearBy />
         <Logout />
       </View>
     </>
-  );
+  )
 }
 
 export default ProfileModalRoot;

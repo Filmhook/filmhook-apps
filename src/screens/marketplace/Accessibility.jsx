@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { setEntireStepData } from '../../state/redux/formSlice';
-import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
+import { nextStep, setStep } from '../../state/redux/stepSlice';
 import { ThemeContext } from '../../theme/ThemeProvider';
 const labels = [
   'Property Information',
@@ -28,7 +28,7 @@ const labels = [
 ];
 
 const screenWidth = Dimensions.get('window').width;
-const STEP_WIDTH = 100; // Approximate width per step (adjust as needed
+const STEP_WIDTH = 100;
 const StepItem = ({ label, index, isCurrent, isFinished, isLast, onPress }) => {
   return (
     <TouchableOpacity style={styles.stepItem} onPress={() => onPress(index)}>
@@ -100,7 +100,7 @@ const Accessibility = ({ navigation }) => {
         }),
       );
     }
-  }, [selectedFeatures]);
+  }, [selectedFeatures, dispatch]);
 
   const toggleFeature = (categoryKey, feature) => {
     setSelectedFeatures(prev => {
@@ -127,7 +127,7 @@ const Accessibility = ({ navigation }) => {
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(setStep(4)); // Reset step to 0 when this screen comes into focus
+      dispatch(setStep(4));
     }, [dispatch]),
   );
 
@@ -169,10 +169,6 @@ const Accessibility = ({ navigation }) => {
     console.log('Accessibility form valid?', allValid);
 
     if (!allValid) {
-      // Alert.alert(
-      //   "Incomplete Information",
-      //   "Please fill all required accessibility fields before proceeding."
-      // );
       console.warn('Please fill all required fields before navigating.');
       return;
     }
@@ -187,14 +183,13 @@ const Accessibility = ({ navigation }) => {
       }),
     );
 
-    // Proceed to navigation
     dispatch(setStep(index));
     navigation.navigate(screens[index]);
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
-      <View style={{ paddingVertical: 10 }}>
+    <View style={[styles.boxContainer, { backgroundColor }]}>
+      <View style={styles.headerContainer}>
         <FlatList
           ref={flatListRef}
           horizontal
@@ -367,22 +362,16 @@ const Accessibility = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  boxContainer: {
+    flex: 1
+  },
+  headerContainer: {
+    paddingVertical: 10
+  },
   container: {
     flex: 1,
     backgroundColor: 'white',
     paddingHorizontal: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 15,
-    marginBottom: 20,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginLeft: 10,
-    color: 'black',
   },
   title: {
     fontSize: 16,
@@ -391,7 +380,6 @@ const styles = StyleSheet.create({
     color: 'black',
   },
   textBox: {
-    // backgroundColor: "#F5F5F5",
     padding: 10,
     borderRadius: 8,
     marginBottom: 20,
@@ -399,19 +387,6 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 13,
     color: 'gray',
-  },
-  tooltipContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 15,
-  },
-
-  pickerContainer: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    marginTop: 5,
-    marginBottom: 15,
   },
   nextButton: {
     backgroundColor: '#00A2E8',
@@ -428,59 +403,11 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: 'white',
   },
-  icon: {
-    marginLeft: 5,
-  },
-  tooltipText: {
-    fontSize: 14,
-    color: 'black',
-    padding: 10,
-  },
   label: {
     fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 5,
     color: 'black',
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 10,
-    fontSize: 14,
-    minHeight: 55,
-  },
-  areaContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  areaInput: {
-    flex: 1,
-    padding: 10,
-    fontSize: 16,
-  },
-  pickerWrapper: {
-    width: 150, // Small size for the picker
-    // backgroundColor: "#EFEFEF",
-    borderLeftWidth: 1,
-    borderLeftColor: '#ccc',
-  },
-  picker: {
-    width: '100%',
-    height: 50,
-  },
-  categoryContainer: {
-    marginBottom: 10,
-  },
-  categoryTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: 'gray',
-    marginBottom: 5,
   },
   optionContainer: {
     flexDirection: 'row',
@@ -492,46 +419,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginLeft: 8,
     color: 'gray',
-  },
-  checkboxContainer: {
-    marginTop: 10,
-  },
-  checkboxRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 5,
-  },
-  checkboxLabel: {
-    fontSize: 14,
-    marginLeft: 8,
-  },
-  checkboxWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 5,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-  optionContainers: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  optionTexts: {
-    fontSize: 14,
-    marginLeft: 8,
-  },
-  pickerContainers: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    width: 120,
-  },
-  pickers: {
-    height: 40,
   },
   stepItem: {
     width: STEP_WIDTH,
@@ -575,21 +462,5 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 });
-
-const pickerSelectStyles = {
-  inputIOS: {
-    fontSize: 16,
-    padding: 10,
-    color: 'black', // Ensures selected text is black
-  },
-  inputAndroid: {
-    fontSize: 16,
-    padding: 10,
-    color: 'black', // Ensures selected text is black
-  },
-  placeholder: {
-    color: 'black', // Ensures placeholder text is also black
-  },
-};
 
 export default Accessibility;

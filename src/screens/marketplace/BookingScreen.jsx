@@ -11,8 +11,8 @@ const BookingScreen = () => {
     setSelectedOptions(
       prevSelected =>
         prevSelected.includes(option)
-          ? prevSelected.filter(item => item !== option) // Remove if already selected
-          : [...prevSelected, option], // Add if not selected
+          ? prevSelected.filter(item => item !== option) 
+          : [...prevSelected, option], 
     );
   };
 
@@ -78,7 +78,7 @@ const BookingScreen = () => {
       <TouchableOpacity
         style={[
           styles.continueButton,
-          selectedOptions.length === 0 && { backgroundColor: '#ccc' }, // Disable if nothing is selected
+          selectedOptions.length === 0 && { backgroundColor: '#ccc' },
         ]}
         disabled={selectedOptions.length === 0}
         onPress={handleContinue}

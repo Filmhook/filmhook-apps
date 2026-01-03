@@ -23,7 +23,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setEntireStepData } from '../../state/redux/formSlice'; // adjust path if needed
 import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
 import { ThemeContext } from '../../theme/ThemeProvider';
-const { width } = Dimensions.get('window');
 const features = {
   'High-Quality Photos *': ['Day and Night Views', 'Indoor and Outdoor Shots'],
   'Video Walkthrough *': ['360-Degree Virtual Tour', 'Drone Footage'],
@@ -235,45 +234,10 @@ const Photo_Video = ({ navigation }) => {
   const handleRemoveImage = index => {
     const updatedMedia = selectedMedia.filter((_, i) => i !== index);
     setSelectedMedia(updatedMedia);
-    // Immediately disable next button if media list is now empty
     if (updatedMedia.length === 0) {
       setIsNextDisabled(true);
     }
   };
-
-  const handleCropFirst = async imagePath => {
-    const cropped = await ImagePicker.openCropper({
-      path: imagePath,
-      freeStyleCropEnabled: true,
-      hideBottomControls: false,
-      cropperActiveWidgetColor: '#25D366',
-    });
-    return cropped.path;
-  };
-
-  // const handleEditImage = async (index) => {
-  //   try {
-  //     const originalPath = selectedMedia[index].uri.replace("file://", "");
-  //     const croppedPath = await handleCropFirst(originalPath);
-
-  //     const result = await PhotoEditor.open({
-  //       path: croppedPath,
-  //       colors: ['#ff0000', '#00ff00', '#0000ff', '#ffff00'],
-  //     });
-
-  //     if (result) {
-  //       console.log("Edited image:", result);
-  //       const updatedMedia = [...selectedMedia];
-  //       updatedMedia[index] = {
-  //         ...updatedMedia[index],
-  //         uri: "file://" + result, // keep consistent
-  //       };
-  //       setSelectedMedia(updatedMedia);
-  //     }
-  //   } catch (e) {
-  //     console.log("Edit cancelled or failed:", e);
-  //   }
-  // };
 
   const handleVideoToggle = index => {
     setPlayingIndex(prev => (prev === index ? null : index));
@@ -281,10 +245,10 @@ const Photo_Video = ({ navigation }) => {
 
   const renderItem = ({ item, index }) => {
     if (!item.uri) {
-      return null; // Do not render anything if there's no image or video
+      return null; 
     }
 
-    const isVideo = item.type.includes('video'); // Check if the item is a video
+    const isVideo = item.type.includes('video'); 
     const isPlaying = playingIndex === index;
     return (
       <View style={styles.postImageFullView}>
@@ -701,8 +665,6 @@ const Photo_Video = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20 },
-  header: { flexDirection: 'row', alignItems: 'center', marginTop: 15, marginBottom: 20 },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', marginLeft: 10, color: 'black' },
   title: { fontSize: 16, fontWeight: 'bold', marginBottom: 5, color: 'black' },
   textBox: { padding: 10, borderRadius: 8, marginBottom: 20 },
   description: { fontSize: 13, color: 'gray' },
@@ -720,7 +682,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   nextButtonText: { fontSize: 16, fontWeight: 'bold', color: 'white' },
-  disabledButton: { backgroundColor: '#ccc' }, // Style for disabled button
+  disabledButton: { backgroundColor: '#ccc' }, 
   subcontainer: {
     justifyContent: 'center',
     alignItems: 'center',
@@ -733,7 +695,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: responsiveHeight(2),
     borderRadius: responsiveWidth(2),
-    // borderWidth: 1,
     borderColor: '#ccc',
     overflow: 'hidden',
   },
@@ -771,12 +732,7 @@ const styles = StyleSheet.create({
     padding: 5,
     borderRadius: 5,
   },
-  uploadContainer: {
-    width: responsiveWidth(90),
-    height: responsiveHeight(30),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+
   buttonContainer: {
     flexDirection: 'row',
     marginBottom: responsiveHeight(2),
@@ -786,26 +742,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginHorizontal: responsiveWidth(5),
-  },
-  video: {
-    width: responsiveWidth(90),
-    height: responsiveHeight(30),
-    // backgroundColor: 'black',
-  },
-  playPauseOverlay: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: [{ translateX: -20 }, { translateY: -20 }],
-    zIndex: 2,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    borderRadius: 30,
-    padding: 10,
-  },
-
-  playPauseIcon: {
-    fontSize: 24,
-    color: 'white',
   },
   stepItem: {
     width: STEP_WIDTH,
@@ -843,12 +779,8 @@ const styles = StyleSheet.create({
     color: '#00A2E8',
     fontWeight: 'bold',
   },
-
-  text: { fontSize: 16, marginVertical: 4, color: 'black' },
   container1: {
     flex: 1,
-
-    // backgroundColor: '#fff',
   },
   heading1: {
     fontSize: 18,

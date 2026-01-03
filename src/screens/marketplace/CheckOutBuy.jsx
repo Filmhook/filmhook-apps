@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, Image, ScrollView } from 'react-native';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 // import {key_id,key_secret} from '@env'
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -198,11 +198,6 @@ const CheckOutBuy = ({ route, navigation }) => {
         <Text style={{ color: 'white' }}>Proceed to Payment</Text>
       </TouchableOpacity>
 
-      {/* <TouchableOpacity
-        onPress={handlePayment}
-        style={{ backgroundColor: '#53a20e', padding: 15, alignItems: 'center', borderRadius: 5 }}>
-        <Text style={{ color: 'white' }}>Proceed to Payment</Text>
-      </TouchableOpacity> */}
     </ScrollView>
   );
 };

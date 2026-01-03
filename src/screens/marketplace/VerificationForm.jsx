@@ -6,6 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -38,8 +39,8 @@ const VerificationForm = () => {
   const [gstVerified, setGstVerified] = useState(false);
   const [mobileVerified, setMobileVerified] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [isLoading, setIsLoading] = useState(false); // Added loading state
-  const [isDataLoading, setIsDataLoading] = useState(true); // Added for initial data loading
+  const [isLoading, setIsLoading] = useState(false); 
+  const [isDataLoading, setIsDataLoading] = useState(true); 
 
   const {
     control,
@@ -168,20 +169,15 @@ const VerificationForm = () => {
           phoneNumber: parsed.step3.phoneNumber,
           email: parsed.step3.emails,
           isProductSale: parsed.step3.isSellingElsewhere,
-          // productSaleWebsites: parsed.step3.productSaleWebsites || [],
-          // typeOfAd: parsed.step3.typeOfAd,
-          //isShopWebsite: parsed.step3.isShopWebsite,
-          // shopWebsite: parsed.step3.shopWebsite,
         },
         gstVerification: {
           gstNumber: parsed.step4.gstNumber,
-          isVerifed: false, // or set dynamically
+          isVerifed: false, 
         },
         userId,
       };
 
       const formData = new FormData();
-      // JSON as string
       formData.append('seller', {
         name: 'seller',
         type: 'application/json',
@@ -372,24 +368,6 @@ const styles = StyleSheet.create({
   },
   input: {
     backgroundColor: '#fff',
-  },
-  verifyBtn: {
-    backgroundColor: '#2bc3ff',
-    marginLeft: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    borderRadius: 5,
-  },
-  verifyBtnFull: {
-    backgroundColor: '#2bc3d',
-    marginTop: 10,
-    padding: 12,
-    borderRadius: 5,
-    alignItems: 'center',
-  },
-  verifyBtnText: {
-    color: 'white',
-    fontWeight: 'bold',
   },
   errorText: {
     color: 'red',

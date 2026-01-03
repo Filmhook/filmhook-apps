@@ -31,11 +31,10 @@ const UserData = ({ route }) => {
     selectedSubProfession,
   );
 
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor } = useContext(ThemeContext);
   const navigation = useNavigation();
   const [loading, setLoading] = useState(false);
   const [userData, setUserData] = useState([]);
-  const [expandedCategories, setExpandedCategories] = useState({});
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredData, setFilteredData] = useState([]);
   const [loginUserId, setLoginedUserId] = useState();
@@ -269,11 +268,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: '#000',
-  },
-  viewAll: {
-    fontSize: 14,
-    color: '#007BFF',
-    fontWeight: '500',
   },
   gridContainer: {
     justifyContent: 'center',

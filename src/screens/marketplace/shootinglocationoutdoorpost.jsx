@@ -130,14 +130,6 @@ const LocationInfoForm = ({ route }) => {
     }
   };
 
-  // const handleSearch = (text) => {
-  //   setSearchText(text);
-  //   const filtered = industryList.filter((item) =>
-  //     item.industryName.toLowerCase().includes(text.toLowerCase())
-  //   );
-  //   setFilteredList(filtered);
-  // };
-
   const handleSearch = text => {
     setSearchText(text);
 
@@ -221,39 +213,6 @@ const LocationInfoForm = ({ route }) => {
     }
   };
 
-  const handleCropFirst = async imagePath => {
-    const cropped = await ImagePicker.openCropper({
-      path: imagePath,
-      freeStyleCropEnabled: true,
-      hideBottomControls: false,
-      cropperActiveWidgetColor: '#25D366',
-    });
-    return cropped.path;
-  };
-
-  // const handleEditImage = async (index) => {
-  //   try {
-  //     const originalPath = selectedMedia[index].uri.replace("file://", "");
-  //     const croppedPath = await handleCropFirst(originalPath);
-
-  //     const result = await PhotoEditor.open({
-  //       path: croppedPath,
-  //       colors: ['#ff0000', '#00ff00', '#0000ff', '#ffff00'],
-  //     });
-
-  //     if (result) {
-  //       console.log("Edited image:", result);
-  //       const updatedMedia = [...selectedMedia];
-  //       updatedMedia[index] = {
-  //         ...updatedMedia[index],
-  //         uri: "file://" + result, // keep consistent
-  //       };
-  //       setSelectedMedia(updatedMedia);
-  //     }
-  //   } catch (e) {
-  //     console.log("Edit cancelled or failed:", e);
-  //   }
-  // };
 
   const handleVideoToggle = index => {
     setPlayingIndex(prev => (prev === index ? null : index));
@@ -714,31 +673,6 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     color: '#666',
   },
-
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    padding: 10,
-    borderRadius: 8,
-    marginTop: 5,
-  },
-  optionGroup: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 10,
-  },
-  optionButton: {
-    borderWidth: 1,
-    borderColor: '#aaa',
-    padding: 10,
-    borderRadius: 6,
-    flex: 1,
-    alignItems: 'center',
-  },
-  selected: {
-    backgroundColor: '#4A80F0',
-    borderColor: '#4A80F0',
-  },
   submitButton: {
     marginTop: 30,
     backgroundColor: '#00A2E8',
@@ -818,12 +752,6 @@ const styles = StyleSheet.create({
     padding: 5,
     borderRadius: 5,
   },
-  uploadContainer: {
-    width: responsiveWidth(90),
-    height: responsiveHeight(30),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   buttonContainer: {
     flexDirection: 'row',
     marginBottom: responsiveHeight(2),
@@ -833,26 +761,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginHorizontal: responsiveWidth(5),
-  },
-  video: {
-    width: responsiveWidth(90),
-    height: responsiveHeight(30),
-    // backgroundColor: 'black',
-  },
-  playPauseOverlay: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: [{ translateX: -20 }, { translateY: -20 }],
-    zIndex: 2,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    borderRadius: 30,
-    padding: 10,
-  },
-
-  playPauseIcon: {
-    fontSize: 24,
-    color: 'white',
   },
   subcontainer: {
     justifyContent: 'center',
@@ -866,19 +774,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: responsiveHeight(2),
     borderRadius: responsiveWidth(2),
-    // borderWidth: 1,
     borderColor: '#ccc',
     overflow: 'hidden',
-  },
-  buttonContainer: {
-    flexDirection: 'row',
-    marginBottom: responsiveHeight(2),
-  },
-  iconWrapper: {
-    padding: responsiveHeight(1),
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginHorizontal: responsiveWidth(5),
   },
 });
 

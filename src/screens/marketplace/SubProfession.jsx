@@ -19,6 +19,7 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const SubProfession = ({ route }) => {
   const { selectedIndIds, selectedIds, selectedProfessionId, platfornId } = route.params;
@@ -31,7 +32,7 @@ const SubProfession = ({ route }) => {
 
   useEffect(() => {
     fetchSubProfession();
-  }, []);
+  });
 
   const fetchSubProfession = async () => {
     try {
@@ -95,15 +96,15 @@ const SubProfession = ({ route }) => {
             value={search}
             onChangeText={text => setSearch(text)}
           />
-          <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
+          <MaterialIcons name="search" size={20} color="gray" style={styles.icon} />
         </View>
 
         <TouchableOpacity
           onPress={handleNext}
-          disabled={!selectedItems} // Disabled if no item selected
+          disabled={!selectedItems} 
           style={[
             styles.nextButton,
-            !selectedItems && { opacity: 0.5 }, // Visual feedback when disabled
+            !selectedItems && { opacity: 0.5 },
           ]}
         >
           <Text style={styles.nextText}>Next</Text>
@@ -120,7 +121,7 @@ const SubProfession = ({ route }) => {
           <TouchableOpacity onPress={() => handleOnPress(item)} activeOpacity={0.7}>
             <SubProfessionCard
               subProfessionName={item.subProfessionName}
-              isSelected={selectedItems?.id === item.id} // Check if this specific item is selected
+              isSelected={selectedItems?.id === item.id}
             />
           </TouchableOpacity>
         )}

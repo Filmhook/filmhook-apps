@@ -8,7 +8,7 @@ import privateAPI from '../../api/privateAPI';
 import { useRoute } from '@react-navigation/native';
 import { StyleSheet } from 'react-native';
 const SingleSelectList_outdoor = () => {
-  const [selectedOption, setSelectedOption] = useState(null); // will hold full object: { id, name }
+  const [selectedOption, setSelectedOption] = useState(null); 
   const [options, setOptions] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigation = useNavigation();
@@ -34,7 +34,7 @@ const SingleSelectList_outdoor = () => {
     };
 
     fetchOptions();
-  }, []);
+  });
 
   return (
     <View style={{ flex: 1, padding: 20, backgroundColor }}>
@@ -105,12 +105,10 @@ const styles = StyleSheet.create({
     padding: 15,
     marginVertical: 5,
     borderRadius: 10,
-    // Shadow for iOS
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 3,
-    // Elevation for Android
     elevation: 3,
   },
 });

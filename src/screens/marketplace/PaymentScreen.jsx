@@ -54,7 +54,7 @@ const PayUScreen = ({ route, navigation }) => {
     };
 
     loadHashAndBuildForm();
-  }, []);
+  });
 
   const failurePayment = async () => {
     try {

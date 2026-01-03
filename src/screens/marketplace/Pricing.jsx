@@ -31,7 +31,7 @@ const labels = [
 ];
 
 const screenWidth = Dimensions.get('window').width;
-const STEP_WIDTH = 100; // Approximate width per step (adjust as needed
+const STEP_WIDTH = 100;
 const StepItem = ({ label, index, isCurrent, isFinished, isLast, onPress }) => {
   return (
     <TouchableOpacity style={styles.stepItem} onPress={() => onPress(index)}>
@@ -89,7 +89,7 @@ const Pricing = ({ navigation }) => {
     if (allValid) {
       dispatch(
         setEntireStepData({
-          step: 'pricingRequirements', // matches your formSlice key
+          step: 'pricingRequirements', 
           data: {
             ...selectedFeatures,
           },
@@ -216,14 +216,6 @@ const Pricing = ({ navigation }) => {
         />
       </View>
       <ScrollView style={[styles.container, { backgroundColor }]}>
-        {/* Header */}
-        {/* <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <MaterialDesignIcons name="arrow-back" size={24} color="black" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Property Details</Text>
-      </View> */}
-
         {/* Listing Summary */}
         <Text style={[styles.title, { color }]}>Pricing & Payment Terms</Text>
         <View style={styles.textBox}>
@@ -354,18 +346,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     paddingHorizontal: 20,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 15,
-    marginBottom: 20,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginLeft: 10,
-    color: 'black',
-  },
   title: {
     fontSize: 16,
     fontWeight: 'bold',
@@ -373,7 +353,6 @@ const styles = StyleSheet.create({
     color: 'black',
   },
   textBox: {
-    // backgroundColor: "#F5F5F5",
     padding: 10,
     borderRadius: 8,
     marginBottom: 20,
@@ -381,19 +360,6 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 13,
     color: 'gray',
-  },
-  tooltipContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 15,
-  },
-
-  pickerContainer: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    marginTop: 5,
-    marginBottom: 15,
   },
   nextButton: {
     backgroundColor: '#00A2E8',
@@ -410,59 +376,11 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: 'white',
   },
-  icon: {
-    marginLeft: 5,
-  },
-  tooltipText: {
-    fontSize: 14,
-    color: 'black',
-    padding: 10,
-  },
   label: {
     fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 5,
     color: 'black',
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 10,
-    fontSize: 14,
-    minHeight: 55,
-  },
-  areaContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  areaInput: {
-    flex: 1,
-    padding: 10,
-    fontSize: 16,
-  },
-  pickerWrapper: {
-    width: 150,
-    // backgroundColor: "#EFEFEF",
-    borderLeftWidth: 1,
-    borderLeftColor: '#ccc',
-  },
-  picker: {
-    width: '100%',
-    height: 50,
-  },
-  categoryContainer: {
-    marginBottom: 10,
-  },
-  categoryTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: 'gray',
-    marginBottom: 5,
   },
   optionContainer: {
     flexDirection: 'row',
@@ -474,46 +392,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginLeft: 8,
     color: 'gray',
-  },
-  checkboxContainer: {
-    marginTop: 10,
-  },
-  checkboxRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 5,
-  },
-  checkboxLabel: {
-    fontSize: 14,
-    marginLeft: 8,
-  },
-  checkboxWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 5,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-  optionContainers: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  optionTexts: {
-    fontSize: 14,
-    marginLeft: 8,
-  },
-  pickerContainers: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    width: 120,
-  },
-  pickers: {
-    height: 40,
   },
   stepItem: {
     width: STEP_WIDTH,
