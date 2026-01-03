@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
-import React, { useCallback, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, Image } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, FlatList, TouchableOpacity, Image, StyleSheet } from 'react-native';
 
 const CartBuy = ({ route, navigation }) => {
   const { BuycartItems } = route.params;
@@ -20,7 +20,6 @@ const CartBuy = ({ route, navigation }) => {
           totalPrice: newPrice.toFixed(2),
         };
 
-        // Update the cart items in AsyncStorage
         const updatedBuycartItems = items.map(cartItem =>
           cartItem.id === productId ? updatedItem : cartItem,
         );
@@ -105,31 +104,31 @@ const CartBuy = ({ route, navigation }) => {
 
     return (
       <View
-        style={{ flexDirection: 'row', padding: 10, borderBottomWidth: 1, borderColor: '#ddd' }}
+        style={styles.container}
       >
         {/* Product Details */}
-        <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5 }}>
+        <View style={styles.container2}>
+          <View style={styles.headerContainer}>
             <Image
               source={{ uri: item.data.CompanyLogo }}
-              style={{ width: 30, height: 30, marginRight: 10 }}
+              style={styles.headerImg}
             />
-            <Text style={{ fontSize: 16, fontWeight: 'bold' }}>{item.data.Company_Name}</Text>
+            <Text style={styles.companyName}>{item.data.Company_Name}</Text>
           </View>
-          <Text style={{ fontSize: 16, fontWeight: 'bold' }}>{item.data.Product_Name}</Text>
+          <Text style={styles.companyName} >{item.data.Product_Name}</Text>
           <Text>Condition: {item.data.ProductCondition}</Text>
           <Text>{item.data.Product_Description}</Text>
           <Text>Price per Day: INR {item.data.Price}</Text>
           {/* Quantity and Total Price */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 20 }}>
+          <View style={styles.totalPrice}>
             <TouchableOpacity onPress={() => decreaseQuantity(item.id)}>
-              <Text style={{ paddingHorizontal: 10, color: 'blue' }}>-</Text>
+              <Text style={styles.minusText}>-</Text>
             </TouchableOpacity>
             <Text>{item.quantity}</Text>
             <TouchableOpacity onPress={() => increaseQuantity(item.id)}>
-              <Text style={{ paddingHorizontal: 10, color: 'blue' }}>+</Text>
+              <Text style={styles.minusText}>+</Text>
             </TouchableOpacity>
-            <View style={{ flexDirection: 'column' }}>
+            <View style={styles.priceDiv}>
               <Text>{`Total Price: ${item.totalPrice}`}</Text>
               <Text>{`Total Quantity: ${item.quantity}`}</Text>
             </View>
@@ -137,11 +136,11 @@ const CartBuy = ({ route, navigation }) => {
         </View>
 
         {/* Product Image */}
-        <View style={{ bottom: 0, right: 50, top: 20 }}>
+        <View style={styles.productContainer}>
           {item.data.ProductImage && (
             <Image
               source={{ uri: item.data.ProductImage }}
-              style={{ width: 100, height: 100 }}
+              style={styles.productImg}
               resizeMode="contain"
             />
           )}
@@ -153,7 +152,7 @@ const CartBuy = ({ route, navigation }) => {
   return (
     <>
       <View>
-        <Text style={{ fontSize: 18, fontWeight: 'bold', alignSelf: 'center', marginTop: 10 }}>
+        <Text style={styles.cartText}>
           Cart Items
         </Text>
         <FlatList
@@ -163,7 +162,7 @@ const CartBuy = ({ route, navigation }) => {
         />
       </View>
       <View>
-        <TouchableOpacity onPress={checkout} style={{ marginTop: 10, alignSelf: 'center' }}>
+        <TouchableOpacity onPress={checkout} style={styles.checkoutText}>
           <Text>Checkout</Text>
         </TouchableOpacity>
       </View>
@@ -172,3 +171,61 @@ const CartBuy = ({ route, navigation }) => {
 };
 
 export default CartBuy;
+
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    padding: 10,
+    borderBottomWidth: 1,
+    borderColor: '#ddd'
+  },
+  container2: {
+    flex: 1
+  },
+  headerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 5
+  },
+  headerImg: {
+    width: 30,
+    height: 30,
+    marginRight: 10
+  },
+  companyName: {
+    fontSize: 16,
+    fontWeight: 'bold'
+  },
+  totalPrice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 20
+  },
+  minusText: {
+    paddingHorizontal: 10,
+    color: 'blue'
+  },
+  productContainer: {
+    bottom: 0,
+    right: 50,
+    top: 20
+  },
+  productImg: {
+    width: 100,
+    height: 100
+  },
+  cartText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    alignSelf: 'center',
+    marginTop: 10
+  },
+  checkoutText: {
+    marginTop: 10,
+    alignSelf: 'center'
+  },
+  priceDiv: {
+    flexDirection: 'column'
+  }
+})

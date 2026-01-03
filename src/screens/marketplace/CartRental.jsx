@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, Image } from 'react-native';
 
 const CartRental = ({ route, navigation }) => {
@@ -156,7 +156,7 @@ const CartRental = ({ route, navigation }) => {
         <FlatList
           data={items}
           renderItem={renderCartItem}
-          keyExtractor={(item, index) => index.toString()} // Use index as a key if items don't have unique IDs
+          keyExtractor={(item, index) => index.toString()} 
         />
       </View>
       <View>

@@ -527,13 +527,7 @@ const BusinessForm_Sh = () => {
               onChangeText={setDescription}
               multiline={true}
               activeOutlineColor="#00A2E8"
-              style={{
-                marginTop: 8,
-                marginBottom: 12,
-                width: responsiveWidth(80),
-                backgroundColor: 'lightgray',
-                textAlignVertical: 'top', // ensures text starts at the top
-              }}
+              style={styles.permanentActStyle}
             />
 
             <Text style={[styles.sectionTitle, { color: color }]}>
@@ -552,15 +546,8 @@ const BusinessForm_Sh = () => {
               value={panOrGSTNumber}
               onChangeText={setPanOrGSTNumber}
               multiline={true}
-              // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
-              style={{
-                marginTop: 8,
-                marginBottom: 12,
-                width: responsiveWidth(80),
-                backgroundColor: 'lightgray',
-                textAlignVertical: 'top', // ensures text starts at the top
-              }}
+              style={styles.permanentActStyle}
             />
 
             <Text style={[styles.sectionTitle, { color: color }]}>
@@ -577,15 +564,8 @@ const BusinessForm_Sh = () => {
               value={address}
               onChangeText={setadress}
               multiline={true}
-              // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
-              style={{
-                marginTop: 8,
-                marginBottom: 12,
-                width: responsiveWidth(80),
-                backgroundColor: 'lightgray',
-                textAlignVertical: 'top', // ensures text starts at the top
-              }}
+              style={styles.permanentActStyle}
             />
 
             <TextInput
@@ -596,13 +576,7 @@ const BusinessForm_Sh = () => {
               multiline={true}
               // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
-              style={{
-                marginTop: 8,
-                marginBottom: 12,
-                width: responsiveWidth(80),
-                backgroundColor: 'lightgray',
-                textAlignVertical: 'top', // ensures text starts at the top
-              }}
+              style={styles.permanentActStyle}
             />
             <TextInput
               mode="outlined"
@@ -612,13 +586,7 @@ const BusinessForm_Sh = () => {
               multiline={true}
               // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
-              style={{
-                marginTop: 8,
-                marginBottom: 12,
-                width: responsiveWidth(80),
-                backgroundColor: 'lightgray',
-                textAlignVertical: 'top', // ensures text starts at the top
-              }}
+              style={styles.permanentActStyle}
             />
             <TextInput
               mode="outlined"
@@ -628,13 +596,7 @@ const BusinessForm_Sh = () => {
               multiline={true}
               // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
-              style={{
-                marginTop: 8,
-                marginBottom: 12,
-                width: responsiveWidth(80),
-                backgroundColor: 'lightgray',
-                textAlignVertical: 'top', // ensures text starts at the top
-              }}
+              style={styles.permanentActStyle}
             />
 
             <View style={styles.row}>
@@ -654,13 +616,7 @@ const BusinessForm_Sh = () => {
                 value={postalCode}
                 onChangeText={setPostalCode}
                 activeOutlineColor="#00A2E8"
-                style={{
-                  marginTop: 8,
-                  marginBottom: 12,
-                  width: responsiveWidth(40),
-                  backgroundColor: 'lightgray',
-                  textAlignVertical: 'top', // ensures text starts at the top
-                }}
+                style={styles.permanentActStyle}
               />
             </View>
           </>
@@ -733,6 +689,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#333',
     marginBottom: 6,
+  },
+  permanentActStyle: {
+    marginTop: 8,
+    marginBottom: 12,
+    width: responsiveWidth(80),
+    backgroundColor: 'lightgray',
+    textAlignVertical: 'top',
   },
   noteText: {
     fontSize: 13,

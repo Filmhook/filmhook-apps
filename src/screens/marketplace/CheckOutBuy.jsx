@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import RazorpayCheckout from 'react-native-razorpay';
 
 // import {key_id,key_secret} from '@env'
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -34,7 +35,7 @@ const CheckOutBuy = ({ route, navigation }) => {
         description: 'Payment for products',
         image: 'https://your-company-logo.png', // Your company logo
         currency: 'INR', // Change to your currency
-        key: rzp_test_0xl3XbYu8o1Q06, // Replace with your Razorpay API key
+        // key: rzp_test_0xl3XbYu8o1Q06, // Replace with your Razorpay API key
         amount: totalBuyCost * 100, // Total amount in smallest currency unit (e.g., paise)
         name: 'Film-hooks Mediaapps',
         prefill: {
@@ -78,7 +79,7 @@ const CheckOutBuy = ({ route, navigation }) => {
           // Reset the cart after successful payment
           const paymentId = data.razorpay_payment_id;
           AsyncStorage.removeItem('BuycartItems');
-          setAddressFields({
+          setBuyerAddressFields({
             customerName: '',
             phoneNumber: '',
             alternatePhoneNumber: '',
@@ -99,17 +100,17 @@ const CheckOutBuy = ({ route, navigation }) => {
           // Display error message or take appropriate action
         });
     } else {
-      alert('Please fill all address fields to proceed with payment.');
+      Alert.alert('Please fill all address fields to proceed with payment.');
     }
   };
 
   return (
-    <ScrollView style={{ flex: 1, padding: 10 }}>
-      <Text style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 10 }}>Checkout</Text>
-      <View style={{ marginBottom: 20 }}>
+    <ScrollView style={styles.mainContainer}>
+      <Text style={styles.checkoutText}>Checkout</Text>
+      <View style={styles.container2}>
         {BuycartItems.map(item => (
           <View key={item.id}>
-            <View style={{ borderTopWidth: 1, borderColor: '#ddd', padding: 10 }}>
+            <View style={styles.itemsContainer}>
               <Text>{`${item.data.CompanyName}`}</Text>
               <Text>{`${item.data.ProductName}`}</Text>
               <Text> {`Price: ${item.data.Price}`}</Text>
@@ -118,18 +119,18 @@ const CheckOutBuy = ({ route, navigation }) => {
             </View>
           </View>
         ))}
-        <Text style={{ fontWeight: 'bold' }}>{`Total Cost: ${totalBuyCost}`}</Text>
+        <Text style={styles.boldText}>{`Total Cost: ${totalBuyCost}`}</Text>
       </View>
       {/* Individual address input fields */}
       <TextInput
+        style={styles.customerName}
         placeholder="Customer Name*"
-        style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
         value={BuyerAddressFields.customerName}
         onChangeText={text => setBuyerAddressFields({ ...BuyerAddressFields, customerName: text })}
       />
       <TextInput
         placeholder="Phone Number*"
-        style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
+        style={styles.customerName}
         value={BuyerAddressFields.phoneNumber}
         onChangeText={text => setBuyerAddressFields({ ...BuyerAddressFields, phoneNumber: text })}
         keyboardType="numeric"
@@ -137,7 +138,7 @@ const CheckOutBuy = ({ route, navigation }) => {
       {/* Add more address fields here as needed */}
       <TextInput
         placeholder="Alternate Phone Number"
-        style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
+        style={styles.customerName}
         value={BuyerAddressFields.alternatePhoneNumber}
         onChangeText={text =>
           setBuyerAddressFields({ ...BuyerAddressFields, alternatePhoneNumber: text })
@@ -146,7 +147,7 @@ const CheckOutBuy = ({ route, navigation }) => {
       />
       <TextInput
         placeholder="Door/Building No*"
-        style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
+        style={styles.customerName}
         value={BuyerAddressFields.doorBuildingNo}
         onChangeText={text =>
           setBuyerAddressFields({ ...BuyerAddressFields, doorBuildingNo: text })
@@ -154,31 +155,31 @@ const CheckOutBuy = ({ route, navigation }) => {
       />
       <TextInput
         placeholder="Street Name*"
-        style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
+        style={styles.customerName}
         value={BuyerAddressFields.streetName}
         onChangeText={text => setBuyerAddressFields({ ...BuyerAddressFields, streetName: text })}
       />
       <TextInput
         placeholder="City/Town Name*"
-        style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
+        style={styles.customerName}
         value={BuyerAddressFields.cityTown}
         onChangeText={text => setBuyerAddressFields({ ...BuyerAddressFields, cityTown: text })}
       />
       <TextInput
         placeholder="District*"
-        style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
+        style={styles.customerName}
         value={BuyerAddressFields.district}
         onChangeText={text => setBuyerAddressFields({ ...BuyerAddressFields, district: text })}
       />
       <TextInput
         placeholder="State*"
-        style={{ borderWidth: 1, padding: 10, marginBottom: 10 }}
+        style={styles.customerName}
         value={BuyerAddressFields.state}
         onChangeText={text => setBuyerAddressFields({ ...BuyerAddressFields, state: text })}
       />
       <TextInput
         placeholder="Pincode*"
-        style={{ borderWidth: 1, padding: 10, marginBottom: 20 }}
+        style={styles.customerName}
         value={BuyerAddressFields.pincode}
         onChangeText={text => setBuyerAddressFields({ ...BuyerAddressFields, pincode: text })}
         keyboardType="numeric"
@@ -186,16 +187,14 @@ const CheckOutBuy = ({ route, navigation }) => {
 
       <TouchableOpacity
         onPress={handlePayment}
-        style={{
-          backgroundColor: isAddressFilled ? '#53a20e' : '#ccc',
-          padding: 15,
-          alignItems: 'center',
-          borderRadius: 5,
-          marginBottom: 10,
-        }}
+        style={[
+          styles.paymentTouch,
+          isAddressFilled ? styles.paymentEnabled : styles.paymentDisabled,
+        ]}
+
         disabled={!isAddressFilled}
       >
-        <Text style={{ color: 'white' }}>Proceed to Payment</Text>
+        <Text style={styles.paymentText}>Proceed to Payment</Text>
       </TouchableOpacity>
 
     </ScrollView>
@@ -203,3 +202,46 @@ const CheckOutBuy = ({ route, navigation }) => {
 };
 
 export default CheckOutBuy;
+
+const styles = StyleSheet.create({
+  paymentText: {
+    color: 'white'
+  },
+  customerName: {
+    borderWidth: 1,
+    padding: 10,
+    marginBottom: 10
+  },
+  paymentTouch: {
+    padding: 15,
+    alignItems: 'center',
+    borderRadius: 5,
+    marginBottom: 10,
+  },
+  paymentEnabled: {
+    backgroundColor: '#53a20e'
+  },
+  paymentDisabled: {
+    backgroundColor: '#ccc'
+  },
+  mainContainer: {
+    flex: 1,
+    padding: 10
+  },
+  checkoutText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 10
+  },
+  container2: {
+    marginBottom: 20
+  },
+  itemsContainer: {
+    borderTopWidth: 1,
+    borderColor: '#ddd',
+    padding: 10
+  },
+  boldText: {
+    fontWeight: 'bold'
+  }
+})

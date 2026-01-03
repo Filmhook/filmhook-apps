@@ -382,8 +382,8 @@ const BusinessForm = () => {
   };
 
   return (
-    <View style={{ flex: 1 }}>
-      <View style={{ backgroundColor: '#f8f8f8', paddingVertical: 10 }}>
+    <View style={styles.mainContainer}>
+      <View style={styles.container2}>
         <FlatList
           ref={flatListRef}
           horizontal
@@ -406,8 +406,8 @@ const BusinessForm = () => {
             index,
           })}
           initialScrollIndex={currentStep}
-          snapToInterval={STEP_WIDTH} // 👈 Add this
-          decelerationRate="fast" // 👈 Add this
+          snapToInterval={STEP_WIDTH}
+          decelerationRate="fast"
           contentContainerStyle={{ paddingHorizontal: screenWidth / 2 - STEP_WIDTH / 2 }}
         />
       </View>
@@ -436,7 +436,7 @@ const BusinessForm = () => {
         </Text>
 
         {businessTypes.map(type => (
-          <View key={type.key} style={{ marginBottom: 20 }}>
+          <View key={type.key} style={styles.keyStyle}>
             <TouchableOpacity
               style={[styles.optionContainer, selectedType === type.key && styles.selectedOption]}
               onPress={() => setSelectedType(type.key)}
@@ -450,8 +450,7 @@ const BusinessForm = () => {
           </View>
         ))}
 
-        {/* Business Name Section */}
-        {/* Business Name Section -- only if not "Individual" */}
+
         {selectedType !== 'Individual' && (
           <>
             <Text style={styles.sectionTitle}>Business Name & Address *</Text>
@@ -470,15 +469,8 @@ const BusinessForm = () => {
               value={description}
               onChangeText={setDescription}
               multiline={true}
-              // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
-              style={{
-                marginTop: 8,
-                marginBottom: 12,
-                width: responsiveWidth(80),
-                backgroundColor: 'lightgray',
-                textAlignVertical: 'top', // ensures text starts at the top
-              }}
+              style={styles.companyBox}
             />
 
             <Text style={styles.sectionTitle}>Permanent Account Number (PAN) / GSTIN *</Text>
@@ -495,15 +487,8 @@ const BusinessForm = () => {
               value={business}
               onChangeText={setbusiness}
               multiline={true}
-              // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
-              style={{
-                marginTop: 8,
-                marginBottom: 12,
-                width: responsiveWidth(80),
-                backgroundColor: 'lightgray',
-                textAlignVertical: 'top', // ensures text starts at the top
-              }}
+              style={styles.registerText}
             />
 
             <Text style={styles.sectionTitle}>Registered business address *</Text>
@@ -520,13 +505,7 @@ const BusinessForm = () => {
               multiline={true}
               // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
-              style={{
-                marginTop: 8,
-                marginBottom: 12,
-                width: responsiveWidth(80),
-                backgroundColor: 'lightgray',
-                textAlignVertical: 'top', // ensures text starts at the top
-              }}
+              style={styles.registerText}
             />
 
             <TextInput
@@ -537,13 +516,7 @@ const BusinessForm = () => {
               multiline={true}
               // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
-              style={{
-                marginTop: 8,
-                marginBottom: 12,
-                width: responsiveWidth(80),
-                backgroundColor: 'lightgray',
-                textAlignVertical: 'top', // ensures text starts at the top
-              }}
+              style={styles.registerText}
             />
             <TextInput
               mode="outlined"
@@ -553,13 +526,7 @@ const BusinessForm = () => {
               multiline={true}
               // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
-              style={{
-                marginTop: 8,
-                marginBottom: 12,
-                width: responsiveWidth(80),
-                backgroundColor: 'lightgray',
-                textAlignVertical: 'top', // ensures text starts at the top
-              }}
+              style={styles.registerText}
             />
             <TextInput
               mode="outlined"
@@ -569,13 +536,7 @@ const BusinessForm = () => {
               multiline={true}
               // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
-              style={{
-                marginTop: 8,
-                marginBottom: 12,
-                width: responsiveWidth(80),
-                backgroundColor: 'lightgray',
-                textAlignVertical: 'top', // ensures text starts at the top
-              }}
+              style={styles.registerText}
             />
 
             <View style={styles.row}>
@@ -595,13 +556,7 @@ const BusinessForm = () => {
                 value={postalCode}
                 onChangeText={setPostalCode}
                 activeOutlineColor="#00A2E8"
-                style={{
-                  marginTop: 8,
-                  marginBottom: 12,
-                  width: responsiveWidth(40),
-                  backgroundColor: 'lightgray',
-                  textAlignVertical: 'top', // ensures text starts at the top
-                }}
+                style={styles.registerText}
               />
             </View>
           </>
@@ -627,6 +582,13 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 40,
     backgroundColor: '#fff',
+  },
+  mainContainer: {
+    flex: 1
+  },
+  container2: {
+    backgroundColor: '#f8f8f8',
+    paddingVertical: 10
   },
   title: {
     fontSize: 22,
@@ -662,10 +624,27 @@ const styles = StyleSheet.create({
     color: '#007bff',
     textDecorationLine: 'underline',
   },
+  registerText: {
+    marginTop: 8,
+    marginBottom: 12,
+    width: responsiveWidth(80),
+    backgroundColor: 'lightgray',
+    textAlignVertical: 'top',
+  },
+  companyBox: {
+    marginTop: 8,
+    marginBottom: 12,
+    width: responsiveWidth(80),
+    backgroundColor: 'lightgray',
+    textAlignVertical: 'top',
+  },
   helperText: {
     fontSize: 13,
     color: '#444',
     marginBottom: 14,
+  },
+  keyStyle: {
+    marginBottom: 20
   },
   exampleLink: {
     fontSize: 13,

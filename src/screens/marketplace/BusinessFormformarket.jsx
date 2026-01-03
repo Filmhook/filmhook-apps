@@ -7,6 +7,7 @@ import { Country, State } from 'country-state-city';
 import React, { useContext, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import ImagePicker from 'react-native-image-crop-picker';
 import { TextInput } from 'react-native-paper';
 import {
   responsiveFontSize,
@@ -14,6 +15,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import FastImage from '@d11/react-native-fast-image';
 
 const businessTypes = [
   {
@@ -56,7 +58,6 @@ const BusinessFormformarket = () => {
   const {
     control,
     handleSubmit,
-    watch,
     formState: { errors },
     reset,
   } = useForm({
@@ -72,7 +73,7 @@ const BusinessFormformarket = () => {
     },
   });
 
-  const selectedBusinessType = watch('businessType');
+  // const selectedBusinessType = watch('businessType');
 
   // Load saved form data from AsyncStorage on component mount
   useEffect(() => {
@@ -197,10 +198,10 @@ const BusinessFormformarket = () => {
         />
         <View style={styles.topIcons}>
           <TouchableOpacity onPress={handleEditImage} style={styles.editImageIcon}>
-            <Text style={{ color: 'white' }}>Edit</Text>
+            <Text style={styles.editText}>Edit</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={handleRemove} style={styles.removeImageIcon}>
-            <Text style={{ color: 'white' }}>X</Text>
+            <Text style={styles.editText}>X</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -211,20 +212,11 @@ const BusinessFormformarket = () => {
     <ScrollView style={[styles.MainContainer, { backgroundColor }]}>
       <View style={{ width: responsiveWidth(95) }}>
         <Text
-          style={{
-            color,
-            fontSize: responsiveFontSize(3),
-            fontWeight: '800',
-            letterSpacing: responsiveWidth(0.4),
-          }}
+          style={[styles.businessFormText, { color }]}
         >
           Business Form{'\n'}
           <Text
-            style={{
-              fontSize: responsiveFontSize(1.5),
-              fontWeight: '600',
-              letterSpacing: responsiveWidth(0.01),
-            }}
+            style={styles.formText}
           >
             Complete the Form step-by-step
           </Text>
@@ -268,14 +260,10 @@ const BusinessFormformarket = () => {
       </View>
 
       <View style={{ width: responsiveWidth(95) }}>
-        <Text style={{ color, fontSize: responsiveFontSize(3), fontWeight: '800' }}>
+        <Text style={styles.businessFormText}>
           Business Information form{'\n'}
           <Text
-            style={{
-              fontSize: responsiveFontSize(1.5),
-              fontWeight: '600',
-              letterSpacing: responsiveWidth(0.01),
-            }}
+            style={styles.formText}
           >
             Welcome! Let us know about your business.
           </Text>
@@ -283,7 +271,7 @@ const BusinessFormformarket = () => {
       </View>
 
       <Text style={[styles.sectionTitle, { color }]}>
-        Business Location (Country)<Text style={{ color: 'red' }}> *</Text>
+        Business Location (Country)<Text style={styles.starText}> *</Text>
       </Text>
       <Controller
         control={control}
@@ -311,7 +299,7 @@ const BusinessFormformarket = () => {
       />
 
       <Text style={[styles.sectionTitle, { color }]}>
-        Business Type<Text style={{ color: 'red' }}> *</Text>
+        Business Type<Text style={styles.starText}> *</Text>
       </Text>
       <Controller
         control={control}
@@ -329,7 +317,7 @@ const BusinessFormformarket = () => {
                     name={value === item.value ? 'radio-button-checked' : 'radio-button-unchecked'}
                     size={20}
                     color={value === item.value ? '#00A2E8' : '#000'}
-                    style={{ marginRight: 10 }}
+                    style={styles.radioBtn}
                   />
                   <Text style={styles.optionText}>{item.label}</Text>
                 </Pressable>
@@ -345,7 +333,7 @@ const BusinessFormformarket = () => {
 
       <>
         <Text style={[styles.sectionTitle, { color }]}>
-          Business Industry<Text style={{ color: 'red' }}> *</Text>
+          Business Industry<Text style={styles.starText}> *</Text>
         </Text>
         <Text style={[styles.businessNameHint, { color }]}>
           Business industry, used to register with your state or central government.
@@ -369,7 +357,7 @@ const BusinessFormformarket = () => {
         {errors.businessName && <Text style={styles.errorText}>{errors.businessName.message}</Text>}
 
         <Text style={[styles.sectionTitle, { color }]}>
-          Government Registered Business License<Text style={{ color: 'red' }}> *</Text>
+          Government Registered Business License<Text style={styles.starText}> *</Text>
         </Text>
         <View style={styles.subcontainer}>
           {mediaFile && <View style={styles.imageContainer}>{renderItem()}</View>}
@@ -387,7 +375,7 @@ const BusinessFormformarket = () => {
         )}
 
         <Text style={[styles.sectionTitle, { color }]}>
-          Registered Business Tax ID (e.g., PAN, etc)<Text style={{ color: 'red' }}> *</Text>
+          Registered Business Tax ID (e.g., PAN, etc)<Text style={styles.starText}> *</Text>
         </Text>
         <View style={styles.subcontainer}>
           {mediaFile && <View style={styles.imageContainer}>{renderItem()}</View>}
@@ -404,7 +392,7 @@ const BusinessFormformarket = () => {
           <Text style={styles.errorText}>{errors.IdentityProofNumber.message}</Text>
         )}
         <Text style={[styles.sectionTitle, { color }]}>
-          Registered Business TAX Certificate <Text style={{ color: 'red' }}> *</Text>
+          Registered Business TAX Certificate <Text style={styles.starText}> *</Text>
         </Text>
         <View style={styles.subcontainer}>
           {mediaFile && <View style={styles.imageContainer}>{renderItem()}</View>}
@@ -422,7 +410,7 @@ const BusinessFormformarket = () => {
         )}
 
         <Text style={[styles.sectionTitle, { color }]}>
-          Current business address<Text style={{ color: 'red' }}> *</Text>
+          Current business address<Text style={styles.starText}> *</Text>
         </Text>
 
         <Controller
@@ -501,39 +489,26 @@ const BusinessFormformarket = () => {
         />
 
         <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            gap: 10,
-            width: responsiveWidth(70),
-          }}
+          style={styles.controllerContainer}
         >
-          <View style={{ flex: 1, marginTop: responsiveHeight(0.5) }}>
+          <View style={styles.controllerContainer2}>
             <Controller
               control={control}
               name="state"
               rules={{ required: 'State is required' }}
               render={({ field: { onChange, value } }) => (
                 <View
-                  style={{
-                    borderWidth: 1,
-                    borderColor: 'gray',
-                    backgroundColor: 'lightgray',
-                    borderRadius: 8,
-                    height: responsiveHeight(6.5),
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}
+                  style={styles.pickerContainer}
                 >
                   <Picker
                     selectedValue={value}
                     onValueChange={onChange}
-                    style={[styles.state, { color: value ? 'black' : 'gray' }]}
+                    style={[styles.state, { color: value ? styles.stateBlack : styles.stateGray }]}
                   >
                     <Picker.Item
                       label="State"
                       value=""
-                      style={{ fontSize: responsiveFontSize(1.8), color: 'gray' }}
+                      style={styles.pickerItem}
                     />
                     {State.getStatesOfCountry('JP').map((state, index) => (
                       <Picker.Item key={index} label={state.name} value={state.name} />
@@ -544,7 +519,7 @@ const BusinessFormformarket = () => {
             />
             {errors.state && <Text style={styles.errorText}>{errors.state.message}</Text>}
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={styles.postalCodeContainer}>
             <Controller
               control={control}
               name="postalCode"
@@ -576,16 +551,7 @@ const BusinessFormformarket = () => {
         }}
       >
         <Text
-          style={{
-            color: 'white',
-            fontSize: responsiveFontSize(3),
-            fontWeight: '800',
-            backgroundColor: 'black',
-            width: responsiveWidth(20),
-            alignSelf: 'flex-end',
-            textAlign: 'center',
-            borderRadius: responsiveWidth(2),
-          }}
+          style={styles.nextBtn}
           onPress={handleSubmit(onSubmit)}
         >
           Next
@@ -602,6 +568,19 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: responsiveWidth(2),
   },
+  businessFormText: {
+    fontSize: responsiveFontSize(3),
+    fontWeight: '800',
+    letterSpacing: responsiveWidth(0.4),
+  },
+  postalCodeContainer: {
+    flex: 1
+  },
+  formText: {
+    fontSize: responsiveFontSize(1.5),
+    fontWeight: '600',
+    letterSpacing: responsiveWidth(0.01),
+  },
   sectionTitle: {
     fontSize: 16,
     fontWeight: 'bold',
@@ -609,10 +588,30 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     color: 'black',
   },
-  guideText: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: 8,
+  nextBtn: {
+    color: 'white',
+    fontSize: responsiveFontSize(3),
+    fontWeight: '800',
+    backgroundColor: 'black',
+    width: responsiveWidth(20),
+    alignSelf: 'flex-end',
+    textAlign: 'center',
+    borderRadius: responsiveWidth(2),
+  },
+  radioBtn: {
+    marginRight: 10
+  },
+  starText: {
+    color: 'red'
+  },
+  pickerContainer: {
+    borderWidth: 1,
+    borderColor: 'gray',
+    backgroundColor: 'lightgray',
+    borderRadius: 8,
+    height: responsiveHeight(6.5),
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   businessNameHint: {
     fontSize: 12,
@@ -674,6 +673,16 @@ const styles = StyleSheet.create({
     color: 'red',
     fontSize: 12,
   },
+  controllerContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 10,
+    width: responsiveWidth(70),
+  },
+  controllerContainer2: {
+    flex: 1,
+    marginTop: responsiveHeight(0.5)
+  },
   state: {
     flexDirection: 'row',
     borderWidth: 1,
@@ -686,6 +695,16 @@ const styles = StyleSheet.create({
     width: responsiveWidth(32),
     justifyContent: 'space-between',
     alignSelf: 'center',
+  },
+  stateBlack: {
+    color: 'black'
+  },
+  stateGray: {
+    color: 'gray'
+  },
+  pickerItem: {
+    fontSize: responsiveFontSize(1.8),
+    color: 'gray'
   },
   statePostal: {
     backgroundColor: 'lightgray',
@@ -763,6 +782,9 @@ const styles = StyleSheet.create({
     width: responsiveWidth(90),
     height: responsiveHeight(30),
   },
+  editText: {
+    color: 'white'
+  },
   topIcons: {
     position: 'absolute',
     top: 10,
@@ -779,12 +801,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     padding: 5,
     borderRadius: 5,
-  },
-  uploadContainer: {
-    width: responsiveWidth(90),
-    height: responsiveHeight(30),
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   buttonContainer: {
     flexDirection: 'row',

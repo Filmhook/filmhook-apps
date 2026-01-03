@@ -93,7 +93,7 @@ const BuyProducts = ({ responseData, onLikeUpdate }) => {
   }
 
   return (
-    <View style={{ height: '87%' }}>
+    <View style={styles.mainContainer}>
       <FlatList
         data={responseData}
         renderItem={renderItem}
@@ -111,6 +111,9 @@ const BuyProducts = ({ responseData, onLikeUpdate }) => {
 export default BuyProducts;
 
 const styles = StyleSheet.create({
+  mainContainer: {
+    height: '87%'
+  },
   view: { borderColor: '#ddd', padding: 10 },
   text: { color: 'black', textAlign: 'center' },
   image1: { width: '100%', height: '100%', borderRadius: 8 },
