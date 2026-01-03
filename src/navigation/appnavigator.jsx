@@ -224,7 +224,7 @@ import ShootingLocationFullView from './../legacy/Screens/ShootingLocationFullVi
 import PostDetails from './../screens/home/PostDetails';
 import NotificationScreen from './../screens/notifications/NotificationScreen.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
-import Tabbar from './Tabbar.jsx';
+import Tabbar from './tabbar.jsx';
 
 const Stack = createNativeStackNavigator();
 

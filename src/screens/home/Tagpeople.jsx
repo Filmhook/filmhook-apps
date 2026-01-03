@@ -148,7 +148,7 @@ const TagPeople = ({ navigation }) => {
             ...new Set([...currentTaggedUserNames, ...selectedUserNames]),
           ];
 
-          navigation.navigate(fromScreen, {
+          navigation.replace(fromScreen, {
             selectedUsers: finalSelectedUsers,
             selectedUserNames: finalSelectedUserNames,
             selectedMedia: selectedMedia,

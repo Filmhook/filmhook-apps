@@ -13,7 +13,7 @@ import GoLiveHost from './GoLiveHost';
 import HomePost from './HomePost';
 import LinkPost from './LinkPost';
 import PaymentHome from './PaymentHome';
-import Postcontainer from './PostContainer';
+// import Postcontainer from './PostContainer';
 import Postfeedcontainor from './postfeedcontainor';
 import Postinputnew from './postinputnew';
 import PromatePhoto from './PromatePhoto';
@@ -21,7 +21,7 @@ import PromoteAgreement from './PromoteAgreement';
 import PromoteObjective from './PromoteObjective';
 import Selectyourgoal from './Selectyourgoal';
 import SocialMediaOptions from './SocialMediaOptions';
-import TagPeople from './Tagpeople';
+// import TagPeople from './Tagpeople';
 import WatchLater from './WatchLater';
 
 export default function HomeRoot() {
@@ -42,7 +42,7 @@ export default function HomeRoot() {
         <Stack.Screen component={ImageViewScreen} name="ImageViewScreen" />
         <Stack.Screen component={BuyRental} name="BuyRental" />
         <Stack.Screen component={ProjectByUserHomePage} name="ProjectByUserHomePage" />
-        <Stack.Screen component={TagPeople} name="Tagpeople" />
+        {/* <Stack.Screen component={TagPeople} name="Tagpeople" /> */}
         <Stack.Screen component={Selectyourgoal} name="Selectyourgoal" />
         <Stack.Screen component={ActionButton} name="Actionbutton" />
         <Stack.Screen component={SocialMediaOptions} name="SocialMediaOptions" />
@@ -61,7 +61,7 @@ export default function HomeRoot() {
         <Stack.Screen name="PromoteAgreement" component={PromoteAgreement} />
         <Stack.Screen name="PromoteObjective" component={PromoteObjective} />
         <Stack.Screen name="CreateLinkPost" component={CreateLinkPost} />
-        <Stack.Screen name="PostHander" component={Postcontainer} />
+        {/* <Stack.Screen name="PostHander" component={Postcontainer} /> */}
       </Stack.Navigator>
     </>
   );

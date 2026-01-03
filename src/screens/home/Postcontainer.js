@@ -720,7 +720,7 @@ const Postcontainer = ({ route }) => {
           </TouchableOpacity>
 
           <TouchableOpacity
-            onPress={() => navigation.navigate('Tagpeople', {
+            onPress={() => navigation.replace('Tagpeople', {
               fromScreen: 'Postcontainer',
               currentTaggedUsers: taggedUsers,
               currentTaggedUserNames: taggedUserNames,
