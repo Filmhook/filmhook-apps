@@ -1,7 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useEffect, useState, useCallback } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import privateAPI from '../../api/privateAPI';
+import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import Chatprofiles from '../chat/Profile';
 
@@ -10,7 +11,7 @@ export default function ChatuserRoot() {
   const { backgroundColor } = useContext(ThemeContext);
   const [items, setItems] = useState([]);
   // console.log("userdata",items)
-  const [search, setSearch] = useState('');
+  const search = '';
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -43,10 +44,10 @@ export default function ChatuserRoot() {
 
   return (
     <>
-      <View style={{ flex: 1, backgroundColor }}>
+      <View style={[globals.flex_1, { backgroundColor }]}>
         {/* <Chatheadder search={search} setSearch={setSearch} items={items} /> */}
         <Chatprofiles items={items} setItems={setItems} search={search} />
-      </View>
+      </View >
     </>
   );
 }
