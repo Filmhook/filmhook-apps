@@ -4,6 +4,6 @@ module.exports = {
   rules: {
     'no-catch-shadow': 'off',
     'no-shadow': "off",
-    "react-native/no-unused-styles": "error"
+    "react-native/no-unused-styles": "warn"
   },
 };

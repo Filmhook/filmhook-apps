@@ -20,6 +20,27 @@ privateAPI.interceptors.request.use(async config => {
   return config;
 });
 
+
+// USERID INTERCEPTOR
+privateAPI.interceptors.request.use(
+  async config => {
+    const userId = await AsyncStorage.getItem('userId');
+
+    if (userId) {
+      // Option A: send as header
+      config.headers['X-USER-ID'] = userId;
+
+      // Option B: attach to body automatically (POST/PUT)
+      if (config.data && typeof config.data === 'object') {
+        config.data.userId = userId;
+      }
+    }
+
+    return config;
+  },
+  error => Promise.reject(error)
+);
+
 // REFRESH TOKEN FUNCTION
 const refreshToken = async () => {
   const refresh = await AsyncStorage.getItem('token');

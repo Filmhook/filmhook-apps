@@ -16,7 +16,11 @@ export const UserServices = {
       return response.data;
     } catch (error) {
       console.log(error)
-      throw new Error(error.response?.data?.message);
+      throw new Error(
+        error.response?.data?.message ||
+        error.message ||
+        'Failed to fetch user details'
+      );
     }
   },
   fetchUserDetails: async userId => {
@@ -79,10 +83,10 @@ export const HomescreenServices = {
   fetchUsers: async () => {
     try {
       const response = await privateAPI.get('user/getAllUsers');
-      return response.data.data; // return the data
+      return response.data.data;
     } catch (error) {
       console.error('Error fetching user data:', error);
-      throw error; // so calling code can handle it
+      throw error;
     }
   },
 };
@@ -226,15 +230,21 @@ export const PostManagementServices = {
     }
   },
 
-  reportPost: async postId => {
+  reportPost: async (postId, reason, subject) => {
     try {
       const response = await privateAPI.post('/report/addPostReport', {
         postId,
-        reason: 'report',
+        reason,
+        subject
       });
       return response.data;
     } catch (error) {
-      throw new Error(error.response?.data?.message || 'Failed to report post');
+      console.log(
+        'REPORT API ERROR:',
+        error.response?.status,
+        error.response?.data
+      );
+      throw error;
     }
   },
 
@@ -259,7 +269,7 @@ export const StoryServices = {
       const response = await privateAPI.get(`/user/stories/getAllUserStories?userId=${userId}`);
       return response?.data?.data || [];
     } catch (error) {
-      console.log('Error fetching user stories:', error.message);
+      console.error('Error fetching user stories:', error.message);
       throw error;
     }
   },
@@ -290,7 +300,7 @@ export const StoryServices = {
       );
       return response.data;
     } catch (error) {
-      console.log(`Error toggling like:`, error.message);
+      console.error(`Error toggling like:`, error.message);
       throw error;
     }
   },
@@ -310,7 +320,7 @@ export const ChatServices = {
       });
       return res?.data?.data?.userChat?.reverse() || [];
     } catch (error) {
-      console.log('ChatServices.getMessagesByUserId Error:', error.response?.data || error.message);
+      console.error('ChatServices.getMessagesByUserId Error:', error.response?.data || error.message);
       throw error;
     }
   },
@@ -320,7 +330,7 @@ export const ChatServices = {
       await privateAPI.post('/chat/deleteByChatId', { chatId, userId, deleteType });
       return true;
     } catch (error) {
-      console.log('ChatServices.deleteMessageById Error:', error.response?.data || error.message);
+      console.error('ChatServices.deleteMessageById Error:', error.response?.data || error.message);
       throw error;
     }
   },
@@ -354,7 +364,7 @@ export const ChatServices = {
 
       return response.data;
     } catch (error) {
-      console.log('ChatServices.saveMessage Error:', error.response?.data || error.message);
+      console.error('ChatServices.saveMessage Error:', error.response?.data || error.message);
       throw error;
     }
   },
@@ -371,7 +381,7 @@ export const ChatServices = {
       const res = await privateAPI.put(`/chat/edit/${chatId}`, data);
       return res.data;
     } catch (error) {
-      console.log('ChatServices.updateMessage Error:', error.response?.data || error.message);
+      console.error('ChatServices.updateMessage Error:', error.response?.data || error.message);
       throw error;
     }
   },
@@ -383,7 +393,7 @@ export const ChatServices = {
       });
       return res.data;
     } catch (error) {
-      console.log('ChatServices.deleteChatProfile Error:', error.response?.data || error.message);
+      console.error('ChatServices.deleteChatProfile Error:', error.response?.data || error.message);
       throw error;
     }
   },
@@ -625,7 +635,7 @@ export const AuditionServices = {
     try {
       await Share.share(options);
     } catch (error) {
-      console.log('Error sharing audition:', error.message);
+      console.error('Error sharing audition:', error.message);
     }
   },
 
@@ -734,7 +744,6 @@ export const AuditionServices = {
   },
   editAccessCode: async (userId, designation, accessKey) => {
     try {
-      console.log(userId, designation, accessKey, '========debug log=====');
       const response = await privateAPI.put(
         `/api/companies/editAccessCode/${userId}`,
         {
@@ -744,8 +753,6 @@ export const AuditionServices = {
         {
           headers: {
             'Content-Type': 'application/json',
-            // Add authorization if needed
-            // 'Authorization': `Bearer ${token}`
           },
         },
       );

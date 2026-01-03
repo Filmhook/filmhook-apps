@@ -40,8 +40,6 @@ export default function Chatprofiles() {
   const [review, setReview] = useState(0);
   const [userType, setUserType] = useState();
 
-  console.log("usertype fetchUserDetails before----", userId, typeof userId)
-
   useEffect(() => {
     const fetchProfileData = async () => {
       try {

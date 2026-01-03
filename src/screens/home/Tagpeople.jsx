@@ -3,21 +3,24 @@ import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-
 import { useRoute } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  Button,
   FlatList,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 import {
-  responsiveFontSize,
   responsiveHeight,
-  responsiveWidth,
+  responsiveWidth
 } from 'react-native-responsive-dimensions';
-import { HomescreenServices } from '../../../../src/hooks/services';
+import { SkeletonList } from '../../components/SkeletonLoader';
+import { Images } from '../../constants/assetsImports';
+import { HomescreenServices } from '../../hooks/services';
+import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
+
 const TagPeople = ({ navigation }) => {
   const route = useRoute();
   const fromScreen = route.params?.fromScreen;
@@ -25,38 +28,59 @@ const TagPeople = ({ navigation }) => {
   const [users, setUsers] = useState([]);
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [selectedUserNames, setSelectedUserNames] = useState([]);
-
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const [allUsers, setAllUsers] = useState([]);
+  const [isLoading, setIsLoading] = useState(true); // 👈 Add loading state
+  const { color } = useContext(ThemeContext);
 
   useEffect(() => {
     getUsers();
   }, []);
 
+
+
   const getUsers = async () => {
     try {
+      setIsLoading(true); // 👈 Start loading
       const data = await HomescreenServices.fetchUsers();
+      setAllUsers(data);
       setUsers(data);
     } catch (error) {
       console.error('Error fetching users:', error);
+    } finally {
+      setIsLoading(false); // 👈 Stop loading
     }
   };
-
   const handleSearch = text => {
+    // 👇 Don't search if data isn't loaded yet
+    if (!allUsers.length) {
+      return;
+    }
     setSearchText(text);
-    if (text) {
-      const filteredUsers = users.filter(user =>
-        user.name.toLowerCase().includes(text.toLowerCase()),
-      );
+
+    if (text.trim()) {
+      const searchLower = text.toLowerCase().trim();
+
+      const filteredUsers = allUsers.filter(user => {
+        if (!user.name) return false;
+
+        const nameLower = user.name.toLowerCase();
+
+        // Check if name starts with search text
+        if (nameLower.startsWith(searchLower)) return true;
+
+        // Check if any word in the name starts with search text
+        const words = nameLower.split(' ');
+        return words.some(word => word.startsWith(searchLower));
+      });
+
       setUsers(filteredUsers);
     } else {
-      getUsers(); // Reset to full user list if search text is cleared
+      setUsers(allUsers);
     }
   };
-
   const handleSelectUser = (userId, userName) => {
     let updatedSelectedUsers = [...selectedUsers];
     let updatedSelectedUserNames = [...selectedUserNames];
-
     if (updatedSelectedUsers.includes(userId)) {
       updatedSelectedUsers = updatedSelectedUsers.filter(id => id !== userId);
       updatedSelectedUserNames = updatedSelectedUserNames.filter(name => name !== userName);
@@ -64,22 +88,8 @@ const TagPeople = ({ navigation }) => {
       updatedSelectedUsers.push(userId);
       updatedSelectedUserNames.push(userName);
     }
-
     setSelectedUsers(updatedSelectedUsers);
     setSelectedUserNames(updatedSelectedUserNames);
-
-    // Call a function or update state in a parent component
-    updateParentComponent(updatedSelectedUsers, updatedSelectedUserNames);
-  };
-
-  const updateParentComponent = (selectedUserIds, selectedUserNames) => {
-    // Convert the selectedUserIds array to a comma-separated string
-    const userIdsString = selectedUserIds.join(',');
-    // Convert the selectedUserNames array to a comma-separated string
-    const userNamesString = selectedUserNames.join(',');
-    // Logic to update the parent component or call an API with selectedUserIds
-    console.log('Updating parent component with selected user IDs:', userIdsString);
-    console.log('Updating parent component with selected user names:', userNamesString);
   };
 
   const renderItem = ({ item }) => (
@@ -87,37 +97,30 @@ const TagPeople = ({ navigation }) => {
       style={[styles.userItem, selectedUsers.includes(item.userId) && styles.selectedUserItem]}
       onPress={() => handleSelectUser(item.userId, item.name)}
     >
-      <FastImage style={styles.icon} source={{ uri: item.profilePicOutput?.filePath }} />
+      <FastImage style={styles.icon} source={item.profilePicOutput?.filePath ? { uri: item.profilePicOutput?.filePath } : Images.profile3d} />
       <Text style={[styles.username, { color: color }]}>{item.name}</Text>
     </TouchableOpacity>
   );
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
       <View style={styles.searchBar}>
         <TextInput
-          style={{
-            borderRadius: responsiveWidth(2),
-            width: '86%',
-            textAlign: 'center',
-            margin: responsiveHeight(0.8),
-            backgroundColor: 'lightgray',
-            color: 'black',
-            fontSize: responsiveFontSize(2),
-            fontWeight: '400',
-            height: responsiveHeight(5.4),
-          }}
+          style={styles.searchInput}
           placeholder="Search..."
           placeholderTextColor="gray"
           value={searchText}
           onChangeText={handleSearch}
+          editable={!isLoading} // 👈 Disable input while loading
+
         />
-        <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon1} />
+        <MaterialDesignIcons name="magnify" size={30} color="gray" style={styles.icon1} />
       </View>
+
       <FlatList
-        data={users}
-        renderItem={renderItem}
-        keyExtractor={item => item.userId.toString()}
+        data={isLoading ? Array(10).fill({}) : users} // 👈 Show dummy data while loading
+        renderItem={isLoading ? ({ index }) => <SkeletonList key={index} /> : renderItem}
+        keyExtractor={(item, index) => isLoading ? index.toString() : item.userId.toString()}
         extraData={selectedUsers}
       />
       <View style={styles.selectedUserNamesContainer}>
@@ -127,35 +130,37 @@ const TagPeople = ({ navigation }) => {
           </Text>
         ))}
       </View>
-      <Button
-        title="Go back"
-        color={'#00A2E8'}
+      <Pressable
         onPress={() => {
-          // Fix: Add currentTaggedUserNames to destructuring
           const {
-            isEditMode,
             currentTaggedUsers = [],
-            currentTaggedUserNames = [], // ✅ Add this line
+            currentTaggedUserNames = [],
+            selectedMedia = [],
+            description = '',
           } = route.params || {};
 
-          let finalSelectedUsers, finalSelectedUserNames;
+          // ✅ Always merge, regardless of edit mode
+          const finalSelectedUsers = [
+            ...new Set([...currentTaggedUsers, ...selectedUsers]),
+          ];
 
-          if (isEditMode) {
-            // For edit mode: send all current selections (new + existing)
-            finalSelectedUsers = [...new Set([...currentTaggedUsers, ...selectedUsers])];
-            finalSelectedUserNames = [...currentTaggedUserNames, ...selectedUserNames];
-          } else {
-            // For new post: send only newly selected
-            finalSelectedUsers = selectedUsers;
-            finalSelectedUserNames = selectedUserNames;
-          }
+          const finalSelectedUserNames = [
+            ...new Set([...currentTaggedUserNames, ...selectedUserNames]),
+          ];
 
-          navigation.navigate(fromScreen, {
+          navigation.replace(fromScreen, {
             selectedUsers: finalSelectedUsers,
             selectedUserNames: finalSelectedUserNames,
+            selectedMedia: selectedMedia,
+            description: description,
+            merge: true, // ✅ Tell React Navigation to merge params
           });
         }}
-      />
+        style={[styles.pressable, globals.bgColorPrimary]}
+      >
+        <Text style={styles.goBack}>Go back</Text>
+      </Pressable>
+
     </View>
   );
 };
@@ -163,36 +168,34 @@ const TagPeople = ({ navigation }) => {
 export default TagPeople;
 
 const styles = StyleSheet.create({
+  pressable: {
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 6,
+    alignItems: 'center',
+  },
+  goBack: { color: '#fff', fontSize: 16, fontWeight: '600' },
   container: {
     flex: 1,
     padding: 16,
+    backgroundColor: "white"
   },
   searchBar: {
-    flexDirection: 'row', // Align items horizontally
+    flexDirection: 'row',
     alignItems: 'center',
     width: '98%',
     height: responsiveHeight(5.4),
-    // marginTop: '3%',
     backgroundColor: 'lightgray',
     borderRadius: responsiveWidth(3),
     paddingHorizontal: responsiveWidth(2),
   },
-  searchText: {
-    flex: 1, // Take up the remaining space
-    height: '100%',
-    color: 'black',
-    fontSize: responsiveFontSize(2),
-    paddingHorizontal: responsiveWidth(2),
-  },
   icon1: {
-    marginLeft: responsiveWidth(2), // Space between text and icon
+    marginLeft: responsiveWidth(2),
   },
   userItem: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 10,
-    // borderBottomWidth: 1,
-    // borderBottomColor: '#ccc',
   },
   selectedUserItem: {
     backgroundColor: '#e0e0e0',
@@ -217,5 +220,14 @@ const styles = StyleSheet.create({
     color: '#333',
     marginRight: 10,
     marginBottom: 10,
+  },
+  searchInput: {
+    borderRadius: responsiveWidth(2),
+    margin: 4,
+    backgroundColor: 'lightgray',
+    color: 'black',
+    fontSize: 16,
+    fontWeight: '400',
+    width: "80%"
   },
 });

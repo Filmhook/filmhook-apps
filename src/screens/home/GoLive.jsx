@@ -1,15 +1,14 @@
+import { useNavigation } from '@react-navigation/native';
+import React, { useContext, useEffect, useState } from 'react';
 import {
+  FlatList,
+  Modal,
   SafeAreaView,
   StyleSheet,
-  View,
-  TouchableOpacity,
   Text,
-  Modal,
-  FlatList,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import React, { useContext, useEffect, useRef, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
@@ -54,13 +53,13 @@ export default function GoLive() {
           </View>
           <FlatList
             data={liveUsers}
-            contentContainerStyle={{ padding: 10 }}
+            contentContainerStyle={styles.FlatList}
             renderItem={({ item }) => (
               <TouchableOpacity onPress={() => navigation.navigate('GoLiveAudience', { item })}>
                 <Text style={styles.username}>{item?.username || ''}</Text>
               </TouchableOpacity>
             )}
-            keyExtractor={(item, index) => index.toString()}
+            keyExtractor={(_item, index) => index.toString()}
           />
         </View>
       </Modal>
@@ -72,6 +71,8 @@ const styles = StyleSheet.create({
   modalContainer: {
     flex: 1,
   },
+  FlatList:
+    { padding: 10 },
   main: { flex: 1, alignItems: 'center', height: '100%' },
   liveUserHeader: {
     padding: 10,

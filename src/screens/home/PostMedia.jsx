@@ -1,8 +1,7 @@
-import React, { useRef, useCallback } from 'react';
-import { View, Text, FlatList, Pressable } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import PropTypes from 'prop-types';
-import { responsiveWidth } from 'react-native-responsive-dimensions';
+import { useCallback, useRef } from 'react';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import RenderVideo from './../../../../components/Screens/RenderVideo';
 import styles from './styles';
 

@@ -61,6 +61,7 @@ function BottomBar() {
     <Tab.Navigator
       initialRouteName="Home"
       tabBar={renderTabBar}
+      backBehavior='order'
       screenOptions={{
         headerShown: false,
         tabBarHideOnKeyboard: true,

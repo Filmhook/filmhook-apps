@@ -126,19 +126,12 @@ import GoLiveHost from '../screens/home/GoLiveHost';
 import HomeRoot from '../screens/home/HomeRoot';
 import LinkPost from '../screens/home/LinkPost';
 import PaymentHome from '../screens/home/PaymentHome';
-// import Postcontainer from '../screens/home/Postcontainer.js';
 import Postfeedcontainor from '../screens/home/postfeedcontainor';
 import Postinputnew from '../screens/home/postinputnew';
-import PostNewContainer from '../screens/home/PostNewContainer.jsx';
-import Posts from '../screens/home/Posts';
 import PromatePhoto from '../screens/home/PromatePhoto';
-import Promote from '../screens/home/Promote';
-import PromoteAgreement from '../screens/home/PromoteAgreement';
-import PromoteEdit from '../screens/home/PromoteEdit';
 import PromoteObjective from '../screens/home/PromoteObjective';
 import Selectyourgoal from '../screens/home/Selectyourgoal';
 import SocialMediaOptions from '../screens/home/SocialMediaOptions';
-import Status from '../screens/home/Status';
 import TagPeople from '../screens/home/Tagpeople';
 import WatchLater from '../screens/home/WatchLater';
 
@@ -148,7 +141,7 @@ import IndustryUpdateTwo from '../legacy/Screens/IndustryUpdateTwo';
 import linking from '../legacy/Screens/linking';
 import MarketPlaceFullView from '../legacy/Screens/MarketPlaceFullView';
 import ProjectByUserHomePage from '../legacy/Screens/RetryPaymentScreen.jsx';
-import Post from '../screens/home/Post.jsx';
+import Postcontainer from '../screens/home/Postcontainer.js';
 import CoverPicFullView from '../screens/profile/coverpicfullview';
 import Myactive from '../screens/profile/Myactive';
 import ProfilePicFullView from '../screens/profile/profilepicfullview.jsx';
@@ -197,12 +190,10 @@ import TermsofUse from '../screens/settings/TermsofUse';
 import UserProfile from "./../../src/legacy/Screens/UserProfile.jsx";
 // import Industry_Ack from './../../src/screens/auth/Acknowledgement.jsx';
 import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
+import SignUpOne from './../../src/screens/auth/CreateAccount.jsx';
 import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
 import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
 import SignUpCountry from './../../src/screens/auth/G_S_Country.jsx';
-import SignUpOne from './../../src/screens/auth/CreateAccount.jsx';
-import SignUpThree from './../../src/screens/auth/RegisterProfilePic.jsx';
-import SignUpTwo from './../../src/screens/auth/SignUp_Credentials.jsx';
 import LoadingScreen from './../../src/screens/auth/LoadinScreen.jsx';
 import Login from './../../src/screens/auth/Login.jsx';
 import Logout from './../../src/screens/auth/Logout.jsx';
@@ -210,8 +201,10 @@ import Otp from './../../src/screens/auth/otp.jsx';
 import Otp_GS from './../../src/screens/auth/otp_gs.jsx';
 import ProfilePicture from './../../src/screens/auth/ProfilePicture.jsx';
 import ProfilePictureIndustryUser from './../../src/screens/auth/ProfilePictureIU.jsx';
+import SignUpThree from './../../src/screens/auth/RegisterProfilePic.jsx';
 import ReportMailSignIn from './../../src/screens/auth/ReportMailSignIn.jsx';
 import SignOut_Login from './../../src/screens/auth/signout_login.jsx';
+import SignUpTwo from './../../src/screens/auth/SignUp_Credentials.jsx';
 import SignUp_Login from './../../src/screens/auth/signup_login.jsx';
 import SignUpRoot from './../../src/screens/auth/signUpRoot.jsx';
 import Subscription from './../../src/screens/auth/Subscription.jsx';
@@ -342,7 +335,6 @@ export default function Appnavigator() {
         <Stack.Screen name="ChatScreen" component={ChatScreen} />
         <Stack.Screen name="AllUserList" component={AllUserList} />
         <Stack.Screen name="NotificationScreen" component={NotificationScreen} />
-        <Stack.Screen name="Post" component={Post} />
         <Stack.Screen name="AuditionStatus" component={AuditionStatus} />
         <Stack.Screen name="AuditionCompanyDetail" component={AuditionCompanyDetail} />
         <Stack.Screen component={FollowingList} name="FollowingList" />
@@ -355,19 +347,15 @@ export default function Appnavigator() {
         <Stack.Screen name="VideoCallingScreen" component={VideoCallingScreen} />
         <Stack.Screen name="VoiceCalling" component={VoiceCalling} />
         <Stack.Screen name="Homecontents" component={Postfeedcontainor} />
-        <Stack.Screen name="Posts" component={Posts} />
         <Stack.Screen name="profilepage" component={ProfileRoot} />
         <Stack.Screen name="GoLive" component={GoLive} />
         <Stack.Screen name="GoLiveHost" component={GoLiveHost} />
         <Stack.Screen name="GoLiveAudience" component={GoLiveAudience} />
-        <Stack.Screen name="PromoteEdit" component={PromoteEdit} />
-        <Stack.Screen name="Promote" component={Promote} />
         <Stack.Screen name="LinkPost" component={LinkPost} />
         <Stack.Screen name="WatchLater" component={WatchLater} />
         <Stack.Screen component={Postinputnew} name="postinputnew" />
-        <Stack.Screen component={PostNewContainer} name="Postcontainer" />
+        <Stack.Screen component={Postcontainer} name="Postcontainer" />
         {/* <Stack.Screen component={ImageViewScreen} name="ImageViewScreen" /> */}
-        <Stack.Screen name="Status" component={Status} />
         <Stack.Screen component={BuyRental} name="BuyRental" />
         <Stack.Screen component={ProjectByUserHomePage} name="ProjectByUserHomePage" />
         <Stack.Screen component={TagPeople} name="Tagpeople" />
@@ -376,7 +364,7 @@ export default function Appnavigator() {
         <Stack.Screen component={PromatePhoto} name="PromatePhoto" />
         <Stack.Screen name="PaymentHome" component={PaymentHome} options={{ title: 'PayU Integration' }} />
         <Stack.Screen name="PayUScreen" component={PayUScreen} options={{ title: 'PayU Payment' }} />
-        <Stack.Screen name="PromoteAgreement" component={PromoteAgreement} />
+        {/* <Stack.Screen name="PromoteAgreement" component={PromoteAgreement} /> */}
         <Stack.Screen name="PromoteObjective" component={PromoteObjective} />
         <Stack.Screen name="CreateLinkPost" component={CreateLinkPost} />
         <Stack.Screen component={CountryPage} name="CountryPage" />

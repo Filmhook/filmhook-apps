@@ -1,14 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
 
-const PostNewContainer = () => {
+const HomePost = () => {
   return (
     <View>
-      <Text>PostNewContainer</Text>
+      <Text>HomePost</Text>
     </View>
   )
 }
 
-export default PostNewContainer
+export default HomePost
 
 const styles = StyleSheet.create({})

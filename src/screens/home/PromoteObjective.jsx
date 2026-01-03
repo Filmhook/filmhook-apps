@@ -1,31 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-export const promoteObjectives = [
-  {
-    key: 'Solo Proprietorship',
-    label: 'Solo Proprietorship',
-    description:
-      'Sole Proprietorship (sometimes written “Solo Proprietorship”) is the simplest type of business, owned and managed by one individual only.',
-  },
-  {
-    key: 'Partnership',
-    label: 'Partnership',
-    description:
-      'A Partnership = A business owned and managed by two or more people who share profits, losses, and responsibilities.',
-  },
-  {
-    key: 'Corporation',
-    label: 'Corporation',
-    description:
-      'A Corporation = A business that exists as an independent legal entity, owned by shareholders, managed by directors, with limited liability for its owners.',
-  },
-  {
-    key: 'Individual',
-    label: 'Individual',
-    description:
-      'An Individual = A single person acting independently, not representing a company or partnership.',
-  },
-];
+import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import globals from '../../styles/globalStyles';
+import { promoteObjectives } from '../../utils/data';
+
 
 const PromoteObjective = ({ navigation }) => {
   const [selectedObjective, setSelectedObjective] = useState(null);
@@ -37,7 +14,7 @@ const PromoteObjective = ({ navigation }) => {
     }
   };
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: '#fff', padding: 10 }}>
+    <ScrollView style={styles.mainContainer}>
       <Text style={styles.label}>Promotion Content by Business Type</Text>
       <Text style={styles.subLabel}>
         creating different marketing/promotion materials depending on the type of business (for
@@ -47,7 +24,7 @@ const PromoteObjective = ({ navigation }) => {
       </Text>
 
       {promoteObjectives.map(objective => (
-        <View key={objective.key} style={{ marginBottom: 8 }}>
+        <View key={objective.key} style={globals.mb_8}>
           <TouchableOpacity
             style={[
               styles.optionContainer,
@@ -64,18 +41,19 @@ const PromoteObjective = ({ navigation }) => {
         </View>
       ))}
 
-      <TouchableOpacity
-        style={[styles.button, !selectedObjective && { backgroundColor: '#aaa' }]}
+      <Pressable
+        style={[styles.button, !selectedObjective && globals.bgColorGray]}
         disabled={!selectedObjective}
         onPress={handleNext}
       >
         <Text style={styles.buttonText}>Continue</Text>
-      </TouchableOpacity>
+      </Pressable>
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
+  mainContainer: { flex: 1, backgroundColor: '#fff', padding: 10 },
   label: {
     fontWeight: 'bold',
     // marginTop: 2,

@@ -16,10 +16,10 @@ import ImagePicker from 'react-native-image-crop-picker';
 import RNPickerSelect from 'react-native-picker-select';
 import {
   responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+  responsiveHeight
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
+import RadioButton from '../../components/RadioButton';
 import { countries } from '../../utils/data';
 import { getUserId } from '../../utils/utils';
 
@@ -28,8 +28,7 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
   const [Brandname, setBrandname] = useState('');
   const [location, setLocation] = useState(null);
   const [selectedMedia, setSelectedMedia] = useState(null);
-  const [selectedOption, setSelectedOption] = useState(null);
-  const { selectedObjective, postId } = route.params;
+  const { selectedObjective } = route.params;
   const [isInfoVisible, setIsInfoVisible] = useState(false);
   const [isNationInfoVisible, setIsNationInfoVisible] = useState(false);
   const [isBrandName, setisBrandName] = useState(false);
@@ -37,13 +36,15 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
   const [hasCompany, setHasCompany] = useState(false);
   const [uid, setUid] = useState(null);
 
+  const selectedOption = null
+
   useEffect(() => {
     getAsyncStorage();
   }, []);
 
   const getAsyncStorage = async () => {
     const UID = await getUserId();
-    setUid(parseInt(UID));
+    setUid(parseInt(UID, 10));
   };
 
   async function openGallery() {
@@ -62,19 +63,10 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
       Alert.alert(
         'Error',
         error.message ||
-          'Failed to select image. Please check app permissions and storage space, then try again.',
+        'Failed to select image. Please check app permissions and storage space, then try again.',
       );
     }
   }
-
-  const RadioButton = ({ label, value }) => (
-    <TouchableOpacity style={styles.radioButtonContainer} onPress={() => setSelectedOption(value)}>
-      <Text style={styles.radioText}>{label}</Text>
-      <View style={styles.radioCircle}>
-        {selectedOption === value && <View style={styles.selectedRb} />}
-      </View>
-    </TouchableOpacity>
-  );
 
   const handleNext = async () => {
     // Base required checks
@@ -324,7 +316,7 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
                 </Text>
 
                 {/* Extra spacing at bottom so button is visible */}
-                <View style={{ height: 20 }} />
+                <View style={styles.bottomSpace} />
               </ScrollView>
 
               {/* Close Button */}
@@ -369,8 +361,8 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
 
         {/* If Individual → ask toggle */}
         {isIndividual && (
-          <View style={{ marginVertical: 10 }}>
-            <Text style={{ color: 'black', fontSize: 16, fontWeight: '600' }}>
+          <View style={styles.companyTextContainer}>
+            <Text style={styles.companyText}>
               Do you have a company?
             </Text>
             <Switch
@@ -402,7 +394,7 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
             <Text style={styles.label}>Upload Official Logo</Text>
             {selectedMedia ? (
               <TouchableOpacity style={styles.logoPreview} onPress={openGallery}>
-                <Image source={{ uri: selectedMedia }} style={{ width: '100%', height: '100%' }} />
+                <Image source={{ uri: selectedMedia }} style={styles.image} />
               </TouchableOpacity>
             ) : (
               <TouchableOpacity style={styles.uploadButton} onPress={openGallery}>
@@ -422,11 +414,11 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
         <View style={styles.radioGroup}>
           <RadioButton
             value="website_visits"
-            label={<Text style={{ color: 'black' }}>Get more website visits</Text>}
+            label={<Text style={styles.blackText}>Get more website visits</Text>}
           />
           <RadioButton
             value="message_visits"
-            label={<Text style={{ color: 'black' }}>Get more message or calls visits</Text>}
+            label={<Text style={styles.blackText}>Get more message or calls visits</Text>}
           />
         </View>
         <TouchableOpacity style={styles.button} onPress={handleNext}>
@@ -440,6 +432,11 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
 export default ProductionCompanyScreen;
 
 const styles = StyleSheet.create({
+  bottomSpace: { height: 20 },
+  image: { width: '100%', height: '100%' },
+  blackText: { color: 'black' },
+  companyTextContainer: { marginVertical: 10 },
+  companyText: { color: 'black', fontSize: 16, fontWeight: '600' },
   container: {
     flex: 1,
     padding: 16,
@@ -455,11 +452,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: 'black',
     marginBottom: 5,
-  },
-  helper: {
-    fontSize: 12,
-    color: 'gray',
-    lineHeight: 16,
   },
   customInput: {
     borderWidth: 2,
@@ -534,31 +526,6 @@ const styles = StyleSheet.create({
   },
   radioGroup: {
     marginTop: responsiveHeight(2),
-  },
-  radioButtonContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: responsiveHeight(2),
-    marginHorizontal: responsiveWidth(5),
-  },
-  radioText: {
-    fontSize: responsiveFontSize(2),
-    color: 'black',
-    flex: 1,
-  },
-  radioCircle: {
-    height: 20,
-    width: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  selectedRb: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#00A2E8',
   },
   button: {
     backgroundColor: '#00A2E8',

@@ -1,28 +1,31 @@
-import React, { useState } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { useState } from 'react';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
+
+
 
 const PayUScreen = ({ route }) => {
   const { paymentUrl } = route.params; // Receive the payment URL from navigation
   const [loading, setLoading] = useState(true);
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.view}>
       {loading && (
         <ActivityIndicator
           size="large"
           color="#00ff00"
-          style={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            transform: [{ translateX: -25 }, { translateY: -25 }],
-          }}
+          style={styles.activityIndicator}
         />
       )}
-      <WebView source={{ uri: paymentUrl }} onLoad={() => setLoading(false)} style={{ flex: 1 }} />
+      <WebView source={{ uri: paymentUrl }} onLoad={() => setLoading(false)} style={styles.view} />
     </View>
   );
 };
 
 export default PayUScreen;
+const styles = StyleSheet.create({
+  view: { flex: 1 },
+  activityIndicator: {
+    translateY: -25
+  }
+});

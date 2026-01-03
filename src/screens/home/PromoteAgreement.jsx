@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState, useCallback, useContext } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, FlatList } from 'react-native';
+import React, { useContext, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 const PromoteAgreement = ({ navigation }) => {
@@ -109,7 +109,6 @@ const styles = StyleSheet.create({
     textAlign: 'justify',
   },
   bold: { fontWeight: 'bold', color: 'gray' },
-  red: { color: 'red', fontWeight: 'bold' },
   footer: {
     position: 'absolute',
     bottom: 0,

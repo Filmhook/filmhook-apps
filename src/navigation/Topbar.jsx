@@ -1,4 +1,3 @@
-// ==================== components/TopBar.jsx ====================
 import FontAwesome from '@react-native-vector-icons/fontawesome';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
@@ -16,7 +15,7 @@ import NotificationBadge from './NotificationBadge';
 const TopBar = () => {
   const { backgroundColor } = useContext(ThemeContext);
   const navigation = useNavigation();
-  
+
   const { userType } = useUserProfile();
   const { unseenCount, refreshCount } = useNotifications();
 

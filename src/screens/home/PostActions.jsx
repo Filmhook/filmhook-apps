@@ -18,7 +18,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { getUserId } from '../../utils/utils';
-;
+import globals from './../../styles/globalStyles';
 
 const { width, height } = Dimensions.get('window');
 const { height: screenHeight } = Dimensions.get('window');
@@ -51,7 +51,6 @@ const PostActions = ({
   const [customReason, setCustomReason] = useState('');
   const [subjectText, setSubjectText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [postData, setPostData] = useState([]);
   const [deletePostLoading, setDeletePostLoading] = useState(false);
   const [loginId, setLoginId] = useState(null);
   const [agreementModalVisible, setAgreementModalVisible] = useState(false);
@@ -173,17 +172,21 @@ const PostActions = ({
     try {
       const reasonsString = selectedReasons.join('; ');
       const subject = subjectText.trim();
-      const description = customReason.trim();
+      // const description = customReason.trim();
 
-      const reportData = {
+      // const reportData = {
+      //   postId,
+      //   reasons: reasonsString,
+      //   subject,
+      //   description,
+      //   userId: loginId,
+      // };
+
+      await reportPost({
         postId,
-        reasons: reasonsString,
-        subject: subject,
-        description: description,
-        userId: loginId,
-      };
-
-      await reportPost(postId, reasonsString, subject);
+        reason: reasonsString,
+        subject,
+      });
       setSelectedReasons([]);
       setCustomReason('');
       setSubjectText('');
@@ -224,7 +227,7 @@ const PostActions = ({
     setReportModalVisible(false);
   };
 
-  const deletePost = async postId => {
+  const deletePost = async id => {
     if (!loginId) {
       Alert.alert('Error', 'User ID not available. Please try again.');
       return;
@@ -232,20 +235,16 @@ const PostActions = ({
     setDeletePostLoading(true);
     const url = '/user/post/deletePostById';
     const body = {
-      mediaFilesIds: [postId],
+      mediaFilesIds: [id],
       userId: loginId,
     };
 
     try {
       const response = await privateAPI.post(url, body);
-      setPostData(prevData => prevData.filter(post => post.id !== postId));
       setDeletePostLoading(false);
       closeDropdown();
       Alert.alert('Success', 'Post deleted successfully');
-      console.log('Post deleted successfully:', response.data, 'userId', loginId, postId);
-      if (typeof onPostDeleted === 'function') {
-        onPostDeleted(postId);
-      }
+      console.log('Post deleted successfully:', response.data, 'userId', loginId, id);
     } catch (error) {
       setDeletePostLoading(false);
       Alert.alert('Error', 'Failed to delete post');
@@ -343,7 +342,12 @@ const PostActions = ({
                 style={styles.dropdownBtn}
                 disabled={deletePostLoading || !loginId}
               >
-                <Text style={[styles.btnText, (deletePostLoading || !loginId) && { opacity: 0.5 }]}>
+                <Text
+                  style={[
+                    styles.btnText,
+                    deletePostLoading || !loginId ? globals.opacity50 : null,
+                  ]}
+                >
                   {deletePostLoading ? 'Deleting...' : 'Delete Post'}
                 </Text>
               </TouchableOpacity>
@@ -366,13 +370,7 @@ const PostActions = ({
           <View style={styles.agreementModalContainer}>
             <ScrollView style={styles.agreementScrollView} showsVerticalScrollIndicator={false}>
               <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginBottom: 16,
-                  gap: 10,
-                }}
+                style={styles.agreementContainer}
               >
                 <Octicons name="report" size={30} color="red" />
                 <Text style={styles.agreementModalTitle}>Report Content Agreement</Text>
@@ -422,7 +420,7 @@ const PostActions = ({
                 </Text>
               </View>
 
-              <View style={[styles.sectionContainer, { flexDirection: 'column' }]}>
+              <View style={[styles.sectionContainer, globals.fdColumn]}>
                 <Text style={styles.sectionTitle}>MODERATION PROCESS</Text>
                 <Text style={styles.sectionText}>1.Reports are reviewed within 24-72 hours</Text>
                 <Text style={styles.sectionText}>
@@ -474,13 +472,7 @@ const PostActions = ({
           <View style={styles.reportModalContainer}>
             <ScrollView showsVerticalScrollIndicator={false}>
               <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 10,
-                  marginBottom: 10,
-                }}
+                style={styles.reportContainer}
               >
                 <Octicons name="report" size={30} color="red" />
                 <Text style={styles.reportModalTitle}>EMERGENCY SERVICE REPORT</Text>
@@ -583,7 +575,7 @@ const PostActions = ({
                         selectedReasons.length === 0 ||
                         !customReason.trim() ||
                         !subjectText.trim()) &&
-                        styles.disabledText,
+                      styles.disabledText,
                     ]}
                   >
                     {isSubmitting ? 'Submitting...' : 'Submit Report'}
@@ -608,7 +600,7 @@ const PostActions = ({
             <LinearGradient colors={['#3AB5FF', '#64DBFF']} style={styles.iconContainer}>
               <Text style={styles.checkmark}>✓</Text>
             </LinearGradient>
-            <View style={{ width: '80%' }}>
+            <View style={styles.msgSuccess}>
               <Text style={styles.title}>Your message has been sent</Text>
               <Text style={styles.message}>
                 We appreciate your valuable input. Report submitted successfully.Thank you for
@@ -627,11 +619,26 @@ const PostActions = ({
           </View>
         </LinearGradient>
       </Modal>
-    </View>
+    </View >
   );
 };
 
 const styles = StyleSheet.create({
+  msgSuccess: { width: '80%' },
+  reportContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    marginBottom: 10,
+  },
+  agreementContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+    gap: 10,
+  },
   iconMoreContainer: {
     width: 20,
     height: 20,
@@ -695,9 +702,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     textAlign: 'left',
   },
-  reasonsList: {
-    marginBottom: 15,
-  },
+
   reasonOption: {
     paddingVertical: 12,
     paddingHorizontal: 16,
@@ -779,12 +784,6 @@ const styles = StyleSheet.create({
     minHeight: 80,
     borderWidth: 1,
     borderColor: '#555',
-  },
-  characterCount: {
-    color: '#999',
-    fontSize: 12,
-    textAlign: 'right',
-    marginTop: 5,
   },
   selectedCount: {
     color: '#666',
@@ -930,67 +929,7 @@ const styles = StyleSheet.create({
     lineHeight: 30,
     paddingVertical: 12,
   },
-  successModalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  successModalContainer: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
-    flex: 1,
-    padding: 16,
-    width: '100%',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  successIconContainer: {
-    marginBottom: 24,
-  },
-  successIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: '#4CAF50',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  successTitle: {
-    color: '#333333',
-    fontSize: 20,
-    fontWeight: '600',
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  successMessage: {
-    color: '#666666',
-    fontSize: 15,
-    lineHeight: 22,
-    textAlign: 'center',
-    marginBottom: 28,
-    paddingHorizontal: 8,
-  },
-  successOkButton: {
-    backgroundColor: '#f5f5f5',
-    paddingVertical: 12,
-    paddingHorizontal: 40,
-    borderRadius: 8,
-    minWidth: 100,
-  },
-  successOkButtonText: {
-    color: '#333333',
-    fontSize: 16,
-    fontWeight: '500',
-    textAlign: 'center',
-  },
+
   fullscreenGradient: {
     flex: 1,
     width,
