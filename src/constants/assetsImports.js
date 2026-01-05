@@ -14,7 +14,7 @@ export const Images = {
   eyeClose: require('./../assets/eye.png'),
   eyeOpen: require('./../assets/password_eye_show.png'),
   eyeOpen_alt: require('./../assets/eyeOpen_alt.webp'),
-  chat_bg: require('./../assets/chat_bg.jpg'),
+  chat_bg: require('./../assets/Converse_Bg.png'),
   userprofile: require('./../assets/userprofile.png'),
   happy: require('./../assets/happy.png'),
   sendicon3dlight: require('./../assets/sendicon3dlight.png'),

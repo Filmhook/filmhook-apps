@@ -70,22 +70,52 @@ const TagPeople = ({ navigation }) => {
     setSelectedUserNames(updatedSelectedUserNames);
   };
 
-  const renderItem = ({ item }) => (
-    <TouchableOpacity
-      style={[styles.userItem, selectedUsers.includes(item.userId) && styles.selectedUserItem]}
-      onPress={() => handleSelectUser(item.userId, item.name)}
-    >
-      <FastImage style={styles.icon} source={item.profilePicOutput?.filePath ? { uri: item.profilePicOutput?.filePath } : Images.profile3d} />
-      <Text style={[styles.username, { color: color }]}>{item.name}</Text>
-    </TouchableOpacity>
-  );
+  const renderItem = ({ item }) => {
+    const isIndustryUser = item.userType === 'Industry User';
+    const rating = item.adminReview;
+
+    return (
+      <TouchableOpacity
+        style={[
+          styles.userItem,
+          selectedUsers.includes(item.userId) && styles.selectedUserItem,
+        ]}
+        onPress={() => handleSelectUser(item.userId, item.name)}
+      >
+        {/* LEFT: Profile + Rating */}
+        <View style={styles.avatarContainer}>
+          <FastImage
+            style={styles.icon}
+            source={
+              item.profilePicOutput?.filePath
+                ? { uri: item.profilePicOutput.filePath }
+                : Images.profile3d
+            }
+          />
+
+          {/* ⭐ Rating BELOW profile pic */}
+          {isIndustryUser && rating != null && (
+            <View style={styles.ratingContainer}>
+              <Text style={styles.ratingText}>⭐ {rating.toFixed(1)}</Text>
+            </View>
+          )}
+        </View>
+
+        {/* RIGHT: Name + Type */}
+        <View style={styles.userInfo}>
+          <Text style={[styles.username, { color }]}>{item.name}</Text>
+          <Text style={styles.userType}>{item.userType}</Text>
+        </View>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <View style={styles.container}>
       <View style={styles.searchBar}>
         <TextInput
           style={styles.searchInput}
-          placeholder="Search..."
+          placeholder="Search By User..."
           placeholderTextColor="gray"
           value={searchText}
           onChangeText={handleSearch}
@@ -102,11 +132,14 @@ const TagPeople = ({ navigation }) => {
 
       <View style={styles.selectedUserNamesContainer}>
         {selectedUserNames.map((name, index) => (
-          <Text key={index} style={styles.selectedUserName}>
-            @{name}
-          </Text>
+          <View key={index} style={styles.selectedUserChip}>
+            <Text style={styles.selectedUserName}>
+              @{name}
+            </Text>
+          </View>
         ))}
       </View>
+
       <Pressable
         onPress={() => {
           const {
@@ -137,7 +170,7 @@ const TagPeople = ({ navigation }) => {
         style={[styles.pressable, globals.bgColorPrimary]}
       >
         <Text style={styles.goBack}>
-          Go back
+          Continue
         </Text>
       </Pressable>
     </View>
@@ -194,12 +227,22 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     marginTop: 16,
   },
-  selectedUserName: {
-    fontSize: 16,
-    color: '#333',
-    marginRight: 10,
-    marginBottom: 10,
+
+  selectedUserChip: {
+    backgroundColor: '#1e88e5', 
+    borderRadius: 16,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    marginRight: 8,
+    marginBottom: 8,
   },
+
+  selectedUserName: {
+    fontSize: 14,
+    color: '#ffffff', // white text
+    fontWeight: '500',
+  },
+
   searchInput: {
     borderRadius: responsiveWidth(2),
     margin: 4,
@@ -209,4 +252,35 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     width: "80%"
   },
+  avatarContainer: {
+    alignItems: 'center',
+    marginRight: 12,
+  },
+
+  ratingContainer: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+    backgroundColor: '#000',
+    bottom: 10,
+    right: 5
+  },
+
+  ratingText: {
+    fontSize: 12,
+    color: '#fff',
+    fontWeight: '600',
+  },
+
+  userInfo: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+
+  userType: {
+    fontSize: 13,
+    color: '#888',
+    marginTop: 2,
+  },
+
 });

@@ -25,11 +25,11 @@ import {
 
 import Feather from '@react-native-vector-icons/feather';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import ImageViewer from 'react-native-image-zoom-viewer';
 import { TextInput } from 'react-native-paper';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import Sound from "react-native-sound";
 import Toast from 'react-native-toast-message';
+import MediaViewer from '../../../src/legacy/Screens/MediaViewer';
 import privateAPI from '../../api/privateAPI';
 import TruncateText from '../../components/TruncateText';
 import { Images } from '../../constants/assetsImports';
@@ -47,7 +47,6 @@ import {
 import LongTextComponent from './../../components/LongTextComponent';
 import './../../legacy/Screens/i18n';
 import PostActions from './../home/PostActions';
-const { width, height } = Dimensions.get('window');
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -616,13 +615,22 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
       </View>
     ));
   };
+  const isVideoFile = (path = '') => {
+    const lower = path.toLowerCase();
+    return (
+      lower.endsWith('.mp4') ||
+      lower.endsWith('.mov') ||
+      lower.endsWith('.webm')
+    );
+  };
+
 
   const openModal = (filePath) => {
-    const fileType = filePath.endsWith('webm') || filePath.endsWith('.mov') ? 'video' : 'image';
-    setSelectedFileType(fileType);
+    setSelectedFileType(isVideoFile(filePath) ? 'video' : 'image');
     setSelectedImage(filePath);
     setModalVisible(true);
   };
+
 
   const closeModal = () => {
     setModalVisible(false);
@@ -736,7 +744,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const renderItem = ({ item: file, index }) => (
     <View style={[styles.slide, { height: carouselHeight }]} key={file.id}>
-      {file.filePath.endsWith('webm') || file.filePath.endsWith('.mov') ? (
+      {isVideoFile(file.filePath) ? (
         <View style={styles.videoContainer}>
           <RenderVideo
             itemFile={file}
@@ -1228,37 +1236,17 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
               </View>
             </Pressable>
           </Modal>
-          <Modal
-            visible={modalVisible}
-            transparent={true}
-            animationType="fade"
-            onRequestClose={closeModal}
-            style={styles.modalfullview}
-          >
-            <View style={styles.modalContainerImage}>
-              <TouchableOpacity style={styles.closeButton} onPress={closeModal}>
-                <Feather name='x' size={25} color="#00a2e8" />
-              </TouchableOpacity>
-              {selectedFileType === 'video' ? (
-                <RenderVideo
-                  itemFile={selectedImage}
-                  style={styles.renderVideo}
-                  resizeMode="contain"
-                  repeat={true}
-                  views={view}
-                />
-              ) : (
-                <ImageViewer
-                  imageUrls={[{ url: selectedImage }]}
-                  enableSwipeDown={true}
-                  onSwipeDown={closeModal}
-                  backgroundColor="black"
-                  style={styles.imageViewer}
-                  renderIndicator={() => null}
-                />
-              )}
-            </View>
-          </Modal>
+          {modalVisible && (
+            <MediaViewer
+              visible={modalVisible}
+              onClose={() => setModalVisible(false)}
+              media={{
+                type: selectedFileType,
+                uri: selectedImage,
+              }}
+            />
+          )}
+
           {commentActionButton && selectedCommentId && (
             <Modal
               onRequestClose={() => setCommentActionButton(false)}
@@ -1281,7 +1269,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                         setCommentText(commentToEdit.content);
                         commentInputRef?.current?.focus();
                       }
-                      setCommentActionButton(false); // ✅ Use same state
+                      setCommentActionButton(false);
                     }}
                   >
                     <Text style={styles.actionSheetText}>Edit</Text>
@@ -1410,9 +1398,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
   },
-  modalfullview: {
-    margin: 0,
-  },
+  // modalfullview: {
+  //   margin: 0,
+  // },
   modalContainer: {
     padding: 12,
     borderTopLeftRadius: 15,
@@ -1422,13 +1410,13 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
     backgroundColor: "white"
   },
-  modalContainerImage: {
-    backgroundColor: '#F3F3F3',
-    height: '100%',
-    width: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+  // modalContainerImage: {
+  //   backgroundColor: '#F3F3F3',
+  //   height: '100%',
+  //   width: '100%',
+  //   justifyContent: 'center',
+  //   alignItems: 'center',
+  // },
   closeButton: {
     position: 'absolute',
     top: 40,
@@ -1513,10 +1501,10 @@ const styles = StyleSheet.create({
     marginVertical: 5,
   },
 
-  imageViewer: {
-    width: width,
-    height: height,
-  },
+  // imageViewer: {
+  //   width: width,
+  //   height: height,
+  // },
   elapsedtime: {
     fontWeight: '500',
     color: "black",
