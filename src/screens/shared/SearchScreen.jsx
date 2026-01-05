@@ -8,10 +8,7 @@ import {
   Image,
   Keyboard,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  TextInput
 } from 'react-native';
 import Modal from 'react-native-modal';
 import {
@@ -20,6 +17,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -423,7 +421,6 @@ const styles = StyleSheet.create({
   },
   clearAllText: { color: 'white', fontWeight: 'bold', fontSize: 16 },
   modalContent: {
-    backgroundColor: '#fff',
     padding: 20,
     borderTopLeftRadius: 15,
     borderTopRightRadius: 15,

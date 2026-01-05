@@ -1,21 +1,20 @@
 import { useNavigation } from '@react-navigation/native';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import {
-  responsiveFontSize,
   responsiveHeight,
-  responsiveWidth,
+  responsiveWidth
 } from 'react-native-responsive-dimensions';
+import { Pressable, Text, View } from '../../components/themed';
 import UploadPhotos from './UploadPhotos';
 
 const Postinputnew = () => {
-
   const navigation = useNavigation()
 
   return (
     <View style={styles.container}>
       <View style={styles.postNavigate}>
-        <Pressable style={styles.pressable} onPress={() => navigation.navigate("Postcontainer")}>
+        <Pressable style={styles.pressable} onPress={() => navigation.navigate("Postcontainer")} themed={false}>
           <Text style={styles.textInput}>What's on your mind?</Text>
         </Pressable>
       </View>
@@ -26,7 +25,6 @@ const Postinputnew = () => {
 
 export default Postinputnew;
 
-
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
@@ -34,7 +32,6 @@ const styles = StyleSheet.create({
     height: responsiveHeight(7),
     width: responsiveWidth(83),
     borderRadius: responsiveWidth(2),
-    backgroundColor: "white"
   },
 
   postNavigate: {
@@ -46,7 +43,6 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(3),
     borderWidth: 2,
     borderColor: '#d3d3d3',
-    backgroundColor: 'white',
 
     // Shadow
     shadowColor: '#000',
@@ -62,9 +58,7 @@ const styles = StyleSheet.create({
   },
 
   textInput: {
-    fontSize: responsiveFontSize(2.3),
-    color: 'black',
+    fontSize: 18,
     textAlign: 'center',
-    right: responsiveWidth(1),
   },
 });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { Text, View } from '../components/themed';
 import globals from '../styles/globalStyles';
 
 const LongTextComponent = ({ text }) => {
@@ -19,9 +20,9 @@ const LongTextComponent = ({ text }) => {
         {text}
       </Text>
       {text.length > 100 && (
-        <TouchableOpacity onPress={showFullText ? handleSeeLess : toggleTextVisibility}>
+        <Pressable onPress={showFullText ? handleSeeLess : toggleTextVisibility} themed={false}>
           <Text style={globals.colorPrimary}>{showFullText ? 'See Less' : 'See More'}</Text>
-        </TouchableOpacity>
+        </Pressable>
       )}
     </View>
   );
@@ -33,8 +34,6 @@ const styles = StyleSheet.create({
   view: { paddingVertical: 5, paddingLeft: 10 },
   text: {
     fontSize: 16,
-    color: 'black',
     textAlign: 'left',
-    fontFamily: 'Quicksand-SemiBold',
   },
 });

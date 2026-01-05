@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, View, Text, TouchableOpacity, FlatList, StyleSheet, Image } from 'react-native';
+import { FlatList, Image, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { allCountries } from '../hooks/services';
 
 const CountryPicker = ({ onSelect, placeholder }) => {
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   placeholder: {
-    color: '#999',
+    color: 'black',
     fontSize: 16,
   },
   selectedText: {

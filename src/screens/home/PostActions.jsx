@@ -6,16 +6,11 @@ import {
   Alert,
   Dimensions,
   Modal,
-  Pressable,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import privateAPI from '../../api/privateAPI';
+import { Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { getUserId } from '../../utils/utils';
 import globals from './../../styles/globalStyles';
@@ -59,7 +54,6 @@ const PostActions = ({
 
   useEffect(() => {
     if (handlePinTrigger) {
-      // console.log('PostAction Sending pinTrigger to parent:', pinTrigger, 'for postId:', postId);
       handlePinTrigger(pinTrigger, postId);
     }
   }, [pinTrigger, postId, handlePinTrigger]);
@@ -172,7 +166,7 @@ const PostActions = ({
     try {
       const reasonsString = selectedReasons.join('; ');
       const subject = subjectText.trim();
-      // const description = customReason.trim();
+      const description = customReason.trim();
 
       // const reportData = {
       //   postId,
@@ -186,6 +180,7 @@ const PostActions = ({
         postId,
         reason: reasonsString,
         subject,
+        description
       });
       setSelectedReasons([]);
       setCustomReason('');
@@ -491,7 +486,7 @@ const PostActions = ({
                   key={index}
                   style={[
                     styles.reasonOption,
-                    selectedReasons.includes(reason) && styles.selectedReason,
+                    selectedReasons.includes(reason)
                   ]}
                   onPress={() => handleReasonToggle(reason)}
                 >
@@ -592,10 +587,11 @@ const PostActions = ({
         visible={reportSuccessModalVisible}
         onRequestClose={() => setReportSuccessModalVisible(false)}
       >
-        <LinearGradient
+        {/* <LinearGradient
           colors={['#6955CA', '#7B7EDD', '#82A1ED']}
           style={styles.fullscreenGradient}
-        >
+        > */}
+        <View style={styles.fullscreenGradient}>
           <View style={styles.contentContainer}>
             <LinearGradient colors={['#3AB5FF', '#64DBFF']} style={styles.iconContainer}>
               <Text style={styles.checkmark}>✓</Text>
@@ -617,14 +613,15 @@ const PostActions = ({
               </TouchableOpacity>
             </LinearGradient>
           </View>
-        </LinearGradient>
+        </View>
+        {/* </LinearGradient> */}
       </Modal>
     </View >
   );
 };
 
 const styles = StyleSheet.create({
-  msgSuccess: { width: '80%' },
+  msgSuccess: { width: '80%', backgroundColor: "transparent" },
   reportContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -660,9 +657,9 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   btnText: {
-    color: '#ffffff',
     fontSize: 14,
     fontWeight: '500',
+    color: 'white'
   },
   separator: {
     height: 1,
@@ -675,7 +672,6 @@ const styles = StyleSheet.create({
   },
   reportModalContainer: {
     flex: 1,
-    backgroundColor: '#f2f2f2',
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     paddingHorizontal: 16,
@@ -690,14 +686,12 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   reportModalTitle: {
-    color: '#000',
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 8,
     textAlign: 'left',
   },
   reportModalSubtitle: {
-    color: '#000',
     fontSize: 14,
     marginBottom: 20,
     textAlign: 'left',
@@ -708,13 +702,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 8,
     marginBottom: 8,
-    backgroundColor: '#f7f7f7',
     borderWidth: 1,
     borderColor: '#555',
-  },
-  selectedReason: {
-    backgroundColor: '#00a2e8',
-    borderColor: '#00a2e8',
   },
   checkboxContainer: {
     flexDirection: 'row',
@@ -731,20 +720,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkboxSelected: {
-    backgroundColor: '#fff',
-    borderColor: '#fff',
+    borderColor: '#666',
   },
   checkMark: {
     color: 'green',
     fontSize: 14,
   },
   reasonText: {
-    color: '#000',
     fontSize: 14,
     flex: 1,
   },
   selectedReasonText: {
-    color: '#ffffff',
     fontWeight: '500',
   },
   // NEW STYLES FOR SUBJECT FIELD
@@ -752,16 +738,13 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   subjectLabel: {
-    color: '#000',
     fontSize: 14,
     fontWeight: '500',
     marginBottom: 8,
   },
   subjectInput: {
-    backgroundColor: '#ffffff',
     borderRadius: 8,
     padding: 12,
-    color: '#000',
     fontSize: 14,
     borderWidth: 1,
     borderColor: '#555',
@@ -770,16 +753,13 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   customReasonLabel: {
-    color: '#000',
     fontSize: 14,
     fontWeight: '500',
     marginBottom: 8,
   },
   customReasonInput: {
-    backgroundColor: '#ffffff',
     borderRadius: 8,
     padding: 12,
-    color: '#000',
     fontSize: 14,
     minHeight: 80,
     borderWidth: 1,
@@ -810,7 +790,6 @@ const styles = StyleSheet.create({
     borderColor: '#666',
   },
   cancelBtnText: {
-    color: '#000',
     fontSize: 16,
     fontWeight: '500',
   },
@@ -818,12 +797,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#00a2e8',
   },
   submitBtnText: {
-    color: '#ffffff',
     fontSize: 16,
     fontWeight: '600',
+    color: 'white'
   },
   disabledText: {
-    color: '#fff',
   },
   agreementModalOverlay: {
     flex: 1,
@@ -831,14 +809,12 @@ const styles = StyleSheet.create({
   },
   agreementModalContainer: {
     flex: 1,
-    backgroundColor: '#f2f2f2',
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     padding: 20,
     width: '100%',
   },
   agreementModalTitle: {
-    color: '#000',
     fontSize: 24,
     fontWeight: '700',
     textAlign: 'center',
@@ -864,7 +840,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   sectionText: {
-    color: '#000',
     fontSize: 13,
     lineHeight: 18,
     marginBottom: 4,
@@ -883,7 +858,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   responsibilityText: {
-    color: '#000',
     fontSize: 14,
     fontWeight: '600',
     textAlign: 'center',
@@ -913,7 +887,6 @@ const styles = StyleSheet.create({
     borderColor: '#666',
   },
   agreementCancelBtnText: {
-    color: '#000',
     fontSize: 15,
     fontWeight: '500',
     lineHeight: 30,
@@ -923,11 +896,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#00a2e8',
   },
   agreementContinueBtnText: {
-    color: '#ffffff',
     fontSize: 15,
     fontWeight: '600',
     lineHeight: 30,
     paddingVertical: 12,
+    color: 'white'
   },
 
   fullscreenGradient: {
@@ -955,17 +928,14 @@ const styles = StyleSheet.create({
   },
   checkmark: {
     fontSize: 44,
-    color: 'white',
   },
   title: {
     fontWeight: '700',
     fontSize: 19,
-    color: 'white',
     marginBottom: 6,
     textAlign: 'center',
   },
   message: {
-    color: 'white',
     fontSize: 14,
     marginBottom: 10,
     textAlign: 'center',
@@ -980,7 +950,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   closeButtonText: {
-    color: 'white',
     fontWeight: '600',
     fontSize: 16,
   },
