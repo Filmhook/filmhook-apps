@@ -15,6 +15,7 @@ import {
   responsiveHeight,
   responsiveWidth
 } from 'react-native-responsive-dimensions';
+import { SkeletonList } from '../../components/SkeletonLoader';
 import { Images } from '../../constants/assetsImports';
 import { HomescreenServices } from '../../hooks/services';
 import globals from '../../styles/globalStyles';
@@ -28,29 +29,50 @@ const TagPeople = ({ navigation }) => {
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [selectedUserNames, setSelectedUserNames] = useState([]);
   const [allUsers, setAllUsers] = useState([]);
+  const [isLoading, setIsLoading] = useState(true); // 👈 Add loading state
   const { color } = useContext(ThemeContext);
 
   useEffect(() => {
     getUsers();
   }, []);
 
+
+
   const getUsers = async () => {
     try {
+      setIsLoading(true); // 👈 Start loading
       const data = await HomescreenServices.fetchUsers();
       setAllUsers(data);
       setUsers(data);
     } catch (error) {
       console.error('Error fetching users:', error);
+    } finally {
+      setIsLoading(false); // 👈 Stop loading
     }
   };
-
   const handleSearch = text => {
+    // 👇 Don't search if data isn't loaded yet
+    if (!allUsers.length) {
+      return;
+    }
     setSearchText(text);
 
     if (text.trim()) {
-      const filteredUsers = allUsers.filter(user =>
-        user.name?.toLowerCase().includes(text.toLowerCase())
-      );
+      const searchLower = text.toLowerCase().trim();
+
+      const filteredUsers = allUsers.filter(user => {
+        if (!user.name) return false;
+
+        const nameLower = user.name.toLowerCase();
+
+        // Check if name starts with search text
+        if (nameLower.startsWith(searchLower)) return true;
+
+        // Check if any word in the name starts with search text
+        const words = nameLower.split(' ');
+        return words.some(word => word.startsWith(searchLower));
+      });
+
       setUsers(filteredUsers);
     } else {
       setUsers(allUsers);
@@ -119,17 +141,18 @@ const TagPeople = ({ navigation }) => {
           placeholderTextColor="gray"
           value={searchText}
           onChangeText={handleSearch}
+          editable={!isLoading} // 👈 Disable input while loading
+
         />
         <MaterialDesignIcons name="magnify" size={30} color="gray" style={styles.icon1} />
       </View>
 
       <FlatList
-        data={users}
-        renderItem={renderItem}
-        keyExtractor={item => item.userId.toString()}
+        data={isLoading ? Array(10).fill({}) : users} // 👈 Show dummy data while loading
+        renderItem={isLoading ? ({ index }) => <SkeletonList key={index} /> : renderItem}
+        keyExtractor={(item, index) => isLoading ? index.toString() : item.userId.toString()}
         extraData={selectedUsers}
       />
-
       <View style={styles.selectedUserNamesContainer}>
         {selectedUserNames.map((name, index) => (
           <View key={index} style={styles.selectedUserChip}>
@@ -143,36 +166,37 @@ const TagPeople = ({ navigation }) => {
       <Pressable
         onPress={() => {
           const {
-            isEditMode,
             currentTaggedUsers = [],
             currentTaggedUserNames = [],
+            selectedMedia,
+            description,
+            onDone,
           } = route.params || {};
 
-          let finalSelectedUsers, finalSelectedUserNames;
+          const finalSelectedUsers = [
+            ...new Set([...currentTaggedUsers, ...selectedUsers]),
+          ];
 
-          if (isEditMode) {
-            finalSelectedUsers = [
-              ...new Set([...currentTaggedUsers, ...selectedUsers]),
-            ];
-            finalSelectedUserNames = [
-              ...currentTaggedUserNames,
-              ...selectedUserNames,
-            ];
-          } else {
-            finalSelectedUsers = selectedUsers;
-            finalSelectedUserNames = selectedUserNames;
-          }
-          navigation.navigate(fromScreen, {
-            selectedUsers: finalSelectedUsers,
-            selectedUserNames: finalSelectedUserNames,
+          const finalSelectedUserNames = [
+            ...new Set([...currentTaggedUserNames, ...selectedUserNames]),
+          ];
+          onDone?.({
+            taggedUsers: finalSelectedUsers,
+            taggedUserNames: finalSelectedUserNames,
+            selectedMedia,
+            description,
           });
+
+          navigation.goBack();
         }}
+
         style={[styles.pressable, globals.bgColorPrimary]}
       >
         <Text style={styles.goBack}>
           Continue
         </Text>
       </Pressable>
+
     </View>
   );
 };
@@ -229,7 +253,7 @@ const styles = StyleSheet.create({
   },
 
   selectedUserChip: {
-    backgroundColor: '#1e88e5', 
+    backgroundColor: '#1e88e5',
     borderRadius: 16,
     paddingHorizontal: 10,
     paddingVertical: 6,

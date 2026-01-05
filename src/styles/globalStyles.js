@@ -43,7 +43,6 @@ const globals = StyleSheet.create({
     textRed: {
         color: "red"
     },
-
     max_w_40: { maxWidth: 40 },
     colorPrimary: { color: "#00A2E8" },
     colorSuccess: { color: 'green' },

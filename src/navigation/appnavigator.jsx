@@ -218,10 +218,10 @@ import Terms_Conditions from './../../src/screens/auth/TermsAndConditions.jsx';
 import RetryPaymentScreen from './../legacy/Screens/RetryPaymentScreen.jsx';
 import ShootingLocationChatList from './../legacy/Screens/ShootingLocationChatList.jsx';
 import ShootingLocationFullView from './../legacy/Screens/ShootingLocationFullView.jsx';
-import Tabbar from './../navigation/tabbar.jsx';
 import PostDetails from './../screens/home/PostDetails';
 import NotificationScreen from './../screens/notifications/NotificationScreen.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
+import Tabbar from './tabbar.jsx';
 
 const Stack = createNativeStackNavigator();
 
@@ -361,10 +361,10 @@ export default function Appnavigator() {
         <Stack.Screen name="LinkPost" component={LinkPost} />
         <Stack.Screen name="WatchLater" component={WatchLater} />
         <Stack.Screen component={Postinputnew} name="postinputnew" />
-        <Stack.Screen component={Postcontainer} name="Postcontainer" /> 
+        <Stack.Screen component={Postcontainer} name="Postcontainer" />
         <Stack.Screen component={BuyRental} name="BuyRental" />
         <Stack.Screen component={ProjectByUserHomePage} name="ProjectByUserHomePage" />
-        <Stack.Screen component={TagPeople} name="Tagpeople" />
+        <Stack.Screen component={TagPeople} name="Tagpeople" options={{ presentation: 'modal' }} />
         <Stack.Screen component={ActionButton} name="Actionbutton" />
         <Stack.Screen component={SocialMediaOptions} name="SocialMediaOptions" />
         <Stack.Screen component={PromatePhoto} name="PromatePhoto" />

@@ -112,7 +112,7 @@ const FullScreenVideo = ({ filePath, fullView, setFullView, muted, setMuted }) =
             setFullView(false);
           }}
         >
-          <Feather name="x" color="#00a2e8" size={30} />
+          <Feather name="x" color="#00a2e8" size={25} />
         </Pressable>
 
         <Pressable
@@ -134,7 +134,6 @@ const FullScreenVideo = ({ filePath, fullView, setFullView, muted, setMuted }) =
           repeat={true}
           muted={muted}
           controls={false}
-
         />
       </View>
     </Modal>
@@ -156,12 +155,9 @@ const styles = StyleSheet.create({
     top: 40,
     right: 20,
     zIndex: 1,
-    width: 40,
-    height: 40,
+    padding: 5,
     backgroundColor: 'white',
     borderRadius: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   activityIndicator: { flex: 1, zIndex: 111, position: 'absolute', top: '50%', left: '45%' },
   loaderContainer: { backgroundColor: 'black', flex: 1, position: 'relative' },
