@@ -2,20 +2,18 @@ import FastImage from '@d11/react-native-fast-image';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useRoute } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
+
 import {
   FlatList,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
 } from 'react-native';
 import {
   responsiveHeight,
   responsiveWidth
 } from 'react-native-responsive-dimensions';
 import { SkeletonList } from '../../components/SkeletonLoader';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { HomescreenServices } from '../../hooks/services';
 import globals from '../../styles/globalStyles';
@@ -118,7 +116,7 @@ const TagPeople = ({ navigation }) => {
       </View>
 
       <FlatList
-      contentContainerStyle={globals.mt_10}
+        contentContainerStyle={globals.mt_10}
         data={isLoading ? Array(10).fill({}) : users}
         renderItem={isLoading ? ({ index }) => <SkeletonList key={index} /> : renderItem}
         keyExtractor={(item, index) => isLoading ? index.toString() : item.userId.toString()}
@@ -153,14 +151,13 @@ const TagPeople = ({ navigation }) => {
             selectedUserNames: finalSelectedUserNames,
             selectedMedia: selectedMedia,
             description: description,
-            merge: true, // ✅ Tell React Navigation to merge params
+            merge: true,
           });
         }}
         style={[styles.pressable, globals.bgColorPrimary]}
       >
         <Text style={styles.goBack}>Go back</Text>
       </Pressable>
-
     </View>
   );
 };
@@ -174,12 +171,11 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     alignItems: 'center',
   },
-  goBack: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  goBack: { fontSize: 16, fontWeight: '600' },
   container: {
     flex: 1,
     paddingHorizontal: 12,
     paddingVertical: 16,
-    backgroundColor: "white"
   },
   searchBar: {
     flexDirection: 'row',
@@ -199,11 +195,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   selectedUserItem: {
-    backgroundColor: '#e0e0e0',
   },
   username: {
     fontSize: 16,
-    color: 'black',
   },
   icon: {
     width: 50,
@@ -218,7 +212,6 @@ const styles = StyleSheet.create({
   },
   selectedUserName: {
     fontSize: 16,
-    color: '#333',
     marginRight: 10,
     marginBottom: 10,
   },
@@ -226,7 +219,6 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(2),
     margin: 4,
     backgroundColor: 'lightgray',
-    color: 'black',
     fontSize: 16,
     fontWeight: '400',
     width: "80%"

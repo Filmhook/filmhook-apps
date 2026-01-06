@@ -51,7 +51,7 @@ const RenderVideo = ({
             onPress={() => setFullView(true)}
             onLongPress={onLongPress}
           />
-
+          
           <Pressable
             onPress={() => setMuted(!muted)}
             style={styles.mute}

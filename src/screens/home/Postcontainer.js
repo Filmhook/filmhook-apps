@@ -67,6 +67,9 @@ const Postcontainer = ({ route }) => {
   const [data, setData] = useState('');
   const [review, setReview] = useState(null);
   const [userType, setUserType] = useState('')
+  const [playingVideoIndex, setPlayingVideoIndex] = useState(null);
+
+
   const filePath = '';
   const postIdUd = postidud;
 
@@ -598,34 +601,43 @@ const Postcontainer = ({ route }) => {
       }
     }
   };
-
   const renderItem = ({ item, index }) => {
     if (!item.uri) {
       return null;
     }
     const isVideo = item.type?.includes('video');
-    console.log(isVideo, "is video or")
+    const isCurrentlyPlaying = playingVideoIndex === index;
 
     return (
       <View style={styles.postImageFullView}>
         {isVideo ? (
           <TouchableOpacity
             style={styles.thumbnailContainer}
+            activeOpacity={1}
+            onPress={() => {
+              setPlayingVideoIndex(isCurrentlyPlaying ? null : index);
+            }}
           >
-            {isPlaying ? (
-              <Video
-                source={{ uri: item.uri }}
-                style={styles.postImageFull}
-                resizeMode="cover"
-                paused={!isPlaying}
-                repeat
-                controls
-                ignoreSilentSwitch="obey"
-                onError={(error) => console.log('Video error:', error)}
-                onLoadStart={() => console.log('Video loading start')}
-                onLoad={() => console.log('Video loaded')}
-                onBuffer={({ isBuffering }) => console.log('Buffering:', isBuffering)}
-              />
+            {isCurrentlyPlaying ? (
+              <>
+                <Video
+                  source={{ uri: item.uri }}
+                  style={styles.postImageFull}
+                  resizeMode="cover"
+                  paused={false}
+                  repeat
+                  controls={false}
+                  ignoreSilentSwitch="obey"
+                  onError={(error) => console.log('Video error:', error)}
+                  onLoadStart={() => console.log('Video loading start')}
+                  onLoad={() => console.log('Video loaded')}
+                  onBuffer={({ isBuffering }) => console.log('Buffering:', isBuffering)}
+                  onEnd={() => setPlayingVideoIndex(null)}
+                />
+                <View style={styles.playIconContainer}>
+                  <MaterialDesignIcons name="pause-circle-outline" size={50} color="#fff" />
+                </View>
+              </>
             ) : (
               <>
                 {item.thumbnail ? (
@@ -645,16 +657,16 @@ const Postcontainer = ({ route }) => {
               </>
             )}
           </TouchableOpacity>
+
         ) : (
           <FastImage
             source={{ uri: item.uri }}
             style={styles.postImageFull}
           />
-        )
-        }
+        )}
 
         <View style={styles.topIcons}>
-          {!isVideo && (
+          {!isVideo && !postidud && (
             <TouchableOpacity
               onPress={() => handleEditImage(index)}
               style={styles.removeImageIcon}>
@@ -668,7 +680,7 @@ const Postcontainer = ({ route }) => {
             <Feather name='x' size={25} color="#00a2e8" />
           </TouchableOpacity>
         </View>
-      </View >
+      </View>
     );
   };
 
