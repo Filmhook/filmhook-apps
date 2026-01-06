@@ -44,7 +44,6 @@ const Postcontainer = ({ route }) => {
     media,
     linkStory, postidud, postFileId, postDescription
   } = route.params || {};
-
   const [originalTaggedUsers, setOriginalTaggedUsers] = useState([]);
   const [taggedUsers, setTaggedUsers] = useState([]);
   const [taggedUserNames, setTaggedUserNames] = useState([]);
@@ -605,7 +604,7 @@ const Postcontainer = ({ route }) => {
     }
     const isVideo = item.type?.includes('video');
     console.log(isVideo, "is video or")
-
+    const isUpdating = !!postIdUd;
     return (
       <View style={styles.postImageFullView}>
         {isVideo ? (
@@ -654,7 +653,7 @@ const Postcontainer = ({ route }) => {
         }
 
         <View style={styles.topIcons}>
-          {!isVideo && (
+          {!isVideo && !isUpdating && (
             <TouchableOpacity
               onPress={() => handleEditImage(index)}
               style={styles.removeImageIcon}>
@@ -772,7 +771,6 @@ const Postcontainer = ({ route }) => {
               source={Images.photos3d}
             />
           </TouchableOpacity>
-
           <TouchableOpacity
             onPress={() =>
               navigation.navigate('Tagpeople', {
@@ -780,6 +778,8 @@ const Postcontainer = ({ route }) => {
                 currentTaggedUserNames: taggedUserNames,
                 selectedMedia,
                 description,
+                isEditMode: !!postIdUd,
+                postIdUd: postIdUd ?? null, // ✅ pass only if edit
                 onDone: ({
                   taggedUsers,
                   taggedUserNames,
@@ -794,6 +794,7 @@ const Postcontainer = ({ route }) => {
               })
             }
           >
+
             <FastImage
               style={styles.tagIcon}
               source={Images.tag}

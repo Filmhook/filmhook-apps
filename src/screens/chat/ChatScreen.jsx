@@ -3,7 +3,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import moment from 'moment';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -15,15 +15,9 @@ import {
   NativeModules,
   PermissionsAndroid,
   Platform,
-  Pressable,
   RefreshControl,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   ToastAndroid,
-  TouchableOpacity,
-  View
 } from 'react-native';
 import RNFS from 'react-native-fs';
 import ImageCropPicker from 'react-native-image-crop-picker';
@@ -44,8 +38,9 @@ import { formatDate, getUserId } from '../../utils/utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import MediaViewer from '../../../src/legacy/Screens/MediaViewer';
+import { Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
 const ChatScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
@@ -73,7 +68,7 @@ const ChatScreen = () => {
   const [isInteracting, setIsInteracting] = useState(false);
   const [processingAction, setProcessingAction] = useState(false);
   const [scrollDisabled, setScrollDisabled] = useState(false);
-  const [userActionActive, setUserActionActive] = useState(false); 
+  const [userActionActive, setUserActionActive] = useState(false);
 
   const { data } = route?.params || {};
   const username = data?.userId || '';
@@ -85,7 +80,7 @@ const ChatScreen = () => {
     const UID = await getUserId();
     setUid(parseInt(UID));
   };
-
+  const theme = useContext(ThemeContext);
 
   useEffect(() => {
     const getUserDetails = async () => {
@@ -180,7 +175,7 @@ const ChatScreen = () => {
   };
 
 
- const handleDeleteMessage = async (deleteType, closeModalFn) => {
+  const handleDeleteMessage = async (deleteType, closeModalFn) => {
     try {
       for (const message of selectedMessages) {
         await ChatServices.deleteMessageById(message.chatId, uid, deleteType);
@@ -194,7 +189,7 @@ const ChatScreen = () => {
       Alert.alert('Error', 'Delete failed');
 
     } finally {
-       closeModalFn();
+      closeModalFn();
       setConfirmModal(false);
       setProcessingAction(false);
       setScrollDisabled(false);
@@ -986,16 +981,6 @@ const ChatScreen = () => {
     return acc;
   }, {});
 
-  // useEffect(() => {
-  //   const showSub = Keyboard.addListener('keyboardDidShow', () => {
-  //     requestAnimationFrame(() => {
-  //       scrollViewRef.current?.scrollToEnd({ animated: true });
-  //     });
-  //   });
-
-  //   return () => showSub.remove();
-  // }, []);
-
   const onRefresh = () => {
     setRefreshing(true);
     setPageNo(1);
@@ -1393,7 +1378,7 @@ const ChatScreen = () => {
         <Ionicons
           name="arrow-back"
           size={25}
-          color={globals.textBlack}
+          color={theme.color}
           style={styles.backButton}
           onPress={() => navigation.goBack()}
         />
@@ -1537,11 +1522,9 @@ const ChatScreen = () => {
                 style={styles.MessageInput}
                 multiline
                 onFocus={() => {
-                  // Small delay scroll
                   setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 50);
                 }}
                 placeholder={editingMessage ? "Edit message..." : "Message..."}
-                placeholderTextColor="grey"
                 onChangeText={(text) => {
                   editingMessage ? setEditContent(text) : setContent(text);
                 }}
@@ -1773,13 +1756,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    backgroundColor: 'white',
+    // backgroundColor: 'white',
     paddingVertical: 10,
   },
   topBarLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  textBlack: {
+    color: "red",
   },
   backButton: {
     right: 10,
@@ -1794,7 +1780,6 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 50,
     marginRight: 10,
-    backgroundColor: "white",
     resizeMode: "cover"
   },
   ratingBadge: {
@@ -1823,7 +1808,6 @@ const styles = StyleSheet.create({
     height: responsiveWidth(2.5),
   },
   UsernameText: {
-    color: '#000',
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -1831,7 +1815,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingBottom: Platform.OS === 'android' ? 10 : 10,
     paddingTop: 6,
-    backgroundColor: 'white',
   },
   androidKeyboardOpen: {
     marginBottom: 30,
@@ -1843,7 +1826,7 @@ const styles = StyleSheet.create({
     borderColor: '#cdd4cf',
     borderWidth: 2,
     borderRadius: 20,
-    backgroundColor: 'white',
+    // backgroundColor: 'white',
     width: "90%",
     left: 15,
     top: 0,
@@ -1855,7 +1838,6 @@ const styles = StyleSheet.create({
   },
   MessageInput: {
     flex: 1,
-    color: '#000',
     fontSize: 16,
     paddingVertical: 10,
     paddingHorizontal: 10,
@@ -1884,9 +1866,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: responsiveWidth(20),
     justifyContent: 'space-around',
+    borderRadius: responsiveHeight(3),
   },
   iconContainer: {
-    backgroundColor: 'white',
     height: responsiveHeight(4),
     width: responsiveWidth(9.5),
     borderRadius: responsiveHeight(3),
@@ -2065,6 +2047,7 @@ const styles = StyleSheet.create({
   centeredModal: {
     justifyContent: 'center',
     alignItems: 'center',
+
   },
   deleteModalContainer: {
     backgroundColor: '#ffffff',
@@ -2077,29 +2060,28 @@ const styles = StyleSheet.create({
   },
   textModal: {
     fontSize: 18,
-    color: '#000',
     fontWeight: 'bold',
+    color: "black"
   },
   subtextModal: {
     fontSize: 16,
-    color: '#000',
     marginTop: 15,
+    color: "black"
   },
   deleteOptionsContainer: {
     flexDirection: "column",
     justifyContent: "flex-start",
     alignItems: "flex-start",
+    backgroundColor: "#fff",
   },
   modalContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   modalContent: {
     width: '90%',
     height: '80%',
-    backgroundColor: 'white',
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2119,7 +2101,6 @@ const styles = StyleSheet.create({
   closeButtonTextp: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: 'white',
   },
   mediaContainer: {
     flex: 1,
@@ -2161,6 +2142,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: '100%',
+    backgroundColor: "#ffffff"
   },
   cancelButton: {
     marginLeft: 20,
@@ -2190,6 +2172,7 @@ const styles = StyleSheet.create({
   actionRow: {
     flexDirection: "row",
     alignItems: "center",
+    backgroundColor: "#fff",
   },
   actionText: {
     fontSize: 16,

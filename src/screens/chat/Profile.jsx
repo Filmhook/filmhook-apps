@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import {
   Alert,
@@ -8,10 +8,6 @@ import {
   FlatList,
   Image,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
 } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -23,8 +19,9 @@ import TruncateText from '../../components/TruncateText';
 import { Images } from '../../constants/assetsImports';
 import { ChatServices, UserServices } from '../../hooks/services';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
-import { ThemeContext } from '../../theme/ThemeProvider';
+
 import { getUserId } from '../../utils/utils';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 export default function Chatprofiles() {
   const [items, setItems] = useState([]);
@@ -33,7 +30,6 @@ export default function Chatprofiles() {
   const isSearchingRef = useRef(false);
   const navigation = useNavigation();
   const appState = useRef(AppState.currentState);
-  const { backgroundColor } = useContext(ThemeContext);
 
   const [loading, setLoading] = useState(true);
   const [profilepic, setProfilepic] = useState(undefined);
@@ -189,7 +185,7 @@ export default function Chatprofiles() {
   };
 
   return (
-    <View style={[styles.scrollContainer, { backgroundColor: backgroundColor }]}>
+    <View style={styles.scrollContainer}>
       <View style={styles.container}>
         <TouchableOpacity
           activeOpacity={1}
@@ -374,12 +370,10 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: '600',
-    color: 'black',
   },
   time: {
     fontSize: 11,
     fontWeight: '600',
-    color: 'black',
   },
   messageRow: {
     flexDirection: 'row',
@@ -425,11 +419,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 1,
     borderColor: '#fff',
-    paddingHorizontal: 5,
+     paddingHorizontal: 7,
     paddingVertical: 2,
     position: 'absolute',
     top: 40,
     left: 3,
+    zIndex:1
   },
   reviewText: {
     color: '#fff',
@@ -480,6 +475,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginTop:10
   },
   latestmessagebold: {
     fontWeight: 'bold',

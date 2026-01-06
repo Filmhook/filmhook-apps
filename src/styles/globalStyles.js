@@ -31,9 +31,6 @@ const globals = StyleSheet.create({
     },
     align_center: { alignItems: 'center' },
     align_flex_start: { alignItems: "flex-start" },
-    textBlack: {
-        color: "black"
-    },
     textGray: {
         color: "gray"
     },

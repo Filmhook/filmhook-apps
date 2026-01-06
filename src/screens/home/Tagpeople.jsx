@@ -148,7 +148,7 @@ const TagPeople = ({ navigation }) => {
       </View>
 
       <FlatList
-      contentContainerStyle={globals.mt_10}
+        contentContainerStyle={globals.mt_10}
         data={isLoading ? Array(10).fill({}) : users}
         renderItem={isLoading ? ({ index }) => <SkeletonList key={index} /> : renderItem}
         keyExtractor={(item, index) => isLoading ? index.toString() : item.userId.toString()}
@@ -171,28 +171,40 @@ const TagPeople = ({ navigation }) => {
             currentTaggedUserNames = [],
             selectedMedia,
             description,
+            isEditMode,
+            postIdUd, // ✅ received here
             onDone,
           } = route.params || {};
 
-          const finalSelectedUsers = [
-            ...new Set([...currentTaggedUsers, ...selectedUsers]),
-          ];
+          let finalSelectedUsers = [];
+          let finalSelectedUserNames = [];
 
-          const finalSelectedUserNames = [
-            ...new Set([...currentTaggedUserNames, ...selectedUserNames]),
-          ];
+          if (isEditMode) {
+            finalSelectedUsers = [
+              ...new Set([...currentTaggedUsers, ...selectedUsers]),
+            ];
+
+            finalSelectedUserNames = [
+              ...new Set([...currentTaggedUserNames, ...selectedUserNames]),
+            ];
+          } else {
+            finalSelectedUsers = selectedUsers;
+            finalSelectedUserNames = selectedUserNames;
+          }
+
           onDone?.({
             taggedUsers: finalSelectedUsers,
             taggedUserNames: finalSelectedUserNames,
             selectedMedia,
             description,
+            postIdUd,
           });
 
           navigation.goBack();
         }}
-
         style={[styles.pressable, globals.bgColorPrimary]}
       >
+
         <Text style={styles.goBack}>
           Continue
         </Text>
