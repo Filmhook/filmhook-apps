@@ -23,7 +23,7 @@ import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
 import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
 import { ThemeContext } from '../../theme/ThemeProvider';
-
+import { firebase } from '@react-native-firebase/app';
 export default function Login() {
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
@@ -38,7 +38,7 @@ export default function Login() {
   const handle_forgotpass = async () => {
     navigation.navigate('Forgetpass');
   };
-
+console.log('Firebase connected',firebase);
   const toggleShowPassword = () => {
     setShowPassword(!showPassword);
   };
