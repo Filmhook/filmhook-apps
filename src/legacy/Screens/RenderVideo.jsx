@@ -42,7 +42,7 @@ const RenderVideo = ({
             resizeMode={resizeMode}
             repeat={repeat}
             paused={!play}
-            muted={muted}
+            muted={true}
             onError={() => setVideoError(true)}
           />
 
@@ -51,7 +51,7 @@ const RenderVideo = ({
             onPress={() => setFullView(true)}
             onLongPress={onLongPress}
           />
-
+          
           <Pressable
             onPress={() => setMuted(!muted)}
             style={styles.mute}

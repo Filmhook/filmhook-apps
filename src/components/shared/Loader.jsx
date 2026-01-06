@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Modal, View, ActivityIndicator, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Modal, StyleSheet } from 'react-native';
+import { View } from '../../components/themed';
 
 const Loader = ({ loading }) => {
   const [colorIndex, setColorIndex] = useState(0);

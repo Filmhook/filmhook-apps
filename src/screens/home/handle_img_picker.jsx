@@ -1,32 +1,29 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Alert,
   FlatList,
   Modal,
-  Pressable,
   StyleSheet,
   Switch,
-  Text,
   TextInput,
-  TouchableOpacity,
   TouchableWithoutFeedback,
-  View
 } from 'react-native';
 import {
-  responsiveFontSize,
   responsiveHeight,
-  responsiveWidth,
+  responsiveWidth
 } from 'react-native-responsive-dimensions';
 import Swiper from 'react-native-swiper';
 import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
+import { Pressable, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import { hardcodedLocations } from '../../utils/data';
 
 export const MediaUploadModal = ({ visible, onClose, selectedMedia }) => {
@@ -101,12 +98,8 @@ export const MediaUploadModal = ({ visible, onClose, selectedMedia }) => {
 
   return (
     <Modal animationType="slide" transparent={true} visible={visible} onRequestClose={onClose}>
-      <View
-        style={styles.modalContainer}
-      >
-        <View
-          style={styles.modalInnerContainer}
-        >
+      <View style={styles.modalContainer} >
+        <View style={styles.modalInnerContainer}>
           <Swiper style={styles.swiperContainer}>
             {selectedMedia.map((media, index) => (
               <View key={index} style={styles.swiperInner}>
@@ -182,6 +175,7 @@ export const MediaUploadModal = ({ visible, onClose, selectedMedia }) => {
 const Handle_img_picker = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState([]);
+  const { backgroundColor, color } = useContext(ThemeContext);
 
   const handleCloseModal = () => {
     setModalVisible(false);
@@ -207,8 +201,6 @@ const Handle_img_picker = () => {
           {t('PostNew')}
         </Text>
       </View>
-
-      {/* <Button title="Open Gallery" onPress={handleOpenModal} /> */}
       <MediaUploadModal
         visible={modalVisible}
         onClose={handleCloseModal}
@@ -222,20 +214,17 @@ export default Handle_img_picker;
 const styles = StyleSheet.create({
   postNew: {
     textAlign: 'center',
-    fontSize: responsiveFontSize(1.6),
+    fontSize: 12,
     letterSpacing: 0.5,
-    color: "black",
     fontWeight: 500,
   },
-  image: { width: '87%', height: '87%', bottom: responsiveHeight(0.1) },
+  image: { width: '100%', height: '100%', bottom: responsiveHeight(0.1) },
   button: {
     justifyContent: 'center',
     alignItems: 'center',
-    width: responsiveWidth(12),
-    height: responsiveWidth(12),
+    width: 50,
+    height: 50,
     borderRadius: responsiveWidth(12),
-    backgroundColor: '#ffffff',
-    // bottom:responsiveHeight(0.5)
   },
   container: { flex: 1, right: responsiveWidth(2) },
   buttonText: { color: 'white', textAlign: 'center' },

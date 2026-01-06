@@ -87,7 +87,6 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
                         onPress={() => handleTabPress(route, index)}
                         style={[
                             styles.tabIconContainer,
-                            // eslint-disable-next-line react-native/no-inline-styles
                             isFocused && {
                                 backgroundColor: backgroundColor === '#FFFFFF' ? 'gray' : 'white',
                                 borderRadius: 10,
@@ -115,11 +114,13 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
     );
 };
 
+
+export default React.memo(CustomTabBar);
 const getStyles = (backgroundColor, color, borderColor) =>
     StyleSheet.create({
         tabBar: {
             height: responsiveHeight(7.5),
-            backgroundColor,
+            backgroundColor: "white",
             borderTopLeftRadius: responsiveWidth(5),
             borderTopRightRadius: responsiveWidth(5),
             flexDirection: 'row',
@@ -146,5 +147,3 @@ const getStyles = (backgroundColor, color, borderColor) =>
             bottom: 0,
         },
     });
-
-export default React.memo(CustomTabBar);

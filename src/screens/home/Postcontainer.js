@@ -13,16 +13,11 @@ import {
   Image,
   Modal,
   Platform,
-  Pressable,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   ToastAndroid,
-  TouchableOpacity,
-  View
 } from 'react-native';
 import { createThumbnail } from 'react-native-create-thumbnail';
+import RNFS from 'react-native-fs';
 import GetLocation from 'react-native-get-location';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { PERMISSIONS, request } from 'react-native-permissions';
@@ -33,6 +28,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
+import { Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { UserServices } from '../../hooks/services';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
@@ -71,6 +67,11 @@ const Postcontainer = ({ route }) => {
   const [data, setData] = useState('');
   const [review, setReview] = useState(null);
   const [userType, setUserType] = useState('')
+  const [playingVideoIndex, setPlayingVideoIndex] = useState(null);
+
+
+  const filePath = '';
+  const postIdUd = postidud;
 
   const [selectedMedia, setSelectedMedia] = useState(() => {
     if (postidud && media && media.length > 0) {
@@ -84,9 +85,9 @@ const Postcontainer = ({ route }) => {
     }
     return media || [];
   });
-
   const isPlaying = false;
   const navigation = useNavigation();
+  const theme = useContext(ThemeContext);
 
   const handlePickImage = async (source) => {
     const result = await pickImage(source);
@@ -360,7 +361,7 @@ const Postcontainer = ({ route }) => {
 
     const userId = await AsyncStorage.getItem('userId');
 
-    if (!postidud && selectedMedia.length === 0) {
+    if (!postIdUd && selectedMedia.length === 0) {
       setIsLoading(false);
       setIsUploading(false);
       Alert.alert('Error', 'Please select at least one media file.');
@@ -368,17 +369,14 @@ const Postcontainer = ({ route }) => {
     }
 
     const formData = new FormData();
-    formData.append('postLinkUrl', link.trim());
-    formData.append('address', address || '');
+
     formData.append('userId', userId);
     formData.append('description', description.trim());
-    formData.append('postId', postidud);
-    formData.append('privateOrPublic', postVisibility === 'Private');
-    if (location) {
-      formData.append('latitude', location.latitude);
-      formData.append('longitude', location.longitude);
-    }
-    if (postidud) {
+
+    if (postIdUd) {
+      // ==================== EDIT MODE ====================
+
+      // ✅ Only send NEWLY ADDED tagged users (not existing ones)
       if (newlyAddedTaggedUserIds && newlyAddedTaggedUserIds.length > 0) {
         newlyAddedTaggedUserIds.forEach((id, index) => {
           formData.append(`taggedUsers[${index}]`, id);
@@ -387,6 +385,8 @@ const Postcontainer = ({ route }) => {
       } else {
         console.log('✅ No new tagged users to send');
       }
+
+      // Send deleted tagged users
       if (deletedTaggedUserIds && deletedTaggedUserIds.length > 0) {
         deletedTaggedUserIds.forEach((id, index) => {
           formData.append(`deletedTaggedUserIds[${index}]`, id);
@@ -394,6 +394,7 @@ const Postcontainer = ({ route }) => {
         console.log('🗑️ Sending deleted tagged users:', deletedTaggedUserIds);
       }
 
+      formData.append('postId', postIdUd);
 
       if (deletedFileIds.length > 0) {
         deletedFileIds.forEach((fileId, index) => {
@@ -403,6 +404,9 @@ const Postcontainer = ({ route }) => {
       }
 
     } else {
+      // ==================== NEW POST MODE ====================
+
+      // ✅ Send ALL tagged users for new post
       if (taggedUsers && taggedUsers.length > 0) {
         taggedUsers.forEach((id, index) => {
           formData.append(`taggedUsers[${index}]`, id);
@@ -411,8 +415,18 @@ const Postcontainer = ({ route }) => {
       }
     }
 
-    let newFileIndex = 0;
+    formData.append('postLinkUrl', link.trim());
+    formData.append('address', address || '');
 
+    if (location) {
+      formData.append('latitude', location.latitude);
+      formData.append('longitude', location.longitude);
+    }
+
+    formData.append('privateOrPublic', postVisibility === 'Private');
+
+    // Process media files - only send NEW files to the server
+    let newFileIndex = 0;
     for (let index = 0; index < selectedMedia.length; index++) {
       const media = selectedMedia[index];
 
@@ -421,35 +435,61 @@ const Postcontainer = ({ route }) => {
         continue;
       }
 
-      try {
-        let fileUri = media.uri;
-        if (!fileUri.startsWith('file://')) {
-          fileUri = `file://${fileUri}`;
+      const isRemoteFile = media.uri.startsWith('http://') || media.uri.startsWith('https://');
+
+      if (isRemoteFile) {
+        try {
+          console.log('📥 Downloading new remote file:', media.uri);
+
+          const fileName = `downloaded_${Date.now()}_${newFileIndex}.${media.type?.includes('video') ? 'mp4' : 'jpg'}`;
+          const downloadDest = `${RNFS.CachesDirectoryPath}/${fileName}`;
+
+          const downloadResult = await RNFS.downloadFile({
+            fromUrl: media.uri,
+            toFile: downloadDest,
+            background: true,
+            discretionary: true,
+          }).promise;
+
+          if (downloadResult.statusCode === 200) {
+            formData.append(`files[${newFileIndex}]`, {
+              uri: `file://${downloadDest}`,
+              type: media.type?.includes('video') ? 'video/mp4' : 'image/jpeg',
+              name: fileName,
+            });
+            newFileIndex++;
+            console.log('✅ Downloaded and added:', fileName);
+          } else {
+            throw new Error('Download failed');
+          }
+        } catch (error) {
+          setIsLoading(false);
+          Alert.alert('Error', `Failed to process remote file: ${error.message}`);
+          return;
         }
-
-        const fileType = media.type || (media.uri.includes('video') ? 'video/mp4' : 'image/jpeg');
-        const fileName = media.fileName || media.name || `media_${Date.now()}_${newFileIndex}.${fileType.includes('video') ? 'mp4' : 'jpg'}`;
-
+      } else {
         formData.append(`files[${newFileIndex}]`, {
-          uri: fileUri,
-          type: fileType,
-          name: fileName,
+          uri: media.uri,
+          type: media.type,
+          name: media.name,
         });
-
         newFileIndex++;
-        console.log('✅ Added new file:', fileName, 'Type:', fileType);
-
-      } catch (err) {
-        console.log('❌ Error processing file:', err);
-        setIsLoading(false);
-        setIsUploading(false);
-        Alert.alert('Error', `Failed to process file: ${err.message}`);
-        return;
+        console.log('📤 Adding new local file:', media.name);
       }
     }
 
+    if (filePath) {
+      formData.append(`files[${newFileIndex}]`, {
+        uri: filePath,
+        name: 'audio.mp4',
+        type: 'audio/mp4',
+      });
+    }
+
     try {
-      const apiEndpoint = postidud ? 'user/post/updatePost' : 'user/post/savePost';
+      const apiEndpoint = postIdUd ? 'user/post/updatePost' : 'user/post/savePost';
+      console.log('🚀 Calling API:', apiEndpoint);
+
       const response = await privateAPI.post(apiEndpoint, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
@@ -461,9 +501,8 @@ const Postcontainer = ({ route }) => {
         setIsUploading(false);
 
         const responsePost = response.data?.data;
-        const successMessage = postidud ? 'Post updated successfully' : 'Post created successfully';
-        ToastAndroid.show(successMessage, ToastAndroid.LONG);
-        navigation.navigate("Homecontents");
+        const successMessage = postIdUd ? 'Post updated successfully' : 'Post created successfully';
+        ToastAndroid.show(successMessage, ToastAndroid.SHORT);
 
         eventEmitter.emit('refreshPostfeedContainer');
         eventEmitter.emit("uploadFinished");
@@ -474,17 +513,36 @@ const Postcontainer = ({ route }) => {
           Alert.alert('Error', 'Invalid response from server');
         }
 
-      } else {
+        selectedMedia.forEach(async (media, index) => {
+          if (!media.isExisting && media.uri.startsWith('http')) {
+            const fileName = `downloaded_${Date.now()}_${index}.${media.type?.includes('video') ? 'mp4' : 'jpg'}`;
+            const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+            try {
+              await RNFS.unlink(filePath);
+            } catch (e) {
+              console.log('Clean up error:', e);
+            }
+          }
+        });
+
+        if (postIdUd) {
+          navigation.goBack();
+        } else {
+          navigation.goBack();
+        }
+
+      }
+      else {
         setIsLoading(false);
-        setIsUploading(false);
         Alert.alert('Failed to create post');
       }
 
-    } catch (err) {
+    } catch (error) {
       setIsLoading(false);
-      setIsUploading(false);
-      const errorMessage = postidud ? 'Error updating post' : 'Error creating post';
-      Alert.alert(errorMessage, err.response?.data?.message || err.message);
+      console.log('❌ Error with post:', error);
+      console.log('❌ Error response:', error.response?.data);
+      const errorMessage = postIdUd ? 'Error updating post' : 'Error creating post';
+      Alert.alert(errorMessage, error.response?.data?.message || error.message);
     }
   };
 
@@ -543,35 +601,43 @@ const Postcontainer = ({ route }) => {
       }
     }
   };
-
   const renderItem = ({ item, index }) => {
     if (!item.uri) {
       return null;
     }
     const isVideo = item.type?.includes('video');
-    console.log(isVideo, "is video or")
-    const isUpdating = !!postidud;
+    const isCurrentlyPlaying = playingVideoIndex === index;
 
     return (
       <View style={styles.postImageFullView}>
         {isVideo ? (
           <TouchableOpacity
             style={styles.thumbnailContainer}
+            activeOpacity={1}
+            onPress={() => {
+              setPlayingVideoIndex(isCurrentlyPlaying ? null : index);
+            }}
           >
-            {isPlaying ? (
-              <Video
-                source={{ uri: item.uri }}
-                style={styles.postImageFull}
-                resizeMode="cover"
-                paused={!isPlaying}
-                repeat
-                controls
-                ignoreSilentSwitch="obey"
-                onError={(error) => console.log('Video error:', error)}
-                onLoadStart={() => console.log('Video loading start')}
-                onLoad={() => console.log('Video loaded')}
-                onBuffer={({ isBuffering }) => console.log('Buffering:', isBuffering)}
-              />
+            {isCurrentlyPlaying ? (
+              <>
+                <Video
+                  source={{ uri: item.uri }}
+                  style={styles.postImageFull}
+                  resizeMode="cover"
+                  paused={false}
+                  repeat
+                  controls={false}
+                  ignoreSilentSwitch="obey"
+                  onError={(error) => console.log('Video error:', error)}
+                  onLoadStart={() => console.log('Video loading start')}
+                  onLoad={() => console.log('Video loaded')}
+                  onBuffer={({ isBuffering }) => console.log('Buffering:', isBuffering)}
+                  onEnd={() => setPlayingVideoIndex(null)}
+                />
+                <View style={styles.playIconContainer}>
+                  <MaterialDesignIcons name="pause-circle-outline" size={50} color="#fff" />
+                </View>
+              </>
             ) : (
               <>
                 {item.thumbnail ? (
@@ -591,16 +657,16 @@ const Postcontainer = ({ route }) => {
               </>
             )}
           </TouchableOpacity>
+
         ) : (
           <FastImage
             source={{ uri: item.uri }}
             style={styles.postImageFull}
           />
-        )
-        }
+        )}
 
         <View style={styles.topIcons}>
-          {!isVideo &&  (
+          {!isVideo && !postidud && (
             <TouchableOpacity
               onPress={() => handleEditImage(index)}
               style={styles.removeImageIcon}>
@@ -614,7 +680,7 @@ const Postcontainer = ({ route }) => {
             <Feather name='x' size={25} color="#00a2e8" />
           </TouchableOpacity>
         </View>
-      </View >
+      </View>
     );
   };
 
@@ -670,7 +736,7 @@ const Postcontainer = ({ route }) => {
         <View style={styles.textInputWrapper}>
           <TextInput
             placeholder="Write something about this ..."
-            placeholderTextColor={'black'}
+            placeholderTextColor={theme.color}
             multiline={true}
             value={description}
             onChangeText={setDescription}
@@ -741,7 +807,7 @@ const Postcontainer = ({ route }) => {
               onPress={() => setIsVisibilityDropdownOpen(!isVisibilityDropdownOpen)}>
               <View style={styles.dropdownButtonIcon}>
                 <Image source={postVisibility === "Private" ? Images.lock : Images.worldlight} style={styles.smallIconImage} />
-                <FontAwesome name={isVisibilityDropdownOpen ? "chevron-up" : "chevron-down"} size={12} color="#333" />
+                <FontAwesome name={isVisibilityDropdownOpen ? "chevron-up" : "chevron-down"} size={12} color={theme.iconColor} />
               </View>
             </TouchableOpacity>
             {isVisibilityDropdownOpen && (
@@ -770,7 +836,13 @@ const Postcontainer = ({ route }) => {
 
         <TouchableOpacity style={styles.postButton} onPress={handlePost}>
           {isLoading ? (
-            <View style={[globals.fdRow, globals.align_center]}>
+            <View
+              style={[
+                globals.fdRow,
+                globals.align_center,
+                { backgroundColor: 'transparent' },
+              ]}
+            >
               <ActivityIndicator size="small" color="white" />
               <Text style={[styles.postButtonText, globals.ml_8]}>
                 {postidud ? 'Updating...' : 'Posting...'}
@@ -828,11 +900,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   userProfession: {
-    color: 'black',
     fontWeight: '400',
   },
   textInput: {
-    color: 'black',
     marginTop: 30,
   },
 
@@ -884,18 +954,18 @@ const styles = StyleSheet.create({
     top: 10,
     right: 10,
     flexDirection: 'row',
-    gap: 10
+    gap: 10,
+    backgroundColor: 'transparent'
   },
-
   removeImageIcon: {
-    backgroundColor: 'white',
     width: 40,
     height: 40,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 5,
     borderWidth: 2,
-    borderColor: "rgba(0,0,0, 0.1)"
+    borderColor: "rgba(0,0,0, 0.1)",
+    backgroundColor: "white"
   },
   thumbnailContainer: {
     position: 'relative',
@@ -905,6 +975,7 @@ const styles = StyleSheet.create({
     top: '50%',
     left: '50%',
     transform: [{ translateX: -25 }, { translateY: -25 }],
+    backgroundColor: "transparent"
   },
 
   linkContainer: {
@@ -928,17 +999,15 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(1),
   },
   modalContent: {
-    backgroundColor: '#e2e9eb',
+
     marginTop: responsiveHeight(35),
     padding: responsiveWidth(5),
     borderRadius: responsiveWidth(1),
   },
   modalTextInput: {
     width: '100%',
-    color: 'black',
     padding: responsiveWidth(2),
     borderWidth: 1,
-    borderColor: '#ddd',
     borderRadius: responsiveWidth(1),
     marginBottom: responsiveHeight(2),
   },
@@ -954,7 +1023,6 @@ const styles = StyleSheet.create({
     width: 60,
   },
   dropdownButton: {
-    backgroundColor: '#f0f0f0',
     borderRadius: 5,
     borderWidth: 1,
     borderColor: '#ddd',
@@ -971,7 +1039,6 @@ const styles = StyleSheet.create({
     top: 50,
     left: 0,
     right: 0,
-    backgroundColor: 'white',
     borderRadius: 5,
     borderWidth: 1,
     borderColor: '#ddd',
@@ -1000,7 +1067,6 @@ const styles = StyleSheet.create({
   },
 
   ratingText: {
-    color: '#ffffff',
     fontSize: 12,
     fontWeight: '800',
   },
@@ -1017,11 +1083,10 @@ const styles = StyleSheet.create({
   taggedUserNamesContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E0F7FA',
-    borderRadius: 15,
     paddingHorizontal: 8,
     paddingVertical: 4,
     margin: 4,
+    backgroundColor: "#E0F7FA",
   },
   taggedUsers: {
     color: 'blue',
@@ -1049,10 +1114,11 @@ const styles = StyleSheet.create({
     left: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#000',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "black"
   },
 
 });

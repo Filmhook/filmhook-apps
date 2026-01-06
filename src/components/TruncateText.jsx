@@ -1,12 +1,13 @@
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { useState } from 'react';
-import { responsiveFontSize, responsiveWidth } from 'react-native-responsive-dimensions';
+import { StyleSheet } from 'react-native';
+import { responsiveFontSize } from 'react-native-responsive-dimensions';
+import { Text, TouchableOpacity } from '../components/themed';
 
 const TruncateText = ({
   text,
   maxLength,
   fontSize = responsiveFontSize(1.2),
-  clickable = true, // ✅ NEW PROP
+  clickable = true,
 }) => {
   const [isTruncated, setIsTruncated] = useState(true);
 
@@ -22,11 +23,10 @@ const TruncateText = ({
 
   const textElement = <Text style={[styles.style, { fontSize }]}>{displayText}</Text>;
 
-  // ✅ When not clickable → return plain Text
   if (!clickable) return textElement;
 
   return (
-    <TouchableOpacity activeOpacity={0.9} onPress={handlePress}>
+    <TouchableOpacity activeOpacity={0.9} onPress={handlePress} themed={false}>
       {textElement}
     </TouchableOpacity>
   );
@@ -35,8 +35,6 @@ const TruncateText = ({
 const styles = StyleSheet.create({
   style: {
     fontWeight: '500',
-    color: 'black',
-    width: responsiveWidth(55),
   },
 });
 
