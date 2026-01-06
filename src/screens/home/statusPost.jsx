@@ -1,15 +1,14 @@
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
 } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import AntDesign from '@react-native-vector-icons/ant-design';
+import Entypo from '@react-native-vector-icons/entypo';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -22,11 +21,9 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
-import Handle_img_picker from './../home/handle_img_picker';
+import { MediaUploadModal } from './../home/handle_img_picker';
 import Postinputnew from './postinputnew';
-
 
 export default function StatusPost() {
   const { t } = useTranslation();
@@ -38,7 +35,8 @@ export default function StatusPost() {
   const [filePath, setFilePath] = useState(undefined);
   const [visible, setVisible] = useState(false);
   const [linkstory, setLinkstory] = useState('');
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const [modalVisible, setModalVisible] = useState(false);
+  const selectedMedia = [];
 
   const handleImageOption = async option => {
     try {
@@ -66,14 +64,11 @@ export default function StatusPost() {
 
   const handlePost = () => {
     const isValidLink = text => {
-      // Regular expression to check if the text is a valid link
       const urlRegex = /^(ftp|http|https):\/\/|^www\.[a-zA-Z0-9-]+(\.[a-zA-Z]{2,})+/;
       return urlRegex.test(text);
     };
 
     const trimmedPost = linkstory.trim();
-
-    // Validate if the entered text is a valid link
     if (!isValidLink(trimmedPost)) {
       Alert.alert('Please enter a valid link.');
       return;
@@ -128,21 +123,19 @@ export default function StatusPost() {
     };
 
     fetchProfilePicture();
-
-    // Listen for profile pic update via eventEmitter
     const handleProfilePicUpdate = (newProfilePic) => {
       console.log('Profile picture updated via event:', newProfilePic);
       setFilePath(newProfilePic);
     };
-
     eventEmitter.on('updateProfilePic', handleProfilePicUpdate);
-
-    // Cleanup listener
     return () => {
       eventEmitter.removeListener('updateProfilePic', handleProfilePicUpdate);
     };
   }, []);
 
+  const handleCloseModal = () => {
+    setModalVisible(false);
+  };
   return (
     <>
       <View style={styles.mainWrapper}>
@@ -194,9 +187,7 @@ export default function StatusPost() {
               </View>
             </View>
           )}
-          <View style={{ width: responsiveWidth(82) }}>
-            <Postinputnew />
-          </View>
+          <Postinputnew />
         </View>
 
         <Modal
@@ -238,49 +229,65 @@ export default function StatusPost() {
           </View>
         </Modal>
 
-        <View style={[styles.actionRowContainer, { backgroundColor }]}>
-          <Handle_img_picker />
+        <View style={styles.actionRowContainer}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Postcontainer')}
+            style={styles.buttonContainer}
+          >
+            <AntDesign
+              name="plus-circle"
+              size={30}
+              color="#00a2e8"
+            />
+            <Text
+              style={styles.liveText}
+            >
+              {t('PostNew')}
+            </Text>
+          </TouchableOpacity>
+
 
           <TouchableOpacity
             onPress={handleGoLive}
-            style={styles.liveButton}
+            style={styles.buttonContainer}
+
           >
-            <FastImage
-              source={Images.livelight}
-              style={styles.liveImage}
-              resizeMode="stretch"
+            <Entypo
+              name="video-camera"
+              size={30}
+              color="#00a2e8"
             />
-            <Text style={[styles.liveText, { color }]}>
+            <Text style={styles.liveText}>
               {t('Live')}
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             onPress={handlePromote}
-            style={styles.promoteButton}
+            style={styles.buttonContainer}
+
           >
-            <FastImage
-              source={Images.promotelight}
-              style={styles.promoteImage}
-              resizeMode="stretch"
+            <Entypo
+              name="video-camera"
+              size={30}
+              color="#00a2e8"
             />
-            <View style={styles.promoteTextWrapper}>
-              <Text style={[styles.promoteText, { color }]}>
-                {t('Promote')}
-              </Text>
-            </View>
+            <Text style={styles.liveText}>
+              {t('Promote')}
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             onPress={handleFocus}
-            style={styles.focusButton}
+            style={styles.buttonContainer}
+
           >
-            <FastImage
-              source={Images.linklight}
-              style={styles.focusImage}
-              resizeMode="stretch"
+            <Entypo
+              name="link"
+              size={30}
+              color="#00a2e8"
             />
-            <Text style={[styles.focusText, { color }]}>
+            <Text style={styles.liveText}>
               {t('Link')}
             </Text>
           </TouchableOpacity>
@@ -314,13 +321,18 @@ export default function StatusPost() {
           </TouchableOpacity>
         </View>
       </Modal>
-
+      <MediaUploadModal
+        visible={modalVisible}
+        onClose={handleCloseModal}
+        selectedMedia={selectedMedia}
+      />
     </>
   );
 }
 
 
 const styles = StyleSheet.create({
+  buttonContainer: { flexDirection: "column", alignItems: "center" },
   borderSpaced: {
     width: '100%',
     height: '100%',
@@ -341,21 +353,19 @@ const styles = StyleSheet.create({
     color: "black",
   },
   mainWrapper: {
-    backgroundColor: "white", color: "black"
+    color: "black"
   },
   ratingContainer: {
     width: responsiveWidth(9.5),
     height: responsiveHeight(2.4),
     borderRadius: responsiveWidth(2),
     borderWidth: 1,
-    backgroundColor: '#000000',
     top: responsiveHeight(6),
     position: 'absolute',
     left: responsiveWidth(4),
   },
 
   ratingText: {
-    color: '#ffffff',
     fontSize: responsiveFontSize(1.4),
     fontWeight: '800',
     marginLeft: responsiveWidth(0.9),
@@ -373,7 +383,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   linkModalContainer: {
-    backgroundColor: '#ffffff',
+
     borderRadius: responsiveWidth(3),
     width: responsiveWidth(85),
     marginLeft: responsiveWidth(3),
@@ -410,90 +420,21 @@ const styles = StyleSheet.create({
   },
 
   linkButtonText: {
-    color: '#ffffff',
     fontWeight: '600',
   },
   actionRowContainer: {
     flexDirection: 'row',
-    padding: responsiveWidth(3),
-    justifyContent: 'space-between',
-    height: responsiveHeight(11),
-    left: responsiveWidth(6),
+    alignItems: "center",
+    padding: 5,
+    justifyContent: "space-around"
   },
-
-  liveButton: {
-    width: responsiveWidth(12),
-    height: responsiveWidth(12),
-    borderRadius: responsiveWidth(12),
-    backgroundColor: '#ffffff',
-    right: responsiveWidth(35),
-  },
-
-  liveImage: {
-    width: '87%',
-    height: '95%',
-    marginLeft: 5,
-  },
-
   liveText: {
-    textAlign: 'center',
-    fontSize: responsiveFontSize(1.6),
+    fontSize: 14,
     letterSpacing: 0.5,
     fontWeight: '500',
-  },
-
-  promoteButton: {
-    width: responsiveWidth(12),
-    height: responsiveWidth(12),
-    borderRadius: responsiveWidth(12),
-    backgroundColor: '#ffffff',
-    right: responsiveWidth(22),
-    top: responsiveHeight(0.1),
-  },
-
-  promoteImage: {
-    width: '87%',
-    height: '90%',
-    marginLeft: 2,
-  },
-
-  promoteTextWrapper: {
-    width: '120%',
-  },
-
-  promoteText: {
-    width: '120%',
-    textAlign: 'center',
-    fontSize: responsiveFontSize(1.6),
-    letterSpacing: 0.3,
-    fontWeight: '500',
-    right: responsiveWidth(2.5),
-    top: responsiveHeight(0.2),
-  },
-
-  focusButton: {
-    width: responsiveWidth(12),
-    height: responsiveWidth(12),
-    borderRadius: responsiveWidth(12),
-    backgroundColor: '#ffffff',
-    right: responsiveWidth(10),
-  },
-
-  focusImage: {
-    width: '87%',
-    height: '93%',
-    left: responsiveWidth(0.7),
-    top: responsiveHeight(0.4),
-  },
-
-  focusText: {
-    textAlign: 'center',
-    fontSize: responsiveFontSize(1.6),
-    letterSpacing: 0.5,
-    fontWeight: '500',
+    textAlign: 'left'
   },
   imagePickerModalContainer: {
-    backgroundColor: '#ffffff',
     padding: 10,
     borderRadius: 10,
   },

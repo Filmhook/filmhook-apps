@@ -2,9 +2,11 @@ import FontAwesome from '@react-native-vector-icons/fontawesome';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useCallback, useContext } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import { Text, View } from '../components/themed';
 
+import { TouchableOpacity } from '../components/themed';
 import { Images } from '../constants/assetsImports';
 import { useNotifications } from '../hooks/useNotifications';
 import { useUserProfile } from '../hooks/useUserProfile';
@@ -13,8 +15,8 @@ import { ThemeContext } from '../theme/ThemeProvider';
 import NotificationBadge from './NotificationBadge';
 
 const TopBar = () => {
-  const { backgroundColor } = useContext(ThemeContext);
   const navigation = useNavigation();
+  const theme = useContext(ThemeContext); // Add this line
 
   const { userType } = useUserProfile();
   const { unseenCount, refreshCount } = useNotifications();
@@ -32,7 +34,7 @@ const TopBar = () => {
   const displayUserType = userType === "Public User" ? "Public User" : "Industry User";
 
   return (
-    <View style={[styles.topBar, { backgroundColor }]}>
+    <View style={styles.topBar}>
       <View style={styles.leftSection}>
         <Image
           style={styles.logo}
@@ -44,12 +46,12 @@ const TopBar = () => {
 
       <View style={styles.rightSection}>
         <TouchableOpacity style={styles.iconButton} onPress={handleSearchPress}>
-          <FontAwesome name="search" size={22} color="#3f48cc" />
+          <FontAwesome name="search" size={22} color="#00a2e8" />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.iconButton} onPress={handleNotificationPress}>
           <NotificationBadge count={unseenCount} />
-          <Ionicons name="notifications-outline" size={30} color="#3f48cc" />
+          <Ionicons name="notifications-outline" size={30} color="#00a2e8" />
         </TouchableOpacity>
 
         <PlusIcon />
@@ -65,9 +67,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 10,
     height: responsiveHeight(8),
+    backgroundColor: "white"
   },
   leftSection: {
     flexDirection: 'column',
+    backgroundColor: 'white'
   },
   logo: {
     height: responsiveHeight(5),
@@ -87,15 +91,16 @@ const styles = StyleSheet.create({
     columnGap: responsiveWidth(3),
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: "white"
   },
   iconButton: {
     width: responsiveWidth(9),
     height: responsiveWidth(9),
     borderRadius: responsiveWidth(9),
     elevation: 10,
-    backgroundColor: 'white',
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: "white"
   },
 });
 

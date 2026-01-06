@@ -1,4 +1,3 @@
-import FastImage from '@d11/react-native-fast-image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -6,15 +5,14 @@ import {
   FlatList,
   RefreshControl,
   StyleSheet,
-  Text,
   ToastAndroid,
   useWindowDimensions,
-  View
 } from 'react-native';
 import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants.js';
 import { LinkPostServices } from '../../../src/hooks/services.js';
 import { getUserId } from '../../../src/utils/utils.js';
 import privateAPI from '../../api/privateAPI.js';
+import { Text, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import globals from '../../styles/globalStyles.js';
 import PostContainer from '../home/PostContainer.jsx';
@@ -194,14 +192,8 @@ export default function WatchLater() {
         style={styles.watchLater}
       >
         <View style={styles.watchLaterInner}>
-          <FastImage
-            source={Images.linklight}
-            resizeMode={FastImage.resizeMode.contain}
-            style={{
-              width: width * 0.08,
-              height: width * 0.08,
-            }}
-          />
+        {Images.linklight}
+           
           <Text
             style={styles.watchLaterText}
           >
@@ -258,20 +250,18 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     fontSize: 16,
     fontWeight: '700',
-    color: 'black',
   },
   watchLaterInner: { flexDirection: 'row', alignItems: 'center', flex: 1 },
   watchLater: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#fff',
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderTopWidth: 0.5,
     borderBottomWidth: 0.5,
     borderColor: '#ddd',
   },
-  container: { flex: 1, backgroundColor: "white" },
+  container: { flex: 1 },
   flatList: { flexGrow: 1, paddingBottom: 10 }
 })

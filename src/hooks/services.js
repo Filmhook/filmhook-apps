@@ -230,12 +230,13 @@ export const PostManagementServices = {
     }
   },
 
-  reportPost: async (postId, reason, subject) => {
+  reportPost: async (postId, reason, subject, description) => {
     try {
       const response = await privateAPI.post('/report/addPostReport', {
         postId,
         reason,
-        subject
+        subject,
+        description
       });
       return response.data;
     } catch (error) {

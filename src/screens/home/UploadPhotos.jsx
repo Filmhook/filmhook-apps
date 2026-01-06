@@ -1,16 +1,15 @@
 import FastImage from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-import { ThemeContext } from '../../theme/ThemeProvider';
 export default function UploadPhotos() {
   const navigation = useNavigation();
   const { t } = useTranslation();
-  const { color } = useContext(ThemeContext);
 
   const openImagePicker = () => {
     launchImageLibrary({ selectionLimit: 0 }, response => {
@@ -29,6 +28,7 @@ export default function UploadPhotos() {
     <TouchableOpacity
       onPress={openImagePicker}
       style={styles.albumButton}
+      themed={false}
     >
       <View style={styles.albumIconWrapper}>
         <FastImage
@@ -37,7 +37,7 @@ export default function UploadPhotos() {
           resizeMode="stretch"
         />
       </View>
-      <Text style={[styles.albumText, { color }]}>{t('Albums')}</Text>
+      <Text style={styles.albumText}>{t('Albums')}</Text>
     </TouchableOpacity>
   );
 }
@@ -50,7 +50,6 @@ const styles = StyleSheet.create({
     marginTop: responsiveHeight(1),
   },
   albumIconWrapper: {
-    backgroundColor: 'white',
     width: responsiveWidth(11),
     height: responsiveHeight(5),
     justifyContent: 'center',

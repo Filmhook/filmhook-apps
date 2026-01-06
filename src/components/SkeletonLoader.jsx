@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, Animated } from 'react-native';
+
+import { Animated, StyleSheet } from 'react-native';
+import { View } from './themed';
 
 const SkeletonLoader = () => {
   const animatedValue = useRef(new Animated.Value(0)).current;
@@ -52,7 +54,6 @@ const SkeletonList = ({ count = 5 }) => {
 
 const styles = StyleSheet.create({
   skeletonContainer: {
-    paddingHorizontal: 16,
     marginBottom: 8,
   },
   skeletonItem: {
@@ -93,4 +94,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export { SkeletonLoader, SkeletonList };
+export { SkeletonList, SkeletonLoader };
+

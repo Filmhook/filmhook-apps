@@ -2,18 +2,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet } from 'react-native';
 import Seperator from '../../../src/components/Seperator.jsx';
 import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants.js';
 import { HomescreenServices } from '../../../src/hooks/services.js';
 import { getUserId } from '../../../src/utils/utils.js';
+import { Text, View } from '../../components/themed';
 import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation.jsx';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
 import { usePostStore } from '../../state/zustand/usePostStore.js';
+import { PostSkeletonList } from "./../../components/PostSkeletonLoader";
 import PostContainer from './PostContainer.jsx';
 import StatusPost from './statusPost.jsx';
 import Stories from './Stories.jsx';
-
 export default function Postfeedcontainor() {
   const navigation = useNavigation();
   const { userPost, setUserPost, isUploading, setIsUploading } = usePostStore();
@@ -29,7 +30,6 @@ export default function Postfeedcontainor() {
     setUserPost(prevPosts => prevPosts.filter(post => post.id !== deletedPostId));
   }, [setUserPost]);
 
-  // Register call invitation on focus
   useFocusEffect(
     useCallback(() => {
       const registerCallInvitation = async () => {
@@ -42,7 +42,6 @@ export default function Postfeedcontainor() {
     }, [navigation])
   );
 
-  // Fetch posts with proper state management
   const fetchPosts = useCallback(async (page = 1, append = false) => {
     const userId = await getUserId();
     try {
@@ -136,14 +135,14 @@ export default function Postfeedcontainor() {
 
   // Loading state
   if (loading && pageNo === 1 && userPost.length === 0) {
-    return <ActivityIndicator size="large" color="#0000ff" style={styles.container} />;
+    return <PostSkeletonList count={2} />;
   }
 
   // Error state
   if (error) {
     return (
       <View style={styles.errorContainer}>
-        <AntDesign name="closecircleo" size={50} color="#FF0000" />
+        <AntDesign name="close-circle" size={50} color="#FF0000" />
         <Text style={styles.text1}>404</Text>
         <Text style={styles.text2}>Content Unavailable</Text>
         <Text style={styles.text3}>
@@ -156,9 +155,9 @@ export default function Postfeedcontainor() {
   return (
     <View style={styles.container}>
       <FlatList
-        data={userPost.filter(item => item != null)} // ✅ Filter nulls
+        data={userPost.filter(item => item != null)}
         renderItem={({ item, index }) => {
-          if (!item) return null; // ✅ Guard clause
+          if (!item) return null;
           return (
             <PostContainer
               isPaused={{ currentIndex, index }}
@@ -185,9 +184,9 @@ export default function Postfeedcontainor() {
   );
 }
 const styles = StyleSheet.create({
-  text3: { color: '#585858', fontSize: 15, padding: 10, textAlign: 'center' },
-  text2: { color: '#000', marginBottom: 20, fontSize: 15, textAlign: 'center' },
-  text1: { color: '#000', fontSize: 50 },
+  text3: { fontSize: 15, padding: 10, textAlign: 'center' },
+  text2: { marginBottom: 20, fontSize: 15, textAlign: 'center' },
+  text1: { fontSize: 50 },
   errorContainer: {
     flexDirection: 'column',
     alignItems: 'center',
@@ -195,9 +194,9 @@ const styles = StyleSheet.create({
     height: '100%',
     fontWeight: 'bold',
   },
-  container: { flex: 1, backgroundColor: "white" },
+  container: { flex: 1 },
   activityIndicator: { marginRight: 10 },
-  text: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  text: { fontSize: 16, fontWeight: '600' },
   uploadPostContainer: {
     backgroundColor: '#00A2E8',
     padding: 15,

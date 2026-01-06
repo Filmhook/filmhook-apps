@@ -8,10 +8,7 @@ import {
   Image,
   Keyboard,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  TextInput
 } from 'react-native';
 import Modal from 'react-native-modal';
 import {
@@ -20,6 +17,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -64,7 +62,8 @@ const SearchScreen = () => {
       console.error('Error fetching recent search history from API:', error);
     }
   };
-  const saveSearchToAPI = async searchedUserId => {
+
+  const saveSearchToAPI = async (searchedUserId) => {
     if (!userId) return;
     try {
       await privateAPI.post(
@@ -75,7 +74,7 @@ const SearchScreen = () => {
             searchedUserId,
             source: 'search',
           },
-        },
+        }
       );
 
       fetchRecentSearchesFromAPI(userId);
@@ -83,7 +82,6 @@ const SearchScreen = () => {
       console.error('Error saving search to API:', error);
     }
   };
-
   const fetchData = useCallback(
     async query => {
       if (!query) {
@@ -403,6 +401,7 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     padding: 6,
   },
+  
   item: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -423,7 +422,6 @@ const styles = StyleSheet.create({
   },
   clearAllText: { color: 'white', fontWeight: 'bold', fontSize: 16 },
   modalContent: {
-    backgroundColor: '#fff',
     padding: 20,
     borderTopLeftRadius: 15,
     borderTopRightRadius: 15,
@@ -439,18 +437,16 @@ const styles = StyleSheet.create({
   modalIcon: { width: 22 },
   userType: { fontSize: 13, color: '#00A2E8', marginTop: 2 },
   reviewBadge: {
-    backgroundColor: 'black',
-    paddingHorizontal: 2,
-    paddingVertical: 2,
     borderRadius: 10,
     flexDirection: 'row',
     alignItems: 'center',
     bottom: 5,
     right: 4,
+    borderWidth: 1,
+    borderColor: "black"
   },
   adminReview: {
     fontSize: 11,
-    color: 'white',
     textAlign: 'center',
     paddingHorizontal: 6,
     maxWidth: 100,
@@ -463,8 +459,6 @@ const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 14,
-    color: "black",
-
   }
 });
 

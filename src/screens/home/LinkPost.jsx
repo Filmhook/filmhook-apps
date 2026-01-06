@@ -1,18 +1,16 @@
-import FastImage from '@d11/react-native-fast-image';
 import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
+import { Text, TouchableOpacity, View } from '../../components/themed';
+
 import {
   ActivityIndicator,
   Alert,
   FlatList,
   RefreshControl,
   StyleSheet,
-  Text,
   ToastAndroid,
-  TouchableOpacity,
   useWindowDimensions,
-  View,
 } from 'react-native';
 import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants';
 import { HomescreenServices } from '../../../src/hooks/services';
@@ -29,7 +27,6 @@ export default function LinkPost() {
   const [pageNo, setPageNo] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
-  const [error, setError] = useState('');
   const [currentIndex, setCurrentIndex] = useState(null);
 
   const navigation = useNavigation();
@@ -52,17 +49,14 @@ export default function LinkPost() {
           return cleanUrl.length > 0 && cleanUrl.startsWith('https://filmhookapps.com/media/');
         });
 
-        console.log('validPosts============', JSON.stringify(validPosts));
-
         setLinkPosts(prev => (append ? [...prev, ...validPosts] : validPosts));
         setHasMore(validPosts.length === DEFAULT_PAGE_SIZE);
         setPageNo(prev => (append ? prev + 1 : 2));
       } else {
-        setError(response?.message || 'Error fetching posts');
+        console.error(response?.message || 'Error fetching posts');
       }
     } catch (err) {
       console.error('Fetch error:', err);
-      setError(err.message || 'Network error');
     } finally {
       setLoading(false);
       setIsFetchingMore(false);
@@ -182,14 +176,7 @@ export default function LinkPost() {
         style={styles.containerInner}
       >
         <View style={styles.imageContainer}>
-          <FastImage
-            source={Images.linklight}
-            resizeMode={FastImage.resizeMode.contain}
-            style={{
-              width: width * 0.08,
-              height: width * 0.08,
-            }}
-          />
+          {Images.linklight}
           <Text
             style={styles.linkText}
           >
@@ -218,13 +205,18 @@ export default function LinkPost() {
               Post a Link here
             </Text>
 
-            <FastImage
+            {/* <FastImage
               source={Images.write_icon_148501_removebg}
               style={{
                 width: width * 0.06,
                 height: width * 0.06,
               }}
               resizeMode={FastImage.resizeMode.contain}
+            /> */}
+            <Feather
+              name="edit"
+              size={30}
+              color="#00a2e8"
             />
           </TouchableOpacity>
         </View>
@@ -291,17 +283,11 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   watchlaterButton: {
-    backgroundColor: 'white',
     padding: 8,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
-    elevation: 3,
   },
   buttonGroup: {
     flexDirection: 'row',
@@ -313,19 +299,17 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     fontSize: 16,
     fontWeight: '700',
-    color: 'black',
   },
   imageContainer: { flexDirection: 'row', alignItems: 'center', flex: 1 },
   containerInner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#fff',
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderTopWidth: 0.5,
     borderBottomWidth: 0.5,
     borderColor: '#ddd',
   },
-  container: { flex: 1, backgroundColor: "white" },
+  container: { flex: 1, },
 })
