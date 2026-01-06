@@ -1,6 +1,6 @@
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import React, { useContext, useEffect, useState } from 'react';
-import { Image, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Modal, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -8,6 +8,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Pressable, Text, TouchableOpacity, View } from '../../components/themed';
 
 const MarketPlaceRequest = () => {
   const [selectedOption, setSelectedOption] = useState('buying');

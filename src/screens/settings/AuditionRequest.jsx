@@ -8,9 +8,6 @@ import {
   Linking,
   Modal,
   StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -19,6 +16,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 
 const AuditionRequest = () => {

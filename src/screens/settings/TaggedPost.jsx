@@ -1,11 +1,13 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet } from 'react-native';
 
 
 import { useRoute } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI.js';
 import { ThemeContext } from '../../theme/ThemeProvider.jsx';
 import PostContainer from './../home/PostContainer.jsx';
+import { View } from '../../components/themed/View.jsx';
+import { Text } from '../../components/themed/Text.jsx';
 
 function EmptyListComponent({ loading, error }) {
   if (loading) {

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import React, { useContext } from 'react';
 import {
   responsiveFontSize,
@@ -8,6 +8,7 @@ import {
 import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 const HelpAndSupport = () => {
   const { backgroundColor, color } = useContext(ThemeContext);
   const navigation = useNavigation();
@@ -24,12 +25,12 @@ const HelpAndSupport = () => {
       </View>
       <View>
         <TouchableOpacity
-          style={styles.hellpDepartmentHeading}
+          style={[styles.hellpDepartmentHeading, { backgroundColor }]}
           onPress={() => navigation.navigate('Help_Department')}
         >
           <Text
-            style={styles.helpDepartment}
-          >
+            style={[styles.helpDepartment, { color: color }]}
+          >         n 
             Help Department
           </Text>
           <View
@@ -42,7 +43,7 @@ const HelpAndSupport = () => {
           style={styles.supportBox}
         >
           <Text
-            style={styles.supportText}
+            style={[styles.supportText, { color: color }]}
           >
             Support Department
           </Text>
@@ -57,11 +58,11 @@ const HelpAndSupport = () => {
           onPress={() => navigation.navigate('ReportMail')}
         >
           <Text
-            style={styles.reportText}
+            style={[styles.reportText]}
             Report an Issue
           />
           <View
-          style={styles.arrowRight}
+            style={styles.arrowRight}
           >
             <Feather name="chevron-right" color={color} size={30} />
           </View>
@@ -105,6 +106,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     left: responsiveWidth(3),
     top: responsiveHeight(1.6),
+    color: 'black'
   },
   arrowRight: {
     justifyContent: 'flex-start',
@@ -124,6 +126,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     left: responsiveWidth(3),
     top: responsiveHeight(1.6),
+    color: 'black'
   },
   arrowRightIcon: {
     justifyContent: 'flex-start',
@@ -143,5 +146,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     left: responsiveWidth(3),
     top: responsiveHeight(1.6),
+    color: 'red'
   }
 });

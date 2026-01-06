@@ -1,6 +1,6 @@
-import { memo, useCallback, useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { ThemeContext } from '../../theme/ThemeProvider.jsx';
+import { memo, useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { Text, View } from '../../components/themed';
 import { PostManagementServices } from './../../../src/hooks/services.js';
 import PostContainer from './../home/PostContainer.jsx';
 
@@ -23,7 +23,6 @@ const EmptyListComponent = memo(({ loading, error }) => {
 });
 
 export default function Postfeedcontainer() {
-  const { backgroundColor } = useContext(ThemeContext);
   const [pinnedPosts, setPinnedPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -79,7 +78,7 @@ export default function Postfeedcontainer() {
 
   const viewabilityConfig = { itemVisiblePercentThreshold: 50 };
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={[styles.container]}>
       <FlatList
         data={pinnedPosts}
         renderItem={({ item, index }) => (

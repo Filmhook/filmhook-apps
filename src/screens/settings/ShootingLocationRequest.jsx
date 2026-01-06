@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Image, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -7,6 +7,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 const ShootingLocationRequest = () => {
   const [receivers, setReceivers] = useState([]);

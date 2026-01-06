@@ -1,13 +1,15 @@
-import { StyleSheet, Text, View } from 'react-native';
+
+import FastImage from '@d11/react-native-fast-image';
+import { useNavigation } from '@react-navigation/native';
 import React from 'react';
+
+import { StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { TouchableOpacity } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import FastImage from '@d11/react-native-fast-image';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 
 export default function AboutContent() {
@@ -60,13 +62,11 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: responsiveFontSize(3.5),
-    color: 'gray',
     fontWeight: '500',
   },
   bodyTop: {
     alignSelf: 'flex-start',
     fontSize: responsiveFontSize(2),
-    color: '#333',
   },
   termsCondition: {
     color: 'blue',

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
   responsiveFontSize,
@@ -8,10 +8,11 @@ import {
 import { Feather } from '@react-native-vector-icons/feather';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, View } from '../../components/themed';
 
 const Login_and_Password = () => {
   const [email, setEmail] = useState('');
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { color } = useContext(ThemeContext);
 
   useEffect(() => {
     const fetchEmail = async () => {
@@ -29,7 +30,7 @@ const Login_and_Password = () => {
   }, []);
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
       <View
         style={styles.mainContainer}
       >

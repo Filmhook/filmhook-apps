@@ -1,5 +1,6 @@
-import { StyleSheet, Text, TouchableOpacity, View, Modal, Alert } from 'react-native';
-import React, { useContext, useEffect, useState } from 'react';
+
+import { StyleSheet, Modal, Alert } from 'react-native';
+import React, { useEffect, useState } from 'react';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -11,10 +12,9 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { TextInput } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { Pressable } from 'react-native';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 const Account_Settings = () => {
-  const { backgroundColor, color } = useContext(ThemeContext);
   const [isEditing, setIsEditing] = useState(false);
   const [gender, setGender] = useState('');
   const [country, setCountry] = useState();
@@ -168,7 +168,7 @@ const Account_Settings = () => {
   }, []);
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={[styles.container]}>
       <View
         style={styles.mainContainer}
       >
@@ -192,13 +192,13 @@ const Account_Settings = () => {
         <View style={styles.editBox}>
           {isEditing ? null : (
             <TouchableOpacity onPress={() => setIsEditing(true)} style={styles.editText}>
-              <Text style={[styles.editButton, { color }]}>Edit</Text>
+              <Text style={styles.editButton}>Edit</Text>
             </TouchableOpacity>
           )}
 
           {isEditing && (
             <TouchableOpacity onPress={handleUpdatePersonalInfo} style={styles.editText} >
-              <Text style={[styles.editButton, { color }]}>Save</Text>
+              <Text style={styles.editButton}>Save</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -414,7 +414,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: responsiveFontSize(2.3),
     width: '40%',
-    color: 'black',
   },
   genderPicker: {
     flex: 1,
@@ -427,7 +426,6 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     flex: 1,
     textAlign: 'left',
-    color: 'black',
   },
   infoInput: {
     color: 'white',
@@ -447,17 +445,16 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     paddingRight: responsiveWidth(3),
     top: responsiveHeight(0.5),
-    color: 'black',
   },
   modalContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.6)', // slightly darker overlay
+    backgroundColor: 'rgba(0, 0, 0, 0.6)', 
   },
   modalView: {
     width: 320,
-    backgroundColor: '#fff',
+    // backgroundColor: '#fff',
     borderRadius: 15,
     padding: 25,
     alignItems: 'center',

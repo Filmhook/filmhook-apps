@@ -1,7 +1,7 @@
 import React from 'react';
-import { View } from 'react-native';
-import { ScrollView, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 import { responsiveHeight } from 'react-native-responsive-dimensions';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const MarketTermCondition = () => {
   const openWebsite = url => {

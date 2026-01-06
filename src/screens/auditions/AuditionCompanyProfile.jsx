@@ -84,7 +84,7 @@ const AuditionCompanyProfile = () => {
     };
 
     fetchData();
-  }, []);
+  });
 
   // Apply search filtering with priority sorting
   useEffect(() => {

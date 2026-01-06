@@ -36,8 +36,8 @@ const debounce = (func, delay) => {
 const VerificationForm = () => {
   const navigation = useNavigation();
   const { backgroundColor, color } = useContext(ThemeContext);
-  const [gstVerified, setGstVerified] = useState(false);
-  const [mobileVerified, setMobileVerified] = useState(false);
+  const gstVerified = false;
+  const mobileVerified = false;
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isDataLoading, setIsDataLoading] = useState(true);
@@ -333,10 +333,10 @@ const VerificationForm = () => {
         <Text style={[styles.mobileText, { color }]}>{phoneNumber || 'Not provided'}</Text>
       </View>
       <Text style={[styles.labelT, { color }]}>Verification Status</Text>
-      <Text style={[styles.labelT, { color: gstVerified ? 'green' : 'red' }]}>
+      <Text style={[styles.labelT, mobileVerified && styles.labelGreen]}>
         GST Verification: {gstVerified ? 'Verified' : 'Not Verified'}
       </Text>
-      <Text style={[styles.labelT, { color: mobileVerified ? 'green' : 'red' }]}>
+      <Text style={[styles.labelT, mobileVerified && styles.labelGreen]}>
         Mobile Verification: {mobileVerified ? 'Verified' : 'Not Verified'}
       </Text>
 
@@ -376,7 +376,13 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   labelT: {
-    color: 'black',
+    color: 'red',
+    fontSize: 16,
+    marginTop: 12,
+    marginBottom: 4,
+  },
+  labelGreen: {
+    color: 'green',
     fontSize: 16,
     marginTop: 12,
     marginBottom: 4,

@@ -1,8 +1,6 @@
 import React, { useState, useContext, useMemo } from "react";
 import {
   View,
-  Text,
-  TouchableOpacity,
   FlatList,
   Image,
   StyleSheet,
@@ -15,6 +13,7 @@ import { useNavigation } from "@react-navigation/native";
 import Profilephoto from "../../screens/settings/ProfilePhoto";
 import { ThemeContext } from "../../theme/ThemeProvider";
 import { Images } from "../../constants/assetsImports";
+import { Text, TouchableOpacity } from "../../components/themed";
 
 
 
@@ -221,7 +220,6 @@ const styles = StyleSheet.create({
 
   menuText: {
     fontSize: 20,
-    color: 'grey',
     fontWeight: "600",
     flexShrink: 1,
   },

@@ -17,11 +17,11 @@ const WelcomeMarket = () => {
   };
   return (
     <ScrollView>
-      <View style={[styles.MainContainer, { backgroundColor: 'white' }]}>
+      <View style={styles.MainContainer}>
         <View style={styles.headerContainer}>
-          <Text style={[styles.titleContainer, { color: 'black' }]}>
+          <Text style={styles.titleContainer}>
             To List your Product here{'\n'}
-            <Text style={{ fontSize: responsiveFontSize(1.5), letterSpacing: 1, color: 'black' }}>
+            <Text style={styles.welcomePara}>
               You will have to Set up your Business Account First
             </Text>
           </Text>
@@ -35,18 +35,13 @@ const WelcomeMarket = () => {
         </View>
         <View style={{ width: responsiveWidth(95) }}>
           <Text
-            style={{
-              fontSize: responsiveFontSize(2.8),
-              fontWeight: '900',
-              textAlign: 'center',
-              color: 'black',
-            }}
+            style={styles.partnerImg}
           >
             Partner with Film-hook's Market
           </Text>
         </View>
         <View style={{ width: responsiveWidth(90) }}>
-          <Text style={{ textAlign: 'justify', color: 'black', fontSize: responsiveFontSize(2) }}>
+          <Text style={styles.paragraphText}>
             Film-hook's Market works with various business partners and service providers to bring
             more affordable quality products to consumers.{'\n'}
             {'\n'}Film-hook's Code of Conduct outlines standards for conducting business in an
@@ -55,23 +50,10 @@ const WelcomeMarket = () => {
           </Text>
         </View>
         <View
-          style={{
-            flexDirection: 'row',
-            width: responsiveWidth(98),
-            height: responsiveHeight(30),
-            flexWrap: 'wrap',
-            justifyContent: 'space-around',
-            marginTop: responsiveHeight(2),
-          }}
+          style={styles.merchendise}
         >
           <View
-            style={{
-              flexDirection: 'row',
-              width: responsiveWidth(44),
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexWrap: 'wrap',
-            }}
+            style={styles.merchandiseDiv2}
           >
             <View style={{ width: responsiveWidth(20), height: responsiveHeight(14) }}>
               <FastImage
@@ -81,28 +63,17 @@ const WelcomeMarket = () => {
               />
             </View>
             <Text
-              style={{
-                color: 'black',
-                fontWeight: '900',
-                fontSize: responsiveFontSize(1.6),
-                lineHeight: responsiveHeight(2.3),
-              }}
+              style={styles.merchandiseText}
             >
               For merchandise partners:{'\n'}
-              <Text style={{ fontWeight: '500' }}>
+              <Text style={styles.emailText}>
                 Please email{'\n'}
-                <Text style={{ color: '#00A2E8' }}>merchandise@film-hookmarket.com</Text>
+                <Text style={styles.merchandiseEmail}>merchandise@film-hookmarket.com</Text>
               </Text>
             </Text>
           </View>
           <View
-            style={{
-              flexDirection: 'row',
-              width: responsiveWidth(44),
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexWrap: 'wrap',
-            }}
+            style={styles.logisticProvider}
           >
             <View style={{ width: responsiveWidth(20), height: responsiveHeight(14) }}>
               <FastImage
@@ -112,17 +83,12 @@ const WelcomeMarket = () => {
               />
             </View>
             <Text
-              style={{
-                color: 'black',
-                fontWeight: '900',
-                fontSize: responsiveFontSize(1.6),
-                lineHeight: responsiveHeight(2.3),
-              }}
+              style={styles.merchandiseText}
             >
               For logistics provider:{'\n'}
-              <Text style={{ fontWeight: '500' }}>
+              <Text style={styles.emailText}>
                 Please email{'\n'}
-                <Text style={{ color: '#00A2E8' }} onPress={() => pressNavigate()}>
+                <Text style={styles.merchandiseEmail} onPress={() => pressNavigate()}>
                   shippingpartner@film-hookmarket.com
                 </Text>
               </Text>
@@ -134,17 +100,7 @@ const WelcomeMarket = () => {
           onPress={() => navigation.navigate('BusinessForm')}
         >
           <Text
-            style={{
-              color: 'white',
-              backgroundColor: 'black',
-              width: responsiveWidth(40),
-              textAlign: 'center',
-              fontSize: responsiveFontSize(2.8),
-              borderRadius: responsiveWidth(2),
-              alignSelf: 'flex-end',
-              height: responsiveHeight(4),
-              fontWeight: '700',
-            }}
+            style={styles.continueText}
           >
             Continue
           </Text>
@@ -161,6 +117,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     padding: responsiveWidth(2),
+    backgroundColor: 'white'
   },
   headerContainer: {
     width: responsiveWidth(95),
@@ -175,4 +132,65 @@ const styles = StyleSheet.create({
     width: responsiveWidth(40),
     height: responsiveHeight(18),
   },
+  partnerImg: {
+    fontSize: responsiveFontSize(2.8),
+    fontWeight: '900',
+    textAlign: 'center',
+    color: 'black',
+  },
+  merchendise: {
+    flexDirection: 'row',
+    width: responsiveWidth(98),
+    height: responsiveHeight(30),
+    flexWrap: 'wrap',
+    justifyContent: 'space-around',
+    marginTop: responsiveHeight(2),
+  },
+  merchandiseDiv2: {
+    flexDirection: 'row',
+    width: responsiveWidth(44),
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+  },
+  merchandiseText: {
+    color: 'black',
+    fontWeight: '900',
+    fontSize: responsiveFontSize(1.6),
+    lineHeight: responsiveHeight(2.3),
+  },
+  welcomePara: {
+    fontSize: responsiveFontSize(1.5),
+    letterSpacing: 1,
+    color: 'black'
+  },
+  paragraphText: {
+    textAlign: 'justify',
+    color: 'black',
+    fontSize: responsiveFontSize(2)
+  },
+  logisticProvider: {
+    flexDirection: 'row',
+    width: responsiveWidth(44),
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+  },
+  continueText: {
+    color: 'white',
+    backgroundColor: 'black',
+    width: responsiveWidth(40),
+    textAlign: 'center',
+    fontSize: responsiveFontSize(2.8),
+    borderRadius: responsiveWidth(2),
+    alignSelf: 'flex-end',
+    height: responsiveHeight(4),
+    fontWeight: '700',
+  },
+  emailText: {
+    fontWeight: '500'
+  },
+  merchandiseEmail: {
+    color: '#00A2E8'
+  }
 });

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, ScrollView, Image } from 'react-native';
+import { StyleSheet, Image } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
   responsiveFontSize,
@@ -8,6 +8,7 @@ import {
 import privateAPI from '../../api/privateAPI';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, View } from '../../components/themed';
 
 const SectionHeader = ({ title, color }) => (
   <View style={styles.sectionHeader}>
@@ -129,7 +130,7 @@ const ProfileDetails = () => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
       <View style={[styles.header, { backgroundColor }]}>
         <Text style={[styles.headerText, { color }]}>Profile Details</Text>
       </View>

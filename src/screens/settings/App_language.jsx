@@ -1,15 +1,14 @@
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { FlatList, StyleSheet } from 'react-native';
 import '../../legacy/Screens/i18n';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const LanguageSelector = () => {
   const { t, i18n } = useTranslation();
   const [selectedLanguage, setSelectedLanguage] = useState({ name: 'English (US)', code: 'en' });
   const [searchQuery, setSearchQuery] = useState('');
   const [confirmedLanguage, setConfirmedLanguage] = useState('English (US)');
-  const { backgroundColor, color } = useContext(ThemeContext);
   const languagesYouMayKnow = [
     { id: '1', name: 'English (US)', subtitle: 'English (US)', code: 'en' },
     { id: '2', name: 'हिंदी', subtitle: 'Hindi', code: 'hi' },
@@ -49,8 +48,8 @@ const LanguageSelector = () => {
   const renderLanguageItem = ({ item }) => (
     <TouchableOpacity style={styles.languageItem} onPress={() => handleLanguageSelect(item)}>
       <View style={styles.languageTextContainer}>
-        <Text style={[styles.languageName, { color: color }]}>{[item.name]}</Text>
-        <Text style={[styles.languageSubtitle, { color: color }]}>{item.subtitle}</Text>
+        <Text style={styles.languageName}>{[item.name]}</Text>
+        <Text style={styles.languageSubtitle}>{item.subtitle}</Text>
       </View>
       <View style={styles.radioCircle}>
         {selectedLanguage.name === item.name && <View style={styles.selectedRadio} />}
@@ -59,20 +58,18 @@ const LanguageSelector = () => {
   );
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
-      <Text style={[styles.header, { color }]}>
+    <View style={styles.container}>
+      <Text style={styles.header}>
         {t('account_and_app_language').split('_').join(' ').toUpperCase()}
       </Text>
       <TextInput
         style={styles.searchInput}
         placeholder={t('search_languages').split('_').join(' ').toUpperCase()}
-        // placeholderTextColor={color}
-        placeholderTextColor={'black'}
         value={searchQuery}
         onChangeText={setSearchQuery}
       />
 
-      <Text style={[styles.sectionHeader, { color }]}>
+      <Text style={styles.sectionHeader}>
         {t('languages_you_may_know').split('_').join(' ').toUpperCase()}
       </Text>
       <FlatList
@@ -81,7 +78,7 @@ const LanguageSelector = () => {
         keyExtractor={item => item.id}
       />
 
-      <Text style={[styles.sectionHeader, { color }]}>
+      <Text style={styles.sectionHeader}>
         {t('all_languages').split('_').join(' ').toUpperCase()}
       </Text>
       <FlatList

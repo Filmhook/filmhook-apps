@@ -1,19 +1,17 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import React, { useContext, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Feather } from '@react-native-vector-icons/feather';
+import { useNavigation } from '@react-navigation/native';
+import React, { useContext, useEffect, useState } from 'react';
+import { Image, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
-import { useNavigation } from '@react-navigation/native';
-import { TextInput } from 'react-native';
-import { Image } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useState } from 'react';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../constants/assetsImports';
 import { UserServices } from '../../../src/hooks/services';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const Help_Department = () => {
   const navigation = useNavigation();
@@ -132,7 +130,6 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(2.2),
     fontWeight: '700',
     left: responsiveWidth(3),
-    color: 'black',
   },
   searchIcon: {
     width: '100%',

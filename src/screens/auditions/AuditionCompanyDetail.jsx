@@ -1,17 +1,14 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import {
   FlatList,
   Image,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
 } from 'react-native';
 import { SkeletonList } from '../../../src/components/SkeletonLoader';
 import { AuditionServices } from '../../../src/hooks/services';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const AuditionCompanyDetail = () => {
   const [data, setData] = useState([]);
@@ -51,7 +48,7 @@ const AuditionCompanyDetail = () => {
             <Image source={{ uri: item.logoFilesOutput[0].filePath }} style={styles.avatar} />
           ) : (
             <View style={styles.defaultAvatar}>
-              <MaterialDesignIcons name="person" size={24} color="#666" />
+              <MaterialIcons name="person" size={24} color="#666" />
             </View>
           )}
 
@@ -72,8 +69,8 @@ const AuditionCompanyDetail = () => {
       {/* Header with Search */}
       <View style={styles.header}>
         <View style={styles.searchContainer}>
-          <TextInput style={styles.searchInput} placeholder="Search" placeholderTextColor="#999" />
-          <MaterialDesignIcons name="search" size={20} color="#666" style={styles.searchIcon} />
+          <TextInput style={styles.searchInput} placeholder="Search" />
+          <MaterialIcons name="search" size={20} color="#666" style={styles.searchIcon} />
         </View>
       </View>
 
@@ -103,7 +100,6 @@ const AuditionCompanyDetail = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
     paddingHorizontal: 16,
     paddingTop: 16,
   },
@@ -115,9 +111,9 @@ const styles = StyleSheet.create({
   },
   searchContainer: {
     flex: 1,
+    backgroundColor: '#585858',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#e0e0e0',
     borderRadius: 25,
     paddingHorizontal: 16,
     height: 45,
@@ -125,7 +121,6 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 16,
-    color: '#333',
   },
   searchIcon: {
     marginLeft: 8,
@@ -133,14 +128,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#333',
     marginBottom: 16,
   },
   listContainer: {
     paddingBottom: 20,
   },
   userItem: {
-    backgroundColor: '#e8e8e8',
     borderRadius: 8,
     padding: 16,
     marginBottom: 8,
@@ -174,7 +167,6 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
     marginBottom: 4,
   },
   noDataContainer: {
@@ -185,7 +177,6 @@ const styles = StyleSheet.create({
   },
   noDataText: {
     fontSize: 16,
-    color: '#888',
   },
 });
 

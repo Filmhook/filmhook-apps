@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import React from 'react';
 import {
   responsiveFontSize,
@@ -6,6 +6,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import Feather from '@react-native-vector-icons/feather';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 const Market_Place = () => {
   return (
@@ -125,7 +126,6 @@ const styles = StyleSheet.create({
     left: responsiveWidth(1),
   },
   marketPlace: {
-    color: 'white',
     fontSize: responsiveFontSize(3.5),
     fontWeight: '900',
     height: responsiveHeight(8),
@@ -142,7 +142,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bookingText: {
-    color: 'white',
     fontSize: responsiveFontSize(2.5),
     fontWeight: '700',
     left: responsiveWidth(3),
@@ -163,7 +162,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   paymentText: {
-    color: 'white',
     fontSize: responsiveFontSize(2.5),
     fontWeight: '700',
     left: responsiveWidth(3),
@@ -179,7 +177,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   problemText: {
-    color: 'white',
     fontSize: responsiveFontSize(2.5),
     fontWeight: '700',
     left: responsiveWidth(3),

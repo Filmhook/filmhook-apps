@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View, ScrollView } from 'react-native';
+import { StyleSheet } from 'react-native';
 import React from 'react';
 import {
   responsiveFontSize,
@@ -7,6 +7,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import { useNavigation } from '@react-navigation/native';
 import Feather from '@react-native-vector-icons/feather';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const AuditionSetting = () => {
   const navigation = useNavigation();

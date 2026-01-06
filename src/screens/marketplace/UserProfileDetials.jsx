@@ -62,7 +62,7 @@ const ProfilePic = (userId, userName, currentReview) => {
   useEffect(() => {
     const fetchProfilePic = async () => {
       try {
-        const jwt = await AsyncStorage.getItem('jwt');
+        // const jwt = await AsyncStorage.getItem('jwt');
         const response = await privateAPI.post('user/getProfilePic', { userId });
         const data = response.data;
         if (data.status === 1 && data.data) {
@@ -83,21 +83,21 @@ const ProfilePic = (userId, userName, currentReview) => {
 
   const renderItem = ({ item }) => <Image source={{ uri: item }} style={styleProfileCover.image} />;
 
-  const [followingCount, setFollowingCount] = useState(0);
+  // const [followingCount, setFollowingCount] = useState(0);
   const [followerCount, setFollowerCount] = useState(0);
-  useEffect(() => {
-    const followingCount = async () => {
-      try {
-        const response = await privateAPI.get(`friendRequest/getFriendRequest?userId=${userId}`);
-        const data = response.data.data;
-        if (data && data.followingList) {
-          setFollowingCount(data.followingList.length); // Set the count of following
-        }
-      } catch (error) {
-        console.log('Error fetching data:', error);
-      }
-    };
-  }, [followingCount]);
+  // useEffect(() => {
+  //   const followingCount = async () => {
+  //     try {
+  //       const response = await privateAPI.get(`friendRequest/getFriendRequest?userId=${userId}`);
+  //       const data = response.data.data;
+  //       if (data && data.followingList) {
+  //         setFollowingCount(data.followingList.length); // Set the count of following
+  //       }
+  //     } catch (error) {
+  //       console.log('Error fetching data:', error);
+  //     }
+  //   };
+  // }, [followingCount, userId]);
 
   useEffect(() => {
     const followerCount = async () => {
@@ -148,6 +148,7 @@ const ProfilePic = (userId, userName, currentReview) => {
           />
         ) : (
           <View
+          style={styles.profilePicContainer}
             style={{
               width: '100%',
               height: '100%',
@@ -556,11 +557,20 @@ const style = StyleSheet.create({
     width: responsiveWidth(10),
     height: responsiveHeight(4),
   },
+  skinToneImg: {
+    width: '100%',
+    height: '100%'
+  },
   textContainer: {
     width: responsiveWidth(40),
     height: responsiveHeight(4),
     marginLeft: responsiveWidth(2),
     justifyContent: 'center',
+  },
+  skinTone: {
+    color: 'black',
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: '500',
   },
 });
 
@@ -720,17 +730,13 @@ const BodyMeasurement = userId => {
                   <View style={style.iconContainer}>
                     <FastImage
                       source={Images.skin_tone_iconNew}
-                      style={{ width: '100%', height: '100%' }}
+                      style={style.skinToneImg}
                       resizeMode={FastImage.resizeMode.contain}
                     />
                   </View>
                   <View style={style.textContainer}>
                     <Text
-                      style={{
-                        color: 'black',
-                        fontSize: responsiveFontSize(2.2),
-                        fontWeight: '500',
-                      }}
+                      style={style.skinTone}
                     >
                       {skinTone}
                     </Text>

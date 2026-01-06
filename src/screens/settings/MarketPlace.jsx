@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View, ScrollView } from 'react-native';
+import { StyleSheet } from 'react-native';
 import React, { useContext } from 'react';
 import {
   responsiveFontSize,
@@ -7,35 +7,34 @@ import {
 } from 'react-native-responsive-dimensions';
 import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const MarketPlace = () => {
   const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext);
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
-      <View style={[styles.header, { backgroundColor }]}>
-        <Text style={[styles.headerText, { color: color }]}>Market Place</Text>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.headerText}>Market Place</Text>
       </View>
       <ScrollView contentContainerStyle={styles.scrollViewContainer}>
         <TouchableOpacity
-          style={[styles.option, { backgroundColor }]}
+          style={styles.option}
           onPress={() => navigation.navigate('MarketPlacePostByUser')}
         >
-          <Text style={[styles.optionText, { color: color }]}>Post Info</Text>
+          <Text style={styles.optionText}>Post Info</Text>
           <View style={styles.iconContainer}>
-            <Feather name="chevron-right" color={color} size={30} />
+            <Feather name="chevron-right" size={30} />
           </View>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.option, { backgroundColor }]}
+          style={styles.option}
           onPress={() => navigation.navigate('MarketPlaceRequest')}
         >
-          <Text style={[styles.optionText, { color: color }]}>Request</Text>
+          <Text style={styles.optionText}>Request</Text>
           <View style={styles.iconContainer}>
-            <Feather name="chevron-right" color={color} size={30} />
+            <Feather name="chevron-right" size={30} />
           </View>
         </TouchableOpacity>
       </ScrollView>
@@ -48,7 +47,6 @@ export default MarketPlace;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1c1c1c',
     padding: responsiveWidth(2),
   },
   header: {

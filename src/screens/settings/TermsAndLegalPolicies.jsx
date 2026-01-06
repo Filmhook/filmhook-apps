@@ -1,4 +1,4 @@
-import { Alert, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, StyleSheet } from 'react-native';
 import React from 'react';
 import {
   responsiveFontSize,
@@ -7,6 +7,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import { useNavigation } from '@react-navigation/native';
 import Feather from '@react-native-vector-icons/feather';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 const TermsAndLegalPolicies = () => {
   const navigation = useNavigation();
 

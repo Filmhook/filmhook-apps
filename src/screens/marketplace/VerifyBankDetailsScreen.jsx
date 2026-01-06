@@ -16,7 +16,7 @@ import axios from 'axios';
 import { TouchableOpacity } from 'react-native';
 import { responsiveWidth } from 'react-native-responsive-dimensions';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../state/redux/stepSlice'; 
+import { nextStep } from '../../state/redux/stepSlice';
 import { setStep } from '../../state/redux/stepSlice';
 import { useCallback } from 'react';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -88,26 +88,26 @@ const VerifyBankDetailsScreen = () => {
     return 'X'.repeat(acc.length - 4) + acc.slice(-4);
   };
 
-  const handleAccountNumberChange = text => {
-    // Remove any X from user input
-    const cleaned = text.replace(/X/g, '');
+  // const handleAccountNumberChange = text => {
+  //   // Remove any X from user input
+  //   const cleaned = text.replace(/X/g, '');
 
-    // If the user deletes all, reset
-    if (cleaned === '') {
-      setAccountNumber('');
-      return;
-    }
+  //   // If the user deletes all, reset
+  //   if (cleaned === '') {
+  //     setAccountNumber('');
+  //     return;
+  //   }
 
-    // If the user is typing new digit(s)
-    if (cleaned.length > accountNumber.length) {
-      // Append the last digit typed
-      const newDigit = cleaned.slice(-1);
-      setAccountNumber(accountNumber + newDigit);
-    } else {
-      // User is deleting
-      setAccountNumber(accountNumber.slice(0, -1));
-    }
-  };
+  //   // If the user is typing new digit(s)
+  //   if (cleaned.length > accountNumber.length) {
+  //     // Append the last digit typed
+  //     const newDigit = cleaned.slice(-1);
+  //     setAccountNumber(accountNumber + newDigit);
+  //   } else {
+  //     // User is deleting
+  //     setAccountNumber(accountNumber.slice(0, -1));
+  //   }
+  // };
 
   const validate = () => {
     const newErrors = {};
@@ -265,12 +265,12 @@ const VerifyBankDetailsScreen = () => {
   return (
     <SafeAreaProvider>
       <KeyboardAvoidingView
-        style={{ flex: 1, backgroundColor }}
+        style={[styles.textInputView, { backgroundColor }]}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 10}
       >
-        <View style={{ flex: 1, backgroundColor }}>
-          <View style={{ paddingVertical: 10 }}>
+        <View style={[styles.textInputView, { backgroundColor }]}>
+          <View style={styles.container2}>
             <FlatList
               ref={flatListRef}
               horizontal
@@ -309,10 +309,7 @@ const VerifyBankDetailsScreen = () => {
                 mode="outlined"
                 error={!!errors.beneficiaryName}
                 activeOutlineColor="#00A2E8"
-                style={{
-                  width: responsiveWidth(80),
-                  backgroundColor: 'lightgray',
-                }}
+                style={styles.beneficiaryName}
               />
               {errors.beneficiaryName && <Text style={styles.error}>{errors.beneficiaryName}</Text>}
             </View>
@@ -326,10 +323,7 @@ const VerifyBankDetailsScreen = () => {
                 mode="outlined"
                 error={!!errors.mobileNumber}
                 activeOutlineColor="#00A2E8"
-                style={{
-                  width: responsiveWidth(80),
-                  backgroundColor: 'lightgray',
-                }}
+                style={styles.beneficiaryName}
               />
               {errors.mobileNumber && <Text style={styles.error}>{errors.mobileNumber}</Text>}
             </View>
@@ -345,10 +339,7 @@ const VerifyBankDetailsScreen = () => {
                 mode="outlined"
                 error={!!errors.accountNumber}
                 activeOutlineColor="#00A2E8"
-                style={{
-                  width: responsiveWidth(80),
-                  backgroundColor: 'lightgray',
-                }}
+                style={styles.beneficiaryName}
               />
 
               {errors.accountNumber && <Text style={styles.error}>{errors.accountNumber}</Text>}
@@ -363,10 +354,7 @@ const VerifyBankDetailsScreen = () => {
                 mode="outlined"
                 error={!!errors.confirmAccountNumber}
                 activeOutlineColor="#00A2E8"
-                style={{
-                  width: responsiveWidth(80),
-                  backgroundColor: 'lightgray',
-                }}
+                style={styles.beneficiaryName}
               />
               {errors.confirmAccountNumber && (
                 <Text style={styles.error}>{errors.confirmAccountNumber}</Text>
@@ -374,7 +362,7 @@ const VerifyBankDetailsScreen = () => {
             </View>
 
             <View style={styles.ifscContainer}>
-              <View style={{ flex: 1 }}>
+              <View style={styles.textInputView}>
                 <TextInput
                   label="IFSC Code *"
                   value={ifscCode}
@@ -383,10 +371,7 @@ const VerifyBankDetailsScreen = () => {
                   autoCapitalize="characters"
                   error={!!errors.ifscCode}
                   activeOutlineColor="#00A2E8"
-                  style={{
-                    width: responsiveWidth(80),
-                    backgroundColor: 'lightgray',
-                  }}
+                  style={styles.beneficiaryName}
                 />
                 {errors.ifscCode && <Text style={styles.error}>{errors.ifscCode}</Text>}
               </View>
@@ -491,6 +476,10 @@ const styles = StyleSheet.create({
   },
   inputBox: {
     marginBottom: 15,
+  },
+  beneficiaryName: {
+    width: responsiveWidth(80),
+    backgroundColor: 'lightgray',
   },
   error: {
     color: 'red',
@@ -600,4 +589,10 @@ const styles = StyleSheet.create({
     color: '#00A2E8',
     fontWeight: 'bold',
   },
+  textInputView: {
+    flex: 1
+  },
+  container2: {
+    paddingVertical: 10
+  }
 });

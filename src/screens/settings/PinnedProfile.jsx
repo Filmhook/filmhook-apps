@@ -1,34 +1,31 @@
+import FastImage from '@d11/react-native-fast-image';
+import { useNavigation } from '@react-navigation/native';
 import { useContext, useEffect, useState } from 'react';
 import {
   Alert,
   FlatList,
   Image,
   StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
 } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-
-import FastImage from '@d11/react-native-fast-image';
-import { Images } from '../../constants/assetsImports';
-import privateAPI from '../../api/privateAPI';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { useNavigation } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import privateAPI from '../../api/privateAPI';
+import { Text, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const PinnedProfile = ({ onPress }) => {
   const [pinnedProfiles, setPinnedProfiles] = useState([]);
-  const { backgroundColor, color } = useContext(ThemeContext);
   const [size, setSize] = useState(0);
   // eslint-disable-next-line no-unused-vars
   const [error, setError] = useState('false')
 
   const navigation = useNavigation();
+   const { color } = useContext(ThemeContext);
 
   const fetchPinnedProfile = async () => {
     try {
@@ -87,9 +84,9 @@ const PinnedProfile = ({ onPress }) => {
         <TouchableOpacity
           onPress={() => navigation.navigate('ProfileRoot', { userId: item.pinProfileId })}
         >
-          <Text style={[styles.profileName, { color: color }]}>{item.userName}</Text>
+          <Text style={[styles.profileName]}>{item.userName}</Text>
         </TouchableOpacity>
-        <Text style={[styles.userTypeText, { color: color }]}>
+        <Text style={[styles.userTypeText]}>
           {item.userType}
         </Text>
         <TouchableOpacity
@@ -104,21 +101,22 @@ const PinnedProfile = ({ onPress }) => {
 
   return (
     <SafeAreaProvider
-      style={[styles.container, { backgroundColor }]}
     >
-      <View style={[styles.header, { backgroundColor, borderColor: color }]}>
-        <Text style={[styles.pinnedText, { color: color }]}>
-          Pinned Profile
-        </Text>
-        <Text style={[styles.sizeText, { color: color }]} >
-          {size}
-        </Text>
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <Text style={styles.pinnedText}>
+            Pinned Profile
+          </Text>
+          <Text style={styles.sizeText} >
+            {size}
+          </Text>
+        </View>
+        <FlatList
+          data={pinnedProfiles}
+          renderItem={renderProfile}
+          keyExtractor={item => item.toString()}
+        />
       </View>
-      <FlatList
-        data={pinnedProfiles}
-        renderItem={renderProfile}
-        keyExtractor={item => item.toString()}
-      />
     </SafeAreaProvider >
   );
 };
@@ -152,7 +150,6 @@ const styles = StyleSheet.create({
   },
   profileName: {
     fontSize: responsiveFontSize(2.5),
-    color: 'black',
     fontWeight: 'bold',
     width: responsiveWidth(60),
     textAlign: 'left',
@@ -164,7 +161,6 @@ const styles = StyleSheet.create({
     padding: responsiveWidth(3),
     borderWidth: 1,
     borderRadius: responsiveWidth(2),
-    backgroundColor: 'white',
     width: responsiveWidth(98),
     flexDirection: 'row',
     columnGap: responsiveWidth(55),
@@ -188,7 +184,6 @@ const styles = StyleSheet.create({
   },
   unpinBox: {
     position: 'absolute',
-    backgroundColor: 'black',
     padding: responsiveWidth(1.5),
     borderRadius: responsiveWidth(2),
     left: responsiveWidth(63),
@@ -196,7 +191,6 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    padding: responsiveWidth(2),
     alignItems: 'center',
   },
   pinnedText: {

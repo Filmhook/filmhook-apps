@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View, ScrollView } from 'react-native';
+import { StyleSheet} from 'react-native';
 import React, { useContext } from 'react';
 import {
   responsiveFontSize,
@@ -8,13 +8,14 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import Feather from '@react-native-vector-icons/feather';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const ShootingLocationSetting = () => {
   const navigation = useNavigation();
   const { backgroundColor, color } = useContext(ThemeContext);
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
       <View style={[styles.header, { backgroundColor }]}>
         <Text style={[styles.headerText, { color: color }]}>Shooting Location</Text>
       </View>

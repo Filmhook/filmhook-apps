@@ -1,7 +1,6 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { ImageBackground, Text, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ImageBackground,  Alert, StyleSheet } from 'react-native';
 import { Image } from 'react-native';
-import { View, TextInput } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   responsiveFontSize,
@@ -10,8 +9,8 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { CountryPicker } from 'react-native-country-codes-picker';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from '../../constants/assetsImports';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const AddSecondMobileNumber = () => {
   const [newPhoneNumber, setNewPhoneNumber] = useState('');
@@ -19,7 +18,6 @@ const AddSecondMobileNumber = () => {
   const [show, setShow] = useState(false);
   const [otp, setOtp] = useState('');
   const showOtpField = "false";
-  const { backgroundColor } = useContext(ThemeContext);
   const [phoneNumber, setPhoneNumber] = useState();
   const [code, setCode] = useState('');
 
@@ -72,8 +70,8 @@ const AddSecondMobileNumber = () => {
 
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
-      <View style={[styles.formContainer, { backgroundColor }]}>
+    <View style={styles.container}>
+      <View style={styles.formContainer}>
         <View style={styles.headerContainer}>
           <Image
             style={styles.imgContainer}
@@ -174,7 +172,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
     width: '100%',
     height: '100%',
   },
@@ -263,7 +260,6 @@ const styles = StyleSheet.create({
   },
   formContainer: {
     width: '100%',
-    backgroundColor: '#f5f5f5',
     borderRadius: responsiveWidth(5),
     justifyContent: 'center',
     alignItems: 'center',

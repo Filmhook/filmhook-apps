@@ -1,8 +1,8 @@
 import React, { useContext } from 'react';
-import { TouchableOpacity } from 'react-native';
-import { ScrollView, Text, StyleSheet, Linking } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 import { responsiveHeight } from 'react-native-responsive-dimensions';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TouchableOpacity } from '../../components/themed';
 
 const PromotionTerms = () => {
   const { backgroundColor, color } = useContext(ThemeContext);
@@ -111,7 +111,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: '#fff',
   },
   header: {
     fontSize: 24,

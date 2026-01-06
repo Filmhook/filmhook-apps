@@ -13,11 +13,7 @@ import {
   Modal,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   ToastAndroid,
-  TouchableOpacity,
-  View
 } from 'react-native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -28,6 +24,7 @@ import { shootingLocationServices } from '../../../src/hooks/services';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const RatingOverview = ({ reviewsData, ratingDistribution, renderStars }) => (
   <View style={styles.ratingOverview}>

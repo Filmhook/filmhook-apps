@@ -1,14 +1,11 @@
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ImageBackground,
-  Text,
-  TouchableOpacity,
   Alert,
   StyleSheet,
   ActivityIndicator,
+  Image
 } from 'react-native';
-import { Image } from 'react-native';
-import { View, TextInput } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   responsiveFontSize,
@@ -16,8 +13,8 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from '../../constants/assetsImports';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const Addmail = () => {
   const [addMail, setAddMail] = useState('');
@@ -31,7 +28,6 @@ const Addmail = () => {
     verifyOtp: false,
     verifyNewOtp: false,
   });
-  const { backgroundColor } = useContext(ThemeContext);
   const SendOtp = async () => {
     setLoading({ ...loading, sendOtp: true });
     try {
@@ -108,8 +104,8 @@ const Addmail = () => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
-      <View style={[styles.formContainer, { backgroundColor }]}>
+    <View style={styles.container}>
+      <View style={styles.formContainer}>
         <View style={styles.headerContainer}>
           <Image
             style={styles.filmhookLogo}
@@ -135,7 +131,7 @@ const Addmail = () => {
           >
             <TextInput
               style={styles.input}
-              placeholder="Enter secondary mail"
+              placeholder="Enter Secondary mail"
               placeholderTextColor="black"
               value={addMail}
               onChangeText={text => setAddMail(text)}
@@ -224,7 +220,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
     width: '100%',
     height: '100%',
   },
@@ -267,7 +262,6 @@ const styles = StyleSheet.create({
   },
   formContainer: {
     width: '100%',
-    backgroundColor: '#f5f5f5',
     borderRadius: responsiveWidth(5),
     justifyContent: 'center',
     alignItems: 'center',

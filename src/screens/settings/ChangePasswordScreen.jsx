@@ -1,16 +1,14 @@
-import React, { useContext, useState } from 'react';
-import { ImageBackground, Text, TouchableOpacity } from 'react-native';
-import { Image } from 'react-native';
-import { View, TextInput, Alert, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
+import React, { useState } from 'react';
+import { Alert, Image, ImageBackground, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useNavigation } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 
 
@@ -19,7 +17,6 @@ const ChangePasswordScreen = () => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const { backgroundColor } = useContext(ThemeContext);
 
   const handleChangePassword = async () => {
     try {
@@ -52,8 +49,8 @@ const ChangePasswordScreen = () => {
 
   return (
     <>
-      <View style={[styles.container, { backgroundColor }]}>
-        <View style={[styles.formContainer, { backgroundColor }]}>
+      <View style={styles.container}>
+        <View style={styles.formContainer}>
           <View style={styles.headerContainer}>
             <Image
               style={styles.image}
@@ -129,7 +126,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
     width: '100%',
     height: '100%',
   },
@@ -181,7 +177,6 @@ const styles = StyleSheet.create({
   },
   formContainer: {
     width: '100%',
-    backgroundColor: '#f5f5f5',
     borderRadius: responsiveWidth(5),
     justifyContent: 'center',
     alignItems: 'center',

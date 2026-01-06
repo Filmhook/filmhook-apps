@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View, ScrollView } from 'react-native';
+import { StyleSheet } from 'react-native';
 import React, { useContext } from 'react';
 import {
   responsiveFontSize,
@@ -8,6 +8,7 @@ import {
 import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const OptionItem = ({ title, onPress, color, backgroundColor }) => (
   <TouchableOpacity style={[styles.option, { backgroundColor }]} onPress={onPress}>
@@ -39,9 +40,9 @@ const Settings = () => {
   ];
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
-      <View style={[styles.header, { backgroundColor }]}>
-        <Text style={[styles.headerText, { color }]}>Settings</Text>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.headerText}>Settings</Text>
       </View>
       <ScrollView contentContainerStyle={styles.scrollViewContainer}>
         {options.map((option, index) => (
@@ -67,13 +68,11 @@ const styles = StyleSheet.create({
   header: {
     width: '100%',
     height: responsiveHeight(9),
-    backgroundColor: 'white',
     borderRadius: responsiveHeight(1),
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerText: {
-    color: 'black',
     fontSize: responsiveFontSize(3.5),
     fontWeight: '900',
   },

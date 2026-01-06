@@ -1,17 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useState } from 'react';
-import { ImageBackground, Text, TouchableOpacity } from 'react-native';
-import { Image } from 'react-native';
-import { View, TextInput, Alert, StyleSheet } from 'react-native';
-
+import { Alert, Image, ImageBackground, StyleSheet } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import { useNavigation } from '@react-navigation/native';
 import { Images } from '../../constants/assetsImports';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const DeleteAccountReason = () => {
   const [reason, setReason] = useState();
@@ -94,7 +92,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
     width: '100%',
     height: '100%',
   },

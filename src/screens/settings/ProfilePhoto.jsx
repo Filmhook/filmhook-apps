@@ -4,14 +4,12 @@ import { useNavigation } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
 import {
   StyleSheet,
-  Text,
-  TouchableOpacity,
-  View
 } from 'react-native';
 import { Images } from '../../../src/constants/assetsImports';
 import { UserServices } from '../../../src/hooks/services';
 import privateAPI from '../../api/privateAPI';
 import { getUserId } from '../../utils/utils';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 export default function Profilephoto() {
   const [userName, setUsername] = useState('');
@@ -173,7 +171,6 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   userName: {
-    color: 'black',
     fontSize: 20,
     fontWeight: 800,
     marginTop: 3
@@ -189,7 +186,6 @@ const styles = StyleSheet.create({
   },
 
   filmCodeText: {
-    color: 'black',
     fontWeight: '500',
     fontSize: 16,
     textAlign: 'center',

@@ -1,6 +1,7 @@
 import React from 'react';
-import { ScrollView, Text, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { responsiveHeight } from 'react-native-responsive-dimensions';
+import { ScrollView, Text } from '../../components/themed';
 
 const TermsofUse = () => {
   return (

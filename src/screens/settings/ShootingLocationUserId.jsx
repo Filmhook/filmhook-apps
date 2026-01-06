@@ -4,7 +4,7 @@ import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Easing, FlatList, ScrollView, StyleSheet, Text, TextInput, ToastAndroid, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Easing, FlatList, StyleSheet, ToastAndroid, } from 'react-native';
 import { Menu, MenuItem } from 'react-native-material-menu';
 import {
   responsiveFontSize,
@@ -14,6 +14,7 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const ShootingLocationUserId = ({ route }) => {
   const navigation = useNavigation();

@@ -1,7 +1,7 @@
 import React from 'react';
-import { TouchableOpacity } from 'react-native';
-import { ScrollView, Text, StyleSheet, Linking } from 'react-native';
+import { StyleSheet, Linking } from 'react-native';
 import { responsiveHeight } from 'react-native-responsive-dimensions';
+import { ScrollView, Text, TouchableOpacity } from '../../components/themed';
 
 const ShootingLocationRentalTerms = () => {
   const openEmail = email => {
@@ -122,7 +122,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: '#fff',
   },
   header: {
     fontSize: 24,

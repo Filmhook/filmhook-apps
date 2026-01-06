@@ -1,16 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, {  useEffect, useRef, useState } from 'react';
 import {
   Alert,
   FlatList,
   Image,
   PermissionsAndroid,
   StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
 } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
@@ -18,10 +15,9 @@ import privateAPI from '../../api/privateAPI';
 import Loader from '../../components/shared/Loader';
 
 import { Entypo } from '@react-native-vector-icons/entypo';
-import { TextInput } from 'react-native';
-import { Images } from '../../constants/assetsImports';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { Images } from '../../constants/assetsImports';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 const Map = () => {
   const mapViewRef = useRef(null);
   const [currentLocation, setCurrentLocation] = useState(null);
@@ -30,7 +26,6 @@ const Map = () => {
   const navigation = useNavigation();
   const [search, setSearch] = useState('');
   const [filteredSearch, setFilteredSearch] = useState([]);
-  const { backgroundColor, color } = useContext(ThemeContext);
   const [locationName, setLocationName] = useState('Fetching...');
 
   useEffect(() => {
@@ -174,7 +169,7 @@ const Map = () => {
 
     return (
       <TouchableOpacity
-        style={[styles.itemContainer, { backgroundColor }]}
+        style={styles.itemContainer}
         onPress={() =>
           navigation.navigate('ProfileRoot', {
             userId: item.userId,
@@ -201,17 +196,17 @@ const Map = () => {
         </View>
 
         <View style={styles.textContainer}>
-          <Text style={[styles.name, { color: color }]}>{item.userName}</Text>
+          <Text style={styles.name}>{item.userName}</Text>
 
           {isIndustryUser && item.professionNames[0] ? (
-            <Text style={[styles.role, { color: color }]}>{item.professionNames[0]}</Text>
+            <Text style={styles.role}>{item.professionNames[0]}</Text>
           ) : null}
 
-          {isPublicUser && <Text style={[styles.role, { color: color }]}>Public User</Text>}
+          {isPublicUser && <Text style={styles.role}>Public User</Text>}
         </View>
 
         <View style={styles.detailsContainer}>
-          <Text style={[styles.distance, { color: color }]}>
+          <Text style={styles.distance}>
             {item.distance} {item?.distanceUnit}
           </Text>
           <Text style={styles.rate}>{item.rate}---</Text>

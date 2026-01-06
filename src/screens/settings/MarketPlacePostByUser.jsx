@@ -1,12 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
   Image,
   StyleSheet,
   FlatList,
-  ScrollView,
-  TouchableOpacity,
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -16,6 +12,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const MarketPlacePostByUser = () => {
   const [marketPlaces, setMarketPlaces] = useState([]);
@@ -99,7 +96,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerT: {
-    color: 'black',
     fontSize: responsiveFontSize(3.5),
     fontWeight: '900',
   },
@@ -128,7 +124,6 @@ const styles = StyleSheet.create({
     borderRadius: 8
   },
   emptyText: {
-    color: 'black',
     textAlign: 'center'
   }
 });
