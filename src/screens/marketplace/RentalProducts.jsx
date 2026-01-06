@@ -11,6 +11,13 @@ import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 
+const RentalListHeader = ({ color }) => (
+  <View style={styles.headerContainer}>
+    <Text style={[styles.headerText, { color: color }]}>Products For Rental</Text>
+    <View style={styles.headerLine} />
+  </View>
+);
+
 const RentalProducts = ({ responseData, onLikeUpdate }) => {
   const navigation = useNavigation();
   const { backgroundColor, color } = useContext(ThemeContext);
@@ -61,11 +68,11 @@ const RentalProducts = ({ responseData, onLikeUpdate }) => {
             {item.fileOutputWebModel && item.fileOutputWebModel.length > 0 ? (
               <Image
                 source={{ uri: item.fileOutputWebModel[0].filePath }}
-                style={{ width: '100%', height: '100%', borderRadius: 8 }}
+                style={styles.image}
                 resizeMode="stretch"
               />
             ) : (
-              <Text style={{ color: color, textAlign: 'center' }}>Empty</Text>
+              <Text style={[styles.emptyText, { color: color, }]}>Empty</Text>
             )}
           </View>
         </TouchableOpacity>
@@ -87,19 +94,14 @@ const RentalProducts = ({ responseData, onLikeUpdate }) => {
   };
 
   return (
-    <View style={{ height: '87%' }}>
+    <View style={styles.group}>
       <FlatList
         data={responseData}
         renderItem={renderItem}
         keyExtractor={(item, index) => (item.id ? item.id.toString() : index.toString())}
         numColumns={2}
         contentContainerStyle={styles.container}
-        ListHeaderComponent={() => (
-          <View style={{ borderColor: '#ddd', padding: 10 }}>
-            <Text style={[styles.headerText, { color: color }]}>Products For Rental</Text>
-            <View style={styles.headerLine} />
-          </View>
-        )}
+        ListHeaderComponent={<RentalListHeader color={color} />}
         showsVerticalScrollIndicator={false}
         scrollEnabled={true}
       />
@@ -113,6 +115,10 @@ const styles = StyleSheet.create({
   container: {
     padding: 10,
   },
+  headerContainer: {
+    borderColor: '#ddd',
+    padding: 10,
+  },
   card: {
     backgroundColor: '#fff',
     borderRadius: 8,
@@ -121,6 +127,17 @@ const styles = StyleSheet.create({
     width: '45%',
     alignItems: 'center',
     elevation: 3,
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 8
+  },
+  group: {
+    height: '87%'
+  },
+  emptyText: {
+    textAlign: 'center'
   },
   heartIcon: {
     position: 'absolute',

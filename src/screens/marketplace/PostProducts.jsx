@@ -6,6 +6,7 @@ import {
   Alert,
   Image,
   ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -19,6 +20,7 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
+// import styles from 'react-native-gifted-chat/src/styles';
 
 export default function PostProdcuts() {
   const [CompanyName, setCompanyName] = useState('');
@@ -43,8 +45,8 @@ export default function PostProdcuts() {
       selectedId !== '' &&
       priceValue.trim() !== '' &&
       quantity > 0 &&
-      selectedImage !== null && 
-      selectedProductImage !== null 
+      selectedImage !== null &&
+      selectedProductImage !== null
     );
   };
 
@@ -160,37 +162,22 @@ export default function PostProdcuts() {
     RazorpayCheckout.open(options)
       .then(data => {
         // handle success
-        alert(`Success: ${data.razorpay_payment_id}`);
+        Alert.alert(`Success: ${data.razorpay_payment_id}`);
       })
       .catch(error => {
         // handle failure
         console.log(error);
-        alert(`Error: ${error.code} | ${error.description}`);
+        Alert.alert(`Error: ${error.code} | ${error.description}`);
       });
   };
 
   return (
     <ScrollView>
       <View
-        style={{
-          borderRadius: responsiveWidth(3),
-          margin: responsiveWidth(2),
-          backgroundColor: '#e0e3e6',
-          overflow: 'scroll',
-          paddingBottom: responsiveHeight(5),
-          elevation: 20,
-          width: responsiveWidth(90),
-          alignSelf: 'center',
-        }}
+        style={styles.container}
       >
         <Text
-          style={{
-            fontSize: responsiveFontSize(2.5),
-            fontWeight: 'bold',
-            alignSelf: 'center',
-            color: 'black',
-            padding: responsiveWidth(5),
-          }}
+          style={styles.productPostText}
         >
           Product Post
         </Text>
@@ -198,96 +185,45 @@ export default function PostProdcuts() {
           placeholder="Your Company Name"
           value={CompanyName}
           onChangeText={setCompanyName}
-          style={{
-            marginTop: responsiveHeight(1),
-            borderWidth: responsiveWidth(0.4),
-            //  borderColor: '#004242',
-            borderRadius: responsiveWidth(2),
-            padding: responsiveWidth(2),
-            overflow: 'scroll',
-            width: responsiveWidth(78),
-            alignSelf: 'center',
-          }}
+          style={styles.productName}
         />
         <TextInput
           placeholder="Your Product Name"
           value={ProductName}
           onChangeText={setProductName}
-          style={{
-            marginTop: responsiveHeight(1),
-            borderWidth: responsiveWidth(0.4),
-            //  borderColor: '#004242',
-            borderRadius: responsiveWidth(2),
-            padding: responsiveWidth(2),
-            overflow: 'scroll',
-            width: responsiveWidth(78),
-            alignSelf: 'center',
-          }}
+          style={styles.productName}
         />
         <TextInput
           placeholder="Your Product Description"
           multiline
           value={productDescription}
           onChangeText={setProductDescription}
-          style={{
-            marginTop: responsiveHeight(1),
-            borderWidth: responsiveWidth(0.4),
-            //  borderColor: '#004242',
-            borderRadius: responsiveWidth(2),
-            padding: responsiveWidth(2),
-            overflow: 'scroll',
-            width: responsiveWidth(78),
-            alignSelf: 'center',
-          }}
+          style={styles.productName}
         />
         <TextInput
           placeholder="Used Product or New Product"
           multiline
           value={productType}
           onChangeText={setProductType}
-          style={{
-            marginTop: responsiveHeight(1),
-            borderWidth: responsiveWidth(0.4),
-            //  borderColor: '#004242',
-            borderRadius: responsiveWidth(2),
-            padding: responsiveWidth(2),
-            overflow: 'scroll',
-            width: responsiveWidth(78),
-            alignSelf: 'center',
-          }}
+          style={styles.productName}
         />
         <RadioGroup
           radioButtons={radioButtons}
           onPress={setSelectedId}
           selectedId={selectedId}
           layout="row"
-          containerStyle={{
-            alignSelf: 'center',
-            marginTop: responsiveHeight(2),
-            width: responsiveWidth(82),
-          }}
+          containerStyle={styles.radioGroup}
         />
 
         <View
-          style={{
-            flexDirection: 'row',
-            marginTop: 10,
-            width: 320,
-            alignSelf: 'center',
-          }}
+          style={styles.countryCodeBox}
         >
           <TextInput
             placeholder="INR"
             value={selectedPriceType}
             onChangeText={setSelectedPriceType}
             editable={false}
-            style={{
-              borderWidth: responsiveWidth(0.4),
-              alignItems: 'center',
-              borderRadius: responsiveWidth(2),
-              height: responsiveHeight(5),
-              width: responsiveWidth(10),
-            }}
+            style={styles.countryCode}
           />
           <TouchableOpacity onPress={() => setQuantity(Math.max(quantity - 1, 1))}>
             <Text
@@ -303,15 +239,9 @@ export default function PostProdcuts() {
 
           <TextInput
             value={quantity.toString()}
-            onChangeText={text => setQuantity(parseInt(text) || 1)}
+            onChangeText={text => setQuantity(parseInt(text, 10) || 1)}
             keyboardType="numeric"
-            style={{
-              borderWidth: responsiveWidth(0.4),
-              alignItems: 'center',
-              borderRadius: responsiveWidth(2),
-              height: responsiveHeight(5),
-              width: responsiveWidth(10),
-            }}
+            style={styles.numericTextInput}
           />
 
           <TouchableOpacity onPress={() => setQuantity(quantity + 1)}>
@@ -333,15 +263,7 @@ export default function PostProdcuts() {
               value={priceValue}
               onChangeText={setPriceValue}
               keyboardType="numeric"
-              style={{
-                borderWidth: responsiveWidth(0.4),
-                //  / borderColor: '#004242',
-                borderRadius: 10,
-                padding: responsiveWidth(1),
-                overflow: 'scroll',
-                height: responsiveHeight(5.2),
-                width: responsiveWidth(45),
-              }}
+              style={styles.priceTextInput}
             />
           ) : (
             <TextInput
@@ -349,58 +271,17 @@ export default function PostProdcuts() {
               value={priceValue}
               onChangeText={setPriceValue}
               keyboardType="numeric"
-              style={{
-                borderWidth: responsiveWidth(0.4),
-                //  / borderColor: '#004242',
-                borderRadius: 10,
-                padding: responsiveWidth(1),
-                overflow: 'scroll',
-                height: responsiveHeight(5.2),
-                width: responsiveWidth(45),
-              }}
+              style={styles.priceTextInput}
             />
           )}
         </View>
-        {/* <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
-          <View style={{ alignSelf: 'center' }}>
-            {selectedImage && (
-              <Image
-                source={{ uri: selectedImage }}
-                style={{ width: 10, height: 200, }}
-                resizeMode="contain"
-              />
-            )}
-          </View>
-
-          <View style={{ alignSelf: 'center', }}>
-            {selectedProductImage  && (
-              <Image
-                source={{ uri: selectedProductImage }}
-                style={{ width: 100, height: 200, }}
-                resizeMode="contain"
-              />
-            )}
-          </View>
-        </View> */}
 
         <TouchableOpacity
           onPress={() => openImagePicker('logo')}
-          style={{
-            backgroundColor: '#3741f2',
-            borderRadius: responsiveWidth(2),
-            width: responsiveWidth(75),
-            alignSelf: 'center',
-            margin: responsiveWidth(2),
-          }}
+          style={styles.logoContainer}
         >
           <Text
-            style={{
-              color: 'white',
-              fontWeight: 'bold',
-              textAlign: 'center',
-              padding: responsiveWidth(2),
-              fontSize: responsiveFontSize(2),
-            }}
+            style={styles.logoText}
           >
             Select Your Logo
           </Text>
@@ -418,16 +299,10 @@ export default function PostProdcuts() {
             />
             <TouchableOpacity
               onPress={() => deleteImage('logo')}
-              style={{
-                width: responsiveWidth(13),
-                height: responsiveHeight(3),
-                backgroundColor: 'red',
-                left: responsiveWidth(65),
-                borderRadius: responsiveHeight(1),
-              }}
+              style={styles.deleteBox}
             >
               <Text
-                style={{ color: 'white', left: responsiveWidth(1.4), top: responsiveHeight(0.2) }}
+                style={styles.deleteText}
               >
                 Delete
               </Text>
@@ -437,22 +312,10 @@ export default function PostProdcuts() {
 
         <TouchableOpacity
           onPress={() => openImagePicker('productImage')}
-          style={{
-            backgroundColor: '#3741f2',
-            borderRadius: responsiveWidth(2),
-            width: responsiveWidth(75),
-            alignSelf: 'center',
-            margin: responsiveWidth(2),
-          }}
+          style={styles.logoContainer}
         >
           <Text
-            style={{
-              color: 'white',
-              fontWeight: 'bold',
-              textAlign: 'center',
-              padding: responsiveWidth(2),
-              fontSize: responsiveFontSize(2),
-            }}
+            style={styles.logoText}
           >
             Your Product Image
           </Text>
@@ -470,16 +333,10 @@ export default function PostProdcuts() {
             />
             <TouchableOpacity
               onPress={() => deleteImage('productImage')}
-              style={{
-                width: responsiveWidth(14),
-                height: responsiveHeight(3),
-                backgroundColor: 'red',
-                borderRadius: responsiveHeight(1),
-                left: responsiveWidth(65),
-              }}
+              style={styles.deleteBox}
             >
               <Text
-                style={{ color: 'white', left: responsiveWidth(1.9), top: responsiveHeight(0.2) }}
+                style={styles.deleteText}
               >
                 Delete
               </Text>
@@ -489,22 +346,10 @@ export default function PostProdcuts() {
 
         <TouchableOpacity
           onPress={postContent}
-          style={{
-            backgroundColor: '#3741f2',
-            borderRadius: responsiveWidth(2),
-            width: responsiveWidth(75),
-            alignSelf: 'center',
-            margin: responsiveWidth(2),
-          }}
+          style={styles.logoContainer}
         >
           <Text
-            style={{
-              color: 'white',
-              fontWeight: 'bold',
-              textAlign: 'center',
-              padding: responsiveWidth(2),
-              fontSize: responsiveFontSize(2),
-            }}
+            style={styles.logoText}
             disabled={!isFormValid()}
             onPress={makePayment}
           >
@@ -515,3 +360,92 @@ export default function PostProdcuts() {
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    borderRadius: responsiveWidth(3),
+    margin: responsiveWidth(2),
+    backgroundColor: '#e0e3e6',
+    overflow: 'scroll',
+    paddingBottom: responsiveHeight(5),
+    elevation: 20,
+    width: responsiveWidth(90),
+    alignSelf: 'center',
+  },
+  productName: {
+    marginTop: responsiveHeight(1),
+    borderWidth: responsiveWidth(0.4),
+    //  borderColor: '#004242',
+    borderRadius: responsiveWidth(2),
+    padding: responsiveWidth(2),
+    overflow: 'scroll',
+    width: responsiveWidth(78),
+    alignSelf: 'center',
+  },
+  priceTextInput: {
+    borderWidth: responsiveWidth(0.4),
+    borderRadius: 10,
+    padding: responsiveWidth(1),
+    overflow: 'scroll',
+    height: responsiveHeight(5.2),
+    width: responsiveWidth(45),
+  },
+  deleteBox: {
+    width: responsiveWidth(13),
+    height: responsiveHeight(3),
+    backgroundColor: 'red',
+    left: responsiveWidth(65),
+    borderRadius: responsiveHeight(1),
+  },
+  deleteText: {
+    color: 'white',
+    left: responsiveWidth(1.4),
+    top: responsiveHeight(0.2)
+  },
+  logoContainer: {
+    backgroundColor: '#3741f2',
+    borderRadius: responsiveWidth(2),
+    width: responsiveWidth(75),
+    alignSelf: 'center',
+    margin: responsiveWidth(2),
+  },
+  logoText: {
+    color: 'white',
+    fontWeight: 'bold',
+    textAlign: 'center',
+    padding: responsiveWidth(2),
+    fontSize: responsiveFontSize(2),
+  },
+  productPostText: {
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: 'bold',
+    alignSelf: 'center',
+    color: 'black',
+    padding: responsiveWidth(5),
+  },
+  radioGroup: {
+    alignSelf: 'center',
+    marginTop: responsiveHeight(2),
+    width: responsiveWidth(82),
+  },
+  countryCode: {
+    borderWidth: responsiveWidth(0.4),
+    alignItems: 'center',
+    borderRadius: responsiveWidth(2),
+    height: responsiveHeight(5),
+    width: responsiveWidth(10),
+  },
+  numericTextInput: {
+    borderWidth: responsiveWidth(0.4),
+    alignItems: 'center',
+    borderRadius: responsiveWidth(2),
+    height: responsiveHeight(5),
+    width: responsiveWidth(10),
+  },
+  countryCodeBox: {
+    flexDirection: 'row',
+    marginTop: 10,
+    width: 320,
+    alignSelf: 'center',
+  },
+})

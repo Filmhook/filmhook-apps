@@ -89,14 +89,14 @@ const Pricing = ({ navigation }) => {
     if (allValid) {
       dispatch(
         setEntireStepData({
-          step: 'pricingRequirements', 
+          step: 'pricingRequirements',
           data: {
             ...selectedFeatures,
           },
         }),
       );
     }
-  }, [selectedFeatures]);
+  }, [selectedFeatures, dispatch]);
 
   const toggleFeature = (categoryKey, feature) => {
     setSelectedFeatures(prev => {
@@ -188,8 +188,8 @@ const Pricing = ({ navigation }) => {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
-      <View style={{ paddingVertical: 10 }}>
+    <View style={[styles.boxContainer, { backgroundColor }]}>
+      <View style={styles.boxContainer2}>
         <FlatList
           ref={flatListRef}
           horizontal
@@ -341,6 +341,12 @@ const Pricing = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  boxContainer: {
+    flex: 1
+  },
+  boxContainer2: {
+    paddingVertical: 10
+  },
   container: {
     flex: 1,
     backgroundColor: 'white',

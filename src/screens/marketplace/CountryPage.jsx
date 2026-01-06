@@ -91,13 +91,7 @@ const CountryPage = ({ navigation }) => {
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'center',
-          alignItems: 'center',
-          columnGap: responsiveWidth(2.5),
-          marginTop: responsiveHeight(1),
-        }}
+        style={styles.mainContainer}
       >
         <View style={styles.searchBar}>
           <TextInput
@@ -140,7 +134,7 @@ const CountryPage = ({ navigation }) => {
               <TouchableOpacity
                 activeOpacity={0.6}
                 onPress={() => handleOnPress(item)}
-                style={[styles.box, { width: '100%', alignSelf: 'stretch', marginVertical: 3 }]}
+                style={styles.box}
               >
                 <Country
                   {...item}
@@ -158,6 +152,18 @@ const CountryPage = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  mainContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    columnGap: responsiveWidth(2.5),
+    marginTop: responsiveHeight(1),
+  },
+  box: {
+    width: '100%',
+    alignSelf: 'stretch',
+    marginVertical: 3
+  },
   container: {
     flex: 1,
     width: '100%',
@@ -166,13 +172,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   flatList: { width: '100%' },
-  flatlistContainer: {
-    flex: 1,
-    flexDirection: 'column',
-    alignItems: 'center',
-    width: '100%',
-    backgroundColor: 'red',
-  },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',

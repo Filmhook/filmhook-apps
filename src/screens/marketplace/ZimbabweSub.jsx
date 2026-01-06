@@ -18,6 +18,29 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 
+const IndustryList = ({ industry, logo, state }) => (
+  <ImageBackground
+    style={styles.inputContainer}
+    source={Images.Medium_B_User_Profile}
+    resizeMode="stretch"
+  >
+    <View style={styles.logowithText}>
+      <View style={styles.imageContainer}>
+        <ImageBackground
+          source={require('../../Assets/AllSearch_Icon_And_Fonts/Bg-IMG.webp')}
+          style={styles.imgbg}
+        >
+          <Image source={logo} style={styles.photo} />
+        </ImageBackground>
+        {/* <View style={styles.state}>
+      <Text style={styles.stateText}>{state}</Text>
+    </View> */}
+      </View>
+      <Text style={styles.title}>{industry}</Text>
+    </View>
+  </ImageBackground>
+);
+
 const ZimbabweSub = () => {
 
   const navigation = useNavigation();
@@ -29,29 +52,6 @@ const ZimbabweSub = () => {
       industry: 'ZOLLYWOOD',
     }
   ];
-
-  const IndustryList = ({ industry, logo, state }) => (
-    <ImageBackground
-      style={styles.inputContainer}
-      source={Images.Medium_B_User_Profile}
-      resizeMode="stretch"
-    >
-      <View style={styles.logowithText}>
-        <View style={styles.imageContainer}>
-          <ImageBackground
-            source={require('../../Assets/AllSearch_Icon_And_Fonts/Bg-IMG.webp')}
-            style={styles.imgbg}
-          >
-            <Image source={logo} style={styles.photo} />
-          </ImageBackground>
-          {/* <View style={styles.state}>
-        <Text style={styles.stateText}>{state}</Text>
-      </View> */}
-        </View>
-        <Text style={styles.title}>{industry}</Text>
-      </View>
-    </ImageBackground>
-  );
 
   const [select, setSelect] = useState(zimbabwe);
   const handleOnPress = item => {
@@ -67,17 +67,7 @@ const ZimbabweSub = () => {
     <View style={styles.container}>
       <View style={styles.searchBar}>
         <TextInput
-          style={{
-            borderRadius: responsiveWidth(2),
-            width: '86%',
-            textAlign: 'center',
-            margin: responsiveHeight(0.8),
-            backgroundColor: 'lightgray',
-            color: 'black',
-            fontSize: responsiveFontSize(2),
-            fontWeight: '400',
-            height: responsiveHeight(5.4),
-          }}
+          style={styles.searchTextInput}
           placeholder="Search..."
           value={search}
           onChangeText={text => setSearch(text)}
@@ -162,5 +152,16 @@ const styles = StyleSheet.create({
   imgbg: {
     width: responsiveWidth(16),
     height: responsiveHeight(8),
+  },
+  searchTextInput: {
+    borderRadius: responsiveWidth(2),
+    width: '86%',
+    textAlign: 'center',
+    margin: responsiveHeight(0.8),
+    backgroundColor: 'lightgray',
+    color: 'black',
+    fontSize: responsiveFontSize(2),
+    fontWeight: '400',
+    height: responsiveHeight(5.4),
   },
 });

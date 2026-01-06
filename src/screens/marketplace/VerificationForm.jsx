@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
   ActivityIndicator,
@@ -39,8 +39,8 @@ const VerificationForm = () => {
   const [gstVerified, setGstVerified] = useState(false);
   const [mobileVerified, setMobileVerified] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [isLoading, setIsLoading] = useState(false); 
-  const [isDataLoading, setIsDataLoading] = useState(true); 
+  const [isLoading, setIsLoading] = useState(false);
+  const [isDataLoading, setIsDataLoading] = useState(true);
 
   const {
     control,
@@ -84,8 +84,26 @@ const VerificationForm = () => {
   }, [reset]);
 
   // Save form data to AsyncStorage on every form field change (debounced)
-  const saveFormData = useCallback(
-    debounce(async data => {
+  // const saveFormData = useCallback(() => {
+  //   const debouncedSave = debounce(async (data) => {
+  //     try {
+  //       const existingData = await AsyncStorage.getItem('businessFormData');
+  //       const parsedData = existingData ? JSON.parse(existingData) : {};
+  //       const updatedData = {
+  //         ...parsedData,
+  //         step4: data,
+  //       };
+  //       await AsyncStorage.setItem('businessFormData', JSON.stringify(updatedData));
+  //     } catch (error) {
+  //       console.error('Failed to save form data to AsyncStorage:', error);
+  //       Alert.alert('Error', 'Failed to save form data');
+  //     }
+  //   }, 500);
+  //   return debouncedSave;
+  // }, []);
+
+  useEffect(() => {
+    const debouncedSave = debounce(async (data) => {
       try {
         const existingData = await AsyncStorage.getItem('businessFormData');
         const parsedData = existingData ? JSON.parse(existingData) : {};
@@ -98,13 +116,9 @@ const VerificationForm = () => {
         console.error('Failed to save form data to AsyncStorage:', error);
         Alert.alert('Error', 'Failed to save form data');
       }
-    }, 500),
-    [],
-  );
-
-  useEffect(() => {
-    saveFormData(formData);
-  }, [formData, saveFormData]);
+    }, 500);
+    debouncedSave(formData);
+  }, [formData]);
 
   const currentStep = 3;
   const handleStepPress = async (step, index) => {
@@ -172,7 +186,7 @@ const VerificationForm = () => {
         },
         gstVerification: {
           gstNumber: parsed.step4.gstNumber,
-          isVerifed: false, 
+          isVerifed: false,
         },
         userId,
       };
@@ -243,7 +257,7 @@ const VerificationForm = () => {
       <View
         style={[
           styles.container,
-          { backgroundColor, justifyContent: 'center', alignItems: 'center' },
+          backgroundColor
         ]}
       >
         <ActivityIndicator size="large" color={color} />
@@ -290,7 +304,7 @@ const VerificationForm = () => {
       {/* GST Number Row */}
       <Text style={[styles.labelT, { color }]}>GSTIN Number *</Text>
       <View style={styles.row}>
-        <View style={{ flex: 1 }}>
+        <View style={styles.container2}>
           <Controller
             control={control}
             name="gstNumber"
@@ -328,7 +342,7 @@ const VerificationForm = () => {
 
       {/* Submit Button with Loading State */}
       <Pressable
-        style={[styles.submitBtn, isLoading && { opacity: 0.7 }]}
+        style={[styles.submitBtn, isLoading && styles.submitButton]}
         onPress={handleSubmit(onSubmit)}
         disabled={isLoading}
       >
@@ -349,6 +363,11 @@ const styles = StyleSheet.create({
   container: {
     padding: 20,
     flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  container2: {
+    flex: 1
   },
   title: {
     fontSize: 18,
@@ -393,6 +412,14 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 6,
     alignItems: 'center',
+  },
+  submitButton: {
+    backgroundColor: 'green',
+    marginTop: 25,
+    padding: 14,
+    borderRadius: 6,
+    alignItems: 'center',
+    opacity: 0.7
   },
   submitBtnText: {
     color: 'white',

@@ -147,12 +147,12 @@ const MediaUploader = () => {
         <View style={styles.topIcons}>
           {!item.isVideo && (
             <TouchableOpacity onPress={() => handleEditImage(index)} style={styles.editImageIcon}>
-              <Text style={{ color: 'white' }}>Edit</Text>
+              <Text style={styles.editText}>Edit</Text>
             </TouchableOpacity>
           )}
 
           <TouchableOpacity onPress={() => handleRemove(index)} style={styles.removeImageIcon}>
-            <Text style={{ color: 'white' }}>X</Text>
+            <Text style={styles.editText}>X</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -245,6 +245,9 @@ const styles = StyleSheet.create({
   buttonContainer: {
     flexDirection: 'row',
     marginBottom: responsiveHeight(2),
+  },
+  editText: {
+    color: 'white'
   },
   iconWrapper: {
     padding: responsiveHeight(1),

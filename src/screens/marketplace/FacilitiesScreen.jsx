@@ -332,8 +332,8 @@ const FacilitiesScreen = ({ navigation }) => {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
-      <View style={{ paddingVertical: 10 }}>
+    <View style={[styles.containerBox, { backgroundColor }]}>
+      <View style={styles.container2} >
         <FlatList
           ref={flatListRef}
           horizontal
@@ -355,9 +355,9 @@ const FacilitiesScreen = ({ navigation }) => {
             offset: STEP_WIDTH * index,
             index,
           })}
-          initialScrollIndex={Math.max(currentStep - 1, 0)} // 👈 Add this line
-          snapToInterval={STEP_WIDTH} // 👈 Add this
-          decelerationRate="fast" // 👈 Add this
+          initialScrollIndex={Math.max(currentStep - 1, 0)} 
+          snapToInterval={STEP_WIDTH} 
+          decelerationRate="fast" 
           contentContainerStyle={{ paddingHorizontal: screenWidth / 2 - STEP_WIDTH / 2 }}
         />
       </View>
@@ -624,6 +624,12 @@ const styles = StyleSheet.create({
     marginTop: 15,
     marginBottom: 20,
   },
+  containerBox: {
+    flex: 1
+  },
+  container2: {
+    paddingVertical: 10
+  },
   headerTitle: {
     fontSize: 18,
     fontWeight: 'bold',
@@ -646,7 +652,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   disabledButton: {
-    backgroundColor: '#B0C4DE', 
+    backgroundColor: '#B0C4DE',
   },
   nextButtonText: {
     fontSize: 16,

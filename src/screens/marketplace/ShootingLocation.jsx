@@ -97,7 +97,7 @@ const ShootingLocationPage = () => {
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [isStartDate, setIsStartDate] = useState(true);
   const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [, setEndDate] = useState('');
   const handleStartDatePress = locationId => {
     setSelectedLocationId(locationId);
     setIsStartDate(true);
@@ -141,11 +141,11 @@ const ShootingLocationPage = () => {
 
   const color = colorAnimation.interpolate({
     inputRange: [0, 1],
-    outputRange: ['#FF0000', '#0000FF'], 
+    outputRange: ['#FF0000', '#0000FF'],
   });
 
   const handleConfirm = date => {
-    const formattedDate = date.toISOString().split('T')[0]; 
+    const formattedDate = date.toISOString().split('T')[0];
     const newLocationDates = { ...locationDates };
 
     if (isStartDate) {
@@ -163,18 +163,12 @@ const ShootingLocationPage = () => {
   return (
     <View style={styles.container}>
       <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'center',
-          alignItems: 'center',
-          columnGap: responsiveWidth(1),
-          marginTop: responsiveHeight(1),
-        }}
+        style={styles.boxContainer}
       >
         <View style={styles.searchBar}>
           <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
           <TextInput
-            style={[styles.input, { fontSize: 18 }]}
+            style={styles.input}
             placeholder="Search Locations"
             placeholderTextColor="gray"
             onChangeText={handleSearch}
@@ -195,23 +189,12 @@ const ShootingLocationPage = () => {
           style={styles.floatingButton}
         >
           <Animated.Text
-            style={{
-              color: color,
-              fontSize: responsiveFontSize(1.7),
-              fontWeight: 'bold',
-              width: responsiveWidth(20),
-              textAlign: 'center',
-            }}
+            style={[styles.listText, { color: color }]}
           >
             List New Property here!
           </Animated.Text>
           <View
-            style={{
-              height: responsiveHeight(5),
-              width: responsiveWidth(10),
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
+            style={styles.fastImg}
           >
             <FastImage
               source={Images.write_icon_148501_removebg}
@@ -224,11 +207,7 @@ const ShootingLocationPage = () => {
 
       <View>
         <View
-          style={{
-            justifyContent: 'center',
-            alignItems: 'center',
-            height: '95%',
-          }}
+          style={styles.bigContainer}
         >
           <FlatList
             data={Array.isArray(filteredData) ? filteredData : []}
@@ -251,7 +230,7 @@ const ShootingLocationPage = () => {
                         left: responsiveWidth(5),
                       }}
                     >
-                      <Text style={{ color: '#00A2E8', fontWeight: 'bold' }}>
+                      <Text style={styles.filmHookCode}>
                         {item.filmHookCode ? item.filmHookCode : 'N/A'}
                       </Text>
                     </View>
@@ -271,53 +250,26 @@ const ShootingLocationPage = () => {
                     }}
                   >
                     <Text
-                      style={{
-                        color: '#00A2E8',
-                        textDecorationLine: 'underline',
-                      }}
+                      style={styles.locationUrl}
                     >
                       {item.locationUrl}
                     </Text>
                   </TouchableOpacity>
-                  <Text style={{ color: 'red', fontWeight: '500' }}>Select your Booking Dates</Text>
+                  <Text style={styles.bookingText}>Select your Booking Dates</Text>
                   <View
-                    style={{
-                      flexDirection: 'row',
-                      marginTop: responsiveHeight(1),
-                      columnGap: responsiveWidth(1),
-                    }}
+                    style={styles.bookingDate}
                   >
                     <View
-                      style={{
-                        width: responsiveWidth(22.5),
-                        height: responsiveHeight(4),
-                        borderWidth: 1,
-                        borderRadius: responsiveWidth(3),
-                        borderColor: 'black',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                      }}
+                      style={styles.shootingLocationDiv}
                     >
                       <TouchableOpacity
                         onPress={() => handleStartDatePress(item.shootingLocationId)}
-                        style={{ flexDirection: 'row', alignItems: 'center' }}
+                        style={styles.startDate}
                       >
-                        {/* <Image
-                          source={Images.book}
-
-                          style={{
-                            width: responsiveWidth(5),
-                            height: responsiveHeight(2),
-                          }}
-                        />*/}
+                       
                         {locationDates[item.shootingLocationId]?.startDate && (
                           <Text
-                            style={{
-                              width: responsiveWidth(16),
-                              fontSize: responsiveFontSize(1.5),
-                              color: 'black',
-                              // bottom: responsiveHeight(1),
-                            }}
+                            style={styles.locationDates}
                           >
                             {locationDates[item.shootingLocationId].startDate}
                           </Text>
@@ -326,19 +278,11 @@ const ShootingLocationPage = () => {
                     </View>
 
                     <View
-                      style={{
-                        width: responsiveWidth(22.5),
-                        height: responsiveHeight(4),
-                        borderWidth: 1,
-                        borderRadius: responsiveWidth(3),
-                        borderColor: 'black',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                      }}
+                      style={styles.bookingNew}
                     >
                       <TouchableOpacity
                         onPress={() => handleEndDatePress(item.shootingLocationId)}
-                        style={{ flexDirection: 'row', alignItems: 'center' }}
+                        style={styles.endDate}
                       >
                         <Image
                           source={Images.BookingNew}
@@ -349,13 +293,7 @@ const ShootingLocationPage = () => {
                         />
                         {locationDates[item.shootingLocationId]?.endDate && (
                           <Text
-                            style={{
-                              width: responsiveWidth(16),
-                              height: responsiveHeight(4),
-                              fontSize: responsiveFontSize(1.5),
-                              color: 'black',
-                              top: responsiveFontSize(1),
-                            }}
+                            style={styles.locationDates2}
                           >
                             {locationDates[item.shootingLocationId].endDate}
                           </Text>
@@ -365,62 +303,27 @@ const ShootingLocationPage = () => {
                   </View>
 
                   <View
-                    style={{
-                      flexDirection: 'row',
-                      columnGap: responsiveWidth(5),
-                    }}
+                    style={styles.viewBox}
                   >
                     <Text
-                      style={{
-                        width: responsiveWidth(25),
-                        height: responsiveHeight(3),
-                        borderRadius: responsiveWidth(2),
-                        backgroundColor: '#616161',
-                        textAlign: 'center',
-                        textAlignVertical: 'center',
-                        marginTop: responsiveHeight(1),
-                        color: 'white',
-                        fontWeight: '800',
-                      }}
+                      style={styles.costItem}
                     >
                       ₹{item.cost}k/{item.hourMonthDay}
                     </Text>
 
                     <TouchableOpacity onPress={() => navigateToDetails(item)}>
                       <Text
-                        style={{
-                          width: responsiveWidth(18),
-                          height: responsiveHeight(5),
-                          borderRadius: responsiveWidth(3),
-                          backgroundColor: '#00A2E8',
-                          textAlign: 'center',
-                          textAlignVertical: 'center',
-                          marginTop: responsiveHeight(3),
-                          color: 'white',
-                          fontWeight: '800',
-                          fontSize: responsiveFontSize(2.3),
-                          right: responsiveHeight(2),
-                        }}
+                        style={styles.nextText}
                       >
                         Next
                       </Text>
                     </TouchableOpacity>
                   </View>
 
-                  {/* <Text
-                      style={{
-                        color: 'blue',
-                        width: responsiveWidth(40),
-                        right: responsiveWidth(45),
-                        fontWeight: '700',
-                        textDecorationLine: 'underline',
-                      }}>
-                      {item.refer}
-                    </Text> */}
                 </View>
               </View>
             )}
-            keyExtractor={item => item.shootingLocationId.toString()} // Ensure unique key
+            keyExtractor={item => item.shootingLocationId.toString()}
           />
         </View>
       </View>
@@ -436,7 +339,7 @@ const ShootingLocationPage = () => {
         mode="date"
         onConfirm={handleConfirm}
         onCancel={() => setDatePickerVisibility(false)}
-        minimumDate={!isStartDate && startDate ? new Date(startDate) : undefined} // Set minimumDate to startDate for end date picker
+        minimumDate={!isStartDate && startDate ? new Date(startDate) : undefined}
       />
     </View>
   );
@@ -445,6 +348,13 @@ const ShootingLocationPage = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  boxContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    columnGap: responsiveWidth(1),
+    marginTop: responsiveHeight(1),
   },
   floatingButton: {
     borderRadius: responsiveWidth(2),
@@ -455,15 +365,72 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '30%',
   },
+  endDate: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  nextText: {
+    width: responsiveWidth(18),
+    height: responsiveHeight(5),
+    borderRadius: responsiveWidth(3),
+    backgroundColor: '#00A2E8',
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    marginTop: responsiveHeight(3),
+    color: 'white',
+    fontWeight: '800',
+    fontSize: responsiveFontSize(2.3),
+    right: responsiveHeight(2),
+  },
   floatingButtonIcon: {
     height: responsiveHeight(4),
     width: responsiveWidth(9),
+  },
+  viewBox: {
+    flexDirection: 'row',
+    columnGap: responsiveWidth(5),
+  },
+  costItem: {
+    width: responsiveWidth(25),
+    height: responsiveHeight(3),
+    borderRadius: responsiveWidth(2),
+    backgroundColor: '#616161',
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    marginTop: responsiveHeight(1),
+    color: 'white',
+    fontWeight: '800',
+  },
+  bigContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '95%',
   },
   imageStyle: {
     width: responsiveWidth(43),
     height: responsiveHeight(20),
     resizeMode: 'stretch',
     borderRadius: responsiveWidth(5),
+  },
+  filmHookCode: {
+    color: '#00A2E8',
+    fontWeight: 'bold'
+  },
+  bookingNew: {
+    width: responsiveWidth(22.5),
+    height: responsiveHeight(4),
+    borderWidth: 1,
+    borderRadius: responsiveWidth(3),
+    borderColor: 'black',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  locationDates2: {
+    width: responsiveWidth(16),
+    height: responsiveHeight(4),
+    fontSize: responsiveFontSize(1.5),
+    color: 'black',
+    top: responsiveFontSize(1),
   },
   searchBar: {
     flexDirection: 'row',
@@ -475,11 +442,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     backgroundColor: 'lightgray',
   },
+  fastImg: {
+    height: responsiveHeight(5),
+    width: responsiveWidth(10),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   icon: {
     marginRight: responsiveWidth(2),
   },
   input: {
     color: 'black',
+    fontSize: 18
   },
   itemContainerDetails: {
     width: responsiveWidth(45),
@@ -501,12 +475,49 @@ const styles = StyleSheet.create({
     marginBottom: responsiveHeight(1),
     color: 'black',
   },
+  locationUrl: {
+    color: '#00A2E8',
+    textDecorationLine: 'underline',
+  },
+  bookingText: {
+    color: 'red',
+    fontWeight: '500'
+  },
+  bookingDate: {
+    flexDirection: 'row',
+    marginTop: responsiveHeight(1),
+    columnGap: responsiveWidth(1),
+  },
+  shootingLocationDiv: {
+    width: responsiveWidth(22.5),
+    height: responsiveHeight(4),
+    borderWidth: 1,
+    borderRadius: responsiveWidth(3),
+    borderColor: 'black',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  startDate: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  locationDates: {
+    width: responsiveWidth(16),
+    fontSize: responsiveFontSize(1.5),
+    color: 'black',
+  },
   chatIconContainer: {
     backgroundColor: 'white',
     borderRadius: responsiveWidth(2),
     padding: 8,
     elevation: 5,
     shadowColor: '#000',
+  },
+  listText: {
+    fontSize: responsiveFontSize(1.7),
+    fontWeight: 'bold',
+    width: responsiveWidth(20),
+    textAlign: 'center',
   },
 });
 

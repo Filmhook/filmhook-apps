@@ -4,7 +4,6 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Dimensions,
   FlatList,
   Image,
   Linking,
@@ -15,7 +14,6 @@ import {
   TextInput,
   ToastAndroid,
   TouchableOpacity,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { Calendar } from 'react-native-calendars';
@@ -34,7 +32,37 @@ import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
-const { width } = Dimensions.get('window');
+// const { width } = Dimensions.get('window');
+
+const Section = ({ title, data }) => {
+  const visibleItems = data.filter(item => {
+    if (Array.isArray(item.value)) {
+      return item.value.length > 0;
+    }
+    return !!item.value;
+  });
+
+  if (visibleItems.length === 0) return null;
+
+  return (
+    <>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      <View style={styles.section}>
+        {visibleItems.map((item, index) => (
+          <View key={index} style={styles.row}>
+            <View style={styles.labelContainer}>
+              <MaterialIcons name={item.icon} size={18} color="#00A2E8" style={styles.icon} />
+              <Text style={styles.label}>{item.label}</Text>
+            </View>
+            <Text style={styles.value}>
+              {Array.isArray(item.value) ? item.value.join(', ') : String(item.value)}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </>
+  );
+};
 
 const ShootingLocationCardFullView = () => {
   const navigation = useNavigation();
@@ -127,15 +155,15 @@ const ShootingLocationCardFullView = () => {
     setModalVisible(true);
   };
 
-  const closeReviewModal = () => {
-    setIsEditing(false);
-    setEditingReviewId(null);
-    setExistingFiles([]);
-    setRating(0);
-    setReviewText('');
-    setSelectedImages([]);
-    setDeletedFileIds([]); 
-  };
+  // const closeReviewModal = () => {
+  //   setIsEditing(false);
+  //   setEditingReviewId(null);
+  //   setExistingFiles([]);
+  //   setRating(0);
+  //   setReviewText('');
+  //   setSelectedImages([]);
+  //   setDeletedFileIds([]);
+  // };
 
   useEffect(() => {
     const getCurrentUser = async () => {
@@ -277,17 +305,17 @@ const ShootingLocationCardFullView = () => {
 
   const imagesArray = imageUrls ? (Array.isArray(imageUrls) ? imageUrls : [imageUrls]) : [];
 
-  let propertyTypeLabel = '';
+  // let propertyTypeLabel = '';
 
-  if (locationDetails.entireProperty && locationDetails.singleProperty) {
-    propertyTypeLabel = 'Entire Property & Single Property';
-  } else if (locationDetails.entireProperty) {
-    propertyTypeLabel = 'Entire Property';
-  } else if (locationDetails.singleProperty) {
-    propertyTypeLabel = 'Single Property';
-  } else {
-    propertyTypeLabel = 'N/A';
-  }
+  // if (locationDetails.entireProperty && locationDetails.singleProperty) {
+  //   propertyTypeLabel = 'Entire Property & Single Property';
+  // } else if (locationDetails.entireProperty) {
+  //   propertyTypeLabel = 'Entire Property';
+  // } else if (locationDetails.singleProperty) {
+  //   propertyTypeLabel = 'Single Property';
+  // } else {
+  //   propertyTypeLabel = 'N/A';
+  // }
   const { backgroundColor, color, borderColor } = useContext(ThemeContext);
 
   const facilities = [
@@ -368,36 +396,6 @@ const ShootingLocationCardFullView = () => {
     { label: 'Industrial Style', value: industrial, icon: 'factory' },
     { label: 'Traditional Style', value: traditional, icon: 'house' },
   ];
-
-  const Section = ({ title, data }) => {
-    const visibleItems = data.filter(item => {
-      if (Array.isArray(item.value)) {
-        return item.value.length > 0;
-      }
-      return !!item.value;
-    });
-
-    if (visibleItems.length === 0) return null;
-
-    return (
-      <>
-        <Text style={styles.sectionTitle}>{title}</Text>
-        <View style={styles.section}>
-          {visibleItems.map((item, index) => (
-            <View key={index} style={styles.row}>
-              <View style={styles.labelContainer}>
-                <MaterialIcons name={item.icon} size={18} color="#00A2E8" style={styles.icon} />
-                <Text style={styles.label}>{item.label}</Text>
-              </View>
-              <Text style={styles.value}>
-                {Array.isArray(item.value) ? item.value.join(', ') : String(item.value)}
-              </Text>
-            </View>
-          ))}
-        </View>
-      </>
-    );
-  };
 
   const [availableDates, setAvailableDates] = useState([]);
 
@@ -524,7 +522,7 @@ const ShootingLocationCardFullView = () => {
         ? 'api/shooting-location/updateReview'
         : 'api/shooting-location/review';
 
-     await privateAPI({
+      await privateAPI({
         method: isEditing ? 'PUT' : 'POST',
         url: endpoint,
         data: formData,
@@ -545,7 +543,7 @@ const ShootingLocationCardFullView = () => {
       setIsEditing(false);
       setEditingReviewId(null);
       setExistingFiles([]);
-      setDeletedFileIds([]); 
+      setDeletedFileIds([]);
       await fetchReviews();
     } catch (error) {
       console.error('Error submitting review:', error);
@@ -566,7 +564,7 @@ const ShootingLocationCardFullView = () => {
       setReviewText(reviewToEdit.reviewText);
       setExistingFiles(reviewToEdit.files ? [...reviewToEdit.files] : []);
       setSelectedImages([]);
-      setDeletedFileIds([]); 
+      setDeletedFileIds([]);
       setIsEditing(true);
       setEditingReviewId(reviewId);
       openReviewModal();
@@ -616,7 +614,7 @@ const ShootingLocationCardFullView = () => {
     ]);
   };
 
-  const { width } = useWindowDimensions();
+  // const { width } = useWindowDimensions();
 
   const renderStars = (rating, size) => {
     const stars = [];
@@ -636,8 +634,8 @@ const ShootingLocationCardFullView = () => {
           key={i}
           name={iconName}
           size={size}
+          style={styles.starts}
           color="#FFD700"
-          style={{ marginHorizontal: 2 }}
         />,
       );
     }
@@ -665,32 +663,12 @@ const ShootingLocationCardFullView = () => {
     { stars: 1, percentage: reviewsData.oneStarPercentage / 100 },
   ];
 
-  const RatingOverview = () => (
-    <View style={styles.ratingOverview}>
-      <View style={styles.ratingLeft}>
-        <Text style={styles.ratingScore}>{reviewsData.averageRating}</Text>
-        <View style={styles.starsOverview}>{renderStars(4)}</View>
-        <Text style={styles.reviewTotal}>({reviewsData.totalReviews})</Text>
-      </View>
-
-      <View style={styles.ratingRight}>
-        {ratingDistribution.map((item, index) => (
-          <View key={index} style={styles.ratingBar}>
-            <View style={styles.barBackground}>
-              <View style={[styles.barFill, { width: `${item.percentage * 100}%` }]} />
-            </View>
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-
   const renderReview = ({ item }) => {
     const isOwnReview = currentUserId && item.userId === currentUserId;
     const isDeleting = deletingReviewId === item.id;
 
     return (
-      <View style={[styles.reviewCard, isDeleting && { opacity: 0.5 }]}>
+      <View style={[styles.reviewCard, isDeleting && styles.reviewCard2]}>
         <View style={styles.reviewCardHeader}>
           <View style={styles.userInfoRow}>
             <View style={styles.avatarContainer}>
@@ -756,64 +734,38 @@ const ShootingLocationCardFullView = () => {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor }}>
+    <ScrollView style={[styles.container2, backgroundColor]}>
       {/* Image/Video Carousel Section - Keeping your existing code */}
       <View>
-        {imagesArray.length > 1 ? // <Carousel
-        //   data={imagesArray}
-        //   renderItem={({ item }) => {
-        //     const isVideo = item.toLowerCase().endsWith('.mp4');
+        {imagesArray.length > 1 ?
+          null : imagesArray[0]?.toLowerCase().endsWith('.webm') ? (
+            <View style={styles.videoContainer}>
+              <Video
+                style={styles.video}
+                source={{ uri: imagesArray[0] }}
+                resizeMode="cover"
+                repeat
+                muted={false}
+                controls={false}
+                paused={paused}
+                onPress={() => setShowControls(!showControls)}
+              />
 
-        //     return isVideo ? (
-        //       <Video
-        //         source={{ uri: item }}
-        //         style={{ width, height: 250 }}
-        //         resizeMode="cover"
-        //         repeat
-        //         muted
-        //       />
-        //     ) : (
-        //       <FastImage
-        //         source={{ uri: item }}
-        //         style={{ width, height: 250 }}
-        //         resizeMode={FastImage.resizeMode.cover}
-        //       />
-        //     );
-        //   }}
-        //   sliderWidth={width}
-        //   itemWidth={width}
-        //   loop
-        //   autoplay
-        //   dotStyle={{ display: imagesArray.length > 1 ? 'flex' : 'none' }}
-        // />
-        null : imagesArray[0]?.toLowerCase().endsWith('.webm') ? (
-          <View style={{ position: 'relative' }}>
-            <Video
+              {showControls && (
+                <View style={styles.customControls}>
+                  <TouchableOpacity onPress={() => setPaused(!paused)} style={styles.playButton}>
+                    <FontAwesome5 name={paused ? 'play' : 'pause'} size={30} color="white" />
+                  </TouchableOpacity>
+                </View>
+              )}
+            </View>
+          ) : (
+            <FastImage
               source={{ uri: imagesArray[0] }}
-              style={{ width, height: 250 }}
-              resizeMode="cover"
-              repeat
-              muted={false}
-              controls={false}
-              paused={paused}
-              onPress={() => setShowControls(!showControls)}
+              style={styles.videoImages}
+              resizeMode={FastImage.resizeMode.cover}
             />
-
-            {showControls && (
-              <View style={styles.customControls}>
-                <TouchableOpacity onPress={() => setPaused(!paused)} style={styles.playButton}>
-                  <FontAwesome5 name={paused ? 'play' : 'pause'} size={30} color="white" />
-                </TouchableOpacity>
-              </View>
-            )}
-          </View>
-        ) : (
-          <FastImage
-            source={{ uri: imagesArray[0] }}
-            style={{ width, height: 250 }}
-            resizeMode={FastImage.resizeMode.cover}
-          />
-        )}
+          )}
 
         {imagesArray.length > 1 && (
           <TouchableOpacity style={styles.optionsButton} onPress={() => setModalVisible(true)}>
@@ -824,182 +776,155 @@ const ShootingLocationCardFullView = () => {
 
       {/* Property Info Section - Keeping your existing code */}
       <View
-        style={{
-          padding: 16,
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
+        style={styles.propertyInfoBox}
       >
-        <View style={{ flex: 1, paddingRight: 8 }}>
+        <View style={styles.propertyInfoBox2}>
           <Text
-            style={{
-              fontSize: 22,
-              fontWeight: 'bold',
-              color,
-              flexShrink: 1,
-            }}
+            style={[styles.propertyName, color]}
             numberOfLines={2}
           >
             {isOutdoor ? typeLocation : propertyName}
           </Text>
 
           {!isOutdoor && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
-              <Text style={{ fontSize: 14, fontWeight: 'bold', color }}>Owner: </Text>
-              <Text style={{ fontSize: 14, color: '#00A2E8' }}>
+            <View style={styles.outDoorSection}>
+              <Text style={[styles.ownerText, color]}>Owner: </Text>
+              <Text style={styles.name}>
                 {firstName} {middleName} {lastName}
               </Text>
             </View>
           )}
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text style={{ fontSize: 16, fontWeight: 'bold', color }}>Rating</Text>
+        <View style={styles.ratingBox}>
+          <Text style={[styles.ratingText, color]}>Rating</Text>
           <View
-            style={{
-              backgroundColor: 'black',
-              borderRadius: 15,
-              width: responsiveWidth(15),
-              height: responsiveHeight(3),
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: 8,
-            }}
+            style={styles.starDiv}
           >
-            <Text style={{ fontSize: 16, fontWeight: 'bold', color: 'white' }}>⭐</Text>
+            <Text style={styles.starText2}>⭐</Text>
           </View>
         </View>
       </View>
 
       {/* Availability Section - Keeping your existing code */}
-      {!isOutdoor && (
-        <View style={{ paddingHorizontal: 16 }}>
-          <Text
-            style={{
-              color: '#333',
-              fontSize: 20,
-              fontWeight: 'bold',
-              marginBottom: 8,
-            }}
-          >
-            Shooting Location Availability
-          </Text>
-          <Text
-            style={{
-              color: '#333',
-              fontSize: 16,
-              fontWeight: 'bold',
-            }}
-          >
-            Start Date: {formatDate(availabilityStartDate)}
-          </Text>
-          <Text
-            style={{
-              color: '#333',
-              fontSize: 16,
-              fontWeight: 'bold',
-            }}
-          >
-            End Date: {formatDate(availabilityEndDate)}
-          </Text>
-        </View>
-      )}
+      {
+        !isOutdoor && (
+          <View style={styles.outDoorDiv}>
+            <Text
+              style={styles.shootingLocationText}
+            >
+              Shooting Location Availability
+            </Text>
+            <Text
+              style={styles.startDate}
+            >
+              Start Date: {formatDate(availabilityStartDate)}
+            </Text>
+            <Text
+              style={styles.startDate}
+            >
+              End Date: {formatDate(availabilityEndDate)}
+            </Text>
+          </View>
+        )
+      }
 
       {/* Date Selection - Keeping your existing code */}
-      {!isOutdoor && (
-        <View style={[styles.container, { backgroundColor }]}>
-          <View style={[styles.dateContainer, { borderColor }]}>
-            <TouchableOpacity style={styles.dateBox} onPress={() => setShowCheckIn(true)}>
-              <Text style={styles.label}>Check-IN</Text>
-              <View style={styles.inputBox}>
-                <FontAwesome5 name="calendar" size={16} color="black" />
-                <Text style={styles.dateText}>
-                  {checkInDate ? ` ${checkInDate.toDateString()}` : 'Select Check-IN'}
-                </Text>
-              </View>
-            </TouchableOpacity>
+      {
+        !isOutdoor && (
+          <View style={[styles.container2, { backgroundColor }]}>
+            <View style={[styles.dateContainer, { borderColor }]}>
+              <TouchableOpacity style={styles.dateBox} onPress={() => setShowCheckIn(true)}>
+                <Text style={styles.label}>Check-IN</Text>
+                <View style={styles.inputBox}>
+                  <FontAwesome5 name="calendar" size={16} color="black" />
+                  <Text style={styles.dateText}>
+                    {checkInDate ? ` ${checkInDate.toDateString()}` : 'Select Check-IN'}
+                  </Text>
+                </View>
+              </TouchableOpacity>
 
-            <View style={styles.separator} />
+              <View style={styles.separator} />
 
-            <TouchableOpacity style={styles.dateBox} onPress={() => setShowCheckOut(true)}>
-              <Text style={styles.label}>Check-OUT</Text>
-              <View style={styles.inputBox}>
-                <FontAwesome5 name="calendar" size={16} color="black" />
-                <Text style={styles.dateText}>
-                  {checkOutDate ? ` ${checkOutDate.toDateString()}` : 'Select Check-OUT'}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </View>
+              <TouchableOpacity style={styles.dateBox} onPress={() => setShowCheckOut(true)}>
+                <Text style={styles.label}>Check-OUT</Text>
+                <View style={styles.inputBox}>
+                  <FontAwesome5 name="calendar" size={16} color="black" />
+                  <Text style={styles.dateText}>
+                    {checkOutDate ? ` ${checkOutDate.toDateString()}` : 'Select Check-OUT'}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            </View>
 
-          <Modal
-            visible={showCheckIn}
-            transparent
-            animationType="slide"
-            onRequestClose={() => setShowCheckIn(false)}
-          >
-            <View style={styles.modalOverlay}>
-              <View style={styles.modalContent}>
-                <Calendar
-                  markedDates={markedDates}
-                  onDayPress={day => {
-                    const dateStr = day.dateString;
-                    if (availableDates.includes(dateStr)) {
-                      setCheckInDate(new Date(dateStr));
-                      setShowCheckIn(false);
-                      if (checkOutDate && new Date(dateStr) > checkOutDate) {
-                        setCheckOutDate(new Date(dateStr));
+            <Modal
+              visible={showCheckIn}
+              transparent
+              animationType="slide"
+              onRequestClose={() => setShowCheckIn(false)}
+            >
+              <View style={styles.modalOverlay}>
+                <View style={styles.modalContent}>
+                  <Calendar
+                    markedDates={markedDates}
+                    onDayPress={day => {
+                      const dateStr = day.dateString;
+                      if (availableDates.includes(dateStr)) {
+                        setCheckInDate(new Date(dateStr));
+                        setShowCheckIn(false);
+                        if (checkOutDate && new Date(dateStr) > checkOutDate) {
+                          setCheckOutDate(new Date(dateStr));
+                        }
+                      } else {
+                        Alert.alert(
+                          'Information',
+                          'The shooting location availability has not been updated by the owner yet.',
+                        );
                       }
-                    } else {
-                      Alert.alert(
-                        'Information',
-                        'The shooting location availability has not been updated by the owner yet.',
-                      );
-                    }
-                  }}
-                />
-                <TouchableOpacity onPress={() => setShowCheckIn(false)} style={styles.closeButton}>
-                  <Text style={styles.closeButtonText}>Close</Text>
-                </TouchableOpacity>
+                    }}
+                  />
+                  <TouchableOpacity onPress={() => setShowCheckIn(false)} style={styles.closeButton}>
+                    <Text style={styles.closeButtonText}>Close</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-            </View>
-          </Modal>
+            </Modal>
 
-          <Modal
-            visible={showCheckOut}
-            transparent
-            animationType="slide"
-            onRequestClose={() => setShowCheckOut(false)}
-          >
-            <View style={styles.modalOverlay}>
-              <View style={styles.modalContent}>
-                <Calendar
-                  markedDates={markedDates}
-                  minDate={checkInDate ? checkInDate.toISOString().split('T')[0] : undefined}
-                  onDayPress={day => {
-                    const dateStr = day.dateString;
-                    if (availableDates.includes(dateStr)) {
-                      setCheckOutDate(new Date(dateStr));
-                      setShowCheckOut(false);
-                    } else {
-                      Alert.alert('Unavailable', 'This date is already booked.');
-                    }
-                  }}
-                />
-                <TouchableOpacity onPress={() => setShowCheckOut(false)} style={styles.closeButton}>
-                  <Text style={styles.closeButtonText}>Close</Text>
-                </TouchableOpacity>
+            <Modal
+              visible={showCheckOut}
+              transparent
+              animationType="slide"
+              onRequestClose={() => setShowCheckOut(false)}
+            >
+              <View style={styles.modalOverlay}>
+                <View style={styles.modalContent}>
+                  <Calendar
+                    markedDates={markedDates}
+                    minDate={checkInDate ? checkInDate.toISOString().split('T')[0] : undefined}
+                    onDayPress={day => {
+                      const dateStr = day.dateString;
+                      if (availableDates.includes(dateStr)) {
+                        setCheckOutDate(new Date(dateStr));
+                        setShowCheckOut(false);
+                      } else {
+                        Alert.alert('Unavailable', 'This date is already booked.');
+                      }
+                    }}
+                  />
+                  <TouchableOpacity onPress={() => setShowCheckOut(false)} style={styles.closeButton}>
+                    <Text style={styles.closeButtonText}>Close</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-            </View>
-          </Modal>
-        </View>
-      )}
+            </Modal>
+          </View>
+        )
+      }
 
       {/* Property Details - Keeping your existing code */}
-      <View style={{ paddingHorizontal: 16 }}>
-        <View style={{ marginTop: 8 }}>
-          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#00A2E8', padding: 11 }}>
+      <View style={styles.propertyDetailsBox}>
+        <View style={styles.locationBox}>
+          <Text style={styles.locationText}>
             Location Type
           </Text>
         </View>
@@ -1007,37 +932,24 @@ const ShootingLocationCardFullView = () => {
         {isOutdoor && locationLink && (
           <TouchableOpacity
             onPress={() => Linking.openURL(locationLink)}
-            style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}
+            style={styles.outdoorTouch}
           >
-            <FontAwesome5 name="link" size={16} color="#00A2E8" style={{ marginRight: 6 }} />
-            <Text style={{ color: '#00A2E8', fontSize: 14 }}>View Location</Text>
+            <FontAwesome5 name="link" size={16} color="#00A2E8" style={styles.locationIcon} />
+            <Text style={styles.viewLocationText}>View Location</Text>
           </TouchableOpacity>
         )}
 
         {govtLicenseAndPermissions ? (
           <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              marginTop: 8,
-              flexWrap: 'wrap',
-            }}
+            style={styles.licenseContainer}
           >
             <Text
-              style={{
-                fontSize: 16,
-                fontWeight: 'bold',
-                color: 'black',
-              }}
+              style={styles.licenseText}
             >
               Govt License & Permissions:
             </Text>
             <Text
-              style={{
-                fontSize: 16,
-                marginLeft: 6,
-                flexShrink: 1,
-              }}
+              style={styles.licenseText2}
             >
               {govtLicenseAndPermissions}
             </Text>
@@ -1046,37 +958,27 @@ const ShootingLocationCardFullView = () => {
 
         {!isOutdoor && (
           <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              marginVertical: 10,
-              justifyContent: 'flex-start',
-            }}
+            style={styles.outdoorBox}
           >
             <FastImage
               source={subCategoryImageUrl ? { uri: subCategoryImageUrl } : Images.Caves}
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                marginRight: 8,
-              }}
+              style={styles.fastImg}
             />
 
-            <Text style={{ fontSize: 18, color, fontWeight: '900' }}>{subCategoryName}</Text>
+            <Text style={[styles.subCategoryName, color]}>{subCategoryName}</Text>
           </View>
         )}
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 }}>
+      <View style={styles.locationOn}>
         <MaterialIcons name="location-on" size={16} color="#4A80F0" />
-        <Text style={[styles.location, { marginLeft: 4 }]}>
+        <Text style={styles.location}>
           {location ? location.charAt(0).toUpperCase() + location.slice(1) : ''}
         </Text>
       </View>
 
       {/* Sections - Keeping your existing code */}
-      <View style={{ padding: 18 }}>
+      <View style={styles.sectionBox}>
         <Section title="Describe Service" data={describeService} />
         <Section title="Facilities" data={facilities} />
         <Section title="Filming Requirements" data={filmingRequirements} />
@@ -1114,7 +1016,7 @@ const ShootingLocationCardFullView = () => {
               keyExtractor={item => item.id.toString()}
               ListHeaderComponent={
                 <>
-                  <RatingOverview />
+                  <RatingOverviewComponent reviewsData={reviewsData} renderStars={renderStars} ratingDistribution={ratingDistribution} />
 
                   <View style={styles.writeReviewContainer}>
                     <Text style={styles.modalTitle}>
@@ -1215,8 +1117,8 @@ const ShootingLocationCardFullView = () => {
                             ? 'Updating...'
                             : 'Update Review'
                           : loadingReview
-                          ? 'Submitting...'
-                          : 'Submit Review'}
+                            ? 'Submitting...'
+                            : 'Submit Review'}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -1229,21 +1131,23 @@ const ShootingLocationCardFullView = () => {
       </Modal>
 
       {/* Bottom Booking Section */}
-      {!isOutdoor && (
-        <View style={styles.bottomContainer}>
-          <View>
-            <Text style={[styles.price, { color }]}>₹{totalAmount || priceCustomerPay}</Text>
-            <Text style={{ fontSize: 15, color: '#00A2E8' }}>+18% Tax</Text>
+      {
+        !isOutdoor && (
+          <View style={styles.bottomContainer}>
+            <View>
+              <Text style={[styles.price, { color }]}>₹{totalAmount || priceCustomerPay}</Text>
+              <Text style={styles.taxText}>+18% Tax</Text>
+            </View>
+            <TouchableOpacity
+              style={styles.bookNowButton}
+              onPress={handleBookingPayment}
+              disabled={loading}
+            >
+              <Text style={styles.bookNowText}>{loading ? 'Processing...' : 'Book Now!'}</Text>
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity
-            style={styles.bookNowButton}
-            onPress={handleBookingPayment}
-            disabled={loading}
-          >
-            <Text style={styles.bookNowText}>{loading ? 'Processing...' : 'Book Now!'}</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+        )
+      }
 
       {/* Menu Modal for Edit/Delete */}
       <Modal
@@ -1282,19 +1186,24 @@ const ShootingLocationCardFullView = () => {
               }}
             >
               <FontAwesome5 name="trash" size={20} color="#FF3B30" />
-              <Text style={[styles.menuOptionText, { color: '#FF3B30' }]}>Delete Review</Text>
+              <Text style={styles.menuOptionText}>Delete Review</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
       </Modal>
-    </ScrollView>
+    </ScrollView >
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 20,
-    alignItems: 'center',
+  container2: {
+    flex: 1
+  },
+  videoContainer: {
+    position: 'relative'
+  },
+  video: {
+    height: 250
   },
   dateContainer: {
     flexDirection: 'row',
@@ -1304,10 +1213,52 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 10,
   },
+  shootingLocationText: {
+    color: '#333',
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  startDate: {
+    color: '#333',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
   dateBox: {
     alignItems: 'center',
     justifyContent: 'center',
     flex: 1,
+  },
+  locationIcon: {
+    marginRight: 6
+  },
+  licenseContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+    flexWrap: 'wrap',
+  },
+  licenseText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: 'black',
+  },
+  licenseText2: {
+    fontSize: 16,
+    marginLeft: 6,
+    flexShrink: 1,
+  },
+  outdoorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 10,
+    justifyContent: 'flex-start',
+  },
+  fastImg: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: 8,
   },
   inputBox: {
     flexDirection: 'row',
@@ -1316,11 +1267,49 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 5,
   },
+  ratingBox: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  subCategoryName: {
+    fontSize: 18,
+    fontWeight: '900'
+  },
+  locationOn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16
+  },
+  ratingText: {
+    fontSize: 16,
+    fontWeight: 'bold'
+  },
+  starDiv: {
+    backgroundColor: 'black',
+    borderRadius: 15,
+    width: responsiveWidth(15),
+    height: responsiveHeight(3),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 8,
+  },
+  starText2: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: 'white'
+  },
+  outDoorDiv: {
+    paddingHorizontal: 16
+  },
   separator: {
     height: 40,
     width: 1,
     backgroundColor: 'gray',
     marginHorizontal: 10,
+  },
+  taxText: {
+    fontSize: 15,
+    color: '#00A2E8'
   },
   dateText: {
     fontSize: 14,
@@ -1415,6 +1404,27 @@ const styles = StyleSheet.create({
     marginTop: 10,
     alignSelf: 'flex-end',
   },
+  propertyDetailsBox: {
+    paddingHorizontal: 16
+  },
+  locationBox: {
+    marginTop: 8
+  },
+  locationText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#00A2E8',
+    padding: 11
+  },
+  outdoorTouch: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8
+  },
+  viewLocationText: {
+    color: '#00A2E8',
+    fontSize: 14
+  },
   closeButtonText: {
     color: '#007BFF',
     fontWeight: 'bold',
@@ -1445,12 +1455,27 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
     paddingVertical: 10,
   },
+  videoImages: {
+    height: 250
+  },
   playButton: {
     padding: 15,
+  },
+  name: {
+    fontSize: 14,
+    color: '#00A2E8'
+  },
+  ownerText: {
+    fontSize: 14,
+    fontWeight: 'bold',
   },
   location: {
     fontSize: 14,
     color: '#555',
+    marginLeft: 4
+  },
+  sectionBox: {
+    padding: 18
   },
   modalBackground: {
     flex: 1,
@@ -1573,6 +1598,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     padding: 16,
   },
+  reviewCard2: {
+    backgroundColor: '#1a1a1a',
+    marginBottom: 8,
+    padding: 16,
+    opacity: 0.5
+  },
   reviewCardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1603,6 +1634,9 @@ const styles = StyleSheet.create({
   },
   menuButton: {
     padding: 4,
+  },
+  starts: {
+    marginHorizontal: 2
   },
   ratingTimeRow: {
     flexDirection: 'row',
@@ -1694,7 +1728,7 @@ const styles = StyleSheet.create({
   menuOptionText: {
     marginLeft: 12,
     fontSize: 16,
-    color: '#333',
+    color: '#FF3B30',
     fontWeight: '500',
   },
   menuDivider: {
@@ -1748,6 +1782,46 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
+  propertyInfoBox: {
+    padding: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  propertyInfoBox2: {
+    flex: 1,
+    paddingRight: 8
+  },
+  propertyName: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    flexShrink: 1,
+  },
+  outDoorSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4
+  },
 });
+
+const RatingOverviewComponent = ({ reviewsData, renderStars, ratingDistribution }) => (
+  <View style={styles.ratingOverview}>
+    <View style={styles.ratingLeft}>
+      <Text style={styles.ratingScore}>{reviewsData.averageRating}</Text>
+      <View style={styles.starsOverview}>{renderStars(4)}</View>
+      <Text style={styles.reviewTotal}>({reviewsData.totalReviews})</Text>
+    </View>
+
+    <View style={styles.ratingRight}>
+      {ratingDistribution.map((item, index) => (
+        <View key={index} style={styles.ratingBar}>
+          <View style={styles.barBackground}>
+            <View style={[styles.barFill, { width: `${item.percentage * 100}%` }]} />
+          </View>
+        </View>
+      ))}
+    </View>
+  </View>
+);
 
 export default ShootingLocationCardFullView;

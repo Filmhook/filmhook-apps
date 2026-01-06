@@ -495,15 +495,15 @@ const ServiceNameScreen = () => {
   };
 
   const handleSelect = item => {
-    setSelectedIndustry(item); // ✅ item = { id: 6, industryName: "HARYANVI CINEMA", ... }
+    setSelectedIndustry(item);
     setSelectedIndustry(item);
     setSearchText(item.industryName);
-    setFilteredList([]); // hide suggestion list
+    setFilteredList([]);
   };
 
   return (
-    <View style={{ flex: 1 }}>
-      <View style={{ backgroundColor, paddingVertical: 10 }}>
+    <View style={styles.containerWrapper}>
+      <View style={[styles.bigBox2, { backgroundColor }]}>
         <FlatList
           ref={flatListRef}
           horizontal
@@ -544,12 +544,7 @@ const ServiceNameScreen = () => {
           value={propertyName}
           activeOutlineColor="#00A2E8"
           onChangeText={setPropertyName}
-          style={{
-            marginTop: 8,
-            marginBottom: 12,
-            width: responsiveWidth(80),
-            backgroundColor: 'lightgray',
-          }}
+          style={styles.propertyName}
         />
         <Text style={{ fontSize: 12, bottom: responsiveHeight(1), color: 'black' }}>
           For Example: "XYZ Shooting House"
@@ -563,14 +558,9 @@ const ServiceNameScreen = () => {
           value={propertyAddress}
           onChangeText={setPropertyAddress}
           activeOutlineColor="#00A2E8"
-          style={{
-            marginTop: 8,
-            marginBottom: 12,
-            width: responsiveWidth(80),
-            backgroundColor: 'lightgray',
-          }}
+          style={styles.propertyName}
         />
-        <Text style={{ fontSize: 12, bottom: responsiveHeight(1), color: 'black' }}>
+        <Text style={styles.textExample}>
           For Example: "Chennai, Tamil Nadu, India"
         </Text>
         <Text style={styles.label}>
@@ -583,14 +573,9 @@ const ServiceNameScreen = () => {
           value={searchText}
           onChangeText={handleSearch}
           activeOutlineColor="#00A2E8"
-          style={{
-            marginTop: 8,
-            marginBottom: 12,
-            width: responsiveWidth(80),
-            backgroundColor: 'lightgray',
-          }}
+          style={styles.propertyName}
         />
-        <Text style={{ fontSize: 12, bottom: responsiveHeight(1), color: 'black' }}>
+        <Text style={styles.textExample} >
           For Example: "Kollywood"
         </Text>
         {filteredList.length > 0 && (
@@ -618,7 +603,7 @@ const ServiceNameScreen = () => {
             style={styles.nameInput}
             value={firstName}
             onChangeText={setFirstName}
-            activeOutlineColor="#00A2E8" 
+            activeOutlineColor="#00A2E8"
           />
           <TextInput
             mode="outlined"
@@ -637,7 +622,7 @@ const ServiceNameScreen = () => {
             activeOutlineColor="#00A2E8"
           />
         </View>
-        <Text style={{ fontSize: 12, bottom: responsiveHeight(1), color: 'black' }}>
+        <Text style={styles.textExample} >
           For Example: "Virat King Kohli"
         </Text>
         <Text style={[styles.label, { color }]}>
@@ -652,7 +637,7 @@ const ServiceNameScreen = () => {
             placeholder={{ label: 'Select your country...', value: null }}
           />
         </View>
-        <Text style={{ fontSize: 12, bottom: responsiveHeight(1), color: 'black' }}>
+        <Text style={styles.textExample}>
           For Example: "India"
         </Text>
         <Text style={[styles.label, { color }]}>Place of Birth *</Text>
@@ -672,7 +657,7 @@ const ServiceNameScreen = () => {
             backgroundColor: 'lightgray',
           }}
         />
-        <Text style={{ fontSize: 12, bottom: responsiveHeight(1), color: 'black' }}>
+        <Text style={styles.textExample}>
           For Example: "Andheri West, Mumbai, India"
         </Text>
 
@@ -680,21 +665,9 @@ const ServiceNameScreen = () => {
 
         <Pressable
           onPress={() => setShowDatePicker(true)}
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            paddingHorizontal: 16,
-            marginTop: 8,
-            marginBottom: 10,
-            borderWidth: 0.5,
-            width: responsiveWidth(80),
-            borderRadius: 3,
-            height: responsiveHeight(6),
-            backgroundColor: 'lightgray',
-          }}
+          style={styles.pressableStyle}
         >
-          <Text style={{ fontSize: 16, color: 'black' }}>{dob.toLocaleDateString()}</Text>
+          <Text style={styles.dobText}   >{dob.toLocaleDateString()}</Text>
           <MaterialIcons name="calendar" size={22} color="#00A2E8" />
         </Pressable>
 
@@ -705,11 +678,11 @@ const ServiceNameScreen = () => {
             display="default"
             onChange={onChangeDate}
             style={pickerSelectStyles}
-            maximumDate={new Date()} // This limits to today's date or earlier
+            maximumDate={new Date()}
           />
         )}
 
-        <Text style={{ fontSize: 12, bottom: responsiveHeight(1), color: 'black' }}>
+        <Text style={styles.textExample}>
           For Example: "MM/DD/YYYY"
         </Text>
 
@@ -718,7 +691,7 @@ const ServiceNameScreen = () => {
         <Text style={[styles.label, { color }]}>Proof of Identity *</Text>
 
         <View
-          style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}
+          style={styles.textExample}
         >
           <View style={styles.input}>
             <RNPickerSelect
@@ -729,10 +702,10 @@ const ServiceNameScreen = () => {
               placeholder={{ label: 'Select ID Proof...', value: null }}
             />
           </View>
-          <View style={{ bottom: 2 }}>
+          <View style={styles.uploadContainer}>
             <TouchableOpacity onPress={handleSelectDocument}>
               <Image source={Images.pixelcut_export} style={styles.icon} resizeMode="contain" />
-              <Text style={{ marginLeft: 4, color: 'black', fontWeight: 'bold' }}>Upload </Text>
+              <Text style={styles.uploadText}>Upload</Text>
             </TouchableOpacity>
 
             {/* {selectedDoc && (
@@ -770,6 +743,12 @@ const ServiceNameScreen = () => {
 export default ServiceNameScreen;
 
 const styles = StyleSheet.create({
+  containerWrapper: {
+    flex: 1
+  },
+  bigBox2: {
+    paddingVertical: 10
+  },
   container: {
     padding: 16,
     backgroundColor: '#fff',
@@ -800,6 +779,9 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 12,
   },
+  uploadContainer: {
+    bottom: 2
+  },
   nameInput: {
     flex: 1,
     backgroundColor: 'lightgray',
@@ -824,6 +806,11 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     marginBottom: 20,
+  },
+  textExample: {
+    fontSize: 12,
+    bottom: responsiveHeight(1),
+    color: 'black'
   },
   disabledButton: {
     backgroundColor: '#B0C4DE', // Light blue-gray color when disabled
@@ -879,7 +866,12 @@ const styles = StyleSheet.create({
     height: 43,
     marginLeft: 4,
   },
-
+  propertyName: {
+    marginTop: 8,
+    marginBottom: 12,
+    width: responsiveWidth(80),
+    backgroundColor: 'lightgray',
+  },
   suggestionItem: {
     padding: 10,
     borderBottomWidth: 1,
@@ -888,6 +880,28 @@ const styles = StyleSheet.create({
   suggestionText: {
     fontSize: 16,
     color: '#333',
+  },
+  uploadText: {
+    marginLeft: 4,
+    color: 'black',
+    fontWeight: 'bold'
+  },
+  pressableStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    marginTop: 8,
+    marginBottom: 10,
+    borderWidth: 0.5,
+    width: responsiveWidth(80),
+    borderRadius: 3,
+    height: responsiveHeight(6),
+    backgroundColor: 'lightgray',
+  },
+  dobText: {
+    fontSize: 16,
+    color: 'black'
   },
 });
 
@@ -900,9 +914,10 @@ const pickerSelectStyles = {
   inputAndroid: {
     fontSize: 16,
     padding: 10,
-    color: 'black', 
+    color: 'black',
   },
   placeholder: {
     color: 'black',
   },
+
 };

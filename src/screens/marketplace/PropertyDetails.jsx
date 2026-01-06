@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useContext } from 'react';
 import {
   View,
   Text,
-  Image,
   TouchableOpacity,
   ScrollView,
   StyleSheet,
@@ -14,22 +13,22 @@ import {
 // import Carousel from 'react-native-snap-carousel';
 import { Dimensions } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import StepIndicator from 'react-native-step-indicator';
+// import DateTimePicker from '@react-native-community/datetimepicker';
+// import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+// import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+// import StepIndicator from 'react-native-step-indicator';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../state/redux/stepSlice'; // adjust path
+// import { nextStep } from '../../state/redux/stepSlice'; // adjust path
 import { setStep } from '../../state/redux/stepSlice';
 import { useCallback } from 'react';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { setEntireStepData } from '../../state/redux/formSlice'; // adjust path if needed
-import Video from 'react-native-video';
+// import { setEntireStepData } from '../../state/redux/formSlice'; // adjust path if needed
+// import Video from 'react-native-video';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import privateAPI from '../../api/privateAPI';
-import axios from 'axios';
+// import axios from 'axios';
 const labels = [
   'Property Information',
   'Property Overview Tab',
@@ -65,7 +64,7 @@ const StepItem = ({ label, index, isCurrent, isFinished, isLast, onPress }) => {
     </TouchableOpacity>
   );
 };
-const { width } = Dimensions.get('window');
+// const { width } = Dimensions.get('window');
 
 const PropertyDetails = () => {
   const navigation = useNavigation();
@@ -78,17 +77,17 @@ const PropertyDetails = () => {
   const pricingRequirements = useSelector(state => state.form.pricingRequirements);
   const photoVideoStep = useSelector(state => state.form.photoVideoStep);
 
-  const images = photoVideoStep.selectedMedia?.map(file => ({ url: file.uri || file.url })) || [];
+  // const images = photoVideoStep.selectedMedia?.map(file => ({ url: file.uri || file.url })) || [];
 
-  const [modalVisible, setModalVisible] = useState(false);
+  const [, setModalVisible] = useState(false);
   const dispatch = useDispatch();
   const flatListRef = useRef();
   const currentStep = useSelector(state => state.step.currentStep);
-  const { backgroundColor, color, borderColor } = useContext(ThemeContext);
+  const { backgroundColor } = useContext(ThemeContext);
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(setStep(9)); // Reset step to 0 when this screen comes into focus
+      dispatch(setStep(9)); 
     }, [dispatch]),
   );
 
@@ -142,7 +141,7 @@ const PropertyDetails = () => {
         industryId: formState.propertyInfo.industryId,
 
         // Describe Service
-        numberOfPeopleAllowed: parseInt(formState.describeService.crewSize || 0),
+        numberOfPeopleAllowed: parseInt(formState.describeService.crewSize || 0, 10),
         totalArea: formState.describeService.totalArea || '',
         selectedUnit: formState.describeService.selectedUnit || '',
         numberOfFloor: formState.describeService.numberOfFloor || '',
@@ -157,7 +156,7 @@ const PropertyDetails = () => {
         powerSupply: formState.facilities.powerSupply || '',
         airConditionAndHeating: formState.facilities.Conditioning || '',
         wifi: formState.facilities.Internet || '',
-        numberOfWashrooms: parseInt(formState.facilities.numWashrooms || 0),
+        numberOfWashrooms: parseInt(formState.facilities.numWashrooms || 0, 10),
         bakupGeneratorsAndVoltage: formState.facilities.bakupGeneratorsAndVoltage || [],
         restrooms: Object.entries(formState.facilities.checkedItems || {})
           .filter(([_, v]) => v)
@@ -316,8 +315,8 @@ const PropertyDetails = () => {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
-      <View style={{ paddingVertical: 10 }}>
+    <View style={[styles.container, backgroundColor]} >
+      <View style={styles.container2}>
         <FlatList
           ref={flatListRef}
           horizontal
@@ -343,7 +342,7 @@ const PropertyDetails = () => {
           contentContainerStyle={{ paddingHorizontal: screenWidth / 2 - STEP_WIDTH / 2 }}
         />
       </View>
-      <ScrollView style={{ flex: 1, backgroundColor }}>
+      <ScrollView style={[styles.container, backgroundColor]}>
         {/* Image Slider */}
         <View>
           {/* <Carousel
@@ -727,8 +726,8 @@ const PropertyDetails = () => {
             <Text style={styles.valueText}>{photoVideoStep.businessOwner ? 'Yes' : 'No'}</Text>
           </View>
           <View style={styles.infoRow}>
-            <Text style={{ color: 'black', fontWeight: '600' }}>High Quality Photos:</Text>
-            <Text style={{ color: 'black' }}>
+            <Text style={styles.qualityText}>High Quality Photos:</Text>
+            <Text style={styles.qualityText2}>
               {(photoVideoStep.highQualityPhotos || []).join(', ')}
             </Text>
           </View>
@@ -739,46 +738,22 @@ const PropertyDetails = () => {
             </Text>
           </View>
           <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'flex-end', // aligns to the right
-              marginTop: 12,
-            }}
+            style={styles.rupeeContainer}
           >
             <View
-              style={{
-                flexDirection: 'row',
-                backgroundColor: '#000',
-                borderRadius: 12,
-                overflow: 'hidden',
-              }}
+              style={styles.rupeeContainer2}
             >
               {/* Left column: Book / Now */}
               <View
-                style={{
-                  paddingVertical: 10,
-                  paddingHorizontal: 12,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  borderRightWidth: 1,
-                  borderRightColor: '#333',
-                }}
+                style={styles.bookNowBox}
               >
                 <Text
-                  style={{
-                    color: '#fff',
-                    fontSize: 16,
-                    fontWeight: 'bold',
-                  }}
+                  style={styles.rupeeText}
                 >
                   Book
                 </Text>
                 <Text
-                  style={{
-                    color: '#fff',
-                    fontSize: 16,
-                    fontWeight: 'bold',
-                  }}
+                  style={styles.rupeeText}
                 >
                   Now
                 </Text>
@@ -786,27 +761,15 @@ const PropertyDetails = () => {
 
               {/* Right column: Price & GST */}
               <View
-                style={{
-                  paddingVertical: 10,
-                  paddingHorizontal: 14,
-                  justifyContent: 'center',
-                }}
+                style={styles.gstBox}
               >
                 <Text
-                  style={{
-                    color: '#fff',
-                    fontSize: 16,
-                    fontWeight: 'bold',
-                  }}
+                  style={styles.rupeeText}
                 >
                   Rs.{photoVideoStep?.price || '0'}/-
                 </Text>
                 <Text
-                  style={{
-                    color: '#fff',
-                    fontSize: 12,
-                    marginTop: 2,
-                  }}
+                  style={styles.gstText}
                 >
                   + Rs.899 GST tax fee
                 </Text>
@@ -814,7 +777,7 @@ const PropertyDetails = () => {
             </View>
           </View>
         </View>
-        {isLoading && <ActivityIndicator size="large" color="#00A2E8" style={{ marginTop: 10 }} />}
+        {isLoading && <ActivityIndicator size="large" color="#00A2E8" style={styles.loadingIndicator} />}
         {/* <View style={styles.bottomContainer}>
           <TouchableOpacity style={styles.bookNowButton} onPress={handleSubmit}>
             <Text style={styles.bookNowText}>Post</Text>
@@ -825,22 +788,11 @@ const PropertyDetails = () => {
           </View>
         </View> */}
         <Pressable
-          style={{
-            backgroundColor: '#00A2E8',
-            margin: 10,
-            borderRadius: 8,
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 16,
-          }}
+          style={styles.submitBtn}
           onPress={handleSubmit}
         >
           <Text
-            style={{
-              color: '#fff',
-              fontSize: 12,
-              textAlign: 'center',
-            }}
+            style={styles.publicInfoText}
           >
             This information is visible only to you and your referrals. It will not be visible to
             the public.
@@ -852,45 +804,10 @@ const PropertyDetails = () => {
 };
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
-    alignItems: 'center',
+    flex: 1
   },
-  dateContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'gray',
-    borderRadius: 10,
-    padding: 10,
-  },
-  dateBox: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-  },
-  label: {
-    fontSize: 12,
-    color: 'gray',
-    marginBottom: 5,
-  },
-  inputBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#ddd',
-    padding: 8,
-    borderRadius: 5,
-  },
-  separator: {
-    height: 40,
-    width: 1,
-    backgroundColor: 'gray',
-    marginHorizontal: 10,
-  },
-  dateText: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    marginLeft: 5,
-    color: 'gray',
+  container2: {
+    paddingVertical: 10
   },
   optionsButton: {
     position: 'absolute',
@@ -900,6 +817,52 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
     padding: 10,
     borderRadius: 50,
+  },
+  publicInfoText: {
+    color: '#fff',
+    fontSize: 12,
+    textAlign: 'center',
+  },
+  rupeeText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  gstBox: {
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    justifyContent: 'center',
+  },
+  qualityText: {
+    color: 'black',
+    fontWeight: '600'
+  },
+  rupeeContainer2: {
+    flexDirection: 'row',
+    backgroundColor: '#000',
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  bookNowBox: {
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRightWidth: 1,
+    borderRightColor: '#333',
+  },
+  qualityText2: {
+    color: 'black'
+  },
+  rupeeContainer: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginTop: 12,
+  },
+  gstText: {
+    color: '#fff',
+    fontSize: 12,
+    marginTop: 2,
   },
   sectionContainer: {
     padding: 16,
@@ -911,6 +874,14 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowRadius: 8,
     elevation: 6,
+  },
+  submitBtn: {
+    backgroundColor: '#00A2E8',
+    margin: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
   },
   sectionTitle: {
     fontSize: 24,
@@ -943,13 +914,6 @@ const styles = StyleSheet.create({
     color: 'black',
     flex: 1,
     fontSize: 14,
-  },
-
-  price: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#222',
-    textAlign: 'center',
   },
 
   stepItem: {
@@ -996,6 +960,9 @@ const styles = StyleSheet.create({
   valueText: {
     color: 'black',
   },
+  loadingIndicator: {
+    marginTop: 10
+  }
 });
 
 export default PropertyDetails;

@@ -111,7 +111,6 @@ const FilmScreenModeling = ({ route }) => {
           disabled={selectedItems.length === 0}
           style={[
             styles.nextButton,
-            // { opacity: selectedItems.length === 0 ? 0.7 : 1 },
           ]}
         >
           <Text style={styles.nextText}>Next</Text>
@@ -119,7 +118,7 @@ const FilmScreenModeling = ({ route }) => {
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color="#00A2E8" style={{ marginTop: 20 }} />
+        <ActivityIndicator size="large" color="#00A2E8" style={styles.activityIndicator} />
       ) : (
         <FlatList
           data={professions.filter(item =>
@@ -156,6 +155,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: responsiveHeight(2),
     columnGap: responsiveWidth(3),
+  },
+  activityIndicator: {
+    marginTop: 20
   },
   searchBar: {
     flexDirection: 'row',

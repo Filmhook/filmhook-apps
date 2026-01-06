@@ -81,7 +81,7 @@ const ReviewForm = ({ propertyId }) => {
 
       {/* 📤 Submit Button */}
       <TouchableOpacity
-        style={[styles.submitButton, { opacity: loading ? 0.6 : 1 }]}
+        style={[styles.submitButton, loading && styles.submitDisable]}
         onPress={submitReview}
         disabled={loading}
       >
@@ -130,10 +130,18 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(2),
     paddingVertical: responsiveHeight(1.5),
     alignItems: 'center',
+    opacity: 1
   },
   submitText: {
     color: '#fff',
     fontSize: responsiveFontSize(2),
     fontWeight: 'bold',
   },
+  submitDisable: {
+    backgroundColor: '#007AFF',
+    borderRadius: responsiveWidth(2),
+    paddingVertical: responsiveHeight(1.5),
+    alignItems: 'center',
+    opacity: 0.6
+  }
 });

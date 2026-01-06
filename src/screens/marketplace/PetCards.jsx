@@ -121,7 +121,6 @@ const PetCards = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>🐶Shooting Pets and Animals </Text>
-      <Text></Text>
 
       <TextInput
         placeholder="Search by name or type"

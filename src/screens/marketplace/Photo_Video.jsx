@@ -20,8 +20,8 @@ import { TextInput } from 'react-native-paper';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import Video from 'react-native-video';
 import { useDispatch, useSelector } from 'react-redux';
-import { setEntireStepData } from '../../state/redux/formSlice'; // adjust path if needed
-import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
+import { setEntireStepData } from '../../state/redux/formSlice';
+import { nextStep, setStep } from '../../state/redux/stepSlice';
 import { ThemeContext } from '../../theme/ThemeProvider';
 const features = {
   'High-Quality Photos *': ['Day and Night Views', 'Indoor and Outdoor Shots'],
@@ -245,10 +245,10 @@ const Photo_Video = ({ navigation }) => {
 
   const renderItem = ({ item, index }) => {
     if (!item.uri) {
-      return null; 
+      return null;
     }
 
-    const isVideo = item.type.includes('video'); 
+    const isVideo = item.type.includes('video');
     const isPlaying = playingIndex === index;
     return (
       <View style={styles.postImageFullView}>
@@ -277,12 +277,7 @@ const Photo_Video = ({ navigation }) => {
                   />
                 ) : (
                   <View
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}
+                    style={styles.loadingContainer}
                   >
                     <Text>Loading thumbnail...</Text>
                   </View>
@@ -303,11 +298,11 @@ const Photo_Video = ({ navigation }) => {
               // onPress={() => handleEditImage(index)}
               style={styles.editImageIcon}
             >
-              <Text style={{ color: 'white' }}>Edit</Text>
+              <Text style={styles.editText}>Edit</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity onPress={() => handleRemoveImage(index)} style={styles.removeImageIcon}>
-            <Text style={{ color: 'white' }}>X</Text>
+            <Text style={styles.editText}>X</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -413,8 +408,8 @@ const Photo_Video = ({ navigation }) => {
 
   const { backgroundColor, color } = useContext(ThemeContext);
   return (
-    <View style={{ flex: 1, backgroundColor }}>
-      <View style={{ paddingVertical: 10 }}>
+    <View style={[styles.container1, backgroundColor]}>
+      <View style={styles.boxContainer}>
         <FlatList
           ref={flatListRef}
           horizontal
@@ -441,13 +436,6 @@ const Photo_Video = ({ navigation }) => {
         />
       </View>
       <ScrollView style={[styles.container, { backgroundColor }]}>
-        {/* Header */}
-        {/* <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <MaterialDesignIcons name="arrow-back" size={24} color="black" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Property Details</Text>
-      </View> */}
 
         {/* Title & Description */}
         <Text style={[styles.title, { color }]}>Photo & Video References *</Text>
@@ -495,15 +483,8 @@ const Photo_Video = ({ navigation }) => {
           value={description}
           onChangeText={setDescription}
           multiline={true}
-          // numberOfLines={4} // optional: controls initial height
           activeOutlineColor="#00A2E8"
-          style={{
-            marginTop: 8,
-            marginBottom: 12,
-            width: responsiveWidth(80),
-            backgroundColor: 'lightgray',
-            textAlignVertical: 'top', // ensures text starts at the top
-          }}
+          style={styles.descriptionTextInput}
         />
 
         <View style={styles.container1}>
@@ -520,7 +501,7 @@ const Photo_Video = ({ navigation }) => {
             activeOutlineColor="#00A2E8"
             value={price}
             onChangeText={setPrice}
-            left={<TextInput.Affix text="INR" textStyle={{ fontSize: 16, color: '#000' }} />}
+            left={<TextInput.Affix text="INR" textStyle={styles.textInput} />}
           />
 
           <Text style={[styles.subText, { color }]}>Including taxes, commission, and fees</Text>
@@ -576,7 +557,6 @@ const Photo_Video = ({ navigation }) => {
             </Text>
           </TouchableOpacity>
 
-          {/* Show these only when checkbox is checked */}
           {isChecked && (
             <>
               <Text style={[styles.descriptionText, { color }]}>
@@ -681,8 +661,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
   },
+  descriptionTextInput: {
+    marginTop: 8,
+    marginBottom: 12,
+    width: responsiveWidth(80),
+    backgroundColor: 'lightgray',
+    textAlignVertical: 'top',
+  },
   nextButtonText: { fontSize: 16, fontWeight: 'bold', color: 'white' },
-  disabledButton: { backgroundColor: '#ccc' }, 
+  disabledButton: { backgroundColor: '#ccc' },
   subcontainer: {
     justifyContent: 'center',
     alignItems: 'center',
@@ -697,6 +684,12 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(2),
     borderColor: '#ccc',
     overflow: 'hidden',
+  },
+  loadingContainer: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   postImageFullView: {
     width: responsiveWidth(90),
@@ -726,6 +719,9 @@ const styles = StyleSheet.create({
     padding: 5,
     borderRadius: 5,
     marginRight: 10,
+  },
+  editText: {
+    color: 'white'
   },
   removeImageIcon: {
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -782,6 +778,9 @@ const styles = StyleSheet.create({
   container1: {
     flex: 1,
   },
+  boxContainer: {
+    paddingVertical: 10
+  },
   heading1: {
     fontSize: 18,
     fontWeight: 'bold',
@@ -794,7 +793,10 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     marginTop: 4,
   },
-
+  textInput: {
+    fontSize: 16,
+    color: 'black'
+  },
   input: {
     // flex: 1,
     fontSize: 16,

@@ -462,14 +462,9 @@ const MarketPlaceSubCategory = () => {
   );
 
   return (
-    <View style={{ flex: 1, padding: 20 }}>
+    <View style={styles.container}>
       <Text
-        style={{
-          fontSize: 20,
-          fontWeight: 'bold',
-          marginBottom: 10,
-          color: 'gray',
-        }}
+        style={styles.valueText}
       >
         {value}
       </Text>
@@ -482,25 +477,15 @@ const MarketPlaceSubCategory = () => {
         />
         <MaterialIcons name="search" size={20} color="gray" style={styles.searchIcon} />
       </View>
-      <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView contentContainerStyle={styles.scrollContainer}>
         {filteredCategories.map(item => (
           <View key={item.id}>
             <TouchableOpacity
               onPress={() => toggleSubCategories(item.id)}
-              style={{
-                // padding: 15,
-                marginVertical: 5,
-
-                borderRadius: 10,
-              }}
+              style={styles.keyTouch}
             >
               <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  padding: 12,
-                  backgroundColor: '#fff',
-                }}
+                style={styles.itemName}
               >
                 <FastImage source={Images.CasinoFloors} style={styles.icon} />
                 <View style={styles.textContainer}>
@@ -516,25 +501,19 @@ const MarketPlaceSubCategory = () => {
             </TouchableOpacity>
             {expandedItem === item.id && (
               <View
-                style={{
-                  paddingLeft: 20,
-                  marginTop: 5,
-                  flexDirection: 'row',
-                  width: responsiveWidth(90),
-                  flexWrap: 'wrap',
-                }}
+                style={styles.subCategoryView}
               >
                 {item.subCategories.map((sub, index) => (
                   <TouchableOpacity
                     key={index}
-                    style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 2 }}
+                    style={styles.checkBox}
                     onPress={() => toggleSelection(sub)}
                   >
                     <Checkbox
                       status={selectedSubCategories.includes(sub) ? 'checked' : 'unchecked'}
                       color="#007bff"
                     />
-                    <Text style={{ fontSize: 14, color: 'black' }}>{sub}</Text>
+                    <Text style={styles.subText} >{sub}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -565,6 +544,16 @@ const MarketPlaceSubCategory = () => {
   );
 };
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 20
+  },
+  valueText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 10,
+    color: 'gray',
+  },
   inputField: {
     backgroundColor: 'lightgray',
     borderRadius: 10,
@@ -572,6 +561,23 @@ const styles = StyleSheet.create({
     paddingLeft: responsiveHeight(1),
     width: responsiveWidth(90),
     marginBottom: 10,
+  },
+  subText: {
+    fontSize: 14,
+    color: 'black'
+  },
+  scrollContainer: {
+    marginBottom: 100
+  },
+  keyTouch: {
+    marginVertical: 5,
+    borderRadius: 10,
+  },
+  itemName: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    backgroundColor: '#fff',
   },
   input: {
     height: responsiveHeight(5.4),
@@ -597,6 +603,18 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#666',
     marginTop: 4,
+  },
+  subCategoryView: {
+    paddingLeft: 20,
+    marginTop: 5,
+    flexDirection: 'row',
+    width: responsiveWidth(90),
+    flexWrap: 'wrap',
+  },
+  checkBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 2
   },
   searchIcon: {
     height: 22,

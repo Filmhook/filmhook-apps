@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { responsiveFontSize, responsiveHeight } from 'react-native-responsive-dimensions';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
 
@@ -26,35 +26,21 @@ const MarketPlaceCatagory = () => {
   const navigation = useNavigation();
 
   return (
-    <View style={{ flex: 1, padding: 20 }}>
+    <View style={styles.container}>
       <Text
-        style={{
-          fontSize: responsiveFontSize(3),
-          fontWeight: 'bold',
-          color: 'black',
-          alignSelf: 'center',
-          marginBottom: responsiveHeight(2),
-        }}
+        style={styles.categoryText}
       >
         Category
       </Text>
-      <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView contentContainerStyle={styles.scrollContainer}>
         {options.map(option => (
           <TouchableOpacity
             key={option.id}
             onPress={() => setSelectedOption(option)}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: 15,
-              marginVertical: 5,
-              backgroundColor: selectedOption?.id === option.id ? '#00A2E8' : '#fff',
-              borderRadius: 10,
-            }}
+            style={[styles.optionValueTouch, selectedOption?.id === option.id && styles.optionBoxSelected]}
           >
             <Text
-              style={{ fontSize: 16, color: selectedOption?.id === option.id ? 'white' : 'black' }}
+              style={[styles.optionValueText, selectedOption?.id === option.id && styles.selectedValueText]}
             >
               {option.value}
             </Text>
@@ -78,21 +64,79 @@ const MarketPlaceCatagory = () => {
           }
         }}
         disabled={!selectedOption}
-        style={{
-          position: 'absolute',
-          bottom: 20,
-          left: 20,
-          right: 20,
-          padding: 15,
-          backgroundColor: selectedOption ? '#00A2E8' : '#cccccc',
-          borderRadius: 10,
-          alignItems: 'center',
-        }}
+        style={[styles.nextBtn, selectedOption && styles.nextBtnSelected]}
       >
-        <Text style={{ fontSize: 16, color: 'white' }}>Next</Text>
+        <Text style={styles.nextText}>Next</Text>
       </TouchableOpacity>
     </View>
   );
 };
 
 export default MarketPlaceCatagory;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 20
+  },
+  categoryText: {
+    fontSize: responsiveFontSize(3),
+    fontWeight: 'bold',
+    color: 'black',
+    alignSelf: 'center',
+    marginBottom: responsiveHeight(2),
+  },
+  scrollContainer: {
+    paddingBottom: 100
+  },
+  optionValueTouch: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 15,
+    marginVertical: 5,
+    borderRadius: 10,
+    backgroundColor: '#fff'
+  },
+  optionBoxSelected: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 15,
+    marginVertical: 5,
+    borderRadius: 10,
+    backgroundColor: '#00A2E8'
+  },
+  optionValueText: {
+    fontSize: 16,
+    color: 'black'
+  },
+  selectedValueText: {
+    fontSize: 16,
+    color: 'white'
+  },
+  nextBtn: {
+    position: 'absolute',
+    bottom: 20,
+    left: 20,
+    right: 20,
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    backgroundColor: '#cccccc'
+  },
+  nextBtnSelected: {
+    position: 'absolute',
+    bottom: 20,
+    left: 20,
+    right: 20,
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    backgroundColor: '#00a2e8'
+  },
+  nextText: {
+    fontSize: 16,
+    color: 'white'
+  }
+})

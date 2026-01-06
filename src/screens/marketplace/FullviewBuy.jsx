@@ -22,6 +22,7 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 const FullviewBuy = ({ route }) => {
   const { backgroundColor, color } = useContext(ThemeContext);
   const {
@@ -66,7 +67,7 @@ const FullviewBuy = ({ route }) => {
     </View>
   );
 
-  handleLink = () => {
+  const handleLink = () => {
     Linking.openURL(url);
   };
 
@@ -90,14 +91,11 @@ const FullviewBuy = ({ route }) => {
       const formData = new FormData();
       formData.append('marketPlaceReceiverId', userId);
 
-      // Append the message content if it exists and is not just whitespace
       if (text.trim()) {
         formData.append('message', text.trim());
       }
       formData.append('marketType', 'buyer');
-      // Append the selected media if it exists
-      // Make the API call to send the message
-      const res = await privateAPI.post('/marketPlaceChat/saveMarketPlaceChat', formData, {
+       await privateAPI.post('/marketPlaceChat/saveMarketPlaceChat', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -111,7 +109,7 @@ const FullviewBuy = ({ route }) => {
 
   return (
     <ScrollView>
-      <View style={{ flex: 1, backgroundColor }}>
+      <View style={[style.container1, { backgroundColor }]} >
         <View style={style.mediaContainer}>
           {filePath && filePath.length > 0 ? (
             <>
@@ -140,7 +138,7 @@ const FullviewBuy = ({ route }) => {
                 )}
               />
               {/* Conditionally render DotIndicator only if there is more than one image */}
-              {filePath.length > 1 && <DotIndicator />}
+              {filePath.length > 1 && <DotIndicator filePath={filePath} currentIndex={currentIndex} />}
             </>
           ) : (
             <Text style={style.noImageText}>No Images Available</Text>
@@ -148,19 +146,19 @@ const FullviewBuy = ({ route }) => {
         </View>
 
         <View style={{ marginTop: responsiveHeight(1), marginHorizontal: responsiveWidth(3) }}>
-          <Text style={{ fontSize: responsiveFontSize(2), fontWeight: '600', color: color }}>
+          <Text style={[style.productName, { color: color }]}>
             {productName}
           </Text>
-          <Text style={{ fontSize: responsiveFontSize(2), fontWeight: '400', color: color }}>
+          <Text style={[style.costText, { color: color }]} >
             ₹{cost}
           </Text>
         </View>
 
         <View style={{ marginTop: responsiveHeight(1), marginHorizontal: responsiveWidth(4) }}>
-          <Text style={{ fontSize: responsiveFontSize(2), color: color, fontWeight: '800' }}>
+          <Text style={[style.sellerText, { color: color }]} >
             Seller Information
           </Text>
-          <View style={{ flexDirection: 'row', marginTop: responsiveHeight(1) }}>
+          <View style={style.boxContainer}>
             <Image
               source={{ uri: userPic }}
               style={{
@@ -171,16 +169,11 @@ const FullviewBuy = ({ route }) => {
               }}
             />
             <View>
-              <Text style={{ fontSize: responsiveFontSize(2), color: color, fontWeight: '500' }}>
+              <Text style={[style.userNameText, { color: color }]}>
                 {userName}
               </Text>
               <Text
-                style={{
-                  fontSize: responsiveFontSize(2),
-                  color: 'black',
-                  fontWeight: '500',
-                  color: '#3e56c4',
-                }}
+                style={style.userType}
               >
                 {userType}
               </Text>
@@ -192,7 +185,7 @@ const FullviewBuy = ({ route }) => {
         <View style={[style.inputContainer, { borderColor: color }]}>
           {/* Message title and icon */}
           <View style={style.messageHeader}>
-            <MaterialDesignIcons name="chatbubble-outline" size={responsiveFontSize(3)} color={color} />
+            <MaterialIcons name="chatbubble-outline" size={responsiveFontSize(3)} color={color} />
             <Text style={[style.messageHeaderText, { color: color }]}>
               Send a message to Seller
             </Text>
@@ -218,29 +211,24 @@ const FullviewBuy = ({ route }) => {
         </View>
 
         <View style={{ marginTop: responsiveHeight(1), marginHorizontal: responsiveWidth(4) }}>
-          <Text style={{ fontSize: responsiveFontSize(2), color: color, fontWeight: '800' }}>
+          <Text style={[style.conditionText, { color: color, }]}>
             Description
           </Text>
-          <Text style={{ fontSize: responsiveFontSize(2), fontWeight: '400', color: color }}>
+          <Text style={[style.productDescription, { color: color }]}>
             {productDescription}
           </Text>
         </View>
 
         <View style={{ marginTop: responsiveHeight(1), marginHorizontal: responsiveWidth(4) }}>
-          <Text style={{ fontSize: responsiveFontSize(2), color: color, fontWeight: '800' }}>
+          <Text style={[style.detailsText, { color: color }]}>
             Details
           </Text>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: responsiveFontSize(2), color: color, fontWeight: '800' }}>
+          <View style={style.conditionBox}>
+            <Text style={[style.conditionText2, { color: color }]}>
               Condition
             </Text>
             <Text
-              style={{
-                fontSize: responsiveFontSize(2),
-                color: color,
-                fontWeight: '500',
-                right: responsiveWidth(17),
-              }}
+              style={[style.conditionText, { color: color, }]}
             >
               {conditionData}
             </Text>
@@ -254,31 +242,16 @@ const FullviewBuy = ({ route }) => {
             marginBottom: responsiveHeight(2),
           }}
         >
-          <Text style={{ fontSize: responsiveFontSize(2), color: color, fontWeight: '800' }}>
+          <Text style={[style.meetupText, { color: color }]}>
             MeetUp Reference
           </Text>
           <TouchableOpacity
-            style={{
-              width: responsiveHeight(40),
-              height: responsiveHeight(7),
-              marginRight: responsiveWidth(2),
-              borderRadius: responsiveHeight(2),
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
+            style={style.imageDiv}
             onPress={() => handleLink()}
           >
             <ImageBackground
               source={Images.Screenshot}
-              style={{
-                width: responsiveHeight(40),
-                height: responsiveHeight(7),
-                marginRight: responsiveWidth(2),
-                borderRadius: responsiveHeight(2),
-                marginTop: responsiveHeight(1),
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
+              style={style.imageBackground}
               imageStyle={{ borderRadius: responsiveHeight(2) }}
             >
               <FontAwesome
@@ -288,7 +261,7 @@ const FullviewBuy = ({ route }) => {
                 style={{ marginRight: responsiveWidth(2) }}
               />
               <Text
-                style={{ fontSize: responsiveFontSize(2.5), color: 'black', fontWeight: 'bold' }}
+                style={style.locationText}
               >
                 {location}
               </Text>
@@ -296,16 +269,57 @@ const FullviewBuy = ({ route }) => {
           </TouchableOpacity>
         </View>
       </View>
-    </ScrollView>
+    </ScrollView >
   );
 };
 
 export default FullviewBuy;
 
 const style = StyleSheet.create({
+  container1: {
+    flex: 1
+  },
   mediaContainer: {
     width: responsiveWidth(100),
     height: responsiveHeight(50),
+  },
+  boxContainer: {
+    flexDirection: 'row',
+    marginTop: responsiveHeight(1)
+  },
+  detailsText: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '800'
+  },
+  sellerText: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '800'
+  },
+  userType: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '500',
+    color: '#3e56c4',
+  },
+  userNameText: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '500'
+  },
+  conditionText: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '500',
+    right: responsiveWidth(17),
+  },
+  conditionBox: {
+    flexDirection: 'row',
+    justifyContent: 'space-between'
+  },
+  conditionText2: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '800'
+  },
+  productDescription: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '400'
   },
   inputContainer: {
     borderWidth: 1,
@@ -315,6 +329,24 @@ const style = StyleSheet.create({
     borderRadius: responsiveHeight(1),
     paddingHorizontal: responsiveWidth(2),
     paddingVertical: responsiveHeight(2),
+  },
+  meetupText: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '800'
+  },
+  locationText: {
+    fontSize: responsiveFontSize(2.5),
+    color: 'black',
+    fontWeight: 'bold'
+  },
+  imageBackground: {
+    width: responsiveHeight(40),
+    height: responsiveHeight(7),
+    marginRight: responsiveWidth(2),
+    borderRadius: responsiveHeight(2),
+    marginTop: responsiveHeight(1),
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   messageHeader: {
     flexDirection: 'row',
@@ -333,6 +365,14 @@ const style = StyleSheet.create({
     justifyContent: 'space-between',
     borderRadius: responsiveHeight(1),
     paddingHorizontal: responsiveWidth(2),
+  },
+  imageDiv: {
+    width: responsiveHeight(40),
+    height: responsiveHeight(7),
+    marginRight: responsiveWidth(2),
+    borderRadius: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   textInput: {
     flex: 1,
@@ -370,6 +410,14 @@ const style = StyleSheet.create({
     color: 'white',
     fontSize: 16,
     textAlign: 'center',
+  },
+  productName: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '600'
+  },
+  costText: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '400'
   },
   imageCountContainer: {
     position: 'absolute',

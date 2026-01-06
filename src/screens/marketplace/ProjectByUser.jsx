@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Alert,
   Image,
   ImageBackground,
   Modal,
@@ -18,12 +17,12 @@ import {
 } from 'react-native-responsive-dimensions';
 
 import FastImage from '@d11/react-native-fast-image';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Picker } from '@react-native-picker/picker';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import { ScrollView } from 'react-native';
-import { launchImageLibrary } from 'react-native-image-picker';
+// import { launchImageLibrary } from 'react-native-image-picker';
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 
@@ -39,9 +38,9 @@ const ProjectByUser = ({ route }) => {
   const [filmCountInput, setFilmCountInput] = useState('');
   const [netWorthInput, setNetWorthInput] = useState('');
   const [dailySalaryInput, setDailySalaryInput] = useState('');
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [modalVisible, setModalVisible] = useState(false);
-  const [currentTitle, setCurrentTitle] = useState('');
+  const [, setSelectedImage] = useState(null);
+  const [, setModalVisible] = useState(false);
+  // const [currentTitle, setCurrentTitle] = useState('');
   const [isEditing, setIsEditing] = useState(false);
 
   const [editingPlatformId, setEditingPlatformId] = useState(null);
@@ -68,81 +67,81 @@ const ProjectByUser = ({ route }) => {
     setModalVisibleExp(false);
   };
 
-  const toggleEditMode = platformId => {
-    setIsEditing(true);
-    if (platformId === editingPlatformId) {
-      handleSave();
-      setEditingPlatformId(null);
-    } else {
-      setEditingPlatformId(platformId);
-      const platform = platformData.find(platform => platform.platformPermanentId === platformId);
-      if (platform) {
-        setFilmCountInput(platform.filmCount.toString());
-        setNetWorthInput(platform.netWorth.toString());
-        setDailySalaryInput(platform.dailySalary.toString());
-        setSubProfessions(platform.professions.flatMap(profession => profession.subProfessions));
-      }
-    }
-  };
+  // const toggleEditMode = platformId => {
+  //   setIsEditing(true);
+  //   if (platformId === editingPlatformId) {
+  //     handleSave();
+  //     setEditingPlatformId(null);
+  //   } else {
+  //     setEditingPlatformId(platformId);
+  //     const platform = platformData.find(platform => platform.platformPermanentId === platformId);
+  //     if (platform) {
+  //       setFilmCountInput(platform.filmCount.toString());
+  //       setNetWorthInput(platform.netWorth.toString());
+  //       setDailySalaryInput(platform.dailySalary.toString());
+  //       setSubProfessions(platform.professions.flatMap(profession => profession.subProfessions));
+  //     }
+  //   }
+  // };
 
-  const handleSave = async () => {
-    setIsEditing(false);
-    try {
-      const platform = platformData.find(
-        platform => platform.platformPermanentId === editingPlatformId,
-      );
-      if (!platform) {
-        console.log('Platform not found for editing.');
-        return;
-      }
+  // const handleSave = async () => {
+  //   setIsEditing(false);
+  //   try {
+  //     const platform = platformData.find(
+  //       platform => platform.platformPermanentId === editingPlatformId,
+  //     );
+  //     if (!platform) {
+  //       console.log('Platform not found for editing.');
+  //       return;
+  //     }
 
-      const response = await privateAPI.post('industryUser/updateIndustryUserPermanentDetails', {
-        platformPermanentId: editingPlatformId,
-        filmCount: filmCountInput,
-        netWorth: netWorthInput,
-        dailySalary: dailySalaryInput,
-        subProfession: subProfessions.map(subProf => ({
-          subProfessionId: subProf.subProfessionId,
-          startingYear: subProf.startingYear,
-          endingYear: subProf.endingYear,
-        })),
-      });
+  //     const response = await privateAPI.post('industryUser/updateIndustryUserPermanentDetails', {
+  //       platformPermanentId: editingPlatformId,
+  //       filmCount: filmCountInput,
+  //       netWorth: netWorthInput,
+  //       dailySalary: dailySalaryInput,
+  //       subProfession: subProfessions.map(subProf => ({
+  //         subProfessionId: subProf.subProfessionId,
+  //         startingYear: subProf.startingYear,
+  //         endingYear: subProf.endingYear,
+  //       })),
+  //     });
 
-      Alert.alert('Update', `${platform.platformName} Updated`);
+  //     Alert.alert('Update', `${platform.platformName} Updated`);
 
-      console.log('Platform details updated successfully:', response.data);
+  //     console.log('Platform details updated successfully:', response.data);
 
-      setFilmCountInput('');
-      setNetWorthInput('');
-      setDailySalaryInput('');
-      setEditingPlatformId(null);
+  //     setFilmCountInput('');
+  //     setNetWorthInput('');
+  //     setDailySalaryInput('');
+  //     setEditingPlatformId(null);
 
-      setPlatformData(prevState =>
-        prevState.map(p => {
-          if (p.platformPermanentId === editingPlatformId) {
-            return {
-              ...p,
-              filmCount: filmCountInput.toString(),
-              netWorth: netWorthInput.toString(),
-              dailySalary: dailySalaryInput.toString(),
-              professions: p.professions.map(profession => ({
-                ...profession,
-                subProfessions: profession.subProfessions.map(subProf => {
-                  const updatedSubProf = subProfessions.find(
-                    sp => sp.subProfessionId === subProf.subProfessionId,
-                  );
-                  return updatedSubProf || subProf;
-                }),
-              })),
-            };
-          }
-          return p;
-        }),
-      );
-    } catch (error) {
-      console.log('Error updating platform details:', error);
-    }
-  };
+  //     setPlatformData(prevState =>
+  //       prevState.map(p => {
+  //         if (p.platformPermanentId === editingPlatformId) {
+  //           return {
+  //             ...p,
+  //             filmCount: filmCountInput.toString(),
+  //             netWorth: netWorthInput.toString(),
+  //             dailySalary: dailySalaryInput.toString(),
+  //             professions: p.professions.map(profession => ({
+  //               ...profession,
+  //               subProfessions: profession.subProfessions.map(subProf => {
+  //                 const updatedSubProf = subProfessions.find(
+  //                   sp => sp.subProfessionId === subProf.subProfessionId,
+  //                 );
+  //                 return updatedSubProf || subProf;
+  //               }),
+  //             })),
+  //           };
+  //         }
+  //         return p;
+  //       }),
+  //     );
+  //   } catch (error) {
+  //     console.log('Error updating platform details:', error);
+  //   }
+  // };
 
   const updateSubProfessionYears = (subProfessionId, startYear, endYear) => {
     setSubProfessions(prev =>
@@ -155,20 +154,20 @@ const ProjectByUser = ({ route }) => {
   };
 
   // State to track the platform being edited
-  const [projectPlatformId, setProjectPlatformId] = useState(null);
-  const [openingImagePicker, setOpeningImagePicker] = useState(false);
+  // const [projectPlatformId, setProjectPlatformId] = useState(null);
+  // const [openingImagePicker, setOpeningImagePicker] = useState(false);
 
-  const project = platformId => {
-    console.log('platformId', platformId);
-    if (platformId === projectPlatformId) {
-      // Save changes and exit edit mode
-      openImagePicker(platformId);
-      setProjectPlatformId(null);
-    } else {
-      // Enter edit mode for the selected platform
-      setProjectPlatformId(platformId);
-    }
-  };
+  // const project = platformId => {
+  //   console.log('platformId', platformId);
+  //   if (platformId === projectPlatformId) {
+  //     // Save changes and exit edit mode
+  //     openImagePicker(platformId);
+  //     setProjectPlatformId(null);
+  //   } else {
+  //     // Enter edit mode for the selected platform
+  //     setProjectPlatformId(platformId);
+  //   }
+  // };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -190,79 +189,78 @@ const ProjectByUser = ({ route }) => {
     fetchData();
   });
 
-  const [description, setDescription] = useState('');
-  const [platformId, setPlatformId] = useState(null);
+  // const [, setPlatformId] = useState(null);
 
-  const openImagePicker = id => {
-    setPlatformId(id);
-    const options = {
-      mediaType: 'photo',
-      includeBase64: false,
-      maxHeight: 300,
-      maxWidth: 300,
-    };
+  // const openImagePicker = id => {
+  //   setPlatformId(id);
+  //   const options = {
+  //     mediaType: 'photo',
+  //     includeBase64: false,
+  //     maxHeight: 300,
+  //     maxWidth: 300,
+  //   };
 
-    launchImageLibrary(options, response => {
-      if (response.didCancel) {
-        console.log('User cancelled image picker');
-      } else if (response.errorCode) {
-        console.log('Image picker error: ', response.errorMessage);
-      } else {
-        const selectedImage = response.assets[0];
-        setSelectedImage(selectedImage);
-        setModalVisible(true); // Show the modal to enter description
-      }
-    });
-  };
+  //   launchImageLibrary(options, response => {
+  //     if (response.didCancel) {
+  //       console.log('User cancelled image picker');
+  //     } else if (response.errorCode) {
+  //       console.log('Image picker error: ', response.errorMessage);
+  //     } else {
+  //       const selectedImage = response.assets[0];
+  //       setSelectedImage(selectedImage);
+  //       setModalVisible(true); // Show the modal to enter description
+  //     }
+  //   });
+  // };
 
-  const uploadImage = async () => {
-    if (!selectedImage) {
-      Alert.alert('No image selected', 'Please select an image first.');
-      return;
-    }
-    if (!description.trim()) {
-      Alert.alert('No description', 'Please enter a description.');
-      return;
-    }
+  // const uploadImage = async () => {
+  //   if (!selectedImage) {
+  //     Alert.alert('No image selected', 'Please select an image first.');
+  //     return;
+  //   }
+  //   if (!description.trim()) {
+  //     Alert.alert('No description', 'Please enter a description.');
+  //     return;
+  //   }
 
-    try {
-      const userId = await AsyncStorage.getItem('userId');
-      const jwt = await AsyncStorage.getItem('jwt');
+  //   try {
+  //     const userId = await AsyncStorage.getItem('userId');
+  //     const jwt = await AsyncStorage.getItem('jwt');
 
-      const formData = new FormData();
-      formData.append('userId', userId);
-      formData.append('platformPermanentId', platformId); // Replace with actual platform ID
-      formData.append('fileInputWebModel.description', description);
+  //     const formData = new FormData();
+  //     formData.append('userId', userId);
+  //     formData.append('platformPermanentId', platformId); // Replace with actual platform ID
+  //     formData.append('fileInputWebModel.description', description);
 
-      const imageUriParts = selectedImage.uri.split('.');
-      const fileType = imageUriParts[imageUriParts.length - 1];
-      formData.append('fileInputWebModel.files[0]', {
-        uri: selectedImage.uri,
-        name: `image.${fileType}`,
-        type: `image/${fileType}`,
-      });
+  //     const imageUriParts = selectedImage.uri.split('.');
+  //     const fileType = imageUriParts[imageUriParts.length - 1];
+  //     formData.append('fileInputWebModel.files[0]', {
+  //       uri: selectedImage.uri,
+  //       name: `image.${fileType}`,
+  //       type: `image/${fileType}`,
+  //     });
 
-      const response = await privateAPI.post('IndustryUser/project/saveProjectFiles', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+  //     const response = await privateAPI.post('IndustryUser/project/saveProjectFiles', formData, {
+  //       headers: {
+  //         'Content-Type': 'multipart/form-data',
+  //       },
+  //     });
 
-      if (response.data.status === 1) {
-        Alert.alert('Success', 'Image uploaded successfully.');
-      } else {
-        Alert.alert('Upload failed', `Server returned status: ${response.data.status}`);
-      }
-    } catch (error) {
-      console.log('Failed to upload image:', error);
-      Alert.alert('Error', 'Failed to upload image. Please try again.');
-    }
+  //     if (response.data.status === 1) {
+  //       Alert.alert('Success', 'Image uploaded successfully.');
+  //     } else {
+  //       Alert.alert('Upload failed', `Server returned status: ${response.data.status}`);
+  //     }
+  //   } catch (error) {
+  //     console.log('Failed to upload image:', error);
+  //     Alert.alert('Error', 'Failed to upload image. Please try again.');
+  //   }
 
-    // Reset state
-    setSelectedImage(null);
-    setDescription('');
-    setModalVisible(false);
-  };
+  //   // Reset state
+  //   setSelectedImage(null);
+  //   setDescription('');
+  //   setModalVisible(false);
+  // };
 
   // Render JSX based on fetched data
   return (
@@ -285,30 +283,17 @@ const ProjectByUser = ({ route }) => {
           {isEditing && (
             <TouchableOpacity
               onPress={() => navigation.navigate('IndustryUpdateOne')}
-              style={{
-                height: responsiveHeight(5.5),
-                width: responsiveWidth(45.5),
-                borderWidth: responsiveWidth(0.3),
-                borderColor: 'black',
-                borderRadius: responsiveWidth(2),
-                left: responsiveWidth(51),
-                justifyContent: 'center',
-                alignItems: 'center',
-                backgroundColor: 'blue',
-              }}
+              style={styles.addIndustryContainer}
             >
               <Text
-                style={{
-                  fontSize: responsiveFontSize(2),
-                  color: 'white',
-                }}
+                style={styles.addIndustryText}
               >
                 Add Industry
               </Text>
             </TouchableOpacity>
           )}
           {loading ? (
-            <Text style={{ textAlign: 'center' }}>Loading...</Text>
+            <Text style={styles.loadingText}>Loading...</Text>
           ) : (
             platformData.map((platform, index) => (
               <View key={index} style={styles.platformContainer}>
@@ -325,30 +310,13 @@ const ProjectByUser = ({ route }) => {
                 </View> */}
 
                 <View
-                  style={{
-                    flexDirection: 'row',
-                    columnGap: responsiveWidth(10),
-                    width: responsiveWidth(100),
-                    padding: responsiveWidth(1),
-                  }}
+                  style={styles.bigContainer}
                 >
                   <View
-                    style={{
-                      width: responsiveHeight(19),
-                      height: responsiveHeight(12),
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                    }}
+                    style={styles.containerWrapper}
                   >
                     <ImageBackground
-                      style={{
-                        width: '100%',
-                        flexDirection: 'row',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                      }}
+                      style={styles.image}
                       source={Images.Medium_B_User_Profile}
                       resizeMode="stretch"
                     >
@@ -362,7 +330,7 @@ const ProjectByUser = ({ route }) => {
                       >
                         <FastImage
                           source={{ uri: platform.platformImage }}
-                          style={{ width: '100%', height: '80%' }}
+                          style={styles.fastImg}
                           resizeMode="stretch"
                         />
                       </View>
@@ -377,14 +345,7 @@ const ProjectByUser = ({ route }) => {
                       {platform.industries.map((industry, index) => (
                         <ImageBackground
                           key={index}
-                          style={{
-                            width: responsiveWidth(45),
-                            marginBottom: responsiveHeight(1),
-                            flexDirection: 'row',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            flexWrap: 'wrap',
-                          }}
+                          style={styles.image2} e
                           source={Images.Medium_B_User_Profile}
                           resizeMode="stretch"
                         >
@@ -397,7 +358,7 @@ const ProjectByUser = ({ route }) => {
                           >
                             <FastImage
                               source={{ uri: industry.imageURL }}
-                              style={{ width: '90%', height: '80%', padding: 1 }}
+                              style={styles.fastImg2}
                               resizeMode="stretch"
                             />
                           </View>
@@ -411,14 +372,7 @@ const ProjectByUser = ({ route }) => {
                       {platform.professions.map((profession, index) => (
                         <View key={index} style={styles.professionContainer}>
                           <ImageBackground
-                            style={{
-                              width: responsiveWidth(45),
-                              marginBottom: responsiveHeight(1),
-                              flexDirection: 'row',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              flexWrap: 'wrap',
-                            }}
+                            style={styles.image2}
                             source={Images.Medium_B_User_Profile}
                             resizeMode="stretch"
                           >
@@ -431,7 +385,7 @@ const ProjectByUser = ({ route }) => {
                             >
                               <Image
                                 source={{ uri: profession.professionIcon }}
-                                style={{ width: '100%', height: '80%' }}
+                                style={styles.fastImg}
                                 resizeMode="stretch"
                               />
                             </View>
@@ -441,25 +395,11 @@ const ProjectByUser = ({ route }) => {
                           </ImageBackground>
                           {profession.subProfessions.map((subProfession, subIndex) => (
                             <View
-                              style={{
-                                flexDirection: 'row',
-                                rowGap: 1,
-                                width: responsiveWidth(48),
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                              }}
+                              style={styles.subProfessionBox}
                             >
                               <ImageBackground
                                 key={subIndex}
-                                style={{
-                                  width: responsiveWidth(26),
-                                  marginBottom: responsiveHeight(1),
-                                  padding: 2,
-                                  flexDirection: 'row',
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                  marginLeft: responsiveWidth(1),
-                                }}
+                                style={styles.subProfessionImg}
                                 source={Images.Medium_B_User_Profile}
                                 resizeMode="stretch"
                               >
@@ -529,51 +469,25 @@ const ProjectByUser = ({ route }) => {
                           </Picker>
 
                           <View
-                            style={{
-                              flexDirection: 'row',
-                              columnGap: responsiveWidth(8),
-                            }}
+                            style={styles.container2}
                           >
-                            {/* <Button title="Cancel" onPress={() => setModalVisibleExp(false)} />
-                          <Button title="Confirm" onPress={saveYearSelection} /> */}
+
                             <TouchableOpacity
                               onPress={() => setModalVisibleExp(false)}
-                              style={{
-                                backgroundColor: 'red',
-                                width: responsiveWidth(18),
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                height: responsiveHeight(4),
-                                borderRadius: responsiveWidth(2),
-                                padding: responsiveWidth(1),
-                              }}
+                              style={styles.cancelBox}
                             >
                               <Text
-                                style={{
-                                  fontSize: responsiveFontSize(2),
-                                  color: 'black',
-                                }}
+                                style={styles.cancelText}
                               >
                                 Cancel
                               </Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                               onPress={saveYearSelection}
-                              style={{
-                                backgroundColor: 'lightblue',
-                                width: responsiveWidth(18),
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                height: responsiveHeight(4),
-                                borderRadius: responsiveWidth(2),
-                                padding: responsiveWidth(1),
-                              }}
+                              style={styles.confirmText}
                             >
                               <Text
-                                style={{
-                                  fontSize: responsiveFontSize(2),
-                                  color: 'black',
-                                }}
+                                style={styles.cancelText}
                               >
                                 Confirm
                               </Text>
@@ -584,15 +498,7 @@ const ProjectByUser = ({ route }) => {
                     </Modal>
                     <View style={styles.professionContainer}>
                       <ImageBackground
-                        style={{
-                          width: responsiveWidth(45),
-                          height: responsiveHeight(5.5),
-                          marginBottom: responsiveHeight(1),
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          marginLeft: responsiveWidth(2),
-                        }}
+                        style={styles.image3}
                         source={Images.Medium_B_User_Profile}
                         resizeMode="stretch"
                       >
@@ -605,21 +511,13 @@ const ProjectByUser = ({ route }) => {
                             placeholderTextColor={'black'}
                           />
                         ) : (
-                          <Text style={{ color: 'black' }}>Film Count: {platform.filmCount}</Text>
+                          <Text style={styles.blackText}>Film Count: {platform.filmCount}</Text>
                         )}
                       </ImageBackground>
                     </View>
                     <View style={styles.professionContainer}>
                       <ImageBackground
-                        style={{
-                          width: responsiveWidth(45),
-                          height: responsiveHeight(5.5),
-                          marginBottom: responsiveHeight(1),
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          marginLeft: responsiveWidth(2),
-                        }}
+                        style={styles.image3}
                         source={Images.Medium_B_User_Profile}
                         resizeMode="stretch"
                       >
@@ -632,21 +530,13 @@ const ProjectByUser = ({ route }) => {
                             placeholderTextColor={'black'}
                           />
                         ) : (
-                          <Text style={{ color: 'black' }}>Net Worth: {platform.netWorth}</Text>
+                          <Text style={styles.blackText}>Net Worth: {platform.netWorth}</Text>
                         )}
                       </ImageBackground>
                     </View>
                     <View style={styles.professionContainer}>
                       <ImageBackground
-                        style={{
-                          width: responsiveWidth(45),
-                          height: responsiveHeight(5.5),
-                          marginBottom: responsiveHeight(1),
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          marginLeft: responsiveWidth(2),
-                        }}
+                        style={styles.image3}
                         source={Images.Medium_B_User_Profile}
                         resizeMode="stretch"
                       >
@@ -659,7 +549,7 @@ const ProjectByUser = ({ route }) => {
                             placeholderTextColor={'black'}
                           />
                         ) : (
-                          <Text style={{ color: 'black' }}>
+                          <Text style={styles.blackText}>
                             Daily Salary: {platform.dailySalary}
                           </Text>
                         )}
@@ -667,42 +557,30 @@ const ProjectByUser = ({ route }) => {
                     </View>
                   </View>
                 </View>
-                <View style={{ width: '100%' }}>
+                <View style={styles.projectDiv}>
                   <Text
-                    style={{
-                      fontSize: 25,
-                      color: '#323232',
-                      fontWeight: 'bold',
-                      marginLeft: 10,
-                      textDecorationLine: 'underline',
-                    }}
+                    style={styles.projectText}
                   >
                     Projects
                   </Text>
                 </View>
                 <ScrollView
                   horizontal
-                  contentContainerStyle={{ margin: 1 }}
-                  style={{ width: '100%', padding: responsiveWidth(1) }}
+                  contentContainerStyle={styles.scrollView}
+                  style={styles.scrollContainer}
                 >
 
                   {platform.outputWebModelList.map((file, index) => (
                     <View
-                      style={{
-                        width: 130,
-                        height: 150,
-                        borderWidth: 1,
-                        backgroundColor: '#F5F5F5',
-                        marginRight: responsiveWidth(2),
-                      }}
+                      style={styles.descriptionContainer}
                     >
                       <Image
                         key={index}
                         source={{ uri: file.filePath }}
-                        style={{ width: '100%', height: '100%' }}
+                        style={styles.fastImg3}
                         resizeMode="stretch"
                       />
-                      <View style={{ borderWidth: 1 }}>
+                      <View style={styles.descriptionBox}>
                         <Text style={styles.fileDescription}>{file.description}</Text>
                       </View>
                     </View>
@@ -725,10 +603,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: responsiveHeight(5),
   },
+  blackText: {
+    color: 'black'
+  },
   horizontalLine: {
     borderBottomWidth: 6,
     borderBottomColor: 'black',
-    marginVertical: 5, 
+    marginVertical: 5,
   },
   bio_title_text: {
     fontWeight: 'bold',
@@ -737,6 +618,9 @@ const styles = StyleSheet.create({
     marginLeft: responsiveWidth(2),
     fontFamily: 'Cochin',
     width: responsiveWidth(70),
+  },
+  projectDiv: {
+    width: '100%'
   },
   bio_title: {
     flex: responsiveWidth(0.2),
@@ -797,6 +681,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
   },
+  projectText: {
+    fontSize: 25,
+    color: '#323232',
+    fontWeight: 'bold',
+    marginLeft: 10,
+    textDecorationLine: 'underline',
+  },
   modalTitle: {
     fontSize: 18,
     marginBottom: 20,
@@ -809,6 +700,133 @@ const styles = StyleSheet.create({
   picker: {
     width: '100%',
     height: 50,
+  },
+  scrollView: {
+    margin: 1
+  },
+  scrollContainer: {
+    width: '100%',
+    padding: responsiveWidth(1)
+  },
+  addIndustryContainer: {
+    height: responsiveHeight(5.5),
+    width: responsiveWidth(45.5),
+    borderWidth: responsiveWidth(0.3),
+    borderColor: 'black',
+    borderRadius: responsiveWidth(2),
+    left: responsiveWidth(51),
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'blue',
+  },
+  addIndustryText: {
+    fontSize: responsiveFontSize(2),
+    color: 'white',
+  },
+  loadingText: {
+    textAlign: 'center'
+  },
+  bigContainer: {
+    flexDirection: 'row',
+    columnGap: responsiveWidth(10),
+    width: responsiveWidth(100),
+    padding: responsiveWidth(1),
+  },
+  containerWrapper: {
+    width: responsiveHeight(19),
+    height: responsiveHeight(12),
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+  },
+  image: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+  },
+  image2: {
+    width: responsiveWidth(45),
+    marginBottom: responsiveHeight(1),
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+  },
+  fastImg: {
+    width: '100%',
+    height: '80%'
+  },
+  fastImg3: {
+    width: '100%',
+    height: '100%'
+  },
+  fastImg2: {
+    width: '90%',
+    height: '80%',
+    padding: 1
+  },
+  subProfessionBox: {
+    flexDirection: 'row',
+    rowGap: 1,
+    width: responsiveWidth(48),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  subProfessionImg: {
+    width: responsiveWidth(26),
+    marginBottom: responsiveHeight(1),
+    padding: 2,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: responsiveWidth(1),
+  },
+  image3: {
+    width: responsiveWidth(45),
+    height: responsiveHeight(5.5),
+    marginBottom: responsiveHeight(1),
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: responsiveWidth(2),
+  },
+  container2: {
+    flexDirection: 'row',
+    columnGap: responsiveWidth(8),
+  },
+  cancelBox: {
+    backgroundColor: 'red',
+    width: responsiveWidth(18),
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: responsiveHeight(4),
+    borderRadius: responsiveWidth(2),
+    padding: responsiveWidth(1),
+  },
+  cancelText: {
+    fontSize: responsiveFontSize(2),
+    color: 'black',
+  },
+  confirmText: {
+    backgroundColor: 'lightblue',
+    width: responsiveWidth(18),
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: responsiveHeight(4),
+    borderRadius: responsiveWidth(2),
+    padding: responsiveWidth(1),
+  },
+  descriptionContainer: {
+    width: 130,
+    height: 150,
+    borderWidth: 1,
+    backgroundColor: '#F5F5F5',
+    marginRight: responsiveWidth(2),
+  },
+  descriptionBox: {
+    borderWidth: 1
   },
 });
 

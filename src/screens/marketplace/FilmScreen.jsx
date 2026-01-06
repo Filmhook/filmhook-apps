@@ -22,10 +22,26 @@ import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
+const JobPost = ({ professionName, image, isSelected }) => (
+  <View style={styles.inputContainer}>
+    <View style={styles.jobPostRow}>
+      <FastImage source={{ uri: image }} style={styles.photo} resizeMode="stretch" />
+      <Text style={styles.title}>{professionName}</Text>
+    </View>
+    {isSelected && (
+      <View style={styles.checkmarkContainer}>
+        <FastImage
+          source={Images.greenTickmark_FilmHook}
+          style={styles.checkmark}
+        />
+      </View>
+    )}
+  </View>
+);
+
 const Timeline = ({ route }) => {
   const { selectedIndIds, selectedIds, platfornId } = route.params;
-  const { backgroundColor, color } = useContext(ThemeContext);
-  console.log('selectedIndIdsTimeline', selectedIndIds);
+  const { backgroundColor } = useContext(ThemeContext);
   const navigation = useNavigation();
   const [search, setSearch] = useState('');
   const [selectedItems, setSelectedItems] = useState([]);
@@ -35,7 +51,7 @@ const Timeline = ({ route }) => {
 
   useEffect(() => {
     fetchProfession();
-  }, []);
+  });
 
   const fetchProfession = async () => {
     try {
@@ -87,51 +103,20 @@ const Timeline = ({ route }) => {
     });
   };
 
-  const JobPost = ({ professionName, image, isSelected }) => (
-    <View style={styles.inputContainer}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <FastImage source={{ uri: image }} style={styles.photo} resizeMode="stretch" />
-        <Text style={styles.title}>{professionName}</Text>
-      </View>
-      {isSelected && (
-        <View style={{ width: 30, height: 30 }}>
-          <FastImage
-            source={Images.greenTickmark_FilmHook} // Path to your checkmark icon
-            style={styles.checkmark}
-          />
-        </View>
-      )}
-    </View>
-  );
   const onRefresh = async () => {
-    setRefreshing(true); // Start refreshing
-    await fetchProfession(); // Fetch data
-    setRefreshing(false); // End refreshing
+    setRefreshing(true);
+    await fetchProfession();
+    setRefreshing(false);
   };
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'center',
-          alignItems: 'center',
-          columnGap: responsiveWidth(2.5),
-          marginTop: responsiveHeight(1),
-        }}
+        style={styles.container2}
       >
         <View style={styles.searchBar}>
           <TextInput
-            style={{
-              borderRadius: responsiveWidth(2),
-              width: '86%',
-              textAlign: 'center',
-              margin: responsiveHeight(0.8),
-              color: 'black',
-              fontSize: responsiveFontSize(2),
-              fontWeight: '400',
-              height: responsiveHeight(5.4),
-            }}
+            style={styles.searchText}
             placeholderTextColor="gray"
             placeholder="Search"
             value={search}
@@ -154,16 +139,10 @@ const Timeline = ({ route }) => {
         <ActivityIndicator size="large" color="#0000ff" style={{}} />
       ) : (
         <View
-          style={{
-            flex: 1,
-            width: '100%',
-            alignItems: 'center',
-            marginTop: '1%',
-            paddingHorizontal: 20,
-          }}
+          style={styles.containerBox}
         >
           <FlatList
-            style={{ width: '100%' }}
+            style={styles.flatList}
             data={professions.filter(
               item =>
                 item.professionName.toLowerCase().includes(search.toLowerCase()) &&
@@ -175,7 +154,7 @@ const Timeline = ({ route }) => {
               <TouchableOpacity
                 activeOpacity={0.6}
                 onPress={() => handleOnPress(item)}
-                style={[styles.box, { width: '100%', alignSelf: 'stretch', marginVertical: 3 }]}
+                style={styles.box}
               >
                 <JobPost
                   professionName={item.professionName}
@@ -199,6 +178,13 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
   },
+  container2: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    columnGap: responsiveWidth(2.5),
+    marginTop: responsiveHeight(1),
+  },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -208,36 +194,61 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(3),
     paddingHorizontal: responsiveWidth(2),
   },
-
-  textInput: {
-    flex: 1,
-    height: '100%',
+  searchText: {
+    borderRadius: responsiveWidth(2),
+    width: '86%',
+    textAlign: 'center',
+    margin: responsiveHeight(0.8),
     color: 'black',
     fontSize: responsiveFontSize(2),
-    paddingHorizontal: responsiveWidth(2),
+    fontWeight: '400',
+    height: responsiveHeight(5.4),
   },
+  box: {
+    width: '100%',
+    alignSelf: 'stretch',
+    marginVertical: 3
+  },
+  containerBox: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    marginTop: '1%',
+    paddingHorizontal: 20,
+  },
+  flatList: {
+    width: '100%'
+  },
+
+  // textInput: {
+  //   flex: 1,
+  //   height: '100%',
+  //   color: 'black',
+  //   fontSize: responsiveFontSize(2),
+  //   paddingHorizontal: responsiveWidth(2),
+  // },
   // icon: {
   //   marginLeft: responsiveWidth(5),
   // },
-  imageContainer: {
-    left: responsiveWidth(3),
-    width: responsiveWidth(17),
-    height: responsiveHeight(8),
-    borderRadius: responsiveWidth(35),
+  // imageContainer: {
+  //   left: responsiveWidth(3),
+  //   width: responsiveWidth(17),
+  //   height: responsiveHeight(8),
+  //   borderRadius: responsiveWidth(35),
 
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  //   alignItems: 'center',
+  //   justifyContent: 'center',
+  // },
   checkmark: {
     width: '100%',
     height: '100%',
   },
-  logowithText: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: responsiveWidth(75),
-  },
+  // logowithText: {
+  //   flex: 1,
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  //   width: responsiveWidth(75),
+  // },
   title: {
     fontSize: responsiveFontSize(2.3),
     fontWeight: 'bold',
@@ -263,6 +274,14 @@ const styles = StyleSheet.create({
     height: responsiveHeight(6.5),
     width: responsiveWidth(12),
     borderRadius: responsiveWidth(30),
+  },
+  jobPostRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  checkmarkContainer: {
+    width: 30,
+    height: 30,
   },
   nextContainer: {
     width: responsiveWidth(20),

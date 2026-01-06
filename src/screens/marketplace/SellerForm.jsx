@@ -106,8 +106,8 @@ const SellerForm = () => {
 
   const [showPicker, setShowPicker] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
-  const [showExpiryPicker, setShowExpiryPicker] = useState(false);
-  const [selectedExpiryDate, setSelectedExpiryDate] = useState(null);
+  // const [showExpiryPicker, setShowExpiryPicker] = useState(false);
+  // const [selectedExpiryDate, setSelectedExpiryDate] = useState(null);
   const [countryVisible, setCountryVisible] = useState(false);
   const [placeOfBirth, setPlaceOfBirth] = useState(false);
   const [countryIssued, setCountryIssued] = useState(false);
@@ -179,11 +179,11 @@ const SellerForm = () => {
           ...data,
           mediaFile: mediaFile
             ? {
-                uri: mediaFile.uri,
-                type: mediaFile.type,
-                name: mediaFile.name,
-                isVideo: mediaFile.isVideo,
-              }
+              uri: mediaFile.uri,
+              type: mediaFile.type,
+              name: mediaFile.name,
+              isVideo: mediaFile.isVideo,
+            }
             : null,
         },
       };
@@ -328,10 +328,10 @@ const SellerForm = () => {
         />
         <View style={styles.topIcons}>
           <TouchableOpacity onPress={handleEditImage} style={styles.editImageIcon}>
-            <Text style={{ color: 'white' }}>Edit</Text>
+            <Text style={styles.editText}>Edit</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={handleRemove} style={styles.removeImageIcon}>
-            <Text style={{ color: 'white' }}>X</Text>
+            <Text style={styles.editText}>X</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -376,20 +376,11 @@ const SellerForm = () => {
 
       <View style={{ width: responsiveWidth(95), marginTop: responsiveHeight(2) }}>
         <Text
-          style={{
-            color,
-            fontSize: responsiveFontSize(3),
-            fontWeight: '800',
-            letterSpacing: responsiveWidth(0.4),
-          }}
+          style={[styles.sellerText, color]}
         >
           Seller Information{'\n'}
           <Text
-            style={{
-              fontSize: responsiveFontSize(1.5),
-              fontWeight: '600',
-              letterSpacing: responsiveWidth(0.01),
-            }}
+            style={styles.sallerPara}
           >
             The information will be used to verify your identity and confirm your eligibility as a
             seller
@@ -404,7 +395,7 @@ const SellerForm = () => {
       </Text>
 
       <View
-        style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}
+        style={styles.boxContainer}
       >
         <Controller
           control={control}
@@ -452,7 +443,7 @@ const SellerForm = () => {
       {errors.lastName && <Text style={styles.errorText}>{errors.lastName.message}</Text>}
 
       <Text style={[styles.sectionTitle, { color }]}>
-        Citizenship<Text style={{ color: 'red' }}> *</Text>
+        Citizenship<Text style={styles.redText}> *</Text>
       </Text>
       <Controller
         control={control}
@@ -485,7 +476,7 @@ const SellerForm = () => {
       />
 
       <Text style={[styles.sectionTitle, { color }]}>
-        Place of Birth<Text style={{ color: 'red' }}> *</Text>
+        Place of Birth<Text style={styles.redText}> *</Text>
       </Text>
       <Controller
         control={control}
@@ -518,7 +509,7 @@ const SellerForm = () => {
       />
 
       <Text style={[styles.sectionTitle, { color }]}>
-        Date of Birth<Text style={{ color: 'red' }}> *</Text>
+        Date of Birth<Text style={styles.redText}> *</Text>
       </Text>
       <Controller
         control={control}
@@ -527,15 +518,11 @@ const SellerForm = () => {
         render={({ field: { value } }) => (
           <>
             <TouchableOpacity style={styles.inputBox} onPress={handleDatePress}>
-              <Text style={{ color: value ? '#000' : '#aaa' }}>{value || 'YYYY-MM-DD'}</Text>
+              <Text style={[styles.dateValue, value && styles.dateValue2]}>{value || 'YYYY-MM-DD'}</Text>
               <View style={{ width: responsiveWidth(5), height: responsiveWidth(5) }}>
                 <FastImage
                   source={Images.BookingNew}
-                  style={{
-                    width: responsiveWidth(5),
-                    height: responsiveWidth(5),
-                    alignSelf: 'center',
-                  }}
+                  style={styles.bookingImg}
                   resizeMode={FastImage.resizeMode.contain}
                 />
               </View>
@@ -556,7 +543,7 @@ const SellerForm = () => {
       {errors.dob && <Text style={styles.errorText}>{errors.dob.message}</Text>}
 
       <Text style={[styles.sectionTitle, { color }]}>
-        Govt Approved Identity Card<Text style={{ color: 'red' }}> *</Text>
+        Govt Approved Identity Card<Text style={styles.redText}> *</Text>
       </Text>
 
       <View style={styles.subcontainer}>
@@ -575,7 +562,7 @@ const SellerForm = () => {
       )}
 
       <Text style={[styles.sectionTitle, { color }]}>
-        Country of ID issue<Text style={{ color: 'red' }}> *</Text>
+        Country of ID issue<Text style={styles.redText}> *</Text>
       </Text>
       <Controller
         control={control}
@@ -608,18 +595,12 @@ const SellerForm = () => {
       />
 
       <Text style={[styles.sectionTitle, { color }]}>
-        Present Address<Text style={{ color: 'red' }}> *</Text>
+        Present Address<Text style={styles.redText}> *</Text>
       </Text>
       <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          marginBottom: responsiveHeight(2),
-          width: responsiveWidth(65),
-          justifyContent: 'space-between',
-        }}
+        style={styles.addContainer}
       >
-        <Text style={{ marginLeft: 10, color }}>Same address as ID Proof</Text>
+        <Text style={[styles.addressText, color]}>Same address as ID Proof</Text>
         <Switch
           value={sameAsBusiness}
           onValueChange={handleToggleAddress}
@@ -672,8 +653,8 @@ const SellerForm = () => {
         )}
       />
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
-        <View style={{ flex: 1 }}>
+      <View style={styles.pickerContainer}>
+        <View style={styles.controllerBox}>
           <Controller
             control={control}
             name="state"
@@ -683,12 +664,12 @@ const SellerForm = () => {
                 <Picker
                   selectedValue={value}
                   onValueChange={onChange}
-                  style={[styles.state, { color: value ? 'black' : 'gray' }]}
+                  style={[styles.state, value && styles.statesValue]}
                 >
                   <Picker.Item
                     label="State"
                     value=""
-                    style={{ fontSize: responsiveFontSize(1.8), color: 'gray' }}
+                    style={styles.pickerItem}
                   />
                   {indianStates.map((state, index) => (
                     <Picker.Item key={index} label={state} value={state} />
@@ -699,7 +680,7 @@ const SellerForm = () => {
           />
           {errors.state && <Text style={styles.stateErrorText}>{errors.state.message}</Text>}
         </View>
-        <View style={{ flex: 1 }}>
+        <View style={styles.controllerBox}>
           <Controller
             control={control}
             name="postalCode"
@@ -749,16 +730,7 @@ const SellerForm = () => {
         }}
       >
         <Text
-          style={{
-            color: 'white',
-            fontSize: responsiveFontSize(3),
-            fontWeight: '800',
-            backgroundColor: 'black',
-            width: responsiveWidth(20),
-            alignSelf: 'flex-end',
-            textAlign: 'center',
-            borderRadius: responsiveWidth(2),
-          }}
+          style={styles.nextText}
           onPress={handleSubmit(onSubmit)}
         >
           Next
@@ -782,10 +754,48 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     color: 'black',
   },
+  redText: {
+    color: 'red'
+  },
+  addContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: responsiveHeight(2),
+    width: responsiveWidth(65),
+    justifyContent: 'space-between',
+  },
+  pickerItem: {
+    fontSize: responsiveFontSize(1.8),
+    color: 'gray'
+  },
+  pickerContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 10
+  },
   guideText: {
     fontSize: 12,
     color: '#666',
     marginBottom: 8,
+  },
+  boxContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginBottom: 12
+  },
+  addressText: {
+    marginLeft: 10
+  },
+  sellerText: {
+    fontSize: responsiveFontSize(3),
+    fontWeight: '800',
+    letterSpacing: responsiveWidth(0.4),
+  },
+  sallerPara: {
+    fontSize: responsiveFontSize(1.5),
+    fontWeight: '600',
+    letterSpacing: responsiveWidth(0.01),
   },
   inputBox: {
     backgroundColor: 'lightgray',
@@ -797,6 +807,17 @@ const styles = StyleSheet.create({
     width: responsiveWidth(80),
     justifyContent: 'space-between',
     flexDirection: 'row',
+  },
+  dateValue: {
+    color: '#aaa'
+  },
+  dateValue2: {
+    color: 'black'
+  },
+  bookingImg: {
+    width: responsiveWidth(5),
+    height: responsiveWidth(5),
+    alignSelf: 'center',
   },
   countryBox: {
     borderRadius: 15,
@@ -818,6 +839,16 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     fontSize: 14,
     color: 'black',
+  },
+  nextText: {
+    color: 'white',
+    fontSize: responsiveFontSize(3),
+    fontWeight: '800',
+    backgroundColor: 'black',
+    width: responsiveWidth(20),
+    alignSelf: 'flex-end',
+    textAlign: 'center',
+    borderRadius: responsiveWidth(2),
   },
   statePostal: {
     backgroundColor: 'lightgray',
@@ -841,6 +872,12 @@ const styles = StyleSheet.create({
   state: {
     flex: 1,
     marginLeft: 10,
+    color: 'gray'
+  },
+  statesValue: {
+    flex: 1,
+    marginLeft: 10,
+    color: 'black'
   },
 
   inputText: {
@@ -855,6 +892,9 @@ const styles = StyleSheet.create({
   stateErrorText: {
     color: 'red',
     fontSize: 12,
+  },
+  controllerBox: {
+    flex: 1
   },
   agreementContainer: {
     flexDirection: 'row',
@@ -977,4 +1017,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginHorizontal: responsiveWidth(5),
   },
+  editText: {
+    color: 'white'
+  }
 });

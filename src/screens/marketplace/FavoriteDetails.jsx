@@ -1,6 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, TextInput } from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -226,15 +225,15 @@ const FavoriteDetails = () => {
         {!isOutdoor && (
           <Text style={styles.price}>
             ₹{item.priceCustomerPay}
-            <Text style={styles.month}></Text>
+            <Text style={styles.month} />
           </Text>
         )}
       </TouchableOpacity>
     );
   };
   return (
-    <ScrollView style={{ flex: 1, backgroundColor }}>
-      {loading && <ActivityIndicator size="large" color="#00A2E8" style={{ marginTop: 20 }} />}
+    <ScrollView style={[styles.container, { backgroundColor }]}>
+      {loading && <ActivityIndicator size="large" color="#00A2E8" style={styles.loading} />}
 
       {Object.entries(locations).map(([industryName, props]) => {
         // ✅ Separate only Indoor & Outdoor
@@ -242,7 +241,7 @@ const FavoriteDetails = () => {
         const outdoorItems = props.filter(item => item.type === 'Outdoor Shooting Location');
 
         return (
-          <View key={industryName} style={{ paddingVertical: 5, paddingHorizontal: 15 }}>
+          <View key={industryName} style={styles.industryName}>
             {/* Industry Header */}
             <View style={styles.headerRow}>
               <Text style={[styles.sectionTitle, { color: textColor }]}>{industryName}</Text>
@@ -309,7 +308,16 @@ const styles = StyleSheet.create({
     paddingLeft: responsiveWidth(2),
     color: '#333',
   },
-
+  container: {
+    flex: 1
+  },
+  loading: {
+    marginTop: 20
+  },
+  industryName: {
+    paddingVertical: 5,
+    paddingHorizontal: 15
+  },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

@@ -27,20 +27,19 @@ import { Images } from '../../constants/assetsImports';
 
 export default function MarketPost() {
   const navigation = useNavigation();
-
+  const [, setSelectedMedia] = useState([]);
   const [ProductName, setProductName] = useState('');
   const [productDescription, setProductDescription] = useState('');
   const [locationUrl, setLocationUrl] = useState('');
   const [condition, setCondition] = useState('');
-  const [Category, SetCategory] = useState();
   const [Frames, SetFrames] = useState('');
   const [profilepics, setProfilePics] = useState([]);
   const [locationName, setLocationName] = useState('');
 
   const [cost, setCost] = useState();
-  const handleCheckboxChange = index => {
-    setSelectedCheckboxIndex(index);
-  };
+  // const handleCheckboxChange = index => {
+  //   setSelectedCheckboxIndex(index);
+  // };
 
   // Select multiple images from the gallery
   const selectFromGallery = async () => {
@@ -109,7 +108,7 @@ export default function MarketPost() {
         const updatedMedia = [...profilepics];
         updatedMedia[index] = {
           ...updatedMedia[index],
-          uri: image.path, // Update the URI with the cropped image path
+          uri: image.path,
         };
         setSelectedMedia(updatedMedia);
       })
@@ -127,10 +126,10 @@ export default function MarketPost() {
       />
       <View style={styles.topIcons}>
         <TouchableOpacity onPress={() => handleEditImage(index)} style={styles.editImageIcon}>
-          <Text style={{ color: 'white' }}>Edit</Text>
+          <Text style={styles.editText}>Edit</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => handleRemoveImage(index)} style={styles.removeImageIcon}>
-          <Text style={{ color: 'white' }}>X</Text>
+          <Text style={styles.editText}>X</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -190,35 +189,22 @@ export default function MarketPost() {
   const [isChecked, setIsChecked] = useState(false);
 
   const handleSubmit = () => {
-    // Check if all required fields are filled
-    console.log(
-      'marketplace',
-      ProductName,
-      productDescription,
-      cost,
-      selectedCheckboxIndex,
-      Frames,
-      condition,
-      locationUrl,
-      locationName,
-      profilepics,
-    );
 
     if (ProductName === '') {
       Alert.alert('Please Fill ProductName');
     } else if (selectedCheckboxIndex == null) {
       Alert.alert('Please Fill Category');
-    } else if (cost == '') {
+    } else if (cost === '') {
       Alert.alert('Please Fill cost');
-    } else if (condition == null) {
+    } else if (condition === null) {
       Alert.alert('Please Fill condition');
-    } else if (productDescription == '') {
+    } else if (productDescription === '') {
       Alert.alert('Please Fill Description');
-    } else if (locationName == '') {
+    } else if (locationName === '') {
       Alert.alert('Please Fill location name');
-    } else if (locationUrl == '') {
+    } else if (locationUrl === '') {
       Alert.alert('Please Fill location URL');
-    } else if (profilepics.length == 0) {
+    } else if (profilepics.length === 0) {
       Alert.alert('Uplaod Picture');
     } else {
       handlePostButton();
@@ -250,16 +236,16 @@ export default function MarketPost() {
                 />
                 <View style={styles.topIcons}>
                   <TouchableOpacity
-                    onPress={() => handleEditImage(0)} // Index is 0 for single image
+                    onPress={() => handleEditImage(0)} 
                     style={styles.editImageIcon}
                   >
-                    <Text style={{ color: 'white' }}>Edit</Text>
+                    <Text style={styles.editText}>Edit</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => handleRemoveImage(0)} // Index is 0 for single image
+                    onPress={() => handleRemoveImage(0)} 
                     style={styles.removeImageIcon}
                   >
-                    <Text style={{ color: 'white' }}>X</Text>
+                    <Text style={styles.editText} >X</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -291,7 +277,7 @@ export default function MarketPost() {
             <MaterialDesignIcons name="photo-library" size={30} color="#3e56c4" />
           </TouchableOpacity>
         </View>
-        <View style={{ flexDirection: 'row', marginBottom: responsiveHeight(2) }}>
+        <View style={styles.checkBoxStyle}>
           <View style={styles.checkboxContainer1}>
             <Checkbox
               value={selectedCheckboxIndex === false}
@@ -300,11 +286,7 @@ export default function MarketPost() {
               borderColor="black"
             />
             <Text
-              style={{
-                color: 'black',
-                // fontWeight: 'bold',
-                fontSize: responsiveFontSize(3),
-              }}
+              style={styles.rentalText}
             >
               Rental
             </Text>
@@ -317,11 +299,7 @@ export default function MarketPost() {
               borderColor="black"
             />
             <Text
-              style={{
-                color: 'black',
-                // fontWeight: 'bold',
-                fontSize: responsiveFontSize(3),
-              }}
+              style={styles.saleText}
             >
               Sale
             </Text>
@@ -335,17 +313,11 @@ export default function MarketPost() {
             resizeMode="stretch"
           >
             <TextInput
+              style={styles.productName}
               placeholder="Product Name"
               value={ProductName}
               placeholderTextColor="black"
               onChangeText={setProductName}
-              style={{
-                borderRadius: responsiveWidth(2),
-                color: 'black',
-                width: '95%',
-                fontSize: responsiveFontSize(2.5),
-                left: responsiveWidth(1.4),
-              }}
             />
           </ImageBackground>
         </View>
@@ -366,32 +338,32 @@ export default function MarketPost() {
                   <Picker.Item
                     label="Time Frame"
                     value={null}
-                    style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}
+                    style={styles.pickerItem}
                   />
                   <Picker.Item
                     label="Hour"
                     value="Hour"
-                    style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}
+                    style={styles.pickerItem}
                   />
                   <Picker.Item
                     label="Day"
                     value="Day"
-                    style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}
+                    style={styles.pickerItem}
                   />
                   <Picker.Item
                     label="Week"
                     value="Week"
-                    style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}
+                    style={styles.pickerItem}
                   />
                   <Picker.Item
                     label="Month"
                     value="Month"
-                    style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}
+                    style={styles.pickerItem}
                   />
                   <Picker.Item
                     label="Year"
                     value="Year"
-                    style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}
+                    style={styles.pickerItem}
                   />
                 </Picker>
               </View>
@@ -436,14 +408,7 @@ export default function MarketPost() {
                 setCost(numericText);
               }}
               keyboardType={'phone-pad'}
-              style={{
-                height: responsiveHeight(10),
-                width: '100%',
-                fontSize: responsiveFontSize(2.5),
-                bottom: responsiveHeight(2),
-                color: 'black',
-                left: responsiveWidth(1.4),
-              }}
+              style={styles.priceTextInput}
             />
           </ImageBackground>
         </View>
@@ -492,37 +457,37 @@ export default function MarketPost() {
                 <Picker.Item
                   label="Condition"
                   value={null}
-                  style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}
+                  style={styles.pickerItem}
                 />
                 <Picker.Item
                   label="New"
                   value="New"
-                  style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}
+                  style={styles.pickerItem}
                 />
                 <Picker.Item
                   label="Used One"
                   value="Used One"
-                  style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}
+                  style={styles.pickerItem}
                 />
                 <Picker.Item
                   label="Very Good Condition"
                   value="Very Good Condition"
-                  style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}
+                  style={styles.pickerItem}
                 />
                 <Picker.Item
                   label="Used Like New"
                   value="Used Like New"
-                  style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}
+                  style={styles.pickerItem}
                 />
                 <Picker.Item
                   label="Used Good"
                   value="Used Good"
-                  style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}
+                  style={styles.pickerItem}
                 />
                 <Picker.Item
                   label="Used Fair"
                   value="Used Fair"
-                  style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}
+                  style={styles.pickerItem}
                 />
               </Picker>
             </View>
@@ -540,14 +505,7 @@ export default function MarketPost() {
               placeholderTextColor="black"
               value={productDescription}
               onChangeText={setProductDescription}
-              style={{
-                borderRadius: responsiveWidth(2),
-                color: 'black',
-                overflow: 'scroll',
-                width: '100%',
-                height: '100%',
-                fontSize: responsiveFontSize(2.5),
-              }}
+              style={styles.productDescriptiion}
             />
           </ImageBackground>
         </View>
@@ -562,12 +520,7 @@ export default function MarketPost() {
               placeholderTextColor="black"
               value={locationName}
               onChangeText={setLocationName}
-              style={{
-                borderRadius: responsiveWidth(2),
-                color: 'black',
-                width: '95%',
-                fontSize: responsiveFontSize(2.5),
-              }}
+              style={styles.locationText}
             />
           </ImageBackground>
         </View>
@@ -582,13 +535,7 @@ export default function MarketPost() {
               placeholderTextColor="black"
               value={locationUrl}
               onChangeText={setLocationUrl}
-              style={{
-                borderRadius: responsiveWidth(2),
-                color: 'black',
-                width: '95%',
-                fontSize: responsiveFontSize(2.5),
-                left: responsiveWidth(1.4),
-              }}
+              style={styles.locationText}
             />
           </ImageBackground>
         </View>
@@ -612,11 +559,7 @@ export default function MarketPost() {
           disabled={!isChecked}
           style={[
             styles.submitButton,
-            {
-              backgroundColor: isChecked ? '#3e56c4' : '#999',
-              alignSelf: 'flex-end',
-              right: responsiveWidth(5),
-            },
+            isChecked && styles.submitBtn
           ]}
         >
           <Text style={styles.submitText}>Post</Text>
@@ -676,6 +619,39 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ccc',
     overflow: 'hidden',
+  },
+  locationText: {
+    borderRadius: responsiveWidth(2),
+    color: 'black',
+    width: '95%',
+    fontSize: responsiveFontSize(2.5),
+  },
+  pickerItem: {
+    color: 'black',
+    fontSize: responsiveFontSize(2.5)
+  },
+  productName: {
+    borderRadius: responsiveWidth(2),
+    color: 'black',
+    width: '95%',
+    fontSize: responsiveFontSize(2.5),
+    left: responsiveWidth(1.4),
+  },
+  priceTextInput: {
+    height: responsiveHeight(10),
+    width: '100%',
+    fontSize: responsiveFontSize(2.5),
+    bottom: responsiveHeight(2),
+    color: 'black',
+    left: responsiveWidth(1.4),
+  },
+  checkBoxStyle: {
+    flexDirection: 'row',
+    marginBottom: responsiveHeight(2)
+  },
+  saleText: {
+    color: 'black',
+    fontSize: responsiveFontSize(3),
   },
   fullImage: {
     width: responsiveWidth(90),
@@ -748,6 +724,14 @@ const styles = StyleSheet.create({
     padding: 10,
     height: responsiveHeight(8.5),
   },
+  productDescriptiion: {
+    borderRadius: responsiveWidth(2),
+    color: 'black',
+    overflow: 'scroll',
+    width: '100%',
+    height: '100%',
+    fontSize: responsiveFontSize(2.5),
+  },
   selectContainer: {
     fontSize: responsiveFontSize(2),
   },
@@ -766,6 +750,16 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     alignItems: 'flex-end',
     marginBottom: 20,
+    right: responsiveWidth(5),
+    backgroundColor: '#999'
+  },
+  submitBtn: {
+    padding: 10,
+    borderRadius: 5,
+    alignItems: 'flex-end',
+    marginBottom: 20,
+    right: responsiveWidth(5),
+    backgroundColor: '#3e56c4'
   },
   submitText: {
     color: '#fff',
@@ -782,6 +776,10 @@ const styles = StyleSheet.create({
     color: 'black',
     borderColor: 'black',
     right: responsiveWidth(18),
+  },
+  rentalText: {
+    color: 'black',
+    fontSize: responsiveFontSize(3),
   },
   checkboxContainer2: {
     flexDirection: 'row',
@@ -804,4 +802,7 @@ const styles = StyleSheet.create({
     color: '#3e56c4', // Blue color for clickable text
     textDecorationLine: 'underline', // Underline for better emphasis
   },
+  editText: {
+    color: 'white'
+  }
 });

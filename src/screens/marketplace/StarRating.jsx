@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 const StarRating = ({ maxStars = 5, initialRating = 0, onRatingChange }) => {
@@ -9,7 +9,7 @@ const StarRating = ({ maxStars = 5, initialRating = 0, onRatingChange }) => {
   };
 
   return (
-    <View style={{ flexDirection: 'row' }}>
+    <View style={styles.container}>
       {Array.from({ length: maxStars }).map((_, index) => (
         <TouchableOpacity key={index} onPress={() => handleStarPress(index)}>
           <Svg
@@ -31,3 +31,9 @@ const StarRating = ({ maxStars = 5, initialRating = 0, onRatingChange }) => {
 };
 
 export default StarRating;
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row'
+  }
+})

@@ -249,14 +249,10 @@ const FilmingRequirementsForm = ({ navigation }) => {
     console.log('Noise Picker Valid:', noisePickerValid);
     console.log('Form Valid:', allValid);
 
-    if (!allValid) {
-      // Alert.alert(
-      //   "Incomplete Information",
-      //   "Please complete all required fields before proceeding."
-      // );
-      console.warn('Please fill all required fields before navigating.');
-      return;
-    }
+    // if (!allValid) {
+    //   console.warn('Please fill all required fields before navigating.');
+    //   return;
+    // }
 
     // Build normalized selections (same as in useEffect)
     const normalizedSelections = {};
@@ -297,7 +293,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
+    <View style={[styles.container2, { backgroundColor }]}>
       <View style={{ paddingVertical: 10 }}>
         <FlatList
           ref={flatListRef}
@@ -325,13 +321,6 @@ const FilmingRequirementsForm = ({ navigation }) => {
         />
       </View>
       <ScrollView style={[styles.container, { backgroundColor }]}>
-        {/* Header */}
-        {/* <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <MaterialDesignIcons name="arrow-back" size={24} color="black" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Property Details</Text>
-      </View> */}
 
         {/* Listing Summary */}
         <Text style={[styles.title, { color }]}>Filming Requirment & Restrictions</Text>
@@ -546,6 +535,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     paddingHorizontal: 20,
   },
+  container2: {
+    flex: 1
+  },
   title: {
     fontSize: 16,
     fontWeight: 'bold',
@@ -671,15 +663,15 @@ const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
     padding: 10,
-    color: 'black', 
+    color: 'black',
   },
   inputAndroid: {
     fontSize: 16,
     padding: 10,
-    color: 'black', 
+    color: 'black',
   },
   placeholder: {
-    color: 'black', 
+    color: 'black',
   },
 };
 

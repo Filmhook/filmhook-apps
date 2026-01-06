@@ -81,7 +81,7 @@ const MarketPlace = () => {
 
   const color = colorAnimation.interpolate({
     inputRange: [0, 1],
-    outputRange: ['#FF0000', '#0000FF'], 
+    outputRange: ['#FF0000', '#0000FF'],
   });
 
   useEffect(() => {
@@ -137,30 +137,15 @@ const MarketPlace = () => {
       console.log('error from search api', error);
     }
   };
-  const { backgroundColor, color: textColor } = useContext(ThemeContext);
+  const { backgroundColor } = useContext(ThemeContext);
 
   return (
     <View style={[style.container, { backgroundColor }]}>
       <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'center',
-          alignItems: 'center',
-          columnGap: responsiveWidth(1),
-          marginTop: responsiveHeight(1),
-        }}
+        style={style.container2}
       >
         <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'flex-start',
-            height: responsiveHeight(5.5),
-            width: '53%',
-            backgroundColor: 'lightgray',
-            borderRadius: responsiveWidth(2),
-            paddingHorizontal: 10,
-          }}
+          style={style.containerHeader}
         >
           <TouchableOpacity onPress={() => handleSearchApi(searchText)}>
             <MaterialDesignIcons
@@ -171,7 +156,7 @@ const MarketPlace = () => {
             />
           </TouchableOpacity>
           <TextInput
-            style={[{ color: 'black' }, { fontSize: 18 }]}
+            style={style.chatText}
             placeholder="Search"
             placeholderTextColor="gray"
             onChangeText={handleSearch}
@@ -187,53 +172,19 @@ const MarketPlace = () => {
 
         <TouchableOpacity
           onPress={handleFloatingButtonPress}
-          style={{
-            borderRadius: responsiveWidth(2),
-            backgroundColor,
-            justifyContent: 'center',
-            alignItems: 'center',
-            height: '99%',
-            flexDirection: 'row',
-            width: '30%',
-          }}
+          style={[style.floatingBtn, { backgroundColor }]}
         >
           <Animated.Text
-            style={{
-              color: color,
-              fontSize: responsiveFontSize(1.7),
-              fontWeight: 'bold',
-              width: responsiveWidth(20),
-              textAlign: 'center',
-            }}
+            style={[style.listText, { color: color }]}
           >
             List New Property here!
           </Animated.Text>
-          <View
-            style={{
-              height: responsiveHeight(5),
-              width: responsiveWidth(10),
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          >
-            {/* <FastImage
-              source={Image.write_icon_148501-removebg}
-              style={{
-                height: responsiveHeight(4), width: responsiveWidth(9),
-              }} resizeMode={FastImage.resizeMode.contain}
-            /> */}
-          </View>
         </TouchableOpacity>
       </View>
 
       <View style={style.buttonContainer}>
         <ImageBackground
-          style={{
-            width: responsiveWidth(35),
-            height: responsiveHeight(6),
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
+          style={style.btnImg}
           source={Images.Medium_B_User_Profile}
           resizeMode="stretch"
         >
@@ -244,12 +195,7 @@ const MarketPlace = () => {
           </TouchableOpacity>
         </ImageBackground>
         <ImageBackground
-          style={{
-            width: responsiveWidth(35),
-            height: responsiveHeight(6),
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
+          style={style.rentalImg}
           source={Images.Medium_B_User_Profile}
           resizeMode="stretch"
         >
@@ -275,7 +221,7 @@ const MarketPlace = () => {
       </View>
       {/* Chat icon */}
 
-      <View style={{ margin: 5, width: responsiveWidth(95) }}>
+      <View style={style.rentalView}>
         {showRentalProducts ? (
           <RentalProducts
             onProductSelect={handleProductSelect}
@@ -300,11 +246,42 @@ const style = StyleSheet.create({
     alignItems: 'center',
     position: 'relative',
   },
+  container2: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    columnGap: responsiveWidth(1),
+    marginTop: responsiveHeight(1),
+  },
+  containerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    height: responsiveHeight(5.5),
+    width: '53%',
+    backgroundColor: 'lightgray',
+    borderRadius: responsiveWidth(2),
+    paddingHorizontal: 10,
+  },
+  chatText: {
+    color: 'black',
+    fontSize: 18
+  },
   buttonContainer: {
     flexDirection: 'row',
     columnGap: responsiveWidth(15),
     alignSelf: 'center',
     padding: responsiveWidth(2),
+  },
+  rentalView: {
+    margin: 5,
+    width: responsiveWidth(95)
+  },
+  btnImg: {
+    width: responsiveWidth(35),
+    height: responsiveHeight(6),
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   button: {
     borderRadius: responsiveWidth(3),
@@ -320,8 +297,14 @@ const style = StyleSheet.create({
     fontWeight: '800',
     fontSize: responsiveFontSize(2.8),
   },
+  rentalImg: {
+    width: responsiveWidth(35),
+    height: responsiveHeight(6),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   activeButtonText: {
-    color: '#00A2E8', 
+    color: '#00A2E8',
   },
   chatIconContainer: {
     backgroundColor: 'white',
@@ -329,6 +312,20 @@ const style = StyleSheet.create({
     padding: 8,
     elevation: 5,
     shadowColor: '#000',
+  },
+  floatingBtn: {
+    borderRadius: responsiveWidth(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '99%',
+    flexDirection: 'row',
+    width: '30%',
+  },
+  listText: {
+    fontSize: responsiveFontSize(1.7),
+    fontWeight: 'bold',
+    width: responsiveWidth(20),
+    textAlign: 'center',
   },
 });
 

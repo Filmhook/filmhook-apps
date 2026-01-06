@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, View, Alert } from 'react-native';
-import axios from 'axios';
+import { ActivityIndicator, View, Alert, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
 import privateAPI from '../../api/privateAPI';
+// import styles from 'react-native-gifted-chat/src/styles';
 
 const PayUScreen = ({ route, navigation }) => {
   const { txnid, amount, firstname, email, phone, productinfo } = route.params;
@@ -101,7 +101,7 @@ const PayUScreen = ({ route, navigation }) => {
 
   if (!htmlForm) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center' }}>
+      <View style={styles.container}>
         <ActivityIndicator size="large" color="#000" />
       </View>
     );
@@ -117,3 +117,10 @@ const PayUScreen = ({ route, navigation }) => {
 };
 
 export default PayUScreen;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center'
+  }
+})

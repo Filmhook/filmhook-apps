@@ -64,7 +64,7 @@ const architecturalStyles = [
 ];
 
 const DescribeServiceScreen = ({ navigation }) => {
-  const [errors, setErrors] = useState({
+  const [, setErrors] = useState({
     crewSize: false,
     totalArea: false,
     selectedNumber: false,
@@ -78,6 +78,7 @@ const DescribeServiceScreen = ({ navigation }) => {
     traditionalStyles: false,
   });
 
+  // eslint-disable-next-line no-unused-vars
   const [touched, setTouched] = useState({});
 
   // State
@@ -308,8 +309,8 @@ const DescribeServiceScreen = ({ navigation }) => {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
-      <View style={{ paddingVertical: 10 }}>
+    <View style={[styles.mainContainer, { backgroundColor }]}>
+      <View style={styles.container2}>
         <FlatList
           ref={flatListRef}
           horizontal
@@ -369,7 +370,6 @@ const DescribeServiceScreen = ({ navigation }) => {
             label="Enter total area *"
             value={totalArea}
             activeOutlineColor="#00A2E8"
-            styles={{ color: 'black' }} // border color when focused
             onChangeText={text => {
               const filteredText = text.replace(/[^0-9]/g, '');
               if (text !== filteredText) {
@@ -465,11 +465,11 @@ const DescribeServiceScreen = ({ navigation }) => {
           </TouchableOpacity>
         ))}
 
-        <View style={{ flex: 1, backgroundColor: '#fff', padding: 2 }}>
+        <View style={styles.container3}>
           <Text style={[styles.label, { color }]}>Architectural Style *</Text>
           {architecturalStyles.map(group => (
-            <View key={group.category} style={{ marginVertical: 8 }}>
-              <Text style={{ fontSize: 16, marginBottom: 4, color: 'black' }}>
+            <View key={group.category} style={styles.keyCategory}>
+              <Text style={styles.categoryText}>
                 {group.category}
               </Text>
               {group.styles.map(style => {
@@ -491,12 +491,7 @@ const DescribeServiceScreen = ({ navigation }) => {
                 return (
                   <TouchableOpacity
                     key={style}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      // marginVertical: 2,
-                      paddingVertical: 8,
-                    }}
+                    style={styles.styleText}
                     onPress={() => toggleStyle(group.category, style)}
                   >
                     <MaterialDesignIcons
@@ -547,16 +542,32 @@ const DescribeServiceScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  mainContainer: {
+    flex: 1,
+  },
+  container2: {
+    paddingVertical: 10
+  },
   container: {
     flex: 1,
     backgroundColor: 'white',
     paddingHorizontal: 20,
+  },
+  container3: {
+    flex: 1,
+    backgroundColor: '#fff',
+    padding: 2
   },
   title: {
     fontSize: 20,
     fontWeight: 'bold',
     marginBottom: 5,
     color: 'gray',
+  },
+  styleText: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
   },
   pickerContainer: {
     borderWidth: 0.5,
@@ -587,6 +598,14 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: 'black',
   },
+  keyCategory: {
+    marginVertical: 8
+  },
+  categoryText: {
+    fontSize: 16,
+    marginBottom: 4,
+    color: 'black'
+  },
   areaContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -599,6 +618,7 @@ const styles = StyleSheet.create({
     height: 50,
     backgroundColor: 'lightgray',
     borderRadius: 8,
+    color: 'black'
   },
 
   pickerWrapper: {
