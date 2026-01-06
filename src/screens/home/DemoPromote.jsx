@@ -13,14 +13,13 @@ import {
   View,
 } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
-import RNPickerSelect from 'react-native-picker-select';
 import {
   responsiveFontSize,
   responsiveHeight
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
+import CountryPicker from '../../components/CountryPicker';
 import RadioButton from '../../components/RadioButton';
-import { countries } from '../../utils/data';
 import { getUserId } from '../../utils/utils';
 
 const ProductionCompanyScreen = ({ navigation, route }) => {
@@ -35,8 +34,7 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
   const [isCompany, SetisCompany] = useState(false);
   const [hasCompany, setHasCompany] = useState(false);
   const [uid, setUid] = useState(null);
-
-  const selectedOption = null
+  const [selectedOption, setSelectedOption] = useState(null);
 
   useEffect(() => {
     getAsyncStorage();
@@ -109,7 +107,6 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
       formData.append('companyType', selectedObjective?.key);
       formData.append('companyName', companyName);
       formData.append('nation', location);
-
       if (selectedMedia) {
         formData.append('companyLogo', {
           uri: selectedMedia.path || selectedMedia,
@@ -117,6 +114,7 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
           name: selectedMedia.filename || `logo_${Date.now()}.jpg`,
         });
       }
+      console.log(formData, "===========debug log============")
 
       const response = await privateAPI.post('/promote/addVisitPage', formData, {
         headers: {
@@ -145,7 +143,10 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
     }
   };
 
-  // Check if the selected type is Individual
+  const handleSelect = value => {
+    setSelectedOption(value);
+  };
+
   const isIndividual = selectedObjective?.key === 'Individual';
 
   return (
@@ -215,35 +216,9 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
 
         {/* Country Picker */}
         <View style={styles.pickerSelect}>
-          <RNPickerSelect
-            onValueChange={setLocation}
-            value={location}
-            items={countries.map(c => ({
-              label: c.label,
-              value: c.value,
-            }))}
-            placeholder={{
-              label: 'Choose Nation...',
-              value: null,
-            }}
-            style={{
-              placeholder: {
-                color: 'black',
-                fontSize: 14,
-              },
-              inputIOS: {
-                color: 'black',
-                fontSize: 16,
-                paddingVertical: 12,
-                paddingHorizontal: 10,
-              },
-              inputAndroid: {
-                color: 'black',
-                fontSize: 16,
-                paddingVertical: 8,
-                paddingHorizontal: 10,
-              },
-            }}
+          <CountryPicker
+            placeholder="Select Country"
+            onSelect={country => setLocation(country)}
           />
         </View>
 
@@ -414,13 +389,20 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
         <View style={styles.radioGroup}>
           <RadioButton
             value="website_visits"
-            label={<Text style={styles.blackText}>Get more website visits</Text>}
+            label="Get more website visits"
+            onSelect={handleSelect}
+            selectedOption={selectedOption}  // Add this line
+            color="#000"  // Optional: specify color
           />
           <RadioButton
             value="message_visits"
-            label={<Text style={styles.blackText}>Get more message or calls visits</Text>}
+            label="Get more message or calls visits"
+            onSelect={handleSelect}
+            selectedOption={selectedOption}  // Add this line
+            color="#000"  // Optional: specify color
           />
         </View>
+
         <TouchableOpacity style={styles.button} onPress={handleNext}>
           <Text style={styles.buttonText}>Continue</Text>
         </TouchableOpacity>
@@ -434,7 +416,6 @@ export default ProductionCompanyScreen;
 const styles = StyleSheet.create({
   bottomSpace: { height: 20 },
   image: { width: '100%', height: '100%' },
-  blackText: { color: 'black' },
   companyTextContainer: { marginVertical: 10 },
   companyText: { color: 'black', fontSize: 16, fontWeight: '600' },
   container: {
@@ -457,7 +438,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#000',
     borderRadius: 10,
-    backgroundColor: '#ccc',
+    backgroundColor: 'white',
     fontSize: 16,
     color: 'black',
     paddingHorizontal: 10,
@@ -480,7 +461,7 @@ const styles = StyleSheet.create({
     fontSize: 19,
   },
   uploadButton: {
-    backgroundColor: '#bdbdbd',
+    backgroundColor: 'white',
     width: 150,
     height: 150,
     marginTop: 15,

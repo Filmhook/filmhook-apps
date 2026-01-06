@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import MaterialIcons from '@react-native-vector-icons/material-design-icons';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Dimensions,
@@ -31,6 +31,7 @@ import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { useStoryStore } from '../../state/zustand/useStoryStore';
 import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const { width, height } = Dimensions.get('window');
 
@@ -57,6 +58,7 @@ const StatusViewer = () => {
   const [uploadProgress, setUploadProgress] = useState(0);
   const storyFooterStates = useRef(new Map()).current;
   const [footerRerenderKey, setFooterRerenderKey] = useState(0);
+  const { backgroundColor, color } = useContext(ThemeContext);
 
   const insets = useSafeAreaInsets();
   const progressWidth = useSharedValue(0);
@@ -597,7 +599,7 @@ const StatusViewer = () => {
 
   if (loading) {
     return (
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor }]}>
         <Text style={globals.textWhite}>Loading stories...</Text>
       </View>
     );
@@ -611,7 +613,7 @@ const StatusViewer = () => {
   };
 
   return (
-    <SafeAreaProvider style={styles.container}>
+    <SafeAreaProvider style={[styles.container, { backgroundColor }]}>
       {/* Upload Progress Bar - Shows above stories */}
       {isUploading && (
         <View style={styles.uploadProgressContainer}>
@@ -880,7 +882,6 @@ const styles = StyleSheet.create({
   emptyContainer: { width: '100%', position: 'absolute', paddingHorizontal: 10, bottom: 10 },
   container: {
     width,
-    backgroundColor: '#fff',
     minHeight: 150,
   },
   storyItem: {

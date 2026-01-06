@@ -5,12 +5,13 @@ const globals = StyleSheet.create({
         opacity: 0.5,
     },
     width_height_full: { width: '100%', height: '100%' },
+    ml_0: { marginLeft: 0 },
     ml_8: { marginLeft: 8 },
     ml_20: { marginLeft: 20 },
-    ml_0: { marginLeft: 0 },
 
     mr_4: { marginRight: 4 },
     mt_15: { marginTop: 15 },
+    mt_10: { marginTop: 10 },
 
     m_0: { margin: 0 },
 

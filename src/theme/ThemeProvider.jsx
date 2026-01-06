@@ -16,12 +16,14 @@ const ThemeProvider = ({ children }) => {
       color: '#1e1f25',
       borderColor: '#1e1f25',
       buttonColor: '#ffffff',
+      iconColor: '#00a2e8',
     },
     dark: {
-      backgroundColor: '#1e1f25',
+      backgroundColor: '#262729',
       color: '#ffffff',
       borderColor: '#ffffff',
       buttonColor: '#433A3F',
+      iconColor: 'white',
     },
   };
 

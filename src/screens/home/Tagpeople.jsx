@@ -148,7 +148,8 @@ const TagPeople = ({ navigation }) => {
       </View>
 
       <FlatList
-        data={isLoading ? Array(10).fill({}) : users} // 👈 Show dummy data while loading
+      contentContainerStyle={globals.mt_10}
+        data={isLoading ? Array(10).fill({}) : users}
         renderItem={isLoading ? ({ index }) => <SkeletonList key={index} /> : renderItem}
         keyExtractor={(item, index) => isLoading ? index.toString() : item.userId.toString()}
         extraData={selectedUsers}
@@ -213,7 +214,8 @@ const styles = StyleSheet.create({
   goBack: { color: '#fff', fontSize: 16, fontWeight: '600' },
   container: {
     flex: 1,
-    padding: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 16,
     backgroundColor: "white"
   },
   searchBar: {

@@ -3,28 +3,28 @@ import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   ToastAndroid,
-  TouchableOpacity,
-  View,
 } from 'react-native';
 import GetLocation from 'react-native-get-location';
 import { PERMISSIONS, request } from 'react-native-permissions';
 import privateAPI from '../../api/privateAPI';
 import { SkeletonLoader } from '../../components/SkeletonLoader';
+import {
+  ScrollView,
+  Text, TextInput, TouchableOpacity, View
+} from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
 import { usePostStore } from '../../state/zustand/usePostStore';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const CreateLinkPost = ({ route }) => {
   const { selectedUsers = [], selectedUserNames = [] } = route.params || {};
@@ -40,6 +40,7 @@ const CreateLinkPost = ({ route }) => {
   const [location, setLocation] = useState(null);
   const [loading, setLoading] = useState(false);
   const [address, setAddress] = useState(null);
+  const theme = useContext(ThemeContext);
 
   useEffect(() => {
     const loadReview = async () => {
@@ -201,7 +202,7 @@ const CreateLinkPost = ({ route }) => {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, {backgroundColor: theme.backgroundColor}]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={80}
     >
@@ -261,8 +262,8 @@ const CreateLinkPost = ({ route }) => {
         {/* Input */}
         <TextInput
           style={styles.input}
-          placeholder="paste YouTube link..."
-          placeholderTextColor="#777"
+          placeholder="Paste YouTube link..."
+          placeholderTextColor={theme.color}
           multiline
           onChangeText={handleTextChange}
           value={link}
@@ -344,7 +345,7 @@ const styles = StyleSheet.create({
   },
   innerContainer: { flex: 1, marginLeft: 10 },
   loaderContainer: { flexDirection: 'row', alignItems: 'center' },
-  container: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 12 },
+  container: { flex: 1, paddingHorizontal: 12 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -352,27 +353,26 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.5,
     borderBottomColor: '#ddd',
   },
-  headerText: { fontSize: 18, fontWeight: '600', marginLeft: 6, color: 'black' },
+  headerText: { fontSize: 18, fontWeight: '600', marginLeft: 6 },
   userInfo: { flexDirection: 'row', alignItems: 'center', marginTop: 15 },
   avatarContainer: { alignItems: 'center' },
   avatar: { width: 55, height: 55, borderRadius: 30, borderWidth: 3, borderColor: '#00a2e8' },
   ratingBadge: {
-    backgroundColor: '#000',
     borderRadius: 20,
     paddingVertical: 4,
     paddingHorizontal: 8,
     bottom: 10,
+    borderWidth: 1
   },
-  ratingText: { color: '#fff', fontSize: 12, fontWeight: '600' },
-  userName: { fontSize: 16, fontWeight: 'bold', color: '#000' },
-  userType: { color: '#777', fontSize: 13 },
-  userLocation: { color: '#555', fontSize: 12 },
+  ratingText: { fontSize: 12, fontWeight: '600' },
+  userName: { fontSize: 16, fontWeight: 'bold', },
+  userType: { fontSize: 13 },
+  userLocation: { fontSize: 12 },
   input: {
     borderColor: '#ddd',
     borderRadius: 10,
     padding: 10,
     textAlignVertical: 'top',
-    color: '#000',
   },
   videoPreview: {
     borderRadius: 10,
@@ -404,6 +404,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     borderRadius: 8,
   },
-  postText: { color: '#fff', fontWeight: 'bold' },
+  postText: { fontWeight: 'bold' },
 
 });

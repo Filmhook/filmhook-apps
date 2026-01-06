@@ -3,15 +3,15 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Provider as PaperProvider } from 'react-native-paper';
-import { ThemeContext } from '../theme/ThemeProvider';
-import CustomTabBar from './CustomTabbar';
-import TopBar from './Topbar';
+
 import { Images } from '../constants/assetsImports';
 import AuditionRoot from '../screens/auditions/AuditionRoot';
 import ChatuserRoot from '../screens/chat/ChatUserRoot';
 import HomeRoot from '../screens/home/HomeRoot';
 import SearchRoot from '../screens/marketplace/SearchRoot';
 import ProfileRoot from '../screens/profile/ProfileRoot';
+import CustomTabBar from './CustomTabbar';
+import TopBar from './Topbar';
 
 const Tab = createBottomTabNavigator();
 
@@ -76,15 +76,12 @@ function BottomBar() {
 }
 
 export default function Tabbar() {
-  const { backgroundColor } = React.useContext(ThemeContext);
 
   return (
     <PaperProvider>
-      <View style={[styles.container, { backgroundColor }]}>
+      <View style={styles.container}>
         <TopBar />
-        <View style={styles.content}>
-          <BottomBar />
-        </View>
+        <BottomBar />
       </View>
     </PaperProvider>
   );
@@ -93,8 +90,6 @@ export default function Tabbar() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  content: {
-    flex: 1,
+    backgroundColor: "white"
   },
 });

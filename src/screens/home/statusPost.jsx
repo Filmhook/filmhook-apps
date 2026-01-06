@@ -2,11 +2,8 @@ import { useContext, useEffect, useState } from 'react';
 import {
   Alert,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
 } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -26,7 +23,6 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
 import Handle_img_picker from './../home/handle_img_picker';
 import Postinputnew from './postinputnew';
-
 
 export default function StatusPost() {
   const { t } = useTranslation();
@@ -194,9 +190,7 @@ export default function StatusPost() {
               </View>
             </View>
           )}
-          <View style={{ width: responsiveWidth(82) }}>
-            <Postinputnew />
-          </View>
+          <Postinputnew />
         </View>
 
         <Modal
@@ -341,21 +335,19 @@ const styles = StyleSheet.create({
     color: "black",
   },
   mainWrapper: {
-    backgroundColor: "white", color: "black"
+    color: "black"
   },
   ratingContainer: {
     width: responsiveWidth(9.5),
     height: responsiveHeight(2.4),
     borderRadius: responsiveWidth(2),
     borderWidth: 1,
-    backgroundColor: '#000000',
     top: responsiveHeight(6),
     position: 'absolute',
     left: responsiveWidth(4),
   },
 
   ratingText: {
-    color: '#ffffff',
     fontSize: responsiveFontSize(1.4),
     fontWeight: '800',
     marginLeft: responsiveWidth(0.9),
@@ -373,7 +365,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   linkModalContainer: {
-    backgroundColor: '#ffffff',
+
     borderRadius: responsiveWidth(3),
     width: responsiveWidth(85),
     marginLeft: responsiveWidth(3),
@@ -425,7 +417,7 @@ const styles = StyleSheet.create({
     width: responsiveWidth(12),
     height: responsiveWidth(12),
     borderRadius: responsiveWidth(12),
-    backgroundColor: '#ffffff',
+
     right: responsiveWidth(35),
   },
 
@@ -446,7 +438,7 @@ const styles = StyleSheet.create({
     width: responsiveWidth(12),
     height: responsiveWidth(12),
     borderRadius: responsiveWidth(12),
-    backgroundColor: '#ffffff',
+
     right: responsiveWidth(22),
     top: responsiveHeight(0.1),
   },
@@ -475,7 +467,7 @@ const styles = StyleSheet.create({
     width: responsiveWidth(12),
     height: responsiveWidth(12),
     borderRadius: responsiveWidth(12),
-    backgroundColor: '#ffffff',
+
     right: responsiveWidth(10),
   },
 
@@ -493,7 +485,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   imagePickerModalContainer: {
-    backgroundColor: '#ffffff',
+
     padding: 10,
     borderRadius: 10,
   },
