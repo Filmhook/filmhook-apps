@@ -1,15 +1,15 @@
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
+  Dimensions,
   FlatList,
-  TextInput,
   Image,
   StyleSheet,
+  Text,
+  TextInput,
   TouchableOpacity,
-  Dimensions,
+  View,
 } from 'react-native';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
 import LinearGradient from 'react-native-linear-gradient';
 
 const { width } = Dimensions.get('window');
@@ -87,7 +87,7 @@ const PetCard = ({ item }) => {
       <LinearGradient colors={['#e0f7fa', '#ffffff']} style={styles.imageContainer}>
         <Image source={{ uri: item.image }} style={styles.image} />
         <TouchableOpacity style={styles.heart} onPress={() => setIsFav(!isFav)}>
-          <Icon name={isFav ? 'heart' : 'heart-outline'} size={20} color={isFav ? 'red' : '#555'} />
+          <MaterialDesignIcons name={isFav ? 'heart' : 'heart-outline'} size={20} color={isFav ? 'red' : '#555'} />
         </TouchableOpacity>
       </LinearGradient>
       <Text style={styles.name}>{item.name}</Text>

@@ -13,9 +13,9 @@ import { useRoute, useNavigation } from '@react-navigation/native';
 import FastImage from '@d11/react-native-fast-image';
 import StepIndicator from 'react-native-step-indicator';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../redux/stepSlice'; // adjust path
+import { nextStep } from '../../state/redux/stepSlice'; // adjust path
 import { Dimensions } from 'react-native';
-import { setStep } from '../../redux/stepSlice';
+import { setStep } from '../../state/redux/stepSlice';
 import { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';

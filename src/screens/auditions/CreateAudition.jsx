@@ -1,6 +1,6 @@
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import React, { useEffect, useState } from 'react';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import AudditionPostView from './AudditionPostView';
 import { AuditionServices } from '../../../src/hooks/services';
@@ -61,7 +61,7 @@ const CreateAudition = () => {
         <Image
           source={
             !logoUrl || error
-              ? require('./../../Assets/icons/testCompanyImage.jpeg')
+              ? Images.testImage
               : { uri: logoUrl }
           }
           style={styles.companyLogo}

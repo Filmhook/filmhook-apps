@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, StyleSheet, TouchableOpacity } from 'react-native';
-import { Images } from '../../../../../../src/constants/assetsImports';
+import { Images } from '../../../../../constants/assetsImports';
 
 export default function Addicon() {
   return (

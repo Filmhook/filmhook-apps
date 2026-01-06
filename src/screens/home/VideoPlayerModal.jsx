@@ -1,6 +1,5 @@
 // VideoPlayerModal.js
-import React from 'react';
-import { Modal, View, StyleSheet, Button } from 'react-native';
+import { Alert, Button, Modal, StyleSheet, View } from 'react-native';
 import Video from 'react-native-fast-video';
 
 const VideoPlayerModal = ({ visible, onClose, videoFile }) => {

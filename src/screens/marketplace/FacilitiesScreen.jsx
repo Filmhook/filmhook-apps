@@ -1,28 +1,22 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
-  View,
+  Dimensions,
+  FlatList,
+  ScrollView,
+  StyleSheet,
   Text,
   TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  Alert,
-  FlatList,
-  Dimensions,
+  View
 } from 'react-native';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import { Picker } from '@react-native-picker/picker';
-import { Checkbox } from 'react-native-paper';
-import { TextInput } from 'react-native-paper';
+import { Checkbox, TextInput } from 'react-native-paper';
 import RNPickerSelect from 'react-native-picker-select';
-import StepIndicator from 'react-native-step-indicator';
-import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../redux/stepSlice';
-import { setStep } from '../../redux/stepSlice';
-import { useCallback } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
 import { responsiveWidth } from 'react-native-responsive-dimensions';
+import { useDispatch, useSelector } from 'react-redux';
+import { setEntireStepData } from '../../state/redux/formSlice';
+import { nextStep, setStep } from '../../state/redux/stepSlice';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { setEntireStepData } from '../../redux/slices/formSlice';
 const labels = [
   'Property Information',
   'Property Overview Tab',
@@ -372,7 +366,7 @@ const FacilitiesScreen = ({ navigation }) => {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Icon name="arrow-back" size={24} color={color} />
+            <MaterialDesignIcons name="arrow-back" size={24} color={color} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color }]}>Facilities & Amenities</Text>
         </View>
@@ -494,7 +488,7 @@ const FacilitiesScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('WaterSupply', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={selectedWaterSupply.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -511,7 +505,7 @@ const FacilitiesScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('ChangingRooms', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={
                 selectedChangingRooms.includes(feature) ? 'check-box' : 'check-box-outline-blank'
               }
@@ -529,7 +523,7 @@ const FacilitiesScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('Kitchen', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={selectedKitchen.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -545,7 +539,7 @@ const FacilitiesScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('Furniture', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={selectedFurniture.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -561,7 +555,7 @@ const FacilitiesScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('Netural', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={selectedNetural.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -577,7 +571,7 @@ const FacilitiesScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('Artificial', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={selectedArtificial.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -593,7 +587,7 @@ const FacilitiesScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('Capacity', feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={selectedCapacity.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"

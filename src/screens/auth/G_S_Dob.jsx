@@ -22,8 +22,8 @@ import {
 } from 'react-native-responsive-dimensions';
 
 import { Picker } from '@react-native-picker/picker';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { Images } from '../../constants/assetsImports';
 import { KeyboardAvoidingView } from 'react-native';
 
 export default function SignUpDob() {

@@ -1,15 +1,14 @@
-import { View, Text, TouchableOpacity, TextInput, StyleSheet, Alert } from 'react-native';
-import React, { Children, useState } from 'react';
-import { SelectList } from 'react-native-dropdown-select-list';
 import { useNavigation } from '@react-navigation/native';
+import { useState } from 'react';
+import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { SelectList } from 'react-native-dropdown-select-list';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+    responsiveHeight,
+    responsiveWidth
 } from 'react-native-responsive-dimensions';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import PublicAPI from '../../../api/publicAPI';
+import PublicAPI from '../../api/publicAPI';
 
 export default function Personalinfo_edit() {
   const [personalInfovisible, setPersonalInfovisible] = useState(false);

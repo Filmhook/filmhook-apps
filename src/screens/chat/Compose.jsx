@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Image, TouchableOpacity } from 'react-native';
-import { Images } from '../../../../../src/constants/assetsImports';
+import { Images } from '../../../../constants/assetsImports';
 //import MessageCompose   from "react-native-message-compose"
 
 export default function Chatcompose() {

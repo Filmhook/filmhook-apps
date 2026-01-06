@@ -194,6 +194,75 @@ export const countries = [
   { label: 'Zimbabwe', value: 'Zimbabwe' },
 ];
 
+export const hardcodedLocations = [
+  'New York',
+  'Los Angeles',
+  'Chicago',
+  'Houston',
+  'Phoenix',
+  'Philadelphia',
+  'San Antonio',
+  'San Diego',
+  'Dallas',
+  'San Jose',
+  'Alandur',
+  'Ambattur',
+  'Ambur',
+  'Ariyalur',
+  'Avadi',
+  'Chengalpattu',
+  'Chennai',
+  'Coimbatore',
+  'Cuddalore',
+  'Dharmapuri',
+  'Dindigul',
+  'Erode',
+  'Hosur',
+  'Kallakurichi',
+  'Kanchipuram',
+  'Kanniyakumari',
+  'Karaikkudi',
+  'Karur',
+  'Krishnagiri',
+  'Kumbakonam',
+  'Kurichi',
+  'Madavaram',
+  'Madurai',
+  'Mayiladuthurai',
+  'Nagapattinam',
+  'Nagercoil',
+  'Namakkal',
+  'Neyveli',
+  'Nilgiris',
+  'Pallavaram',
+  'Perambalur',
+  'Pudukkottai',
+  'Rajapalayam',
+  'Ramanathapuram',
+  'Ranipet',
+  'Salem',
+  'Sivagangai',
+  'Tambaram',
+  'Tenkasi',
+  'Thanjavur',
+  'Theni',
+  'Tuticorin',
+  'Tiruchirappalli',
+  'Tirunelveli',
+  'Tirupathur',
+  'Tiruppur',
+  'Tiruvallur',
+  'Tiruvannamalai',
+  'Tiruvarur',
+  'Tiruvottiyur',
+  'Vellore',
+  'Viluppuram',
+  'Virudhunagar',
+  'Pondicherry',
+  'Karaikal',
+  // Add more locations as needed
+];
+
 export const businessTypes = [
   {
     key: 'Solo Proprietorship',
@@ -376,5 +445,32 @@ export const experience = [
   {
     id: 3,
     name: '9-12yrs',
+  },
+];
+
+export const promoteObjectives = [
+  {
+    key: 'Solo Proprietorship',
+    label: 'Solo Proprietorship',
+    description:
+      'Sole Proprietorship (sometimes written “Solo Proprietorship”) is the simplest type of business, owned and managed by one individual only.',
+  },
+  {
+    key: 'Partnership',
+    label: 'Partnership',
+    description:
+      'A Partnership = A business owned and managed by two or more people who share profits, losses, and responsibilities.',
+  },
+  {
+    key: 'Corporation',
+    label: 'Corporation',
+    description:
+      'A Corporation = A business that exists as an independent legal entity, owned by shareholders, managed by directors, with limited liability for its owners.',
+  },
+  {
+    key: 'Individual',
+    label: 'Individual',
+    description:
+      'An Individual = A single person acting independently, not representing a company or partnership.',
   },
 ];

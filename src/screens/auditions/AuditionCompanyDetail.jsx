@@ -1,18 +1,17 @@
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import {
-  View,
+  FlatList,
+  Image,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  FlatList,
-  StyleSheet,
-  Image,
-  ActivityIndicator,
+  View
 } from 'react-native';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import { useNavigation } from '@react-navigation/native';
-import { AuditionServices } from '../../../src/hooks/services';
 import { SkeletonList } from '../../../src/components/SkeletonLoader';
+import { AuditionServices } from '../../../src/hooks/services';
 
 const AuditionCompanyDetail = () => {
   const [data, setData] = useState([]);
@@ -52,7 +51,7 @@ const AuditionCompanyDetail = () => {
             <Image source={{ uri: item.logoFilesOutput[0].filePath }} style={styles.avatar} />
           ) : (
             <View style={styles.defaultAvatar}>
-              <Icon name="person" size={24} color="#666" />
+              <MaterialDesignIcons name="person" size={24} color="#666" />
             </View>
           )}
 
@@ -74,7 +73,7 @@ const AuditionCompanyDetail = () => {
       <View style={styles.header}>
         <View style={styles.searchContainer}>
           <TextInput style={styles.searchInput} placeholder="Search" placeholderTextColor="#999" />
-          <Icon name="search" size={20} color="#666" style={styles.searchIcon} />
+          <MaterialDesignIcons name="search" size={20} color="#666" style={styles.searchIcon} />
         </View>
       </View>
 

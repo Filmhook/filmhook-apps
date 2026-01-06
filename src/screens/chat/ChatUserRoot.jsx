@@ -1,21 +1,18 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { View } from 'react-native';
-import Chatheadder from '../ChtaUsers/ChatHeader/ChatHeaderRoot';
-import Chatprofiles from '../ChtaUsers/ChatProfiles/Profile';
-import privateAPI from '../../../api/privateAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import { ThemeContext } from '../../../theme/ThemeProvider';
+import React, { useContext, useEffect, useState, useCallback } from 'react';
+import { View } from 'react-native';
+import privateAPI from '../../api/privateAPI';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import Chatprofiles from '../chat/Profile';
 
-export default function ChatuserRoot(props) {
+export default function ChatuserRoot() {
   const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext);
-  const [intiUsers, setIntiUsers] = useState([]);
+  const { backgroundColor } = useContext(ThemeContext);
   const [items, setItems] = useState([]);
   // console.log("userdata",items)
   const [search, setSearch] = useState('');
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       const res = await privateAPI.get('/chat/getAllUser');
       setItems(res?.data);
@@ -23,14 +20,12 @@ export default function ChatuserRoot(props) {
     } catch (error) {
       console.log('Error getAllUser', JSON.stringify(error));
     }
-  };
+  }, []);
 
   useEffect(() => {
-    const scrFocus = navigation.addListener('focus', () => {
-      fetchUsers();
-    });
-    return () => scrFocus();
-  }, []);
+    const unsubscribe = navigation.addListener('focus', fetchUsers);
+    return unsubscribe;
+  }, [navigation, fetchUsers]);
 
   useEffect(() => {
     async function getSearchUser() {
@@ -44,7 +39,7 @@ export default function ChatuserRoot(props) {
     } else {
       fetchUsers();
     }
-  }, [search]);
+  }, [search, fetchUsers]);
 
   return (
     <>

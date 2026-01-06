@@ -4,15 +4,15 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import Seperator from '../../../src/components/Seperator.jsx';
-import loginCallInvitation from '../../callInvitation/loginCallInvitation.js';
-import { usePostStore } from '../../stores/usePostStore.js';
-import eventEmitter from '../EventEmitter.js';
 import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants.js';
 import { HomescreenServices } from '../../../src/hooks/services.js';
-import { getCurrentLocation, getUserId } from '../../../src/utils/utils.js';
-import PostContainer from './PostContainer.js';
-import StatusPost from './statusPost.js';
-import Stories from './Stories.js';
+import { getUserId } from '../../../src/utils/utils.js';
+import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation.jsx';
+import eventEmitter from '../../legacy/Screens/EventEmitter';
+import { usePostStore } from '../../state/zustand/usePostStore.js';
+import PostContainer from './PostContainer.jsx';
+import StatusPost from './statusPost.jsx';
+import Stories from './Stories.jsx';
 
 export default function Postfeedcontainor() {
   const navigation = useNavigation();
@@ -20,8 +20,6 @@ export default function Postfeedcontainor() {
 
   const [pageNo, setPageNo] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [lat, setLat] = useState(0);
-  const [lon, setLon] = useState(0);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState(null);
@@ -79,23 +77,17 @@ export default function Postfeedcontainor() {
     useCallback(() => {
       setPageNo(1);
       fetchPosts(1, false);
-      getCurrentLocation(setLat, setLon);
     }, [fetchPosts])
   );
 
   // Event listeners
   useEffect(() => {
-    const refreshListener = eventEmitter.addListener('refreshPostfeedContainer', () => {
+    eventEmitter.addListener('refreshPostfeedContainer', () => {
       fetchPosts(1, false);
     });
-    const finishListener = eventEmitter.addListener('uploadFinished', () => {
+    eventEmitter.addListener('uploadFinished', () => {
       setIsUploading(false);
     });
-
-    return () => {
-      refreshListener.remove();
-      finishListener.remove();
-    };
   }, [fetchPosts, setIsUploading]);
 
   // Memoized handlers
@@ -164,14 +156,18 @@ export default function Postfeedcontainor() {
   return (
     <View style={styles.container}>
       <FlatList
-        data={userPost}
-        renderItem={({ item, index }) => (
-          <PostContainer
-            isPaused={{ currentIndex, index }}
-            item={item}
-            onPostDeleted={handlePostDeleted}
-          />
-        )}
+        data={userPost.filter(item => item != null)} // ✅ Filter nulls
+        renderItem={({ item, index }) => {
+          if (!item) return null; // ✅ Guard clause
+          return (
+            <PostContainer
+              isPaused={{ currentIndex, index }}
+              item={item}
+              onPostDeleted={handlePostDeleted}
+            />
+          );
+        }}
+        extraData={isUploading}
         keyExtractor={(item, index) => item?.id?.toString() || item?.postId?.toString() || `post-${index}`}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
@@ -180,7 +176,6 @@ export default function Postfeedcontainor() {
         onEndReachedThreshold={0.7}
         ListHeaderComponent={HeaderComponent}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
-        extraData={isUploading}
         initialNumToRender={10}
         maxToRenderPerBatch={10}
         windowSize={10}
@@ -190,7 +185,6 @@ export default function Postfeedcontainor() {
   );
 }
 const styles = StyleSheet.create({
-  activityIndicator1: { marginVertical: 20 },
   text3: { color: '#585858', fontSize: 15, padding: 10, textAlign: 'center' },
   text2: { color: '#000', marginBottom: 20, fontSize: 15, textAlign: 'center' },
   text1: { color: '#000', fontSize: 50 },

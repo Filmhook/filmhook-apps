@@ -1,30 +1,29 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useState } from 'react';
 import {
-  View,
-  Text,
-  TextInput,
-  Button,
-  StyleSheet,
   Alert,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Keyboard,
-  TouchableWithoutFeedback,
   Image,
   ImageBackground,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View
 } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useNavigation } from '@react-navigation/native';
-import PublicAPI from '../../../api/publicAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 export default function Forgetpass() {
   const navigation = useNavigation();

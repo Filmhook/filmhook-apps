@@ -18,7 +18,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const Addmail = () => {
   const navigation = useNavigation();

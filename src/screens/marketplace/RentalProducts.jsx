@@ -1,15 +1,15 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useState } from 'react';
-import { View, Text, Image, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useContext } from 'react';
+import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
 import privateAPI from '../../api/privateAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 
 const RentalProducts = ({ responseData, onLikeUpdate }) => {
   const navigation = useNavigation();
@@ -73,7 +73,7 @@ const RentalProducts = ({ responseData, onLikeUpdate }) => {
           onPress={() => toggleFavorite(item.marketPlaceId)}
           style={styles.heartIcon}
         >
-          <Icon
+          <MaterialDesignIcons
             name={isFavorite ? 'heart' : 'heart-outline'}
             size={24}
             color={isFavorite ? 'red' : 'gray'}

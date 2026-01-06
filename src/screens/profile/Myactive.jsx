@@ -2,13 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native';
-
-import { ThemeContext } from '../../../theme/ThemeProvider.js';
-import loginCallInvitation from '../../../callInvitation/loginCallInvitation.js';
-import { getCurrentLocation, getUserId } from '../../../../src/utils/utils.js';
-import { HomescreenServices } from '../../../../src/hooks/services.js';
-import PostContainer from '../.../screens/home/PostContainer.js';
-import { DEFAULT_PAGE_SIZE } from '../../../../src/constants/constants.js';
+import { DEFAULT_PAGE_SIZE } from '../../constants/constants';
+import { HomescreenServices } from '../../hooks/services';
+import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { getCurrentLocation, getUserId } from '../../utils/utils';
+import PostContainer from '../home/PostContainer';
 
 export default function Postfeedcontainor() {
   const navigation = useNavigation();

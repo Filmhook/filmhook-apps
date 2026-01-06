@@ -1,33 +1,32 @@
+import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Picker } from '@react-native-picker/picker';
 import { useNavigation } from '@react-navigation/native';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import {
   Alert,
   Image,
   ImageBackground,
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
+  ToastAndroid,
   TouchableOpacity,
   View,
-  Modal,
-  ToastAndroid,
 } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import { launchImageLibrary } from 'react-native-image-picker';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { Picker } from '@react-native-picker/picker';
-import { Images } from '../../../../src/constants/assetsImports';
-import privateAPI from '../../../api/privateAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
-import { getUserId } from '../../../../src/utils/utils';
-import { id } from 'rn-emoji-keyboard';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
+import { getUserId } from '../../utils/utils';
+import Ionicons from '@react-native-vector-icons/ionicons';
 
 export default function Profession({
   userId,
@@ -100,13 +99,6 @@ export default function Profession({
         endingYear: editingYears[subProf.subProfessionId]?.endingYear || subProf.endingYear,
       }));
 
-      const response = await privateAPI.post('industryUser/updateIndustryUserPermanentDetails', {
-        platformPermanentId: editingPlatformId,
-        filmCount: filmCountInput,
-        netWorth: netWorthInput,
-        dailySalary: dailySalaryInput,
-        subProfession: updatedSubProfessions, // ✅ Use the constructed array
-      });
 
       Alert.alert('Update', `${platform.platformName} Updated`);
 
@@ -137,9 +129,6 @@ export default function Profession({
     }
 
     try {
-      const userId = await AsyncStorage.getItem('userId');
-      const jwt = await AsyncStorage.getItem('jwt');
-
       const formData = new FormData();
       formData.append('userId', userId);
       formData.append('platformPermanentId', platformId); // Replace with actual platform ID
@@ -182,11 +171,7 @@ export default function Profession({
   const [projectPlatformId, setProjectPlatformId] = useState(null);
   const [openingImagePicker, setOpeningImagePicker] = useState(false);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     const ownId = await getUserId();
     setOwnerId(ownId);
     try {
@@ -199,7 +184,7 @@ export default function Profession({
       console.log('Error fetching data:', error);
       setLoading(false);
     }
-  };
+  }, [userId]);
 
   const toggleExpanded = () => {
     if (isExpandable) {
@@ -297,7 +282,7 @@ export default function Profession({
           <>
             <View style={styles.iconBox}>
               <FastImage
-                source={require('../../../../components/Assets/UserProfile_Icons_Fonts/Networth.png')}
+                source={Images.Networth}
                 style={{ width: '100%', height: '100%' }}
                 resizeMode="stretch"
               />
@@ -331,7 +316,7 @@ export default function Profession({
           <>
             <View style={styles.iconBox}>
               <FastImage
-                source={require('../../../../components/Assets/UserProfile_Icons_Fonts/Salary.png')}
+                source={Images.Salary}
                 style={{ width: '100%', height: '100%' }}
                 resizeMode="stretch"
               />
@@ -355,7 +340,7 @@ export default function Profession({
         >
           {/* LEFT ICON + TEXT */}
           <View style={styles.leftIconAndText}>
-            <Icon name="briefcase" size={20} color="black" style={styles.sectionIcon} />
+            <Ionicons name="briefcase" size={20} color="black" style={styles.sectionIcon} />
             <Text style={styles.bio_title_text}>PROFESSION</Text>
           </View>
 
@@ -363,7 +348,7 @@ export default function Profession({
           {showArrow && (
             <View style={styles.downArrowContainer}>
               <Image
-                source={require('../../../Assets/Userprofile_And_Fonts/update/down-arrow.png')}
+                source={Images.down_arrow}
                 style={[styles.downArrow, expanded ? null : { transform: [{ rotate: '-90deg' }] }]}
               />
             </View>
@@ -436,7 +421,7 @@ export default function Profession({
                       }}
                     >
                       <ImageBackground
-                        source={require('../../../Assets/AllSearch_Icon_And_Fonts/Update/Filmhook-bg.webp')}
+                        source={Images.Filmhook_bg}
                         resizeMode="stretch"
                         style={{
                           width: '100%',
@@ -703,15 +688,15 @@ export default function Profession({
                       {/* NetWorth or Salary */}
                       {hasProducer
                         ? netWorthComponent(
-                            editingPlatformId,
-                            platform.platformPermanentId,
-                            platform.netWorth,
-                          )
+                          editingPlatformId,
+                          platform.platformPermanentId,
+                          platform.netWorth,
+                        )
                         : salaryComponent(
-                            editingPlatformId,
-                            platform.platformPermanentId,
-                            platform.dailySalary,
-                          )}
+                          editingPlatformId,
+                          platform.platformPermanentId,
+                          platform.dailySalary,
+                        )}
                     </View>
                   </View>
                   {ownerId == userId && (
@@ -745,7 +730,7 @@ export default function Profession({
                             }}
                           >
                             <FastImage
-                              source={require('../../../Assets/Home_Icon_And_Fonts/post.png')}
+                              source={Images.post}
                               style={{
                                 width: 80,
                                 height: 80,

@@ -18,7 +18,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import { ImageBackground } from 'react-native';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const Timeline = ({ route }) => {
   const navigation = useNavigation();

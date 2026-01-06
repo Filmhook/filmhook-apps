@@ -9,7 +9,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import RNCard from '../../../src/components/RNCard';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 import { getCurrentAddress, getCurrentLocation } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from './../../theme/ThemeProvider';

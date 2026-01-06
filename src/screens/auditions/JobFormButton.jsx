@@ -29,7 +29,7 @@
 //       }}
 //       onPress={() => navigation.navigate("ScreenOne")}>
 //       <Image
-//         source={require('../../Assets/Audition_Icons_Fonts/write_icon_148501-removebg.png')}
+//         source={Images.write_icon_148501-removebg}
 //         style={{ width: 28, height: 28, tintColor: 'white', alignSelf:'center'}}
 //       />
 //     </TouchableOpacity>
@@ -42,7 +42,7 @@
 import React from 'react';
 import { View, TouchableOpacity, Image, ScrollView, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const FloatingButton = () => {
   const navigation = useNavigation();

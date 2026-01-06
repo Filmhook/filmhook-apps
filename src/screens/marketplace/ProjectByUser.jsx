@@ -1,17 +1,15 @@
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
+  Alert,
   Image,
   ImageBackground,
-  TouchableOpacity,
-  ActivityIndicator,
-  TextInput,
-  Alert,
   Modal,
-  Button,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
 
 import {
   responsiveFontSize,
@@ -19,17 +17,15 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 
-import { ScrollView } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { launchImageLibrary } from 'react-native-image-picker';
-import ImageCropPicker from 'react-native-image-crop-picker';
-import { useNavigation } from '@react-navigation/native';
-import axios from 'axios';
-import { Picker } from '@react-native-picker/picker';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import privateAPI from '../../api/privateAPI';
 import FastImage from '@d11/react-native-fast-image';
-import { Images } from '../../../src/constants/assetsImports';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Picker } from '@react-native-picker/picker';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { useNavigation } from '@react-navigation/native';
+import { ScrollView } from 'react-native';
+import { launchImageLibrary } from 'react-native-image-picker';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
 
 const ProjectByUser = ({ route }) => {
   const { userId, userName } = route.params;
@@ -357,7 +353,7 @@ const ProjectByUser = ({ route }) => {
           <Text style={styles.bio_title_text}>PROFESSION</Text>
           <View style={styles.downArrowContainer}>
             <Image
-              source={Images.down-arrow}
+              source={Images.down_arrow}
               style={styles.downArrow}
             />
           </View>
@@ -558,7 +554,7 @@ const ProjectByUser = ({ route }) => {
                                   onPress={() => toggleModal(subProfession.subProfessionId)}
                                   style={{ marginLeft: responsiveWidth(3) }}
                                 >
-                                  <Icon name="calendar" size={responsiveWidth(7)} color="blue" />
+                                  <MaterialDesignIcons name="calendar" size={responsiveWidth(7)} color="blue" />
                                 </TouchableOpacity>
                               ) : (
                                 <Text style={styles.subProfessionYear}>
@@ -772,7 +768,7 @@ const ProjectByUser = ({ route }) => {
                 >
                   {/* <View style={{ marginRight: responsiveWidth(2) }}>
                                         <TouchableOpacity onPress={() => openImagePicker(platform.platformPermanentId)} style={{ width: 130, height: 150, borderWidth: 1, backgroundColor: "#F5F5F5", }} >
-                                            <Image source={require('../../Assets/Home_Icon_And_Fonts/plus_icon.png')} style={{ width: 80, height: 80, alignSelf: 'center', top: 29 }} />
+                                            <Image source={Images.plus_icon} style={{ width: 80, height: 80, alignSelf: 'center', top: 29 }} />
                                         </TouchableOpacity>
                                         <Modal
                                             animationType="slide"

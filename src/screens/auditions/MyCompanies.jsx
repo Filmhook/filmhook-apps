@@ -15,7 +15,7 @@ import {
 import MIIcons from '@react-native-vector-icons/material-design-icons';
 import { AuditionServices } from '../../../src/hooks/services';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 import { cleanSingle } from 'react-native-image-crop-picker';
 
 // Separate memoized footer component

@@ -1,27 +1,21 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
-  View,
+  Dimensions,
+  FlatList,
+  ScrollView,
+  StyleSheet,
   Text,
   TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  Alert,
-  FlatList,
-  Dimensions,
+  View
 } from 'react-native';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import { Picker } from '@react-native-picker/picker';
-import StepIndicator from 'react-native-step-indicator';
-import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../redux/stepSlice';
-import { setStep } from '../../redux/stepSlice';
-import { useCallback } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import { responsiveWidth } from 'react-native-responsive-dimensions';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { setEntireStepData } from '../../redux/slices/formSlice';
 import RNPickerSelect from 'react-native-picker-select';
+import { responsiveWidth } from 'react-native-responsive-dimensions';
+import { useDispatch, useSelector } from 'react-redux';
+import { setEntireStepData } from '../../state/redux/formSlice';
+import { nextStep, setStep } from '../../state/redux/stepSlice';
+import { ThemeContext } from '../../theme/ThemeProvider';
 const labels = [
   'Property Information',
   'Property Overview Tab',
@@ -334,7 +328,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
         {/* Header */}
         {/* <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Icon name="arrow-back" size={24} color="black" />
+          <MaterialDesignIcons name="arrow-back" size={24} color="black" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Property Details</Text>
       </View> */}
@@ -425,7 +419,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
               style={styles.optionContainers}
               onPress={() => toggleFeature(feature)}
             >
-              <Icon
+              <MaterialDesignIcons
                 name={selectedFeatures.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
                 size={24}
                 color="#00A2E8"
@@ -457,7 +451,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature(feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={selectedFeatures.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -473,7 +467,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature(feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={selectedFeatures.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -489,7 +483,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature(feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={selectedFeatures.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -505,7 +499,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature(feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={selectedFeatures.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -521,7 +515,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature(feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={selectedFeatures.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"

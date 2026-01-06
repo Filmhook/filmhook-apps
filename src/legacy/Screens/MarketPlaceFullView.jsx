@@ -17,9 +17,9 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import privateAPI from '../api/privateAPI';
-import { ThemeContext } from '../theme/ThemeProvider';
-import { Images } from '../../src/constants/assetsImports';
+import privateAPI from '../../api/privateAPI';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { Images } from './../../constants/assetsImports';
 
 const MarketPlaceFullView = ({ route }) => {
   const {

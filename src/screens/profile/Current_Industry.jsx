@@ -1,13 +1,13 @@
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
 import React, { useEffect, useState } from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import privateAPI from '../../../api/privateAPI';
-import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
 export default function CurrentIndustry({ userId }) {
   const [expanded, setExpanded] = useState(false);
   const [industryData, setIndustryData] = useState([]);
@@ -33,12 +33,12 @@ export default function CurrentIndustry({ userId }) {
       <View style={style.bio_title}>
         <TouchableOpacity style={style.bio_title_touchable} onPress={toggleExpanded}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Icon name="film" size={20} color="black" style={{ marginRight: 10 }} />
+            <FontAwesome5 name="film" size={20} color="black" style={{ marginRight: 10 }} />
             <Text style={style.bio_title_text}>CURRENTLY WORKING INDUSTRY</Text>
           </View>
           <View style={style.downArrowContainer}>
             <Image
-              source={require('../../../Assets/Userprofile_And_Fonts/update/down-arrow.png')}
+              source={Images.down_arrow}
               style={[style.downArrow, expanded ? null : { transform: [{ rotate: '-90deg' }] }]}
             />
           </View>

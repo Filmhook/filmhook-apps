@@ -1,24 +1,22 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
-  Image,
+  ActivityIndicator,
+  Alert,
+  BackHandler,
+  Dimensions,
   FlatList,
-  StyleSheet,
-  TextInput,
+  Image,
+  Linking,
+  Pressable,
   ScrollView,
   Share,
-  useColorScheme,
-  Alert,
-  ActivityIndicator,
-  Linking,
-  PermissionsAndroid,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
   useWindowDimensions,
-  Pressable,
-  Dimensions,
-  BackHandler,
+  View
 } from 'react-native';
-import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Modal from 'react-native-modal';
 import {
   responsiveFontSize,
@@ -27,34 +25,22 @@ import {
 } from 'react-native-responsive-dimensions';
 import RenderVideo from '../../RenderVideo';
 // import Video from 'react-native-video';
-import { DefaultTheme, DarkTheme } from 'react-native-paper';
 import {
-  NavigationContainer,
   useFocusEffect,
-  useNavigation,
-  useRoute,
+  useNavigation
 } from '@react-navigation/native';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Geolocation from 'react-native-geolocation-service';
 // import Sound from 'react-native-sound';
-import eventEmitter from '../../EventEmitter';
+import eventEmitter from '../../legacy/Screens/EventEmitter';
 
 import FastImage from '@d11/react-native-fast-image';
-import privateAPI from '../../../api/privateAPI.js';
-const { width, height } = Dimensions.get('window');
 import ImageViewer from 'react-native-image-zoom-viewer';
+import privateAPI from '../../api/privateAPI.js';
+const { width, height } = Dimensions.get('window');
 // import ImageResizer from 'react-native-image-resizer';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import axios from 'axios';
-import Biography from './BioGraphy.js';
-import BodyMeasurement from './BodyMeasurements.js';
-import Professionalinfo from './Professional_Info.js';
-import Education from './Education.js';
-import CurrentIndustry from './Current_Industry.js';
-import Profession from './Profession.js';
-import { Images } from '../../../../src/constants/assetsImports.js';
 import { useTranslation } from 'react-i18next';
+import { Images } from '../../../constants/assetsImports.js';
 // const screenWidth = Dimensions.get('window').width;
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -189,7 +175,7 @@ export default function MyActiveUserProfile({ route }) {
     const [loginUserId, setLoginUserId] = useState();
     useEffect(() => {
       const userId = async () => {
-        const id = await AsyncStorage.getItem('id');
+        const id = await AsyncStorage.getItem('userId');
         setLoginUserId(id);
       };
       userId();
@@ -197,7 +183,7 @@ export default function MyActiveUserProfile({ route }) {
 
     useEffect(() => {
       const fetchProfilePicture = async () => {
-        const id = await AsyncStorage.getItem('id');
+        const id = await AsyncStorage.getItem('userId');
         const requestData = { userId: id };
 
         try {
@@ -838,7 +824,7 @@ export default function MyActiveUserProfile({ route }) {
                   }}
                 >
                   <Image
-                    source={require('../../../../components/Assets/Home_Icon_And_Fonts/see_more.png')}
+                    source={Images.see_more}
                     style={{ width: '100%', height: '100%' }}
                     resizeMode="contain"
                   />
@@ -1345,7 +1331,7 @@ export default function MyActiveUserProfile({ route }) {
                       }}
                     >
                       <Image
-                        source={require('../../../Assets/Home_Icon_And_Fonts/star.png')}
+                        source={Images.star}
                         style={{ width: '100%', height: '100%' }}
                         resizeMode="stretch"
                       />
@@ -1394,7 +1380,7 @@ export default function MyActiveUserProfile({ route }) {
                     }}
                   >
                     <Image
-                      source={require('../../../Assets/Home_Icon_And_Fonts/location.png')}
+                      source={Images.location}
                       style={{
                         width: '100%',
                         height: '100%',
@@ -1431,7 +1417,7 @@ export default function MyActiveUserProfile({ route }) {
               >
                 {pinStatus === true && (
                   <Image
-                    source={require('../../../Assets/Home_Icon_And_Fonts/pin.png')}
+                    source={Images.pin}
                     style={{ width: '90%', height: '90%' }}
                     resizeMode="stretch"
                   />
@@ -1470,17 +1456,17 @@ export default function MyActiveUserProfile({ route }) {
                 >
                   {privateOrPublic === true ? (
                     <Image
-                      source={require('../../../Assets/Home_Icon_And_Fonts/lock.png')}
+                      source={Images.lock}
                       style={{ width: '90%', height: '90%' }}
                       resizeMode="stretch"
                     />
                   ) : (
                     <Image
-                      source={require('../../../Assets/Home_Icon_And_Fonts/worldlight.png')}
+                      source={Images.worldlight}
                       style={{ width: '92%', height: '92%' }}
                       resizeMode="cover"
                     />
-                    // <Icon name="public" size={20} color="#1C00D6" />
+                    // <MaterialDesignIcons name="public" size={20} color="#1C00D6" />
                   )}
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -1496,7 +1482,7 @@ export default function MyActiveUserProfile({ route }) {
                     {item.followersCount}
                   </Text>
                   <Image
-                    source={require('../../../Assets/Home_Icon_And_Fonts/followerslight.png')}
+                    source={Images.followerslight}
                     style={{
                       width: responsiveWidth(4),
                       height: responsiveHeight(3),
@@ -1518,7 +1504,7 @@ export default function MyActiveUserProfile({ route }) {
                     >
                       {visible ? (
                         <Image
-                          source={require('../../../../components/Assets/Home_Icon_And_Fonts/see_morelight.png')}
+                          source={Images.see_morelight}
                           style={{
                             width: '100%',
                             height: '80%',
@@ -1528,7 +1514,7 @@ export default function MyActiveUserProfile({ route }) {
                         />
                       ) : (
                         <Image
-                          source={require('../../../../components/Assets/Home_Icon_And_Fonts/see_morelight.png')}
+                          source={Images.see_morelight}
                           style={{ width: '100%', height: '80%' }}
                           resizeMode="stretch"
                         />
@@ -1681,8 +1667,8 @@ export default function MyActiveUserProfile({ route }) {
                   <Image
                     source={
                       likeStatus
-                        ? require('../../../Assets/Home_Icon_And_Fonts/likedlight.png')
-                        : require('../../../Assets/Home_Icon_And_Fonts/likelight.png')
+                        ? Images.likedlight
+                        : Images.likelight
                     }
                     style={styles.postFooterIcon}
                     resizeMode="contain"

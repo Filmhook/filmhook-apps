@@ -1,22 +1,20 @@
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  Image,
-  TouchableOpacity,
-  TextInput,
   ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { useNavigation, useRoute, useTheme } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 import privateAPI from '../../api/privateAPI';
@@ -149,7 +147,7 @@ const ShootingLocationScreen_outdoor = () => {
           }}
           onChangeText={text => setSearch(text)}
         />
-        <Icon name="search" size={20} color="gray" style={styles.searchIcon} />
+        <MaterialDesignIcons name="search" size={20} color="gray" style={styles.searchIcon} />
       </View>
 
       <FlatList data={data} keyExtractor={item => item.id} renderItem={renderServiceItem} />

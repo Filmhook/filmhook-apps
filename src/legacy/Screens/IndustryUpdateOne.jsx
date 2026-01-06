@@ -21,8 +21,8 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert } from 'react-native';
-import PublicAPI from '../api/publicAPI';
-import { Images } from '../../src/constants/assetsImports';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from './../../constants/assetsImports';
 import { KeyboardAvoidingView } from 'react-native';
 
 const IndustryUpdateOne = () => {
@@ -875,7 +875,7 @@ export default IndustryUpdateOne;
 //       <View style={styles.searchBox}>
 //         <ImageBackground
 //           style={styles.inputContainernew}
-//           source={require('../Assets/Login_page/Medium_B_User_Profile.png')}
+//           source={Images.Medium_B_User_Profile}
 //           resizeMode="stretch"
 //         >
 //           <TextInput
@@ -918,7 +918,7 @@ export default IndustryUpdateOne;
 //       <View style={styles.searchBox}>
 //         <ImageBackground
 //           style={styles.inputContainernew}
-//           source={require('../Assets/Login_page/Medium_B_User_Profile.png')}
+//           source={Images.Medium_B_User_Profile}
 //           resizeMode="stretch"
 //         >
 //           <TextInput

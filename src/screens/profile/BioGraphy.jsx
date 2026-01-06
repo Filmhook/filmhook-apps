@@ -1,24 +1,25 @@
+import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { Feather } from '@react-native-vector-icons/feather';
+import { useNavigation } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
 import {
   Alert,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
-import privateAPI from '../../../api/privateAPI';
-import { getUserId } from '../../../../src/utils/utils';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
+import { getUserId } from '../../utils/utils';
+;
 
 export default function Biography({ userId }) {
   const [gender, setGender] = useState('');
@@ -113,12 +114,12 @@ export default function Biography({ userId }) {
         <>
           <InfoItem
             title="Work Experience"
-            icon={require('../../../Assets/Userprofile_And_Fonts/update/ExperienceNew.png')}
+            icon={Images.ExperienceNew}
             label={workExperience}
           />
           <InfoItem
             title="Schedule"
-            icon={require('../../../Assets/Userprofile_And_Fonts/update/BookingNew.png')}
+            icon={Images.BookingNew}
             label={workSchedule}
           />
         </>
@@ -141,22 +142,22 @@ export default function Biography({ userId }) {
       <View>
         <InfoItem
           title="Date of Birth"
-          icon={require('../../../Assets/Userprofile_And_Fonts/update/Dob_IconNew.png')}
+          icon={Images.Dob_IconNew}
           label={selectedDate}
         />
         <InfoItem
           title="Gender"
-          icon={require('../../../Assets/Userprofile_And_Fonts/update/Gender_IconNew.png')}
+          icon={Images.Gender_IconNew}
           label={gender}
         />
         <InfoItem
           title="Birth Place"
-          icon={require('../../../Assets/Userprofile_And_Fonts/update/BirthPlaceNew.png')}
+          icon={Images.BirthPlaceNew}
           label={country}
         />
         <InfoItem
           title="Living Place"
-          icon={require('../../../Assets/Userprofile_And_Fonts/update/LivingPlaceNew.png')}
+          icon={Images.LivingPlaceNew}
           label={livingPlace}
           editable={isEditingLiving}
           inputValue={editablestate}
@@ -174,7 +175,7 @@ export default function Biography({ userId }) {
 
         <InfoItem
           title="Country"
-          icon={require('../../../Assets/Userprofile_And_Fonts/update/hometown_iconNew.png')}
+          icon={Images.hometown_iconNew}
           label={district}
         />
 

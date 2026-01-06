@@ -1,29 +1,28 @@
-import { useCallback, useContext, useEffect, useState } from 'react';
+import FastImage from '@d11/react-native-fast-image';
+import { Feather } from '@react-native-vector-icons/feather';
+import { useNavigation } from '@react-navigation/native';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   FlatList,
   RefreshControl,
+  StyleSheet,
   Text,
+  ToastAndroid,
   TouchableOpacity,
   useWindowDimensions,
   View,
 } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
-import { Feather } from '@react-native-vector-icons/feather';
-import { Images } from '../../../../src/constants/assetsImports';
-import { DEFAULT_PAGE_SIZE } from '../../../../src/constants/constants.js';
-import { HomescreenServices } from '../../../../src/hooks/services.js';
-import { getUserId } from '../../../../src/utils/utils.js';
-import { ThemeContext } from '../../../theme/ThemeProvider.js';
-import PostContainer from '../PostContainer.js';
-import { useNavigation } from '@react-navigation/native';
-import privateAPI from '../../../api/privateAPI.js';
-import { ToastAndroid } from 'react-native';
+import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants';
+import { HomescreenServices } from '../../../src/hooks/services';
+import { getUserId } from '../../../src/utils/utils';
+import privateAPI from '../../api/privateAPI.js';
+import { Images } from '../../constants/assetsImports';
+import PostContainer from '../home/PostContainer';
 
 export default function LinkPost() {
   const { width } = useWindowDimensions();
-  const { backgroundColor } = useContext(ThemeContext);
   const [linkPosts, setLinkPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -43,7 +42,6 @@ export default function LinkPost() {
       else setIsFetchingMore(true);
 
       const response = await HomescreenServices.getAllUsersPosts(page, 100, userId);
-      console.log('response=============', response);
 
       if (response?.status === 1 && Array.isArray(response.data)) {
         const validPosts = response.data.filter(post => {
@@ -144,22 +142,22 @@ export default function LinkPost() {
         setLoading(false);
       }
       setLoading(false);
-    } catch (error) {
+    } catch (err) {
       // Revert on error
       setLinkPosts(prev =>
         prev.map(post => (post.id === postId ? { ...post, watchLater: !post.watchLater } : post)),
       );
       setLoading(false);
-      console.error('Watch later error:', error);
-      Alert.alert('Error', error.message || 'Network error');
+      console.error('Watch later error:', err);
+      Alert.alert('Error', err.message || 'Network error');
     }
-  }, []);
+  }, [fetchPosts]);
 
   // ✅ Render post item
   const renderItem = useCallback(
     ({ item, index }) => {
       return (
-        <View style={{ flex: 1, backgroundColor }}>
+        <View style={styles.container}>
           <PostContainer
             key={item.id}
             item={item}
@@ -174,27 +172,16 @@ export default function LinkPost() {
         </View>
       );
     },
-    [backgroundColor, currentIndex, handlePostUnpinned, handleWatchLaterToggle],
+    [currentIndex, handlePostUnpinned, handleWatchLaterToggle],
   );
 
   // ✅ UI render
   return (
-    <View style={{ flex: 1, backgroundColor }}>
-      {/* <Text style={{ color: "black" }}>{loading ? "Loading" : ""}</Text> */}
+    <View style={styles.container}>
       <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          backgroundColor: '#fff',
-          paddingVertical: 10,
-          paddingHorizontal: 16,
-          borderTopWidth: 0.5,
-          borderBottomWidth: 0.5,
-          borderColor: '#ddd',
-        }}
+        style={styles.containerInner}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+        <View style={styles.imageContainer}>
           <FastImage
             source={Images.linklight}
             resizeMode={FastImage.resizeMode.contain}
@@ -204,61 +191,28 @@ export default function LinkPost() {
             }}
           />
           <Text
-            style={{
-              marginLeft: 8,
-              fontSize: 16,
-              fontWeight: '700',
-              color: 'black',
-            }}
+            style={styles.linkText}
           >
             Link
           </Text>
         </View>
 
         <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            flex: 2,
-          }}
+          style={styles.buttonGroup}
         >
           <TouchableOpacity
             onPress={() => navigation.navigate('WatchLater')}
-            style={{
-              backgroundColor: 'white',
-              padding: 8,
-              borderRadius: 8,
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginRight: 10,
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.2,
-              shadowRadius: 3,
-              elevation: 3,
-            }}
+            style={styles.watchlaterButton}
           >
             <Feather name="bookmark" size={20} color="#007AFF" />
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              flexShrink: 1,
-            }}
+            style={styles.createLinkPost}
             onPress={() => navigation.navigate('CreateLinkPost')}
           >
             <Text
-              style={{
-                color: '#007AFF',
-                fontSize: 15,
-                fontWeight: '600',
-                marginRight: 8,
-                flexShrink: 1,
-                flexWrap: 'wrap',
-              }}
+              style={styles.linkHere}
               numberOfLines={1}
             >
               Post a Link here
@@ -277,7 +231,7 @@ export default function LinkPost() {
       </View>
 
       {loading && !isRefreshing ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color="#007AFF" />
         </View>
       ) : (
@@ -293,26 +247,85 @@ export default function LinkPost() {
           refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
           ListFooterComponent={
             isFetchingMore ? (
-              <ActivityIndicator size="small" color="#007AFF" style={{ marginVertical: 12 }} />
+              <ActivityIndicator size="small" color="#007AFF" />
             ) : null
           }
           ListEmptyComponent={
             !loading && (
               <View
-                style={{
-                  flex: 1,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginTop: 50,
-                }}
+                style={styles.emptyContainer}
               >
-                <Text style={{ color: '#555' }}>No link posts found.</Text>
+                <Text style={styles.emptyText}>No link posts found.</Text>
               </View>
             )
           }
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 10 }}
         />
       )}
     </View>
   );
 }
+
+
+const styles = StyleSheet.create({
+  emptyText: { color: '#555' },
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 50,
+    flexGrow: 1,
+    paddingBottom: 10
+  },
+  loaderContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  linkHere: {
+    color: '#007AFF',
+    fontSize: 15,
+    fontWeight: '600',
+    marginRight: 8,
+    flexShrink: 1,
+    flexWrap: 'wrap',
+  },
+  createLinkPost: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 1,
+  },
+  watchlaterButton: {
+    backgroundColor: 'white',
+    padding: 8,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 3,
+  },
+  buttonGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    flex: 2,
+  },
+  linkText: {
+    marginLeft: 8,
+    fontSize: 16,
+    fontWeight: '700',
+    color: 'black',
+  },
+  imageContainer: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  containerInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#fff',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderTopWidth: 0.5,
+    borderBottomWidth: 0.5,
+    borderColor: '#ddd',
+  },
+  container: { flex: 1, backgroundColor: "white" },
+})

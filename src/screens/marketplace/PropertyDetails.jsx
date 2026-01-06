@@ -19,12 +19,12 @@ import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import StepIndicator from 'react-native-step-indicator';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../redux/stepSlice'; // adjust path
-import { setStep } from '../../redux/stepSlice';
+import { nextStep } from '../../state/redux/stepSlice'; // adjust path
+import { setStep } from '../../state/redux/stepSlice';
 import { useCallback } from 'react';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { setEntireStepData } from '../../redux/slices/formSlice'; // adjust path if needed
+import { setEntireStepData } from '../../state/redux/formSlice'; // adjust path if needed
 import Video from 'react-native-video';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';

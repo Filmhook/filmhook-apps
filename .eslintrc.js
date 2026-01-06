@@ -1,4 +1,9 @@
 module.exports = {
   root: true,
   extends: '@react-native',
+  rules: {
+    'no-catch-shadow': 'off',
+    'no-shadow': "off",
+    "react-native/no-unused-styles": "warn"
+  },
 };

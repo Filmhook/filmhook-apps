@@ -11,13 +11,14 @@ import {
   View,
 } from 'react-native';
 
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 const India = ({ route }) => {
@@ -112,7 +113,7 @@ const India = ({ route }) => {
             value={search}
             onChangeText={text => setSearch(text)}
           />
-          <Icon name="search" size={20} color="gray" style={styles.icon} />
+          <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
         </View>
         <View style={styles.buttonOverlay}>
           <TouchableOpacity
@@ -188,7 +189,7 @@ const IndustryList = ({ industryName, iconFilePath, stateCode, isSelected }) => 
       {isSelected && (
         <View style={{ width: 30, height: 30 }}>
           <Image
-            source={require('../../Assets/Login_page/greenTickmark-FilmHook.png')}
+            source={Images.greenTickmark_FilmHook}
             style={styles.checkmark}
           />
         </View>
@@ -266,7 +267,6 @@ const styles = StyleSheet.create({
     borderRadius: 7,
     paddingVertical: 3,
     justifyContent: 'space-between',
-    paddingHorizontal: 10,
     borderColor: '#ddd', // lighter border
     backgroundColor: '#fff', // white background for better shadow contrast
     // iOS shadow

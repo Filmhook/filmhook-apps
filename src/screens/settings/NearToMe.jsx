@@ -5,7 +5,7 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 export default function Neartome() {
   return (
@@ -37,7 +37,7 @@ export default function Neartome() {
       <View style={style.imageContainer}>
         <TouchableOpacity style={style.profileImageWrapper}>
           <Image
-            source={require('../../Assets/app_logo/salman-Khan-header-1.jpg')}
+            source={Images.salman-Khan-header-1}
             style={style.profileImage}
           />
         </TouchableOpacity>
@@ -86,7 +86,7 @@ export default function Neartome() {
           <View style={{ flexDirection: 'row', width: responsiveWidth(50) }}>
             <View style={{ width: responsiveWidth(6), height: responsiveHeight(3) }}>
               <Image
-                source={require('../../Assets/Userprofile_And_Fonts/Cash_icon.png')}
+                source={Images.Cash_icon}
                 style={{ width: '100%', height: '100%' }}
                 resizeMode="stretch"
               />

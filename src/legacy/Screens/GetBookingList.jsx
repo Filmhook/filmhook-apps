@@ -1,13 +1,13 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { View, FlatList, Text, Alert, StyleSheet, TouchableOpacity } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useContext, useEffect, useState } from 'react';
+import { Alert, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import privateAPI from '../api/privateAPI';
-import { ThemeContext } from '../theme/ThemeProvider';
+import privateAPI from '../../api/privateAPI';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const GetBookingList = () => {
   const [bookings, setBookings] = useState([]);
@@ -15,7 +15,7 @@ const GetBookingList = () => {
 
   useEffect(() => {
     const fetchBookings = async () => {
-      const userId = await AsyncStorage.getItem('id');
+      const userId = await AsyncStorage.getItem('userId');
       try {
         const response = await privateAPI.get('user/booking/getBookingsByUserId', {
           params: {
@@ -33,7 +33,7 @@ const GetBookingList = () => {
 
   const handleConfirmBooking = async (bookingId, bookingUserId) => {
     try {
-      const userId = await AsyncStorage.getItem('id');
+      const userId = await AsyncStorage.getItem('userId');
       const response = await privateAPI.post('user/booking/updateBookingRequest', {
         bookingId: bookingId,
         currentUserId: userId,
@@ -49,7 +49,7 @@ const GetBookingList = () => {
 
   const handleRejectBooking = async (bookingId, bookingUserId) => {
     try {
-      const userId = await AsyncStorage.getItem('id');
+      const userId = await AsyncStorage.getItem('userId');
       const response = await privateAPI.post('user/booking/updateBookingRequest', {
         bookingId: bookingId,
         currentUserId: userId,

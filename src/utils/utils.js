@@ -2,12 +2,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import moment from 'moment';
-import { Dimensions, Image, PermissionsAndroid, Platform } from 'react-native';
+import { DeviceEventEmitter, Dimensions, Image, Linking, PermissionsAndroid, Platform } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { MULTI_MEDIA_ASPECT_RATIO, SINGLE_MEDIA_ASPECT_RATIO } from '../constants/constants';
 
-const API_KEY = 'AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE';
 const { width: screenWidth } = Dimensions.get('window');
+
+const API_KEY = 'AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE';
 
 export const requestLocationPermission = async () => {
   try {
@@ -131,7 +133,7 @@ export const calculateCarouselHeight = (postFiles, callback) => {
           const maxHeight = Math.min(calculatedHeight, screenWidth * SINGLE_MEDIA_ASPECT_RATIO);
           callback(maxHeight);
         },
-        () => {}, // Ignoring errors
+        () => { }, // Ignoring errors
       );
     } else {
       callback(screenWidth * SINGLE_MEDIA_ASPECT_RATIO);
@@ -147,7 +149,7 @@ export const calculateCarouselHeight = (postFiles, callback) => {
             const maxHeight = Math.min(calculatedHeight, screenWidth * MULTI_MEDIA_ASPECT_RATIO);
             callback(maxHeight);
           },
-          () => {}, // Ignoring errors
+          () => { }, // Ignoring errors
         );
       }
     });
@@ -166,7 +168,8 @@ export const initiateWhatsApp = mobileNumber => {
 
 export const getUserId = async () => {
   try {
-    const userId = await AsyncStorage.getItem('userId');
+    const userId = Number(await AsyncStorage.getItem('userId'));
+    // console.log(userId, typeof userId, "userid-----------")
     return userId;
   } catch (error) {
     console.error('Failed to get userId:', error);
@@ -205,7 +208,6 @@ export const formatDateToDDMMYYY = (dateInput, options = {}) => {
   return `${day}-${month}-${year}`;
 };
 
-import { DeviceEventEmitter } from 'react-native';
 
 export const CART_EVENTS = {
   UPDATE_CART_COUNT: 'UPDATE_CART_COUNT',
@@ -213,4 +215,49 @@ export const CART_EVENTS = {
 
 export const emitCartCountUpdate = totalCount => {
   DeviceEventEmitter.emit(CART_EVENTS.UPDATE_CART_COUNT, totalCount);
+};
+
+
+export const pickImage = async (source = 'gallery', customOptions = {}) => {
+  const defaultOptions = {
+    mediaType: source === 'camera' ? 'photo' : 'mixed', // 'mixed' allows both photo and video
+    includeBase64: false,
+    maxHeight: 2000,
+    maxWidth: 2000,
+    quality: 1,
+    selectionLimit: source === 'camera' ? 1 : 0, // Camera: 1, Gallery: unlimited
+    cameraType: 'back',
+  };
+
+  const options = { ...defaultOptions, ...customOptions };
+
+  try {
+    let result;
+
+    if (source === 'camera') {
+      result = await launchCamera(options);
+    } else {
+      result = await launchImageLibrary(options);
+    }
+
+    if (result.didCancel) {
+      console.log('User cancelled image picker');
+      return { success: false, cancelled: true };
+    }
+
+    if (result.errorCode) {
+      console.log('Picker Error:', result.errorMessage);
+      return { success: false, error: result.errorMessage };
+    }
+
+    console.log(`${source} selection:`, result.assets);
+
+    return {
+      success: true,
+      assets: result.assets,
+    };
+  } catch (error) {
+    console.log('Error:', error);
+    return { success: false, error: error.message };
+  }
 };

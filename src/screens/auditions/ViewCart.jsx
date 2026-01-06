@@ -18,6 +18,7 @@ import Counter from './Counter';
 import { getUserId, emitCartCountUpdate } from '../../../src/utils/utils';
 import { DeviceEventEmitter } from 'react-native';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { Images } from '../../constants/assetsImports';
 
 const ViewCart = () => {
   const [selectedItems, setSelectedItems] = useState([]);
@@ -388,7 +389,7 @@ const ViewCart = () => {
                     source={
                       item.iconFilePath
                         ? { uri: item.iconFilePath }
-                        : require('./../../Assets/icons/directorImage.png')
+                        : Images.directorImage
                     }
                     style={{ width: 30, height: 30 }}
                   />

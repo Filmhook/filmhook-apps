@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, TouchableOpacity, View, StyleSheet } from 'react-native';
-import { Images } from '../../../../../../../src/constants/assetsImports';
+import { Images } from '../../../../../../constants/assetsImports';
 
 export default function Groupcall() {
   return (

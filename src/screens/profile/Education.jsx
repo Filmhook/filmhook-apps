@@ -1,18 +1,18 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useContext, useEffect, useState } from 'react';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useEffect, useState } from 'react';
 import { Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import privateAPI from '../../../api/privateAPI';
-import PublicAPI from '../../../api/publicAPI';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { getUserId } from '../../../../src/utils/utils';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import privateAPI from '../../api/privateAPI';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from '../../constants/assetsImports';
 export default function Education({ userId }) {
+  console.log(userId, "routed params userid")
   const [expanded, setExpanded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [school, setSchool] = useState();
@@ -43,7 +43,7 @@ export default function Education({ userId }) {
     };
 
     fetchData();
-  }, []);
+  });
 
   const handleSave = async () => {
     try {
@@ -91,12 +91,12 @@ export default function Education({ userId }) {
       <View style={style.bio_title}>
         <TouchableOpacity style={style.bio_title_touchable} onPress={toggleExpanded}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Icon name="graduation-cap" size={18} color="black" style={{ marginRight: 5 }} />
+            <MaterialDesignIcons name="graduation-cap" size={18} color="black" style={{ marginRight: 5 }} />
             <Text style={style.bio_title_text}>EDUCATION</Text>
           </View>
           <View style={style.downArrowContainer}>
             <Image
-              source={require('../../../Assets/Userprofile_And_Fonts/update/down-arrow.png')}
+              source={Images.down_arrow}
               style={[style.downArrow, expanded ? null : { transform: [{ rotate: '-90deg' }] }]}
             />
           </View>

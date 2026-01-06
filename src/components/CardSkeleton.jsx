@@ -1,14 +1,6 @@
-// SkeletonCard.js
 import { useRef, useEffect } from 'react';
 import { Animated, View, StyleSheet } from 'react-native';
 
-/**
- * Creates a reusable skeleton loading animation
- * @param {Object} options - Animation options
- * @param {number} options.duration - Animation duration (default: 800)
- * @param {Array} options.colors - Array of colors for shimmer effect
- * @returns {Object} Animation value and backgroundColor interpolation
- */
 export const useSkeletonAnimation = (options = {}) => {
   const { duration = 800, colors = ['#e0e0e0', '#f5f5f5'] } = options;
   const shimmer = useRef(new Animated.Value(0)).current;

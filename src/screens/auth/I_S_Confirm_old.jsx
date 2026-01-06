@@ -119,7 +119,7 @@
 //                             width: responsiveWidth(30), alignSelf: 'center',
 //                         }} source={Images.FH_logos} resizeMode='stretch' />
 
-//                         <Image style={{ height: responsiveHeight(6.2), width: responsiveWidth(65), position: 'absolute', left: responsiveWidth(15), top: responsiveHeight(8) }} source={require('../../../Assets/Login_page/Film_hook_name.png')} resizeMode='stretch'/>
+//                         <Image style={{ height: responsiveHeight(6.2), width: responsiveWidth(65), position: 'absolute', left: responsiveWidth(15), top: responsiveHeight(8) }} source={Images.Film_hook_name} resizeMode='stretch'/>
 //                         <Text style={{ color: 'blue', fontWeight: 'bold', position: 'absolute', left: responsiveWidth(58), top: responsiveHeight(14) }}>Industry User</Text>
 
 //                     </View>
@@ -319,7 +319,7 @@
 //                                     justifyContent: 'center',
 //                                 }}
 //                             >
-//                                 {verified && (<Image source={require("../../../Assets/Login_page/greenTickmark-FilmHook.png")} style={{ height: responsiveHeight(3), width: responsiveWidth(6), bottom: responsiveHeight(0.8), left: responsiveWidth(0.8) }}>
+//                                 {verified && (<Image source={Images.greenTickmark-FilmHook} style={{ height: responsiveHeight(3), width: responsiveWidth(6), bottom: responsiveHeight(0.8), left: responsiveWidth(0.8) }}>
 
 //                                 </Image>
 
@@ -685,27 +685,26 @@
 
 // export default IndustryPage;
 
-import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ImageBackground,
-  ScrollView,
-  Image,
-  TouchableOpacity,
-} from 'react-native';
-import PublicAPI from '../../../api/publicAPI';
-import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
 import CheckBox from '@react-native-community/checkbox';
 import { useNavigation } from '@react-navigation/native';
+import { useEffect, useState } from 'react';
+import {
+    Image,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View
+} from 'react-native';
+import {
+    responsiveFontSize,
+    responsiveHeight,
+    responsiveWidth,
+} from 'react-native-responsive-dimensions';
+import PublicAPI from '../../api/publicAPI';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Images } from '../../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const IndustryPage = ({ userId }) => {
   const [makeFormat, setMakeFormat] = useState([]);

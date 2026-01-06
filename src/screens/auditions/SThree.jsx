@@ -10,7 +10,7 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 export default function ScreenThree() {
   const [selectedImage, setSelectedImage] = useState(null);
@@ -171,7 +171,7 @@ export default function ScreenThree() {
             }}
           >
             {/* <Image
-              source={require('../../Assets/Audition_Icons_Fonts/back.png')}
+              source={Images.back}
               style={{ width: responsiveWidth(10), height: responsiveHeight(5) }}
             /> */}
             <Text

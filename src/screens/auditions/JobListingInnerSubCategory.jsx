@@ -1,9 +1,9 @@
 import { FlatList, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import React, { useEffect, useState } from 'react';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 import { AuditionCategories } from '../../../src/utils/data';
 import { AuditionServices } from '../../../src/hooks/services';
-import UserCart from '../../Assets/icons/user-cart-icon';
+import UserCart from './../../assets/user-cart-icon__1';
 import { TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Counter from './Counter';

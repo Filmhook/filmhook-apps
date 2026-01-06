@@ -1,18 +1,18 @@
+import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { Images } from '../../../../../src/constants/assetsImports';
 import { UserServices } from '../../../../../src/hooks/services';
 import { getUserId } from '../../../../../src/utils/utils';
+import { Images } from '../../../../constants/assetsImports';
 import eventEmitter from '../../../EventEmitter';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 
 export default function Chatinput({ search, setSearch }) {
   const [profilepic, setProfilepic] = useState(undefined);
@@ -139,7 +139,7 @@ export default function Chatinput({ search, setSearch }) {
           }}
           onChangeText={text => setSearch(text)}
         />
-        <Icon name="search" size={20} color="gray" style={style.searchIcon} />
+        <MaterialDesignIcons name="search" size={20} color="gray" style={style.searchIcon} />
       </View>
     </View>
   );

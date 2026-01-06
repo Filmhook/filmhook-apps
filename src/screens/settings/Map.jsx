@@ -1,30 +1,26 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-  StyleSheet,
-  View,
-  PermissionsAndroid,
-  TouchableOpacity,
-  Image,
-  Text,
-  FlatList,
   Alert,
+  FlatList,
+  Image,
+  PermissionsAndroid,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import Geolocation from 'react-native-geolocation-service';
-import { useNavigation } from '@react-navigation/native';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import Loader from '../../reuse_component/Loader';
+import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import privateAPI from '../../api/privateAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import Loader from '../../components/shared/Loader';
 
 import { Entypo } from '@react-native-vector-icons/entypo';
 import { TextInput } from 'react-native';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../../src/constants/assetsImports';
-import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
 const Map = () => {
   const mapViewRef = useRef(null);
   const [currentLocation, setCurrentLocation] = useState(null);
@@ -132,7 +128,7 @@ const Map = () => {
 
   const api = async () => {
     try {
-      const userId = await AsyncStorage.getItem('id');
+      const userId = await AsyncStorage.getItem('userId');
       if (!userId) {
         Alert.alert('Error', 'User ID not found');
       }
@@ -274,11 +270,11 @@ const Map = () => {
             initialRegion={
               currentLocation
                 ? {
-                    latitude: currentLocation.latitude,
-                    longitude: currentLocation.longitude,
-                    latitudeDelta: 0.0922,
-                    longitudeDelta: 0.0421,
-                  }
+                  latitude: currentLocation.latitude,
+                  longitude: currentLocation.longitude,
+                  latitudeDelta: 0.0922,
+                  longitudeDelta: 0.0421,
+                }
                 : null
             }
           >

@@ -1,31 +1,30 @@
-import React, { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { useNavigation } from '@react-navigation/native';
+import axios from 'axios';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  KeyboardAvoidingView,
   ActivityIndicator,
   Alert,
-  ToastAndroid,
+  Image,
+  KeyboardAvoidingView,
   Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  ToastAndroid,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { Images } from '../../../../src/constants/assetsImports';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import privateAPI from '../../../api/privateAPI';
 import GetLocation from 'react-native-get-location';
 import { PERMISSIONS, request } from 'react-native-permissions';
-import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
-import axios from 'axios';
-import { useNavigation } from '@react-navigation/native';
-import eventEmitter from '../../EventEmitter';
-import { usePostStore } from '../../../stores/usePostStore';
-import { SkeletonList } from '../../../../src/components/SkeletonLoader';
+import privateAPI from '../../api/privateAPI';
+import { SkeletonLoader } from '../../components/SkeletonLoader';
+import { Images } from '../../constants/assetsImports';
+import eventEmitter from '../../legacy/Screens/EventEmitter';
+import { usePostStore } from '../../state/zustand/usePostStore';
 
 const CreateLinkPost = ({ route }) => {
   const { selectedUsers = [], selectedUserNames = [] } = route.params || {};
@@ -35,11 +34,12 @@ const CreateLinkPost = ({ route }) => {
   const navigation = useNavigation();
   const [selectedVisibility, setSelectedVisibility] = useState('public');
   const [isLoading, setIsLoading] = useState(false);
-  const [description, setDescription] = useState('');
-  const [selectedMedia, setSelectedMedia] = useState([]);
   const { setSaveUserPost } = usePostStore(s => s);
   const [userLoading, setUserLoading] = useState(true);
   const [review, setReview] = useState(null);
+  const [location, setLocation] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [address, setAddress] = useState(null);
 
   useEffect(() => {
     const loadReview = async () => {
@@ -88,16 +88,8 @@ const CreateLinkPost = ({ route }) => {
     fetchData();
   }, []);
 
-  const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [location, setLocation] = useState(null);
-  const [address, setAddress] = useState(null);
 
-  useEffect(() => {
-    requestLocationPermission();
-  }, []);
-
-  const requestLocationPermission = async () => {
+  const requestLocationPermission = useCallback(async () => {
     try {
       let permission;
       if (Platform.OS === 'ios') {
@@ -112,14 +104,18 @@ const CreateLinkPost = ({ route }) => {
       } else {
         console.log('Location permission denied');
       }
-    } catch (error) {
-      console.log('Error requesting location permission', error);
+    } catch (err) {
+      console.log('Error requesting location permission', err);
     }
-  };
+  }, [getLocation]);
 
-  const getLocation = () => {
+  useEffect(() => {
+    requestLocationPermission();
+  }, [requestLocationPermission]);
+
+
+  const getLocation = useCallback(async () => {
     setLoading(true);
-    setError(null);
 
     GetLocation.getCurrentPosition({
       enableHighAccuracy: true,
@@ -133,32 +129,20 @@ const CreateLinkPost = ({ route }) => {
       })
       .catch(error => {
         setLoading(false);
-        setError(error);
         console.log('Error getting location', error);
       });
-  };
+  }, []);
 
   const fetchAddress = async (latitude, longitude) => {
-    if (!latitude || !longitude) {
-      console.log('Invalid coordinates:', latitude, longitude);
-      return;
-    }
-
     const API_KEY = 'AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE';
     const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${API_KEY}`;
 
     try {
       const response = await axios.get(url);
-      const results = response.data.results;
-      if (results?.length) {
-        const address = results[0].formatted_address;
-        setAddress(address);
-        console.log('Fetched address:', address);
-      } else {
-        console.log('No address found');
-      }
-    } catch (error) {
-      console.log('Error fetching address:', error);
+      const address = response.data.results[4].formatted_address;
+      setAddress(address);
+    } catch (err) {
+      console.log('Error fetching address:', err);
     }
   };
 
@@ -176,12 +160,12 @@ const CreateLinkPost = ({ route }) => {
 
       const formData = new FormData();
       formData.append('userId', userId);
-      formData.append('description', description.trim());
       formData.append('taggedUsers', selectedUsers);
       formData.append('postLinkUrl', link.trim());
-      formData.append('address', address);
-      formData.append('latitude', location.latitude);
-      formData.append('longitude', location.longitude);
+      formData.append('latitude', location?.latitude ?? '');
+      formData.append('longitude', location?.longitude ?? '');
+      formData.append('address', address ?? '');
+
       formData.append('privateOrPublic', selectedVisibility === 'Private');
 
       // ✅ API call
@@ -217,20 +201,18 @@ const CreateLinkPost = ({ route }) => {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: '#fff' }}
+      style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={80}
     >
       <ScrollView contentContainerStyle={styles.container}>
-        {/* Header */}
         <View style={styles.header}>
           <Ionicons name="create-outline" size={20} color="#000" />
           <Text style={styles.headerText}>Create Link Post</Text>
         </View>
 
-        {/* User Info */}
         {userLoading ? (
-          <SkeletonList count={10} />
+          <SkeletonLoader count={10} />
         ) : (
           <View style={styles.userInfo}>
             <View style={styles.avatarContainer}>
@@ -243,34 +225,34 @@ const CreateLinkPost = ({ route }) => {
                 style={styles.avatar}
               />
               <View style={styles.ratingBadge}>
-                <Text style={styles.ratingText}>9.6⭐</Text>
+                <Text style={styles.ratingText}>{review}⭐</Text>
               </View>
             </View>
-            <View style={{ flex: 1, marginLeft: 10 }}>
+            <View style={styles.innerContainer}>
               <Text style={styles.userName}>{data.userName}</Text>
               <Text style={styles.userType}>{data.professionNames}</Text>
-              <Text style={styles.userLocation}>📍 {address}</Text>
+              <View style={styles.loaderContainer}>
+                <Text style={styles.userLocation}>📍 </Text>
+
+                {loading ? (
+                  <ActivityIndicator size="small" color="#00a2e8" />
+                ) : (
+                  <Text style={styles.userLocation}>
+                    {address || 'Fetching location...'}
+                  </Text>
+                )}
+              </View>
             </View>
           </View>
         )}
 
         <View
-          style={{
-            flexDirection: 'row',
-            width: '100%',
-            flexWrap: 'wrap',
-            marginLeft: 6,
-            marginTop: 5,
-          }}
+          style={styles.selectedUserContainer}
         >
           {selectedUserNames.map((name, index) => (
             <Text
               key={index}
-              style={{
-                color: '#00a2e8',
-                fontSize: 18,
-                fontWeight: '400',
-              }}
+              style={styles.usernameContainer}
             >
               @{name}
             </Text>
@@ -298,15 +280,13 @@ const CreateLinkPost = ({ route }) => {
           </View>
         )}
 
-        {/* Visibility Row */}
         <View style={styles.visibilityRow}>
           <TouchableOpacity
             onPress={() => navigation.navigate('Tagpeople', { fromScreen: 'CreateLinkPost' })}
           >
-            <FontAwesome5 name="user-tag" size={30} color="#00a2e8" />
+            <FontAwesome name="tag" size={30} color="#00a2e8" />
           </TouchableOpacity>
 
-          {/* Globe (Public) */}
           <TouchableOpacity
             style={[
               styles.iconContainer,
@@ -321,7 +301,6 @@ const CreateLinkPost = ({ route }) => {
             />
           </TouchableOpacity>
 
-          {/* Lock (Private) */}
           <TouchableOpacity
             style={[
               styles.iconContainer,
@@ -351,7 +330,21 @@ const CreateLinkPost = ({ route }) => {
 export default CreateLinkPost;
 
 const styles = StyleSheet.create({
-  container: { padding: 12 },
+  usernameContainer: {
+    color: '#00a2e8',
+    fontSize: 18,
+    fontWeight: '400',
+  },
+  selectedUserContainer: {
+    flexDirection: 'row',
+    width: '100%',
+    flexWrap: 'wrap',
+    marginLeft: 6,
+    marginTop: 5,
+  },
+  innerContainer: { flex: 1, marginLeft: 10 },
+  loaderContainer: { flexDirection: 'row', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 12 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -412,4 +405,5 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   postText: { color: '#fff', fontWeight: 'bold' },
+
 });

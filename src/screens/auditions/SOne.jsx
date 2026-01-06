@@ -33,7 +33,7 @@ import { DefaultTheme, DarkTheme, Provider as PaperProvider, useTheme } from 're
 import { color } from 'react-native-elements/dist/helpers';
 import { white } from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
 import CheckBox from '@react-native-community/checkbox';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 export default function SOne() {
   const scheme = useColorScheme();
   const theme = scheme === 'dark' ? DarkTheme : DefaultTheme;

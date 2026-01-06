@@ -1,25 +1,24 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  View,
-  Text,
+  Alert,
   FlatList,
-  TouchableOpacity,
-  TextInput,
   Image,
   StyleSheet,
-  Alert,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import privateAPI from '../../api/privateAPI';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../../src/constants/assetsImports';
 
 const SubProfession = ({ route }) => {
   const { selectedIndIds, selectedIds, selectedProfessionId, platfornId } = route.params;
@@ -78,7 +77,7 @@ const SubProfession = ({ route }) => {
       <Text style={styles.cardText}>{subProfessionName}</Text>
       {isSelected && (
         <Image
-          source={require('../../Assets/Login_page/greenTickmark-FilmHook.png')}
+          source={Images.greenTickmark_FilmHook}
           style={styles.checkmark}
         />
       )}
@@ -96,7 +95,7 @@ const SubProfession = ({ route }) => {
             value={search}
             onChangeText={text => setSearch(text)}
           />
-          <Icon name="search" size={20} color="gray" style={styles.icon} />
+          <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
         </View>
 
         <TouchableOpacity

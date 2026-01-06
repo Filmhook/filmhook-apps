@@ -1,14 +1,15 @@
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Images } from '../constants/assetsImports';
+import globals from '../styles/globalStyles';
 
 const RNCard = ({ data, imageSource, secondaryText, onPress }) => {
   return (
     <TouchableOpacity style={styles.card} onPress={onPress}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+      <View style={styles.view}>
         <View style={styles.iconStyle}>
           <Image
             source={imageSource ? { uri: imageSource } : Images.profile3d}
-            style={{ width: '100%', height: '100%' }}
+            style={globals.width_height_full}
           />
         </View>
         <View>
@@ -23,6 +24,7 @@ const RNCard = ({ data, imageSource, secondaryText, onPress }) => {
 export default RNCard;
 
 const styles = StyleSheet.create({
+    view: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   iconStyle: {
     width: 50,
     height: 50,

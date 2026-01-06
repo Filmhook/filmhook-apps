@@ -35,8 +35,8 @@ const ZimbabweSub = () => {
       id: '1',
       industry: 'ZOLLYWOOD',
 
-      // companyLogo: require('..//Screenshot_2023-11-13_085839-removebg-preview.png'),
-      //  logo: require('../../Assets/AllSearch_Icon_And_Fonts/country/Filmhook-Tamil-Nadu-PhotoRoom.png'),
+      // companyLogo: Images.Screenshot_2023-11-13_085839-removebg-preview,
+      //  logo: Images.Filmhook-Tamil-Nadu-PhotoRoom,
 
       // state:'TN'
     },
@@ -44,7 +44,7 @@ const ZimbabweSub = () => {
     //   id: '2',
     //   industry: 'LOLLYWOOD',
 
-    // //  logo: require('../../Assets/AllSearch_Icon_And_Fonts/country/FH_PK_LH.png'),
+    // //  logo: Images.FH_PK_LH,
     //   //state:'BR'
 
     // },
@@ -63,7 +63,7 @@ const ZimbabweSub = () => {
   const IndustryList = ({ industry, logo, state }) => (
     <ImageBackground
       style={styles.inputContainer}
-      source={require('../../Assets/Login_page/Medium_B_User_Profile.png')}
+      source={Images.Medium_B_User_Profile}
       resizeMode="stretch"
     >
       <View style={styles.logowithText}>

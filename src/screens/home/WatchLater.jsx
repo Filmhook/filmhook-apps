@@ -1,37 +1,34 @@
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import FastImage from '@d11/react-native-fast-image';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   FlatList,
   RefreshControl,
+  StyleSheet,
   Text,
-  TouchableOpacity,
-  useWindowDimensions,
-  View,
   ToastAndroid,
+  useWindowDimensions,
+  View
 } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
-import { Images } from '../../../../src/constants/assetsImports';
-import { DEFAULT_PAGE_SIZE } from '../../../../src/constants/constants.js';
-import { LinkPostServices } from '../../../../src/hooks/services.js';
-import { getUserId } from '../../../../src/utils/utils.js';
-import { ThemeContext } from '../../../theme/ThemeProvider.js';
-import PostContainer from '../PostContainer.js';
-import privateAPI from '../../../api/privateAPI.js';
+import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants.js';
+import { LinkPostServices } from '../../../src/hooks/services.js';
+import { getUserId } from '../../../src/utils/utils.js';
+import privateAPI from '../../api/privateAPI.js';
+import { Images } from '../../constants/assetsImports';
+import globals from '../../styles/globalStyles.js';
+import PostContainer from '../home/PostContainer.jsx';
 
 export default function WatchLater() {
   const { width } = useWindowDimensions();
-  const { backgroundColor } = useContext(ThemeContext);
   const [linkPosts, setLinkPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [pageNo, setPageNo] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
-  const [error, setError] = useState('');
   const [currentIndex, setCurrentIndex] = useState(null);
 
-  // ✅ NEW: Watchlist state management (same as LinkPost)
   const [watchlistMap, setWatchlistMap] = useState({});
   const [watchlistPending, setWatchlistPending] = useState({});
   const previousStateRef = useRef({});
@@ -44,7 +41,6 @@ export default function WatchLater() {
 
       const response = await LinkPostServices.getWatchLaterList(userId);
 
-      // ✅ Fixed: Check response structure properly
       if (response?.data && Array.isArray(response.data)) {
         setLinkPosts(response.data);
         setHasMore(response.data.length === DEFAULT_PAGE_SIZE);
@@ -56,11 +52,9 @@ export default function WatchLater() {
       } else {
         setLinkPosts([]);
         setHasMore(false);
-        setError(response?.message || 'No posts found');
       }
     } catch (err) {
       console.error('Fetch error:', err);
-      setError(err.message || 'Network error');
     } finally {
       setLoading(false);
       setIsFetchingMore(false);
@@ -112,7 +106,6 @@ export default function WatchLater() {
 
   const viewabilityConfig = { itemVisiblePercentThreshold: 50 };
 
-  // ✅ NEW: Remove from watchlist (optimistic update with rollback)
   const removeFromWatchList = useCallback(
     async postId => {
       // Prevent duplicate requests
@@ -160,24 +153,23 @@ export default function WatchLater() {
           });
           Alert.alert('Error', response?.data?.message || 'Failed to remove from watchlist');
         }
-      } catch (error) {
-        // Rollback on network error
+      } catch (err) {
         setWatchlistMap(prev => ({
           ...prev,
           [postId]: previousStateRef.current[postId],
         }));
-        Alert.alert('Error', error.message || 'Network error');
+        Alert.alert('Error', err.message || 'Network error');
       } finally {
         setWatchlistPending(prev => ({ ...prev, [postId]: false }));
       }
     },
-    [watchlistMap],
+    [watchlistMap, watchlistPending],
   );
 
   // ✅ Render post item
   const renderItem = useCallback(
     ({ item, index }) => (
-      <View style={{ flex: 1, backgroundColor }}>
+      <View style={styles.container}>
         <PostContainer
           key={item.id}
           item={item}
@@ -192,33 +184,16 @@ export default function WatchLater() {
         />
       </View>
     ),
-    [
-      backgroundColor,
-      currentIndex,
-      handlePostRemoved,
-      watchlistMap,
-      watchlistPending,
-      removeFromWatchList,
-    ],
+    [currentIndex, handlePostRemoved, watchlistMap, watchlistPending, removeFromWatchList],
   );
 
   // ✅ UI render
   return (
-    <View style={{ flex: 1, backgroundColor }}>
+    <View style={styles.container}>
       <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          backgroundColor: '#fff',
-          paddingVertical: 10,
-          paddingHorizontal: 16,
-          borderTopWidth: 0.5,
-          borderBottomWidth: 0.5,
-          borderColor: '#ddd',
-        }}
+        style={styles.watchLater}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+        <View style={styles.watchLaterInner}>
           <FastImage
             source={Images.linklight}
             resizeMode={FastImage.resizeMode.contain}
@@ -228,12 +203,7 @@ export default function WatchLater() {
             }}
           />
           <Text
-            style={{
-              marginLeft: 8,
-              fontSize: 16,
-              fontWeight: '700',
-              color: 'black',
-            }}
+            style={styles.watchLaterText}
           >
             Watch Later
           </Text>
@@ -241,7 +211,7 @@ export default function WatchLater() {
       </View>
 
       {loading && !isRefreshing ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color="#007AFF" />
         </View>
       ) : (
@@ -257,26 +227,51 @@ export default function WatchLater() {
           refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
           ListFooterComponent={
             isFetchingMore ? (
-              <ActivityIndicator size="small" color="#007AFF" style={{ marginVertical: 12 }} />
+              <ActivityIndicator size="small" color="#007AFF" style={globals.mv_12} />
             ) : null
           }
           ListEmptyComponent={
             !loading && (
               <View
-                style={{
-                  flex: 1,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginTop: 50,
-                }}
+                style={styles.emptyContainer}
               >
-                <Text style={{ color: '#555' }}>No posts in watch later.</Text>
+                <Text style={globals.textGray}>No posts in watch later.</Text>
               </View>
             )
           }
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 10 }}
+          contentContainerStyle={styles.flatList}
         />
       )}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 50,
+  },
+  loaderContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  watchLaterText: {
+    marginLeft: 8,
+    fontSize: 16,
+    fontWeight: '700',
+    color: 'black',
+  },
+  watchLaterInner: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  watchLater: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#fff',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderTopWidth: 0.5,
+    borderBottomWidth: 0.5,
+    borderColor: '#ddd',
+  },
+  container: { flex: 1, backgroundColor: "white" },
+  flatList: { flexGrow: 1, paddingBottom: 10 }
+})

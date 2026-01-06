@@ -10,7 +10,7 @@ import {
   TextInput,
 } from 'react-native';
 import axios from 'axios';
-import privateAPI from '../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
@@ -20,7 +20,7 @@ import {
   responsiveWidth,
   responsiveHeight,
 } from 'react-native-responsive-dimensions';
-import { Images } from '../../src/constants/assetsImports';
+import { Images } from './../../constants/assetsImports';
 
 const ChatScreenListBuySell = () => {
   const navigation = useNavigation();
@@ -369,7 +369,7 @@ export default ChatScreenListBuySell;
 // import React, { useEffect, useState } from 'react';
 // import { View, Text, FlatList, Image, StyleSheet, TouchableOpacity } from 'react-native';
 // import axios from 'axios';
-// import privateAPI from '../api/privateAPI';
+// import privateAPI from '../../api/privateAPI';
 // import AsyncStorage from '@react-native-async-storage/async-storage';
 // import { useNavigation } from '@react-navigation/native';
 

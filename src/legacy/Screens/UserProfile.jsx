@@ -1,55 +1,50 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
+import moment from 'moment';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  View,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-  TextInput,
+  ActivityIndicator,
+  Alert,
+  BackHandler,
   Button,
-  Modal,
-  Text,
-  ImageBackground,
   Dimensions,
   FlatList,
-  Alert,
-  useColorScheme,
+  Image,
+  ImageBackground,
+  Modal,
   Pressable,
-  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  useColorScheme,
   useWindowDimensions,
-  BackHandler,
-  PermissionsAndroid,
+  View
 } from 'react-native';
-import React, { useEffect, useState, useRef } from 'react';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useNavigation } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import moment from 'moment';
 // import RenderVideo from './RenderVideo';
 import { Appearance } from 'react-native';
 
 import DateTimePicker from '@react-native-community/datetimepicker';
 
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import privateAPI from '../api/privateAPI';
-import PublicAPI from '../api/publicAPI';
+import privateAPI from '../../api/privateAPI';
+import PublicAPI from '../../api/publicAPI';
 
-import { DefaultTheme, DarkTheme } from 'react-native-paper';
 import FastImage from '@d11/react-native-fast-image';
+import { DarkTheme, DefaultTheme } from 'react-native-paper';
 import eventEmitter from './EventEmitter';
-import Video from 'react-native-video';
 
 // import Sound from 'react-native-sound';
 import ImageViewer from 'react-native-image-zoom-viewer';
 import RenderVideo from './RenderVideo';
 const { width, height } = Dimensions.get('window');
 
-import MaterialIcon from '@react-native-vector-icons/material-design-icons';
-import { Item } from 'react-native-paper/lib/typescript/components/Drawer/Drawer';
-import { Images } from '../../src/constants/assetsImports';
+import { Images } from './../../constants/assetsImports';
 // const screenWidth = Dimensions.get('window').width;
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -2572,7 +2567,7 @@ const Profession = userId => {
                                   onPress={() => toggleModal(subProfession.subProfessionId)}
                                   style={{ marginLeft: responsiveWidth(3) }}
                                 >
-                                  <Icon name="calendar" size={responsiveWidth(7)} color="blue" />
+                                  <MaterialDesignIcons name="calendar" size={responsiveWidth(7)} color="blue" />
                                 </TouchableOpacity>
                               ) : (
                                 <Text style={styleProfession.subProfessionYear}>
@@ -2691,7 +2686,7 @@ const Profession = userId => {
                 >
                   {/* <View style={{ marginRight: responsiveWidth(2) }}>
                     <TouchableOpacity onPress={() => openImagePicker(platform.platformPermanentId)} style={{ width: 130, height: 150, borderWidth: 1, backgroundColor: "#F5F5F5", }} >
-                      <Image source={require('../../Assets/Home_Icon_And_Fonts/plus_icon.png')} style={{ width: 80, height: 80, alignSelf: 'center', top: 29 }} />
+                      <Image source={Images.plus_icon} style={{ width: 80, height: 80, alignSelf: 'center', top: 29 }} />
                     </TouchableOpacity>
                     <Modal
                       animationType="slide"
@@ -3114,7 +3109,7 @@ const MyActive = userId => {
     const [loginUserId, setLoginUserId] = useState();
     useEffect(() => {
       const userId = async () => {
-        const id = await AsyncStorage.getItem('id');
+        const id = await AsyncStorage.getItem('userId');
         setLoginUserId(id);
       };
       userId();
@@ -3122,7 +3117,7 @@ const MyActive = userId => {
 
     useEffect(() => {
       const fetchProfilePicture = async () => {
-        const id = await AsyncStorage.getItem('id');
+        const id = await AsyncStorage.getItem('userId');
         const requestData = { userId: id };
 
         try {
@@ -4337,7 +4332,7 @@ const MyActive = userId => {
                             columnGap: responsiveWidth(3),
                           }}
                         >
-                          {/* <Image style={{ height: responsiveHeight(4), width: responsiveWidth(5), tintColor: 'white', zIndex: 3 }} source={require('../../Assets/Home_Icon_And_Fonts/pin_icon.png')} resizeMode='stretch'></Image> */}
+                          {/* <Image style={{ height: responsiveHeight(4), width: responsiveWidth(5), tintColor: 'white', zIndex: 3 }} source={Images.pin_icon} resizeMode='stretch'></Image> */}
                           <Text style={{ color: '#ffffff', fontWeight: 'bold' }}>Pin Post</Text>
                         </TouchableOpacity>
 
@@ -5174,7 +5169,7 @@ export default function UserProfile({ route }) {
   };
   const handleFollow = async () => {
     try {
-      const senderId = await AsyncStorage.getItem('id');
+      const senderId = await AsyncStorage.getItem('userId');
       console.log('userId for follow post ', userId);
 
       const response = await privateAPI.post(`friendRequest/saveFriendRequest`, {
@@ -5292,7 +5287,7 @@ export default function UserProfile({ route }) {
 
       const formattedStartDate = moment(startDate).format('DD-MM-YYYY');
       const formattedEndDate = moment(endDate).format('DD-MM-YYYY');
-      const userIdLogin = await AsyncStorage.getItem('id');
+      const userIdLogin = await AsyncStorage.getItem('userId');
 
       console.log('Start Date:', formattedStartDate);
       console.log('End Date:', formattedEndDate);

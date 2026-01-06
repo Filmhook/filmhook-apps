@@ -11,14 +11,14 @@
 //   return (
 //     <>
 //     <View style={style.container}>
-//          <Image source={require("../../../../../components/assets/images/add_icon.png")} style={style.addimage}/>
+//          <Image source={Images.add_icon} style={style.addimage}/>
 //          <TextInput
 //            style={style.textinput}
 //           placeholder="type here"
 //           value={typemsg}
 //          />
 //          <Chatcamera />
-//          <Image source={require("../../../../../components/assets/images/mic_icon.jpg")} style={style.micimage}/>
+//          <Image source={Images.mic_icon} style={style.micimage}/>
 //     </View>
 //     </>
 //   )

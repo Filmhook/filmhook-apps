@@ -1,27 +1,23 @@
-import React, { useEffect, useState, useRef, useContext } from 'react';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
-  View,
+  Alert,
+  Dimensions,
+  FlatList,
+  ScrollView,
+  StyleSheet,
   Text,
   TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  Alert,
-  FlatList,
+  View,
 } from 'react-native';
-import Icon from '@react-native-vector-icons/material-design-icons';
 import { TextInput } from 'react-native-paper';
-import { Picker } from '@react-native-picker/picker';
 import RNPickerSelect from 'react-native-picker-select';
-import { Dimensions } from 'react-native';
-import StepIndicator from 'react-native-step-indicator';
-import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../redux/stepSlice'; // adjust path
-import { setStep } from '../../redux/stepSlice';
-import { useCallback } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
 import { responsiveWidth } from 'react-native-responsive-dimensions';
+import { useDispatch, useSelector } from 'react-redux';
+import { setEntireStepData } from '../../state/redux/formSlice';
+import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { setEntireStepData } from '../../redux/slices/formSlice';
 
 const labels = [
   'Property Information',
@@ -461,7 +457,7 @@ const DescribeServiceScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature(feature)}
           >
-            <Icon
+            <MaterialDesignIcons
               name={selectedFeatures.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -504,7 +500,7 @@ const DescribeServiceScreen = ({ navigation }) => {
                     }}
                     onPress={() => toggleStyle(group.category, style)}
                   >
-                    <Icon
+                    <MaterialDesignIcons
                       name={isSelected ? 'check-box' : 'check-box-outline-blank'}
                       size={24}
                       color="#00A2E8"

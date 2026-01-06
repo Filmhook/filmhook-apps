@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Image, TouchableOpacity } from 'react-native';
 import { launchCamera } from 'react-native-image-picker';
-import { Images } from '../../../../../src/constants/assetsImports';
+import { Images } from '../../../../constants/assetsImports';
 
 export default function Chatcamera() {
   const [selectedImage, setSelectedImage] = useState(null);

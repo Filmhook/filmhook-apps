@@ -1,15 +1,18 @@
+import { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { RadioButton } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
-import { setTheme } from '../redux/themeSlice';
-import { useContext } from 'react';
+import { setTheme } from '../state/redux/themeSlice';
 import { ThemeContext } from '../theme/ThemeProvider';
+import { Appearance } from 'react-native';
+
 
 const AppearanceMode = () => {
   const dispatch = useDispatch();
   const currentTheme = useSelector(state => state.theme.theme); // Get current theme from Redux
   const { backgroundColor, color } = useContext(ThemeContext); // Access theme colors
+  const scheme = Appearance.getColorScheme(); // 'light' | 'dark'
 
   const handleThemeChange = value => {
     dispatch(setTheme(value)); // Update theme in Redux
@@ -19,11 +22,11 @@ const AppearanceMode = () => {
     <SafeAreaView style={[styles.container, { backgroundColor }]}>
       <RadioButton.Group onValueChange={handleThemeChange} value={currentTheme}>
         <View>
-          {/* <RadioButton.Item
+          <RadioButton.Item
             label="On (Dark Mode)"
             value="dark"
             labelStyle={[styles.radioLabel, { color: color }]}
-          /> */}
+          />
           <RadioButton.Item
             label="Off (Light Mode)"
             value="light"

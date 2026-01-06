@@ -1,24 +1,33 @@
-import { useContext, useEffect, useState, useCallback } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { ThemeContext } from '../theme/ThemeProvider.js';
-import { PostManagementServices } from '../../src/hooks/services.js';
-import PostContainer from '../screens/home/PostContainer.js';
-import privateAPI from '../api/privateAPI.js';
 import { useRoute } from '@react-navigation/native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import privateAPI from '../../api/privateAPI.js';
+import PostContainer from '../home/PostContainer.jsx';
+
+function EmptyComponent({ loading, error }) {
+  return loading ? (
+    <ActivityIndicator size="large" color="#0000ff" style={styles.loadingIndicator} />
+  ) : error ? (
+    <View style={styles.centerContainer}>
+      <Text>Error: {error}</Text>
+    </View>
+  ) : (
+    <View style={styles.centerContainer}>
+      <Text>No pinned posts found.</Text>
+    </View>
+  );
+}
 
 export default function Postfeedcontainer() {
-  const { backgroundColor } = useContext(ThemeContext);
-  const [pinnedPosts, setPinnedPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(null);
-  const [error, setError] = useState('');
   const [userPosts, setUserPosts] = useState();
 
   const route = useRoute();
   const { postId } = route.params || {};
 
-  const fetchUserPost = async () => {
+  const fetchUserPost = useCallback(async () => {
     try {
       const response = await privateAPI.get(`/user/post/view/${postId}`);
       const post = response?.data?.data;
@@ -39,22 +48,20 @@ export default function Postfeedcontainer() {
       } else {
         throw new Error('Post not found or invalid response');
       }
-    } catch (error) {
-      console.error('Fetching Failed in user post:', error.message);
-      Alert.alert('Error', error.message || 'Failed to load post.');
+    } catch (err) {
+      console.error('Fetching Failed in user post:', err.message);
+      Alert.alert('Error', err.message || 'Failed to load post.');
     } finally {
       setLoading(false);
     }
-  };
+  }, [postId]);
 
   useEffect(() => {
     fetchUserPost();
-  }, []);
+  }, [fetchUserPost]);
 
   const onRefresh = async () => {
     setIsRefreshing(true);
-    setPageNo(1);
-    await fetchPosts(1, false);
     setIsRefreshing(false);
   };
 
@@ -64,13 +71,10 @@ export default function Postfeedcontainer() {
     }
   }, []);
 
-  const handlePostUnpinned = useCallback(unpinnedPostId => {
-    setPinnedPosts(prevPosts => prevPosts.filter(post => post.id !== unpinnedPostId));
-  }, []);
 
   const viewabilityConfig = { itemVisiblePercentThreshold: 50 };
   return (
-    <View style={{ flex: 1, backgroundColor }}>
+    <View style={styles.container}>
       <Text style={styles.title}>Shared Post</Text>
       <FlatList
         data={userPosts}
@@ -79,7 +83,6 @@ export default function Postfeedcontainer() {
             key={item.id}
             isPaused={{ currentIndex, index }}
             item={item}
-            onPostUnpinned={handlePostUnpinned}
           />
         )}
         keyExtractor={item => item?.id?.toString() || Math.random().toString()}
@@ -87,25 +90,14 @@ export default function Postfeedcontainer() {
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
-        ListEmptyComponent={() => {
-          return loading ? (
-            <ActivityIndicator size="large" color="#0000ff" style={{ marginTop: 20 }} />
-          ) : error ? (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <Text>Error: {error}</Text>
-            </View>
-          ) : (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <Text>No pinned posts found.</Text>
-            </View>
-          );
-        }}
+        ListEmptyComponent={<EmptyComponent loading={loading} />}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "white" },
   title: {
     color: 'black',
     fontSize: 22,
@@ -113,5 +105,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderBottomColor: 'black',
     borderBottomWidth: 2,
+  },
+  loadingIndicator: {
+    marginTop: 20,
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

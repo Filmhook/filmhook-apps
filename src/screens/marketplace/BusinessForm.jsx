@@ -13,7 +13,7 @@ import { TextInput } from 'react-native-paper';
 import RNPickerSelect from 'react-native-picker-select';
 import { responsiveWidth } from 'react-native-responsive-dimensions';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep, setStep } from '../../redux/stepSlice'; // adjust path
+import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
 const labels = [
   'Property Information',
   'Listing Summary',

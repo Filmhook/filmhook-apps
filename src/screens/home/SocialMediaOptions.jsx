@@ -1,35 +1,29 @@
-import React, { useEffect, useState } from 'react';
-import { Image } from 'react-native';
-import {
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  TextInput,
-  ScrollView,
-  FlatList,
-} from 'react-native';
-import * as Progress from 'react-native-progress';
 import { pick, types } from '@react-native-documents/picker';
-import { Images } from '../../../../src/constants/assetsImports';
+import React, { useEffect, useState } from 'react';
+import {
+  Alert, FlatList, Image, ScrollView, StyleSheet,
+  Text, TextInput, TouchableOpacity, View
+} from 'react-native';
 import ImageCropPicker from 'react-native-image-crop-picker';
+import * as Progress from 'react-native-progress';
 import { responsiveFontSize, responsiveHeight } from 'react-native-responsive-dimensions';
-import privateAPI from '../../../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
 // import PhotoEditor from '@baronha/react-native-photo-editor';
 import { Modal } from 'react-native';
-import Video from 'react-native-video';
 import { createThumbnail } from 'react-native-create-thumbnail';
+import Video from 'react-native-video';
+import globals from '../../styles/globalStyles';
 const SocialMediaOptions = () => {
   const [selectedOption, setSelectedOption] = useState(null);
   const [selectedAction, setSelectedAction] = useState(null);
-
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [landlineNumber, setLandlineNumber] = useState('');
   const [tollFreeNumber, setTollFreeNumber] = useState('');
-
   const [whatsAppCategories, setWhatsAppCategories] = useState([]);
   const [visitTypes, setVisitTypes] = useState([]);
+
   useEffect(() => {
     privateAPI
       .get('/promote/getWhatsAppCategories')
@@ -57,23 +51,8 @@ const SocialMediaOptions = () => {
     }
   };
   const handleCategorySelect = item => {
-    setSelectedOption(item.categoryId); // use categoryId instead of id
+    setSelectedOption(item.categoryId);
     fetchVisitTypes(item.categoryId);
-  };
-  // Action Options mapping
-  const actionOptions = {
-    7: [
-      'Contact Us',
-      'Message Now',
-      'Chat With Us',
-      'Get in Touch',
-      'Send Message',
-      'Start Chat',
-      'Talk to Us',
-    ],
-    8: ['Call Now', 'Request a Callback', 'Contact Sales', 'Speak with Support'],
-    9: ['Call Landline', 'Reach Office', 'Customer Desk'],
-    10: ['Call Toll-Free', 'Helpline', 'Support Hotline'],
   };
 
   const isNextButtonEnabled =
@@ -89,7 +68,7 @@ const SocialMediaOptions = () => {
     if (selectedOption === 9) value = landlineNumber;
     if (selectedOption === 10) value = tollFreeNumber;
 
-    alert(`Selected Option: ${selectedOption}\nValue: ${value}\nAction: ${selectedAction}`);
+    Alert.alert(`Selected Option: ${selectedOption}\nValue: ${value}\nAction: ${selectedAction}`);
   };
   const [isdescription, setDescription] = useState('');
   const [uploads, setUploads] = useState([]);
@@ -212,14 +191,13 @@ const SocialMediaOptions = () => {
       ) : (
         <View>
           <Image source={{ uri: item.thumbnail }} style={styles.filePreview} />
-          {/* Play Icon Overlay */}
           <View style={styles.playIconContainer}>
             <Text style={styles.playIcon}>▶</Text>
           </View>
         </View>
       )}
 
-      <View style={{ flex: 1, marginLeft: 10 }}>
+      <View style={styles.fileNameContainer}>
         <Text numberOfLines={1} style={styles.fileName}>
           {item.name}
         </Text>
@@ -233,31 +211,30 @@ const SocialMediaOptions = () => {
           borderWidth={0}
         />
       </View>
-      {item.progress === 1 && <Text style={{ color: 'green' }}>✔</Text>}
+      {item.progress === 1 && <Text style={globals.colorSuccess}>✔</Text>}
     </TouchableOpacity>
   );
 
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={{ paddingBottom: 20 }}
+      contentContainerStyle={globals.pb_20}
       showsVerticalScrollIndicator={false}
     >
-      {/* Upload Drop Box */}
       <TouchableOpacity style={styles.uploadBox} onPress={pickFile}>
         {selectedFile ? (
           selectedFile.type.startsWith('image') ? (
             <Image
               source={{ uri: selectedFile.uri }}
-              style={{ width: '100%', height: '100%', borderRadius: 8 }}
+              style={styles.image}
               resizeMode="cover"
             />
           ) : selectedFile.type.startsWith('video') ? (
             selectedFile.thumbnail ? (
-              <View style={{ flex: 1, width: '100%', height: '100%' }}>
+              <View style={styles.thumbailContainer}>
                 <Image
                   source={{ uri: selectedFile.thumbnail }}
-                  style={{ width: '100%', height: '100%', borderRadius: 8 }}
+                  style={styles.image}
                   resizeMode="cover"
                 />
                 {/* Always show Play Icon overlay */}
@@ -268,14 +245,14 @@ const SocialMediaOptions = () => {
                 </View>
               </View>
             ) : (
-              <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <Text style={{ color: 'gray' }}>Generating thumbnail...</Text>
+              <View style={styles.thumbnailText}>
+                <Text style={globals.textGray}>Generating thumbnail...</Text>
               </View>
             )
           ) : null
         ) : (
           <>
-            <Image source={Images.gallery} style={{ width: 60, height: 60 }} />
+            <Image source={Images.gallery} style={styles.imageContainer} />
             <Text style={styles.uploadText}>Drop your image & video here</Text>
             <Text style={styles.supportText}>Supports PNG, JPG, JPEG, WEBP, MP4</Text>
           </>
@@ -286,7 +263,7 @@ const SocialMediaOptions = () => {
         data={uploads}
         renderItem={renderItem}
         keyExtractor={item => item.name}
-        style={{ marginTop: 15 }}
+        style={globals.mt_15}
         scrollEnabled={false}
       />
       <View style={styles.inputContainer}>
@@ -393,7 +370,7 @@ const SocialMediaOptions = () => {
       >
         <View style={styles.fullImageOverlay}>
           <TouchableOpacity style={styles.fullImageClose} onPress={() => setFullImage(null)}>
-            <Text style={{ color: 'white', fontSize: 18 }}>✕</Text>
+            <Text style={styles.closeText}>✕</Text>
           </TouchableOpacity>
           <Image source={{ uri: fullImage }} style={styles.fullImage} resizeMode="contain" />
         </View>
@@ -407,7 +384,7 @@ const SocialMediaOptions = () => {
       >
         <View style={styles.fullImageOverlay}>
           <TouchableOpacity style={styles.fullImageClose} onPress={() => setFullVideo(null)}>
-            <Text style={{ color: 'white', fontSize: 18 }}>✕</Text>
+            <Text style={styles.closeText}>✕</Text>
           </TouchableOpacity>
           <Video
             source={{ uri: fullVideo }}
@@ -421,15 +398,16 @@ const SocialMediaOptions = () => {
       <TouchableOpacity
         style={[
           styles.nextButton,
-          {
-            backgroundColor: isNextButtonEnabled && selectedAction ? '#00A2E8' : '#999',
-          },
+          isNextButtonEnabled && selectedAction
+            ? styles.nextButtonEnabled
+            : styles.nextButtonDisabled,
         ]}
         disabled={!isNextButtonEnabled || !selectedAction}
         onPress={handleNextPress}
       >
         <Text style={styles.nextButtonText}>Next</Text>
       </TouchableOpacity>
+
     </ScrollView>
   );
 };
@@ -437,6 +415,12 @@ const SocialMediaOptions = () => {
 export default SocialMediaOptions;
 
 const styles = StyleSheet.create({
+  closeText: { color: 'white', fontSize: 18 },
+  imageContainer: { width: 60, height: 60 },
+  thumbnailText: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  thumbailContainer: { flex: 1, width: '100%', height: '100%' },
+  image: { width: '100%', height: '100%', borderRadius: 8 },
+  fileNameContainer: { flex: 1, marginLeft: 10 },
   container: { flex: 1, padding: 20 },
   title: { fontSize: 20, fontWeight: 'bold', marginBottom: 20 },
   radioContainer: {
@@ -510,23 +494,6 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 6,
   },
-  videoPreview: {
-    width: 50,
-    height: 50,
-    borderRadius: 6,
-    backgroundColor: '#007bff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  videoPreviewBox: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#007bff',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 8,
-  },
   fileName: {
     fontSize: 13,
     fontWeight: 'bold',
@@ -565,7 +532,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '30%',
     left: '40%',
-    // backgroundColor: "rgba(0,0,0,0.6)",
     borderRadius: 20,
     padding: 1,
     justifyContent: 'center',
@@ -588,7 +554,7 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: 'rgba(255,255,255,0.9)', // white circle
+    backgroundColor: 'rgba(255,255,255,0.9)',
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#000',
@@ -597,11 +563,17 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     elevation: 5,
   },
-
   playTriangle: {
     color: 'black',
     fontSize: 28,
     fontWeight: 'bold',
-    marginLeft: 3, // shift to center triangle
+    marginLeft: 3,
   },
+  nextButtonEnabled: {
+    backgroundColor: '#00A2E8',
+  },
+  nextButtonDisabled: {
+    backgroundColor: '#999',
+  },
+
 });

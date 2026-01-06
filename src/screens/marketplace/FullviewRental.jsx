@@ -1,28 +1,27 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { FontAwesome } from '@react-native-vector-icons/fontawesome'; // Or any icon set you prefer
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  View,
-  Image,
-  Text,
-  StyleSheet,
-  TextInput,
-  ScrollView,
-  TouchableOpacity,
-  ImageBackground,
-  FlatList,
-  Linking,
   Alert,
+  FlatList,
+  Image,
+  ImageBackground,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Ionicons } from '@react-native-vector-icons/ionicons'; // Importing Ionicons for message icon
 import privateAPI from '../../api/privateAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome'; // Or any icon set you prefer
+import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../../src/constants/assetsImports';
 
 const FullviewRental = ({ route }) => {
   const { backgroundColor, color } = useContext(ThemeContext);
@@ -195,7 +194,7 @@ const FullviewRental = ({ route }) => {
         <View style={[style.inputContainer, { borderColor: color }]}>
           {/* Message title and icon */}
           <View style={style.messageHeader}>
-            <Icon name="chatbubble-outline" size={responsiveFontSize(3)} color={color} />
+            <MaterialDesignIcons name="chatbubble-outline" size={responsiveFontSize(3)} color={color} />
             <Text style={[style.messageHeaderText, { color: color }]}>
               Send a message to Dealer
             </Text>

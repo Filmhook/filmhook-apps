@@ -1,32 +1,21 @@
-import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, TextInput } from 'react-native';
-import {
-  View,
-  Text,
-  FlatList,
-  StyleSheet,
-  TouchableOpacity,
-  Modal,
-  ScrollView,
-  ActivityIndicator,
-} from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import {
-  responsiveWidth,
-  responsiveHeight,
-  responsiveFontSize,
-} from 'react-native-responsive-dimensions';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { AntDesign } from '@react-native-vector-icons/ant-design';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import privateAPI from '../../api/privateAPI';
-import { Images } from '../../../src/constants/assetsImports';
-import { useFocusEffect } from '@react-navigation/native';
-import { useCallback } from 'react';
+import { AntDesign } from '@react-native-vector-icons/ant-design';
+import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Easing, FlatList, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  responsiveFontSize,
+  responsiveHeight,
+  responsiveWidth,
+} from 'react-native-responsive-dimensions';
 import TruncateText from '../../../src/components/TruncateText';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const ShootingLocationList = ({ route }) => {
   const { selectedIndIds } = route.params;
@@ -321,7 +310,7 @@ const ShootingLocationList = ({ route }) => {
         >
           {/* 🔍 Search Bar */}
           <View style={styles.searchBar}>
-            <Icon name="search" size={20} color="gray" style={styles.icon} />
+            <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
             <TextInput
               style={[styles.input, { fontSize: 16 }]}
               placeholder="Search Locations"
@@ -510,7 +499,7 @@ const ShootingLocationsFullView = ({ route }) => {
         }}
       >
         <View style={styles.searchBarfull}>
-          <Icon name="search" size={20} color="gray" style={styles.icon} />
+          <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
           <TextInput
             style={styles.input}
             placeholder="Search Locations"

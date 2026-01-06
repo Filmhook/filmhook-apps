@@ -1,24 +1,23 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  Image,
-  ImageBackground,
-  TouchableOpacity,
-  Alert,
+    Alert,
+    Image,
+    ImageBackground,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+    responsiveFontSize,
+    responsiveHeight,
+    responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useNavigation } from '@react-navigation/native';
-import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import PublicAPI from '../../../api/publicAPI';
-import { Images } from '../../../../src/constants/assetsImports';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from '../../constants/assetsImports';
 
 export default function ForgotPasswordSecondPage() {
   const navigation = useNavigation();

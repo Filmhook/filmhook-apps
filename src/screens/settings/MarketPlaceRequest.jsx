@@ -1,13 +1,11 @@
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import React, { useContext, useEffect, useState } from 'react';
-import axios from 'axios';
-import { Image, Modal, TouchableOpacity } from 'react-native';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { Image, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import Icon from '@react-native-vector-icons/material-design-icons';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
@@ -69,7 +67,7 @@ const MarketPlaceRequest = () => {
               style={[styles.statusContainer, selectedItem.accept && styles.activeStatusColor]}
             >
               {selectedItem.accept && (
-                <Icon name="chat" size={20} color="white" style={styles.chatIcon} />
+                <MaterialDesignIcons name="chat" size={20} color="white" style={styles.chatIcon} />
               )}
               <Text style={[styles.statusText, selectedItem.accept && styles.activecolor]}>
                 {selectedItem.accept ? 'Message' : 'Pending'}
@@ -129,7 +127,7 @@ const MarketPlaceRequest = () => {
                 style={[styles.statusContainer, data.accept && styles.activeStatusColor]}
               >
                 {data.accept && (
-                  <Icon name="chat" size={20} color="white" style={styles.chatIcon} />
+                  <MaterialDesignIcons name="chat" size={20} color="white" style={styles.chatIcon} />
                 )}
                 <Text style={[styles.statusText, data.accept && styles.activecolor]}>
                   {data.accept ? 'Message' : 'Pending'}

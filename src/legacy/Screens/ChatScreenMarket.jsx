@@ -1,46 +1,38 @@
-import React, { useEffect, useState, useRef } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AntDesign } from '@react-native-vector-icons/ant-design';
+import { EvilIcons } from '@react-native-vector-icons/evil-icons';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { useRoute } from '@react-navigation/native';
+import moment from 'moment';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
+  Dimensions,
   Image,
+  ImageBackground, RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
-  ScrollView,
-  ToastAndroid,
-  ImageBackground,
-  NativeEventEmitter,
-  RefreshControl,
-  NativeModules,
-  ActivityIndicator,
-  Dimensions,
-  AppState,
+  View
 } from 'react-native';
-import { isValidFile, showEditor, closeEditor } from 'react-native-video-trim';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AntDesign } from '@react-native-vector-icons/ant-design';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { useRoute } from '@react-navigation/native';
-import privateAPI from '../api/privateAPI';
-import EmojiPicker from 'rn-emoji-keyboard';
-import moment from 'moment';
-import { formatDate } from '../utlis';
-import { EvilIcons } from '@react-native-vector-icons/evil-icons';
-import ImagePicker from 'react-native-image-crop-picker';
 import Modal from 'react-native-modal';
+import EmojiPicker from 'rn-emoji-keyboard';
+import privateAPI from '../../api/privateAPI';
+import { formatDate } from '../../utils/utils';
 // import { ZegoSendCallInvitationButton } from '@zegocloud/zego-uikit-prebuilt-call-rn';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useNavigation } from '@react-navigation/native';
+import { Alert, Platform } from 'react-native';
+import ImageCropPicker from 'react-native-image-crop-picker';
+import ImageZoomViewer from 'react-native-image-zoom-viewer';
+import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
+import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import Video from 'react-native-video';
+import { Images } from './../../constants/assetsImports';
 import RenderVideo from './RenderVideo';
 const { width, height } = Dimensions.get('window');
-import ImageZoomViewer from 'react-native-image-zoom-viewer';
-import ImageCropPicker from 'react-native-image-crop-picker';
-import { useNavigation } from '@react-navigation/native';
-import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import { Platform, Alert } from 'react-native';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import NetInfo from '@react-native-community/netinfo';
-import { Images } from '../../src/constants/assetsImports';
 
 const ChatScreenMarket = () => {
   const navigation = useNavigation();
@@ -66,6 +58,8 @@ const ChatScreenMarket = () => {
   const [isImageModalVisible, setImageModalVisible] = useState(false);
   const [selectedImageUri, setSelectedImageUri] = useState('');
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
   const { userId, profilePicUrl, marketType, userName } = route.params;
 
   useEffect(() => {
@@ -75,7 +69,7 @@ const ChatScreenMarket = () => {
   }, []);
 
   const GETAsyncStorage = async () => {
-    const UID = await AsyncStorage.getItem('id');
+    const UID = await AsyncStorage.getItem('userId');
     // const loginUserName = await AsyncStorage.getItem('username');
     setUid(parseInt(UID));
     // await loginCallInvitation(UID, loginUserName, navigation, receiverProfilePic);
@@ -87,7 +81,7 @@ const ChatScreenMarket = () => {
     }
   };
 
-  const fetchMessages = async (senderId, receiverId, token) => {
+  const fetchMessages = async () => {
     const url = '/marketPlaceChat/getMessageByUserIdAndMarketType';
 
     try {
@@ -230,12 +224,9 @@ const ChatScreenMarket = () => {
 
   const handleDeleteMessage = async () => {
     try {
-      const res = await privateAPI.post('/chat/deleteByChatId', {
-        chatId: msgId,
-      });
       console.log('handleDeleteMessage Deleted Success !', msgId);
       setLongPressOpen(false);
-      GetAllMessages();
+      // GetAllMessages();
     } catch (e) {
       console.log('Error handleDeleteMessage - ', e);
     }
@@ -290,11 +281,6 @@ const ChatScreenMarket = () => {
       }
 
       // Make the API call to send the message
-      const res = await privateAPI.post('/marketPlaceChat/saveMarketPlaceChat', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
 
       // Scroll to the bottom of the chat
       scrollToBottom();
@@ -341,7 +327,7 @@ const ChatScreenMarket = () => {
                 <Text style={styles.UsernameText}>{userName}</Text>
               </View>
               <View style={styles.TopBarRightIcons}>
-                <ZegoSendCallInvitationButton
+                {/* <ZegoSendCallInvitationButton
                   invitees={[
                     {
                       userID: userId.toString(),
@@ -350,12 +336,12 @@ const ChatScreenMarket = () => {
                   ]}
                   isVideoCall={false}
                   resourceID={'zego_call'}
-                />
-                <ZegoSendCallInvitationButton
+                /> */}
+                {/* <ZegoSendCallInvitationButton
                   invitees={[{ userID: userId.toString(), userName: userName }]}
                   isVideoCall={true}
                   resourceID={'zego_call'}
-                />
+                /> */}
               </View>
             </View>
 
@@ -650,7 +636,7 @@ const ChatScreenMarket = () => {
                 }}
               >
                 <TouchableOpacity style={styles.SendBTN} onPress={SaveMessages}>
-                  <Icon name="send" size={34} color="#1042ad" />
+                  <MaterialDesignIcons name="send" size={34} color="#1042ad" />
                 </TouchableOpacity>
 
                 <Modal
@@ -689,7 +675,7 @@ const ChatScreenMarket = () => {
                       )}
 
                       <TouchableOpacity style={styles.sendButton} onPress={SaveMessages}>
-                        <Icon name="send" size={24} color="#000" />
+                        <MaterialDesignIcons name="send" size={24} color="#000" />
                       </TouchableOpacity>
                     </View>
                   </View>

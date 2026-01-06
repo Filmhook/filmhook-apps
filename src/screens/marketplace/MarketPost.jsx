@@ -1,34 +1,29 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { default as CheckBox, default as Checkbox } from '@react-native-community/checkbox';
+import { Picker } from '@react-native-picker/picker';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useNavigation } from '@react-navigation/native';
+import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
+  Alert,
+  FlatList,
+  ImageBackground,
   ScrollView,
   StyleSheet,
-  ImageBackground,
-  FlatList,
+  Text,
   TextInput,
-  Image,
-  Alert,
-  Dimensions,
+  TouchableOpacity,
+  View
 } from 'react-native';
+import ImagePicker from 'react-native-image-crop-picker';
 import {
+  responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
-  responsiveFontSize,
 } from 'react-native-responsive-dimensions';
-import ImagePicker from 'react-native-image-crop-picker';
-import CheckBox from '@react-native-community/checkbox';
-import privateApi from '../../api/privateAPI';
 import privateAPI from '../../api/privateAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import Checkbox from '@react-native-community/checkbox';
-import { useNavigation } from '@react-navigation/native';
-import { Picker } from '@react-native-picker/picker';
-import FastImage from '@d11/react-native-fast-image';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import axios from 'axios';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 export default function MarketPost() {
   const navigation = useNavigation();
@@ -240,7 +235,7 @@ export default function MarketPost() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.formContainer}>
-        {/* <ImageBackground source={require('../../Assets/Audition_Icons_Fonts/auditionBg.png')} resizeMode='stretch' style={{ padding: responsiveWidth(5), alignItems: 'center', }}> */}
+        {/* <ImageBackground source={Images.auditionBg} resizeMode='stretch' style={{ padding: responsiveWidth(5), alignItems: 'center', }}> */}
         <Text style={styles.heading}>Create Post </Text>
         {/* Image Picker Container */}
         <View style={styles.imageContainer}>
@@ -281,7 +276,7 @@ export default function MarketPost() {
             )
           ) : (
             <View style={styles.uploadContainer}>
-              <Icon name="photo-library" size={50} color="gray" />
+              <MaterialDesignIcons name="photo-library" size={50} color="gray" />
             </View>
           )}
         </View>
@@ -289,11 +284,11 @@ export default function MarketPost() {
         {/* Camera and Gallery Buttons */}
         <View style={styles.buttonContainer}>
           <TouchableOpacity onPress={openCamera} style={styles.iconWrapper}>
-            <Icon name="camera-alt" size={30} color="#3e56c4" />
+            <MaterialDesignIcons name="camera-alt" size={30} color="#3e56c4" />
           </TouchableOpacity>
 
           <TouchableOpacity onPress={selectFromGallery} style={styles.iconWrapper}>
-            <Icon name="photo-library" size={30} color="#3e56c4" />
+            <MaterialDesignIcons name="photo-library" size={30} color="#3e56c4" />
           </TouchableOpacity>
         </View>
         <View style={{ flexDirection: 'row', marginBottom: responsiveHeight(2) }}>
@@ -407,7 +402,7 @@ export default function MarketPost() {
         {/* <View style={styles.boxContent2}>
           <ImageBackground
             style={styles.inputContainerchange1}
-            source={require('../../Assets/Login_page/Medium_B_User_Profile.png')}
+            source={Images.Medium_B_User_Profile}
             resizeMode="stretch">
             <TextInput
               placeholder="What is your Company Name?"
@@ -455,7 +450,7 @@ export default function MarketPost() {
         {/* <View style={styles.boxContent2}>
           <ImageBackground
             style={styles.inputContainerchange1}
-            source={require('../../Assets/Login_page/Medium_B_User_Profile.png')}
+            source={Images.Medium_B_User_Profile}
             resizeMode="stretch">
             <View style={styles.selectContainer}>
               <Picker

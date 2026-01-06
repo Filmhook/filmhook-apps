@@ -29,7 +29,7 @@ import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import MaterialIcons from '@react-native-vector-icons/material-design-icons';
 import Video from 'react-native-video';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 import { shootingLocationServices } from '../../../src/hooks/services';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';

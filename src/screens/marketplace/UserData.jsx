@@ -1,23 +1,23 @@
+import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
-  ScrollView,
-  FlatList,
-  Alert,
-  TextInput,
   ActivityIndicator,
+  Alert,
+  FlatList,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import privateAPI from '../../api/privateAPI';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import FastImage from '@d11/react-native-fast-image';
+import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../../src/constants/assetsImports';
 
 const UserData = ({ route }) => {
   const { selectedIndIds, selectedIds, selectedProfessionId, platfornId, selectedSubProfession } =
@@ -44,7 +44,7 @@ const UserData = ({ route }) => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const loginUserId = await AsyncStorage.getItem('id');
+        const loginUserId = await AsyncStorage.getItem('userId');
         setLoginedUserId(loginUserId);
 
         const response = await privateAPI.post('user/getFinalUserList', {
@@ -110,7 +110,7 @@ const UserData = ({ route }) => {
     <View style={[styles.container, { backgroundColor }]}>
       {/* Search Bar */}
       <View style={styles.searchContainer}>
-        <Icon name="search" size={20} color="gray" style={{ marginHorizontal: 10 }} />
+        <MaterialDesignIcons name="search" size={20} color="gray" style={{ marginHorizontal: 10 }} />
         <TextInput
           style={styles.searchBar}
           placeholder="Search by name..."
@@ -118,7 +118,7 @@ const UserData = ({ route }) => {
           value={searchQuery}
           onChangeText={text => setSearchQuery(text)}
         />
-        <Icon name="filter" size={22} color="gray" style={{ marginHorizontal: 10 }} />
+        <MaterialDesignIcons name="filter" size={22} color="gray" style={{ marginHorizontal: 10 }} />
       </View>
 
       {loading ? (
@@ -164,7 +164,7 @@ const UserData = ({ route }) => {
                       source={
                         user.userProfilePic
                           ? { uri: user.userProfilePic }
-                          : require('../../Assets/Userprofile_And_Fonts/Filmhook_UserProfileNew.png')
+                          : Images.profile3d
                       }
                       style={styles.profileImage}
                     />

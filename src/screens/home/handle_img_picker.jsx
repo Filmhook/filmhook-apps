@@ -1,104 +1,33 @@
-import React, { useContext, useState } from 'react';
+import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
-  View,
-  Button,
+  ActivityIndicator,
+  Alert,
+  FlatList,
   Modal,
+  Pressable,
+  StyleSheet,
+  Switch,
   Text,
   TextInput,
   TouchableOpacity,
-  Switch,
-  Image,
-  Alert,
-  FlatList,
   TouchableWithoutFeedback,
-  ActivityIndicator,
+  View
 } from 'react-native';
-import Video from 'react-native-video';
-import Swiper from 'react-native-swiper';
-import axios from 'axios';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import privateAPI from '../../../api/privateAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
-import eventEmitter from '../../EventEmitter';
-import MaterialIcons from '@react-native-vector-icons/material-design-icons';
-import { useTranslation } from 'react-i18next';
-import FastImage from '@d11/react-native-fast-image';
-import { ThemeContext } from './../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
-
-const hardcodedLocations = [
-  'New York',
-  'Los Angeles',
-  'Chicago',
-  'Houston',
-  'Phoenix',
-  'Philadelphia',
-  'San Antonio',
-  'San Diego',
-  'Dallas',
-  'San Jose',
-  'Alandur',
-  'Ambattur',
-  'Ambur',
-  'Ariyalur',
-  'Avadi',
-  'Chengalpattu',
-  'Chennai',
-  'Coimbatore',
-  'Cuddalore',
-  'Dharmapuri',
-  'Dindigul',
-  'Erode',
-  'Hosur',
-  'Kallakurichi',
-  'Kanchipuram',
-  'Kanniyakumari',
-  'Karaikkudi',
-  'Karur',
-  'Krishnagiri',
-  'Kumbakonam',
-  'Kurichi',
-  'Madavaram',
-  'Madurai',
-  'Mayiladuthurai',
-  'Nagapattinam',
-  'Nagercoil',
-  'Namakkal',
-  'Neyveli',
-  'Nilgiris',
-  'Pallavaram',
-  'Perambalur',
-  'Pudukkottai',
-  'Rajapalayam',
-  'Ramanathapuram',
-  'Ranipet',
-  'Salem',
-  'Sivagangai',
-  'Tambaram',
-  'Tenkasi',
-  'Thanjavur',
-  'Theni',
-  'Tuticorin',
-  'Tiruchirappalli',
-  'Tirunelveli',
-  'Tirupathur',
-  'Tiruppur',
-  'Tiruvallur',
-  'Tiruvannamalai',
-  'Tiruvarur',
-  'Tiruvottiyur',
-  'Vellore',
-  'Viluppuram',
-  'Virudhunagar',
-  'Pondicherry',
-  'Karaikal',
-  // Add more locations as needed
-];
+import Swiper from 'react-native-swiper';
+import Video from 'react-native-video';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
+import eventEmitter from '../../legacy/Screens/EventEmitter';
+import { hardcodedLocations } from '../../utils/data';
 
 export const MediaUploadModal = ({ visible, onClose, selectedMedia }) => {
   const [loading, setLoading] = useState(false);
@@ -106,14 +35,12 @@ export const MediaUploadModal = ({ visible, onClose, selectedMedia }) => {
   const [location, setLocation] = useState('');
   const [description, setDescription] = useState('');
   const [filteredLocations, setFilteredLocations] = useState([]);
-  const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext); // Access theme colors
 
   const handleLocationChange = text => {
     setLocation(text);
     if (text.length > 0) {
-      const filtered = hardcodedLocations.filter(location =>
-        location.toLowerCase().includes(text.toLowerCase()),
+      const filtered = hardcodedLocations.filter(loc =>
+        loc.toLowerCase().includes(text.toLowerCase()),
       );
       setFilteredLocations(filtered);
     } else {
@@ -121,8 +48,8 @@ export const MediaUploadModal = ({ visible, onClose, selectedMedia }) => {
     }
   };
 
-  const handleLocationSelect = location => {
-    setLocation(location);
+  const handleLocationSelect = selectedLocation => {
+    setLocation(selectedLocation);
     setFilteredLocations([]);
   };
 
@@ -175,36 +102,25 @@ export const MediaUploadModal = ({ visible, onClose, selectedMedia }) => {
   return (
     <Modal animationType="slide" transparent={true} visible={visible} onRequestClose={onClose}>
       <View
-        style={{
-          flex: 1,
-          justifyContent: 'center',
-          alignItems: 'center',
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        }}
+        style={styles.modalContainer}
       >
         <View
-          style={{
-            backgroundColor: 'white',
-            padding: 20,
-            borderRadius: 10,
-            width: '80%',
-            maxHeight: '80%',
-          }}
+          style={styles.modalInnerContainer}
         >
-          <Swiper style={{ height: '100%' }}>
+          <Swiper style={styles.swiperContainer}>
             {selectedMedia.map((media, index) => (
-              <View key={index} style={{ flex: 1 }}>
+              <View key={index} style={styles.swiperInner}>
                 {media.type.startsWith('video/') ? (
                   <Video
                     source={{ uri: media.uri }}
-                    style={{ width: '100%', height: '100%' }}
+                    style={styles.media}
                     resizeMode="contain"
                     paused={true}
                   />
                 ) : (
                   <FastImage
                     source={{ uri: media.uri }}
-                    style={{ width: '100%', height: '100%' }}
+                    style={styles.media}
                   />
                 )}
               </View>
@@ -216,22 +132,16 @@ export const MediaUploadModal = ({ visible, onClose, selectedMedia }) => {
             placeholderTextColor={'black'}
             value={description}
             onChangeText={setDescription}
-            style={{
-              marginTop: 20,
-              borderWidth: 1,
-              borderColor: 'gray',
-              padding: 5,
-              color: 'black',
-            }}
+            style={styles.textInput}
             multiline={true}
           />
 
           <View style={{ marginTop: responsiveHeight(3) }}>
-            <Text style={{ color: 'black' }}>Public or Private:</Text>
+            <Text style={styles.textBlack}>Public or Private:</Text>
             <Switch
               value={privateMode}
               onValueChange={setPrivateMode}
-              style={{ borderWidth: 1, bottom: responsiveHeight(3) }}
+              style={styles.switch}
             />
           </View>
 
@@ -240,36 +150,28 @@ export const MediaUploadModal = ({ visible, onClose, selectedMedia }) => {
             placeholderTextColor={'black'}
             value={location}
             onChangeText={handleLocationChange}
-            style={{
-              marginTop: 10,
-              borderWidth: 1,
-              borderColor: 'gray',
-              padding: 5,
-              color: 'black',
-            }}
+            style={styles.textInput}
           />
           {filteredLocations.length > 0 && (
-            <View style={{ borderWidth: 1, borderColor: 'gray', maxHeight: 100 }}>
+            <View style={styles.filteredLocations}>
               <FlatList
                 data={filteredLocations}
                 keyExtractor={item => item}
                 renderItem={({ item }) => (
                   <TouchableWithoutFeedback onPress={() => handleLocationSelect(item)}>
-                    <View style={{ padding: 10 }}>
-                      <Text style={{ color: 'black' }}>{item}</Text>
-                    </View>
+                    <Text style={styles.textBlack}>{item}</Text>
                   </TouchableWithoutFeedback>
                 )}
               />
             </View>
           )}
 
-          <TouchableOpacity
-            style={{ marginTop: 20, backgroundColor: 'blue', padding: 10, borderRadius: 5 }}
+          <Pressable
+            style={styles.button2}
             onPress={handleSubmit}
           >
-            <Text style={{ color: 'white', textAlign: 'center' }}>Submit Post</Text>
-          </TouchableOpacity>
+            <Text style={styles.buttonText}>Submit Post</Text>
+          </Pressable>
           {loading && <ActivityIndicator size="large" color="#0000ff" />}
         </View>
       </View>
@@ -280,7 +182,6 @@ export const MediaUploadModal = ({ visible, onClose, selectedMedia }) => {
 const Handle_img_picker = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState([]);
-  const { backgroundColor, color } = useContext(ThemeContext); // Access theme colors
 
   const handleCloseModal = () => {
     setModalVisible(false);
@@ -288,34 +189,20 @@ const Handle_img_picker = () => {
   const navigation = useNavigation();
   const { t } = useTranslation();
   return (
-    <View style={{ flex: 1, right: responsiveWidth(2) }}>
+    <View style={styles.container}>
       <TouchableOpacity
         onPress={() => navigation.navigate('Postcontainer')}
-        style={{
-          justifyContent: 'center',
-          alignItems: 'center',
-          width: responsiveWidth(12),
-          height: responsiveWidth(12),
-          borderRadius: responsiveWidth(12),
-          backgroundColor: '#ffffff',
-          // bottom:responsiveHeight(0.5)
-        }}
+        style={styles.button}
       >
         <FastImage
           source={Images.postlight}
-          style={{ width: '87%', height: '87%', bottom: responsiveHeight(0.1) }}
+          style={styles.image}
           resizeMode="stretch"
         />
       </TouchableOpacity>
       <View style={{ width: responsiveWidth(20), right: responsiveWidth(4) }}>
         <Text
-          style={{
-            textAlign: 'center',
-            fontSize: responsiveFontSize(1.6),
-            letterSpacing: 0.5,
-            color: color,
-            fontWeight: 500,
-          }}
+          style={styles.postNew}
         >
           {t('PostNew')}
         </Text>
@@ -332,3 +219,51 @@ const Handle_img_picker = () => {
 };
 
 export default Handle_img_picker;
+const styles = StyleSheet.create({
+  postNew: {
+    textAlign: 'center',
+    fontSize: responsiveFontSize(1.6),
+    letterSpacing: 0.5,
+    color: "black",
+    fontWeight: 500,
+  },
+  image: { width: '87%', height: '87%', bottom: responsiveHeight(0.1) },
+  button: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: responsiveWidth(12),
+    height: responsiveWidth(12),
+    borderRadius: responsiveWidth(12),
+    backgroundColor: '#ffffff',
+    // bottom:responsiveHeight(0.5)
+  },
+  container: { flex: 1, right: responsiveWidth(2) },
+  buttonText: { color: 'white', textAlign: 'center' },
+  button2: { marginTop: 20, backgroundColor: 'blue', padding: 10, borderRadius: 5 },
+  textBlack: { color: 'black', padding: 10 },
+  filteredLocations: { borderWidth: 1, borderColor: 'gray', maxHeight: 100 },
+  switch: { borderWidth: 1, bottom: responsiveHeight(3) },
+  textInput: {
+    marginTop: 20,
+    borderWidth: 1,
+    borderColor: 'gray',
+    padding: 5,
+    color: 'black',
+  },
+  media: { width: '100%', height: '100%' },
+  swiperInner: { flex: 1 },
+  swiperContainer: { height: '100%' },
+  modalInnerContainer: {
+    backgroundColor: 'white',
+    padding: 20,
+    borderRadius: 10,
+    width: '80%',
+    maxHeight: '80%',
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+})

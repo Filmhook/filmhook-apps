@@ -8,7 +8,7 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 import { TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const WelcomeMarket = () => {
   const navigation = useNavigation();

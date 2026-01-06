@@ -1,28 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
+import React, { useCallback, useState } from 'react';
 import {
-  View,
-  Text,
-  FlatList,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
   Alert,
-  TextInput,
-  ActivityIndicator,
+  FlatList,
+  Image,
   ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
-import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
-import privateAPI from '../api/privateAPI';
 import Toast from 'react-native-toast-message';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFocusEffect, useRoute } from '@react-navigation/native';
-import { useCallback } from 'react';
-import { Images } from '../../src/constants/assetsImports';
-import { useNavigation } from '@react-navigation/native';
-import { channel } from 'diagnostics_channel';
+import privateAPI from '../../api/privateAPI';
+import { SkeletonList } from '../../components/SkeletonLoader';
 import { NOTIFICATION_PAGE_SIZE } from '../../src/constants/constants';
-import { SkeletonList } from '../../src/components/SkeletonLoader';
+import { Images } from './../../constants/assetsImports';
 const tabs = ['All', 'Unread', 'Industry User', 'Public User'];
 
 const getNotificationIcon = type => {
@@ -74,7 +69,7 @@ const NotificationItem = ({
 
   const rightActions = () => (
     <TouchableOpacity style={styles.deleteButton} onPress={() => onDelete(item.id)}>
-      <Icon name="trash" size={18} color="white" />
+      <MaterialDesignIcons name="trash" size={18} color="white" />
     </TouchableOpacity>
   );
 
@@ -105,7 +100,7 @@ const NotificationItem = ({
                     justifyContent: 'center',
                   }}
                 >
-                  <Icon name="exclamation-triangle" size={20} color="#D32F2F" />
+                  <MaterialDesignIcons name="exclamation-triangle" size={20} color="#D32F2F" />
                 </View>
               ) : (
                 // 🧩 Case 2: Normal notification avatar
@@ -115,10 +110,10 @@ const NotificationItem = ({
                       isReportConfirmation
                         ? Images.profile3d // ✅ Default profile for REPORT_CONFIRMATION
                         : item.senderName === 'FIlm-hook'
-                        ? Images.FH_logos
-                        : item.avatar && item.avatar.trim() !== ''
-                        ? { uri: item.avatar }
-                        : Images.profile3d
+                          ? Images.FH_logos
+                          : item.avatar && item.avatar.trim() !== ''
+                            ? { uri: item.avatar }
+                            : Images.profile3d
                     }
                     style={styles.avatar}
                   />
@@ -145,7 +140,7 @@ const NotificationItem = ({
                   { backgroundColor: getNotificationIcon(item.type).backgroundColor },
                 ]}
               >
-                <Icon
+                <MaterialDesignIcons
                   name={getNotificationIcon(item.type).name}
                   size={10}
                   color={getNotificationIcon(item.type).color}
@@ -163,7 +158,7 @@ const NotificationItem = ({
             item.adminReview != null && (
               <View style={styles.ratingBadge}>
                 <Text style={styles.ratingText}>{item.adminReview.toFixed(1)}</Text>
-                <Icon name="star" size={10} color="gold" style={{ marginLeft: 2 }} />
+                <MaterialDesignIcons name="star" size={10} color="gold" style={{ marginLeft: 2 }} />
               </View>
             )}
         </View>
@@ -190,7 +185,7 @@ const NotificationItem = ({
         </View>
 
         {multiSelectMode && (
-          <Icon
+          <MaterialDesignIcons
             name={isSelected ? 'check-circle' : 'circle'}
             size={18}
             color={isSelected ? '#00A2E8' : '#ccc'}
@@ -498,12 +493,12 @@ export default function NotificationScreen() {
     activeTab === 'All'
       ? data
       : activeTab === 'Unread'
-      ? data.filter(n => n.unread)
-      : activeTab === 'Industry User'
-      ? data.filter(n => n.category === 'Industry User')
-      : activeTab === 'Public User'
-      ? data.filter(n => n.category === 'Public User')
-      : data;
+        ? data.filter(n => n.unread)
+        : activeTab === 'Industry User'
+          ? data.filter(n => n.category === 'Industry User')
+          : activeTab === 'Public User'
+            ? data.filter(n => n.category === 'Public User')
+            : data;
 
   const filtered = filteredByTab.filter(n =>
     n.name.toLowerCase().includes(searchText.toLowerCase()),
@@ -536,7 +531,7 @@ export default function NotificationScreen() {
         )}
 
         <TouchableOpacity onPress={() => setSearchOpen(!searchOpen)} style={styles.searchButton}>
-          <Icon name="search" size={16} color="#fff" />
+          <MaterialDesignIcons name="search" size={16} color="#fff" />
         </TouchableOpacity>
       </View>
 

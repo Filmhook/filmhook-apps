@@ -11,7 +11,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { useNavigation } from '@react-navigation/native';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const DeleteAccountReason = () => {
   const [reason, setReason] = useState();

@@ -1,17 +1,15 @@
-import { View, Image, TouchableOpacity, Alert } from 'react-native';
-import React, { useEffect, useState } from 'react';
-import ImagePicker from 'react-native-image-crop-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import privateAPI from '../../api/privateAPI';
-import eventEmitter from '../EventEmitter';
-import UploadProgressBar from '../../Screens/HomeScreen/UploadProgressBar';
-import RootSiblings from 'react-native-root-siblings';
-import { useStoryStore } from '../../stores/useStoryStore';
-import { Animated, Easing } from 'react-native';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Animated, Easing, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
-import { Images } from '../../../src/constants/assetsImports';
+import ImagePicker from 'react-native-image-crop-picker';
+import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import RootSiblings from 'react-native-root-siblings';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
+import UploadProgressBar from '../../Screens/HomeScreen/UploadProgressBar';
+import { useStoryStore } from '../../stores/useStoryStore';
+import eventEmitter from '../EventEmitter';
 let progressBarSibling = null;
 
 export default function StoryContainer() {
@@ -201,7 +199,7 @@ export default function StoryContainer() {
     } else {
       animatedBorder.stopAnimation();
     }
-  }, [uploadProgress]);
+  }, [animatedBorder, uploadProgress]);
   const animatedBorder = useRef(new Animated.Value(0)).current;
 
   const interpolatedBorderColor = animatedBorder.interpolate({
@@ -209,53 +207,69 @@ export default function StoryContainer() {
     outputRange: ['#ffcccc', '#ff0000'], // light red to strong red
   });
 
+  const animatedBorderStyle = {
+    borderWidth: uploadProgress > 0 && uploadProgress < 1 ? 2 : 0,
+    borderColor:
+      uploadProgress > 0 && uploadProgress < 1 ? interpolatedBorderColor : 'transparent',
+  };
+
+
   return (
-    <View style={{ padding: responsiveWidth(3.5), height: responsiveHeight(13) }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          height: '100%',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
+    <View style={styles.container}>
+      <View style={styles.innerRow}>
         {profilePic !== undefined ? (
-          <Animated.View
-            style={{
-              marginLeft: responsiveWidth(2),
-              width: responsiveWidth(8),
-              height: responsiveHeight(4),
-              borderRadius: responsiveWidth(2),
-              overflow: 'hidden',
-              position: 'relative',
-              right: responsiveWidth(4),
-              borderWidth: uploadProgress > 0 && uploadProgress < 1 ? 2 : 0,
-              borderColor:
-                uploadProgress > 0 && uploadProgress < 1 ? interpolatedBorderColor : 'transparent',
-            }}
-          >
+          <Animated.View style={[styles.profileWrapper, animatedBorderStyle]}>
             <TouchableOpacity onPress={openGallery} onLongPress={openCamera}>
               <Image
                 source={profilePic ? { uri: profilePic } : Images.profile3d}
-                style={{ width: '100%', height: '100%' }}
+                style={styles.profileImage}
                 resizeMode="stretch"
               />
             </TouchableOpacity>
           </Animated.View>
         ) : (
-          <View
-            style={{
-              marginLeft: responsiveWidth(2),
-              width: responsiveWidth(8),
-              height: responsiveHeight(4),
-              borderRadius: responsiveWidth(2),
-              backgroundColor: '#e0e0e0',
-              position: 'relative',
-              right: responsiveWidth(4),
-            }}
-          />
+          <View style={styles.emptyProfile} />
         )}
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    padding: responsiveWidth(3.5),
+    height: responsiveHeight(13),
+  },
+
+  innerRow: {
+    flexDirection: 'row',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  profileWrapper: {
+    marginLeft: responsiveWidth(2),
+    width: responsiveWidth(8),
+    height: responsiveHeight(4),
+    borderRadius: responsiveWidth(2),
+    overflow: 'hidden',
+    position: 'relative',
+    right: responsiveWidth(4),
+  },
+
+  profileImage: {
+    width: '100%',
+    height: '100%',
+  },
+
+  emptyProfile: {
+    marginLeft: responsiveWidth(2),
+    width: responsiveWidth(8),
+    height: responsiveHeight(4),
+    borderRadius: responsiveWidth(2),
+    backgroundColor: '#e0e0e0',
+    position: 'relative',
+    right: responsiveWidth(4),
+  },
+});

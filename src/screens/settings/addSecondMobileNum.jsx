@@ -12,7 +12,7 @@ import { useNavigation } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
 import { CountryPicker } from 'react-native-country-codes-picker';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 const AddSecondMobileNumber = () => {
   const navigation = useNavigation();

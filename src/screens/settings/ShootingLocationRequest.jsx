@@ -1,7 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
-import Icon from '@react-native-vector-icons/material-design-icons';
-import axios from 'axios';
+import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -38,7 +36,7 @@ const ShootingLocationRequest = () => {
       <View style={styles.infoContainer}>
         <Text style={[styles.itemText, { color: color }]}>{item.name}</Text>
         {/* <TouchableOpacity style={[styles.statusContainer, item.accept && styles.activeStatusColor]}>
-                    {item.accept && <Icon name="chat" size={20} color="white" style={styles.chatIcon} />}
+                    {item.accept && <MaterialDesignIcons name="chat" size={20} color="white" style={styles.chatIcon} />}
                     <Text style={[styles.statusText, item.accept && styles.activecolor]}>{item.accept ? 'Message' : 'Pending'}</Text>
                 </TouchableOpacity> */}
       </View>

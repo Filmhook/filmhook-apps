@@ -1,18 +1,17 @@
+import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View, Text, TouchableOpacity, ImageBackground } from 'react-native';
+import { ImageBackground, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import privateAPI from '../../api/privateAPI';
-import FastImage from '@d11/react-native-fast-image';
-import { useNavigation } from '@react-navigation/native';
 
 // Import the background image (fix for Metro Bundler)
-import profileBg from '../../Assets/Home_Icon_And_Fonts/profilebg.png';
-import { Images } from '../../../src/constants/assetsImports';
+import { Images } from '../../constants/assetsImports';
 
 export default function Profilephoto() {
   const [filePath, setFilePath] = useState(undefined);
@@ -40,7 +39,7 @@ export default function Profilephoto() {
 
   const fetchProfilePicture = async () => {
     try {
-      const userId = await AsyncStorage.getItem('id');
+      const userId = await AsyncStorage.getItem('userId');
       const requestData = { userId };
 
       const response = await privateAPI.post('user/getProfilePic', requestData);

@@ -1,36 +1,33 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import {
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  Text,
-  Image,
-  ImageBackground,
-  TextInput,
-  ScrollView,
-  Alert,
-  Linking,
-  Modal,
-  KeyboardAvoidingView,
+    Alert,
+    Image,
+    ImageBackground,
+    KeyboardAvoidingView,
+    Linking,
+    Modal,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 
-import { SelectList } from 'react-native-dropdown-select-list';
-import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
-import { CountryPicker, countryCodes } from 'react-native-country-codes-picker';
 import CheckBox from '@react-native-community/checkbox';
+import { CountryPicker } from 'react-native-country-codes-picker';
+import {
+    responsiveFontSize,
+    responsiveHeight,
+    responsiveWidth,
+} from 'react-native-responsive-dimensions';
 
-import { getFirestore } from 'firebase/firestore';
-import PublicAPI from '../../../api/publicAPI';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator } from 'react-native';
-import privateAPI from '../../../api/privateAPI';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { Images } from '../../../../src/constants/assetsImports';
+import PublicAPI from '../../api/publicAPI';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 export default function SignUpTwo() {
   const route = useRoute();
@@ -452,12 +449,12 @@ export default function SignUpTwo() {
                   >
                     {/* {showPassword ? (
                     <Image
-                      source={require('../../../Assets/SignIn&Up_And_Font/password_eye_show.png')}
+                      source={Images.password_eye_show}
                       style={{ width: '100%', height: '100%' }}
                     />
                   ) : (
                     <Image
-                      source={require('../../../Assets/SignIn&Up_And_Font/eye.png')}
+                      source={Images.eye}
                       style={{ width: '100%', height: '100%' }}
                     />
                   )} */}

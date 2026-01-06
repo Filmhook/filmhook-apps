@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, Image, FlatList, StyleSheet } from 'react-native';
-import privateAPI from '../api/privateAPI';
+import privateAPI from '../../api/privateAPI';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import FastImage from '@d11/react-native-fast-image';
-import { Images } from '../../src/constants/assetsImports';
+import { Images } from './../../constants/assetsImports';
 import { useNavigation } from '@react-navigation/native';
 export default function FollowingList({ route }) {
   const navigation = useNavigation();

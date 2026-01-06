@@ -1,17 +1,15 @@
-import React, { useState, useContext } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Dimensions, ScrollView } from 'react-native';
+import Feather from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
-import FastImage from '@d11/react-native-fast-image';
+import React, { useContext, useState } from 'react';
+import { Dimensions, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Modal from 'react-native-modal';
-import Profilephoto from '../screens/settings/ProfilePhoto';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
-import { ThemeContext } from '../theme/ThemeProvider';
+import Profilephoto from '../../screens/settings/ProfilePhoto';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const { width, height } = Dimensions.get('window');
 
@@ -26,7 +24,7 @@ const PlusIcon = () => {
         style={[styles.iconWrapper, { backgroundColor: 'white' }]}
         onPress={() => setModalVisible(true)}
       >
-        <FeatherIcon name="plus" size={30} color={'#3f48cc'} />
+        <Feather name="plus" size={30} color={'#3f48cc'} />
       </TouchableOpacity>
 
       <Modal
@@ -39,7 +37,7 @@ const PlusIcon = () => {
       >
         <View style={[styles.modalContainer, { backgroundColor }]}>
           <TouchableOpacity style={styles.backButton} onPress={() => setModalVisible(false)}>
-            <FeatherIcon name="chevron-left" color={color} size={30} />
+            <Feather name="chevron-left" color={color} size={30} />
             <Text style={{ fontSize: 20, color: color, fontWeight: 'bold', marginRight: 5 }}>
               Menu
             </Text>
