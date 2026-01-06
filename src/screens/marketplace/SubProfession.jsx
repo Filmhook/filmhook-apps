@@ -21,9 +21,21 @@ import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 
+const SubProfessionCard = ({ subProfessionName, isSelected }) => (
+  <View style={[styles.card, isSelected && styles.selectedCard]}>
+    <Text style={styles.cardText}>{subProfessionName}</Text>
+    {isSelected && (
+      <Image
+        source={Images.greenTickmark_FilmHook}
+        style={styles.checkmark}
+      />
+    )}
+  </View>
+);
+
 const SubProfession = ({ route }) => {
   const { selectedIndIds, selectedIds, selectedProfessionId, platfornId } = route.params;
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor } = useContext(ThemeContext);
   const navigation = useNavigation();
 
   const [search, setSearch] = useState('');
@@ -73,18 +85,6 @@ const SubProfession = ({ route }) => {
     });
   };
 
-  const SubProfessionCard = ({ subProfessionName, isSelected }) => (
-    <View style={[styles.card, isSelected && styles.selectedCard]}>
-      <Text style={styles.cardText}>{subProfessionName}</Text>
-      {isSelected && (
-        <Image
-          source={Images.greenTickmark_FilmHook}
-          style={styles.checkmark}
-        />
-      )}
-    </View>
-  );
-
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <View style={styles.header}>
@@ -101,10 +101,10 @@ const SubProfession = ({ route }) => {
 
         <TouchableOpacity
           onPress={handleNext}
-          disabled={!selectedItems} 
+          disabled={!selectedItems}
           style={[
             styles.nextButton,
-            !selectedItems && { opacity: 0.5 },
+            !selectedItems && styles.nextBtnDisable,
           ]}
         >
           <Text style={styles.nextText}>Next</Text>
@@ -169,6 +169,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#00A2E8',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  nextBtnDisable: {
+    width: responsiveWidth(20),
+    height: responsiveHeight(4.6),
+    borderRadius: responsiveWidth(2),
+    backgroundColor: '#00A2E8',
+    alignItems: 'center',
+    justifyContent: 'center',
+    opacity: 0.5
   },
   nextText: {
     color: 'white',

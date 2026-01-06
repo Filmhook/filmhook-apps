@@ -37,7 +37,7 @@ const UserData = ({ route }) => {
   const [userData, setUserData] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredData, setFilteredData] = useState([]);
-  const [loginUserId, setLoginedUserId] = useState();
+  const [, setLoginedUserId] = useState();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -109,7 +109,7 @@ const UserData = ({ route }) => {
     <View style={[styles.container, { backgroundColor }]}>
       {/* Search Bar */}
       <View style={styles.searchContainer}>
-        <MaterialDesignIcons name="search" size={20} color="gray" style={{ marginHorizontal: 10 }} />
+        <MaterialDesignIcons name="search" size={20} color="gray" style={styles.searchIcon} />
         <TextInput
           style={styles.searchBar}
           placeholder="Search by name..."
@@ -117,11 +117,11 @@ const UserData = ({ route }) => {
           value={searchQuery}
           onChangeText={text => setSearchQuery(text)}
         />
-        <MaterialDesignIcons name="filter" size={22} color="gray" style={{ marginHorizontal: 10 }} />
+        <MaterialDesignIcons name="filter" size={22} color="gray" style={styles.searchIcon} />
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color="#6200EE" style={{ marginTop: 100 }} />
+        <ActivityIndicator size="large" color="#6200EE" style={styles.activityIndicator} />
       ) : (
         <ScrollView showsVerticalScrollIndicator={false}>
           {filteredData.map(({ category, data }) => (
@@ -248,11 +248,16 @@ const styles = StyleSheet.create({
     margin: 15,
     paddingHorizontal: 5,
   },
-  searchBar: {
+  searchIcon: {
+    marginHorizontal: 10,
     flex: 1,
     height: 40,
     color: 'black',
     fontSize: 16,
+  },
+
+  activityIndicator: {
+    marginTop: 100
   },
   categoryContainer: {
     marginBottom: 25,

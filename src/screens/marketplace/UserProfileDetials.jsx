@@ -28,6 +28,9 @@ import {
 import privateAPI from '../../api/privateAPI';
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { launchImageLibrary } from 'react-native-image-picker';
+import { getStyleBuilder } from 'react-native-reanimated/lib/typescript/css/native';
 
 const ProfilePic = (userId, userName, currentReview) => {
   const [filePaths, setFilePaths] = useState([]);
@@ -39,7 +42,7 @@ const ProfilePic = (userId, userName, currentReview) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const jwt = await AsyncStorage.getItem('jwt');
+        // const jwt = await AsyncStorage.getItem('jwt');
 
         const response = await privateAPI.post('user/getCoverPic', { userId });
         const data = response.data;
@@ -83,7 +86,7 @@ const ProfilePic = (userId, userName, currentReview) => {
 
   const renderItem = ({ item }) => <Image source={{ uri: item }} style={styleProfileCover.image} />;
 
-  // const [followingCount, setFollowingCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
   const [followerCount, setFollowerCount] = useState(0);
   // useEffect(() => {
   //   const followingCount = async () => {
@@ -105,20 +108,20 @@ const ProfilePic = (userId, userName, currentReview) => {
         const response = await privateAPI.get(`friendRequest/getFriendRequest?userId=${userId}`);
         const data = response.data.data;
         if (data && data.followersList) {
-          setFollowerCount(data.followersList.length); // Set the count of following
+          setFollowerCount(data.followersList.length);
         }
       } catch (error) {
         console.log('Error fetching data:', error);
       }
     };
     followerCount();
-  }, [followerCount]);
+  }, [followerCount, userId]);
 
   const navigation = useNavigation();
 
   return (
     <View style={styleProfileCover.container}>
-      <View style={{ height: responsiveHeight(30), borderWidth: 1 }}>
+      <View style={styleProfileCover.container2}>
         {filePaths.length > 0 ? (
           <>
             <FlatList
@@ -148,22 +151,12 @@ const ProfilePic = (userId, userName, currentReview) => {
           />
         ) : (
           <View
-          style={styles.profilePicContainer}
-            style={{
-              width: '100%',
-              height: '100%',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
+            style={styleProfileCover.profilePicContainer}
           >
             <FastImage
               source={Images.Filmhook_UserProfile}
               resizeMode={FastImage.resizeMode.stretch}
-              style={{
-                width: '100%',
-                height: '100%',
-                borderRadius: responsiveWidth(5),
-              }}
+              style={styleProfileCover.filmHookUserProfile}
             />
           </View>
         )}
@@ -172,12 +165,7 @@ const ProfilePic = (userId, userName, currentReview) => {
         <Text style={styleProfileCover.userName}>{userName}</Text>
       </View>
       <View
-        style={{
-          flexDirection: 'row',
-          position: 'absolute',
-          top: '92%',
-          left: '43%',
-        }}
+        style={styleProfileCover.followingDiv}
       >
         <TouchableOpacity
           style={styleProfileCover.followers}
@@ -194,12 +182,7 @@ const ProfilePic = (userId, userName, currentReview) => {
       </View>
 
       <View
-        style={{
-          flexDirection: 'row',
-          position: 'absolute',
-          top: '118%',
-          left: '5%',
-        }}
+        style={styleProfileCover.reviewBox}
       >
         <Text style={styleProfileCover.review}>Reviews</Text>
         <View style={styleProfileCover.review_box}>
@@ -214,6 +197,10 @@ const ProfilePic = (userId, userName, currentReview) => {
 const styleProfileCover = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  container2: {
+    height: responsiveHeight(30),
+    borderWidth: 1
   },
   followers: {
     borderWidth: 1,
@@ -245,6 +232,17 @@ const styleProfileCover = StyleSheet.create({
     fontSize: responsiveFontSize(1.8),
     fontWeight: 'bold',
     color: '#001AD9',
+  },
+  filmHookUserProfile: {
+    width: '100%',
+    height: '100%',
+    borderRadius: responsiveWidth(5),
+  },
+  profilePicContainer: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   review: {
     fontSize: responsiveFontSize(2.3),
@@ -279,6 +277,12 @@ const styleProfileCover = StyleSheet.create({
     left: responsiveWidth(38),
     margin: responsiveHeight(2),
   },
+  followingDiv: {
+    flexDirection: 'row',
+    position: 'absolute',
+    top: '92%',
+    left: '43%',
+  },
   profilePic: {
     position: 'absolute',
     height: responsiveHeight(25),
@@ -307,6 +311,12 @@ const styleProfileCover = StyleSheet.create({
     textAlign: 'center',
     marginTop: responsiveHeight(10),
   },
+  reviewBox: {
+    flexDirection: 'row',
+    position: 'absolute',
+    top: '118%',
+    left: '5%',
+  }
 });
 
 const Biography = userId => {
@@ -343,7 +353,7 @@ const Biography = userId => {
     };
 
     fetchData();
-  }, []);
+  });
 
   const formatDate = date => {
     const formattedDate = new Date(date);
@@ -356,17 +366,10 @@ const Biography = userId => {
   return (
     <>
       <View style={style.container}>
-        <View style={{ flexDirection: 'row' }}>
+        <View style={style.container2}>
           <Text style={style.bio_title_text}>BIOGRAPHY :</Text>
           <View
-            style={{
-              flexDirection: 'row',
-              width: responsiveWidth(48),
-              left: responsiveWidth(10),
-              justifyContent: 'center',
-              flexWrap: 'wrap',
-              rowGap: responsiveHeight(1.2),
-            }}
+            style={style.imgBackground}
           >
             <ImageBackground
               style={style.dataContainer}
@@ -376,13 +379,13 @@ const Biography = userId => {
               <View style={style.iconContainer}>
                 <FastImage
                   source={Images.Dob_IconNew}
-                  style={{ width: '100%', height: '100%' }}
+                  style={style.calendarIcon}
                   resizeMode={FastImage.resizeMode.contain}
                 />
               </View>
               <View style={style.textContainer}>
                 <Text
-                  style={{ color: 'black', fontSize: responsiveFontSize(2.2), fontWeight: '500' }}
+                  style={style.dobText}
                 >
                   {dob}
                 </Text>
@@ -540,6 +543,17 @@ const style = StyleSheet.create({
   container: {
     marginTop: responsiveHeight(12),
   },
+  container2: {
+    flexDirection: 'row'
+  },
+  imgBackground: {
+    flexDirection: 'row',
+    width: responsiveWidth(48),
+    left: responsiveWidth(10),
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    rowGap: responsiveHeight(1.2),
+  },
   bio_title_text: {
     fontWeight: 'bold',
     fontSize: responsiveFontSize(2.4),
@@ -557,6 +571,10 @@ const style = StyleSheet.create({
     width: responsiveWidth(10),
     height: responsiveHeight(4),
   },
+  calendarIcon: {
+    width: '100%',
+    height: '100%'
+  },
   skinToneImg: {
     width: '100%',
     height: '100%'
@@ -566,6 +584,11 @@ const style = StyleSheet.create({
     height: responsiveHeight(4),
     marginLeft: responsiveWidth(2),
     justifyContent: 'center',
+  },
+  dobText: {
+    color: 'black',
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: '500'
   },
   skinTone: {
     color: 'black',
@@ -589,7 +612,7 @@ const BodyMeasurement = userId => {
   const [weightUnit, setWeightUnit] = useState('');
   const [bust, setBust] = useState('');
   const [hip, setHip] = useState('');
-  const [bicepsUnit, setBicepsUnit] = useState('in');
+  // const [bicepsUnit, setBicepsUnit] = useState('in');
   const [hairColor, setHairColor] = useState('');
   const [gender, setGender] = useState('');
 
@@ -611,7 +634,7 @@ const BodyMeasurement = userId => {
       try {
         // const userId = await AsyncStorage.getItem('userId');
 
-        const jwt = await AsyncStorage.getItem('jwt');
+        // const jwt = await AsyncStorage.getItem('jwt');
 
         const response = await privateAPI.get(`user/getUserByUserId?userId=${userId}`);
 
@@ -637,15 +660,14 @@ const BodyMeasurement = userId => {
     };
 
     fetchData();
-  }, []);
+  });
 
-  const styles = getStyles(theme);
 
   return (
     <>
-      <View style={styles.container}>
-        <View style={styles.bio_title}>
-          <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleExpanded}>
+      <View>
+        <View >
+          <TouchableOpacity onPress={toggleExpanded}>
             <Text style={styles.bio_title_text}>BODY MEASUREMENT</Text>
             <View style={styles.downArrowContainer}>
               <FastImage source={Images.down_arrow} style={styles.downArrow} />
@@ -851,93 +873,6 @@ const BodyMeasurement = userId => {
   );
 };
 
-const getStyles = theme => {
-  return StyleSheet.create({
-    container: {
-      marginTop: responsiveHeight(0.2),
-    },
-    bio_title: {
-      flex: responsiveWidth(0.2),
-      width: '100%',
-      flexDirection: 'row',
-      columnGap: responsiveWidth(20),
-      marginTop: responsiveHeight(1),
-    },
-    downArrow: {
-      width: 20,
-      height: 20,
-      marginRight: responsiveWidth(2),
-    },
-    bio_title_text: {
-      fontWeight: 'bold',
-      fontSize: responsiveFontSize(2.2),
-      color: 'black',
-      marginLeft: responsiveWidth(2),
-      fontFamily: 'Cochin',
-      width: responsiveWidth(70),
-    },
-    bio_content: {
-      flex: 1,
-      marginTop: responsiveHeight(1),
-    },
-    bio_content_section: {
-      flexDirection: 'row',
-
-      width: '80%',
-      height: responsiveHeight(10),
-      padding: responsiveWidth(2),
-      //   borderWidth:responsiveWidth(0.3),
-      borderRadius: responsiveWidth(2),
-      marginBottom: responsiveHeight(0.2),
-    },
-    inputContainer: {
-      flex: 1,
-      height: '100%',
-    },
-    text: {
-      fontSize: responsiveFontSize(2),
-      color: '#000000',
-      fontWeight: '500',
-      fontFamily: 'Times New Roman',
-      top: responsiveHeight(1),
-      left: responsiveWidth(4),
-    },
-    hr_tag: {
-      borderBottomWidth: 1,
-    },
-    bio_title: {
-      width: '100%',
-      flexDirection: 'row',
-      backgroundColor: '#d3d3d3', // Light gray background color
-      padding: responsiveWidth(1),
-      borderRadius: 8,
-      marginTop: responsiveHeight(1),
-    },
-    bio_title_touchable: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      width: '100%',
-    },
-    bio_title_text: {
-      fontWeight: 'bold',
-      fontSize: responsiveFontSize(2.2),
-      color: 'black',
-      fontFamily: 'Cochin',
-      width: responsiveWidth(70),
-    },
-    downArrowContainer: {
-      width: responsiveWidth(6),
-      height: responsiveHeight(4),
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    downArrow: {
-      width: 20,
-      height: 20,
-    },
-  });
-};
 
 //Personal Info
 
@@ -986,7 +921,7 @@ const Professionalinfo = userId => {
     };
 
     fetchData();
-  }, []);
+  });
 
   const toggleExpanded = () => {
     setExpanded(!expanded);
@@ -999,7 +934,7 @@ const Professionalinfo = userId => {
           style={{
             width: '100%',
             flexDirection: 'row',
-            backgroundColor: '#d3d3d3', // Light gray background color
+            backgroundColor: '#d3d3d3',
             padding: responsiveWidth(2),
             borderRadius: 8,
             marginTop: responsiveHeight(1),
@@ -1315,164 +1250,11 @@ const Professionalinfo = userId => {
 };
 
 const stylePi = StyleSheet.create({
-  container: {
-    marginBottom: responsiveHeight(1),
-    // height:responsiveHeight(71)
-  },
-  addButton: {
-    fontSize: responsiveFontSize(2),
-    color: 'white',
-  },
-  bio_title: {
-    flex: responsiveWidth(0.2),
-    width: '100%',
-    flexDirection: 'row',
-    columnGap: responsiveWidth(20),
-    marginTop: responsiveHeight(1),
-    // borderWidth:1
-  },
-  bio_title_text: {
-    fontWeight: 'bold',
-    fontSize: responsiveFontSize(2.2),
-    color: 'black',
-    marginLeft: responsiveWidth(2),
-    fontFamily: 'Cochin',
-    //  textDecorationLine: "underline",
-    //  borderWidth:1,
-    width: responsiveWidth(70),
-  },
-  downArrow: {
-    width: 20,
-    height: 20,
-    marginRight: responsiveWidth(2),
-    // Add styles for your down arrow icon
-  },
-  headder: {
-    // marginTop: 20,
-  },
-  headder_text: {
-    fontWeight: 'bold',
-    fontSize: responsiveFontSize(3),
-    color: '#323232',
-    marginLeft: responsiveWidth(2),
-    fontFamily: 'Times New Roman',
-    textDecorationLine: 'underline',
-  },
-  Lhs: {
-    height: responsiveHeight(5),
-    width: responsiveWidth(50),
-    marginLeft: responsiveWidth(2),
-  },
-
-  editButton: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    textDecorationLine: 'underline',
-    alignSelf: 'flex-end',
-    paddingRight: responsiveWidth(3),
-    color: 'black',
-  },
-  Lhs_text: {
-    fontWeight: 'bold',
-    fontSize: responsiveFontSize(2.8),
-    color: '#323232',
-    // marginLeft: responsiveWidth(1.5),
-    fontFamily: 'Times New Roman',
-  },
-  Rhs: {
-    height: responsiveHeight(8),
-    width: responsiveWidth(88),
-
-    //borderWidth: responsiveWidth(0.3),
-    borderColor: 'black',
-    borderRadius: responsiveWidth(2),
-    marginLeft: responsiveWidth(5.7),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  inputContainer: {
-    width: '101%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  Rhs_childOne: {
-    height: responsiveHeight(5.5),
-    width: responsiveWidth(53),
-    // borderWidth: responsiveWidth(0.3),
-    borderColor: 'black',
-    borderRadius: responsiveWidth(2),
-    marginLeft: responsiveWidth(5.5),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  Rhs_ChildTwo: {
-    height: responsiveHeight(5.5),
-    width: responsiveWidth(53),
-    // borderWidth: responsiveWidth(0.3),
-    borderColor: 'black',
-    borderRadius: responsiveWidth(2),
-    marginLeft: responsiveWidth(5.5),
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: responsiveHeight(2),
-  },
-  Rhs_text: {
-    fontSize: responsiveFontSize(2),
-    color: '#000000',
-    fontWeight: '500',
-    fontFamily: 'Times New Roman',
-    marginLeft: responsiveWidth(20),
-    top: responsiveHeight(1),
-  },
-  hr_tag: {
-    borderBottomWidth: 4,
-    borderBottomColor: '#D7D7D7',
-    marginVertical: responsiveHeight(1),
-  },
-  bio_content: {
-    flex: 1,
-    marginTop: responsiveHeight(1),
-  },
-  editButton: {
-    fontSize: responsiveFontSize(2.2),
-    fontWeight: 'bold',
-    marginBottom: 10,
-    textDecorationLine: 'underline',
-    alignSelf: 'flex-end',
-    paddingRight: responsiveWidth(3),
-    color: 'black',
-    // top: responsiveHeight(1)
-  },
-  textInput: {
-    height: responsiveHeight(5.5),
-    width: responsiveWidth(53),
-    paddingHorizontal: 10,
-    // marginBottom: 10,
-    width: 200,
-    textAlign: 'center',
-  },
-  bio_title: {
-    width: '100%',
-    flexDirection: 'row',
-    backgroundColor: '#d3d3d3', // Light gray background color
-    padding: responsiveWidth(4),
-    borderRadius: 8,
-    marginTop: responsiveHeight(1),
-  },
   bio_title_touchable: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     width: '100%',
-  },
-  bio_title_text: {
-    fontWeight: 'bold',
-    fontSize: responsiveFontSize(2.2),
-    color: 'black',
-    fontFamily: 'Cochin',
-    width: responsiveWidth(70),
   },
   downArrowContainer: {
     width: responsiveWidth(6),
@@ -1480,19 +1262,11 @@ const stylePi = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  downArrow: {
-    width: 20,
-    height: 20,
-  },
 });
 
-//Education
 
 const Education = userid => {
-  // console.log('educ', useriii)
   const [expanded, setExpanded] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-
   const [school, setSchool] = useState();
   const [collage, setCollege] = useState();
   const [qualification, setQualification] = useState();
@@ -1504,8 +1278,6 @@ const Education = userid => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // const userId = await AsyncStorage.getItem('userId');
-        // const userIdString = userId.toString(); // Convert to string if needed
         const jwt = await AsyncStorage.getItem('jwt');
 
         const response = await PublicAPI.get(`user/getUserByUserId?userId=${userid}`, {
@@ -1514,14 +1286,11 @@ const Education = userid => {
           },
         });
 
-        // Handle response data as needed
-        // setHeight(response.data.data.height);
         setSchool(response.data.data.schoolName);
         setCollege(response.data.data.collegeName);
         setQualification(response.data.data.qualification);
       } catch (error) {
         console.log('Error fetching user data:', error);
-        // Log additional details
         if (error.response) {
           console.log('Response status:', error.response.status);
           console.log('Response data:', error.response.data);
@@ -1530,30 +1299,17 @@ const Education = userid => {
     };
 
     fetchData();
-  }, []);
+  });
 
   return (
     <>
-      <View style={{ flex: 1 }}>
+      <View style={styleEducation.container}>
         <View
-          style={{
-            width: '100%',
-            flexDirection: 'row',
-            backgroundColor: '#d3d3d3', // Light gray background color
-            padding: responsiveWidth(2),
-            borderRadius: 8,
-            marginTop: responsiveHeight(1),
-          }}
+          style={styleEducation.container2}
         >
           <TouchableOpacity style={styleEducation.bio_title_touchable} onPress={toggleExpanded}>
             <Text
-              style={{
-                fontWeight: 'bold',
-                fontSize: responsiveFontSize(2.2),
-                color: 'black',
-                fontFamily: 'Cochin',
-                width: responsiveWidth(70),
-              }}
+              style={styleEducation.educationText}
             >
               EDUCATION
             </Text>
@@ -1564,88 +1320,61 @@ const Education = userid => {
         </View>
 
         {expanded && (
-          <View style={{ flex: 1, padding: responsiveWidth(2) }}>
-            <View style={{ flexDirection: 'row', marginBottom: responsiveHeight(1) }}>
+          <View style={styleEducation.expandedSection}>
+            <View style={styleEducation.expandContainer}>
               <View
-                style={{
-                  width: responsiveWidth(32),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
+                style={styleEducation.schoolDiv}
               >
                 <Text
-                  style={{ color: 'black', fontSize: responsiveFontSize(2), fontWeight: '600' }}
+                  style={styleEducation.schoolText}
                 >
                   School
                 </Text>
               </View>
               <ImageBackground
-                style={{
-                  width: responsiveWidth(64),
-                  height: responsiveHeight(5),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
+                style={styleEducation.schoolImg}
                 source={Images.Medium_B_User_Profile}
                 resizeMode="stretch"
               >
-                <Text style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}>{school}</Text>
+                <Text style={styleEducation.schoolText2}>{school}</Text>
               </ImageBackground>
             </View>
 
-            <View style={{ flexDirection: 'row', marginBottom: responsiveHeight(1) }}>
+            <View style={styleEducation.collageDiv}>
               <View
-                style={{
-                  width: responsiveWidth(32),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
+                style={styleEducation.collageDiv2}
               >
                 <Text
-                  style={{ color: 'black', fontSize: responsiveFontSize(2), fontWeight: '600' }}
+                  style={styleEducation.collageText}
                 >
                   Collage
                 </Text>
               </View>
               <ImageBackground
-                style={{
-                  width: responsiveWidth(64),
-                  height: responsiveHeight(5),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
+                style={styleEducation.userProfile}
                 source={Images.Medium_B_User_Profile}
                 resizeMode="stretch"
               >
-                <Text style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}>{collage}</Text>
+                <Text style={styleEducation.schoolText2}>{collage}</Text>
               </ImageBackground>
             </View>
 
-            <View style={{ flexDirection: 'row', marginBottom: responsiveHeight(1) }}>
+            <View style={styleEducation.expandContainer}>
               <View
-                style={{
-                  width: responsiveWidth(32),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
+              style={styleEducation.schoolDiv}
               >
                 <Text
-                  style={{ color: 'black', fontSize: responsiveFontSize(2), fontWeight: '600' }}
+                style={styleEducation.schoolText}
                 >
                   Graduated
                 </Text>
               </View>
               <ImageBackground
-                style={{
-                  width: responsiveWidth(64),
-                  height: responsiveHeight(5),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
+              style={styleEducation.schoolImg}
                 source={Images.Medium_B_User_Profile}
                 resizeMode="stretch"
               >
-                <Text style={{ color: 'black', fontSize: responsiveFontSize(2.5) }}>
+                <Text style={styleEducation.schoolText2}>
                   {qualification}
                 </Text>
               </ImageBackground>
@@ -1660,17 +1389,82 @@ const Education = userid => {
 };
 
 const styleEducation = StyleSheet.create({
+  container: {
+    flex: 1
+  },
+  container2: {
+    width: '100%',
+    flexDirection: 'row',
+    backgroundColor: '#d3d3d3',
+    padding: responsiveWidth(2),
+    borderRadius: 8,
+    marginTop: responsiveHeight(1),
+  },
   downArrow: {
     width: 20,
     height: 20,
     marginRight: responsiveWidth(2),
-    // Add styles for your down arrow icon
+  },
+  collageDiv: {
+    flexDirection: 'row',
+    marginBottom: responsiveHeight(1)
+  },
+  collageDiv2: {
+    width: responsiveWidth(32),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  collageText: {
+    color: 'black',
+    fontSize: responsiveFontSize(2),
+    fontWeight: '600'
+  },
+  userProfile: {
+    width: responsiveWidth(64),
+    height: responsiveHeight(5),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  expandedSection: {
+    flex: 1,
+    padding: responsiveWidth(2)
+  },
+  expandContainer: {
+    flexDirection: 'row',
+    marginBottom: responsiveHeight(1)
+  },
+  schoolDiv: {
+    width: responsiveWidth(32),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  schoolText: {
+    color: 'black',
+    fontSize: responsiveFontSize(2),
+    fontWeight: '600'
+  },
+  schoolImg: {
+    width: responsiveWidth(64),
+    height: responsiveHeight(5),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  schoolText2: {
+    color: 'black',
+    fontSize: responsiveFontSize(2.5)
   },
   bio_title_touchable: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     width: '100%',
+  },
+  educationText: {
+    fontWeight: 'bold',
+    fontSize: responsiveFontSize(2.2),
+    color: 'black',
+    fontFamily: 'Cochin',
+    width: responsiveWidth(70),
   },
   downArrowContainer: {
     width: responsiveWidth(6),
@@ -1814,22 +1608,19 @@ const Profession = (userId, currentReview) => {
       );
       const response = resp.data;
 
-      // console.log(response[0].professions[0].subProfessions[0].subProfessionName);
-
       const modifiedData = response.map(item => ({
         platformName: item.platformName,
         industries: item.industries.map(industry => ({
           industryName: industry.industryName,
-          imageURL: `data:image/jpeg;base64,${industry.industryimage}`, // Decode base64 to image URL
+          imageURL: `data:image/jpeg;base64,${industry.industryimage}`,
         })),
         professions: item.professions.map(profession => ({
           professionName: profession.professionName,
-          // subProfessions: profession.subProfessionName || [],
           subProfessions: profession.subProfessions.map(subName => subName.subProfessionName) || [],
           startYear: profession.subProfessions.map(subName => subName.startingYear) || [],
           endYear: profession.subProfessions.map(subName => subName.endingYear) || [],
           subProfessionId: profession.subProfessions.map(subName => subName.subProfessionId) || [],
-          imageURL: `data:image/jpeg;base64,${profession.image}`, // Decode base64 to image URL
+          imageURL: `data:image/jpeg;base64,${profession.image}`,
         })),
         filmCount: item.filmCount,
         netWorth: item.netWorth,
@@ -1851,20 +1642,20 @@ const Profession = (userId, currentReview) => {
   };
 
   // State to track the platform being edited
-  const [projectPlatformId, setProjectPlatformId] = useState(null);
-  const [openingImagePicker, setOpeningImagePicker] = useState(false);
+  // const [projectPlatformId, setProjectPlatformId] = useState(null);
+  // const [openingImagePicker, setOpeningImagePicker] = useState(false);
 
-  const project = platformId => {
-    console.log('platformId', platformId);
-    if (platformId === projectPlatformId) {
-      // Save changes and exit edit mode
-      openImagePicker(platformId);
-      setProjectPlatformId(null);
-    } else {
-      // Enter edit mode for the selected platform
-      setProjectPlatformId(platformId);
-    }
-  };
+  // const project = platformId => {
+  //   console.log('platformId', platformId);
+  //   if (platformId === projectPlatformId) {
+  //     // Save changes and exit edit mode
+  //     openImagePicker(platformId);
+  //     setProjectPlatformId(null);
+  //   } else {
+  //     // Enter edit mode for the selected platform
+  //     setProjectPlatformId(platformId);
+  //   }
+  // };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -1883,7 +1674,7 @@ const Profession = (userId, currentReview) => {
     };
 
     fetchData();
-  }, []);
+  });
 
   const toggleExpanded = () => {
     setExpanded(!expanded);
@@ -1980,36 +1771,18 @@ const Profession = (userId, currentReview) => {
       {expanded && (
         <ScrollView style={{ width: responsiveWidth(100), marginTop: responsiveHeight(1) }}>
           {loading ? (
-            <Text style={{ textAlign: 'center' }}>Loading...</Text>
+            <Text style={styleProfession.loadingText}>Loading...</Text>
           ) : (
             platformData.map((platform, index) => (
               <View key={index} style={styleProfession.platformContainer}>
                 <View
-                  style={{
-                    flexDirection: 'row',
-                    columnGap: responsiveWidth(3),
-                    width: responsiveWidth(100),
-                    padding: responsiveWidth(1),
-                  }}
+                  style={styleProfession.userBox}
                 >
                   <View
-                    style={{
-                      width: responsiveHeight(19),
-                      height: responsiveHeight(12),
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      top: responsiveHeight(1),
-                    }}
+                    style={styleProfession.userInnerContainer}
                   >
                     <ImageBackground
-                      style={{
-                        width: '100%',
-                        flexDirection: 'row',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                      }}
+                      style={styleProfession.userImage}
                       source={Images.Medium_B_User_Profile}
                       resizeMode="stretch"
                     >
@@ -2023,7 +1796,7 @@ const Profession = (userId, currentReview) => {
                       >
                         <FastImage
                           source={{ uri: platform.platformImage }}
-                          style={{ width: '100%', height: '80%' }}
+                          style={styleProfession.fullImg}
                           resizeMode="stretch"
                         />
                       </View>
@@ -2034,30 +1807,11 @@ const Profession = (userId, currentReview) => {
                     </ImageBackground>
                   </View>
                   <View style={{ width: responsiveWidth(58) }}>
-                    {/* <View style={styleProfession.industriesContainer}>
-                      {platform.industries.map((industry, index) => (
-                        <ImageBackground key={index} style={{ width: responsiveWidth(45), marginBottom: responsiveHeight(1), flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }} source={Images.Medium_B_User_Profile} resizeMode="stretch">
-                          <View style={{ width: responsiveWidth(9), height: responsiveHeight(5), right: responsiveWidth(2), }}>
-                            <Image source={{ uri: industry.imageURL }} style={{ width: '90%', height: '80%', padding: 1 }} resizeMode='stretch' />
-                          </View>
-                          <View style={{ width: responsiveWidth(29) }}>
-                            <Text style={styleProfession.industry}>{industry.industryName}</Text>
-                          </View>
-                        </ImageBackground>
-                      ))}
-                    </View> */}
                     <View style={styleProfession.professionsContainer}>
                       {platform.professions.map((profession, index) => (
                         <View key={index} style={styleProfession.professionContainer}>
                           <ImageBackground
-                            style={{
-                              width: responsiveWidth(53),
-                              marginBottom: responsiveHeight(1),
-                              flexDirection: 'row',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              flexWrap: 'wrap',
-                            }}
+                            style={styleProfession.userProfileImg}
                             source={Images.Medium_B_User_Profile}
                             resizeMode="stretch"
                           >
@@ -2070,7 +1824,7 @@ const Profession = (userId, currentReview) => {
                             >
                               <FastImage
                                 source={{ uri: profession.professionIcon }}
-                                style={{ width: '100%', height: '80%' }}
+                                style={styleProfession.fullImg}
                                 resizeMode="stretch"
                               />
                             </View>
@@ -2082,25 +1836,11 @@ const Profession = (userId, currentReview) => {
                           </ImageBackground>
                           {profession.subProfessions.map((subProfession, subIndex) => (
                             <View
-                              style={{
-                                flexDirection: 'row',
-                                rowGap: 1,
-                                width: responsiveWidth(52),
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                              }}
+                              style={styleProfession.subProfessionBox}
                             >
                               <ImageBackground
+                                style={styleProfession.subProfessionImg}
                                 key={subIndex}
-                                style={{
-                                  width: responsiveWidth(30),
-                                  marginBottom: responsiveHeight(1),
-                                  padding: 2,
-                                  flexDirection: 'row',
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                  height: responsiveHeight(5.5),
-                                }}
                                 source={Images.Medium_B_User_Profile}
                                 resizeMode="stretch"
                               >
@@ -2114,7 +1854,7 @@ const Profession = (userId, currentReview) => {
                                   onPress={() => toggleModal(subProfession.subProfessionId)}
                                   style={{ marginLeft: responsiveWidth(3) }}
                                 >
-                                  <Icon name="calendar" size={responsiveWidth(7)} color="blue" />
+                                  <MaterialIcons name="calendar" size={responsiveWidth(7)} color="blue" />
                                 </TouchableOpacity>
                               ) : (
                                 <Text style={styleProfession.subProfessionYear}>
@@ -2132,14 +1872,7 @@ const Profession = (userId, currentReview) => {
 
                     <View style={styleProfession.professionContainer}>
                       <ImageBackground
-                        style={{
-                          width: responsiveWidth(45),
-                          height: responsiveHeight(5.5),
-                          marginBottom: responsiveHeight(1),
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}
+                        style={styleProfession.userProfile2}
                         source={Images.Medium_B_User_Profile}
                         resizeMode="stretch"
                       >
@@ -2151,7 +1884,7 @@ const Profession = (userId, currentReview) => {
                             keyboardType="numeric"
                           />
                         ) : (
-                          <Text style={{ color: 'black' }}>
+                          <Text style={styleProfession.text}>
                             {platform.filmCount !== null
                               ? `${platform.filmCount} ${platform.platformName}`
                               : `0 ${platform.platformName}`}
@@ -2161,14 +1894,7 @@ const Profession = (userId, currentReview) => {
                     </View>
                     <View style={styleProfession.professionContainer}>
                       <ImageBackground
-                        style={{
-                          width: responsiveWidth(45),
-                          height: responsiveHeight(5.5),
-                          marginBottom: responsiveHeight(1),
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}
+                        style={styleProfession.userProfile2}
                         source={Images.Medium_B_User_Profile}
                         resizeMode="stretch"
                       >
@@ -2180,20 +1906,13 @@ const Profession = (userId, currentReview) => {
                             keyboardType="numeric"
                           />
                         ) : (
-                          <Text style={{ color: 'black' }}>Net Worth: {platform.netWorth}</Text>
+                          <Text style={styleProfession.text}>Net Worth: {platform.netWorth}</Text>
                         )}
                       </ImageBackground>
                     </View>
                     <View style={styleProfession.professionContainer}>
                       <ImageBackground
-                        style={{
-                          width: responsiveWidth(45),
-                          height: responsiveHeight(5.5),
-                          marginBottom: responsiveHeight(1),
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}
+                        style={styleProfession.userProfile2}
                         source={Images.Medium_B_User_Profile}
                         resizeMode="stretch"
                       >
@@ -2205,7 +1924,7 @@ const Profession = (userId, currentReview) => {
                             keyboardType="numeric"
                           />
                         ) : (
-                          <Text style={{ color: 'black' }}>
+                          <Text style={styleProfession.text}>
                             Daily Salary: {platform.dailySalary}
                           </Text>
                         )}
@@ -2213,79 +1932,30 @@ const Profession = (userId, currentReview) => {
                     </View>
                   </View>
                 </View>
-                <View style={{ width: '100%' }}>
+                <View style={styleProfession.fullWidth}>
                   <Text
-                    style={{
-                      fontSize: 25,
-                      color: '#323232',
-                      fontWeight: 'bold',
-                      marginLeft: 10,
-                      textDecorationLine: 'underline',
-                    }}
+                    style={styleProfession.projectText}
                   >
                     Projects
                   </Text>
                 </View>
                 <ScrollView
                   horizontal
-                  contentContainerStyle={{ margin: 1 }}
-                  style={{ width: '100%', padding: responsiveWidth(1) }}
+                  contentContainerStyle={styleProfession.scrollBox2}
+                  style={styleProfession.scrollBox}
                 >
-                  {/* <View style={{ marginRight: responsiveWidth(2) }}>
-                    <TouchableOpacity onPress={() => openImagePicker(platform.platformPermanentId)} style={{ width: 130, height: 150, borderWidth: 1, backgroundColor: "#F5F5F5", }} >
-                      <Image source={Images.plus_icon} style={{ width: 80, height: 80, alignSelf: 'center', top: 29 }} />
-                    </TouchableOpacity>
-                    <Modal
-                      animationType="slide"
-                      transparent={true}
-                      visible={modalVisible}
-                      onRequestClose={() => {
-                        setModalVisible(!modalVisible);
-                      }}
-                    >
-                      <View style={styleProfession.modalView}>
-                        {selectedImage && (
-                          <Image source={{ uri: selectedImage.uri }} style={styleProfession.image} />
-                        )}
-                        <TextInput
-                          style={styleProfession.textInput}
-                          placeholder="Enter description"
-                          value={description}
-                          onChangeText={setDescription}
-                        />
-                        <TouchableOpacity
-                          style={styleProfession.uploadButton}
-                          onPress={uploadImage}
-                        >
-                          <Text style={styleProfession.textStyle}>Upload Image</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          style={styleProfession.cancelButton}
-                          onPress={() => setModalVisible(!modalVisible)}
-                        >
-                          <Text style={styleProfession.textStyle}>Cancel</Text>
-                        </TouchableOpacity>
-                      </View>
-                    </Modal>
-                  </View> */}
 
                   {platform.outputWebModelList.map((file, index) => (
                     <View
-                      style={{
-                        width: 130,
-                        height: 150,
-                        borderWidth: 1,
-                        backgroundColor: '#F5F5F5',
-                        marginRight: responsiveWidth(2),
-                      }}
+                      style={styleProfession.imgContainer}
                     >
                       <Image
                         key={index}
                         source={{ uri: file.filePath }}
-                        style={{ width: '100%', height: '100%' }}
+                        style={styleProfession.fullImg}
                         resizeMode="stretch"
                       />
-                      <View style={{ borderWidth: 1 }}>
+                      <View style={styleProfession.description}>
                         <Text style={styles.fileDescription}>{file.description}</Text>
                       </View>
                     </View>
@@ -2293,13 +1963,7 @@ const Profession = (userId, currentReview) => {
                 </ScrollView>
 
                 <View
-                  style={{
-                    borderBottomWidth: responsiveHeight(0.5),
-                    borderBottomColor: 'gray',
-                    width: responsiveWidth(100),
-                    marginTop: responsiveHeight(0.5),
-                    marginBottom: responsiveHeight(2),
-                  }}
+                  style={styleProfession.bottomView}
                 />
               </View>
             ))
@@ -2315,26 +1979,10 @@ const styleProfession = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  horizontalLine: {
-    borderBottomWidth: 6,
-    borderBottomColor: 'black',
-    marginVertical: 5, // Adjust the vertical margin as needed
-  },
-  editButton: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    textDecorationLine: 'underline',
-    alignSelf: 'flex-end',
-    paddingRight: responsiveWidth(3),
-    top: responsiveHeight(0.5),
-    color: 'black',
-  },
   downArrow: {
     width: 20,
     height: 20,
     marginRight: responsiveWidth(2),
-    // Add styles for your down arrow icon
   },
   bio_title_text: {
     fontWeight: 'bold',
@@ -2342,9 +1990,17 @@ const styleProfession = StyleSheet.create({
     color: 'black',
     marginLeft: responsiveWidth(2),
     fontFamily: 'Cochin',
-    // textDecorationLine: "underline",
-    //  borderWidth:1,
     width: responsiveWidth(70),
+  },
+  text: {
+    color: 'black'
+  },
+  scrollBox: {
+    width: '100%',
+    padding: responsiveWidth(1)
+  },
+  scrollBox2: {
+    margin: 1
   },
   bio_title: {
     flex: responsiveWidth(0.2),
@@ -2354,40 +2010,106 @@ const styleProfession = StyleSheet.create({
     marginTop: responsiveHeight(1),
     marginBottom: responsiveHeight(2),
   },
+  fullWidth: {
+    width: '100%'
+  },
+  projectText: {
+    fontSize: 25,
+    color: '#323232',
+    fontWeight: 'bold',
+    marginLeft: 10,
+    textDecorationLine: 'underline',
+  },
+  bottomView: {
+    borderBottomWidth: responsiveHeight(0.5),
+    borderBottomColor: 'gray',
+    width: responsiveWidth(100),
+    marginTop: responsiveHeight(0.5),
+    marginBottom: responsiveHeight(2),
+  },
   platformContainer: {
     flex: 1,
-
     alignItems: 'center',
   },
-  bottomLine: {
-    borderBottomWidth: 6,
-    borderBottomColor: 'red',
-    marginBottom: responsiveHeight(1),
+  userBox: {
+    flexDirection: 'row',
+    columnGap: responsiveWidth(3),
+    width: responsiveWidth(100),
+    padding: responsiveWidth(1),
+  },
+  userInnerContainer: {
+    width: responsiveHeight(19),
+    height: responsiveHeight(12),
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    top: responsiveHeight(1),
+  },
+  description: {
+    borderWidth: 1
+  },
+  userImage: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+  },
+  fullImg: {
+    width: '100%',
+    height: '80%'
   },
   platformName: {
     fontSize: 20,
     fontWeight: 'bold',
     color: 'black',
-
     textAlign: 'center',
   },
-  industriesContainer: {
-    marginLeft: responsiveWidth(2),
-    marginBottom: 5,
-  },
-  industry: {
-    fontWeight: 'bold',
-    color: 'black',
-  },
-  professionsContainer: {
-    //  marginLeft: responsiveWidth(2),
+  imgContainer: {
+    width: 130,
+    height: 150,
+    borderWidth: 1,
+    backgroundColor: '#F5F5F5',
+    marginRight: responsiveWidth(2),
   },
   professionContainer: {
     marginBottom: 5,
   },
+  userProfile2: {
+    width: responsiveWidth(45),
+    height: responsiveHeight(5.5),
+    marginBottom: responsiveHeight(1),
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  userProfileImg: {
+    width: responsiveWidth(53),
+    marginBottom: responsiveHeight(1),
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+  },
   profession: {
     fontWeight: 'bold',
     color: 'black',
+  },
+  subProfessionBox: {
+    flexDirection: 'row',
+    rowGap: 1,
+    width: responsiveWidth(52),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  subProfessionImg: {
+    width: responsiveWidth(30),
+    marginBottom: responsiveHeight(1),
+    padding: 2,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: responsiveHeight(5.5),
   },
   subProfession: {
     color: 'black',
@@ -2399,59 +2121,8 @@ const styleProfession = StyleSheet.create({
     textAlign: 'center',
     width: responsiveWidth(22),
   },
-  image: {
-    alignSelf: 'center',
-    width: 300,
-    height: 300,
-    // marginVertical: 16,
-  },
-  textInput: {
-    width: '100%',
-    padding: 8,
-    borderColor: '#ccc',
-    borderWidth: 1,
-    marginVertical: 8,
-  },
-  modalView: {
-    margin: 20,
-    backgroundColor: 'white',
-    borderRadius: 20,
-    padding: 35,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  uploadButton: {
-    backgroundColor: '#2196F3',
-    borderRadius: 20,
-    padding: 10,
-    elevation: 2,
-  },
-  cancelButton: {
-    backgroundColor: '#f44336',
-    borderRadius: 20,
-    padding: 10,
-    elevation: 2,
-    marginTop: 10,
-  },
-  textStyle: {
-    color: 'white',
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  bio_title: {
-    width: '100%',
-    flexDirection: 'row',
-    backgroundColor: '#d3d3d3', // Light gray background color
-    padding: responsiveWidth(4),
-    borderRadius: 8,
-    marginTop: responsiveHeight(1),
+  loadingText: {
+    textAlign: 'center'
   },
   bio_title_touchable: {
     flexDirection: 'row',
@@ -2459,58 +2130,12 @@ const styleProfession = StyleSheet.create({
     justifyContent: 'space-between',
     width: '100%',
   },
-  bio_title_text: {
-    fontWeight: 'bold',
-    fontSize: responsiveFontSize(2.2),
-    color: 'black',
-    fontFamily: 'Cochin',
-    width: responsiveWidth(70),
-  },
   downArrowContainer: {
     width: responsiveWidth(6),
     height: responsiveHeight(4),
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  downArrow: {
-    width: 20,
-    height: 20,
-  },
-  button: {
-    padding: 10,
-    backgroundColor: '#007BFF',
-    borderRadius: 5,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
-  },
-  modalContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  },
-  modalContent: {
-    width: '80%',
-    backgroundColor: '#fff',
-    padding: 20,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  modalTitle: {
-    fontSize: 18,
-    marginBottom: 20,
-  },
-  label: {
-    fontSize: 16,
-    marginVertical: 10,
-    color: 'black',
-  },
-  picker: {
-    width: '100%',
-    height: 50,
-  },
+  }
 });
 
 export default function UserProfileDetials({ route }) {
@@ -2549,26 +2174,26 @@ export default function UserProfileDetials({ route }) {
     const data = { userId: userId, userName: userName };
     console.log(data);
 
-    if (loginUserType == 'Public User' && CurrentUserType == 'Industry User' && currentReview < 5) {
+    if (loginUserType === 'Public User' && CurrentUserType === 'Industry User' && currentReview < 5) {
       console.log(2);
       navigation.navigate('ChatScreen', {
         data: data,
       });
-    } else if (loginUserType == 'Industry User' && parseFloat(loginReview).toFixed(1) > 5) {
+    } else if (loginUserType === 'Industry User' && parseFloat(loginReview).toFixed(1) > 5) {
       console.log(3);
       navigation.navigate('ChatScreen', {
         data: data,
       });
     } else if (
-      loginUserType == 'Industry User' &&
-      CurrentUserType == 'Industry User' &&
+      loginUserType === 'Industry User' &&
+      CurrentUserType === 'Industry User' &&
       parseFloat(loginReview).toFixed(1) > 5
     ) {
       console.log(4);
       navigation.navigate('ChatScreen', {
         data: data,
       });
-    } else if (loginUserType == 'Public User' && CurrentUserType == 'Public User') {
+    } else if (loginUserType === 'Public User' && CurrentUserType === 'Public User') {
       console.log(5);
       navigation.navigate('ChatScreen', {
         data: data,
@@ -2625,7 +2250,7 @@ export default function UserProfileDetials({ route }) {
 
   const handleFollow = async userId => {
     try {
-      senderId = await AsyncStorage.getItem('userId');
+      const senderId = await AsyncStorage.getItem('userId');
       console.log('userId for folloow post ', userId);
       const response = await privateAPI.post(`friendRequest/saveFriendRequest`, {
         followersRequestSenderId: senderId,
@@ -2640,9 +2265,9 @@ export default function UserProfileDetials({ route }) {
 
   const handleUnFollow = async userId => {
     try {
-      senderId = await AsyncStorage.getItem('userId');
+      const senderId = await AsyncStorage.getItem('userId');
 
-      console.log('userId for UNfollow post ', userId); // Check the value of userId
+      console.log('userId for UNfollow post ', userId);
       const response = await privateAPI.put(`friendRequest/updateFriendRequest`, {
         followersRequestSenderId: senderId,
         followersRequestReceiverId: userId,
@@ -2698,20 +2323,20 @@ export default function UserProfileDetials({ route }) {
     }
   };
 
-  const handleFormSubmit = () => {
-    // Validate form inputs
-    if (!projectName || !startDate || !endDate) {
-      alert('Please fill in all fields');
-      return;
-    }
-    console.log('Start Date:', startDate);
-    console.log('End Date:', endDate);
+  // const handleFormSubmit = () => {
+  //   // Validate form inputs
+  //   if (!projectName || !startDate || !endDate) {
+  //     Alert.alert('Please fill in all fields');
+  //     return;
+  //   }
+  //   console.log('Start Date:', startDate);
+  //   console.log('End Date:', endDate);
 
-    // Perform actions with form data
+  //   // Perform actions with form data
 
-    // Close the modal
-    setShowRequestModal(false);
-  };
+  //   // Close the modal
+  //   setShowRequestModal(false);
+  // };
 
   const handleFormCancel = () => {
     // Close the modal
@@ -2733,19 +2358,14 @@ export default function UserProfileDetials({ route }) {
   const saveBookingRequest = async () => {
     try {
       if (!projectName || !startDate || !endDate) {
-        alert('Please fill in all fields');
+        Alert.alert('Please fill in all fields');
         return;
       }
-      console.log('projectName', projectName);
-      console.log('Start Date:', startDate);
-      console.log('End Date:', endDate);
 
       const formattedStartDate = moment(startDate).format('DD-MM-YYYY');
       const formattedEndDate = moment(endDate).format('DD-MM-YYYY');
       const userIdLogin = await AsyncStorage.getItem('userId');
 
-      console.log('Start Date:', formattedStartDate);
-      console.log('End Date:', formattedEndDate);
 
       const response = await privateAPI.post('user/booking/saveBookingRequest', {
         currentUserId: userIdLogin,
@@ -2766,7 +2386,7 @@ export default function UserProfileDetials({ route }) {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.container}>
       <ScrollView>
         {ProfilePic(userId, userName, currentReview)}
 
@@ -2848,10 +2468,6 @@ export default function UserProfileDetials({ route }) {
             >
               {/* Replace with your icon images */}
               {index === 0 && (
-                // <Image
-                //   source={Images.hire}
-                //   style={styles.iconImage}
-                // />
                 <FastImage
                   source={Images.hireNew}
                   style={styles.iconImage}
@@ -2859,10 +2475,6 @@ export default function UserProfileDetials({ route }) {
                 />
               )}
               {index === 1 && (
-                // <Image
-                //   source={Images.remove}
-                //   style={styles.iconImage}
-                // />
                 <FastImage
                   source={Images.removeNew}
                   style={styles.iconImage}
@@ -2870,7 +2482,6 @@ export default function UserProfileDetials({ route }) {
                 />
               )}
               {index === 2 && (
-                // <Image source={Images.pin} style={styles.iconImage} />
                 <FastImage
                   source={Images.pin}
                   style={styles.iconImage}
@@ -2878,7 +2489,6 @@ export default function UserProfileDetials({ route }) {
                 />
               )}
               {index === 3 && (
-                // <Image source={Images.chat} style={styles.iconImage} />
                 <FastImage
                   source={Images.chatNew}
                   style={styles.iconImage}
@@ -2886,7 +2496,6 @@ export default function UserProfileDetials({ route }) {
                 />
               )}
               {index === 4 && (
-                // <Image source={Images.call} style={styles.iconImage} />
                 <FastImage
                   source={Images.call}
                   style={styles.iconImage}
@@ -2894,7 +2503,6 @@ export default function UserProfileDetials({ route }) {
                 />
               )}
               {index === 5 && (
-                // <Image source={Images.project} style={styles.iconImage} />
                 <FastImage
                   source={Images.projectNew}
                   style={styles.iconImage}
@@ -2923,7 +2531,6 @@ export default function UserProfileDetials({ route }) {
                 />
               )}
 
-              {/* Add more conditions for other icons */}
             </TouchableOpacity>
           ))}
         </View>
@@ -2941,6 +2548,9 @@ export default function UserProfileDetials({ route }) {
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1
+  },
   floatingButton: {
     position: 'absolute',
     bottom: 50,
@@ -2951,7 +2561,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 1, // Shadow for Android
+    elevation: 1,
   },
   modalContainer: {
     flex: 1,
@@ -2963,7 +2573,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 10,
     width: '80%',
-    elevation: 5, // Add elevation to create a shadow effect
+    elevation: 5,
   },
   calendarIcon: {
     width: 30,
@@ -2972,7 +2582,6 @@ const styles = StyleSheet.create({
   },
   dateText: {
     fontSize: 16,
-    // marginBottom: 10,
   },
   rowContainer: {
     flexDirection: 'row',
