@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
-import React, {  useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   FlatList,
@@ -15,7 +15,7 @@ import privateAPI from '../../api/privateAPI';
 import Loader from '../../components/shared/Loader';
 
 import { Entypo } from '@react-native-vector-icons/entypo';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { Images } from '../../constants/assetsImports';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 const Map = () => {

@@ -3,21 +3,14 @@ import CountryPicker from '@perttu/react-native-country-picker-modal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
   Alert,
   Platform,
-  Pressable,
-  ScrollView,
   StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  Switch
 } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import {
@@ -27,6 +20,8 @@ import {
 } from 'react-native-responsive-dimensions';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const indianStates = [
   'Andhra Pradesh',
@@ -357,7 +352,7 @@ const SellerForm = () => {
                   ]}
                 >
                   {isCompleted ? (
-                    <MaterialDesignIcons name="check" size={16} color="#fff" />
+                    <MaterialIcons name="check" size={16} color="#fff" />
                   ) : (
                     <Text style={styles.stepText}>{index + 1}</Text>
                   )}
@@ -453,7 +448,7 @@ const SellerForm = () => {
           <>
             <Pressable style={styles.inputBox} onPress={() => setCountryVisible(true)}>
               <Text style={styles.inputText}>{value?.name || 'Select Citizenship'}</Text>
-              <MaterialDesignIcons name="keyboard-arrow-down" size={24} color="black" />
+              <MaterialIcons name="keyboard-arrow-down" size={24} color="black" />
             </Pressable>
             <CountryPicker
               withFilter
@@ -486,7 +481,7 @@ const SellerForm = () => {
           <>
             <Pressable style={styles.inputBox} onPress={() => setPlaceOfBirth(true)}>
               <Text style={styles.inputText}>{value?.name || 'Select Country'}</Text>
-              <MaterialDesignIcons name="keyboard-arrow-down" size={24} color="black" />
+              <MaterialIcons name="keyboard-arrow-down" size={24} color="black" />
             </Pressable>
             <CountryPicker
               withFilter
@@ -550,10 +545,10 @@ const SellerForm = () => {
         {mediaFile && <View style={styles.imageContainer}>{renderItem()}</View>}
         <View style={styles.buttonContainer}>
           <TouchableOpacity onPress={openCamera} style={styles.iconWrapper}>
-            <MaterialDesignIcons name="camera-alt" size={30} color="#00A2E8" />
+            <MaterialIcons name="camera-alt" size={30} color="#00A2E8" />
           </TouchableOpacity>
           <TouchableOpacity onPress={selectFromGallery} style={styles.iconWrapper}>
-            <MaterialDesignIcons name="photo-library" size={30} color="#00A2E8" />
+            <MaterialIcons name="photo-library" size={30} color="#00A2E8" />
           </TouchableOpacity>
         </View>
       </View>
@@ -572,7 +567,7 @@ const SellerForm = () => {
           <>
             <Pressable style={styles.inputBox} onPress={() => setCountryIssued(true)}>
               <Text style={styles.inputText}>{value?.name || 'Select Country'}</Text>
-              <MaterialDesignIcons name="keyboard-arrow-down" size={24} color="black" />
+              <MaterialIcons name="keyboard-arrow-down" size={24} color="black" />
             </Pressable>
             <CountryPicker
               withFilter

@@ -6,7 +6,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import { useNavigation } from '@react-navigation/native';
-import Feather from '@react-native-vector-icons/feather';
+import { Feather } from '@react-native-vector-icons/feather';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const AuditionSetting = () => {
@@ -29,7 +29,7 @@ const AuditionSetting = () => {
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.option, {  }]}
+          style={[styles.option, {}]}
           onPress={() => navigation.navigate('AuditionRequest')}
         >
           <Text style={styles.optionText}>Request</Text>

@@ -3,10 +3,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, FlatList, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, FlatList, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -16,6 +16,7 @@ import TruncateText from '../../../src/components/TruncateText';
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const ShootingLocationList = ({ route }) => {
   const { selectedIndIds } = route.params;
@@ -61,7 +62,7 @@ const ShootingLocationList = ({ route }) => {
     };
 
     startAnimation();
-  }, []);
+  });
 
   const color = colorAnimation.interpolate({
     inputRange: [0, 1],
@@ -236,7 +237,7 @@ const ShootingLocationList = ({ route }) => {
       if (selectedIndIds) {
         fetchProperties();
       }
-    }, [selectedIndIds]),
+    }, [selectedIndIds, fetchProperties]),
   );
   const renderCard = item => {
     const isOutdoor = item.type === 'Outdoor Shooting Location';
@@ -310,7 +311,7 @@ const ShootingLocationList = ({ route }) => {
         >
           {/* 🔍 Search Bar */}
           <View style={styles.searchBar}>
-            <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
+            <MaterialIcons name="search" size={20} color="gray" style={styles.icon} />
             <TextInput
               style={[styles.input, { fontSize: 16 }]}
               placeholder="Search Locations"
@@ -468,9 +469,9 @@ const ShootingLocationsFullView = ({ route }) => {
   };
 
   const getFilteredLocations = () => {
-    if (!searchText.trim()) return locations;
+    if (!searchText.trim()) return props;
 
-    return locations.filter(
+    return props.filter(
       item =>
         item.title.toLowerCase().includes(searchText.toLowerCase()) ||
         item.price.toLowerCase().includes(searchText.toLowerCase()),
@@ -488,7 +489,7 @@ const ShootingLocationsFullView = ({ route }) => {
         }}
       >
         <View style={styles.searchBarfull}>
-          <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
+          <MaterialIcons name="search" size={20} color="gray" style={styles.icon} />
           <TextInput
             style={styles.input}
             placeholder="Search Locations"

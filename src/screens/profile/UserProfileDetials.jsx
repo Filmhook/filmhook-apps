@@ -29,7 +29,6 @@ const { width: screenWidth } = Dimensions.get('window');
 const { width, height } = Dimensions.get('window');
 // import ImageResizer from 'react-native-image-resizer';
 // import Sound from 'react-native-sound';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { Images } from '../../constants/assetsImports';
 
 const UserProfileDetials = () => {
@@ -570,7 +569,7 @@ const UserProfileDetials = () => {
             top: responsiveHeight(26),
           }}
         >
-          <MaterialDesignIcons name="camera" size={18} color="#fff" style={styles.cameraIconC} />
+          <MaterialIcons name="camera" size={18} color="#fff" style={styles.cameraIconC} />
         </TouchableOpacity>
 
         <View style={styles.profilPic}>
@@ -654,7 +653,7 @@ const UserProfileDetials = () => {
             alignItems: 'center',
           }}
         >
-          <MaterialDesignIcons name="camera" size={15} color="#fff" style={styles.cameraIcon} />
+          <MaterialIcons name="camera" size={15} color="#fff" style={styles.cameraIcon} />
         </TouchableOpacity>
         <View
           style={{
@@ -704,9 +703,6 @@ const UserProfileDetials = () => {
               }}
             >
               <Text style={styles.profile_name}>{userName}</Text>
-              {/* <TouchableOpacity onPress={editUserName}>
-                <MaterialDesignIcons name="edit" size={responsiveWidth(5)} color="#000" />
-              </TouchableOpacity> */}
             </View>
           )}
 

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useState } from 'react';
-import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 
 import {
   responsiveFontSize,
@@ -9,6 +9,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const ReviewForm = ({ propertyId }) => {
   const [rating, setRating] = useState(0);

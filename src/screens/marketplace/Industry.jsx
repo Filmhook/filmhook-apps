@@ -4,11 +4,7 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  StyleSheet
 } from 'react-native';
 
 // import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
@@ -21,6 +17,7 @@ import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import Feather from '@react-native-vector-icons/feather';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const India = ({ route }) => {
   const navigation = useNavigation();

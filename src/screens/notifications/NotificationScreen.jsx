@@ -1,4 +1,4 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import React, { useCallback, useState } from 'react';
 import {
@@ -69,7 +69,7 @@ const NotificationItem = ({
 
   const rightActions = () => (
     <TouchableOpacity style={styles.deleteButton} onPress={() => onDelete(item.id)}>
-      <MaterialDesignIcons name="trash" size={18} color="white" />
+      <MaterialIcons name="trash" size={18} color="white" />
     </TouchableOpacity>
   );
 
@@ -100,7 +100,7 @@ const NotificationItem = ({
                     justifyContent: 'center',
                   }}
                 >
-                  <MaterialDesignIcons name="exclamation-triangle" size={20} color="#D32F2F" />
+                  <MaterialIcons name="exclamation-triangle" size={20} color="#D32F2F" />
                 </View>
               ) : (
                 // 🧩 Case 2: Normal notification avatar
@@ -140,7 +140,7 @@ const NotificationItem = ({
                   { backgroundColor: getNotificationIcon(item.type).backgroundColor },
                 ]}
               >
-                <MaterialDesignIcons
+                <MaterialIcons
                   name={getNotificationIcon(item.type).name}
                   size={10}
                   color={getNotificationIcon(item.type).color}
@@ -158,7 +158,7 @@ const NotificationItem = ({
             item.adminReview != null && (
               <View style={styles.ratingBadge}>
                 <Text style={styles.ratingText}>{item.adminReview.toFixed(1)}</Text>
-                <MaterialDesignIcons name="star" size={10} color="gold" style={{ marginLeft: 2 }} />
+                <MaterialIcons name="star" size={10} color="gold" style={{ marginLeft: 2 }} />
               </View>
             )}
         </View>
@@ -185,7 +185,7 @@ const NotificationItem = ({
         </View>
 
         {multiSelectMode && (
-          <MaterialDesignIcons
+          <MaterialIcons
             name={isSelected ? 'check-circle' : 'circle'}
             size={18}
             color={isSelected ? '#00A2E8' : '#ccc'}
@@ -531,7 +531,7 @@ export default function NotificationScreen() {
         )}
 
         <TouchableOpacity onPress={() => setSearchOpen(!searchOpen)} style={styles.searchButton}>
-          <MaterialDesignIcons name="search" size={16} color="#fff" />
+          <MaterialIcons name="search" size={16} color="#fff" />
         </TouchableOpacity>
       </View>
 

@@ -3,11 +3,7 @@ import { useContext, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  StyleSheet
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -18,6 +14,25 @@ import { Images } from '../../constants/assetsImports';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import Feather from '@react-native-vector-icons/feather';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+
+const Country = ({ name, filePath, isSelected }) => (
+  <View style={styles.inputContainer}>
+    <View style={styles.countryRow}>
+      <FastImage
+        source={{ uri: filePath }}
+        style={styles.countryImage}
+        resizeMode={FastImage.resizeMode.contain}
+      />
+      <Text style={styles.title}>{name}</Text>
+    </View>
+    {isSelected && (
+      <View style={styles.checkmarkContainer}>
+        <FastImage source={Images.greenTickmark_FilmHook} style={styles.checkmark} />
+      </View>
+    )}
+  </View>
+);
 
 const CountryPage = ({ navigation }) => {
   const [countries, setCountries] = useState([]);
@@ -69,24 +84,6 @@ const CountryPage = ({ navigation }) => {
       setSelectedItems(updatedSelectedItems);
     }
   };
-
-  const Country = ({ name, filePath, isSelected }) => (
-    <View style={styles.inputContainer}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <FastImage
-          source={{ uri: filePath }}
-          style={styles.countryImage}
-          resizeMode={FastImage.resizeMode.contain}
-        />
-        <Text style={styles.title}>{name}</Text>
-      </View>
-      {isSelected && (
-        <View style={{ width: 30, height: 30 }}>
-          <FastImage source={Images.greenTickmark_FilmHook} style={styles.checkmark} />
-        </View>
-      )}
-    </View>
-  );
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
@@ -219,6 +216,14 @@ const styles = StyleSheet.create({
     height: responsiveHeight(6.5),
     width: responsiveWidth(12),
     borderRadius: responsiveWidth(30),
+  },
+  countryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  checkmarkContainer: {
+    width: 30,
+    height: 30,
   },
   checkmark: {
     width: '100%',

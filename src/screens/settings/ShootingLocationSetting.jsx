@@ -1,4 +1,4 @@
-import { StyleSheet} from 'react-native';
+import { StyleSheet } from 'react-native';
 import React, { useContext } from 'react';
 import {
   responsiveFontSize,
@@ -7,7 +7,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import { useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import Feather from '@react-native-vector-icons/feather';
+import { Feather } from '@react-native-vector-icons/feather';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const ShootingLocationSetting = () => {

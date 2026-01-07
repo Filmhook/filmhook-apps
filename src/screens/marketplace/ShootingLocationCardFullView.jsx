@@ -8,13 +8,8 @@ import {
   Image,
   Linking,
   Modal,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   ToastAndroid,
-  TouchableOpacity,
-  View,
 } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import FastImage from '@d11/react-native-fast-image';
@@ -31,6 +26,7 @@ import { shootingLocationServices } from '../../../src/hooks/services';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 // const { width } = Dimensions.get('window');
 

@@ -7,12 +7,7 @@ import {
   Image,
   ImageBackground,
   Linking,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  StyleSheet
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -23,6 +18,24 @@ import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+
+const DotIndicator = ({ filePath, currentIndex }) => (
+  <View style={style.dotContainer}>
+    {filePath.map((_, index) => (
+      <View
+        key={index}
+        style={[
+          style.dot,
+          {
+            backgroundColor: currentIndex === index ? 'blue' : 'gray',
+          },
+        ]}
+      />
+    ))}
+  </View>
+);
+
 const FullviewBuy = ({ route }) => {
   const { backgroundColor, color } = useContext(ThemeContext);
   const {
@@ -54,17 +67,6 @@ const FullviewBuy = ({ route }) => {
     url,
     userName,
     userPic,
-  );
-
-  const DotIndicator = () => (
-    <View style={style.dotContainer}>
-      {filePath.map((_, index) => (
-        <View
-          key={index}
-          style={[style.dot, { backgroundColor: currentIndex === index ? 'blue' : 'gray' }]}
-        />
-      ))}
-    </View>
   );
 
   const handleLink = () => {

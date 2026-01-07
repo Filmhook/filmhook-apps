@@ -1,7 +1,7 @@
 import FastImage from '@d11/react-native-fast-image';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Checkbox } from 'react-native-paper';
 import {
   responsiveFontSize,
@@ -10,6 +10,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import { Images } from '../../constants/assetsImports';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const categories = {
   1: [

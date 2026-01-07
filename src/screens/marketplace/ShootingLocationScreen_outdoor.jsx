@@ -4,11 +4,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
+  StyleSheet
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -19,6 +15,7 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 
 import privateAPI from '../../api/privateAPI';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const ShootingLocationScreen_outdoor = () => {
   const [selectedService, setSelectedService] = useState(false);
@@ -85,7 +82,6 @@ const ShootingLocationScreen_outdoor = () => {
     <View style={styles.serviceContainer}>
       <View style={[styles.itemContainer, { backgroundColor }]}>
         <View style={styles.textContainer}>
-          <Text style={[styles.title, { color }]}>{item.name}</Text>
           <Text style={[styles.description, { color }]}>{item.description}</Text>
         </View>
         <TouchableOpacity

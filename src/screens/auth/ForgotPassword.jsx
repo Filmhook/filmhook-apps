@@ -8,13 +8,8 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  View
+  TouchableWithoutFeedback
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -24,6 +19,7 @@ import {
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 export default function Forgetpass() {
   const navigation = useNavigation();

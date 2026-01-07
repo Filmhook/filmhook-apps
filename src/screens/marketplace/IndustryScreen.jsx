@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View, StyleSheet, ImageBackground } from 'react-native';
+import { StyleSheet, ImageBackground } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -10,6 +10,7 @@ import privateAPI from '../../api/privateAPI';
 import FastImage from '@d11/react-native-fast-image';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from '../../constants/assetsImports';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 const IndustryScreen = ({ route }) => {
   const { selectedIndIds, selectedIds } = route.params;

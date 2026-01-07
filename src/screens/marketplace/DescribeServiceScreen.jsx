@@ -1,4 +1,4 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -6,10 +6,7 @@ import {
   Dimensions,
   FlatList,
   ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+  StyleSheet
 } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import RNPickerSelect from 'react-native-picker-select';
@@ -18,6 +15,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setEntireStepData } from '../../state/redux/formSlice';
 import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 const labels = [
   'Property Information',
@@ -456,7 +454,7 @@ const DescribeServiceScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature(feature)}
           >
-            <MaterialDesignIcons
+            <MaterialIcons
               name={selectedFeatures.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -494,7 +492,7 @@ const DescribeServiceScreen = ({ navigation }) => {
                     style={styles.styleText}
                     onPress={() => toggleStyle(group.category, style)}
                   >
-                    <MaterialDesignIcons
+                    <MaterialIcons
                       name={isSelected ? 'check-box' : 'check-box-outline-blank'}
                       size={24}
                       color="#00A2E8"

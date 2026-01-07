@@ -2,7 +2,6 @@ import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Feather from '@react-native-vector-icons/feather';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -36,6 +35,7 @@ import { usePostStore } from '../../state/zustand/usePostStore';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId, pickImage } from '../../utils/utils';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const Postcontainer = ({ route }) => {
   const {
@@ -635,7 +635,7 @@ const Postcontainer = ({ route }) => {
                   onEnd={() => setPlayingVideoIndex(null)}
                 />
                 <View style={styles.playIconContainer}>
-                  <MaterialDesignIcons name="pause-circle-outline" size={50} color="#fff" />
+                  <MaterialIcons name="pause-circle-outline" size={50} color="#fff" />
                 </View>
               </>
             ) : (
@@ -652,7 +652,7 @@ const Postcontainer = ({ route }) => {
                   </View>
                 )}
                 <View style={styles.playIconContainer}>
-                  <MaterialDesignIcons name="play-circle-outline" size={50} color="#fff" />
+                  <MaterialIcons name="play-circle-outline" size={50} color="#fff" />
                 </View>
               </>
             )}

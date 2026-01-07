@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView } from 'react-native';
+import { StyleSheet, Modal } from 'react-native';
 import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const HotelHighlights = () => {
   const [modalVisible, setModalVisible] = useState(false);

@@ -3,17 +3,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Dimensions,
   FlatList,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+  StyleSheet
 } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import RNPickerSelect from 'react-native-picker-select';
 import { responsiveWidth } from 'react-native-responsive-dimensions';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
+import { nextStep, setStep } from '../../state/redux/stepSlice';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 const labels = [
   'Property Information',
   'Listing Summary',

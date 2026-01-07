@@ -22,9 +22,9 @@ import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 
 import { Picker } from '@react-native-picker/picker';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const ProjectDetailsForm = () => {
@@ -3394,14 +3394,14 @@ const ProjectDetailsForm = () => {
             }}
           >
             <View style={styles.billIcon}>
-              <MaterialDesignIcons name="receipt" size={24} color="#666" />
+              <MaterialIcons name="receipt" size={24} color="#666" />
             </View>
             <View>
               <Text style={styles.headerTitle}>Bill summary</Text>
               <Text style={styles.headerSubtitle}>Incl. all taxes & charges</Text>
             </View>
             <TouchableOpacity onPress={() => setShowSummaryModal(false)} style={styles.closeButton}>
-              <MaterialDesignIcons name="keyboard-arrow-up" size={24} color="#666" />
+              <MaterialIcons name="keyboard-arrow-up" size={24} color="#666" />
             </TouchableOpacity>
             {loading ? (
               <ActivityIndicator size="large" color="#007AFF" />

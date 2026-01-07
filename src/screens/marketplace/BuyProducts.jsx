@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext } from 'react';
-import { View, Text, Image, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
+import { Image, FlatList, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -10,6 +10,7 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 const BuyProducts = ({ responseData, onLikeUpdate }) => {
   const navigation = useNavigation();

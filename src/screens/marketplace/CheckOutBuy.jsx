@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import RazorpayCheckout from 'react-native-razorpay';
 
 // import {key_id,key_secret} from '@env'
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const CheckOutBuy = ({ route, navigation }) => {
   const { BuycartItems, totalBuyCost } = route.params;
@@ -64,11 +65,8 @@ const CheckOutBuy = ({ route, navigation }) => {
           totalBuyCost,
           address: { ...BuyerAddressFields },
           paymentId, // Add paymentId to the invoice
-          // Add more details if needed, like user details, invoice number, etc.
         };
 
-        console.log('Generated Invoice:', invoice);
-        // Here you can further process the invoice, such as sending it via email or generating a PDF
       };
       const orderId = generateOrderId();
 

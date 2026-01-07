@@ -1,5 +1,4 @@
 import { Feather } from '@react-native-vector-icons/feather';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
 import {
@@ -21,6 +20,7 @@ import RNFS from 'react-native-fs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Images } from '../../constants/assetsImports';
 import { ChatServices } from '../../hooks/services';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const AllUserList = () => {
   const [users, setUsers] = useState([]);
@@ -267,7 +267,7 @@ const AllUserList = () => {
                 />
                 {searchQuery.length > 0 && (
                   <TouchableOpacity onPress={() => handleSearch('')}>
-                    <MaterialDesignIcons name="close" size={20} color="#666" />
+                    <MaterialIcons name="close" size={20} color="#666" />
                   </TouchableOpacity>
                 )}
               </View>
@@ -358,7 +358,7 @@ const AllUserList = () => {
               {!sent ? (
                 <ActivityIndicator size="small" color="#00a2e8" />
               ) : (
-                <MaterialDesignIcons name="send" color="#00a2e8" size={25} />
+                <MaterialIcons name="send" color="#00a2e8" size={25} />
               )}
             </TouchableOpacity>
           </View>

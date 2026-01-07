@@ -1,17 +1,12 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useContext, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   FlatList,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  StyleSheet
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -21,6 +16,8 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const JobPost = ({ professionName, image, isSelected }) => (
   <View style={styles.inputContainer}>
@@ -122,7 +119,7 @@ const Timeline = ({ route }) => {
             value={search}
             onChangeText={text => setSearch(text)}
           />
-          <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
+          <MaterialIcons name="search" size={20} color="gray" style={styles.icon} />
         </View>
         <View style={styles.buttonOverlay}>
           <TouchableOpacity

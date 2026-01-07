@@ -1,12 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  View,
-  Text,
   FlatList,
   StyleSheet,
-  TouchableOpacity,
-  ScrollView,
   ActivityIndicator,
 } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -15,12 +11,12 @@ import {
   responsiveHeight,
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
-
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import privateAPI from '../../api/privateAPI';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 const FavoriteDetails = () => {
   const [locations, setLocations] = useState([]);
 
@@ -37,14 +33,13 @@ const FavoriteDetails = () => {
         return;
       }
 
-      const response = await privateAPI.post(`/api/shooting-location/addLike`, null, {
+       await privateAPI.post(`/api/shooting-location/addLike`, null, {
         params: {
           propertyId,
           userId,
         },
       });
 
-      console.log('✅ Like successful:', response.data);
 
       // Toggle like/unlike
       setLikedItems(prev => ({
@@ -245,16 +240,6 @@ const FavoriteDetails = () => {
             {/* Industry Header */}
             <View style={styles.headerRow}>
               <Text style={[styles.sectionTitle, { color: textColor }]}>{industryName}</Text>
-              {/* <TouchableOpacity
-          onPress={() =>
-            navigation.navigate('ShootingLocationsFullView', {
-              industryName,
-              props,
-            })
-          }
-        >
-          <Text style={styles.seeAll}>See All</Text>
-        </TouchableOpacity> */}
             </View>
 
             {/* Indoor */}

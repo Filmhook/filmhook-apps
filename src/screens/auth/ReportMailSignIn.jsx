@@ -1,4 +1,4 @@
-import { Image, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
   responsiveFontSize,
@@ -11,6 +11,7 @@ import { Linking } from 'react-native';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from '../../constants/assetsImports';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ScrollView, Text, TextInput, View } from '../../components/themed';
 
 const ReportMailSignIn = () => {
   const [data, setData] = useState('');

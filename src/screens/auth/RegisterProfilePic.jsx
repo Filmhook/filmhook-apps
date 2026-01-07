@@ -2,13 +2,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import messaging from '@react-native-firebase/messaging';
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import { Alert, Image, Platform, ScrollView, StyleSheet, Text, ToastAndroid, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, Platform, StyleSheet, ToastAndroid } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import Feather from '@react-native-vector-icons/feather';
+import { Feather } from '@react-native-vector-icons/feather';
 import { Images } from '../../constants/assetsImports';
 import PublicAPI from '../../api/publicAPI';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const RegisterProfilePic = ({ route }) => {
     const {

@@ -5,12 +5,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Alert,
   Image,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  StyleSheet
 } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import RadioGroup from 'react-native-radio-buttons-group';
@@ -20,6 +15,7 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 // import styles from 'react-native-gifted-chat/src/styles';
 
 export default function PostProdcuts() {

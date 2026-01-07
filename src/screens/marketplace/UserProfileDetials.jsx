@@ -13,12 +13,7 @@ import {
   Image,
   ImageBackground,
   Modal,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -31,6 +26,7 @@ import { Images } from '../../constants/assetsImports';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { getStyleBuilder } from 'react-native-reanimated/lib/typescript/css/native';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const ProfilePic = (userId, userName, currentReview) => {
   const [filePaths, setFilePaths] = useState([]);

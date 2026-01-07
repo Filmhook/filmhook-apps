@@ -1,8 +1,9 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { responsiveFontSize, responsiveHeight } from 'react-native-responsive-dimensions';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const options = [
   { id: 1, value: 'Camera Equipment' },

@@ -1,13 +1,13 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import privateAPI from '../../api/privateAPI';
 import { updateStepField } from '../../state/redux/formSlice';
 import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
 import { ThemeContext } from '../../theme/ThemeProvider';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 const labels = [
   'Agree',
@@ -139,7 +139,7 @@ const ShootingLocationPostNew = () => {
               <Text style={[styles.title, { color }]}>{item.name}</Text>
               <Text style={[styles.description, { color }]}>{item.description}</Text>
             </View>
-            <MaterialDesignIcons name="chevron-forward" size={25} color={color} style={styles.arrowIcon} />
+            <MaterialIcons name="chevron-forward" size={25} color={color} style={styles.arrowIcon} />
           </TouchableOpacity>
         ))}
       </View>

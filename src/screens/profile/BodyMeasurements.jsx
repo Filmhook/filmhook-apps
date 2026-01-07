@@ -1,7 +1,7 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Picker } from '@react-native-picker/picker';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
 import { useEffect, useState } from 'react';
 import {
   Alert,
@@ -23,8 +23,6 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { getUserId } from '../../utils/utils';
-import FontAwesome5 from '@react-native-vector-icons/fontawesome5';
-import FontAwesome from '@react-native-vector-icons/fontawesome';
 const InfoRow = ({ label, children }) => (
   <View
     style={{
@@ -468,7 +466,7 @@ const BodyMeasurement = ({ userId }) => {
                           },
                         }}
                         useNativeAndroidPickerStyle={false}
-                        MaterialDesignIcons={() => (
+                        MaterialIcons={() => (
                           <View
                             style={{
                               backgroundColor: 'transparent',

@@ -1,9 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
   StyleSheet,
-  ScrollView,
   Alert,
   Modal,
   Dimensions,
@@ -23,6 +20,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { setEntireStepData } from '../../state/redux/formSlice';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ScrollView, Text, View } from '../../components/themed';
 const labels = [
   'Property Information',
   'Property Overview Tab',

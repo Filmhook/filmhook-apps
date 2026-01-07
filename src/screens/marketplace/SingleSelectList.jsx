@@ -1,10 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState, useRef, useContext } from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
@@ -18,6 +14,7 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 import { useRoute } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
 import { updateStepField } from '../../state/redux/formSlice';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 const labels = [
   'Agree',
   'Shooting Property',
@@ -34,7 +31,6 @@ const labels = [
   'Post',
   'Done',
 ];
-//"SingleSelectList","SingleSelectList","SingleSelectList","SingleSelectList","SingleSelectList","SingleSelectList",
 const customStyles = {
   stepIndicatorSize: 30,
   currentStepIndicatorSize: 35,

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, View, Alert, StyleSheet } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
 import privateAPI from '../../api/privateAPI';
+import { View } from '../../components/themed';
 // import styles from 'react-native-gifted-chat/src/styles';
 
 const PayUScreen = ({ route, navigation }) => {

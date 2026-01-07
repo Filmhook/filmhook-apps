@@ -1,9 +1,6 @@
 import React, { useEffect, useRef, useContext } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
+  StyleSheet
 } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
@@ -12,6 +9,7 @@ import { setStep } from '../../state/redux/stepSlice';
 import { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 // const STEP_WIDTH = 100;
 // const StepItem = ({ label, index, isCurrent, isFinished, isLast }) => {

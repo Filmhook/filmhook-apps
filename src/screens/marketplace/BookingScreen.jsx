@@ -1,7 +1,8 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 const BookingScreen = () => {
   const [selectedOptions, setSelectedOptions] = useState([]);
@@ -11,8 +12,8 @@ const BookingScreen = () => {
     setSelectedOptions(
       prevSelected =>
         prevSelected.includes(option)
-          ? prevSelected.filter(item => item !== option) 
-          : [...prevSelected, option], 
+          ? prevSelected.filter(item => item !== option)
+          : [...prevSelected, option],
     );
   };
 
@@ -40,7 +41,7 @@ const BookingScreen = () => {
         ]}
         onPress={() => toggleOption('entire_place')}
       >
-        <MaterialDesignIcons name="home" size={30} color="black" style={styles.icon} />
+        <MaterialIcons name="home" size={30} color="black" style={styles.icon} />
         <View style={styles.textContainer}>
           <Text style={styles.optionTitle}>Entire place</Text>
           <Text style={styles.optionDescription}>
@@ -49,7 +50,7 @@ const BookingScreen = () => {
           </Text>
         </View>
         {selectedOptions.includes('entire_place') && (
-          <MaterialDesignIcons name="check-circle" size={24} color="blue" style={styles.checkIcon} />
+          <MaterialIcons name="check-circle" size={24} color="blue" style={styles.checkIcon} />
         )}
       </TouchableOpacity>
 
@@ -61,7 +62,7 @@ const BookingScreen = () => {
         ]}
         onPress={() => toggleOption('private_room')}
       >
-        <MaterialDesignIcons name="meeting-room" size={30} color="black" style={styles.icon} />
+        <MaterialIcons name="meeting-room" size={30} color="black" style={styles.icon} />
         <View style={styles.textContainer}>
           <Text style={styles.optionTitle}>A private room</Text>
           <Text style={styles.optionDescription}>
@@ -70,7 +71,7 @@ const BookingScreen = () => {
           </Text>
         </View>
         {selectedOptions.includes('private_room') && (
-          <MaterialDesignIcons name="check-circle" size={24} color="blue" style={styles.checkIcon} />
+          <MaterialIcons name="check-circle" size={24} color="blue" style={styles.checkIcon} />
         )}
       </TouchableOpacity>
 
@@ -78,7 +79,7 @@ const BookingScreen = () => {
       <TouchableOpacity
         style={[
           styles.continueButton,
-          selectedOptions.length === 0 && { backgroundColor: '#ccc' },
+          selectedOptions.length === 0 && styles.continueBtn,
         ]}
         disabled={selectedOptions.length === 0}
         onPress={handleContinue}
@@ -109,6 +110,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginBottom: 15,
     position: 'relative',
+  },
+  continueBtn: {
+    color: '#ccc'
   },
   selectedOption: {
     borderColor: 'blue',

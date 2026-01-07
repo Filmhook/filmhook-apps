@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, Image } from 'react-native';
+import { FlatList, Image, StyleSheet } from 'react-native';
+import { Text, TouchableOpacity, View } from '../../components/themed';
+// import styles from 'react-native-gifted-chat/src/styles';
 
 const CartRental = ({ route, navigation }) => {
   const { cartRentalItems } = route.params;
@@ -102,31 +104,31 @@ const CartRental = ({ route, navigation }) => {
 
     return (
       <View
-        style={{ flexDirection: 'row', padding: 10, borderBottomWidth: 1, borderColor: '#ddd' }}
+        style={styles.container}
       >
         {/* Product Details */}
-        <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5 }}>
+        <View style={styles.box2}>
+          <View style={styles.headerContainer}>
             <Image
               source={{ uri: item.data.CompanyLogo }}
-              style={{ width: 30, height: 30, marginRight: 10 }}
+              style={styles.headerImg}
             />
-            <Text style={{ fontSize: 16, fontWeight: 'bold' }}>{item.data.Company_Name}</Text>
+            <Text style={styles.companyName}>{item.data.Company_Name}</Text>
           </View>
-          <Text style={{ fontSize: 16, fontWeight: 'bold' }}>{item.data.Product_Name}</Text>
+          <Text style={styles.companyName}>{item.data.Product_Name}</Text>
           <Text>Condition: {item.data.ProductCondition}</Text>
           <Text>{item.data.Product_Description}</Text>
           <Text>Price per Day: INR {item.data.Price}</Text>
           {/* Quantity and Total Price */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 20 }}>
+          <View style={styles.minusBox}>
             <TouchableOpacity onPress={() => decreaseQuantity(item.id)}>
-              <Text style={{ paddingHorizontal: 10, color: 'blue' }}>-</Text>
+              <Text style={styles.plusIcon}>-</Text>
             </TouchableOpacity>
             <Text>{item.quantity}</Text>
             <TouchableOpacity onPress={() => increaseQuantity(item.id)}>
-              <Text style={{ paddingHorizontal: 10, color: 'blue' }}>+</Text>
+              <Text style={styles.plusIcon}>+</Text>
             </TouchableOpacity>
-            <View style={{ flexDirection: 'column' }}>
+            <View style={styles.priceBox}>
               <Text>{`Total Price: ${item.totalPrice}`}</Text>
               <Text>{`Total Quantity: ${item.quantity}`}</Text>
             </View>
@@ -134,11 +136,11 @@ const CartRental = ({ route, navigation }) => {
         </View>
 
         {/* Product Image */}
-        <View style={{ bottom: 0, right: 50, top: 20 }}>
+        <View style={styles.productBox}>
           {item.data.ProductImage && (
             <Image
               source={{ uri: item.data.ProductImage }}
-              style={{ width: 100, height: 100 }}
+              style={styles.fullImg}
               resizeMode="contain"
             />
           )}
@@ -150,17 +152,17 @@ const CartRental = ({ route, navigation }) => {
   return (
     <>
       <View>
-        <Text style={{ fontSize: 18, fontWeight: 'bold', alignSelf: 'center', marginTop: 10 }}>
+        <Text style={styles.cartText} >
           Cart Items
         </Text>
         <FlatList
           data={items}
           renderItem={renderCartItem}
-          keyExtractor={(item, index) => index.toString()} 
+          keyExtractor={(item, index) => index.toString()}
         />
       </View>
       <View>
-        <TouchableOpacity onPress={checkout} style={{ marginTop: 10, alignSelf: 'center' }}>
+        <TouchableOpacity onPress={checkout} style={styles.checkoutBox}>
           <Text>Checkout</Text>
         </TouchableOpacity>
       </View>
@@ -169,3 +171,60 @@ const CartRental = ({ route, navigation }) => {
 };
 
 export default CartRental;
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    padding: 10,
+    borderBottomWidth: 1,
+    borderColor: '#ddd'
+  },
+  box2: {
+    flex: 1
+  },
+  headerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 5
+  },
+  headerImg: {
+    width: 30,
+    height: 30,
+    marginRight: 10
+  },
+  companyName: {
+    fontSize: 16,
+    fontWeight: 'bold'
+  },
+  plusIcon: {
+    paddingHorizontal: 10,
+    color: 'blue'
+  },
+  fullImg: {
+    width: 100,
+    height: 100
+  },
+  productBox: {
+    bottom: 0,
+    right: 50,
+    op: 20
+  },
+  cartText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    alignSelf: 'center',
+    marginTop: 10
+  },
+  checkoutBox: {
+    marginTop: 10,
+    alignSelf: 'center'
+  },
+  minusBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 20
+  },
+  priceBox: {
+    flexDirection: 'column'
+  }
+})

@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, Image, StyleSheet } from 'react-native';
+import { FlatList, Image, StyleSheet } from 'react-native';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 const CartBuy = ({ route, navigation }) => {
   const { BuycartItems } = route.params;

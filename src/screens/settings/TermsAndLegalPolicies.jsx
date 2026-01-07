@@ -6,7 +6,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import { useNavigation } from '@react-navigation/native';
-import Feather from '@react-native-vector-icons/feather';
+import { Feather } from '@react-native-vector-icons/feather';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 const TermsAndLegalPolicies = () => {
   const navigation = useNavigation();
@@ -70,112 +70,112 @@ const TermsAndLegalPolicies = () => {
             Terms & Condition
           </Text>
           <View
-          style={styles.privacyArrow}
+            style={styles.privacyArrow}
           >
             <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-        style={styles.privacyDiv}
+          style={styles.privacyDiv}
           onPress={() => navigation.navigate('CookiesPolicy')}
         >
           <Text
-          style={styles.termsText}
+            style={styles.termsText}
           >
             Cookies Policy
           </Text>
           <View
-          style={styles.privacyArrow}
+            style={styles.privacyArrow}
           >
             <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-        style={styles.privacyDiv} 
+          style={styles.privacyDiv}
           onPress={() => navigation.navigate('TermsofUse')}
         >
           <Text
-          style={styles.termsText}
+            style={styles.termsText}
           >
             Terms of Use
           </Text>
           <View
-          style={styles.privacyArrow}
+            style={styles.privacyArrow}
           >
             <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
 
         <TouchableOpacity
-        style={styles.privacyDiv}
+          style={styles.privacyDiv}
         >
           <Text
-          style={styles.termsText}
+            style={styles.termsText}
             onPress={() => navigation.navigate('Termsofservice')}
           >
             Terms of Service
           </Text>
           <View
-          style={styles.privacyArrow}
+            style={styles.privacyArrow}
           >
             <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-        style={styles.privacyDiv}
+          style={styles.privacyDiv}
           onPress={() => navigation.navigate('MarketTermCondition')}
         >
           <Text
-          style={styles.termsText}
+            style={styles.termsText}
           >
             Market Terms & Condition
           </Text>
           <View
-          style={styles.privacyArrow}
+            style={styles.privacyArrow}
           >
             <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-        style={styles.privacyDiv}
+          style={styles.privacyDiv}
           onPress={() => navigation.navigate('ShootingLocationRentalTerms')}
         >
           <Text
-          style={styles.privacyText}
+            style={styles.privacyText}
           >
             Shooting Location Terms & Condition
           </Text>
           <View
-          style={styles.privacyArrow}
+            style={styles.privacyArrow}
           >
             <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-        style={styles.privacyDiv}
+          style={styles.privacyDiv}
           onPress={() => navigation.navigate('PromotionTerms')}
         >
           <Text
-          style={styles.privacyText}
+            style={styles.privacyText}
           >
             Promotion Terms & Condition
           </Text>
           <View
-          style={styles.privacyArrow}
+            style={styles.privacyArrow}
           >
             <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-        style={styles.privacyDiv}
+          style={styles.privacyDiv}
         >
           <Text
-          style={styles.termsText}
+            style={styles.termsText}
           >
             Audition Terms & Condition
           </Text>
           <View
-          style={styles.privacyArrow}
+            style={styles.privacyArrow}
           >
             <Feather name="chevron-right" color="white" size={30} />
           </View>

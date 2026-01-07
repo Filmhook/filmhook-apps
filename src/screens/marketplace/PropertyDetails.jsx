@@ -1,14 +1,9 @@
 import React, { useState, useEffect, useRef, useContext } from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
   StyleSheet,
   FlatList,
   Alert,
   ActivityIndicator,
-  Pressable,
 } from 'react-native';
 // import Carousel from 'react-native-snap-carousel';
 import { Dimensions } from 'react-native';
@@ -28,6 +23,7 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import privateAPI from '../../api/privateAPI';
+import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 // import axios from 'axios';
 const labels = [
   'Property Information',

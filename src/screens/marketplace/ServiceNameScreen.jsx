@@ -6,12 +6,7 @@ import {
   Dimensions,
   FlatList,
   Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View
+  StyleSheet
 } from 'react-native';
 import { HelperText, TextInput, Title } from 'react-native-paper';
 import RNPickerSelect from 'react-native-picker-select';
@@ -24,6 +19,7 @@ import { setEntireStepData } from '../../state/redux/formSlice';
 import { setStep } from '../../state/redux/stepSlice';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 const labels = [
   'Property Information',
   'Property Overview Tab',

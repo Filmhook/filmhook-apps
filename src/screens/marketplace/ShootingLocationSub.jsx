@@ -4,12 +4,7 @@ import {
   Dimensions,
   ImageBackground,
   Linking,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
+  StyleSheet
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -19,11 +14,12 @@ import {
 // import Carousel from 'react-native-snap-carousel';
 import FastImage from '@d11/react-native-fast-image';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 const { width: screenWidth } = Dimensions.get('window');
 
 const DetailsScreen = ({ route }) => {
@@ -185,18 +181,18 @@ const DetailsScreen = ({ route }) => {
 
       <View style={styles.dateSelection}>
         <TouchableOpacity onPress={() => setShowStartDatePicker(true)} style={styles.dateButton}>
-          <MaterialDesignIcons name="calendar-outline" size={20} color="blue" style={styles.icon} />
+          <MaterialIcons name="calendar-outline" size={20} color="blue" style={styles.icon} />
           <Text style={styles.dateText}>{startDates || 'Select Start Date'}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => setShowEndDatePicker(true)} style={styles.dateButton}>
-          <MaterialDesignIcons name="calendar-outline" size={20} color="blue" style={styles.icon} />
+          <MaterialIcons name="calendar-outline" size={20} color="blue" style={styles.icon} />
           <Text style={styles.dateText}>{endDates || 'Select End Date'}</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.inputContainer}>
         <View style={styles.messageHeader}>
-          <MaterialDesignIcons name="chatbubble-outline" size={responsiveFontSize(3)} color="black" />
+          <MaterialIcons name="chatbubble-outline" size={responsiveFontSize(3)} color="black" />
           <Text style={styles.messageHeaderText}>Send Owner a message</Text>
         </View>
         <TextInput

@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import React from 'react';
 import {
   responsiveFontSize,
@@ -9,6 +9,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Images } from '../../constants/assetsImports';
+import { ScrollView, Text, View } from '../../components/themed';
 
 const WelcomeMarket = () => {
   const navigation = useNavigation();

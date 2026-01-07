@@ -31,9 +31,7 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import Video from 'react-native-video';
 import EmojiPicker from 'rn-emoji-keyboard';
 import { ChatServices } from '../../hooks/services';
@@ -48,6 +46,7 @@ import { NativeModules } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Feather } from '@react-native-vector-icons/feather';
 import { Images } from '../../constants/assetsImports';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const ChatScreen = () => {
   const navigation = useNavigation();
@@ -1523,7 +1522,7 @@ const ChatScreen = () => {
                     {isSending || mediaLoading ? (
                       <ActivityIndicator size="small" color="#000" />
                     ) : (
-                      <MaterialDesignIcons name="send" size={24} color="#000" />
+                      <MaterialIcons name="send" size={24} color="#000" />
                     )}
                   </TouchableOpacity>
                 </View>

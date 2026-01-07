@@ -5,7 +5,7 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import Feather from '@react-native-vector-icons/feather';
+import { Feather } from '@react-native-vector-icons/feather';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 
 const Market_Place = () => {
@@ -58,49 +58,49 @@ const Market_Place = () => {
             Fix a Problem
           </Text>
           <View
-          style={styles.bookingArrow}
+            style={styles.bookingArrow}
           >
             <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-        style={styles.fixBox}
+          style={styles.fixBox}
         >
           <Text
-          style={styles.problemText}
+            style={styles.problemText}
           >
             Get Location Verified
           </Text>
           <View
-          style={styles.bookingArrow}
+            style={styles.bookingArrow}
           >
             <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-        style={styles.fixBox}
+          style={styles.fixBox}
         >
           <Text
-          style={styles.problemText}
+            style={styles.problemText}
           >
             Get Location Verified
           </Text>
           <View
-          style={styles.bookingArrow}
+            style={styles.bookingArrow}
           >
             <Feather name="chevron-right" color="white" size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-        style={styles.fixBox}
+          style={styles.fixBox}
         >
           <Text
-          style={styles.problemText}
+            style={styles.problemText}
           >
             Report a Problem
           </Text>
           <View
-          style={styles.bookingArrow}
+            style={styles.bookingArrow}
           >
             <Feather name="chevron-right" color="white" size={30} />
           </View>

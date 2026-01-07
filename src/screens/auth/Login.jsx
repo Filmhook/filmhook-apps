@@ -5,14 +5,8 @@ import {
   ActivityIndicator,
   Alert,
   Image,
-  Pressable,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
-  ToastAndroid,
-  TouchableOpacity,
-  View,
+  ToastAndroid
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -23,6 +17,7 @@ import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
 import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 export default function Login() {
   const [email, setEmail] = useState('');

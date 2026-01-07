@@ -1,4 +1,3 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
@@ -348,7 +347,7 @@ const AssignedUsers = () => {
             <Image source={{ uri: item.assignedUserProfilePicture }} style={styles.avatar} />
           ) : (
             <View style={styles.defaultAvatar}>
-              <MaterialDesignIcons name="person" size={24} color="#00a2e8" />
+              <MaterialIcons name="person" size={24} color="#00a2e8" />
             </View>
           )}
           <View style={styles.userDetails}>
@@ -384,13 +383,13 @@ const AssignedUsers = () => {
               value={searchText}
               onChangeText={setSearchText}
             />
-            <MaterialDesignIcons name="search" size={20} color="#666" style={styles.searchIcon} />
+            <MaterialIcons name="search" size={20} color="#666" style={styles.searchIcon} />
           </View>
           <TouchableOpacity
             style={styles.addButton}
             onPress={() => navigation.navigate('CreateAccessCode', { companyId, userId })}
           >
-            <MaterialDesignIcons name="person-add" size={20} color="#007AFF" />
+            <MaterialIcons name="person-add" size={20} color="#007AFF" />
           </TouchableOpacity>
         </View>
       )}
@@ -399,7 +398,7 @@ const AssignedUsers = () => {
       {headerVisible && (
         <View style={[styles.row, { justifyContent: 'space-between' }]}>
           <TouchableOpacity onPress={exitSelectionMode}>
-            <MaterialDesignIcons name="close" size={30} color="black" />
+            <MaterialIcons name="close" size={30} color="black" />
           </TouchableOpacity>
 
           <Text style={styles.selectedCount}>{selectedUsers.length} selected</Text>
@@ -462,7 +461,6 @@ const AssignedUsers = () => {
         />
       )}
 
-      {/* Modal for Eye MaterialDesignIcons with Edit Mode */}
       <Modal
         animationType="slide"
         transparent={true}
@@ -482,7 +480,7 @@ const AssignedUsers = () => {
                 />
               ) : (
                 <View style={styles.defaultAvatar}>
-                  <MaterialDesignIcons name="person" size={24} color="#666" />
+                  <MaterialIcons name="person" size={24} color="#666" />
                 </View>
               )}
               <View style={{ flex: 1, alignItems: 'center' }}>
@@ -491,7 +489,7 @@ const AssignedUsers = () => {
               </View>
               {!isEditMode && (
                 <TouchableOpacity ref={moreIconRef} onPress={handleMorePress}>
-                  <MaterialDesignIcons name="more-vert" size={25} color="black" style={{ paddingRight: 10 }} />
+                  <MaterialIcons name="more-vert" size={25} color="black" style={{ paddingRight: 10 }} />
                 </TouchableOpacity>
               )}
             </View>

@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState, useRef, useContext } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, FlatList } from 'react-native';
+import { StyleSheet, FlatList } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import RNPickerSelect from 'react-native-picker-select';
 import { responsiveWidth } from 'react-native-responsive-dimensions';
@@ -11,6 +11,7 @@ import { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { setEntireStepData } from '../../state/redux/formSlice';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 const labels = [
   'Property Information',
   'Property Overview Tab',

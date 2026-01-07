@@ -1,4 +1,4 @@
-import { StyleSheet, ScrollView, Text, View, Pressable, Image, Alert, Platform, TouchableOpacity } from 'react-native'
+import { StyleSheet, Image, Alert, Platform } from 'react-native'
 import React, { useState } from 'react'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { Images } from '../../constants/assetsImports';
@@ -8,6 +8,7 @@ import { useRoute } from '@react-navigation/native';
 import axios from 'axios';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 
 const RetakePage = ({ navigation }) => {

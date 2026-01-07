@@ -1,12 +1,11 @@
 import CountryPicker from '@perttu/react-native-country-picker-modal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Picker } from '@react-native-picker/picker';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import { Country, State } from 'country-state-city';
 import React, { useContext, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import { TextInput } from 'react-native-paper';
 import {
@@ -16,6 +15,8 @@ import {
 } from 'react-native-responsive-dimensions';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import FastImage from '@d11/react-native-fast-image';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const businessTypes = [
   {
@@ -241,7 +242,7 @@ const BusinessFormformarket = () => {
                   ]}
                 >
                   {isCompleted ? (
-                    <MaterialDesignIcons name="check" size={16} color="#fff" />
+                    <MaterialIcons name="check" size={16} color="#fff" />
                   ) : (
                     <Text style={styles.stepText}>{index + 1}</Text>
                   )}
@@ -313,7 +314,7 @@ const BusinessFormformarket = () => {
                   style={[styles.optionCard, value === item.value && styles.selectedCard]}
                   onPress={() => onChange(item.value)}
                 >
-                  <MaterialDesignIcons
+                  <MaterialIcons
                     name={value === item.value ? 'radio-button-checked' : 'radio-button-unchecked'}
                     size={20}
                     color={value === item.value ? '#00A2E8' : '#000'}
@@ -363,10 +364,10 @@ const BusinessFormformarket = () => {
           {mediaFile && <View style={styles.imageContainer}>{renderItem()}</View>}
           <View style={styles.buttonContainer}>
             <TouchableOpacity onPress={openCamera} style={styles.iconWrapper}>
-              <MaterialDesignIcons name="camera-alt" size={30} color="#00A2E8" />
+              <MaterialIcons name="camera-alt" size={30} color="#00A2E8" />
             </TouchableOpacity>
             <TouchableOpacity onPress={selectFromGallery} style={styles.iconWrapper}>
-              <MaterialDesignIcons name="photo-library" size={30} color="#00A2E8" />
+              <MaterialIcons name="photo-library" size={30} color="#00A2E8" />
             </TouchableOpacity>
           </View>
         </View>
@@ -381,10 +382,10 @@ const BusinessFormformarket = () => {
           {mediaFile && <View style={styles.imageContainer}>{renderItem()}</View>}
           <View style={styles.buttonContainer}>
             <TouchableOpacity onPress={openCamera} style={styles.iconWrapper}>
-              <MaterialDesignIcons name="camera-alt" size={30} color="#00A2E8" />
+              <MaterialIcons name="camera-alt" size={30} color="#00A2E8" />
             </TouchableOpacity>
             <TouchableOpacity onPress={selectFromGallery} style={styles.iconWrapper}>
-              <MaterialDesignIcons name="photo-library" size={30} color="#00A2E8" />
+              <MaterialIcons name="photo-library" size={30} color="#00A2E8" />
             </TouchableOpacity>
           </View>
         </View>
@@ -398,10 +399,10 @@ const BusinessFormformarket = () => {
           {mediaFile && <View style={styles.imageContainer}>{renderItem()}</View>}
           <View style={styles.buttonContainer}>
             <TouchableOpacity onPress={openCamera} style={styles.iconWrapper}>
-              <MaterialDesignIcons name="camera-alt" size={30} color="#00A2E8" />
+              <MaterialIcons name="camera-alt" size={30} color="#00A2E8" />
             </TouchableOpacity>
             <TouchableOpacity onPress={selectFromGallery} style={styles.iconWrapper}>
-              <MaterialDesignIcons name="photo-library" size={30} color="#00A2E8" />
+              <MaterialIcons name="photo-library" size={30} color="#00A2E8" />
             </TouchableOpacity>
           </View>
         </View>

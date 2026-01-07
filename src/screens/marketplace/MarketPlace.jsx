@@ -3,11 +3,7 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   Easing,
   ImageBackground,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
+  StyleSheet
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -20,10 +16,11 @@ import BuyProducts from './BuyProducts';
 import RentalProducts from './RentalProducts';
 
 import { AntDesign } from '@react-native-vector-icons/ant-design';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { Animated } from 'react-native';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const MarketPlace = () => {
   const navigation = useNavigation();
@@ -148,7 +145,7 @@ const MarketPlace = () => {
           style={style.containerHeader}
         >
           <TouchableOpacity onPress={() => handleSearchApi(searchText)}>
-            <MaterialDesignIcons
+            <MaterialIcons
               name="search"
               size={20}
               color="gray"
@@ -206,18 +203,6 @@ const MarketPlace = () => {
           </TouchableOpacity>
         </ImageBackground>
 
-        {/* <TouchableOpacity style={style.floatingButton} onPress={handleFloatingButtonPress}>
-          <Image
-            source={Images.write_icon_148501-removebg}
-            style={style.floatingButtonIcon}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => navigation.navigate('ChatScreenListBuySell')}
-          style={style.chatIconContainer}
-        >
-          <AntDesign name="message1" size={30} color="blue" />
-        </TouchableOpacity> */}
       </View>
       {/* Chat icon */}
 

@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
 // import DocumentPicker from 'react-native-document-picker';
 import { Feather } from '@react-native-vector-icons/feather';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
@@ -11,6 +11,7 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const IndustryVerification = () => {
     const route = useRoute();
@@ -368,10 +369,6 @@ const IndustryVerification = () => {
             return;
         }
 
-        console.log('🚀 Starting upload...');
-        console.log('📁 Files count:', selectedMedia.length);
-        console.log('👤 User ID:', paramUserId);
-
         const formData = new FormData();
         formData.append('userId', paramUserId);
 
@@ -388,7 +385,6 @@ const IndustryVerification = () => {
         });
 
         try {
-            console.log('📡 Sending request...');
             const res = await fetch(
                 'https://filmhookapps.com/industryUser/saveIndustryUserFiles',
                 {
@@ -397,9 +393,7 @@ const IndustryVerification = () => {
                 }
             );
 
-            console.log('📥 Response status:', res.status);
             const json = await res.json();
-            console.log('✅ FULL BACKEND RESPONSE:', json);
 
             if (res.ok && json.status === 1) {
                 Alert.alert('Success', 'Images & videos uploaded successfully');

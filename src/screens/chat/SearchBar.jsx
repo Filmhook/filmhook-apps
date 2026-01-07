@@ -12,7 +12,6 @@ import { UserServices } from '../../../../../src/hooks/services';
 import { getUserId } from '../../../../../src/utils/utils';
 import { Images } from '../../../../constants/assetsImports';
 import eventEmitter from '../../../EventEmitter';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 
 export default function Chatinput({ search, setSearch }) {
   const [profilepic, setProfilepic] = useState(undefined);
@@ -139,7 +138,7 @@ export default function Chatinput({ search, setSearch }) {
           }}
           onChangeText={text => setSearch(text)}
         />
-        <MaterialDesignIcons name="search" size={20} color="gray" style={style.searchIcon} />
+        <MaterialIcons name="search" size={20} color="gray" style={style.searchIcon} />
       </View>
     </View>
   );

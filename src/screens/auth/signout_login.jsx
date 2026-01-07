@@ -3,13 +3,7 @@ import {
   Image,
   ImageBackground,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
 } from 'react-native';
-
-
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { Alert } from 'react-native';
@@ -20,6 +14,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 
 export default function SignOut_Login() {
@@ -97,7 +92,6 @@ export default function SignOut_Login() {
         </View>
 
         <View style={styles.boxContent}>
-          {/* <MaterialDesignIcons name="envelope" size={responsiveFontSize(5)} color="gray" style={styles.icon} /> */}
           <ImageBackground
             style={styles.inputContainer}
             source={Images.newBoxImage}

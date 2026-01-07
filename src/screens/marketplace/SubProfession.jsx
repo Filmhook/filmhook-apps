@@ -5,11 +5,7 @@ import {
   Alert,
   FlatList,
   Image,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  StyleSheet
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -20,6 +16,7 @@ import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const SubProfessionCard = ({ subProfessionName, isSelected }) => (
   <View style={[styles.card, isSelected && styles.selectedCard]}>

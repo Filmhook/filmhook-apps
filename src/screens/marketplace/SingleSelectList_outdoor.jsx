@@ -1,12 +1,13 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
 import axios from 'axios';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import privateAPI from '../../api/privateAPI';
 import { useRoute } from '@react-navigation/native';
 import { StyleSheet } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 const SingleSelectList_outdoor = () => {
   const [selectedOption, setSelectedOption] = useState(null); 
   const [options, setOptions] = useState([]);

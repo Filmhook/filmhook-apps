@@ -1,7 +1,5 @@
 import React, { useEffect, useState, useRef, useContext } from 'react';
 import {
-  View,
-  Text,
   StyleSheet,
   FlatList,
   Image,
@@ -29,6 +27,7 @@ import { Dimensions } from 'react-native';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import privateAPI from '../../api/privateAPI'; //------------
 import { updateStepField } from '../../state/redux/formSlice';
+import { Text, View } from '../../components/themed';
 
 const labels = [
   'Agree',

@@ -1,10 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { StyleSheet } from 'react-native';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 // import { Camera, useCameraDevice } from 'react-native-vision-camera';
 
 
