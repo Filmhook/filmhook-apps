@@ -1,6 +1,7 @@
 import React, { useContext, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Linking } from 'react-native';
+import { StyleSheet, Linking } from 'react-native';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const AgreeToMarket = ({ navigation }) => {
   const { backgroundColor, color } = useContext(ThemeContext);

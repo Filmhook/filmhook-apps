@@ -1,4 +1,3 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   Dimensions,
@@ -17,6 +16,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setEntireStepData } from '../../state/redux/formSlice';
 import { nextStep, setStep } from '../../state/redux/stepSlice'; // adjust path
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 const labels = [
   'Property Information',
   'Property Overview Tab',
@@ -232,7 +232,7 @@ const Pricing = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('rentalCost', feature)}
           >
-            <MaterialDesignIcons
+            <MaterialIcons
               name={
                 selectedFeatures.rentalCost.includes(feature)
                   ? 'check-box'
@@ -252,7 +252,7 @@ const Pricing = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('securityDeposit', feature)}
           >
-            <MaterialDesignIcons
+            <MaterialIcons
               name={
                 selectedFeatures.securityDeposit.includes(feature)
                   ? 'check-box'
@@ -272,7 +272,7 @@ const Pricing = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('additionalCharges', feature)}
           >
-            <MaterialDesignIcons
+            <MaterialIcons
               name={
                 selectedFeatures.additionalCharges.includes(feature)
                   ? 'check-box'
@@ -291,7 +291,7 @@ const Pricing = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('paymentModelsAccepted', feature)}
           >
-            <MaterialDesignIcons
+            <MaterialIcons
               name={
                 selectedFeatures.paymentModelsAccepted.includes(feature)
                   ? 'check-box'
@@ -311,7 +311,7 @@ const Pricing = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('cancellationPolicy', feature)}
           >
-            <MaterialDesignIcons
+            <MaterialIcons
               name={
                 selectedFeatures.cancellationPolicy.includes(feature)
                   ? 'check-box'

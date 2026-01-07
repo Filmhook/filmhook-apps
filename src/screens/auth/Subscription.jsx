@@ -1,12 +1,9 @@
 import React from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
   StyleSheet,
-  ScrollView,
   Alert,
 } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const Subscription = () => {
   const handleSubscribe = plan => {

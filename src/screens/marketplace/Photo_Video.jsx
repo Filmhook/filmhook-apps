@@ -1,4 +1,3 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   Dimensions,
@@ -42,6 +41,7 @@ const labels = [
 // import PhotoEditor from '@baronha/react-native-photo-editor';
 import { pick, types } from '@react-native-documents/picker';
 import Icons from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 const screenWidth = Dimensions.get('window').width;
 const STEP_WIDTH = 100; // Approximate width per step (adjust as needed
 const StepItem = ({ label, index, isCurrent, isFinished, isLast, onPress }) => {
@@ -156,7 +156,7 @@ const Photo_Video = ({ navigation }) => {
           style={styles.optionContainer}
           onPress={() => toggleFeature(categoryKey, feature)}
         >
-          <MaterialDesignIcons
+          <MaterialIcons
             name={
               selectedFeatures[categoryKey]?.includes(feature)
                 ? 'check-box'
@@ -467,11 +467,11 @@ const Photo_Video = ({ navigation }) => {
 
           <View style={styles.buttonContainer}>
             <TouchableOpacity onPress={openCamera} style={styles.iconWrapper}>
-              <MaterialDesignIcons name="camera-alt" size={30} color="#00A2E8" />
+              <MaterialIcons name="camera-alt" size={30} color="#00A2E8" />
             </TouchableOpacity>
 
             <TouchableOpacity onPress={selectFromGallery} style={styles.iconWrapper}>
-              <MaterialDesignIcons name="photo-library" size={30} color="#00A2E8" />
+              <MaterialIcons name="photo-library" size={30} color="#00A2E8" />
             </TouchableOpacity>
           </View>
         </View>
@@ -547,7 +547,7 @@ const Photo_Video = ({ navigation }) => {
         <View style={styles.container1}>
           {/* Top Section */}
           <TouchableOpacity style={styles.checkboxRow} onPress={toggleCheckbox}>
-            <MaterialDesignIcons
+            <MaterialIcons
               name={isChecked ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -573,12 +573,12 @@ const Photo_Video = ({ navigation }) => {
               {/* Rules Box */}
               <View style={[styles.rulesBox, { backgroundColor }]}>
                 <View style={styles.rulesHeader}>
-                  <MaterialDesignIcons name="info-outline" size={20} color={color} />
+                  <MaterialIcons name="info-outline" size={20} color={color} />
                   <Text style={[styles.rulesTitle, { color: color }]}>
                     Rules for setting up a promotion
                   </Text>
                   <TouchableOpacity>
-                    <MaterialDesignIcons name="close" size={20} color={color} />
+                    <MaterialIcons name="close" size={20} color={color} />
                   </TouchableOpacity>
                 </View>
 

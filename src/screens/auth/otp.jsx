@@ -7,10 +7,6 @@ import {
   Image,
   ImageBackground,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -20,6 +16,7 @@ import {
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 export default function Otp({ route }) {
   const { password } = route.params;

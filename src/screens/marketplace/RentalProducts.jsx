@@ -9,7 +9,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const RentalListHeader = ({ color }) => (
   <View style={styles.headerContainer}>
@@ -80,7 +80,7 @@ const RentalProducts = ({ responseData, onLikeUpdate }) => {
           onPress={() => toggleFavorite(item.marketPlaceId)}
           style={styles.heartIcon}
         >
-          <MaterialDesignIcons
+          <MaterialIcons
             name={isFavorite ? 'heart' : 'heart-outline'}
             size={24}
             color={isFavorite ? 'red' : 'gray'}

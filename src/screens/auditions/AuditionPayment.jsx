@@ -1,4 +1,3 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -11,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import privateAPI from '../../api/privateAPI';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const { width } = Dimensions.get('window');
 
@@ -150,7 +150,7 @@ const AuditionPayment = ({ route, navigation }) => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <MaterialDesignIcons name="arrow-back" size={24} color="#333" />
+          <MaterialIcons name="arrow-back" size={24} color="#333" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Payment</Text>
       </View>
@@ -159,7 +159,7 @@ const AuditionPayment = ({ route, navigation }) => {
         {/* Payment Status Card */}
         <View style={styles.statusCard}>
           <View style={styles.statusIconContainer}>
-            <MaterialDesignIcons
+            <MaterialIcons
               name={isRetryPayment ? 'error-outline' : 'payment'}
               size={48}
               color={isRetryPayment ? '#FF6B6B' : '#4CAF50'}
@@ -180,7 +180,7 @@ const AuditionPayment = ({ route, navigation }) => {
         {/* Payment Details Card */}
         <View style={styles.detailsCard}>
           <View style={styles.detailsHeader}>
-            <MaterialDesignIcons name="receipt-long" size={24} color="#666" />
+            <MaterialIcons name="receipt-long" size={24} color="#666" />
             <Text style={styles.detailsTitle}>Payment Details</Text>
           </View>
 
@@ -204,7 +204,7 @@ const AuditionPayment = ({ route, navigation }) => {
 
         {/* Security Badge */}
         <View style={styles.securityBadge}>
-          <MaterialDesignIcons name="security" size={20} color="#4CAF50" />
+          <MaterialIcons name="security" size={20} color="#4CAF50" />
           <Text style={styles.securityText}>Secured with 256-bit SSL encryption</Text>
         </View>
       </ScrollView>
@@ -223,7 +223,7 @@ const AuditionPayment = ({ route, navigation }) => {
             </View>
           ) : (
             <View style={styles.buttonContent}>
-              <MaterialDesignIcons name="lock" size={20} color="#fff" />
+              <MaterialIcons name="lock" size={20} color="#fff" />
               <Text style={styles.buttonText}>
                 {isRetryPayment ? 'Retry Payment' : 'Pay Securely'}
               </Text>

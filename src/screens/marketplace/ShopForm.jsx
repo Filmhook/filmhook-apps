@@ -1,6 +1,6 @@
 import PhoneInput from '@perttu/react-native-phone-number-input';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -156,7 +156,7 @@ const ShopForm = () => {
                   ]}
                 >
                   {isCompleted ? (
-                    <MaterialDesignIcons name="check" size={16} color="#fff" />
+                    <MaterialIcons name="check" size={16} color="#fff" />
                   ) : (
                     <Text style={styles.stepText}>{index + 1}</Text>
                   )}
@@ -249,7 +249,7 @@ const ShopForm = () => {
               {value?.uri ? (
                 <Image source={{ uri: value.uri }} style={styles.image} resizeMode="cover" />
               ) : (
-                <MaterialDesignIcons name="add" size={36} color="#888" />
+                <MaterialIcons name="add" size={36} color="#888" />
               )}
             </Pressable>
             {errors.shopLogo && <Text style={styles.errorText}>{errors.shopLogo.message}</Text>}
@@ -412,7 +412,7 @@ const ShopForm = () => {
                   }}
                   style={styles.removeButton}
                 >
-                  <MaterialDesignIcons name="remove-circle-outline" size={26} color="red" />
+                  <MaterialIcons name="remove-circle-outline" size={26} color="red" />
                 </Pressable>
               )}
             </View>
@@ -421,7 +421,7 @@ const ShopForm = () => {
             onPress={() => setSellingPlatforms([...sellingPlatforms, ''])}
             style={styles.addButton}
           >
-            <MaterialDesignIcons name="add-circle-outline" size={26} color="#007bff" />
+            <MaterialIcons name="add-circle-outline" size={26} color="#007bff" />
           </Pressable>
         </>
       )}

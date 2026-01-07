@@ -47,8 +47,6 @@ import ScreenTwo from '../screens/auditions/STwo';
 import Subcategory from '../screens/auditions/Subcategory';
 import ViewCart from '../screens/auditions/ViewCart';
 import ChatuserRoot from '../screens/chat/ChatUserRoot.jsx';
-import VideoCallingScreen from '../screens/chat/VideoCallingScreen';
-import VoiceCalling from '../screens/chat/VoiceCalling';
 import Accessibility from '../screens/marketplace/Accessibility';
 import AgreeToMarket from '../screens/marketplace/AgreeToMarket';
 import AnimalSingleSelectList from '../screens/marketplace/AnimalSingleSelectList';
@@ -344,8 +342,6 @@ export default function Appnavigator() {
         <Stack.Screen name="VerificationForm" component={VerificationForm} />
         <Stack.Screen name="chatuser" component={ChatuserRoot} />
         <Stack.Screen name="userprofile" component={ProfileRoot} />
-        <Stack.Screen name="VideoCallingScreen" component={VideoCallingScreen} />
-        <Stack.Screen name="VoiceCalling" component={VoiceCalling} />
         <Stack.Screen name="Homecontents" component={Postfeedcontainor} />
         <Stack.Screen name="profilepage" component={ProfileRoot} />
         <Stack.Screen name="GoLive" component={GoLive} />

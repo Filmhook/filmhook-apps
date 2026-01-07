@@ -1,5 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import React, { useState } from 'react';
 import {
   FlatList,
@@ -183,11 +183,11 @@ const MediaUploader = () => {
 
         <View style={styles.buttonContainer}>
           <TouchableOpacity onPress={openCamera} style={styles.iconWrapper}>
-            <MaterialDesignIcons name="camera-alt" size={30} color="#3e56c4" />
+            <MaterialIcons name="camera-alt" size={30} color="#3e56c4" />
           </TouchableOpacity>
 
           <TouchableOpacity onPress={selectFromGallery} style={styles.iconWrapper}>
-            <MaterialDesignIcons name="photo-library" size={30} color="#3e56c4" />
+            <MaterialIcons name="photo-library" size={30} color="#3e56c4" />
           </TouchableOpacity>
         </View>
       </View>

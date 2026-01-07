@@ -5,12 +5,7 @@ import {
   ImageBackground,
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -19,6 +14,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 
 export default function SignUpCountry() {

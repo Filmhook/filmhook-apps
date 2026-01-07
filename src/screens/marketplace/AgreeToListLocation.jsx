@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState, useCallback, useContext } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { nextStep, setStep } from '../../state/redux/stepSlice'; 
 import { useFocusEffect } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 
 // const StepItem = ({ label, index, isCurrent, isFinished, isLast }) => {

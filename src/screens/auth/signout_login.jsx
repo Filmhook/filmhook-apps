@@ -97,7 +97,6 @@ export default function SignOut_Login() {
         </View>
 
         <View style={styles.boxContent}>
-          {/* <MaterialDesignIcons name="envelope" size={responsiveFontSize(5)} color="gray" style={styles.icon} /> */}
           <ImageBackground
             style={styles.inputContainer}
             source={Images.newBoxImage}

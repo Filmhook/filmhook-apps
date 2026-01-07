@@ -6,11 +6,7 @@ import {
   Alert,
   FlatList,
   Image,
-  ScrollView,
   StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
 } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import {
@@ -20,6 +16,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 export default function ProfilePictureIndustryUser({ route }) {
   const navigation = useNavigation();

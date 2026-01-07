@@ -1,6 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -24,6 +23,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateApi from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 const ShootingLocationPage = () => {
   const [searchText, setSearchText] = useState('');
   const [filteredData, setFilteredData] = useState([]);
@@ -166,7 +166,7 @@ const ShootingLocationPage = () => {
         style={styles.boxContainer}
       >
         <View style={styles.searchBar}>
-          <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
+          <MaterialIcons name="search" size={20} color="gray" style={styles.icon} />
           <TextInput
             style={styles.input}
             placeholder="Search Locations"

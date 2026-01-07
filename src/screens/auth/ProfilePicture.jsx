@@ -8,11 +8,7 @@ import {
   Alert,
   FlatList,
   Image,
-  ScrollView,
   StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
 } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import {
@@ -24,6 +20,7 @@ import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
 import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 export default function ProfilePicture({ route }) {
   const navigation = useNavigation();

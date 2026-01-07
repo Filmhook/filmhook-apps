@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
@@ -21,6 +20,7 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const JobCard = ({ professionName, isSelected }) => (
   <View style={[styles.card, isSelected && styles.selectedCard]}>
@@ -103,7 +103,7 @@ const FilmScreenModeling = ({ route }) => {
             value={search}
             onChangeText={setSearch}
           />
-          <MaterialDesignIcons name="search" size={20} color="gray" />
+          <MaterialIcons name="search" size={20} color="gray" />
         </View>
 
         <TouchableOpacity

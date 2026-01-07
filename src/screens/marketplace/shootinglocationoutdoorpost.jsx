@@ -3,8 +3,7 @@ import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { pick, types } from '@react-native-documents/picker';
 import {
-  default as Icons,
-  default as MaterialDesignIcons,
+  default as Icons
 } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useContext, useEffect, useState } from 'react';
@@ -26,6 +25,7 @@ import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimen
 import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 const outdoorOptions = ['Highway', 'Narrow Street', 'Hilly Terrain'];
 
 const Timing = ['Merto', 'Buses', 'Texis Near Location'];
@@ -395,11 +395,11 @@ const LocationInfoForm = ({ route }) => {
 
         <View style={styles.buttonContainer}>
           <TouchableOpacity onPress={openCamera} style={styles.iconWrapper}>
-            <MaterialDesignIcons name="camera-alt" size={30} color="#00A2E8" />
+            <MaterialIcons name="camera-alt" size={30} color="#00A2E8" />
           </TouchableOpacity>
 
           <TouchableOpacity onPress={selectFromGallery} style={styles.iconWrapper}>
-            <MaterialDesignIcons name="photo-library" size={30} color="#00A2E8" />
+            <MaterialIcons name="photo-library" size={30} color="#00A2E8" />
           </TouchableOpacity>
         </View>
       </View>
@@ -548,7 +548,7 @@ const LocationInfoForm = ({ route }) => {
           style={styles.optionContainer}
           onPress={() => toggleFeature(feature, selectedRoadAccess, setSelectedRoadAccess)}
         >
-          <MaterialDesignIcons
+          <MaterialIcons
             name={selectedRoadAccess.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
             size={24}
             color="#00A2E8"
@@ -566,7 +566,7 @@ const LocationInfoForm = ({ route }) => {
             toggleFeature(feature, selectedPublicTransport, setSelectedPublicTransport)
           }
         >
-          <MaterialDesignIcons
+          <MaterialIcons
             name={
               selectedPublicTransport.includes(feature) ? 'check-box' : 'check-box-outline-blank'
             }
@@ -584,7 +584,7 @@ const LocationInfoForm = ({ route }) => {
           style={styles.optionContainer}
           onPress={() => toggleFeature(feature, selectedNearestAirport, setSelectedNearestAirport)}
         >
-          <MaterialDesignIcons
+          <MaterialIcons
             name={
               selectedNearestAirport.includes(feature) ? 'check-box' : 'check-box-outline-blank'
             }
@@ -601,7 +601,7 @@ const LocationInfoForm = ({ route }) => {
           style={styles.optionContainer}
           onPress={() => toggleFeature(feature, selectedAccommodation, setSelectedAccommodation)}
         >
-          <MaterialDesignIcons
+          <MaterialIcons
             name={selectedAccommodation.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
             size={24}
             color="#00A2E8"
@@ -617,7 +617,7 @@ const LocationInfoForm = ({ route }) => {
           style={styles.optionContainer}
           onPress={() => toggleFeature(feature, selectedFood, setSelectedFood)}
         >
-          <MaterialDesignIcons
+          <MaterialIcons
             name={selectedFood.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
             size={24}
             color="#00A2E8"
@@ -633,7 +633,7 @@ const LocationInfoForm = ({ route }) => {
           style={styles.optionContainer}
           onPress={() => toggleFeature(feature, selectedEmergency, setSelectedEmergency)}
         >
-          <MaterialDesignIcons
+          <MaterialIcons
             name={selectedEmergency.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
             size={24}
             color="#00A2E8"

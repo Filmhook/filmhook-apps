@@ -19,12 +19,12 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 // import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Picker } from '@react-native-picker/picker';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import { ScrollView } from 'react-native';
 // import { launchImageLibrary } from 'react-native-image-picker';
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const ProjectByUser = ({ route }) => {
   const { userId, userName } = route.params;
@@ -413,7 +413,7 @@ const ProjectByUser = ({ route }) => {
                                   onPress={() => toggleModal(subProfession.subProfessionId)}
                                   style={{ marginLeft: responsiveWidth(3) }}
                                 >
-                                  <MaterialDesignIcons name="calendar" size={responsiveWidth(7)} color="blue" />
+                                  <MaterialIcons name="calendar" size={responsiveWidth(7)} color="blue" />
                                 </TouchableOpacity>
                               ) : (
                                 <Text style={styles.subProfessionYear}>

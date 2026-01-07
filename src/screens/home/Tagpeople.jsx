@@ -1,5 +1,4 @@
 import FastImage from '@d11/react-native-fast-image';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useRoute } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 
@@ -18,6 +17,7 @@ import { Images } from '../../constants/assetsImports';
 import { HomescreenServices } from '../../hooks/services';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const TagPeople = ({ navigation }) => {
   const route = useRoute();
@@ -112,7 +112,7 @@ const TagPeople = ({ navigation }) => {
           editable={!isLoading} // 👈 Disable input while loading
 
         />
-        <MaterialDesignIcons name="magnify" size={30} color="gray" style={styles.icon1} />
+        <MaterialIcons name="magnify" size={30} color="gray" style={styles.icon1} />
       </View>
 
       <FlatList

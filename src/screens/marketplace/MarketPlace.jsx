@@ -20,10 +20,10 @@ import BuyProducts from './BuyProducts';
 import RentalProducts from './RentalProducts';
 
 import { AntDesign } from '@react-native-vector-icons/ant-design';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { Animated } from 'react-native';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const MarketPlace = () => {
   const navigation = useNavigation();
@@ -148,7 +148,7 @@ const MarketPlace = () => {
           style={style.containerHeader}
         >
           <TouchableOpacity onPress={() => handleSearchApi(searchText)}>
-            <MaterialDesignIcons
+            <MaterialIcons
               name="search"
               size={20}
               color="gray"

@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { ScrollView, Text, View } from '../../components/themed';
 
 const Terms_Conditions = () => {
 

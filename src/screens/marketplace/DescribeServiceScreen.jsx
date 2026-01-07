@@ -1,4 +1,4 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -456,7 +456,7 @@ const DescribeServiceScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature(feature)}
           >
-            <MaterialDesignIcons
+            <MaterialIcons
               name={selectedFeatures.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -494,7 +494,7 @@ const DescribeServiceScreen = ({ navigation }) => {
                     style={styles.styleText}
                     onPress={() => toggleStyle(group.category, style)}
                   >
-                    <MaterialDesignIcons
+                    <MaterialMaterialIconsDesignIcons
                       name={isSelected ? 'check-box' : 'check-box-outline-blank'}
                       size={24}
                       color="#00A2E8"

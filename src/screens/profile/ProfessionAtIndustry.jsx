@@ -1,5 +1,4 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
@@ -23,6 +22,7 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { getUserId } from '../../utils/utils';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 // if (Platform.OS === 'android') {
 //   UIManager.setLayoutAnimationEnabledExperimental &&
@@ -220,7 +220,7 @@ const ProfessionAtIndustry = ({ userId }) => {
     <View style={styles.experienceCard}>
       <View style={styles.experienceHeader}>
         <View style={styles.companyNameContainer}>
-          <MaterialDesignIcons
+          <MaterialIcons
             name="domain"
             size={22}
             color="#1a73e8"
@@ -237,11 +237,11 @@ const ProfessionAtIndustry = ({ userId }) => {
           {ownerId && (
             <View style={styles.actionButtons}>
               <TouchableOpacity style={styles.editButton} onPress={() => initializeForm(item)}>
-                <MaterialDesignIcons name="pencil" size={18} color="#1a73e8" />
+                <MaterialIcons name="pencil" size={18} color="#1a73e8" />
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.deleteButton} onPress={() => handleDelete(item)}>
-                <MaterialDesignIcons name="delete" size={18} color="#dc3545" />
+                <MaterialIcons name="delete" size={18} color="#dc3545" />
               </TouchableOpacity>
             </View>
           )}
@@ -251,17 +251,17 @@ const ProfessionAtIndustry = ({ userId }) => {
       {/* Rest of the card content remains the same */}
       <View style={styles.experienceDetails}>
         <View style={styles.detailRow}>
-          <MaterialDesignIcons name="briefcase" size={16} color="#5f6368" />
+          <MaterialIcons name="briefcase" size={16} color="#5f6368" />
           <Text style={styles.designation}>{item.designation}</Text>
         </View>
 
         <View style={styles.detailRow}>
-          <MaterialDesignIcons name="map-marker" size={16} color="#5f6368" />
+          <MaterialIcons name="map-marker" size={16} color="#5f6368" />
           <Text style={styles.location}>{item.companyLocation}</Text>
         </View>
 
         <View style={styles.detailRow}>
-          <MaterialDesignIcons name="calendar-range" size={16} color="#5f6368" />
+          <MaterialIcons name="calendar-range" size={16} color="#5f6368" />
           <Text style={styles.dates}>
             {formatDate(new Date(item.startDate))} to{' '}
             {item.currentlyWorking ? 'Present' : formatDate(new Date(item.endDate))}
@@ -276,7 +276,7 @@ const ProfessionAtIndustry = ({ userId }) => {
       <View style={styles.bio_title}>
         <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleModal}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <MaterialDesignIcons
+            <MaterialIcons
               name="office-building"
               size={20}
               color="#000"
@@ -304,7 +304,7 @@ const ProfessionAtIndustry = ({ userId }) => {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Work Experience</Text>
               <TouchableOpacity onPress={() => setModalVisible(false)} style={styles.closeButton}>
-                <MaterialDesignIcons name="close" size={26} color="#5f6368" />
+                <MaterialIcons name="close" size={26} color="#5f6368" />
               </TouchableOpacity>
             </View>
 
@@ -359,7 +359,7 @@ const ProfessionAtIndustry = ({ userId }) => {
                           style={styles.dateBox}
                           onPress={() => setShowStartPicker(true)}
                         >
-                          <MaterialDesignIcons name="calendar" size={18} color="#1a73e8" />
+                          <MaterialIcons name="calendar" size={18} color="#1a73e8" />
                           <Text style={styles.dateText}>{formatDate(startDate)}</Text>
                         </TouchableOpacity>
                         {showStartPicker && (
@@ -389,7 +389,7 @@ const ProfessionAtIndustry = ({ userId }) => {
                               style={styles.dateBox}
                               onPress={() => setShowEndPicker(true)}
                             >
-                              <MaterialDesignIcons name="calendar" size={18} color="#1a73e8" />
+                              <MaterialIcons name="calendar" size={18} color="#1a73e8" />
                               <Text style={styles.dateText}>{formatDate(endDate)}</Text>
                             </TouchableOpacity>
                             {showEndPicker && (
@@ -446,7 +446,7 @@ const ProfessionAtIndustry = ({ userId }) => {
                       onPress={() => (ownerId ? initializeForm() : null)}
                       style={styles.addButton}
                     >
-                      <MaterialDesignIcons name="plus" size={20} color="#fff" />
+                      <MaterialIcons name="plus" size={20} color="#fff" />
                       <Text style={styles.addButtonText}>Add</Text>
                     </TouchableOpacity>
                   )}
@@ -454,7 +454,7 @@ const ProfessionAtIndustry = ({ userId }) => {
 
                 {loading ? (
                   <View style={styles.loadingContainer}>
-                    <MaterialDesignIcons name="loading" size={32} color="#1a73e8" />
+                    <MaterialIcons name="loading" size={32} color="#1a73e8" />
                     <Text style={styles.loadingText}>Loading experiences...</Text>
                   </View>
                 ) : workExperiences.length > 0 ? (
@@ -469,7 +469,7 @@ const ProfessionAtIndustry = ({ userId }) => {
                   </View>
                 ) : (
                   <View style={styles.emptyContainer}>
-                    <MaterialDesignIcons name="briefcase-outline" size={64} color="#e0e0e0" />
+                    <MaterialIcons name="briefcase-outline" size={64} color="#e0e0e0" />
                     <Text style={styles.emptyTitle}>No Work Experience Yet</Text>
                     {ownerId && (
                       <Text style={styles.emptySubtitle}>

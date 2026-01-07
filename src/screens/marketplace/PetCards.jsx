@@ -1,4 +1,4 @@
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import React, { useState } from 'react';
 import {
   Dimensions,
@@ -87,7 +87,7 @@ const PetCard = ({ item }) => {
       <LinearGradient colors={['#e0f7fa', '#ffffff']} style={styles.imageContainer}>
         <Image source={{ uri: item.image }} style={styles.image} />
         <TouchableOpacity style={styles.heart} onPress={() => setIsFav(!isFav)}>
-          <MaterialDesignIcons name={isFav ? 'heart' : 'heart-outline'} size={20} color={isFav ? 'red' : '#555'} />
+          <MaterialIcons name={isFav ? 'heart' : 'heart-outline'} size={20} color={isFav ? 'red' : '#555'} />
         </TouchableOpacity>
       </LinearGradient>
       <Text style={styles.name}>{item.name}</Text>

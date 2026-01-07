@@ -13,7 +13,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const ShootingLocationUserId = ({ route }) => {

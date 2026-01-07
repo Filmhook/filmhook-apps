@@ -3,10 +3,6 @@ import {
   Image,
   ImageBackground,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
 } from 'react-native';
 
 
@@ -19,6 +15,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
+import { TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 
 
@@ -128,7 +125,6 @@ export default function SignUp_Login() {
         </View>
 
         <View style={styles.boxContent}>
-          {/* <MaterialDesignIcons name="envelope" size={responsiveFontSize(5)} color="gray" style={styles.icon} /> */}
           <ImageBackground
             style={styles.inputContainer}
             source={Images.newBoxImage}
@@ -153,15 +149,6 @@ export default function SignUp_Login() {
             source={Images.newBoxImage}
             resizeMode="stretch"
           >
-            {/* <MaterialDesignIcons name="lock" size={20} color="gray" style={styles.icon} /> */}
-
-            {/* <TextInput
-              placeholder="Password"
-              value={password}
-              onChangeText={(text) => setPassword(text)}
-              secureTextEntry={!showPassword}
-              style={styles.input}
-            /> */}
             <TextInput
               placeholder="Password"
               value={password}

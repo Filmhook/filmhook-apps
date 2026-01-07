@@ -1,4 +1,3 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import React, { useContext, useEffect, useState } from 'react';
 import { Image, Modal, StyleSheet } from 'react-native';
 import {
@@ -9,6 +8,7 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { Pressable, Text, TouchableOpacity, View } from '../../components/themed';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 
 const MarketPlaceRequest = () => {
   const [selectedOption, setSelectedOption] = useState('buying');
@@ -17,8 +17,8 @@ const MarketPlaceRequest = () => {
   const [buyingData, setBuyingData] = useState([]);
   const [sellingData, setSellingData] = useState([]);
   const { backgroundColor, color } = useContext(ThemeContext);
-  
-  
+
+
 
   const fetchData = async () => {
     try {
@@ -68,7 +68,7 @@ const MarketPlaceRequest = () => {
               style={[styles.statusContainer, selectedItem.accept && styles.activeStatusColor]}
             >
               {selectedItem.accept && (
-                <MaterialDesignIcons name="chat" size={20} color="white" style={styles.chatIcon} />
+                <MaterialIcons name="chat" size={20} color="white" style={styles.chatIcon} />
               )}
               <Text style={[styles.statusText, selectedItem.accept && styles.activecolor]}>
                 {selectedItem.accept ? 'Message' : 'Pending'}
@@ -128,7 +128,7 @@ const MarketPlaceRequest = () => {
                 style={[styles.statusContainer, data.accept && styles.activeStatusColor]}
               >
                 {data.accept && (
-                  <MaterialDesignIcons name="chat" size={20} color="white" style={styles.chatIcon} />
+                  <MaterialIcons name="chat" size={20} color="white" style={styles.chatIcon} />
                 )}
                 <Text style={[styles.statusText, data.accept && styles.activecolor]}>
                   {data.accept ? 'Message' : 'Pending'}

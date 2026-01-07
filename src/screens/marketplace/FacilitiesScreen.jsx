@@ -1,4 +1,3 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -17,6 +16,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setEntireStepData } from '../../state/redux/formSlice';
 import { nextStep, setStep } from '../../state/redux/stepSlice';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 const labels = [
   'Property Information',
   'Property Overview Tab',
@@ -366,7 +366,7 @@ const FacilitiesScreen = ({ navigation }) => {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <MaterialDesignIcons name="arrow-back" size={24} color={color} />
+            <MaterialIcons name="arrow-back" size={24} color={color} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color }]}>Facilities & Amenities</Text>
         </View>
@@ -488,7 +488,7 @@ const FacilitiesScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('WaterSupply', feature)}
           >
-            <MaterialDesignIcons
+            <MaterialIcons
               name={selectedWaterSupply.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -505,7 +505,7 @@ const FacilitiesScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('ChangingRooms', feature)}
           >
-            <MaterialDesignIcons
+            <MaterialIcons
               name={
                 selectedChangingRooms.includes(feature) ? 'check-box' : 'check-box-outline-blank'
               }
@@ -523,7 +523,7 @@ const FacilitiesScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('Kitchen', feature)}
           >
-            <MaterialDesignIcons
+            <MaterialIcons
               name={selectedKitchen.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -539,7 +539,7 @@ const FacilitiesScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('Furniture', feature)}
           >
-            <MaterialDesignIcons
+            <MaterialIcons
               name={selectedFurniture.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -555,7 +555,7 @@ const FacilitiesScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('Netural', feature)}
           >
-            <MaterialDesignIcons
+            <MaterialIcons
               name={selectedNetural.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -571,7 +571,7 @@ const FacilitiesScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('Artificial', feature)}
           >
-            <MaterialDesignIcons
+            <MaterialIcons
               name={selectedArtificial.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"
@@ -587,7 +587,7 @@ const FacilitiesScreen = ({ navigation }) => {
             style={styles.optionContainer}
             onPress={() => toggleFeature('Capacity', feature)}
           >
-            <MaterialDesignIcons
+            <MaterialIcons
               name={selectedCapacity.includes(feature) ? 'check-box' : 'check-box-outline-blank'}
               size={24}
               color="#00A2E8"

@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Feather from '@react-native-vector-icons/feather';
+import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Image, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
@@ -46,7 +46,7 @@ const Signup_Credentials = () => {
     const toggleShowPassword = () => {
         setShowPassword(!showPassword);
     };
-    
+
     const toggleShowConfirmPassword = () => {
         setShowConfirmPassword(!showConfirmPassword)
     };

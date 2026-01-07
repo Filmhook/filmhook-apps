@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import React, { useContext } from 'react';
+import React from 'react';
 import {
   responsiveFontSize,
   responsiveHeight,

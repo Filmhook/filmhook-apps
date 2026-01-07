@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, FlatList, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -310,7 +310,7 @@ const ShootingLocationList = ({ route }) => {
         >
           {/* 🔍 Search Bar */}
           <View style={styles.searchBar}>
-            <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
+            <MaterialIcons name="search" size={20} color="gray" style={styles.icon} />
             <TextInput
               style={[styles.input, { fontSize: 16 }]}
               placeholder="Search Locations"
@@ -488,7 +488,7 @@ const ShootingLocationsFullView = ({ route }) => {
         }}
       >
         <View style={styles.searchBarfull}>
-          <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
+          <MaterialIcons name="search" size={20} color="gray" style={styles.icon} />
           <TextInput
             style={styles.input}
             placeholder="Search Locations"

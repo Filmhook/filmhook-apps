@@ -1,6 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
@@ -18,6 +17,7 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const UserData = ({ route }) => {
   const { selectedIndIds, selectedIds, selectedProfessionId, platfornId, selectedSubProfession } =
@@ -109,7 +109,7 @@ const UserData = ({ route }) => {
     <View style={[styles.container, { backgroundColor }]}>
       {/* Search Bar */}
       <View style={styles.searchContainer}>
-        <MaterialDesignIcons name="search" size={20} color="gray" style={styles.searchIcon} />
+        <MaterialIcons name="search" size={20} color="gray" style={styles.searchIcon} />
         <TextInput
           style={styles.searchBar}
           placeholder="Search by name..."
@@ -117,7 +117,7 @@ const UserData = ({ route }) => {
           value={searchQuery}
           onChangeText={text => setSearchQuery(text)}
         />
-        <MaterialDesignIcons name="filter" size={22} color="gray" style={styles.searchIcon} />
+        <MaterialIcons name="filter" size={22} color="gray" style={styles.searchIcon} />
       </View>
 
       {loading ? (
