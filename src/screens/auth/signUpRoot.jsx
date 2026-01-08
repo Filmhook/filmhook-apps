@@ -1,5 +1,4 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-
 import Tabbar from '../../navigation/tabbar.jsx';
 import ProfileRoot from '../profile/ProfileRoot';
 import ChangePasswordScreen from '../settings/ChangePasswordScreen';

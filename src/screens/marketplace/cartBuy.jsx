@@ -42,7 +42,6 @@ const CartBuy = ({ route, navigation }) => {
         const newQuantity = parseInt(item.quantity, 10) - 1 || 0;
         const newPrice = parseFloat(item.data.Price) * newQuantity || 0;
         if (newQuantity === 0) {
-          // Remove item from the cart if quantity becomes zero
           return null;
         }
         const updatedItem = {
@@ -50,7 +49,6 @@ const CartBuy = ({ route, navigation }) => {
           quantity: newQuantity.toString(),
           totalPrice: newPrice.toFixed(2),
         };
-        // Update the cart items in AsyncStorage
         const updatedBuycartItems = items.map(cartItem =>
           cartItem.id === productId ? updatedItem : cartItem,
         );
@@ -74,11 +72,10 @@ const CartBuy = ({ route, navigation }) => {
       0,
     );
 
-    // Clear the cart in AsyncStorage and reset the state
     AsyncStorage.removeItem('BuycartItems')
       .then(() => {
-        setItems([]); // Clear the cart items in the state
-        navigation.navigate('CheckOutBuy', { BuycartItems: items, totalBuyCost }); // Navigate to Checkout screen
+        setItems([]); 
+        navigation.navigate('CheckOutBuy', { BuycartItems: items, totalBuyCost });
       })
       .catch(error => console.log('Error clearing cart:', error));
   };
@@ -100,14 +97,13 @@ const CartBuy = ({ route, navigation }) => {
 
   const renderBuycartItems = ({ item }) => {
     if (!item || !item.data) {
-      return null; // Handle cases where item or item.data might be null
+      return null; 
     }
 
     return (
       <View
         style={styles.container}
       >
-        {/* Product Details */}
         <View style={styles.container2}>
           <View style={styles.headerContainer}>
             <Image
@@ -159,7 +155,7 @@ const CartBuy = ({ route, navigation }) => {
         <FlatList
           data={items}
           renderItem={renderBuycartItems}
-          keyExtractor={(item, index) => index.toString()} // Use index as a key if items don't have unique IDs
+          keyExtractor={(item, index) => index.toString()} 
         />
       </View>
       <View>

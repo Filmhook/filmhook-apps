@@ -28,7 +28,7 @@ const labels = [
   'Completion Confirmed',
 ];
 const screenWidth = Dimensions.get('window').width;
-const STEP_WIDTH = 100; // Approximate width per step (adjust as needed
+const STEP_WIDTH = 100; 
 const StepItem = ({ label, index, isCurrent, isFinished, isLast, onPress }) => {
   return (
     <TouchableOpacity style={styles.stepItem} onPress={() => onPress(index)}>
@@ -84,7 +84,6 @@ const FacilitiesScreen = ({ navigation }) => {
   const [selectedCapacity, setSelectedCapacity] = useState([]);
   const [isButtonDisabled, setIsButtonDisabled] = useState(true);
 
-  // Toggle checkboxes
   const toggleCheckbox = key => {
     setCheckedItems(prev => ({
       ...prev,
@@ -187,7 +186,7 @@ const FacilitiesScreen = ({ navigation }) => {
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(setStep(2)); // Reset step to 0 when this screen comes into focus
+      dispatch(setStep(2)); 
     }, [dispatch]),
   );
 
@@ -217,7 +216,6 @@ const FacilitiesScreen = ({ navigation }) => {
     console.log('Step clicked:', index);
     console.log('Navigating to screen:', screens[index]);
 
-    // Recompute validation exactly as in useEffect
     const isPowerValid =
       powerSupply === 'Not Available' ||
       (powerSupply === 'Available' && (backupGenerator || voltageCapacity));
@@ -245,15 +243,10 @@ const FacilitiesScreen = ({ navigation }) => {
     console.log('Form is Valid:', formIsValid);
 
     if (!formIsValid) {
-      // Alert.alert(
-      //   "Incomplete Information",
-      //   "Please fill in all required fields before proceeding."
-      // );
       console.warn('Please fill all required fields before navigating.');
       return;
     }
 
-    // Save data if needed
     const bakupGeneratorsAndVoltage = [];
     if (backupGenerator) bakupGeneratorsAndVoltage.push('Bakup generator');
     if (voltageCapacity) bakupGeneratorsAndVoltage.push('voltage');
@@ -279,7 +272,6 @@ const FacilitiesScreen = ({ navigation }) => {
       }),
     );
 
-    // Allow navigation
     dispatch(setStep(index));
     navigation.navigate(screens[index]);
   };

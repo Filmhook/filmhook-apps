@@ -9,7 +9,7 @@ import { View } from '../../components/themed';
 const Chatbot = () => {
   const [messages, setMessages] = useState([]);
   const [isTyping, setIsTyping] = useState(false);
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor } = useContext(ThemeContext);
 
 
 
@@ -92,7 +92,7 @@ const Chatbot = () => {
     // Find a matching bot response by checking if any key is included in the user message
     const matchedKey = Object.keys(botResponses).find(key => userMessage.includes(key));
 
-    const botReplyText = matchedKey ? botResponses[matchedKey] : botResponses['default'];
+    const botReplyText = matchedKey ? botResponses[matchedKey] : botResponses.default;
 
     const botReply = {
       _id: Date.now(),

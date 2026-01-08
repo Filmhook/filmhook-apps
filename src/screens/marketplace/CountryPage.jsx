@@ -104,7 +104,7 @@ const CountryPage = ({ navigation }) => {
           <TouchableOpacity
             onPress={navigateToNextScreen}
             disabled={selectedItems.length === 0}
-            style={[styles.nextContainer, { opacity: selectedItems.length === 0 ? 0.5 : 1 }]}
+            style={[styles.nextContainer, selectedItems.length === 0 && styles.nextContainer2]}
           >
             <Text style={styles.next}>Next</Text>
           </TouchableOpacity>
@@ -236,6 +236,16 @@ const styles = StyleSheet.create({
     height: responsiveHeight(4.6),
     borderRadius: responsiveWidth(3),
     backgroundColor: '#00A2E8',
+    opacity: 1
+  },
+  nextContainer2: {
+    width: responsiveWidth(20),
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: responsiveHeight(4.6),
+    borderRadius: responsiveWidth(3),
+    backgroundColor: '#00A2E8',
+    opacity: 0.5
   },
   next: {
     textAlign: 'center',

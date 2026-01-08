@@ -23,23 +23,22 @@ const Signup_Credentials = () => {
     const [email, setEmail] = useState('');
     const [otp, setOtp] = useState('');
     const [isOtpSending, setIsOtpSending] = useState(false);
-    const [isVerifying, setIsVerifying] = useState(false);
-    const [validationErrors, setValidationErrors] = useState({});
+    const isVerifying = false;
+    const [validationErrors,  ] = useState({});
     const [password, setPassword] = useState('');
-    const [showPassword, setShowPassword] = useState('')
+    const [showPassword, setShowPassword] = useState(false)
     const [confirmPassword, setConfirmPassword] = useState('');
-    const [showCreatePassword, setShowCreatePassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [phone, setPhone] = useState('');
     const [countryCode, setCountryCode] = useState('+91');
     const [show, setShow] = useState(false);
     const [flag, setFlag] = useState('🇮🇳');
     const [agree, setAgree] = useState(false);
-    const [isLoading, setIsLoading] = useState(false)
+    const [, setIsLoading] = useState(false)
     const [passwordsMatch, setPasswordsMatch] = useState(true);
     const [errors, setErrors] = useState({});
-    const [publicLoading, setPublicLoading] = useState(false);
-    const [industryLoading, setIndustryLoading] = useState(false);
+    const publicLoading = false;
+    const industryLoading = false;
     const handleEmailChange = text => setEmail(text);
     const handleOtpChange = text => setOtp(text);
     const [userId, setuserid] = useState("")
@@ -224,98 +223,98 @@ const Signup_Credentials = () => {
         }
     };
 
-    // const handlePressVerifyIndustry = async () => {
-    //     const newValidationErrors = {};
-    //     if (!email?.trim()) newValidationErrors.email = 'Email is required';
-    //     if (!password?.trim()) newValidationErrors.password = 'Password is required';
-    //     if (!confirmPassword?.trim()) newValidationErrors.confirmPassword = 'Confirm password is required';
-    //     if (!phone?.trim()) newValidationErrors.phone = 'Phone number is required';
-    //     if (!gender?.trim()) newValidationErrors.gender = 'Gender is required';
-    //     if (!agree) newValidationErrors.agree = 'Please accept terms & conditions';
-
-    //     if (Object.keys(newValidationErrors).length > 0) {
-    //         setErrors(newValidationErrors);
-    //         return;
-    //     }
-
-
-    //     if (!passwordsMatch) {
-    //         setErrors({ ...newValidationErrors, password: 'Passwords do not match' });
-    //         return;
-    //     }
-
-    //     const passwordValid = Object.values(passwordRules).every(rule => rule(password));
-
-    //     if (!passwordValid) {
-    //         setErrors({ ...newValidationErrors, password: 'Password must meet all requirements' });
-    //         return;
-    //     }
-
-    //     const storedUserId = await AsyncStorage.getItem('userId');
-
-    //     if (!storedUserId) {
-    //         Alert.alert('Error', 'Please verify OTP first');
-    //         return;
-    //     }
-
-    //     try {
-    //         setIsLoading(true);
-    //         const payload = {
-    //             userId: parseInt(storedUserId, 10),
-    //             email: email.trim(),
-    //             phone: phone.trim(),
-    //             countryCode: countryCode?.trim() || '',
-    //             password: '***HIDDEN***'
-    //         };
-
-    //         const fullPhone = `${countryCode?.trim() || ''}${phone.trim()}`;
-
-    //         await PublicAPI.post('/user/register', {
-    //             userId: parseInt(storedUserId, 10),
-    //             email: email.trim(),
-    //             phoneNumber: fullPhone,
-    //             mobileNumber: fullPhone,
-    //             countryCode: countryCode?.trim() || '',
-    //             password: password.trim()
-    //         });
-
-    //         await AsyncStorage.removeItem('userId');
-
-    //         navigation.navigate('SignUpFour', {
-    //             userType: 'Industry',
-    //             userId: parseInt(storedUserId, 10),
-    //             email: email,
-    //             password: password
-    //         });
-
-    //     } catch (error) {
-    //         console.error('❌ REGISTRATION ERROR FULL:', {
-    //             status: error.response?.status,
-    //             statusText: error.response?.statusText,
-    //             data: error.response?.data,
-    //             message: error.message,
-    //             url: error.config?.url,
-    //             method: error.config?.method
-    //         });
-    //         console.error('❌ RAW ERROR:', error);
-
-    //         Alert.alert('Error', error.response?.data?.message || 'Registration failed');
-    //     } finally {
-    //         setIsLoading(false);
-    //         // console.log('🏁 handlePressNav FINISHED');
-    //     }
-    // }
-
     const handlePressVerifyIndustry = async () => {
+        const newValidationErrors = {};
+        if (!email?.trim()) newValidationErrors.email = 'Email is required';
+        if (!password?.trim()) newValidationErrors.password = 'Password is required';
+        if (!confirmPassword?.trim()) newValidationErrors.confirmPassword = 'Confirm password is required';
+        if (!phone?.trim()) newValidationErrors.phone = 'Phone number is required';
+        if (!gender?.trim()) newValidationErrors.gender = 'Gender is required';
+        if (!agree) newValidationErrors.agree = 'Please accept terms & conditions';
+
+        if (Object.keys(newValidationErrors).length > 0) {
+            setErrors(newValidationErrors);
+            return;
+        }
+
+
+        if (!passwordsMatch) {
+            setErrors({ ...newValidationErrors, password: 'Passwords do not match' });
+            return;
+        }
+
+        const passwordValid = Object.values(passwordRules).every(rule => rule(password));
+
+        if (!passwordValid) {
+            setErrors({ ...newValidationErrors, password: 'Password must meet all requirements' });
+            return;
+        }
+
         const storedUserId = await AsyncStorage.getItem('userId');
-        navigation.navigate('SignUpFour', {
-            userId: parseInt(storedUserId, 10),
-            email: email,
-            password: password,
-            phone: `${countryCode}${phone}`,
-            userType: 'public',
-        });
-    };
+
+        if (!storedUserId) {
+            Alert.alert('Error', 'Please verify OTP first');
+            return;
+        }
+
+        try {
+            setIsLoading(true);
+            const payload = {
+                userId: parseInt(storedUserId, 10),
+                email: email.trim(),
+                phone: phone.trim(),
+                countryCode: countryCode?.trim() || '',
+                password: '***HIDDEN***'
+            };
+
+            const fullPhone = `${countryCode?.trim() || ''}${phone.trim()}`;
+
+            await PublicAPI.post('/user/register', {
+                userId: parseInt(storedUserId, 10),
+                email: email.trim(),
+                phoneNumber: fullPhone,
+                mobileNumber: fullPhone,
+                countryCode: countryCode?.trim() || '',
+                password: password.trim()
+            });
+
+            await AsyncStorage.removeItem('userId');
+
+            navigation.navigate('SignUpFour', {
+                userType: 'Industry',
+                userId: parseInt(storedUserId, 10),
+                email: email,
+                password: password
+            });
+
+        } catch (error) {
+            console.error('❌ REGISTRATION ERROR FULL:', {
+                status: error.response?.status,
+                statusText: error.response?.statusText,
+                data: error.response?.data,
+                message: error.message,
+                url: error.config?.url,
+                method: error.config?.method
+            });
+            console.error('❌ RAW ERROR:', error);
+
+            Alert.alert('Error', error.response?.data?.message || 'Registration failed');
+        } finally {
+            setIsLoading(false);
+            // console.log('🏁 handlePressNav FINISHED');
+        }
+    }
+
+    // const handlePressVerifyIndustry = async () => {
+    //     const storedUserId = await AsyncStorage.getItem('userId');
+    //     navigation.navigate('SignUpFour', {
+    //         userId: parseInt(storedUserId, 10),
+    //         email: email,
+    //         password: password,
+    //         phone: `${countryCode}${phone}`,
+    //         userType: 'public',
+    //     });
+    // };
 
     const passwordRules = useMemo(() => ({
         length: pwd => pwd.length >= 8 && pwd.length <= 15,
@@ -342,7 +341,7 @@ const Signup_Credentials = () => {
     return (
         <KeyboardAvoidingView
             style={styles.mainContainer}
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            // behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
             <ScrollView>
@@ -441,7 +440,7 @@ const Signup_Credentials = () => {
                                         onChangeText={setPassword}
                                         maxLength={15}
                                         style={styles.input1}
-                                        secureTextEntry={!showCreatePassword}
+                                        secureTextEntry={!showPassword}
                                     // right={
                                     //     <TextInput.Icon
                                     //         icon={() => (
@@ -559,7 +558,7 @@ const Signup_Credentials = () => {
                                         onPress={toggleShowConfirmPassword}
                                         style={styles.showPassword}
                                     >
-                                        {showPassword ? (
+                                        {showConfirmPassword ? (
                                             <Image
                                                 source={Images.password_eye}
                                                 style={styles.eyeIcon}
@@ -734,7 +733,7 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: 'center',
         width: '100%',
-        height: '100%'
+        height: '100%',
     },
     header: {
         marginTop: 15,
@@ -808,11 +807,11 @@ const styles = StyleSheet.create({
         color: '#00a2e8'
     },
     mainContainer: {
-        flex: 1
+       height: '100%',
+       backgroundColor: 'red'
     },
     agreeText: {
         fontSize: 14,
-        color: 'black'
     },
     finishBtn: {
         flexDirection: 'row', justifyContent: 'center', marginTop: responsiveHeight(1)
@@ -888,7 +887,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
         borderRadius: 20,
         justifyContent: 'center',
-        backgroundColor: '#fff',
         outlineStyle: { borderRadius: 8 },
     },
     input1: {
@@ -897,15 +895,12 @@ const styles = StyleSheet.create({
         fontSize: responsiveFontSize(1.7),
         fontWeight: '500',
         fontFamily: 'Quicksand-Medium',
-        color: 'black',
         paddingHorizontal: 12,
         borderRadius: 20,
-        backgroundColor: 'transparent',
         outlineStyle: { borderRadius: 8 },
     },
     passwordText: {
         fontWeight: '600',
-        color: '#000',
         fontSize: 15,
         marginBottom: 0
     },
@@ -987,7 +982,6 @@ const styles = StyleSheet.create({
         borderRadius: 3,
     },
     boxContent: {
-        backgroundColor: '#fff',
         marginVertical: 7,
         width: 250,
         shadowColor: '#000',
@@ -999,7 +993,6 @@ const styles = StyleSheet.create({
         alignItems: 'center'
     },
     boxContent1: {
-        backgroundColor: '#fff',
         marginVertical: 7,
         width: 345,
         shadowColor: '#000',

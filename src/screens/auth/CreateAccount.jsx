@@ -1,36 +1,61 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { useNavigation } from '@react-navigation/native';
-import { useContext, useState } from 'react';
+import { CommonActions, useNavigation } from '@react-navigation/native';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
+import { BackHandler, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import Feather from '@react-native-vector-icons/feather';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from '../../constants/assetsImports';
+import { countries } from '../../utils/data';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const CreatAccount = () => {
     const navigation = useNavigation();
     const [name, setName] = useState('');
-    const nameError = '';
+    const [nameError, setNameError] = useState('');
+    const [,] = useState('')
     const [dobError, setDobError] = useState('');
     const [date, setDate] = useState(new Date());
     const [showPicker, setShowPicker] = useState(false);
-    const { backgroundColor, color } = useContext(ThemeContext)
+    const { color } = useContext(ThemeContext)
     const [selectedGender, setSelectedGender] = useState(null);
-    const genderError = '';
+    const [genderError, setGenderError] = useState('');
     const [searchQuery1, setSearchQuery1] = useState('');
     const [searchQuery2, setSearchQuery2] = useState('');
-    const birthPlaceError = '';
-    const livingPlaceError = '';
-    const countryError = '';
+    const [birthPlaceError, setBirthPlaceError] = useState('')
+    const [livingPlaceError, setLivingPlaceError] = useState('');
+    const [countryError, setCountryError] = useState('');
     const [countryModalVisible, setCountryModalVisible] = useState(false);
     const [isDateSelected, setIsDateSelected] = useState(false);
     const [genderModalVisible, setGenderModalVisible] = useState(false);
     const genderOptions = ['Male', 'Female', 'Others'];
     const { control, watch } = useForm();
     const watchedCountry = watch('country');
+
+    const handleBackToLogin = useCallback(() => {
+
+        navigation.dispatch(
+            CommonActions.reset({
+                index: 0,
+                routes: [{ name: 'Login' }],
+            })
+        );
+
+        return true;
+    }, [navigation]);
+
+    useEffect(() => {
+        if (Platform.OS === 'android') {
+            const backHandler = BackHandler.addEventListener(
+                'hardwareBackPress',
+                handleBackToLogin
+            );
+
+            return () => backHandler.remove();
+        }
+    }, [handleBackToLogin]);
 
 
     const capitalizeFirstLetter = (str) => {
@@ -53,15 +78,6 @@ const CreatAccount = () => {
         return new Date(year, month, day);
     };
 
-    const countryOptions = [
-        'Afghanistan', 'Albania', 'Algeria', 'Argentina', 'Australia', 'Austria',
-        'Bangladesh', 'Belgium', 'Brazil', 'Canada', 'China', 'Egypt', 'France',
-        'Germany', 'India', 'Indonesia', 'Italy', 'Japan', 'Mexico', 'Netherlands',
-        'Nigeria', 'Pakistan', 'Philippines', 'Russia', 'Saudi Arabia', 'Singapore',
-        'South Africa', 'South Korea', 'Spain', 'Sweden', 'Switzerland', 'Thailand',
-        'Turkey', 'United Arab Emirates', 'United Kingdom', 'United States', 'Vietnam',
-    ];
-
     const maxBirthDate = calculateMaxBirthDate();
 
     const onDateChange = (event, selectedDate) => {
@@ -73,76 +89,74 @@ const CreatAccount = () => {
         }
     };
 
+    const handlePressNav = () => {
+        let isError = false;
+
+        if (name.trim() === '') {
+            setNameError('Full Name cannot be empty.');
+            isError = true;
+        } else {
+            setNameError('');
+        }
+
+        if (!date) {
+            setDobError('Date of birth cannot be empty.');
+            isError = true;
+        } else {
+            setDobError('');
+        }
+
+        if (!selectedGender) {
+            setGenderError('Gender must be selected.');
+            isError = true;
+        } else {
+            setGenderError('');
+        }
+
+        if (searchQuery1.trim() === '') {
+            setBirthPlaceError('Birth place cannot be empty.');
+            isError = true;
+        } else {
+            setBirthPlaceError('');
+        }
+
+        if (searchQuery2.trim() === '') {
+            setLivingPlaceError('Living place cannot be empty.');
+            isError = true;
+        } else {
+            setLivingPlaceError('');
+        }
+
+        if (!watchedCountry) {
+            setCountryError('Country must be selected.');
+        } else {
+            setCountryError('');
+        }
+
+
+        if (!isError) {
+            navigation.navigate('SignUpTwo', {
+                name,
+                date,
+                selectedGender,
+                birthPlace: searchQuery1,
+                livingPlace: searchQuery2,
+                country: watchedCountry,
+            });
+        }
+    };
 
     // const handlePressNav = () => {
-    //     let isError = false;
-
-    //     if (name.trim() === '') {
-    //         setNameError('Full Name cannot be empty.');
-    //         isError = true;
-    //     } else {
-    //         setNameError('');
-    //     }
-
-    //     if (!date) {
-    //         setDobError('Date of birth cannot be empty.');
-    //         isError = true;
-    //     } else {
-    //         setDobError('');
-    //     }
-
-    //     if (!selectedGender) {
-    //         setGenderError('Gender must be selected.');
-    //         isError = true;
-    //     } else {
-    //         setGenderError('');
-    //     }
-
-    //     if (searchQuery1.trim() === '') {
-    //         setBirthPlaceError('Birth place cannot be empty.');
-    //         isError = true;
-    //     } else {
-    //         setBirthPlaceError('');
-    //     }
-
-    //     if (searchQuery2.trim() === '') {
-    //         setLivingPlaceError('Living place cannot be empty.');
-    //         isError = true;
-    //     } else {
-    //         setLivingPlaceError('');
-    //     }
-
-    //     if (!watchedCountry) {
-    //         setCountryError('Country must be selected.');
-    //         isError = true;
-    //     } else {
-    //         setCountryError('');
-    //     }
-
-
-    //     if (!isError) {
-    //         navigation.navigate('SignUpTwo', {
-    //             name,
-    //             date,
-    //             selectedGender,
-    //             birthPlace: searchQuery1,
-    //             livingPlace: searchQuery2,
-    //             country: watchedCountry,
-    //         });
-    //     }
+    //     navigation.navigate('SignUpTwo', {
+    //         name,
+    //         date,
+    //         selectedGender,
+    //         birthPlace: searchQuery1,
+    //         livingPlace: searchQuery2,
+    //         country: watchedCountry,
+    //         userType: 'Public',
+    //     });
     // };
-
-    const handlePressNav = () => {
-        navigation.navigate('SignUpTwo', {
-            name,
-            date,
-            selectedGender,
-            birthPlace: searchQuery1,
-            livingPlace: searchQuery2,
-            country: watchedCountry,
-            userType: 'Public',
-        });
-    };
 
 
     const formatDate = (dateObj) => {
@@ -153,10 +167,10 @@ const CreatAccount = () => {
     return (
         <KeyboardAvoidingView
             style={styles.mainContainer}
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            // behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
-            <ScrollView style={{ backgroundColor }}>
+            <ScrollView>
                 <View style={styles.container}>
                     <View style={styles.formContainer}>
                         <View
@@ -169,7 +183,7 @@ const CreatAccount = () => {
                                 <Text style={styles.headerBottomText}>Connect to Anyone to Anywhere</Text>
                             </View>
                         </View>
-                        <View sty style={styles.registerContainer}>
+                        <View style={styles.registerContainer}>
                             <Text style={styles.registerName}>Register</Text>
 
                             <View style={styles.fullNameContainer}>
@@ -187,11 +201,11 @@ const CreatAccount = () => {
                             {nameError ? <Text style={styles.errorMessage}>{nameError}</Text> : null}
 
                             <View style={styles.dateOfBirthContainer}>
-                                <Text style={[styles.dateOfBirthtext, { color: color }]}>Date of Birth</Text>
+                                <Text style={styles.dateOfBirthtext}>Date of Birth</Text>
                             </View>
 
                             <TouchableOpacity onPress={showPickers} style={styles.dateContainer}>
-                                <Text style={styles.dateText}>
+                                <Text style={isDateSelected ? styles.dateText : styles.datePlaceholder}>
                                     {isDateSelected ? formatDate(date) : 'DD/MM/YYYY'}
                                 </Text>
                                 <Image source={Images.calander_new} style={styles.calendarIcon} />
@@ -244,7 +258,6 @@ const CreatAccount = () => {
                                 >
                                     <View style={styles.modalBox}>
                                         <Text style={styles.modalTitle}>Select Your Gender</Text>
-
                                         {genderOptions.map(option => (
                                             <TouchableOpacity
                                                 key={option}
@@ -304,16 +317,16 @@ const CreatAccount = () => {
                                                         <Text style={styles.countryModalTitle}>Select Country</Text>
 
                                                         <ScrollView style={styles.countryList} nestedScrollEnabled>
-                                                            {countryOptions.map(country => (
+                                                            {countries.map(country => (
                                                                 <TouchableOpacity
-                                                                    key={country}
+                                                                    key={country.value}
                                                                     style={styles.countryOptionRow}
                                                                     onPress={() => {
-                                                                        onChange(country);
+                                                                        onChange(country.value);
                                                                         setCountryModalVisible(false);
                                                                     }}
                                                                 >
-                                                                    <Text style={styles.countryOptionText}>{country}</Text>
+                                                                    <Text style={styles.countryOptionText}>{country.label}</Text>
                                                                 </TouchableOpacity>
                                                             ))}
                                                         </ScrollView>
@@ -370,7 +383,7 @@ const CreatAccount = () => {
 
 
                             <TouchableOpacity
-                                onPress={() => navigation.navigate('Login')}
+                                onPress={() => { console.log('login page'); navigation.navigate('Login') }}
                                 activeOpacity={0.7}
                                 style={styles.haveAccountContainer}
                             >
@@ -394,10 +407,10 @@ const CreatAccount = () => {
 export default CreatAccount
 
 const styles = StyleSheet.create({
-    registerContainer: { justifyContent: 'center', alignItems: 'center', marginTop: 0 },
     mainContainer: {
-        flex: 1
+        height: '100%'
     },
+    registerContainer: { justifyContent: 'center', alignItems: 'center', marginTop: 0 },
     fullName: {
         fontSize: responsiveFontSize(2.0),
         fontWeight: '600',
@@ -413,10 +426,8 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: 'center',
         width: '100%',
-        height: '100%'
     },
     form: {
-        backgroundColor: '#fff',
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.22,
@@ -454,10 +465,9 @@ const styles = StyleSheet.create({
     },
     formContainer: {
         width: '100%',
-        borderRadius: responsiveWidth(5),
+        height: '100%',
         justifyContent: 'center',
         alignItems: 'center',
-        // marginTop: responsiveHeight(1),
     },
     header: {
         fontSize: 15,
@@ -515,7 +525,7 @@ const styles = StyleSheet.create({
         height: responsiveHeight(5),
         width: responsiveWidth(45),
         borderWidth: responsiveWidth(0.6),
-        borderColor: 'white',
+        borderColor: 'transparent',
         zIndex: 10
     },
     continueText: {
@@ -525,7 +535,8 @@ const styles = StyleSheet.create({
     },
     haveAccountContainer: {
         marginBottom: 10,
-        marginTop: 5
+        marginTop: 5,
+        paddingBottom: 20
     },
     loginBox: {
         flexDirection: 'row',
@@ -560,7 +571,13 @@ const styles = StyleSheet.create({
         fontSize: 16,
         paddingVertical: 10,
         paddingHorizontal: 20,
-        color: 'gray',
+        color: 'black',
+    },
+    datePlaceholder: {
+        fontSize: 16,
+        paddingVertical: 10,
+        paddingHorizontal: 20,
+        color: 'gray'
     },
     dateContainer: {
         flexDirection: 'row',
@@ -591,47 +608,39 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     genderText: {
-        fontSize: 14,
+        fontSize: responsiveFontSize(2),
         color: '#000',
-        fontWeight: '800'
     },
     genderText1: {
-        color: 'black',
-        fontWeight: 'bold'
+        color: 'gray',
+        fontSize: responsiveFontSize(2)
     },
     backdrop: {
         flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.4)',
         justifyContent: 'center',
         alignItems: 'center',
     },
     modalBox: {
         width: '80%',
-        backgroundColor: '#fff',
         borderRadius: 8,
         paddingVertical: 16,
     },
     modalTitle: {
-        fontSize: 16,
+        fontSize: responsiveFontSize(2),
         fontWeight: 'bold',
         paddingHorizontal: 16,
         marginBottom: 8,
-        color: '#000'
     },
     optionRow: {
         paddingVertical: 10,
         paddingHorizontal: 16,
-
     },
     optionText: {
-        fontSize: 14,
-        color: '#000',
-        // fontWeight: "800"
+        fontSize: responsiveFontSize(2),
     },
     countryModalBox: {
         width: '85%',
-        maxHeight: '70%',      // prevents full‑screen white block
-        backgroundColor: '#fff',
+        maxHeight: '70%',
         borderRadius: 12,
         paddingVertical: 12,
         paddingHorizontal: 16,
@@ -641,10 +650,9 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: 'bold',
         marginBottom: 8,
-        color: '#222',
     },
     countryList: {
-        maxHeight: 320,        // scroll inside this area
+        maxHeight: 320,
     },
     countryOptionRow: {
         paddingVertical: 10,
@@ -653,7 +661,6 @@ const styles = StyleSheet.create({
     },
     countryOptionText: {
         fontSize: 14,
-        color: '#333',
     },
 })
 

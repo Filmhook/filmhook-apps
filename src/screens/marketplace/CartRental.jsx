@@ -3,7 +3,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import React, { useState } from 'react';
 import { FlatList, Image, StyleSheet } from 'react-native';
 import { Text, TouchableOpacity, View } from '../../components/themed';
-// import styles from 'react-native-gifted-chat/src/styles';
 
 const CartRental = ({ route, navigation }) => {
   const { cartRentalItems } = route.params;
@@ -22,7 +21,6 @@ const CartRental = ({ route, navigation }) => {
           totalPrice: newPrice.toFixed(2),
         };
 
-        // Update the cart items in AsyncStorage
         const updatedCartRentalItems = items.map(cartItem =>
           cartItem.id === productId ? updatedItem : cartItem,
         );
@@ -44,7 +42,6 @@ const CartRental = ({ route, navigation }) => {
         const newQuantity = parseInt(item.quantity, 10) - 1 || 0;
         const newPrice = parseFloat(item.data.Price) * newQuantity || 0;
         if (newQuantity === 0) {
-          // Remove item from the cart if quantity becomes zero
           return null;
         }
         const updatedItem = {
@@ -52,7 +49,6 @@ const CartRental = ({ route, navigation }) => {
           quantity: newQuantity.toString(),
           totalPrice: newPrice.toFixed(2),
         };
-        // Update the cart items in AsyncStorage
         const updatedCartRentalItems = items.map(cartItem =>
           cartItem.id === productId ? updatedItem : cartItem,
         );
@@ -73,10 +69,9 @@ const CartRental = ({ route, navigation }) => {
       0,
     );
 
-    // Clear the cart in AsyncStorage and reset the state
     AsyncStorage.removeItem('cartRentalItems')
       .then(() => {
-        setItems([]); // Clear the cart items in the state
+        setItems([]);
         navigation.navigate('CheckOutRental', { cartRentalItems: items, totalRentalCost }); // Navigate to Checkout screen
       })
       .catch(error => console.log('Error clearing cart:', error));
@@ -99,7 +94,7 @@ const CartRental = ({ route, navigation }) => {
 
   const renderCartItem = ({ item }) => {
     if (!item || !item.data) {
-      return null; // Handle cases where item or item.data might be null
+      return null;
     }
 
     return (

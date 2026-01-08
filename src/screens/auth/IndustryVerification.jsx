@@ -2,7 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
-// import DocumentPicker from 'react-native-document-picker';
 import { Feather } from '@react-native-vector-icons/feather';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
@@ -31,15 +30,15 @@ const IndustryVerification = () => {
     const [platform, setPlatform] = useState(null);
     const [openDoc, setOpenDoc] = useState(false)
     const [platformItems, setPlatformItems] = useState([]);
-    const [platformData, setPlatformData] = useState([]);
-    const [originalPlatformData, setOriginalPlatformData] = useState([]);
+    const [, setPlatformData] = useState([]);
+    const [, setOriginalPlatformData] = useState([]);
     const [profession, setProfession] = useState(null);
     const [professionData, setProfessionData] = useState([]);
-    const [originalProfessionData, setOriginalProfessionData] = useState([]);
+    const [, setOriginalProfessionData] = useState([]);
     const [subProfession, setSubProfession] = useState(null);
     const { userId: paramUserId, email, password } = route?.params || {};
     const [subProfessionData, setSubProfessionData] = useState([]);
-    const [originalSubProfessionData, setOriginalSubProfessionData] = useState([]);
+    const [, setOriginalSubProfessionData] = useState([]);
     const [country, setCountry] = useState(null);
     const [countryItems, setCountryItems] = useState([]);
     const [countryData, setCountryData] = useState([]);
@@ -75,7 +74,7 @@ const IndustryVerification = () => {
         return !!docType && !!selectedDocument;
     }, [docType, selectedDocument]);
 
-    const canGoStep2 = isStep1Valid;
+    // const canGoStep2 = isStep1Valid;
 
 
     useEffect(() => {
@@ -84,8 +83,6 @@ const IndustryVerification = () => {
                 const response = await PublicAPI.post('/industryUser/getDetails', {
                     industries: 1,
                 });
-
-                console.log('API response:', response.data);
 
                 const industries = response.data.industries.map(industry => ({
                     id: industry.industryId,
@@ -487,17 +484,14 @@ const IndustryVerification = () => {
                 verificationCode: Number(verificationCode),
             };
 
-            console.log('📦 submit payload:', body);
-            console.log('📦 userId type:', typeof body.userId, body.userId);
-
             const selectedCountry =
                 countryData.find(item => item.id === country)?.name || '';
 
             const selectedIndustry =
                 pickerItems.find(item => item.value === industry)?.label || '';
 
-            const selectedPlatform =
-                platformData.find(item => item.id === platform)?.name || '';
+            // const selectedPlatform =
+            //     platformData.find(item => item.id === platform)?.name || '';
 
             const selectedProfession =
                 professionData.find(item => item.value === profession)?.label || '';
@@ -557,7 +551,7 @@ const IndustryVerification = () => {
     return (
         <KeyboardAvoidingView
             style={styles.keyboardContainer}
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            // behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
             <ScrollView>
@@ -701,8 +695,8 @@ const IndustryVerification = () => {
                         )}
 
                         <View
-                        // style={{ opacity: canGoStep2 ? 1 : 0.3 }}
-                        // pointerEvents={isStep1Valid ? 'auto' : 'none'}
+                            style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
+                            pointerEvents={isStep1Valid ? 'auto' : 'none'}
                         >
                             <Text style={styles.stepText}>Step 2: Confirming your Secure Identity</Text>
                             <Text style={styles.stepSubTitle} >We require official government identification to confirm your identity and ensure the security of your account</Text>
@@ -816,8 +810,8 @@ const IndustryVerification = () => {
                         </View>
 
                         <View
-                        // style={{ opacity: isStep2Valid ? 1 : 0.3 }}
-                        // pointerEvents={isStep2Valid ? 'auto' : 'none'}
+                            style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
+                            pointerEvents={isStep2Valid ? 'auto' : 'none'}
                         >
 
                             <Text style={styles.step3Text}>Step 3: Final Video Confirmation</Text>
@@ -832,9 +826,9 @@ const IndustryVerification = () => {
                                     style={styles.smallBoxInner}
                                 >
                                     <MaterialIcons
-                                        name="sun"
+                                        name="sunny"
                                         size={20}
-                                        color="#333"
+                                        color="#0077cc"
                                         style={styles.sunIcon}
                                     />
                                     <Text style={styles.tipText}>
@@ -846,10 +840,10 @@ const IndustryVerification = () => {
                                 <View
                                     style={styles.smallBoxInner}
                                 >
-                                    <MaterialIcons
+                                    <Feather
                                         name="clock"
                                         size={20}
-                                        color="#333"
+                                        color="#0077cc"
                                         style={styles.sunIcon}
                                     />
                                     <Text style={styles.tipText}>
@@ -879,7 +873,7 @@ const IndustryVerification = () => {
                                 <Text style={styles.almostText}>Almost there! We just need quick access to:</Text>
                                 <View style={styles.permissionBottomDiv}>
                                     <View style={styles.locationDiv}>
-                                        <MaterialIcons name="location-on" size={20} color="#000" />
+                                        <MaterialIcons name="location-on" size={20} color="#0077cc" />
                                         <Text style={styles.locationText}>Location</Text>
                                     </View>
                                     <View style={styles.locationDiv}>
@@ -887,7 +881,7 @@ const IndustryVerification = () => {
                                         <Text style={styles.locationText}>Camera</Text>
                                     </View>
                                     <View style={styles.locationDiv}>
-                                        <MaterialIcons name="mic" size={20} color="#000" />
+                                        <MaterialIcons name="mic" size={20} color="#0077cc" />
                                         <Text style={styles.locationText}>Microphone</Text>
                                     </View>
                                 </View>
@@ -920,7 +914,6 @@ const IndustryVerification = () => {
                                             style={styles.countryField}
                                             activeOpacity={0.7}
                                             onPress={() => {
-                                                console.log('Opening country modal');
                                                 setCountryModalVisible(true);
                                             }}
                                         >
@@ -1393,7 +1386,7 @@ export default IndustryVerification
 
 const styles = StyleSheet.create({
     keyboardContainer: {
-        flex: 1,
+        height: '100%'
     },
     container: {
         flex: 1,
@@ -1488,7 +1481,8 @@ const styles = StyleSheet.create({
         textAlign: 'justify'
     },
     noteBold: {
-        fontWeight: 700
+        fontWeight: 700,
+        color: 'black'
     },
     textContainer: {
         flexDirection: 'column',
@@ -1498,10 +1492,10 @@ const styles = StyleSheet.create({
     rowGroup: {
         flexDirection: 'row'
     },
-    text1: { fontSize: 14, color: 'black' },
-    text2: { fontSize: 14, color: 'black', textAlign: 'justify' },
-    stepText: { fontSize: 17, fontWeight: 'bold', color: 'black', textAlign: 'left', paddingHorizontal: 30, marginTop: 10 },
-    stepSubTitle: { fontSize: 14, color: 'black', paddingHorizontal: 30, marginTop: 5 },
+    text1: { fontSize: 14 },
+    text2: { fontSize: 14, textAlign: 'justify' },
+    stepText: { fontSize: 17, fontWeight: 'bold', textAlign: 'left', paddingHorizontal: 30, marginTop: 10 },
+    stepSubTitle: { fontSize: 14, paddingHorizontal: 30, marginTop: 5 },
     card: {
         backgroundColor: '#E9F7FF',
         borderRadius: 8,
@@ -1654,7 +1648,6 @@ const styles = StyleSheet.create({
     },
     footerText: {
         fontSize: 11,
-        color: '#555',
     },
     saveContainer: {
         width: '100%',
@@ -1672,7 +1665,6 @@ const styles = StyleSheet.create({
         alignItems: 'center'
     },
     step3Text: {
-        color: 'black',
         textAlign: 'left',
         paddingHorizontal: 30,
         marginTop: 10,
@@ -1680,7 +1672,6 @@ const styles = StyleSheet.create({
         fontWeight: 'bold'
     },
     step3Text2: {
-        color: 'black',
         textAlign: 'left',
         paddingHorizontal: 30,
         marginTop: 10,
@@ -1695,7 +1686,6 @@ const styles = StyleSheet.create({
         textDecorationLine: 'underline'
     },
     gettingStartedText: {
-        color: 'black',
         fontSize: 18,
         fontWeight: 'bold',
         marginTop: 10,
@@ -1777,6 +1767,12 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         fontSize: 15
     },
+    stepTwoValid: {
+        opacity: 0.3
+    },
+    stepTwoNotValid: {
+        opacity: 1
+    },
     enablePermission: {
         marginHorizontal: 30,
         flexDirection: 'column',
@@ -1785,7 +1781,6 @@ const styles = StyleSheet.create({
         marginBottom: 20
     },
     enableText: {
-        color: 'black',
         fontSize: 18,
         fontWeight: 'bold',
         marginBottom: 15
@@ -1829,7 +1824,6 @@ const styles = StyleSheet.create({
     },
     almostText: {
         fontSize: 13,
-        color: '#444',
         textAlign: 'center',
         marginBottom: 26,
     },
@@ -1849,7 +1843,6 @@ const styles = StyleSheet.create({
     },
     locationText: {
         fontSize: 12,
-        color: 'black'
     },
     startVideoSection: {
         backgroundColor: '#f5f5f5',
@@ -1875,7 +1868,8 @@ const styles = StyleSheet.create({
     formContainer2: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 8
+        marginBottom: 8,
+        backgroundColor: 'transparent'
     },
     verificationContainer: {
         width: 32,
@@ -1894,10 +1888,10 @@ const styles = StyleSheet.create({
         marginHorizontal: 4,
         justifyContent: 'center',
         alignItems: 'center',
+        backgroundColor: 'transparent',
     },
     verificationText2: {
         fontSize: 16,
-        color: 'black',
     },
     helloText: {
         color: 'black',
@@ -1910,6 +1904,7 @@ const styles = StyleSheet.create({
         borderRadius: 4,
         paddingHorizontal: 8,
         justifyContent: 'center',
+        backgroundColor: 'transparent'
     },
     industryField: {
         flexDirection: 'row',
@@ -1946,6 +1941,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         position: 'relative',
+        backgroundColor: 'transparent'
     },
     experienceInput: {
         width: '100%',
@@ -1963,6 +1959,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
         justifyContent: 'center',
         marginRight: 4,
+        backgroundColor: 'transparent'
     },
     nameInput: {
         borderBottomWidth: 1,
@@ -1991,7 +1988,8 @@ const styles = StyleSheet.create({
     countryContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 8
+        marginBottom: 8,
+        backgroundColor: 'transparent'
     },
     countryBox: {
         width: 160,
@@ -2001,6 +1999,7 @@ const styles = StyleSheet.create({
         borderRadius: 4,
         paddingHorizontal: 8,
         justifyContent: 'center',
+        backgroundColor: 'transparent'
     },
     videoVerificationBtn: {
         width: 200,
@@ -2114,7 +2113,8 @@ const styles = StyleSheet.create({
     },
     submitBtnBox: {
         width: '100%',
-        alignItems: 'flex-end'
+        alignItems: 'flex-end',
+        backgroundColor: 'transparent'
     },
     imagesScroll: {
         paddingHorizontal: 4,
@@ -2158,6 +2158,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
+        backgroundColor: 'transparent'
     },
     commaText: {
         fontSize: 14

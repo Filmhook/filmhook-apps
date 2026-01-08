@@ -41,7 +41,6 @@ const FavoriteDetails = () => {
       });
 
 
-      // Toggle like/unlike
       setLikedItems(prev => ({
         ...prev,
         [propertyId]: !prev[propertyId],
@@ -54,7 +53,7 @@ const FavoriteDetails = () => {
   const [loading, setLoading] = useState('');
   const fetchProperties = async () => {
     try {
-      setLoading(true); // Start loading
+      setLoading(true); 
       const storedUserId = await AsyncStorage.getItem('userId');
       const userId = storedUserId ? parseInt(storedUserId, 10) : null;
 

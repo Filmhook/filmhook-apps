@@ -99,21 +99,17 @@ const BusinessFormformarket = () => {
   // Handle form submission
   const onSubmit = async data => {
     try {
-      // Get existing data from AsyncStorage
       const existingData = await AsyncStorage.getItem('businessFormData');
       const parsedData = existingData ? JSON.parse(existingData) : {};
 
-      // Update step1 data
       const updatedData = {
         ...parsedData,
         step1: data,
       };
 
-      // Save to AsyncStorage
       await AsyncStorage.setItem('businessFormData', JSON.stringify(updatedData));
       console.log('Saved form data to AsyncStorage:', updatedData);
 
-      // Navigate to the next step
       navigation.navigate('SellerForm');
     } catch (error) {
       console.error('Error saving form data to AsyncStorage:', error);

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -8,16 +8,17 @@ import {
   StyleSheet,
   ToastAndroid
 } from 'react-native';
+import { TextInput } from 'react-native-paper';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
+import Video from 'react-native-video';
 import PublicAPI from '../../api/publicAPI';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -28,7 +29,6 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
 
   const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext);
 
   const handle_forgotpass = async () => {
     navigation.navigate('Forgetpass');
@@ -136,97 +136,78 @@ export default function Login() {
   };
 
   return (
-    <ScrollView style={styles.scrollView}>
-      <View style={[styles.container, { backgroundColor }]}>
-        <View style={[styles.formContainer, { backgroundColor }]}>
-          <View style={styles.headerContainer}>
-            <Image
-              style={styles.logo}
-              source={Images.FH_logos}
-            />
-          </View>
-          <View style={styles.imageContainer}>
-            <Image
-              style={{
-                height: responsiveHeight(7),
-                width: responsiveWidth(85),
-              }}
-              source={Images.fil}
-              resizeMode="stretch"
-            />
-          </View>
+    <ScrollView>
+      <View style={styles.container}>
+        <View style={styles.logoWrapper}>
+          <Video
+            source={Images.loginvideoanimation}
+            style={styles.video}
+            resizeMode="contain"
+            repeat={false}
+          />
+        </View>
 
-          <View style={[styles.boxContent, emailError ? styles.errorBorder : null]}>
-            <TextInput
-              placeholder="Email Address"
-              value={email}
-              onChangeText={handleEmailChange}
-              style={[styles.input, emailError ? styles.errorInput : null]}
-              placeholderTextColor={'black'}
-              keyboardType="email-address"
-              autoCapitalize="none"
-            />
-          </View>
-          {emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
+        {/* Email */}
+        <View style={styles.inputGroup}>
+          <TextInput
+            mode="outlined"
+            label="Email Address"
+            value={email}
+            onChangeText={handleEmailChange}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            style={[styles.input, emailError && styles.errorInput]}
+            outlineStyle={styles.inputOutline}
+            activeOutlineColor="#00A2E8"
+          />
+          {emailError && <Text style={styles.errorText}>{emailError}</Text>}
+        </View>
 
-          <View style={[styles.boxContent, passwordError ? styles.errorBorder : null]}>
+        <View style={styles.inputGroup}>
+          <View style={styles.passwordBox}>
             <TextInput
-              placeholder="Password"
+              mode="outlined"
+              label="Password"
               value={password}
-              placeholderTextColor={'black'}
               onChangeText={handlePasswordChange}
               secureTextEntry={!showPassword}
-              style={[styles.input, passwordError ? styles.errorInput : null]}
+              style={[styles.input, passwordError && styles.errorInput]}
+              outlineStyle={styles.inputOutline}
+              activeOutlineColor="#00A2E8"
             />
-            <TouchableOpacity
-              onPress={toggleShowPassword}
-              style={styles.showPassword}
-            >
-              {showPassword ? (
-                <Image
-                  source={Images.password_eye}
-                  style={styles.eyeIcon}
-                />
-              ) : (
-                <Image
-                  source={Images.eye}
-                  style={styles.eyeIcon}
-                />
-              )}
+            <TouchableOpacity onPress={toggleShowPassword} style={styles.eyeIcon}>
+              <Image
+                source={showPassword ? Images.password_eye : Images.eye}
+                style={styles.eyeImage}
+              />
             </TouchableOpacity>
           </View>
-          {passwordError ? <Text style={styles.errorText}>{passwordError}</Text> : null}
+          {passwordError && <Text style={styles.errorText}>{passwordError}</Text>}
+        </View>
 
-          <View style={styles.options}>
-            <Pressable
-              onPress={() => navigation.navigate('SignUpOne')}
-              style={styles.creatAccParant}
-            >
-              <Text style={styles.signUpButtonText}>Create an Account</Text>
-            </Pressable>
-            <Text>|</Text>
-            <TouchableOpacity style={styles.forgotPasswordButton} onPress={handle_forgotpass}>
-              <Text style={styles.signUpButtonText}>Forgot Password?</Text>
-            </TouchableOpacity>
-          </View>
+        {/* Register / Forgot Password */}
+        <View style={styles.linkRow}>
+          <TouchableOpacity onPress={() => navigation.navigate('SignUpOne')}>
+            <Text style={styles.linkText}>Register New Acoount</Text>
+          </TouchableOpacity>
+          <View style={styles.separator} />
+          <TouchableOpacity onPress={handle_forgotpass}>
+            <Text style={styles.linkText}>Forgot Password</Text>
+          </TouchableOpacity>
+        </View>
 
-          <View style={styles.loginButtonContainer}>
-            <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
-              {isLoading ? (
-                <ActivityIndicator size="small" color="white" />
-              ) : (
-                <Text style={styles.loginButtonText}>Login</Text>
-              )}
-            </TouchableOpacity>
-            <View style={styles.copyrightContainer}>
-              <Text style={{ color: color, fontSize: responsiveFontSize(1.8) }}>
-                Copyright © 2024 Film-hook - All rights reserved.
-              </Text>
-              <Text style={{ color: color, fontSize: responsiveFontSize(1.4) }}>
-                Copyright Registration Ticket No - #3898217
-              </Text>
-            </View>
-          </View>
+        <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
+          {isLoading ? (
+            <ActivityIndicator size="small" color="white" />
+          ) : (
+            <Text style={styles.loginButtonText}>Login</Text>
+          )}
+        </TouchableOpacity>
+        {/* Copyright */}
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>
+            Copyright © 2024 Film-hook - All rights reserved. ©Copyright Registered
+          </Text>
         </View>
       </View>
     </ScrollView >
@@ -234,120 +215,126 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  loginButtonContainer: {
-    width: "100%",
+  container: {
     alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 20,
-    rowGap: responsiveHeight(16),
-  },
-  options: {
-    width: "100%",
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  eyeIcon: { width: '100%', height: '100%', tintColor: '#00a2e8' },
-  showPassword: {
-    position: 'absolute',
-    right: responsiveWidth(6),
-    height: responsiveHeight(2.8),
-    width: responsiveWidth(7),
-    top: 20,
+    paddingVertical: responsiveHeight(4),
   },
 
-  logo: {
+  logoWrapper: {
+    width: "80%",
     height: responsiveHeight(25),
-    width: responsiveWidth(41),
-    alignSelf: 'center',
-  },
-  scrollView: { flex: 1, backgroundColor: 'white' },
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    width: '100%',
-  },
-  boxContent: {
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    marginVertical: 7,
-    width: '90%',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 4,
-  },
-  errorBorder: {
-    borderWidth: 1.5,
-    borderColor: 'red',
-  },
-  input: {
-    height: responsiveHeight(5.8),
-    borderColor: 'white',
-    width: '100%',
-    fontSize: responsiveFontSize(2),
-    fontWeight: '500',
-    fontFamily: 'Quicksand-Medium',
-    color: 'black',
-    paddingHorizontal: 12,
-    borderRadius: 10,
-  },
-  errorInput: {
-    color: 'red',
-  },
-  formContainer: {
-    width: '100%',
-    backgroundColor: 'red',
-    borderRadius: responsiveWidth(5),
+    marginTop: responsiveHeight(5),
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: responsiveHeight(3),
   },
-  forgotPasswordButton: {
-    alignSelf: 'flex-end',
+
+  video: {
+    width: '100%',
+    height: '100%',
+    position: 'absolute',
   },
-  headerContainer: {
-    height: responsiveHeight(25),
-    width: responsiveWidth(35),
-    bottom: responsiveHeight(1),
+
+  inputGroup: {
+    width: responsiveWidth(85),
+    marginTop: responsiveHeight(2),
+    borderRadius: 10, 
+    marginVertical: 7, 
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4, elevation: 4,
+
   },
-  loginButton: {
-    backgroundColor: '#00A2E8',
-    borderRadius: responsiveWidth(2),
+
+  passwordBox: {
+    position: 'relative',
+    width: '100%',
+  },
+
+  input: {
+    height: responsiveHeight(5),
+    fontSize: responsiveFontSize(2),
+    fontFamily: 'Quicksand-Medium',
+    backgroundColor: 'white',
+  },
+
+  inputOutline: {
+    borderRadius: 10,
+    borderColor: 'transparent',
+
+  },
+
+  errorInput: {
+    borderColor: 'red',
+  },
+
+  eyeIcon: {
+    position: 'absolute',
+    right: responsiveWidth(4),
+    top: responsiveHeight(1.8),
+    width: responsiveWidth(6),
+    height: responsiveHeight(3),
+  },
+
+  eyeImage: {
+    width: '100%',
+    height: '100%',
+    tintColor: '#00A2E8',
+  },
+
+  errorText: {
+    color: 'red',
+    fontSize: responsiveFontSize(1.5),
+    marginTop: responsiveHeight(0.5),
+  },
+
+  linkRow: {
+    width: responsiveWidth(85),
+    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: responsiveHeight(2),
-    width: responsiveWidth(27),
-    height: responsiveHeight(5),
   },
-  loginButtonText: {
-    color: 'white',
-    fontSize: responsiveFontSize(2.5),
-    fontWeight: '800',
-    fontFamily: 'Oswald-Bold',
-  },
-  signUpButtonText: {
+
+  linkText: {
     color: '#00A2E8',
-    fontSize: responsiveFontSize(2),
-    fontWeight: '400',
-    fontFamily: 'Quicksand-Medium',
-    alignItems: 'flex-end',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '500',
   },
-  copyrightContainer: {
+
+  separator: {
+    width: 1,
+    height: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(5),
+    backgroundColor: '#c4c4c4',
+  },
+
+  loginButton: {
+    marginTop: responsiveHeight(4),
+    width: responsiveWidth(50),
+    height: responsiveHeight(4.5),
+    backgroundColor: '#00A2E8',
     justifyContent: 'center',
     alignItems: 'center',
+    borderRadius: responsiveWidth(2),
+    elevation: 5,
   },
-  creatAccParant: {
-    alignSelf: 'flex-start',
+
+  loginButtonText: {
+    color: '#fff',
+    fontSize: responsiveFontSize(2.3),
+    fontWeight: 'bold',
+    fontFamily: 'Oswald-Bold',
   },
-  errorText: {
-    color: 'red',
-    marginTop: 2,
-    marginLeft: 45,
-    fontSize: responsiveFontSize(1.6),
-    fontWeight: '500',
-    textAlign: 'left',
-    width: '100%',
+
+  footer: {
+    marginTop: responsiveHeight(26),
+    width: responsiveWidth(100),
+    alignItems: 'center',
+  },
+
+  footerText: {
+    textAlign: 'center',
+    fontSize: responsiveFontSize(1.2),
+    color: 'gray',
+    lineHeight: responsiveHeight(2),
+    fontWeight: "600"
   },
 });

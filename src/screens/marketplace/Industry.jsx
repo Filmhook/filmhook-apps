@@ -6,8 +6,6 @@ import {
   Image,
   StyleSheet
 } from 'react-native';
-
-// import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -32,8 +30,6 @@ const India = ({ route }) => {
 
   const [industries, setIndustries] = useState([]);
 
-  //console.log('indusss', industries)
-
   useEffect(() => {
     fetchIndustries();
   });
@@ -41,7 +37,7 @@ const India = ({ route }) => {
   const fetchIndustries = async () => {
     try {
       const response = await privateAPI.post('user/getIndustryByCountry', {
-        countryIds: selectedIds, // Assuming 78 is the ID for the country
+        countryIds: selectedIds, 
       });
 
       if (response.data.status === 1) {

@@ -237,7 +237,7 @@ const ShootingLocationList = ({ route }) => {
       if (selectedIndIds) {
         fetchProperties();
       }
-    }, [selectedIndIds, fetchProperties]),
+    }, [selectedIndIds]),
   );
   const renderCard = item => {
     const isOutdoor = item.type === 'Outdoor Shooting Location';

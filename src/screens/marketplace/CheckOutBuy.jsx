@@ -34,38 +34,37 @@ const CheckOutBuy = ({ route, navigation }) => {
     if (isAddressFilled) {
       const options = {
         description: 'Payment for products',
-        image: 'https://your-company-logo.png', // Your company logo
+        image: 'https://your-company-logo.png', 
         currency: 'INR', // Change to your currency
-        // key: rzp_test_0xl3XbYu8o1Q06, // Replace with your Razorpay API key
-        amount: totalBuyCost * 100, // Total amount in smallest currency unit (e.g., paise)
+        // key: rzp_test_0xl3XbYu8o1Q06, 
+        amount: totalBuyCost * 100, 
         name: 'Film-hooks Mediaapps',
         prefill: {
-          email: 'user@example.com', // User's email
-          contact: '9999999999', // User's phone number
-          name: 'John Doe', // User's name
+          email: 'user@example.com', 
+          contact: '9999999999', 
+          name: 'John Doe', 
         },
-        theme: { color: '#53a20e' }, // Customize theme color
+        theme: { color: '#53a20e' },
       };
       const generateOrderId = () => {
-        // This is a basic example, you might use a more robust approach
         return `ORDER-${Math.floor(Math.random() * 1000000)}`;
       };
 
       const generateInvoice = (orderId, BuycartItems, totalCost, BuyerAddressFields, paymentId) => {
-        const invoice = {
-          orderId,
-          orderDate: new Date().toLocaleDateString(),
-          items: BuycartItems.map(item => ({
-            productId: item.id,
-            productName: item.data.ProductName,
-            price: item.data.Price,
-            quantity: item.quantity,
-            totalPrice: item.totalPrice,
-          })),
-          totalBuyCost,
-          address: { ...BuyerAddressFields },
-          paymentId, // Add paymentId to the invoice
-        };
+        // const invoice = {
+        //   orderId,
+        //   orderDate: new Date().toLocaleDateString(),
+        //   items: BuycartItems.map(item => ({
+        //     productId: item.id,
+        //     productName: item.data.ProductName,
+        //     price: item.data.Price,
+        //     quantity: item.quantity,
+        //     totalPrice: item.totalPrice,
+        //   })),
+        //   totalBuyCost,
+        //   address: { ...BuyerAddressFields },
+        //   paymentId, 
+        // };
 
       };
       const orderId = generateOrderId();

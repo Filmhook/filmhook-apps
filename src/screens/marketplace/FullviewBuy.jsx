@@ -25,12 +25,7 @@ const DotIndicator = ({ filePath, currentIndex }) => (
     {filePath.map((_, index) => (
       <View
         key={index}
-        style={[
-          style.dot,
-          {
-            backgroundColor: currentIndex === index ? 'blue' : 'gray',
-          },
-        ]}
+        style={[ style.dot, currentIndex === index && style.blueDot ]}
       />
     ))}
   </View>
@@ -97,7 +92,7 @@ const FullviewBuy = ({ route }) => {
         formData.append('message', text.trim());
       }
       formData.append('marketType', 'buyer');
-       await privateAPI.post('/marketPlaceChat/saveMarketPlaceChat', formData, {
+      await privateAPI.post('/marketPlaceChat/saveMarketPlaceChat', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -446,5 +441,13 @@ const style = StyleSheet.create({
     height: responsiveWidth(2),
     borderRadius: responsiveWidth(1),
     marginHorizontal: responsiveWidth(0.5),
+    backgroundColor: 'gray'
   },
+  blueDot: {
+    width: responsiveWidth(2),
+    height: responsiveWidth(2),
+    borderRadius: responsiveWidth(1),
+    marginHorizontal: responsiveWidth(0.5),
+    backgroundColor: 'blue'
+  }
 });

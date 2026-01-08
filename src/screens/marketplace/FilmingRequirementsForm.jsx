@@ -4,15 +4,12 @@ import React, { useCallback, useContext, useEffect, useRef, useState } from 'rea
 import {
   Dimensions,
   FlatList,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View
+  StyleSheet
 } from 'react-native';
 import RNPickerSelect from 'react-native-picker-select';
 import { responsiveWidth } from 'react-native-responsive-dimensions';
 import { useDispatch, useSelector } from 'react-redux';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { setEntireStepData } from '../../state/redux/formSlice';
 import { nextStep, setStep } from '../../state/redux/stepSlice';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -29,7 +26,7 @@ const labels = [
   'Completion Confirmed',
 ];
 const screenWidth = Dimensions.get('window').width;
-const STEP_WIDTH = 100; // Approximate width per step (adjust as needed
+const STEP_WIDTH = 100;
 const StepItem = ({ label, index, isCurrent, isFinished, isLast, onPress }) => {
   return (
     <TouchableOpacity style={styles.stepItem} onPress={() => onPress(index)}>
@@ -75,6 +72,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
         : [...prevSelected, feature],
     );
   };
+
   const categoryMappings = {
     outdoor: 'permissions',
     noisess: 'noiseRestrictions',
@@ -83,8 +81,12 @@ const FilmingRequirementsForm = ({ navigation }) => {
     legal: 'legalAgreements',
   };
 
+  const dispatch = useDispatch();
+
   useEffect(() => {
     const normalize = str => str.trim().toLowerCase();
+
+
 
     const outdoorSelected =
       PermissionsRequired?.some(option =>
@@ -125,7 +127,6 @@ const FilmingRequirementsForm = ({ navigation }) => {
     setIsButtonDisabled(!allValid);
 
     if (allValid) {
-      // Build normalized selections
       const normalizedSelections = {};
       Object.entries(categoryMappings).forEach(([category, backendKey]) => {
         const categoryOptions = {
@@ -161,13 +162,12 @@ const FilmingRequirementsForm = ({ navigation }) => {
 
   const Noise = ['Temporary Construction *', 'Set Dressing Allowed *'];
 
-  const [pickerValues, setPickerValues] = useState({}); // Stores picker values
+  const [pickerValues, setPickerValues] = useState({});
 
   const updatePickerValue = (feature, value) => {
     setPickerValues({ ...pickerValues, [feature]: value });
   };
 
-  const dispatch = useDispatch();
   const flatListRef = useRef();
   const currentStep = useSelector(state => state.step.currentStep);
 
@@ -294,7 +294,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
 
   return (
     <View style={[styles.container2, { backgroundColor }]}>
-      <View style={{ paddingVertical: 10 }}>
+      <View style={styles.box}>
         <FlatList
           ref={flatListRef}
           horizontal
@@ -534,6 +534,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'white',
     paddingHorizontal: 20,
+  },
+  box: {
+    paddingVertical: 10
   },
   container2: {
     flex: 1

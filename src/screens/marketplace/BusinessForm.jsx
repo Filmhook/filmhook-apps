@@ -500,7 +500,6 @@ const BusinessForm = () => {
               value={address}
               onChangeText={setadress}
               multiline={true}
-              // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
               style={styles.registerText}
             />
@@ -511,7 +510,6 @@ const BusinessForm = () => {
               value={address1}
               onChangeText={setadress1}
               multiline={true}
-              // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
               style={styles.registerText}
             />
@@ -521,7 +519,6 @@ const BusinessForm = () => {
               value={address2}
               onChangeText={setadress2}
               multiline={true}
-              // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
               style={styles.registerText}
             />
@@ -531,7 +528,6 @@ const BusinessForm = () => {
               value={andress3}
               onChangeText={setadress3}
               multiline={true}
-              // numberOfLines={4} // optional: controls initial height
               activeOutlineColor="#00A2E8"
               style={styles.registerText}
             />

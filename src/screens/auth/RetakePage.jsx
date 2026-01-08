@@ -477,7 +477,7 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 16,
         fontWeight: 'bold',
-        textAlign: 'center', // ✅ Ensures full visibility
+        textAlign: 'center', 
     },
     uploadPhotoContainerWithImage: {
         justifyContent: 'center',

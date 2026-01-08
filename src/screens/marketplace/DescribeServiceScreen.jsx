@@ -686,15 +686,15 @@ const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
     padding: 10,
-    color: 'black', // Ensures selected text is black
+    color: 'black', 
   },
   inputAndroid: {
     fontSize: 16,
     padding: 10,
-    color: 'black', // Ensures selected text is black
+    color: 'black', 
   },
   placeholder: {
-    color: 'black', // Ensures placeholder text is also black
+    color: 'black', 
   },
 };
 
