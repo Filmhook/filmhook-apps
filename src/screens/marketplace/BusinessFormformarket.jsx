@@ -1,6 +1,8 @@
+import FastImage from '@d11/react-native-fast-image';
 import CountryPicker from '@perttu/react-native-country-picker-modal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Picker } from '@react-native-picker/picker';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import { Country, State } from 'country-state-city';
 import React, { useContext, useEffect, useState } from 'react';
@@ -13,10 +15,8 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import FastImage from '@d11/react-native-fast-image';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const businessTypes = [
   {

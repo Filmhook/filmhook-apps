@@ -15,6 +15,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
+import { TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 

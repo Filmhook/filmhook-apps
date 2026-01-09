@@ -1,7 +1,5 @@
-import React, { useState } from 'react';
-import { ImageBackground, Text, TouchableOpacity } from 'react-native';
-import { Image } from 'react-native';
-import { View, TextInput, Alert, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { Alert, Image, ImageBackground, StyleSheet, Text, TouchableOpacity } from 'react-native';
 
 import {
   responsiveFontSize,

@@ -1,5 +1,6 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
@@ -10,10 +11,9 @@ import {
   StyleSheet
 } from 'react-native';
 import privateAPI from '../../api/privateAPI';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const UserData = ({ route }) => {
   const { selectedIndIds, selectedIds, selectedProfessionId, platfornId, selectedSubProfession } =

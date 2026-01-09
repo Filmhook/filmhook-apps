@@ -15,6 +15,7 @@ import {
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 export default function ForgotPasswordSecondPage() {
   const navigation = useNavigation();

@@ -16,11 +16,11 @@ import BuyProducts from './BuyProducts';
 import RentalProducts from './RentalProducts';
 
 import { AntDesign } from '@react-native-vector-icons/ant-design';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { Animated } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
-import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const MarketPlace = () => {
   const navigation = useNavigation();

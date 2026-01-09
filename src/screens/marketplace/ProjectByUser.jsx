@@ -18,10 +18,10 @@ import { Picker } from '@react-native-picker/picker';
 import { useNavigation } from '@react-navigation/native';
 import { ScrollView } from 'react-native';
 // import { launchImageLibrary } from 'react-native-image-picker';
-import privateAPI from '../../api/privateAPI';
-import { Images } from '../../constants/assetsImports';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import privateAPI from '../../api/privateAPI';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 
 const ProjectByUser = ({ route }) => {
   const { userId, userName } = route.params;

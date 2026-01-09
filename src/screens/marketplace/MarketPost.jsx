@@ -2,6 +2,7 @@ import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { default as CheckBox, default as Checkbox } from '@react-native-community/checkbox';
 import { Picker } from '@react-native-picker/picker';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import {
@@ -18,9 +19,8 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import { Images } from '../../constants/assetsImports';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 
 export default function MarketPost() {
   const navigation = useNavigation();

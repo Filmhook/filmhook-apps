@@ -1,7 +1,8 @@
 import FastImage from '@d11/react-native-fast-image';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Animated,
@@ -18,9 +19,8 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateApi from '../../api/privateAPI';
-import { Images } from '../../constants/assetsImports';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 const ShootingLocationPage = () => {
   const [searchText, setSearchText] = useState('');
   const [filteredData, setFilteredData] = useState([]);
