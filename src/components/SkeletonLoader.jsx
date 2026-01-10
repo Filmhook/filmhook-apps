@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+
+import { Animated, StyleSheet } from 'react-native';
+import { View } from './themed';
 
 const SkeletonLoader = () => {
   const animatedValue = useRef(new Animated.Value(0)).current;

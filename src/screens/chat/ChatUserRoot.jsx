@@ -8,6 +8,7 @@ import Chatprofiles from '../chat/Profile';
 
 export default function ChatuserRoot() {
   const navigation = useNavigation();
+
   const { backgroundColor } = useContext(ThemeContext);
   const [items, setItems] = useState([]);
   // console.log("userdata",items)
@@ -22,6 +23,11 @@ export default function ChatuserRoot() {
       console.log('Error getAllUser', JSON.stringify(error));
     }
   }, []);
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', fetchUsers);
+    return unsubscribe;
+  }, [navigation, fetchUsers]);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', fetchUsers);

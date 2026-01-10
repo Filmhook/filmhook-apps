@@ -11,8 +11,6 @@ import {
 import privateAPI from '../../api/privateAPI';
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
-import FontAwesome5 from '@react-native-vector-icons/fontawesome5';
-import FontAwesome from '@react-native-vector-icons/fontawesome';
 export default function Education({ userId }) {
   console.log(userId, "routed params userid")
   const [expanded, setExpanded] = useState(false);
@@ -93,7 +91,7 @@ export default function Education({ userId }) {
       <View style={style.bio_title}>
         <TouchableOpacity style={style.bio_title_touchable} onPress={toggleExpanded}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <FontAwesome name="graduation-cap" size={18} color="black" style={{ marginRight: 5 }} />
+            <MaterialDesignIcons name="graduation-cap" size={18} color="black" style={{ marginRight: 5 }} />
             <Text style={style.bio_title_text}>EDUCATION</Text>
           </View>
           <View style={style.downArrowContainer}>

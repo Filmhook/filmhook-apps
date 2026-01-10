@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { memo, useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -16,9 +17,7 @@ import {
   responsiveWidth
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { Images } from '../../constants/assetsImports';
-import FontAwesome from '@react-native-vector-icons/fontawesome';
 
 const RELIGIONS = [
   'Christianity',
@@ -504,7 +503,7 @@ export default function Professionalinfo({ userId }) {
       <View style={styles.bio_title}>
         <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleExpanded}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <FontAwesome name="user" size={20} color="black" style={{ marginRight: 14 }} />
+            <Ionicons name="user" size={20} color="black" style={{ marginRight: 14 }} />
             <Text style={styles.bio_title_text}>PERSONAL INFORMATION</Text>
           </View>
           <View style={styles.downArrowContainer}>

@@ -55,6 +55,7 @@ export default function Chatprofiles() {
         const response = await UserServices.getUsersById(userId);
         setProfilepic(response.data.profilePicOutput.filePath);
         setReview(parseFloat(Number(response.data.adminReview).toFixed(1)));
+        setReview(parseFloat(Number(response.data.adminReview).toFixed(1)));
         setUserType(response.data.userType);
       } catch (error) {
         console.error(error);

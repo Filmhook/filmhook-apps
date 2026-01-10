@@ -8,7 +8,7 @@ import Forgetpass from './ForgotPassword';
 import ForgotPasswordsecondpage from './ForgotPasswordsecondpage';
 import SignUpCountry from './G_S_Country';
 import SignUpDob from './G_S_Dob';
-import SignUpOne from './CreateAccount';
+import SignUpOne from './G_S_One';
 import SignUpThree from './G_S_Three';
 import SignUpTwo from './SignUp_Credentials';
 import Industry_S_Confirm from './I_S_Confirm';

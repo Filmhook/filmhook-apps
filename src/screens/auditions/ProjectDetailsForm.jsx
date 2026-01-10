@@ -1302,13 +1302,11 @@ const ProjectDetailsForm = () => {
                   `   maxAge: "${state.maxAge}" → ${ageTo} ${isNaN(ageTo) ? '❌' : '✓'}`,
                 );
                 console.error(
-                  `   minHeight: "${state.minHeight}" → ${heightMin} ${
-                    isNaN(heightMin) ? '❌' : '✓'
+                  `   minHeight: "${state.minHeight}" → ${heightMin} ${isNaN(heightMin) ? '❌' : '✓'
                   }`,
                 );
                 console.error(
-                  `   maxHeight: "${state.maxHeight}" → ${heightMax} ${
-                    isNaN(heightMax) ? '❌' : '✓'
+                  `   maxHeight: "${state.maxHeight}" → ${heightMax} ${isNaN(heightMax) ? '❌' : '✓'
                   }`,
                 );
                 console.error('   ⛔ Skipping this entry!\n');
@@ -1723,7 +1721,7 @@ const ProjectDetailsForm = () => {
                   { width: '15%', padding: 0, justifyContent: 'center', alignItems: 'center' },
                 ]}
               >
-                <Image source={Images.linklight} style={{ width: 30, height: 30 }} />
+                {Images.linklight}
               </TouchableOpacity>
             </View>
             {validationTriggered && fieldErrors.googleMapsLink && (
@@ -1739,10 +1737,10 @@ const ProjectDetailsForm = () => {
             style={[
               styles.datePickerContainer,
               validationTriggered &&
-                (fieldErrors.startDate || fieldErrors.endDate) && {
-                  borderColor: '#ff0000',
-                  borderWidth: 2,
-                },
+              (fieldErrors.startDate || fieldErrors.endDate) && {
+                borderColor: '#ff0000',
+                borderWidth: 2,
+              },
             ]}
             onPress={() => {
               openCalendar();
@@ -1952,8 +1950,8 @@ const ProjectDetailsForm = () => {
                               styles.input,
                               sameAsPreviousStates[key] && { opacity: 0.6 },
                               validationTriggered &&
-                                fieldErrors[errorKey + 'characterName'] &&
-                                styles.inputError,
+                              fieldErrors[errorKey + 'characterName'] &&
+                              styles.inputError,
                             ]}
                             placeholder="Enter character name..."
                             placeholderTextColor="black"
@@ -1993,8 +1991,8 @@ const ProjectDetailsForm = () => {
                           <View
                             style={[
                               validationTriggered &&
-                                fieldErrors[errorKey + 'gender'] &&
-                                styles.pickerError,
+                              fieldErrors[errorKey + 'gender'] &&
+                              styles.pickerError,
                             ]}
                           >
                             <RNPicker
@@ -2066,7 +2064,7 @@ const ProjectDetailsForm = () => {
                                   styles.inputSmall2,
                                   sameAsPreviousStates[key] && { opacity: 0.6 },
                                   validationTriggered &&
-                                    fieldErrors[errorKey + 'minAge'] && { borderColor: '#ff0000' },
+                                  fieldErrors[errorKey + 'minAge'] && { borderColor: '#ff0000' },
                                 ]}
                                 placeholder=""
                                 keyboardType="numeric"
@@ -2099,7 +2097,7 @@ const ProjectDetailsForm = () => {
                                   styles.inputSmall2,
                                   sameAsPreviousStates[key] && { opacity: 0.6 },
                                   validationTriggered &&
-                                    fieldErrors[errorKey + 'maxAge'] && { borderColor: '#ff0000' },
+                                  fieldErrors[errorKey + 'maxAge'] && { borderColor: '#ff0000' },
                                 ]}
                                 keyboardType="numeric"
                                 value={getFieldValue(
@@ -2144,8 +2142,8 @@ const ProjectDetailsForm = () => {
                           <View
                             style={[
                               validationTriggered &&
-                                fieldErrors[errorKey + 'ethnicity'] &&
-                                styles.pickerError,
+                              fieldErrors[errorKey + 'ethnicity'] &&
+                              styles.pickerError,
                             ]}
                           >
                             <RNPicker
@@ -2212,9 +2210,9 @@ const ProjectDetailsForm = () => {
                                   styles.inputSmall2,
                                   sameAsPreviousStates[key] && { opacity: 0.6 },
                                   validationTriggered &&
-                                    fieldErrors[errorKey + 'minHeight'] && {
-                                      borderColor: '#ff0000',
-                                    },
+                                  fieldErrors[errorKey + 'minHeight'] && {
+                                    borderColor: '#ff0000',
+                                  },
                                 ]}
                                 placeholder=""
                                 keyboardType="numeric"
@@ -2247,9 +2245,9 @@ const ProjectDetailsForm = () => {
                                   styles.inputSmall2,
                                   sameAsPreviousStates[key] && { opacity: 0.6 },
                                   validationTriggered &&
-                                    fieldErrors[errorKey + 'maxHeight'] && {
-                                      borderColor: '#ff0000',
-                                    },
+                                  fieldErrors[errorKey + 'maxHeight'] && {
+                                    borderColor: '#ff0000',
+                                  },
                                 ]}
                                 keyboardType="numeric"
                                 value={getFieldValue(
@@ -2294,8 +2292,8 @@ const ProjectDetailsForm = () => {
                           <View
                             style={[
                               validationTriggered &&
-                                fieldErrors[errorKey + 'bodyType'] &&
-                                styles.pickerError,
+                              fieldErrors[errorKey + 'bodyType'] &&
+                              styles.pickerError,
                             ]}
                           >
                             <RNPicker
@@ -2354,8 +2352,8 @@ const ProjectDetailsForm = () => {
                               styles.input,
                               sameAsPreviousStates[key] && { opacity: 0.6 },
                               validationTriggered &&
-                                fieldErrors[errorKey + 'regionalDescription'] &&
-                                styles.inputError,
+                              fieldErrors[errorKey + 'regionalDescription'] &&
+                              styles.inputError,
                             ]}
                             placeholder="Describe the Profile faces......"
                             value={getFieldValue(
@@ -2502,9 +2500,9 @@ const ProjectDetailsForm = () => {
                                 styles.inputSmall,
                                 sameAsPreviousStates[key] && { opacity: 0.6 },
                                 validationTriggered &&
-                                  fieldErrors[errorKey + 'salaryAmount'] && {
-                                    borderColor: '#ff0000',
-                                  },
+                                fieldErrors[errorKey + 'salaryAmount'] && {
+                                  borderColor: '#ff0000',
+                                },
                               ]}
                               placeholder=""
                               placeholderTextColor="gray"
@@ -2641,9 +2639,9 @@ const ProjectDetailsForm = () => {
 
                                 sameAsPreviousStates[key] && { opacity: 0.6 },
                                 validationTriggered &&
-                                  fieldErrors[errorKey + 'workingDays'] && {
-                                    borderColor: '#ff0000',
-                                  },
+                                fieldErrors[errorKey + 'workingDays'] && {
+                                  borderColor: '#ff0000',
+                                },
                               ]}
                               placeholder=""
                               placeholderTextColor="gray"
@@ -2690,8 +2688,8 @@ const ProjectDetailsForm = () => {
                               { height: 100 },
                               sameAsPreviousStates[key] && { opacity: 0.6 },
                               validationTriggered &&
-                                fieldErrors[errorKey + 'facilities'] &&
-                                styles.inputError,
+                              fieldErrors[errorKey + 'facilities'] &&
+                              styles.inputError,
                             ]}
                             value={getFieldValue(
                               group.professionName,
@@ -2804,9 +2802,9 @@ const ProjectDetailsForm = () => {
                                   styles.inputSmall,
                                   sameAsPreviousStates[key] && { opacity: 0.6 },
                                   validationTriggered &&
-                                    fieldErrors[errorKey + 'experienceYears'] && {
-                                      borderColor: '#ff0000',
-                                    },
+                                  fieldErrors[errorKey + 'experienceYears'] && {
+                                    borderColor: '#ff0000',
+                                  },
                                 ]}
                                 placeholder=""
                                 placeholderTextColor="gray"
@@ -2850,8 +2848,8 @@ const ProjectDetailsForm = () => {
                               { height: 100 },
                               sameAsPreviousStates[key] && { opacity: 0.6 },
                               validationTriggered &&
-                                fieldErrors[errorKey + 'rolesDescription'] &&
-                                styles.inputError,
+                              fieldErrors[errorKey + 'rolesDescription'] &&
+                              styles.inputError,
                             ]}
                             value={getFieldValue(
                               group.professionName,
@@ -2899,9 +2897,9 @@ const ProjectDetailsForm = () => {
                                 styles.inputSmall,
                                 sameAsPreviousStates[key] && { opacity: 0.6 },
                                 validationTriggered &&
-                                  fieldErrors[errorKey + 'salaryAmount'] && {
-                                    borderColor: '#ff0000',
-                                  },
+                                fieldErrors[errorKey + 'salaryAmount'] && {
+                                  borderColor: '#ff0000',
+                                },
                               ]}
                               placeholder=""
                               placeholderTextColor="gray"
@@ -3038,9 +3036,9 @@ const ProjectDetailsForm = () => {
 
                                 sameAsPreviousStates[key] && { opacity: 0.6 },
                                 validationTriggered &&
-                                  fieldErrors[errorKey + 'workingDays'] && {
-                                    borderColor: '#ff0000',
-                                  },
+                                fieldErrors[errorKey + 'workingDays'] && {
+                                  borderColor: '#ff0000',
+                                },
                               ]}
                               placeholder=""
                               placeholderTextColor="gray"
@@ -3087,8 +3085,8 @@ const ProjectDetailsForm = () => {
                               { height: 100 },
                               sameAsPreviousStates[key] && { opacity: 0.6 },
                               validationTriggered &&
-                                fieldErrors[errorKey + 'facilities'] &&
-                                styles.inputError,
+                              fieldErrors[errorKey + 'facilities'] &&
+                              styles.inputError,
                             ]}
                             value={getFieldValue(
                               group.professionName,
@@ -3360,11 +3358,11 @@ const ProjectDetailsForm = () => {
             {isProjectSaved
               ? 'View Bill Summary'
               : activeTab === 'PROJECTDETAIL'
-              ? 'Next'
-              : finalGroupedArray.findIndex(g => g.professionName === activeTab) ===
-                finalGroupedArray.length - 1
-              ? 'Submit'
-              : 'Next'}
+                ? 'Next'
+                : finalGroupedArray.findIndex(g => g.professionName === activeTab) ===
+                  finalGroupedArray.length - 1
+                  ? 'Submit'
+                  : 'Next'}
           </Text>
         )}
       </TouchableOpacity>

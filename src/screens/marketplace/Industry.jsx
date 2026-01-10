@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 
-// import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -20,7 +20,6 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import Feather from '@react-native-vector-icons/feather';
 
 const India = ({ route }) => {
   const navigation = useNavigation();
@@ -99,7 +98,7 @@ const India = ({ route }) => {
             value={search}
             onChangeText={text => setSearch(text)}
           />
-          <Feather name="search" size={20} color="gray" />
+          <MaterialDesignIcons name="search" size={20} color="gray" style={styles.icon} />
         </View>
         <View style={styles.buttonOverlay}>
           <TouchableOpacity

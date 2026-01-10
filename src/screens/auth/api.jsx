@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
-import { View, TouchableOpacity, Image, Modal, Text } from 'react-native';
+import { useState } from 'react';
+import { Image, Modal, Text, TouchableOpacity, View } from 'react-native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import { Images } from '../../constants/assetsImports';
-import styles from 'react-native-gifted-chat/src/styles';
 
 export default function ProfileRoot() {
   const [showIcons, setShowIcons] = useState(false); // State to toggle visibility of the 9 icons

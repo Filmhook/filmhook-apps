@@ -1,4 +1,3 @@
-import FastImage from '@d11/react-native-fast-image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -193,14 +192,8 @@ export default function WatchLater() {
         style={styles.watchLater}
       >
         <View style={styles.watchLaterInner}>
-          <FastImage
-            source={Images.linklight}
-            resizeMode={FastImage.resizeMode.contain}
-            style={{
-              width: width * 0.08,
-              height: width * 0.08,
-            }}
-          />
+        {Images.linklight}
+           
           <Text
             style={styles.watchLaterText}
           >

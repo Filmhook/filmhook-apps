@@ -42,7 +42,7 @@ const RenderVideo = ({
             resizeMode={resizeMode}
             repeat={repeat}
             paused={!play}
-            muted={true}
+            muted={muted}  // Changed from hardcoded true to state variable
             onError={() => setVideoError(true)}
           />
 
@@ -75,6 +75,7 @@ const RenderVideo = ({
     </View>
   );
 };
+
 
 const FullScreenVideo = ({ filePath, fullView, setFullView, muted, setMuted }) => {
   const [loading, setLoading] = useState(true);

@@ -1,5 +1,6 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Entypo from '@react-native-vector-icons/entypo';
 import Feather from '@react-native-vector-icons/feather';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
@@ -10,11 +11,10 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Image,
   Modal,
   Platform,
   StyleSheet,
-  ToastAndroid,
+  ToastAndroid
 } from 'react-native';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import RNFS from 'react-native-fs';
@@ -44,6 +44,7 @@ const Postcontainer = ({ route }) => {
     media,
     linkStory, postidud, postFileId, postDescription
   } = route.params || {};
+
   const [originalTaggedUsers, setOriginalTaggedUsers] = useState([]);
   const [taggedUsers, setTaggedUsers] = useState([]);
   const [taggedUserNames, setTaggedUserNames] = useState([]);
@@ -66,6 +67,9 @@ const Postcontainer = ({ route }) => {
   const [data, setData] = useState('');
   const [review, setReview] = useState(null);
   const [userType, setUserType] = useState('')
+  const [playingVideoIndex, setPlayingVideoIndex] = useState(null);
+
+
   const filePath = '';
   const postIdUd = postidud;
 
@@ -81,7 +85,6 @@ const Postcontainer = ({ route }) => {
     }
     return media || [];
   });
-  const isPlaying = false;
   const navigation = useNavigation();
   const theme = useContext(ThemeContext);
 
@@ -597,34 +600,43 @@ const Postcontainer = ({ route }) => {
       }
     }
   };
-
   const renderItem = ({ item, index }) => {
     if (!item.uri) {
       return null;
     }
     const isVideo = item.type?.includes('video');
-    console.log(isVideo, "is video or")
-    const isUpdating = !!postIdUd;
+    const isCurrentlyPlaying = playingVideoIndex === index;
+  const isUpdating = !!postIdUd;
     return (
       <View style={styles.postImageFullView}>
         {isVideo ? (
           <TouchableOpacity
             style={styles.thumbnailContainer}
+            activeOpacity={1}
+            onPress={() => {
+              setPlayingVideoIndex(isCurrentlyPlaying ? null : index);
+            }}
           >
-            {isPlaying ? (
-              <Video
-                source={{ uri: item.uri }}
-                style={styles.postImageFull}
-                resizeMode="cover"
-                paused={!isPlaying}
-                repeat
-                controls
-                ignoreSilentSwitch="obey"
-                onError={(error) => console.log('Video error:', error)}
-                onLoadStart={() => console.log('Video loading start')}
-                onLoad={() => console.log('Video loaded')}
-                onBuffer={({ isBuffering }) => console.log('Buffering:', isBuffering)}
-              />
+            {isCurrentlyPlaying ? (
+              <>
+                <Video
+                  source={{ uri: item.uri }}
+                  style={styles.postImageFull}
+                  resizeMode="cover"
+                  paused={false}
+                  repeat
+                  controls={false}
+                  ignoreSilentSwitch="obey"
+                  onError={(error) => console.log('Video error:', error)}
+                  onLoadStart={() => console.log('Video loading start')}
+                  onLoad={() => console.log('Video loaded')}
+                  onBuffer={({ isBuffering }) => console.log('Buffering:', isBuffering)}
+                  onEnd={() => setPlayingVideoIndex(null)}
+                />
+                <View style={styles.playIconContainer}>
+                  <MaterialDesignIcons name="pause-circle-outline" size={50} color="#fff" />
+                </View>
+              </>
             ) : (
               <>
                 {item.thumbnail ? (
@@ -644,13 +656,13 @@ const Postcontainer = ({ route }) => {
               </>
             )}
           </TouchableOpacity>
+
         ) : (
           <FastImage
             source={{ uri: item.uri }}
             style={styles.postImageFull}
           />
-        )
-        }
+        )}
 
         <View style={styles.topIcons}>
           {!isVideo && !isUpdating && (
@@ -667,13 +679,13 @@ const Postcontainer = ({ route }) => {
             <Feather name='x' size={25} color="#00a2e8" />
           </TouchableOpacity>
         </View>
-      </View >
+      </View>
     );
   };
 
   const filteredMedia = selectedMedia.filter(item => item.uri);
   return (
-    <ScrollView style={globals.flex_1}>
+    <ScrollView style={[globals.flex_1, { padding: 12 }]}>
       <View style={styles.containerMain}>
         <View style={styles.container}>
           <TouchableOpacity style={styles.imageWrapper}>
@@ -757,21 +769,16 @@ const Postcontainer = ({ route }) => {
             style={styles.iconWrapper}
             onPress={() => handlePickImage('camera')}
           >
-            <FastImage
-              style={styles.icon}
-              source={Images.cameralight}
-            />
+            <Entypo name='camera' size={30} color="#00A2E8" />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.iconWrapper}
             onPress={() => handlePickImage("gallery")}
           >
-            <FastImage
-              style={styles.icon}
-              source={Images.photos3d}
-            />
+            <FontAwesome name="photo" color="#00A2E8" size={30} />
           </TouchableOpacity>
-          <TouchableOpacity
+
+            <TouchableOpacity
             onPress={() =>
               navigation.navigate('Tagpeople', {
                 currentTaggedUsers: taggedUsers,
@@ -779,7 +786,7 @@ const Postcontainer = ({ route }) => {
                 selectedMedia,
                 description,
                 isEditMode: !!postIdUd,
-                postIdUd: postIdUd ?? null, // ✅ pass only if edit
+                postIdUd: postIdUd ?? null,
                 onDone: ({
                   taggedUsers,
                   taggedUserNames,
@@ -794,11 +801,8 @@ const Postcontainer = ({ route }) => {
               })
             }
           >
+            <FontAwesome name="tag" color="#00A2E8" size={30} />
 
-            <FastImage
-              style={styles.tagIcon}
-              source={Images.tag}
-              resizeMode='stretch' />
           </TouchableOpacity>
 
           <View style={styles.dropdownWrapper}>
@@ -806,20 +810,20 @@ const Postcontainer = ({ route }) => {
               style={styles.dropdownButton}
               onPress={() => setIsVisibilityDropdownOpen(!isVisibilityDropdownOpen)}>
               <View style={styles.dropdownButtonIcon}>
-                <Image source={postVisibility === "Private" ? Images.lock : Images.worldlight} style={styles.smallIconImage} />
-                <FontAwesome name={isVisibilityDropdownOpen ? "chevron-up" : "chevron-down"} size={12} color={theme.iconColor} />
+                <Entypo name={postVisibility === "Private" ? "lock" : "globe"} size={20} color="#00a2e8" />
+
+                <FontAwesome name={isVisibilityDropdownOpen ? "chevron-up" : "chevron-down"} size={12} color="#00A2E8" />
               </View>
             </TouchableOpacity>
             {isVisibilityDropdownOpen && (
               <View style={styles.dropdownList}>
                 <TouchableOpacity
-                  style={styles.dropdownItem}
+                  style={[styles.dropdownItem, { borderBottomWidth: 1, borderColor: "#ccc" }]}
                   onPress={() => {
                     setPostVisibility('Public');
                     setIsVisibilityDropdownOpen(false);
                   }}>
-
-                  <Image source={Images.worldlight} style={styles.smallIconImage} />
+                  <Entypo name="globe" size={20} color="#00a2e8" />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.dropdownItem}
@@ -827,7 +831,7 @@ const Postcontainer = ({ route }) => {
                     setPostVisibility('Private');
                     setIsVisibilityDropdownOpen(false);
                   }}>
-                  <Image source={Images.lock} style={styles.smallIconImage} />
+                  <Entypo name="lock" size={20} color="#00a2e8" />
                 </TouchableOpacity>
               </View>
             )}
@@ -915,10 +919,6 @@ const styles = StyleSheet.create({
     height: 40,
   },
 
-  icon: {
-    height: '100%',
-    width: '100%',
-  },
   postButton: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -929,7 +929,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignSelf: 'flex-end',
     marginRight: 10,
-    marginBottom: 80
+    marginVertical: 20
   },
   postButtonText: {
     color: 'white',
@@ -1023,25 +1023,24 @@ const styles = StyleSheet.create({
     width: 60,
   },
   dropdownButton: {
-    borderRadius: 5,
     borderWidth: 1,
     borderColor: '#ddd',
     justifyContent: "center"
   },
+
   dropdownButtonIcon: {
     flexDirection: "row",
     justifyContent: 'space-around',
     alignItems: "center",
     height: 40
   },
+
   dropdownList: {
     position: 'absolute',
-    top: 50,
+    top: -40,
     left: 0,
     right: 0,
     borderRadius: 5,
-    borderWidth: 1,
-    borderColor: '#ddd',
     marginTop: 2,
     zIndex: 1000,
     elevation: 5,
@@ -1049,21 +1048,13 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 5,
     shadowOffset: { width: 0, height: 2 },
+    borderColor: "white",
+    borderWidth: 1
   },
   dropdownItem: {
     height: 40,
-    borderColor: "gray",
-    borderWidth: 1,
     alignItems: 'center',
-    justifyContent: 'center'
-  },
-  tagIcon: {
-    width: 50,
-    height: 50
-  },
-  smallIconImage: {
-    width: 20,
-    height: 20
+    justifyContent: 'center',
   },
 
   ratingText: {

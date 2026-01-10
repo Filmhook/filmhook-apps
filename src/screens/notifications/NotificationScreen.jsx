@@ -110,6 +110,10 @@ const NotificationItem = ({
                           : item.avatar && item.avatar.trim() !== ''
                             ? { uri: item.avatar }
                             : Images.profile3d
+                          ? Images.FH_logos
+                          : item.avatar && item.avatar.trim() !== ''
+                            ? { uri: item.avatar }
+                            : Images.profile3d
                     }
                     style={styles.avatar}
                   />

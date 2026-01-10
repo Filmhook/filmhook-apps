@@ -22,18 +22,6 @@ import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
-const JobCard = ({ professionName, isSelected }) => (
-  <View style={[styles.card, isSelected && styles.selectedCard]}>
-    <Text style={styles.cardText}>{professionName}</Text>
-    {isSelected && (
-      <Image
-        source={Images.greenTickmark_FilmHook}
-        style={styles.checkmark}
-      />
-    )}
-  </View>
-);
-
 const FilmScreenModeling = ({ route }) => {
   const { selectedIndIds, selectedIds, platfornId } = route.params;
   const navigation = useNavigation();
@@ -84,7 +72,17 @@ const FilmScreenModeling = ({ route }) => {
     });
   };
 
-
+  const JobCard = ({ professionName, isSelected }) => (
+    <View style={[styles.card, isSelected && styles.selectedCard]}>
+      <Text style={styles.cardText}>{professionName}</Text>
+      {isSelected && (
+        <Image
+          source={Images.greenTickmark_FilmHook}
+          style={styles.checkmark}
+        />
+      )}
+    </View>
+  );
 
   const onRefresh = async () => {
     setRefreshing(true);

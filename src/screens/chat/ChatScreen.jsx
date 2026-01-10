@@ -1769,9 +1769,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  textBlack: {
-    color: "red",
-  },
   backButton: {
     right: 10,
   },

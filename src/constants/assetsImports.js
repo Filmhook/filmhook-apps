@@ -1,3 +1,5 @@
+import Entypo from '@react-native-vector-icons/entypo';
+
 export const Images = {
   see_morelight: require('./../assets/see_morelight.png'),
   likedlight: require('./../assets/likedlight.png'),
@@ -14,7 +16,7 @@ export const Images = {
   eyeClose: require('./../assets/eye.png'),
   eyeOpen: require('./../assets/password_eye_show.png'),
   eyeOpen_alt: require('./../assets/eyeOpen_alt.webp'),
-  chat_bg: require('./../assets/Converse_Bg.png'),
+  chat_bg: require('./../assets/chat_bg.jpg'),
   userprofile: require('./../assets/userprofile.png'),
   happy: require('./../assets/happy.png'),
   sendicon3dlight: require('./../assets/sendicon3dlight.png'),
@@ -97,16 +99,20 @@ export const Images = {
   add_icon: require('./../assets/add_icon.png'),
   mic_icon: require('./../assets/mic_icon.png'),
   camera_icon: require('./../assets/camera_icon.png'),
-  livelight: require('./../assets/Live_icon_new.png'),
+  livelight: require('./../assets/livelight.png'),
   promotelight: require('./../assets/promotelight.png'),
-  linklight: require('./../assets/linklight.png'),
+  linklight: <Entypo
+    name="link"
+    size={30}
+    color="#00a2e8"
+  />,
   sync: require('./../assets/sync.png'),
   user: require('./../assets/user.png'),
   down: require('./../assets/down.png'),
   stop: require('./../assets/stop.png'),
   delete: require('./../assets/delete.png'),
   record: require('./../assets/record.png'),
-  postlight: require('./../assets/Post_New.png'),
+  postlight: require('./../assets/postlight.png'),
   photos3d: require('./../assets/photos3d.png'),
   tag: require('./../assets/tag.png'),
   mic_iconNew: require('./../assets/mic_iconNew.png'),

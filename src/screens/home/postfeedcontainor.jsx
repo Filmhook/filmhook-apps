@@ -11,10 +11,10 @@ import { Text, View } from '../../components/themed';
 import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation.jsx';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
 import { usePostStore } from '../../state/zustand/usePostStore.js';
+import { PostSkeletonList } from "./../../components/PostSkeletonLoader";
 import PostContainer from './PostContainer.jsx';
 import StatusPost from './statusPost.jsx';
 import Stories from './Stories.jsx';
-
 export default function Postfeedcontainor() {
   const navigation = useNavigation();
   const { userPost, setUserPost, isUploading, setIsUploading } = usePostStore();
@@ -135,7 +135,7 @@ export default function Postfeedcontainor() {
 
   // Loading state
   if (loading && pageNo === 1 && userPost.length === 0) {
-    return <ActivityIndicator size="large" color="#0000ff" style={styles.container} />;
+    return <PostSkeletonList count={2} />;
   }
 
   // Error state

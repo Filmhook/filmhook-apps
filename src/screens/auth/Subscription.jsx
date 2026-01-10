@@ -14,7 +14,13 @@ const Subscription = () => {
 
   return (
     <View style={styles.container}>
-      <ScrollView style={styles.scrollViewContainer}>
+      {/* <ImageBackground source={Images.bg3-} style={{width:412,height:710,}}> */}
+      {/* Company Logo */}
+      {/* <Image 
+          source={Images.new-logo}
+          style={{ width: 180, height: 180, bottom: 0, left: 140, top: 28 }}
+        /> */}
+      <ScrollView style={{ height: 600, top: 70, marginBottom: 50 }}>
         <Text style={styles.subscriptionText}>Subscribe</Text>
 
         {/* Platinum Plan */}

@@ -11,6 +11,8 @@ import { Images } from '../../constants/assetsImports';
 const General_Ack = () => {
   const navigation = useNavigation();
 
+
+  //======================================
   const [checked, setChecked] = useState(false);
   //const navigation = useNavigation();
 
@@ -85,7 +87,7 @@ const General_Ack = () => {
                     bottom: responsiveHeight(0.8),
                     left: responsiveWidth(0.8),
                   }}
-                />
+                 />
               )}
             </View>
           </TouchableOpacity>

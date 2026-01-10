@@ -13,7 +13,7 @@ import {
   TextInput,
   ToastAndroid,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 import {
   responsiveFontSize,

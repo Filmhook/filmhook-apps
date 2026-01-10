@@ -1,4 +1,3 @@
-import FastImage from '@d11/react-native-fast-image';
 import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
@@ -177,14 +176,7 @@ export default function LinkPost() {
         style={styles.containerInner}
       >
         <View style={styles.imageContainer}>
-          <FastImage
-            source={Images.linklight}
-            resizeMode={FastImage.resizeMode.contain}
-            style={{
-              width: width * 0.08,
-              height: width * 0.08,
-            }}
-          />
+          {Images.linklight}
           <Text
             style={styles.linkText}
           >
@@ -213,13 +205,18 @@ export default function LinkPost() {
               Post a Link here
             </Text>
 
-            <FastImage
+            {/* <FastImage
               source={Images.write_icon_148501_removebg}
               style={{
                 width: width * 0.06,
                 height: width * 0.06,
               }}
               resizeMode={FastImage.resizeMode.contain}
+            /> */}
+            <Feather
+              name="edit"
+              size={30}
+              color="#00a2e8"
             />
           </TouchableOpacity>
         </View>
@@ -291,11 +288,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
-    elevation: 3,
   },
   buttonGroup: {
     flexDirection: 'row',

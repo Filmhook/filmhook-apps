@@ -186,7 +186,7 @@ import Termsofservice from '../screens/settings/Termsofservice';
 import TermsofUse from '../screens/settings/TermsofUse';
 import Verification_Issus from '../screens/settings/Verification_Issus';
 import UserProfile from "./../../src/legacy/Screens/UserProfile.jsx";
-// import Industry_Ack from './../../src/screens/auth/Acknowledgement.jsx';
+import { setNavigationReady, setupNotificationListeners } from '../../src/legacy/Screens/notificationHandler.jsx';
 import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
 import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
 import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
@@ -222,7 +222,6 @@ import PostDetails from './../screens/home/PostDetails';
 import NotificationScreen from './../screens/notifications/NotificationScreen.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
 import Tabbar from './tabbar.jsx';
-import { setNavigationReady, setupNotificationListeners } from '../../src/legacy/Screens/notificationHandler.jsx';
 const Stack = createNativeStackNavigator();
 
 export default function Appnavigator() {
@@ -370,6 +369,7 @@ export default function Appnavigator() {
         <Stack.Screen component={PromatePhoto} name="PromatePhoto" />
         <Stack.Screen name="PaymentHome" component={PaymentHome} options={{ title: 'PayU Integration' }} />
         <Stack.Screen name="PayUScreen" component={PayUScreen} options={{ title: 'PayU Payment' }} />
+        {/* <Stack.Screen name="PromoteAgreement" component={PromoteAgreement} /> */}
         {/* <Stack.Screen name="PromoteAgreement" component={PromoteAgreement} /> */}
         <Stack.Screen name="PromoteObjective" component={PromoteObjective} />
         <Stack.Screen name="CreateLinkPost" component={CreateLinkPost} />

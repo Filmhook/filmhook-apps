@@ -36,6 +36,8 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
   const [uid, setUid] = useState(null);
   const [selectedOption, setSelectedOption] = useState(null);
 
+  // const selectedOption = null
+
   useEffect(() => {
     getAsyncStorage();
   }, []);
