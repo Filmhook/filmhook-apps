@@ -1,10 +1,19 @@
-import messaging from '@react-native-firebase/messaging';
-import { navigate } from '../Screens/navigationService';
+import notifee, { AndroidImportance } from '@notifee/react-native';
+import {
+  getInitialNotification,
+  getMessaging,
+  onMessage,
+  onNotificationOpenedApp,
+} from '@react-native-firebase/messaging';
 import privateAPI from '../../api/privateAPI';
+import { navigate } from './navigationService';
 
-let pendingNavigation = null;
+
 let isNavigationReady = false;
+let pendingNavigation = null;
+let isChannelCreated = false;
 
+/* ------------------ Navigation Ready ------------------ */
 export const setNavigationReady = () => {
   isNavigationReady = true;
   if (pendingNavigation) {
@@ -13,9 +22,21 @@ export const setNavigationReady = () => {
   }
 };
 
+/* ------------------ Notification Channel ------------------ */
+const createNotificationChannel = async () => {
+  if (isChannelCreated) return;
+
+  await notifee.createChannel({
+    id: 'default',
+    name: 'Default Notifications',
+    importance: AndroidImportance.HIGH,
+  });
+
+  isChannelCreated = true;
+};
+
 const handleNotification = async remoteMessage => {
   if (!remoteMessage?.data) return;
-
   let {
     type,
     postId,
@@ -106,22 +127,48 @@ const handleNotification = async remoteMessage => {
 };
 
 export function setupNotificationListeners() {
-  messaging().onMessage(async remoteMessage => {
-    console.log('📥 Foreground notification received (not navigating):', remoteMessage);
-    // Don't call handleNotification here!
-  });
+  const messagingInstance = getMessaging();
 
-  messaging().onNotificationOpenedApp(async remoteMessage => {
-    console.log('📥 Opened from background:', remoteMessage);
-    await handleNotification(remoteMessage);
-  });
+  const unsubscribeOnMessage = onMessage(
+    messagingInstance,
+    async remoteMessage => {
+      console.log('📥 Foreground notification:', remoteMessage);
 
-  messaging()
-    .getInitialNotification()
+      await createNotificationChannel();
+
+      await notifee.displayNotification({
+        title: remoteMessage.notification?.title ?? 'New Notification',
+        body: remoteMessage.notification?.body ?? '',
+        android: {
+          channelId: 'default',
+          pressAction: { id: 'default' },
+        },
+        data: remoteMessage.data,
+      });
+    }
+  );
+
+  const unsubscribeOnOpen = onNotificationOpenedApp(
+    messagingInstance,
+    async remoteMessage => {
+      console.log('📥 Opened from background:', remoteMessage);
+      await handleNotification(remoteMessage);
+    }
+  );
+
+  getInitialNotification(messagingInstance)
     .then(async remoteMessage => {
       if (remoteMessage) {
         console.log('📥 Opened from quit state:', remoteMessage);
         await handleNotification(remoteMessage);
       }
+    })
+    .catch(err => {
+      console.error('❌ getInitialNotification error:', err);
     });
+
+  return () => {
+    unsubscribeOnMessage();
+    unsubscribeOnOpen();
+  };
 }

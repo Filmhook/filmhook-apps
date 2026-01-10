@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import messaging from '@react-native-firebase/messaging';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useState } from 'react';
 import {
@@ -23,7 +24,6 @@ import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
 import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { firebase } from '@react-native-firebase/app';
 export default function Login() {
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
@@ -38,7 +38,6 @@ export default function Login() {
   const handle_forgotpass = async () => {
     navigation.navigate('Forgetpass');
   };
-console.log('Firebase connected',firebase);
   const toggleShowPassword = () => {
     setShowPassword(!showPassword);
   };
@@ -53,12 +52,30 @@ console.log('Firebase connected',firebase);
     if (text.trim().length > 0) setEmailError('');
   };
 
+  const getFirebaseDeviceToken = async () => {
+    try {
+      await messaging().requestPermission();
+
+      const token = await messaging().getToken();
+      console.log('🔥 Firebase Device Token:------------------', token);
+
+      return token;
+    } catch (error) {
+      console.log('FCM token error:', error);
+      return null;
+    }
+  };
+
   const loginUser = async () => {
     setIsLoading(true);
 
     try {
-      // const token = await messaging().getToken();
-      const token = "ghrththjyjh";
+      const token = await getFirebaseDeviceToken();
+
+      if (!token) {
+        setIsLoading(false);
+        return;
+      }
       let processedEmail = email.trim();
 
       if (!processedEmail.endsWith('@gmail.com')) {
@@ -97,7 +114,6 @@ console.log('Firebase connected',firebase);
       );
       const review = response.data.review;
       await AsyncStorage.setItem('review', review.toFixed(1));
-
       setIsLoading(false);
       ToastAndroid.show('Login Successful', ToastAndroid.SHORT);
       navigation.navigate('Tabbar');

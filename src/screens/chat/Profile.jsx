@@ -3,6 +3,7 @@ import moment from 'moment';
 import React, { useEffect, useRef, useState } from 'react';
 
 import {
+  ActivityIndicator,
   Alert,
   AppState,
   FlatList,
@@ -20,8 +21,8 @@ import { Images } from '../../constants/assetsImports';
 import { ChatServices, UserServices } from '../../hooks/services';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
 
-import { getUserId } from '../../utils/utils';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { getUserId } from '../../utils/utils';
 
 export default function Chatprofiles() {
   const [items, setItems] = useState([]);
@@ -36,6 +37,7 @@ export default function Chatprofiles() {
   const [userId, setUserId] = useState(null);
   const [review, setReview] = useState(0);
   const [userType, setUserType] = useState();
+  const [deletingUserId, setDeletingUserId] = useState(null);
 
   useEffect(() => {
     const fetchProfileData = async () => {
@@ -165,22 +167,28 @@ export default function Chatprofiles() {
 
   const renderSkeleton = () => <SkeletonList count={10} />;
 
-  const handleDeleteChat = async receiverId => {
+  const handleDeleteChat = async (receiverId) => {
     try {
+      setDeletingUserId(receiverId);
+
       const chatSenderId = await getUserId();
-      const response = await ChatServices.deleteChatProfile(chatSenderId, receiverId);
-      console.log('Chat deleted:', response);
+      await ChatServices.deleteChatProfile(chatSenderId, receiverId);
+
       const updatedItems = items.filter(item => item.userId !== receiverId);
       setItems(updatedItems);
 
       if (!isSearchingRef.current) {
         setFilteredItems(updatedItems);
       } else {
-        const updatedFiltered = filteredItems.filter(item => item.userId !== receiverId);
-        setFilteredItems(updatedFiltered);
+        setFilteredItems(prev =>
+          prev.filter(item => item.userId !== receiverId)
+        );
       }
     } catch (error) {
       console.error('Delete chat error:', error);
+      Alert.alert('Error', 'Failed to delete chat. Please try again.');
+    } finally {
+      setDeletingUserId(null);
     }
   };
 
@@ -234,6 +242,7 @@ export default function Chatprofiles() {
         }
         renderItem={({ item }) => (
           <TouchableOpacity
+            disabled={deletingUserId === item.userId}
             onPress={() => navigation.navigate('ChatScreen', { data: item })}
             onLongPress={() =>
               Alert.alert(
@@ -242,7 +251,7 @@ export default function Chatprofiles() {
                 [
                   { text: 'Cancel', style: 'cancel' },
                   { text: 'Delete', onPress: () => handleDeleteChat(item.userId) },
-                ],
+                ]
               )
             }
           >
@@ -298,14 +307,23 @@ export default function Chatprofiles() {
 
               <View>
                 {item.latestMsgTime != null && (
-               <View style={styles.timeColumn}>
-                    <Text style={styles.time}>
-                      {moment(item.latestMsgTime).format('h:mm A')}{' '}
-                    </Text>
-                    {item.receiverUnreadCount > 0 ? (
-                      <Text style={styles.unreadBadge}>{item.receiverUnreadCount}</Text>
-                    ) : null}
+                  <View style={styles.timeColumn}>
+                    {deletingUserId === item.userId ? (
+                      <ActivityIndicator size="small" color="#999" />
+                    ) : (
+                      <>
+                        {item.latestMsgTime != null && (
+                          <Text style={styles.time}>
+                            {moment(item.latestMsgTime).format('h:mm A')}
+                          </Text>
+                        )}
+                        {item.receiverUnreadCount > 0 && (
+                          <Text style={styles.unreadBadge}>{item.receiverUnreadCount}</Text>
+                        )}
+                      </>
+                    )}
                   </View>
+
                 )}
               </View>
             </View>
@@ -419,12 +437,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 1,
     borderColor: '#fff',
-     paddingHorizontal: 7,
+    paddingHorizontal: 7,
     paddingVertical: 2,
     position: 'absolute',
     top: 40,
     left: 3,
-    zIndex:1
+    zIndex: 1
   },
   reviewText: {
     color: '#fff',
@@ -475,12 +493,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop:10
+    marginTop: 10
   },
   latestmessagebold: {
     fontWeight: 'bold',
   },
-   timeColumn: {
+  timeColumn: {
     flexDirection: 'column',
     justifyContent: 'flex-start',
   },

@@ -222,7 +222,7 @@ import PostDetails from './../screens/home/PostDetails';
 import NotificationScreen from './../screens/notifications/NotificationScreen.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
 import Tabbar from './tabbar.jsx';
-
+import { setNavigationReady, setupNotificationListeners } from '../../src/legacy/Screens/notificationHandler.jsx';
 const Stack = createNativeStackNavigator();
 
 export default function Appnavigator() {
@@ -251,7 +251,7 @@ export default function Appnavigator() {
     const subscription = Linking.addEventListener('url', handleDeepLink);
 
     checkToken();
-    // setupNotificationListeners();
+    setupNotificationListeners();
 
     return () => {
       subscription.remove();
@@ -265,7 +265,7 @@ export default function Appnavigator() {
   return (
     <NavigationContainer
       ref={navigationRef}
-      // onReady={() => setNavigationReady()}
+      onReady={() => setNavigationReady()}
       linking={linking}
     >
       <Stack.Navigator initialRouteName={initialRoute} screenOptions={{ headerShown: false }}>

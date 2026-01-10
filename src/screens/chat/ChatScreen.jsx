@@ -109,11 +109,14 @@ const ChatScreen = () => {
         pageSize,
       });
 
-      setChatMessageStatus(prev =>
-        isLoadMore ? [...newMessages, ...prev] : [...newMessages]
-      );
+      setChatMessageStatus(prev => {
+        if (!isLoadMore) return [...newMessages];
 
+        const existingIds = new Set(prev.map(m => m.chatId));
+        const filteredNew = newMessages.filter(m => !existingIds.has(m.chatId));
 
+        return [...filteredNew, ...prev];
+      });
     } catch (error) {
       console.log("getAllMessages error:", error);
     } finally {
@@ -762,7 +765,6 @@ const ChatScreen = () => {
         }
       }
 
-
       const hasPermission = await requestMediaDownloadPermission(fileType);
 
       if (!hasPermission) {
@@ -982,14 +984,16 @@ const ChatScreen = () => {
   }, {});
 
   const onRefresh = () => {
+    if (loadingMore) return;
     setRefreshing(true);
-    setPageNo(1);
-    getAllMessages(false);
+    setPageNo(prev => prev + 1); // 👈 load OLDER messages
   };
+
 
   useEffect(() => {
     getAllMessages(pageNo > 1);
   }, [pageNo, getAllMessages]);
+
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -1089,7 +1093,7 @@ const ChatScreen = () => {
     return (
       <View style={styles.storyReplyContainer}>
         {item.storyMediaType === ".webp" ? (
-          <View style={styles.storyPhotoContainer}>
+          <View style={[styles.storyPhotoContainer, { backgroundColor: theme.backgroundColor }]}>
             <Text style={styles.storyPhotoText}>{replyText}</Text>
             {item.storyMediaType && (
               <Image
@@ -1282,6 +1286,7 @@ const ChatScreen = () => {
           )
         }
         <TouchableOpacity
+          activeOpacity={1}
           disabled={item.isDeletedForEveryone}
           onPress={() => {
             if (selectedMessages.length > 0) {
@@ -1943,10 +1948,9 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     marginBottom: 6,
   },
-  // ✅ NEW: Clipping container for video
   videoContainer: {
     borderRadius: 16,
-    overflow: 'hidden',  // ← KEY: Clips RenderVideo
+    overflow: 'hidden',  
   },
   captionText: {
     fontSize: 14,
@@ -2004,14 +2008,16 @@ const styles = StyleSheet.create({
   storyReplyContainer: {
     alignItems: 'center',
     justifyContent: "flex-end",
+
   },
   storyPhotoContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: "#d8eaf9"
   },
   storyPhotoText: {
-    color: "white",
     fontSize: 14,
+    color: "black"
   },
   storyThumbnail: {
     width: 50,
