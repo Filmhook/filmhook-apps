@@ -31,12 +31,12 @@ import Entypo from '@react-native-vector-icons/entypo';
 import Feather from '@react-native-vector-icons/feather';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import ImageViewer from 'react-native-image-zoom-viewer';
 import { TextInput } from 'react-native-paper';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import Share from 'react-native-share';
 import Sound from "react-native-sound";
 import Toast from 'react-native-toast-message';
+import MediaViewer from '../../../src/legacy/Screens/MediaViewer';
 import privateAPI from '../../api/privateAPI';
 import TruncateText from '../../components/TruncateText';
 import { Images } from '../../constants/assetsImports';
@@ -54,7 +54,7 @@ import {
 import LongTextComponent from './../../components/LongTextComponent';
 import './../../legacy/Screens/i18n';
 import PostActions from './../home/PostActions';
-const { width, height } = Dimensions.get('window');
+const { width, } = Dimensions.get('window');
 
 LogBox.ignoreLogs(["Failed to get size for image"]);
 const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, }) => {
@@ -625,12 +625,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     setSelectedFileType(fileType);
     setSelectedImage(filePath);
     setModalVisible(true);
-  };
-
-  const closeModal = () => {
-    setModalVisible(false);
-    setSelectedImage('');
-    setSelectedFileType('');
   };
 
   useEffect(() => {
@@ -1229,37 +1223,16 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
             </Pressable>
           </KeyboardAvoidingView>
         </Modal>
-        <Modal
-          visible={modalVisible}
-          transparent={true}
-          animationType="fade"
-          onRequestClose={closeModal}
-          style={styles.modalfullview}
-        >
-          <View style={styles.modalContainerImage}>
-            <TouchableOpacity style={styles.closeButton} onPress={closeModal}>
-              <Feather name='x' size={25} color="#00a2e8" />
-            </TouchableOpacity>
-            {selectedFileType === 'video' ? (
-              <RenderVideo
-                itemFile={selectedImage}
-                style={styles.renderVideo}
-                resizeMode="contain"
-                repeat={true}
-                views={view}
-              />
-            ) : (
-              <ImageViewer
-                imageUrls={[{ url: selectedImage }]}
-                enableSwipeDown={true}
-                onSwipeDown={closeModal}
-                backgroundColor="black"
-                style={styles.imageViewer}
-                renderIndicator={() => null}
-              />
-            )}
-          </View>
-        </Modal>
+        {modalVisible && (
+          <MediaViewer
+            visible={modalVisible}
+            onClose={() => setModalVisible(false)}
+            media={{
+              type: selectedFileType,
+              uri: selectedImage,
+            }}
+          />
+        )}
         {commentActionButton && selectedCommentId && (
           <Modal
             onRequestClose={() => setCommentActionButton(false)}
@@ -1282,7 +1255,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                       setCommentText(commentToEdit.content);
                       commentInputRef?.current?.focus();
                     }
-                    setCommentActionButton(false); // ✅ Use same state
+                    setCommentActionButton(false); 
                   }}
                 >
                   <Text style={styles.actionSheetText}>Edit</Text>
@@ -1410,34 +1383,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
   },
-  modalfullview: {
-    margin: 0,
-  },
+
   modalContainer: {
     flex: 1,
-    justifyContent: 'flex-end', // This pushes content to the bottom
-    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
-  },
-  modalContainerImage: {
-    backgroundColor: '#F3F3F3',
-    height: '100%',
-    width: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  closeButton: {
-    position: 'absolute',
-    top: 40,
-    right: 20,
-    zIndex: 1,
-    backgroundColor: "white",
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 5,
-    borderWidth: 2,
-    borderColor: "rgba(0,0,0, 0.1)"
+    justifyContent: 'flex-end', 
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', 
   },
   commentInput: {
     position: "relative",
@@ -1499,11 +1449,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 10,
     borderBottomColor: '#D7D7D7',
     marginVertical: 5,
-  },
-
-  imageViewer: {
-    width: width,
-    height: height,
   },
   elapsedtime: {
     fontWeight: '500',

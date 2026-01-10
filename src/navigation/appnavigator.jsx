@@ -46,9 +46,8 @@ import ScreenThree from '../screens/auditions/SThree';
 import ScreenTwo from '../screens/auditions/STwo';
 import Subcategory from '../screens/auditions/Subcategory';
 import ViewCart from '../screens/auditions/ViewCart';
+import ChatScreen from '../screens/chat/ChatScreen.jsx';
 import ChatuserRoot from '../screens/chat/ChatUserRoot.jsx';
-import VideoCallingScreen from '../screens/chat/VideoCallingScreen';
-import VoiceCalling from '../screens/chat/VoiceCalling';
 import Accessibility from '../screens/marketplace/Accessibility';
 import AgreeToMarket from '../screens/marketplace/AgreeToMarket';
 import AnimalSingleSelectList from '../screens/marketplace/AnimalSingleSelectList';
@@ -115,9 +114,14 @@ import HotelDetailsScreen from "./../../src/screens/marketplace/HotelDetailsScre
 import MapIframe from "./../../src/screens/marketplace/MapIframe";
 import BlockedProfiles from './../legacy/Screens/BlockedProfiles.jsx';
 import BuyRental from './../legacy/Screens/BuyRental.jsx';
-import ChatScreen from './../legacy/Screens/ChatScreen.jsx';
 import AppearanceMode from './../theme/AppearanceMode.jsx';
 
+import IndustryUpdateDocs from '../legacy/Screens/IndustryUpdateDocs.jsx';
+import IndustryUpdateOne from '../legacy/Screens/IndustryUpdateOne';
+import IndustryUpdateTwo from '../legacy/Screens/IndustryUpdateTwo';
+import linking from '../legacy/Screens/linking';
+import MarketPlaceFullView from '../legacy/Screens/MarketPlaceFullView';
+import ProjectByUserHomePage from '../legacy/Screens/RetryPaymentScreen.jsx';
 import ActionButton from '../screens/home/Actionbutton.jsx';
 import CreateLinkPost from '../screens/home/CreatelinkPost';
 import GoLive from '../screens/home/GoLive';
@@ -126,6 +130,7 @@ import GoLiveHost from '../screens/home/GoLiveHost';
 import HomeRoot from '../screens/home/HomeRoot';
 import LinkPost from '../screens/home/LinkPost';
 import PaymentHome from '../screens/home/PaymentHome';
+import Postcontainer from '../screens/home/Postcontainer.js';
 import Postfeedcontainor from '../screens/home/postfeedcontainor';
 import Postinputnew from '../screens/home/postinputnew';
 import PromatePhoto from '../screens/home/PromatePhoto';
@@ -134,14 +139,6 @@ import Selectyourgoal from '../screens/home/Selectyourgoal';
 import SocialMediaOptions from '../screens/home/SocialMediaOptions';
 import TagPeople from '../screens/home/Tagpeople';
 import WatchLater from '../screens/home/WatchLater';
-
-import IndustryUpdateDocs from '../legacy/Screens/IndustryUpdateDocs.jsx';
-import IndustryUpdateOne from '../legacy/Screens/IndustryUpdateOne';
-import IndustryUpdateTwo from '../legacy/Screens/IndustryUpdateTwo';
-import linking from '../legacy/Screens/linking';
-import MarketPlaceFullView from '../legacy/Screens/MarketPlaceFullView';
-import ProjectByUserHomePage from '../legacy/Screens/RetryPaymentScreen.jsx';
-import Postcontainer from '../screens/home/Postcontainer.js';
 import CoverPicFullView from '../screens/profile/coverpicfullview';
 import Myactive from '../screens/profile/Myactive';
 import ProfilePicFullView from '../screens/profile/profilepicfullview.jsx';
@@ -189,7 +186,7 @@ import Termsofservice from '../screens/settings/Termsofservice';
 import TermsofUse from '../screens/settings/TermsofUse';
 import Verification_Issus from '../screens/settings/Verification_Issus';
 import UserProfile from "./../../src/legacy/Screens/UserProfile.jsx";
-import Industry_Ack from './../../src/screens/auth/Acknowledgement.jsx';
+import { setNavigationReady, setupNotificationListeners } from '../../src/legacy/Screens/notificationHandler.jsx';
 import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
 import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
 import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
@@ -225,7 +222,6 @@ import PostDetails from './../screens/home/PostDetails';
 import NotificationScreen from './../screens/notifications/NotificationScreen.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
 import Tabbar from './tabbar.jsx';
-
 const Stack = createNativeStackNavigator();
 
 export default function Appnavigator() {
@@ -254,7 +250,7 @@ export default function Appnavigator() {
     const subscription = Linking.addEventListener('url', handleDeepLink);
 
     checkToken();
-    // setupNotificationListeners();
+    setupNotificationListeners();
 
     return () => {
       subscription.remove();
@@ -268,7 +264,7 @@ export default function Appnavigator() {
   return (
     <NavigationContainer
       ref={navigationRef}
-      // onReady={() => setNavigationReady()}
+      onReady={() => setNavigationReady()}
       linking={linking}
     >
       <Stack.Navigator initialRouteName={initialRoute} screenOptions={{ headerShown: false }}>
@@ -356,8 +352,6 @@ export default function Appnavigator() {
         <Stack.Screen name="VerificationForm" component={VerificationForm} />
         <Stack.Screen name="chatuser" component={ChatuserRoot} />
         <Stack.Screen name="userprofile" component={ProfileRoot} />
-        <Stack.Screen name="VideoCallingScreen" component={VideoCallingScreen} />
-        <Stack.Screen name="VoiceCalling" component={VoiceCalling} />
         <Stack.Screen name="Homecontents" component={Postfeedcontainor} />
         <Stack.Screen name="profilepage" component={ProfileRoot} />
         <Stack.Screen name="GoLive" component={GoLive} />
@@ -367,15 +361,15 @@ export default function Appnavigator() {
         <Stack.Screen name="WatchLater" component={WatchLater} />
         <Stack.Screen component={Postinputnew} name="postinputnew" />
         <Stack.Screen component={Postcontainer} name="Postcontainer" />
-        {/* <Stack.Screen component={ImageViewScreen} name="ImageViewScreen" /> */}
         <Stack.Screen component={BuyRental} name="BuyRental" />
         <Stack.Screen component={ProjectByUserHomePage} name="ProjectByUserHomePage" />
-        <Stack.Screen component={TagPeople} name="Tagpeople" />
+        <Stack.Screen component={TagPeople} name="Tagpeople" options={{ presentation: 'modal' }} />
         <Stack.Screen component={ActionButton} name="Actionbutton" />
         <Stack.Screen component={SocialMediaOptions} name="SocialMediaOptions" />
         <Stack.Screen component={PromatePhoto} name="PromatePhoto" />
         <Stack.Screen name="PaymentHome" component={PaymentHome} options={{ title: 'PayU Integration' }} />
         <Stack.Screen name="PayUScreen" component={PayUScreen} options={{ title: 'PayU Payment' }} />
+        {/* <Stack.Screen name="PromoteAgreement" component={PromoteAgreement} /> */}
         {/* <Stack.Screen name="PromoteAgreement" component={PromoteAgreement} /> */}
         <Stack.Screen name="PromoteObjective" component={PromoteObjective} />
         <Stack.Screen name="CreateLinkPost" component={CreateLinkPost} />
@@ -444,7 +438,6 @@ export default function Appnavigator() {
         <Stack.Screen component={Industry_S_Three} name="IndustryThree" />
         <Stack.Screen component={Industry_S_Four} name="IndustryFour" />
         <Stack.Screen component={Industry_S_Five} name="IndustryFive" />
-        <Stack.Screen component={Industry_Ack} name="IndustryAck" />
         <Stack.Screen component={Subscription} name="Subscription" />
         <Stack.Screen component={Terms_Conditions} name="Terms&Conditions" />
         <Stack.Screen name="SignUpLogin" component={SignUp_Login} />

@@ -1,16 +1,8 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import SwipeButton from 'rn-swipe-button';
+import React from 'react';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 const Terms_Conditions = () => {
-  const navigation = useNavigation();
-
-  const handleSwipe = () => {
-    navigation.navigate('Industry_S_One');
-  };
-
-  const [showTerms, setShowTerms] = useState(false);
 
   return (
     <ScrollView>
@@ -19,7 +11,7 @@ const Terms_Conditions = () => {
           <View style={styles.headerContainer}>
             <Text style={styles.header}>Terms & Conditions</Text>
           </View>
-          <Text style={{ textAlign: 'justify' }}>
+          <Text style={styles.text} >
             Home Terms and Conditions General Site Usage Last Revised: December 16, 2013 Welcome to
             www.lorem-ipsum.info. This site is provided as a service to our visitors and may be used
             for informational purposes only. Because the Terms and Conditions contain legal
@@ -148,6 +140,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 10,
     elevation: 10,
+  },
+  text: {
+    textAlign: 'justify'
   },
   headerContainer: {
     flexDirection: 'row',

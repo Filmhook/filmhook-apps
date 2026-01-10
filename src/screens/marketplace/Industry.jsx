@@ -38,7 +38,7 @@ const India = ({ route }) => {
 
   useEffect(() => {
     fetchIndustries();
-  }, []);
+  });
 
   const fetchIndustries = async () => {
     try {
@@ -88,26 +88,11 @@ const India = ({ route }) => {
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'center',
-          alignItems: 'center',
-          columnGap: responsiveWidth(2.5),
-          marginTop: responsiveHeight(1),
-        }}
+        style={styles.searchRow}
       >
         <View style={styles.searchBar}>
           <TextInput
-            style={{
-              borderRadius: responsiveWidth(2),
-              width: '86%',
-              textAlign: 'center',
-              margin: responsiveHeight(0.8),
-              color: 'black',
-              fontSize: responsiveFontSize(2),
-              fontWeight: '400',
-              height: responsiveHeight(5.4),
-            }}
+            style={styles.searchText}
             placeholderTextColor="gray"
             placeholder="Search..."
             value={search}
@@ -187,7 +172,7 @@ const IndustryList = ({ industryName, iconFilePath, stateCode, isSelected }) => 
       </View>
 
       {isSelected && (
-        <View style={{ width: 30, height: 30 }}>
+        <View style={styles.imageContainer1}>
           <Image
             source={Images.greenTickmark_FilmHook}
             style={styles.checkmark}
@@ -203,6 +188,27 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'column',
     alignItems: 'center',
+  },
+  searchRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    columnGap: responsiveWidth(2.5),
+    marginTop: responsiveHeight(1),
+  },
+  imageContainer: {
+    width: 30,
+    height: 30
+  },
+  searchText: {
+    borderRadius: responsiveWidth(2),
+    width: '86%',
+    textAlign: 'center',
+    margin: responsiveHeight(0.8),
+    color: 'black',
+    fontSize: responsiveFontSize(2),
+    fontWeight: '400',
+    height: responsiveHeight(5.4),
   },
   checkmark: {
     width: '100%',
@@ -229,7 +235,7 @@ const styles = StyleSheet.create({
   icon: {
     marginLeft: responsiveWidth(1), // Space between text and icon
   },
-  imageContainer: {
+  imageContainer1: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

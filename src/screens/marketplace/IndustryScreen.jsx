@@ -1,8 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import axios from 'axios';
 import React, { useContext, useEffect, useState } from 'react';
-import { Image, Text, TouchableOpacity, View, StyleSheet, ImageBackground } from 'react-native';
+import { Text, TouchableOpacity, View, StyleSheet, ImageBackground } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -15,7 +13,7 @@ import { Images } from '../../constants/assetsImports';
 
 const IndustryScreen = ({ route }) => {
   const { selectedIndIds, selectedIds } = route.params;
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor } = useContext(ThemeContext);
   console.log('selectedIndIds', selectedIndIds);
   console.log('selectedIds', selectedIds);
   const [platforms, setPlatforms] = useState([]);
@@ -67,13 +65,7 @@ const IndustryScreen = ({ route }) => {
                 style={styles.contentDetials}
               >
                 <View
-                  style={{
-                    marginTop: responsiveHeight(3),
-                    width: responsiveWidth(28),
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    height: responsiveHeight(13),
-                  }}
+                  style={styles.fastimgContainer}
                 >
                   <FastImage
                     source={{ uri: platform.imagePath }}
@@ -85,22 +77,10 @@ const IndustryScreen = ({ route }) => {
                   />
                 </View>
                 <View
-                  style={{
-                    height: '28%',
-                    width: '100%',
-                    marginTop: responsiveHeight(1),
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}
+                  style={styles.platformContainer}
                 >
                   <Text
-                    style={{
-                      fontSize: responsiveFontSize(1.6),
-                      fontWeight: '900',
-                      textAlign: 'center',
-                      color: 'black',
-                      width: '90%',
-                    }}
+                    style={styles.platformText}
                   >
                     {platform.name}
                   </Text>
@@ -145,4 +125,25 @@ const styles = StyleSheet.create({
     height: responsiveHeight(25.3),
     width: responsiveWidth(33),
   },
+  fastimgContainer: {
+    marginTop: responsiveHeight(3),
+    width: responsiveWidth(28),
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: responsiveHeight(13),
+  },
+  platformContainer: {
+    height: '28%',
+    width: '100%',
+    marginTop: responsiveHeight(1),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  platformText: {
+    fontSize: responsiveFontSize(1.6),
+    fontWeight: '900',
+    textAlign: 'center',
+    color: 'black',
+    width: '90%',
+  }
 });

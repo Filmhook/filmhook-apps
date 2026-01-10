@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { memo, useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -16,7 +17,6 @@ import {
   responsiveWidth
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import Ionicons from '@react-native-vector-icons/ionicons';
 import { Images } from '../../constants/assetsImports';
 
 const RELIGIONS = [
@@ -79,8 +79,8 @@ const ListColumn = ({
   newValue,
   onChangeNew,
   onAddConfirm,
-  onDelete = () => {},
-  onEdit = () => {},
+  onDelete = () => { },
+  onEdit = () => { },
   editIndex,
   editValue,
   onChangeEdit,

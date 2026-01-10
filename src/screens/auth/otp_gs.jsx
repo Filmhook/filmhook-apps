@@ -2,23 +2,23 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    Image,
-    ImageBackground,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View
+  ActivityIndicator,
+  Alert,
+  Image,
+  ImageBackground,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import {
-    responsiveFontSize,
-    responsiveHeight,
-    responsiveWidth,
+  responsiveFontSize,
+  responsiveHeight,
+  responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
@@ -72,28 +72,18 @@ export default function Otp_GS({ route }) {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={{ flex: 1 }}
+      style={styles.keyboardView}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
     >
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
         <View
-          style={{
-            flex: 1,
-            alignItems: 'center',
-            backgroundColor,
-            width: '100%',
-            height: '100%',
-          }}
+          style={[styles.boxContainer, backgroundColor]}
         >
           {
             <>
               <View style={styles.headerContainer}>
                 <Image
-                  style={{
-                    height: responsiveHeight(21),
-                    width: responsiveWidth(41),
-                    alignSelf: 'center',
-                  }}
+                  style={styles.boxImage}
                   source={Images.FH_logos}
                   resizeMode="stretch"
                 />
@@ -102,13 +92,7 @@ export default function Otp_GS({ route }) {
               <Text style={styles.header}>Welcome to</Text>
               {/* </View> */}
               <View
-                style={{
-                  height: responsiveHeight(8),
-                  width: responsiveWidth(85),
-                  marginBottom: responsiveHeight(2),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
+                style={styles.boxContainer2}
               >
                 <Image
                   style={{ height: responsiveHeight(7), width: responsiveWidth(85) }}
@@ -118,14 +102,14 @@ export default function Otp_GS({ route }) {
               </View>
               <View style={{ bottom: responsiveHeight(3), left: responsiveWidth(32) }}>
                 <Text
-                  style={{ color: '#00A2E8', fontSize: responsiveFontSize(1.8), fontWeight: '700' }}
+                  style={styles.userType}
                 >
                   Public User
                 </Text>
               </View>
               <View style={styles.text}>
                 <Text
-                  style={{ fontSize: responsiveFontSize(2.2), fontWeight: 'bold', color: color }}
+                  style={[styles.otpText, color]}
                 >
                   Please enter the OTP sent to your Mail Id
                 </Text>
@@ -142,38 +126,19 @@ export default function Otp_GS({ route }) {
                     placeholderTextColor={'black'}
                     onChangeText={setOTP}
                     keyboardType={'numeric'}
-                    style={{
-                      color: 'black',
-                      height: responsiveHeight(5),
-                      paddingHorizontal: responsiveWidth(4),
-                      fontSize: responsiveFontSize(1.8),
-                      fontWeight: '500',
-                      // borderWidth:5
-                    }}
+                    style={styles.otpInput}
                   />
                 </ImageBackground>
 
                 <TouchableOpacity
                   onPress={verifyOtp}
-                  disabled={isLoading} // Prevent double taps
-                  style={{
-                    borderRadius: responsiveWidth(2),
-                    marginBottom: responsiveHeight(2),
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    backgroundColor: isLoading ? '#7DCFE8' : '#00A2E8',
-                    height: responsiveHeight(5),
-                    width: responsiveWidth(25),
-                    borderWidth: responsiveWidth(0),
-                    left: responsiveWidth(35),
-                    marginTop: responsiveHeight(3),
-                    marginBottom: 100,
-                  }}
+                  disabled={isLoading}
+                  style={[styles.verifyOtp, { backgroundColor: isLoading ? '#7DCFE8' : '#00A2E8' }]}
                 >
                   {isLoading ? (
                     <ActivityIndicator color="white" size="small" />
                   ) : (
-                    <Text style={{ color: 'white' }}>Verify</Text>
+                    <Text style={styles.verifyText}>Verify</Text>
                   )}
                 </TouchableOpacity>
               </View>
@@ -195,15 +160,66 @@ const styles = StyleSheet.create({
     marginTop: responsiveHeight(6.5),
     left: responsiveWidth(2),
   },
+  verifyText: {
+    color: 'white'
+  },
+  verifyOtp: {
+    borderRadius: responsiveWidth(2),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: responsiveHeight(5),
+    width: responsiveWidth(25),
+    borderWidth: responsiveWidth(0),
+    left: responsiveWidth(35),
+    marginTop: responsiveHeight(3),
+  },
+  userType: {
+    color: '#00A2E8',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '700'
+  },
+  otpInput: {
+    color: 'black',
+    height: responsiveHeight(5),
+    paddingHorizontal: responsiveWidth(4),
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '500',
+  },
+  keyboardView: {
+    flex: 1
+  },
+  boxContainer: {
+    flex: 1,
+    alignItems: 'center',
+    width: '100%',
+    height: '100%',
+  },
   text: {
     color: 'black',
     margin: responsiveHeight(1),
+  },
+  otpText: {
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: 'bold',
   },
   headerContainer: {
     height: responsiveHeight(22),
     width: responsiveWidth(35),
     bottom: responsiveHeight(1),
     marginTop: responsiveHeight(3),
+  },
+  boxImage: {
+    height: responsiveHeight(21),
+    width: responsiveWidth(41),
+    alignSelf: 'center',
+  },
+  boxContainer2: {
+    height: responsiveHeight(8),
+    width: responsiveWidth(85),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   header: {
     fontSize: responsiveFontSize(3.5),

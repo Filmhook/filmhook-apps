@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, Button, Alert, TouchableOpacity } from 'react-native';
+import { View, Text, FlatList, StyleSheet, Alert, TouchableOpacity } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -76,20 +76,10 @@ const GetJobResponse = () => {
       <Text>From Date: {item.fromDate}</Text>
       <Text>To Date: {item.toDate}</Text>
       <TouchableOpacity
-        style={{
-          width: responsiveWidth(15),
-          height: responsiveHeight(4),
-          position: 'absolute',
-          backgroundColor: 'blue',
-          alignItems: 'center',
-          justifyContent: 'center',
-          left: '90%',
-          top: '95%',
-          borderRadius: responsiveWidth(2),
-        }}
+        style={styles.container}
         onPress={() => handleAcceptBooking(item.bookingId, item.currentUserId, item.bookingUserId)}
       >
-        <Text style={{ color: 'white', fontWeight: '700' }}>Accept</Text>
+        <Text style={styles.acceptText}>Accept</Text>
       </TouchableOpacity>
     </View>
   );
@@ -97,18 +87,10 @@ const GetJobResponse = () => {
   return (
     <>
       <View
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: responsiveWidth(5),
-        }}
+        style={styles.box}
       >
         <Text
-          style={{
-            color: 'black',
-            fontSize: responsiveFontSize(2.5),
-            fontWeight: '800',
-          }}
+          style={styles.boxText}
         >
           JOB
         </Text>
@@ -130,6 +112,31 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: responsiveWidth(3),
   },
+  acceptText: {
+    color: 'white',
+    fontWeight: '700'
+  },
+  container: {
+    width: responsiveWidth(15),
+    height: responsiveHeight(4),
+    position: 'absolute',
+    backgroundColor: 'blue',
+    alignItems: 'center',
+    justifyContent: 'center',
+    left: '90%',
+    top: '95%',
+    borderRadius: responsiveWidth(2),
+  },
+  boxText: {
+    color: 'black',
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '800',
+  },
+  box: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: responsiveWidth(5),
+  }
 });
 
 export default GetJobResponse;

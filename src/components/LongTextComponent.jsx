@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { Text, View } from '../components/themed';
-
 import globals from '../styles/globalStyles';
 
 const LongTextComponent = ({ text }) => {

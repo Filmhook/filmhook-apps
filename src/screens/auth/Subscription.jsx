@@ -2,16 +2,13 @@ import React from 'react';
 import {
   View,
   Text,
-  Image,
   TouchableOpacity,
   StyleSheet,
-  ImageBackground,
   ScrollView,
 } from 'react-native';
 
 const Subscription = () => {
   const handleSubscribe = plan => {
-    // Add your subscription logic here
     alert(`Subscribed to ${plan} plan!`);
   };
 
@@ -85,6 +82,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'rgba(52, 52, 52, alpha)',
+  },
+  scrollViewContainer: {
+    height: 600,
+    top: 70,
+    marginBottom: 50
   },
   logo: {
     flex: 1,

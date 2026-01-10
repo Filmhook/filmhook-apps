@@ -239,6 +239,7 @@ const style = StyleSheet.create({
     width: responsiveWidth(70),
     textAlign: 'left',
     right: 2,
+    marginLeft: 5
   },
   downArrowContainer: {
     width: responsiveWidth(6),

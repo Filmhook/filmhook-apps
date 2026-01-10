@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, TouchableOpacity, Image, Modal, Text } from 'react-native';
+import { useState } from 'react';
+import { Image, Modal, Text, TouchableOpacity, View } from 'react-native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import { Images } from '../../constants/assetsImports';
 
@@ -75,3 +75,4 @@ export default function ProfileRoot() {
     </View>
   );
 }
+

@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
   },
   billLabel: { fontSize: 16, color: '#333', flex: 1 },
   priceContainer: { alignItems: 'flex-end' },
-  finalPayAmount: { fontSize: 20, fontWeight: 'bold', color: '#000' },
+  finalPayAmount: { fontSize: 20, fontWeight: 'bold', color: '#000', marginRight: 10 },
   toPaySection: {
     borderTopWidth: 2,
     borderTopColor: '#f0f0f0',

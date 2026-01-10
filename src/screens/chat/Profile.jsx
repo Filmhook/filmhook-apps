@@ -1,16 +1,14 @@
 import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+
 import {
+  ActivityIndicator,
   Alert,
   AppState,
   FlatList,
   Image,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
 } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -22,23 +20,24 @@ import TruncateText from '../../components/TruncateText';
 import { Images } from '../../constants/assetsImports';
 import { ChatServices, UserServices } from '../../hooks/services';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
-import { ThemeContext } from '../../theme/ThemeProvider';
+
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { getUserId } from '../../utils/utils';
 
 export default function Chatprofiles() {
   const [items, setItems] = useState([]);
   const [filteredItems, setFilteredItems] = useState([]);
   const [search, setSearch] = useState('');
-  const isSearchingRef = useRef(false); // Changed to useRef
+  const isSearchingRef = useRef(false);
   const navigation = useNavigation();
   const appState = useRef(AppState.currentState);
-  const { backgroundColor } = useContext(ThemeContext);
 
   const [loading, setLoading] = useState(true);
   const [profilepic, setProfilepic] = useState(undefined);
   const [userId, setUserId] = useState(null);
   const [review, setReview] = useState(0);
   const [userType, setUserType] = useState();
+  const [deletingUserId, setDeletingUserId] = useState(null);
 
   useEffect(() => {
     const fetchProfileData = async () => {
@@ -55,6 +54,7 @@ export default function Chatprofiles() {
       try {
         const response = await UserServices.getUsersById(userId);
         setProfilepic(response.data.profilePicOutput.filePath);
+        setReview(parseFloat(Number(response.data.adminReview).toFixed(1)));
         setReview(parseFloat(Number(response.data.adminReview).toFixed(1)));
         setUserType(response.data.userType);
       } catch (error) {
@@ -110,7 +110,6 @@ export default function Chatprofiles() {
     };
   });
 
-  // Fixed useEffect - removed isSearching from dependency array
   useEffect(() => {
     const getLastestMessage = async () => {
       try {
@@ -137,7 +136,7 @@ export default function Chatprofiles() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, []); // Empty dependency array - interval won't restart
+  }, []);
 
   const handleHybridSearch = async text => {
     console.log('🔍 Search text:', text);
@@ -151,9 +150,7 @@ export default function Chatprofiles() {
 
     isSearchingRef.current = true;
 
-    // Always call API for search, don't filter locally first
     try {
-      console.log('🌐 Calling API...');
       const response = await privateAPI.get(`/chat/getAllSearchByChat?searchKey=${text}`);
       console.log('📡 API Response:', response.data);
 
@@ -169,34 +166,39 @@ export default function Chatprofiles() {
     }
   };
 
-  // Skeleton Loader UI
   const renderSkeleton = () => <SkeletonList count={10} />;
 
-  const handleDeleteChat = async receiverId => {
+  const handleDeleteChat = async (receiverId) => {
     try {
+      setDeletingUserId(receiverId);
+
       const chatSenderId = await getUserId();
-      const response = await ChatServices.deleteChatProfile(chatSenderId, receiverId);
-      console.log('Chat deleted:', response);
+      await ChatServices.deleteChatProfile(chatSenderId, receiverId);
+
       const updatedItems = items.filter(item => item.userId !== receiverId);
       setItems(updatedItems);
 
       if (!isSearchingRef.current) {
         setFilteredItems(updatedItems);
       } else {
-        const updatedFiltered = filteredItems.filter(item => item.userId !== receiverId);
-        setFilteredItems(updatedFiltered);
+        setFilteredItems(prev =>
+          prev.filter(item => item.userId !== receiverId)
+        );
       }
     } catch (error) {
       console.error('Delete chat error:', error);
+      Alert.alert('Error', 'Failed to delete chat. Please try again.');
+    } finally {
+      setDeletingUserId(null);
     }
   };
 
   return (
-    <View style={[styles.scrollContainer, { backgroundColor: backgroundColor }]}>
+    <View style={styles.scrollContainer}>
       <View style={styles.container}>
         <TouchableOpacity
           activeOpacity={1}
-          style={[styles.profileContainer, profilepic === undefined && { backgroundColor: '#ccc' }]}
+          style={[styles.profileContainer, profilepic === undefined && styles.subprofile]}
           onPress={handleProfilePress}
         >
           {profilepic !== undefined && (
@@ -229,16 +231,11 @@ export default function Chatprofiles() {
       <FlatList
         data={filteredItems}
         keyExtractor={(item, index) => item.userId?.toString() || index.toString()}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={styles.scrollContainer}
         ListEmptyComponent={
           !loading && (
             <View
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginTop: 200,
-              }}
+              style={styles.textcontainer}
             >
               <Text>No chats found</Text>
             </View>
@@ -246,6 +243,7 @@ export default function Chatprofiles() {
         }
         renderItem={({ item }) => (
           <TouchableOpacity
+            disabled={deletingUserId === item.userId}
             onPress={() => navigation.navigate('ChatScreen', { data: item })}
             onLongPress={() =>
               Alert.alert(
@@ -254,18 +252,12 @@ export default function Chatprofiles() {
                 [
                   { text: 'Cancel', style: 'cancel' },
                   { text: 'Delete', onPress: () => handleDeleteChat(item.userId) },
-                ],
+                ]
               )
             }
           >
             <View
-              style={{
-                paddingVertical: 10,
-                paddingHorizontal: 12,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
+              style={styles.avatarcontainer}
             >
               <View style={styles.avatarWrapper}>
                 <View>
@@ -307,7 +299,7 @@ export default function Chatprofiles() {
                       fontSize={12}
                       style={[
                         styles.messageText,
-                        item.receiverUnreadCount > 0 ? { fontWeight: 'bold' } : null,
+                        item.receiverUnreadCount > 0 && styles.latestmessagebold
                       ]}
                     />
                   )}
@@ -316,14 +308,23 @@ export default function Chatprofiles() {
 
               <View>
                 {item.latestMsgTime != null && (
-                  <View style={{ flexDirection: 'column', justifyContent: 'flex-start' }}>
-                    <Text style={[styles.time, { color: 'black' }]}>
-                      {moment(item.latestMsgTime).format('h:mm A')}{' '}
-                    </Text>
-                    {item.receiverUnreadCount > 0 ? (
-                      <Text style={styles.unreadBadge}>{item.receiverUnreadCount}</Text>
-                    ) : null}
+                  <View style={styles.timeColumn}>
+                    {deletingUserId === item.userId ? (
+                      <ActivityIndicator size="small" color="#999" />
+                    ) : (
+                      <>
+                        {item.latestMsgTime != null && (
+                          <Text style={styles.time}>
+                            {moment(item.latestMsgTime).format('h:mm A')}
+                          </Text>
+                        )}
+                        {item.receiverUnreadCount > 0 && (
+                          <Text style={styles.unreadBadge}>{item.receiverUnreadCount}</Text>
+                        )}
+                      </>
+                    )}
                   </View>
+
                 )}
               </View>
             </View>
@@ -335,13 +336,9 @@ export default function Chatprofiles() {
   );
 }
 
-// Styles remain the same
 const styles = StyleSheet.create({
   scrollContainer: {
     paddingBottom: 100,
-  },
-  chatRow: {
-    backgroundColor: 'green',
   },
   avatarWrapper: {
     position: 'relative',
@@ -392,7 +389,6 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: '600',
-    color: 'black',
   },
   time: {
     fontSize: 11,
@@ -442,11 +438,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 1,
     borderColor: '#fff',
-    paddingHorizontal: 5,
+    paddingHorizontal: 7,
     paddingVertical: 2,
     position: 'absolute',
     top: 40,
     left: 3,
+    zIndex: 1
   },
   reviewText: {
     color: '#fff',
@@ -481,5 +478,29 @@ const styles = StyleSheet.create({
     top: 13,
     width: 22,
     height: 22,
+  },
+  subprofile: {
+    backgroundColor: '#ccc'
+  },
+  textcontainer: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 200,
+  },
+  avatarcontainer: {
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 10
+  },
+  latestmessagebold: {
+    fontWeight: 'bold',
+  },
+  timeColumn: {
+    flexDirection: 'column',
+    justifyContent: 'flex-start',
   },
 });

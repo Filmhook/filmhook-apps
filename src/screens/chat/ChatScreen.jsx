@@ -1,54 +1,46 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 // import { ZegoSendCallInvitationButton } from '@zegocloud/zego-uikit-prebuilt-call-rn';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 import moment from 'moment';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Dimensions,
   Image,
   ImageBackground,
+  Keyboard,
   KeyboardAvoidingView,
   Linking,
+  NativeModules,
+  PermissionsAndroid,
   Platform,
-  Pressable,
   RefreshControl,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  ToastAndroid,
 } from 'react-native';
-import { ToastAndroid } from 'react-native';
+import RNFS from 'react-native-fs';
 import ImageCropPicker from 'react-native-image-crop-picker';
-import ImageZoomViewer from 'react-native-image-zoom-viewer';
 import Modal from 'react-native-modal';
 import ParsedText from 'react-native-parsed-text';
-import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
+import { check, PERMISSIONS, request, RESULTS } from 'react-native-permissions';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import Video from 'react-native-video';
 import EmojiPicker from 'rn-emoji-keyboard';
-import { ChatServices } from '../../hooks/services';
+import { ChatServices, UserServices } from '../../hooks/services';
+import RenderVideo from '../../legacy/Screens/RenderVideo';
 import { formatDate, getUserId } from '../../utils/utils';
-import RenderVideo from './RenderVideo';
-import Clipboard from '@react-native-clipboard/clipboard';
-const { width, height } = Dimensions.get('window');
-import { PermissionsAndroid } from 'react-native';
-import RNFS from 'react-native-fs';
-import { NativeModules } from 'react-native';
 // import PhotoEditor from '@baronha/react-native-photo-editor';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Feather } from '@react-native-vector-icons/feather';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import MediaViewer from '../../../src/legacy/Screens/MediaViewer';
+import { Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-
+import { ThemeContext } from '../../theme/ThemeProvider';
 const ChatScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
@@ -67,11 +59,16 @@ const ChatScreen = () => {
   const [videoPause, setVideoPause] = useState(true);
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [isImageModalVisible, setImageModalVisible] = useState(false);
-  const [selectedImageUri, setSelectedImageUri] = useState('');
+  const [selectedImageUri, setSelectedImageUri] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const [isSending, setIsSending] = useState(false);
+  const [sendingType, setSendingType] = useState(null);
   const [confirmModal, setConfirmModal] = useState(false);
+  const [userDetails, setUserDetails] = useState([])
   const scrollViewRef = useRef(null);
+  const [isInteracting, setIsInteracting] = useState(false);
+  const [processingAction, setProcessingAction] = useState(false);
+  const [scrollDisabled, setScrollDisabled] = useState(false);
+  const [userActionActive, setUserActionActive] = useState(false);
 
   const { data } = route?.params || {};
   const username = data?.userId || '';
@@ -83,12 +80,23 @@ const ChatScreen = () => {
     const UID = await getUserId();
     setUid(parseInt(UID));
   };
+  const theme = useContext(ThemeContext);
 
   useEffect(() => {
+    const getUserDetails = async () => {
+      try {
+        const response = await UserServices.getUsersById(username);
+        setUserDetails(response.data);
+        console.log(response.data, "=====================")
+      } catch (error) {
+        throw new error;
+      }
+    }
+    getUserDetails();
     getAsyncStorage();
-  }, []);
+  }, [username])
 
-  const handleUrlPress = url => {
+  const handleUrlPress = (url) => {
     Linking.openURL(url).catch(err => console.error('Failed to open URL:', err));
   };
 
@@ -101,9 +109,16 @@ const ChatScreen = () => {
         pageSize,
       });
 
-      setChatMessageStatus(prev => (isLoadMore ? [...newMessages, ...prev] : [...newMessages]));
+      setChatMessageStatus(prev => {
+        if (!isLoadMore) return [...newMessages];
+
+        const existingIds = new Set(prev.map(m => m.chatId));
+        const filteredNew = newMessages.filter(m => !existingIds.has(m.chatId));
+
+        return [...filteredNew, ...prev];
+      });
     } catch (error) {
-      console.log('getAllMessages error:', error);
+      console.log("getAllMessages error:", error);
     } finally {
       setRefreshing(false);
       setLoadingMore(false);
@@ -111,23 +126,19 @@ const ChatScreen = () => {
   }, [username, pageNo, pageSize]);
   const [editingMessageId, setEditingMessageId] = useState(null);
 
-  const saveMessages = async () => {
-    if (isSending) return;
-    setIsSending(true);
+  const saveMessages = async (type = 'text') => {
+    if (sendingType) return;
+
+    setSendingType(type);
 
     try {
+
       if (editingMessageId) {
-        if (!editContent.trim()) {
-          console.log('Cannot update empty message');
-          setIsSending(false);
-          return;
-        }
+        if (!editContent.trim()) return;
 
         await ChatServices.updateMessage(editingMessageId, {
           message: editContent.trim(),
         });
-
-        console.log('Message updated successfully ✅');
 
         setEditingMessageId(null);
         setEditingMessage(null);
@@ -137,13 +148,13 @@ const ChatScreen = () => {
         return;
       }
 
-      if (!selectedMedia && !content.trim()) {
-        console.log('No content or media to send');
-        setIsSending(false);
-        return;
+      if (!selectedMedia && !content.trim()) return;
+
+      // 📎 MEDIA
+      if (type === 'media') {
+        setMediaLoading(true);
       }
 
-      setMediaLoading(!!selectedMedia);
       await ChatServices.saveMessage({
         chatReceiverId: username,
         message: content,
@@ -151,48 +162,46 @@ const ChatScreen = () => {
         replyToMessageId: replyingTo?.chatId || null,
       });
 
-      scrollToBottom();
       setContent('');
       setSelectedMedia(null);
       setIsModalVisible(false);
-
       setReplyingTo(null);
 
+      safeScrollToBottom()
       getAllMessages();
-    } catch (error) {
-      console.log('SaveMessages Error:', error.message);
+    } catch (err) {
+      console.log('SaveMessages Error:', err.message);
     } finally {
-      setIsSending(false);
+      setSendingType(null);
       setMediaLoading(false);
     }
   };
 
-  const handleDeleteMessage = async deleteType => {
-    try {
-      // Immediately close UI elements before async call
-      setConfirmModal(false);
-      setLongPressOpen(false);
 
+  const handleDeleteMessage = async (deleteType, closeModalFn) => {
+    try {
       for (const message of selectedMessages) {
         await ChatServices.deleteMessageById(message.chatId, uid, deleteType);
       }
-
       setSelectedMessages([]);
+      await getAllMessages();
 
-      getAllMessages();
     } catch (e) {
-      console.log(`Error handleDeleteMessage (${deleteType}) - `, e.message);
+      console.error("Delete Error:", e);
+      await getAllMessages();
+      Alert.alert('Error', 'Delete failed');
+
+    } finally {
+      closeModalFn();
+      setConfirmModal(false);
+      setProcessingAction(false);
+      setScrollDisabled(false);
+      setUserActionActive(false);
     }
   };
 
-  const handleMedia = async media => {
+  const handleMedia = async (media) => {
     try {
-      let formattedMedia = {
-        uri: media.path,
-        type: media.mime,
-        name: media.path.split('/').pop(),
-      };
-
       // Check if media is video
       const isVideo =
         media.mime.startsWith('video/') ||
@@ -201,13 +210,16 @@ const ChatScreen = () => {
         media.mime.includes('mov');
 
       if (isVideo) {
-        // For videos: Skip cropping and editing, go straight to modal
+        const formattedMedia = {
+          uri: media.path,
+          type: media.mime,
+          name: media.path.split('/').pop(),
+        };
+
         setSelectedMedia(formattedMedia);
         setIsModalVisible(true);
         return;
       }
-
-      // Only crop and edit images
       if (media.mime.startsWith('image/')) {
         const cropped = await ImageCropPicker.openCropper({
           path: media.path,
@@ -226,15 +238,14 @@ const ChatScreen = () => {
           enableRotationGesture: true,
         });
 
-        formattedMedia = {
+        const formattedMedia = {
           uri: cropped.path,
           type: cropped.mime,
           name: cropped.path.split('/').pop(),
         };
 
-        // Set state and call editor for images only
         setSelectedMedia(formattedMedia);
-        // await handleEditImage(formattedMedia);
+        setIsModalVisible(true);
       }
     } catch (error) {
       if (error.code === 'E_PICKER_CANCELLED') {
@@ -245,40 +256,16 @@ const ChatScreen = () => {
     }
   };
 
-  // const handleEditImage = async (media) => {
-  //   try {
-  //     if (!media) return;
-
-  //     // Use the already cropped image path directly
-  //     const originalPath = media.uri.replace('file://', '');
-
-  //     const result = await PhotoEditor.open({
-  //       path: originalPath,
-  //       colors: ['#ff0000', '#00ff00', '#0000ff', '#ffff00'],
-  //     });
-
-  //     if (result) {
-  //       setSelectedMedia({
-  //         ...media,
-  //         uri: 'file://' + result,
-  //       });
-  //       setIsModalVisible(true);
-  //     }
-  //   } catch (e) {
-  //     console.log('Edit cancelled or failed:', e);
-  //   }
-  // };
-
   const openCamera = () => {
     ImageCropPicker.openCamera({
       mediaType: 'any',
       freeStyleCropEnabled: true,
       hideBottomControls: true,
     })
-      .then(media => {
+      .then((media) => {
         handleMedia(media);
       })
-      .catch(error => {
+      .catch((error) => {
         if (error.code === 'E_PICKER_CANCELLED') {
           console.log('Camera operation was cancelled.');
         } else {
@@ -294,10 +281,10 @@ const ChatScreen = () => {
       freeStyleCropEnabled: true,
       hideBottomControls: true,
     })
-      .then(media => {
+      .then((media) => {
         handleMedia(media);
       })
-      .catch(error => {
+      .catch((error) => {
         if (error.code === 'E_PICKER_CANCELLED') {
           console.log('ImagePicker operation was cancelled.');
         } else {
@@ -305,118 +292,194 @@ const ChatScreen = () => {
         }
       });
   };
+  const openCameraWithPermission = async () => {
+    const permission =
+      Platform.OS === 'ios'
+        ? PERMISSIONS.IOS.CAMERA
+        : PERMISSIONS.ANDROID.CAMERA;
 
-  const requestCameraPermission = async () => {
-    const result = await request(
-      Platform.OS === 'ios' ? PERMISSIONS.IOS.CAMERA : PERMISSIONS.ANDROID.CAMERA,
-    );
+    let status = await check(permission);
 
-    if (result === RESULTS.GRANTED) {
-      openCamera();
-    } else {
+    if (status === RESULTS.DENIED) {
+      status = await request(permission);
+    }
+
+    if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
+      openCamera(); // ✅ your existing function
+      return;
+    }
+
+    if (status === RESULTS.BLOCKED) {
       Alert.alert(
-        'Camera Permission Required',
-        'This app needs access to your camera to take photos and videos.',
-        [{ text: 'OK' }],
+        'Camera Permission Blocked',
+        'Please enable camera permission from settings.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Open Settings', onPress: () => Linking.openSettings() },
+        ]
       );
     }
   };
 
-  const selectMedia = async type => {
-    if (type === 'camera') {
-      requestCameraPermission();
-    } else if (type === 'gallery') {
-      openGallery();
+  const getGalleryPermission = () => {
+    if (Platform.OS === 'ios') {
+      return PERMISSIONS.IOS.PHOTO_LIBRARY;
+    }
+
+    if (Platform.Version >= 33) {
+      return PERMISSIONS.ANDROID.READ_MEDIA_IMAGES;
+    }
+
+    return PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
+  };
+
+  const openGalleryWithPermission = async () => {
+    const permission = getGalleryPermission();
+
+    let status = await check(permission);
+
+    if (status === RESULTS.DENIED) {
+      status = await request(permission);
+    }
+
+    if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
+      openGallery(); // ✅ your existing function
+      return;
+    }
+
+    if (status === RESULTS.BLOCKED) {
+      Alert.alert(
+        'Gallery Permission Blocked',
+        'Please enable gallery access from settings.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Open Settings', onPress: () => Linking.openSettings() },
+        ]
+      );
     }
   };
 
-  const isMessageSelected = item => {
+  const selectMedia = async (type) => {
+    if (type === 'camera') {
+      openCameraWithPermission();
+    } else if (type === 'gallery') {
+      openGalleryWithPermission();
+    }
+  };
+
+  const isMessageSelected = (item) => {
     return selectedMessages.some(msg => msg.chatId === item.chatId);
   };
   const [replyingTo, setReplyingTo] = useState(null);
   const [editingMessage, setEditingMessage] = useState(null);
-  const [editContent, setEditContent] = useState('');
+  const [editContent, setEditContent] = useState("");
   const [selectedMessages, setSelectedMessages] = useState([]);
   const [actionModalVisible, setActionModalVisible] = useState(false);
   const [longPressedMessage, setLongPressedMessage] = useState(null);
-  const [mediaModalVisible, setMediaModalVisible] = useState(false);
   const [modalType, setModalType] = useState(null);
-  const toggleMessageSelection = item => {
-    setSelectedMessages(prev => {
-      const isSelected = prev.some(msg => msg.chatId === item.chatId);
+  const toggleMessageSelection = (item) => {
+    setSelectedMessages((prev) => {
+      const isSelected = prev.some((msg) => msg.chatId === item.chatId);
       if (isSelected) {
-        return prev.filter(msg => msg.chatId !== item.chatId);
+        return prev.filter((msg) => msg.chatId !== item.chatId);
       } else {
         return [...prev, item];
       }
     });
   };
 
-  const handleMessageLongPress = item => {
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+
+    const showSub = Keyboard.addListener('keyboardDidShow', () =>
+      setIsKeyboardOpen(true)
+    );
+    const hideSub = Keyboard.addListener('keyboardDidHide', () =>
+      setIsKeyboardOpen(false)
+    );
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  const handleMessageLongPress = (item) => {
     setLongPressedMessage(item);
-    setModalType('message');
+    setModalType("message");
     setActionModalVisible(true);
   };
 
-  const handleMediaLongPress = item => {
+  const handleMediaLongPress = (item) => {
     setLongPressedMessage(item);
+    setModalType("media");
+    setActionModalVisible(true);
+  };
+
+  const handleRepliedMediaLongPress = (message) => {
+    console.log('Replied Media Long Pressed:', message);
+    setLongPressedMessage(message);
     setModalType('media');
     setActionModalVisible(true);
   };
+  const handleAction = (action) => {
 
-  const handleAction = action => {
-    if (action === 'Forward') {
+    if (action === "Forward") {
       handleSharePress();
       setActionModalVisible(false);
       return;
     }
-    if (action === 'Delete') {
+    if (action === "Delete") {
       handleDeletePress();
       setActionModalVisible(false);
       return;
     }
 
-    if (action === 'Copy') {
+    if (action === "Copy") {
       handleCopyMessage();
       return;
     }
-    if (action === 'Edit') {
+    if (action === "Edit") {
       setEditContent(longPressedMessage.message);
       setEditingMessage(longPressedMessage);
       setEditingMessageId(longPressedMessage.chatId);
       setActionModalVisible(false);
       return;
     }
-    if (action === 'Reply') {
+    if (action === "Reply") {
       setReplyingTo(longPressedMessage);
       setActionModalVisible(false);
       return;
     }
-    if (action === 'Save') {
+    if (action === "Save") {
       handleDownloadMedia();
       setActionModalVisible(false);
       return;
     }
     setActionModalVisible(false);
+    setTimeout(() => setIsInteracting(false), 500);
   };
 
-  const scanFile = filePath => {
+  const scanFile = (filePath) => {
     if (Platform.OS === 'android') {
       try {
         const { MediaScannerModule } = NativeModules;
         if (MediaScannerModule && MediaScannerModule.scanFile) {
           MediaScannerModule.scanFile(filePath);
         } else {
-          console.log('MediaScannerModule not linked, file will still be available in Downloads.');
+          console.log("MediaScannerModule not linked, file will still be available in Downloads.");
         }
       } catch (e) {
-        console.log('Media scanner error:', e);
+        console.log("Media scanner error:", e);
       }
     }
   };
 
   const downloadToPublicDirectory = async (mediaUrl, fileName, fileType) => {
     try {
+
       if (Platform.OS === 'android') {
         const granted = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
@@ -424,7 +487,7 @@ const ChatScreen = () => {
             title: 'Storage Permission Required',
             message: 'App needs access to your storage to download files',
             buttonPositive: 'OK',
-          },
+          }
         );
 
         if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
@@ -447,7 +510,7 @@ const ChatScreen = () => {
         toFile: downloadPath,
         background: true,
         discretionary: true,
-        progress: res => {
+        progress: (res) => {
           const progress = (res.bytesWritten / res.contentLength) * 100;
           console.log(`Download Progress: ${progress.toFixed(2)}%`);
         },
@@ -461,7 +524,7 @@ const ChatScreen = () => {
         Alert.alert(
           'Success',
           `${fileType.charAt(0).toUpperCase() + fileType.slice(1)} saved to Downloads/Filmhooks`,
-          [{ text: 'OK' }],
+          [{ text: 'OK' }]
         );
         return true;
       } else {
@@ -472,8 +535,7 @@ const ChatScreen = () => {
       throw error;
     }
   };
-
-  const requestMediaDownloadPermission = async fileType => {
+  const requestMediaDownloadPermission = async (fileType) => {
     if (Platform.OS === 'ios') {
       return true;
     }
@@ -481,6 +543,7 @@ const ChatScreen = () => {
     try {
       const androidVersion = Platform.Version;
       console.log('Android Version:', androidVersion);
+
 
       if (androidVersion >= 33) {
         const permissions = [];
@@ -492,6 +555,7 @@ const ChatScreen = () => {
         }
 
         console.log('Requesting permissions:', permissions);
+
 
         const results = {};
         for (const permission of permissions) {
@@ -507,10 +571,11 @@ const ChatScreen = () => {
         }
 
         const allGranted = Object.values(results).every(
-          result => result === PermissionsAndroid.RESULTS.GRANTED,
+          result => result === PermissionsAndroid.RESULTS.GRANTED
         );
 
         if (!allGranted) {
+
           Alert.alert(
             'Permission Required',
             `To download ${fileType}s, please manually enable ${fileType} permissions in app settings.`,
@@ -519,16 +584,21 @@ const ChatScreen = () => {
               {
                 text: 'Open Settings',
                 onPress: () => {
+
                   Linking.openSettings();
-                },
-              },
-            ],
+                }
+              }
+            ]
           );
           return false;
         }
 
         return true;
-      } else if (androidVersion >= 30) {
+
+      }
+
+      else if (androidVersion >= 30) {
+
         let granted = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
           {
@@ -537,7 +607,7 @@ const ChatScreen = () => {
             buttonNeutral: 'Ask Me Later',
             buttonNegative: 'Deny',
             buttonPositive: 'Allow',
-          },
+          }
         );
 
         console.log('READ_EXTERNAL_STORAGE result:', granted);
@@ -550,14 +620,16 @@ const ChatScreen = () => {
               { text: 'Cancel', style: 'cancel' },
               {
                 text: 'Open Settings',
-                onPress: () => Linking.openSettings(),
-              },
-            ],
+                onPress: () => Linking.openSettings()
+              }
+            ]
           );
           return false;
         }
         return true;
-      } else {
+      }
+
+      else {
         const permissions = [
           PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
           PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
@@ -566,7 +638,7 @@ const ChatScreen = () => {
         const granted = await PermissionsAndroid.requestMultiple(permissions);
 
         const allGranted = permissions.every(
-          permission => granted[permission] === PermissionsAndroid.RESULTS.GRANTED,
+          permission => granted[permission] === PermissionsAndroid.RESULTS.GRANTED
         );
 
         if (!allGranted) {
@@ -577,9 +649,9 @@ const ChatScreen = () => {
               { text: 'Cancel', style: 'cancel' },
               {
                 text: 'Open Settings',
-                onPress: () => Linking.openSettings(),
-              },
-            ],
+                onPress: () => Linking.openSettings()
+              }
+            ]
           );
           return false;
         }
@@ -595,6 +667,7 @@ const ChatScreen = () => {
     try {
       const appDownloadsDir = `${RNFS.ExternalDirectoryPath}/Downloads`;
 
+
       const dirExists = await RNFS.exists(appDownloadsDir);
       if (!dirExists) {
         await RNFS.mkdir(appDownloadsDir);
@@ -607,7 +680,7 @@ const ChatScreen = () => {
         toFile: downloadPath,
         background: true,
         discretionary: true,
-        progress: res => {
+        progress: (res) => {
           const progress = (res.bytesWritten / res.contentLength) * 100;
           console.log(`Download Progress: ${progress.toFixed(2)}%`);
         },
@@ -622,9 +695,9 @@ const ChatScreen = () => {
           [
             {
               text: 'OK',
-              onPress: () => console.log('Download completed to app directory'),
-            },
-          ],
+              onPress: () => console.log('Download completed to app directory')
+            }
+          ]
         );
         return true;
       } else {
@@ -656,8 +729,7 @@ const ChatScreen = () => {
       const fileExtension = chatFile.fileType?.toLowerCase() || '';
       const urlLower = chatFile.filePath?.toLowerCase() || '';
 
-      const isVideo =
-        fileExtension.includes('mp4') ||
+      const isVideo = fileExtension.includes('mp4') ||
         fileExtension.includes('mov') ||
         fileExtension.includes('avi') ||
         fileExtension.includes('webm') ||
@@ -681,6 +753,7 @@ const ChatScreen = () => {
     Alert.alert('Download Started', `Downloading ${fileType}...`);
 
     try {
+
       if (Platform.OS === 'android' && Platform.Version >= 30) {
         console.log('Attempting app-specific directory download...');
 
@@ -714,7 +787,7 @@ const ChatScreen = () => {
         toFile: downloadPath,
         background: true,
         discretionary: true,
-        progress: res => {
+        progress: (res) => {
           const progress = (res.bytesWritten / res.contentLength) * 100;
           console.log(`Download Progress: ${progress.toFixed(2)}%`);
         },
@@ -726,27 +799,33 @@ const ChatScreen = () => {
         Alert.alert(
           'Success',
           `${fileType.charAt(0).toUpperCase() + fileType.slice(1)} saved successfully!`,
-          [{ text: 'OK' }],
+          [{ text: 'OK' }]
         );
       } else {
         throw new Error(`Download failed with status: ${response.statusCode}`);
       }
+
     } catch (error) {
       console.error('Download error:', error);
-      Alert.alert('Download Error', 'Failed to download the file. Please try again.', [
-        {
-          text: 'Retry',
-          onPress: () => handleDownloadMedia(),
-        },
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-      ]);
+      Alert.alert(
+        'Download Error',
+        'Failed to download the file. Please try again.',
+        [
+          {
+            text: 'Retry',
+            onPress: () => handleDownloadMedia()
+          },
+          {
+            text: 'Cancel',
+            style: 'cancel'
+          }
+        ]
+      );
     }
   };
+
   const getActions = () => {
-    if (modalType === 'message') {
+    if (modalType === "message") {
       const isSender = longPressedMessage?.chatSenderId === uid;
 
       if (isSender) {
@@ -756,49 +835,48 @@ const ChatScreen = () => {
         const diffInHours = diffInMs / (1000 * 60 * 60);
 
         if (diffInHours > 1) {
-          return messageActions.filter(a => a.label !== 'Edit');
+          return messageActions.filter((a) => a.label !== "Edit");
         }
 
         return messageActions;
       } else {
         return messageActions
-          .filter(a => a.label !== 'Edit')
-          .concat({
-            label: 'Report',
-            icon: <Ionicons name="flag-outline" size={20} color="red" />,
-          });
+          .filter((a) => a.label !== "Edit")
+        // .concat({
+        //   label: "Report",
+        //   icon: <Ionicons name="flag-outline" size={20} color="red" />,
+        // });
       }
     }
 
-    if (modalType === 'media') {
-      const hasMediaFiles =
-        longPressedMessage?.chatFiles &&
+    if (modalType === "media") {
+      const hasMediaFiles = longPressedMessage?.chatFiles &&
         longPressedMessage.chatFiles.length > 0 &&
         longPressedMessage.chatFiles[0].filePath;
 
       if (hasMediaFiles) {
         return mediaActions;
       } else {
-        return mediaActions.filter(action => action.label !== 'Save');
+        return mediaActions.filter(action => action.label !== "Save");
       }
     }
     return [];
   };
 
   const messageActions = [
-    { label: 'Reply', icon: <Ionicons name="return-up-back" size={20} color="#333" /> },
-    { label: 'Edit', icon: <Ionicons name="create-outline" size={20} color="#333" /> },
-    { label: 'Forward', icon: <Ionicons name="arrow-redo" size={20} color="#333" /> },
-    { label: 'Copy', icon: <Ionicons name="copy-outline" size={20} color="#333" /> },
+    { label: "Reply", icon: <Ionicons name="return-up-back" size={20} color="#333" /> },
+    { label: "Edit", icon: <Ionicons name="create-outline" size={20} color="#333" /> },
+    { label: "Forward", icon: <Ionicons name="arrow-redo" size={20} color="#333" /> },
+    { label: "Copy", icon: <Ionicons name="copy-outline" size={20} color="#333" /> },
     // { label: "Pin", icon: <MaterialIcons name="push-pin" size={20} color="#333" /> },
-    { label: 'Delete', icon: <Ionicons name="trash" size={20} color="red" /> },
+    { label: "Delete", icon: <Ionicons name="trash" size={20} color="red" /> },
   ];
 
   const mediaActions = [
-    { label: 'Reply', icon: <Ionicons name="return-up-back" size={20} color="#333" /> },
-    { label: 'Forward', icon: <Ionicons name="arrow-redo" size={20} color="#333" /> },
+    { label: "Reply", icon: <Ionicons name="return-up-back" size={20} color="#333" /> },
+    { label: "Forward", icon: <Ionicons name="arrow-redo" size={20} color="#333" /> },
     // { label: "Pin", icon: <MaterialIcons name="push-pin" size={20} color="#333" /> },
-    { label: 'Delete', icon: <Ionicons name="trash" size={20} color="red" /> },
+    { label: "Delete", icon: <Ionicons name="trash" size={20} color="red" /> },
     // { label: "Mark as Unseen", icon: <Ionicons name="eye-off" size={20} color="#333" /> },
     // { label: "Save", icon: <Ionicons name="download-outline" size={20} color="#333" /> },
   ];
@@ -808,51 +886,57 @@ const ChatScreen = () => {
     if (longPressedMessage.message) {
       Clipboard.setString(longPressedMessage.message);
 
-      ToastAndroid.show('Message copied to clipboard', ToastAndroid.SHORT);
+      ToastAndroid.show("Message copied to clipboard", ToastAndroid.SHORT);
 
       setActionModalVisible(false);
     }
   };
-  const handleMessagePress = item => {
+  const handleMessagePress = (item) => {
     if (selectedMessages.length > 0) {
       toggleMessageSelection(item);
     }
   };
 
-  const handleEmojiSelect = emoji => {
+  const handleEmojiSelect = (emoji) => {
     setContent(content + emoji.emoji);
   };
 
   const handleCloseEmojiPicker = () => {
     setOpenEmojiKeyboard(false);
   };
-  const handleImagePress = uri => {
-    if (selectedMessages.length > 0) {
-      return;
-    }
+  const handleImagePress = (uri) => {
+    if (selectedMessages.length > 0) return;
+    Keyboard.dismiss();
     setSelectedImageUri(uri);
     setImageModalVisible(true);
   };
 
+
   const handleDeletePress = () => {
-    if (selectedMessages.length > 0) {
-      setLongPressOpen(true);
-    } else if (longPressedMessage) {
+    setUserActionActive(true);
+    setProcessingAction(true);
+    setScrollDisabled(true);
+    setActionModalVisible(false);
+
+    if (selectedMessages.length === 0 && longPressedMessage) {
       setSelectedMessages([longPressedMessage]);
-      setLongPressOpen(true);
     }
+
+
+    setLongPressOpen(true);
   };
 
   const handleSharePress = () => {
     if (selectedMessages.length > 0) {
-      navigation.navigate('AllUserList', {
+      navigation.navigate("AllUserList", {
         forwardMessages: selectedMessages,
-        sourceScreen: 'ChatScreen',
+        sourceScreen: "ChatScreen",
       });
     } else if (longPressedMessage) {
-      navigation.navigate('AllUserList', {
+
+      navigation.navigate("AllUserList", {
         forwardMessages: [longPressedMessage],
-        sourceScreen: 'ChatScreen',
+        sourceScreen: "ChatScreen",
       });
     }
   };
@@ -865,14 +949,20 @@ const ChatScreen = () => {
       CurrentUserType: data?.userType,
       currentProfile: data?.profilePicUrl,
     });
-    console.log('navigation params++++++++++++++++++++++', data);
   };
 
-  const closeImageModal = () => setImageModalVisible(false);
+  const closeImageModal = () => {
+    setImageModalVisible(false);
+    setSelectedImageUri(null);
+  };
+
   const closeLongPressModal = () => {
     setLongPressOpen(false);
   };
-  const closeMediaModal = () => setIsModalVisible(false);
+  const closeMediaModal = () => {
+    setIsModalVisible(false);
+    setSelectedMedia(null);
+  };
   const closeImagePickerModal = () => setImagePickerModalVisible(false);
   const openEmojiPicker = () => setOpenEmojiKeyboard(true);
 
@@ -894,27 +984,31 @@ const ChatScreen = () => {
   }, {});
 
   const onRefresh = () => {
+    if (loadingMore) return;
     setRefreshing(true);
-    setPageNo(1);
-    getAllMessages(false); // false means refresh, not load more
+    setPageNo(prev => prev + 1); // 👈 load OLDER messages
   };
+
 
   useEffect(() => {
     getAllMessages(pageNo > 1);
-  }, [getAllMessages, pageNo]);
+  }, [pageNo, getAllMessages]);
 
-  // Modified useEffect for initial scroll
+
   useEffect(() => {
-    // Small delay to ensure messages are rendered
     const timer = setTimeout(() => {
-      scrollToBottom(false);
+      safeScrollToBottom(false);  // ✅ Fixed
     }, 100);
-
     return () => clearTimeout(timer);
-  }, [chatMessageStatus.length]);
+  }, [chatMessageStatus.length, safeScrollToBottom]); // ✅ No warning
 
-  // Enhanced scroll function
+
+
   const scrollToBottom = (animated = true) => {
+    if (userActionActive || scrollDisabled || processingAction) {
+      console.log('🛑 Scroll blocked during delete');
+      return;
+    }
     if (scrollViewRef.current) {
       requestAnimationFrame(() => {
         scrollViewRef.current?.scrollToEnd({ animated });
@@ -922,25 +1016,55 @@ const ChatScreen = () => {
     }
   };
 
-  // Update your message loading effect
+
+  const safeScrollToBottom = useCallback((animated = true) => {
+    // Block scroll during user interaction/actions
+    if (scrollDisabled || isInteracting || processingAction ||
+      longPressOpen || confirmModal || actionModalVisible) {
+      return;
+    }
+
+    if (scrollViewRef.current) {
+      requestAnimationFrame(() => {
+        scrollViewRef.current?.scrollToEnd({ animated });
+      });
+    }
+  }, [scrollDisabled, isInteracting, processingAction, longPressOpen, confirmModal, actionModalVisible]);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', () => {
+      if (!scrollDisabled) {
+        safeScrollToBottom(true);
+      }
+    });
+    return () => showSub?.remove();
+  }, [safeScrollToBottom, scrollDisabled]);
+
+
+
   useEffect(() => {
     if (scrollCount === 2) {
-      scrollToBottom();
+      safeScrollToBottom();
     }
+
+    if (processingAction || scrollDisabled) return;
 
     const chatInterval = setInterval(() => {
       getAllMessages();
       setScrollCount(c => c + 1);
     }, 1000);
 
-    return () => {
-      clearInterval(chatInterval);
-    };
-  }, [chatMessageStatus, scrollCount, username, pageNo, getAllMessages]);
+    return () => clearInterval(chatInterval);
+  }, [getAllMessages, scrollCount, username, pageNo, processingAction, scrollDisabled, safeScrollToBottom]);
+
 
   const renderProfileImage = (profilePic, style, defaultImage) => (
     <Image
-      source={profilePic?.trim() ? { uri: profilePic } : defaultImage}
+      source={
+        profilePic?.trim()
+          ? { uri: profilePic }
+          : defaultImage
+      }
       style={style}
       resizeMode="cover"
     />
@@ -948,28 +1072,28 @@ const ChatScreen = () => {
   const [loggedInUserId, setLoggedInUserId] = useState(null);
   useEffect(() => {
     const getUserId = async () => {
-      const id = await AsyncStorage.getItem('userId');
+      const id = await AsyncStorage.getItem("userId");
       setLoggedInUserId(Number(id));
     };
     getUserId();
   }, []);
-  const renderStoryReply = item => {
-    if (item.replyType !== 'story') return null;
+  const renderStoryReply = (item) => {
+    if (item.replyType !== "story") return null;
 
     const isMyReply = item.userId === loggedInUserId;
 
     const replyText = isMyReply
-      ? 'You replied to the story '
+      ? "You replied to the story "
       : item.storyMediaType
-        ? item.storyMediaType === '.webp'
-          ? 'Replied to your Story '
-          : 'Replied to your Story '
-        : 'Replied to your Story';
+        ? item.storyMediaType === ".webp"
+          ? "Replied to your Story "
+          : "Replied to your Story "
+        : "Replied to your Story";
 
     return (
       <View style={styles.storyReplyContainer}>
-        {item.storyMediaType === '.webp' ? (
-          <View style={styles.storyPhotoContainer}>
+        {item.storyMediaType === ".webp" ? (
+          <View style={[styles.storyPhotoContainer, { backgroundColor: theme.backgroundColor }]}>
             <Text style={styles.storyPhotoText}>{replyText}</Text>
             {item.storyMediaType && (
               <Image
@@ -999,12 +1123,11 @@ const ChatScreen = () => {
     );
   };
 
-  const renderMediaMessage = item => {
+  const renderMediaMessage = (item) => {
     if (
       (!item?.chatFiles?.length || !item?.chatFiles[0]?.filePath) &&
       !item?.replyToMessage?.mediaUrl
-    )
-      return null;
+    ) return null;
 
     const isSelected = isMessageSelected(item);
     const isSender = item.chatSenderId?.toString() === uid?.toString();
@@ -1014,110 +1137,136 @@ const ChatScreen = () => {
         style={[
           styles.mediaMessageContainer,
           isSender ? styles.senderContainer : styles.receiverContainer,
-          isSelected && styles.selectedMessage,
+          isSelected && styles.selectedMessage
         ]}
       >
         {!isSender &&
           renderProfileImage(
             item?.senderProfilePic,
             styles.senderProfilePic,
-            Images.profile3d,
-          )}
+            Images.profile3d
+          )
+        }
 
-        <View
-          style={[styles.messageBubble, isSender ? styles.senderBubble : styles.receiverBubble]}
+        <TouchableOpacity
+          activeOpacity={1}
+          onLongPress={() => handleMediaLongPress(item)}
+          delayLongPress={300}
+          onPress={() => {
+            if (selectedMessages.length > 0) {
+              handleMessagePress(item);
+            }
+          }}
         >
-          {item.replyToMessage && (
-            <View style={styles.replyBlock}>
-              <Text style={styles.replySender}>
-                {item.replyToMessage.chatSenderId === uid
-                  ? 'You'
-                  : item.replyToMessage.userAccountName}
-              </Text>
+          <View
+            style={[
+              styles.messageBubble,
+              isSender ? styles.senderBubble : styles.receiverBubble
+            ]}
+          >
 
-              {item.replyToMessage.message ? (
-                <Text style={styles.replyText} numberOfLines={1}>
-                  {item.replyToMessage.message}
+            {item.replyToMessage && (
+              <View style={styles.replyBlock}>
+                <Text style={styles.replySender}>
+                  {item.replyToMessage.chatSenderId === uid ? "You" : item.replyToMessage.userAccountName}
                 </Text>
-              ) : item.replyToMessage.mediaUrl ? (
-                item.replyToMessage.mediaType === '.webm' ||
-                  item.replyToMessage.mediaType === '.mp4' ? (
-                  <View style={styles.videoReplyContainer}>
+
+                {item.replyToMessage.message ? (
+                  <Text style={styles.replyText} numberOfLines={1}>
+                    {item.replyToMessage.message}
+                  </Text>
+                ) : item.replyToMessage.mediaUrl ? (
+                  item.replyToMessage.mediaType === ".webm" || item.replyToMessage.mediaType === ".mp4" ? (
+                    <View style={styles.videoReplyContainer}>
+                      <Image
+                        source={{ uri: item.replyToMessage.mediaUrl }}
+                        style={styles.replyThumbnail}
+                        resizeMode="cover"
+                      />
+                      <View style={styles.videoIconOverlay}>
+                        <Text style={styles.videoPlayIcon}>▶</Text>
+                      </View>
+                    </View>
+                  ) : (
                     <Image
                       source={{ uri: item.replyToMessage.mediaUrl }}
                       style={styles.replyThumbnail}
                       resizeMode="cover"
                     />
-                    <View style={styles.videoIconOverlay}>
-                      <Text style={{ color: 'white', fontSize: 20 }}>▶</Text>
-                    </View>
+                  )
+                ) : null}
+
+              </View>
+            )}
+            {item?.chatFiles?.length > 0 ? (
+              item.chatFiles[0].fileType === '.webm' ? (
+                // ✅ VIDEO: Wrap RenderVideo in clipping View
+                <TouchableOpacity
+                  onPress={() => {
+                    if (selectedMessages.length > 0) {
+                      handleMessagePress(item);
+                    } else {
+                      handleImagePress(item.chatFiles[0].filePath);
+                    }
+                  }}
+                  onLongPress={() => handleMediaLongPress(item)}
+                  delayLongPress={300}
+                >
+                  <View style={styles.videoContainer}>
+                    <RenderVideo
+                      showEye={false}
+                      style={styles.media}
+                      resizeMode="cover"
+                      itemFile={item.chatFiles[0]}
+                      paused={videoPause}
+                      pointerEvents="none"
+                    />
                   </View>
-                ) : (
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  onPress={() => {
+                    if (selectedMessages.length > 0) {
+                      handleMessagePress(item);
+                    } else {
+                      handleImagePress(item.chatFiles[0].filePath);
+                    }
+                  }}
+                  onLongPress={() => handleMediaLongPress(item)}
+                  activeOpacity={1}
+                >
                   <Image
-                    source={{ uri: item.replyToMessage.mediaUrl }}
-                    style={styles.replyThumbnail}
+                    source={{ uri: item.chatFiles[0].filePath }}
+                    style={styles.media}
                     resizeMode="cover"
                   />
-                )
-              ) : null}
-            </View>
-          )}
-          {item?.chatFiles?.length > 0 ? (
-            item.chatFiles[0].fileType === '.webm' ? (
-              <TouchableOpacity
-                onPress={() => {
-                  if (selectedMessages.length > 0) {
-                    handleMessagePress(item);
-                  } else {
-                  }
-                }}
-                onLongPress={() => handleMediaLongPress(item)}
-                delayLongPress={300}
-              >
-                <RenderVideo
-                  showEye={false}
-                  style={styles.media}
-                  resizeMode="cover"
-                  itemFile={item.chatFiles[0]}
-                  paused={videoPause}
-                  pointerEvents="none"
-                />
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity
-                onPress={() => {
-                  if (selectedMessages.length > 0) {
-                    handleMessagePress(item);
-                  } else {
-                    handleImagePress(item.chatFiles[0].filePath);
-                  }
-                }}
-                onLongPress={() => handleMediaLongPress(item)}
-              >
-                <Image
-                  source={{ uri: item.chatFiles[0].filePath }}
-                  style={styles.media}
-                  resizeMode="cover"
-                />
-              </TouchableOpacity>
-            )
-          ) : null}
+                </TouchableOpacity>
+              )
+            ) : null}
 
-          {!!item.message && <Text style={styles.captionText}>{item.message}</Text>}
 
-          <Text style={styles.timestamp}>{moment(item.chatCreatedOn).format('h:mm A')}</Text>
-        </View>
+            {!!item.message && (
+              <Text style={styles.captionText}>{item.message}</Text>
+            )}
+
+            <Text style={styles.timestamp}>
+              {moment(item.chatCreatedOn).format('h:mm A')}
+            </Text>
+          </View>
+        </TouchableOpacity>
         {isSender &&
           renderProfileImage(
             item?.senderProfilePic,
             styles.receiverProfilePic,
-            Images.profile3d,
-          )}
+            Images.profile3d
+          )
+        }
       </View>
     );
   };
 
-  const renderTextMessage = item => {
+
+  const renderTextMessage = (item) => {
     const isSelected = isMessageSelected(item);
     const isSender = item.chatSenderId?.toString() === uid?.toString();
 
@@ -1126,39 +1275,45 @@ const ChatScreen = () => {
         style={[
           styles.textMessageContainer,
           isSelected && styles.selectedMessage,
-          isSender ? styles.senderContainer : styles.receiverContainer,
+          isSender ? styles.senderContainer : styles.receiverContainer
         ]}
       >
         {!isSender &&
           renderProfileImage(
             item?.senderProfilePic,
             styles.senderProfilePicText,
-            Images.profile3d,
-          )}
+            Images.profile3d
+          )
+        }
         <TouchableOpacity
-          disabled={item.isDeletedForEveryone} // disables all interaction
-          onLongPress={() => handleMessageLongPress(item)}
-          onPress={() => handleMessagePress(item)}
+          activeOpacity={1}
+          disabled={item.isDeletedForEveryone}
+          onPress={() => {
+            if (selectedMessages.length > 0) {
+              handleMessagePress(item);
+            } else {
+              handleImagePress(item.chatFiles[0].filePath);
+            }
+          }}
+          onLongPress={() => {
+            if (item.replyToMessage?.mediaUrl) {
+              handleRepliedMediaLongPress(item);
+            } else {
+              handleMessageLongPress(item)
+            }
+          }}
           style={[
             styles.messageBubble,
-            {
-              backgroundColor: item.isDeletedForEveryone
-                ? '#a8afe3ff'
-                : item.chatSenderId === uid
-                  ? '#00A2E8'
-                  : 'black',
-              opacity: item.isDeletedForEveryone ? 0.6 : 1,
-              borderTopRightRadius: item.chatSenderId === uid ? 0 : 10,
-              borderTopLeftRadius: item.chatSenderId === uid ? 10 : 0,
-            },
+            item.chatSenderId === uid
+              ? styles.outgoingMessage
+              : styles.incomingMessage,
+            item.isDeletedForEveryone && styles.deletedMessageBubble,
           ]}
         >
           {item.replyToMessage && (
             <View style={styles.replyBlock}>
               <Text style={styles.replySender}>
-                {item.replyToMessage.chatSenderId === uid
-                  ? 'You'
-                  : item.replyToMessage.userAccountName}
+                {item.replyToMessage.chatSenderId === uid ? "You" : item.replyToMessage.userAccountName}
               </Text>
               <Text style={styles.replyText} numberOfLines={1}>
                 {item.replyToMessage.message}
@@ -1172,29 +1327,34 @@ const ChatScreen = () => {
             parse={[
               {
                 type: 'url',
-                style: { textDecorationLine: 'underline', color: '#ADD8E6' },
+                style: styles.urlText,
                 onPress: item.isDeletedForEveryone ? undefined : handleUrlPress,
               },
             ]}
           >
             {item.isDeletedForEveryone ? (
-              <Text style={{ color: 'black', fontStyle: 'italic' }}>This message was deleted</Text>
+              <Text style={styles.deletedMessageText}>
+                This message was deleted
+              </Text>
             ) : (
               item.message
             )}
           </ParsedText>
 
           {item.isEdited && (
-            <Text style={{ fontSize: 10, color: 'grey', marginLeft: 5 }}>edited</Text>
+            <Text style={styles.editedLabel}>edited</Text>
           )}
-          <Text style={styles.Timestamp}>{moment(item.chatCreatedOn).format('h:mm A')}</Text>
+          <Text style={styles.Timestamp}>
+            {moment(item.chatCreatedOn).format('h:mm A')}
+          </Text>
         </TouchableOpacity>
         {isSender &&
           renderProfileImage(
             item?.senderProfilePic,
             styles.receiverProfilePicText,
-            Images.profile3d,
-          )}
+            Images.profile3d
+          )
+        }
       </View>
     );
   };
@@ -1204,7 +1364,10 @@ const ChatScreen = () => {
 
     return (
       <View style={styles.ratingBadge}>
-        <Text style={styles.ratingText}>{Number(adminReview ?? 0).toFixed(1)}</Text>
+        <Text style={styles.ratingText}>
+          {Number(adminReview ?? 0).toFixed(1)}
+
+        </Text>
         <Image
           source={Images.star}
           style={styles.starIcon}
@@ -1220,23 +1383,31 @@ const ChatScreen = () => {
         <Ionicons
           name="arrow-back"
           size={25}
-          color="black"
+          color={theme.color}
           style={styles.backButton}
           onPress={() => navigation.goBack()}
         />
-        <TouchableOpacity style={styles.profileSection} onPress={navigateToUserProfile}>
-          {renderProfileImage(
-            receiverProfilePic,
-            styles.topBarProfilePic,
-            Images.profile3d,
-          )}
+        <TouchableOpacity
+          style={styles.profileSection}
+          onPress={navigateToUserProfile}
+        >
+          <Image
+            source={
+              data?.profilePicUrl
+                ? { uri: data.profilePicUrl }
+                : Images.profile3d
+            }
+            style={styles.topBarProfilePic}
+            resizeMode="cover"
+          />
+          {/* <Text>{data?.profilePicUrl}</Text> */}
           <Text style={styles.UsernameText}>{data?.userName}</Text>
           {renderRatingBadge()}
         </TouchableOpacity>
       </View>
 
-      <View style={styles.TopBarRightIcons}>
-        {/* <ZegoSendCallInvitationButton
+      {/* <View style={styles.TopBarRightIcons}>
+        <ZegoSendCallInvitationButton
           invitees={[
             {
               userID: data?.userId?.toString(),
@@ -1245,327 +1416,331 @@ const ChatScreen = () => {
           ]}
           isVideoCall={false}
           resourceID={'zego_call'}
+
         />
         <ZegoSendCallInvitationButton
           invitees={[{ userID: data?.userId?.toString(), userName: data?.userName }]}
           isVideoCall={true}
           resourceID={'zego_call'}
-        /> */}
-      </View>
+        />
+      </View> */}
     </View>
   );
 
   if (!uid) return null;
-
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 50}
+      style={styles.keyboardAvoidingView}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 0}
+    // keyboardVerticalOffset={0}
+    // behavior="padding"
     >
-      <View style={styles.WholeScreen}>
-        <View style={styles.WholeContentView}>
-          <ImageBackground
-            source={Images.chat_bg}
-            style={styles.backgroundImage}
-            resizeMode="cover"
-          >
-            {renderNormalTopBar()}
+      <ImageBackground
+        source={Images.chat_bg}
+        style={styles.backgroundImage}
+        resizeMode="cover"
+      >
+        {renderNormalTopBar()}
 
-            <ScrollView
-              ref={scrollViewRef}
-              contentContainerStyle={{
-                flexGrow: 1,
-                paddingHorizontal: 12,
-              }}
-              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-              style={{ flex: 1 }}
-              onContentSizeChange={() => {
-                // Auto-scroll when content changes (new messages)
-                if (scrollViewRef.current) {
-                  scrollViewRef.current.scrollToEnd({ animated: true });
-                }
-              }}
-              onLayout={() => {
-                // Scroll to bottom when layout is complete
-                if (scrollViewRef.current) {
-                  scrollViewRef.current.scrollToEnd({ animated: false });
-                }
-              }}
-            >
-              {Object.entries(groupedMessages).map(([date, messages], inx) => (
-                <View key={inx}>
-                  <Text style={styles.DateHeader}>{date}</Text>
-                  {messages.map((item, itemInx) => {
-                    const isDeleted = item.isDeletedForEveryone;
-                    return (
-                      <View
-                        key={itemInx}
-                        style={[
-                          styles.MessageTextView,
-                          {
-                            justifyContent:
-                              item.chatReceiverId === username ? 'flex-end' : 'flex-start',
-                          },
-                        ]}
-                      >
-                        {(item?.chatFiles?.length > 0 && item?.chatFiles[0]?.filePath) ||
-                          item?.replyToMessage?.mediaUrl
-                          ? renderMediaMessage(item)
-                          : renderTextMessage({
-                            ...item,
-                            isDeletedForEveryone: isDeleted,
-                          })}
-                      </View>
-                    );
-                  })}
-                </View>
-              ))}
-            </ScrollView>
-            {replyingTo && (
-              <View style={styles.replyPreview}>
-                <Text style={styles.replyingToText}>
-                  Replying to {replyingTo.chatSenderId === uid ? 'You' : replyingTo.userAccountName}
-                </Text>
-                {replyingTo.chatFiles?.length > 0 ? (
-                  <Image
-                    source={{ uri: replyingTo.chatFiles[0].filePath }}
-                    style={styles.replyThumbnail}
-                  />
-                ) : (
-                  <Text style={styles.replyMessageText} numberOfLines={1}>
-                    {replyingTo.message}
-                  </Text>
-                )}
+        <ScrollView
+          ref={scrollViewRef}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+          onContentSizeChange={() => {
+            safeScrollToBottom(true);
+          }}
+          onLayout={() => {
+            safeScrollToBottom(false);
+          }}
+        >
 
-                <TouchableOpacity onPress={() => setReplyingTo(null)}>
-                  <Ionicons name="close" size={20} color="red" />
-                </TouchableOpacity>
-              </View>
+          {Object.entries(groupedMessages).map(([date, messages], inx) => (
+            <View key={inx}>
+              <Text style={styles.DateHeader}>{date}</Text>
+              {messages.map((item, itemInx) => {
+                const isDeleted = item.isDeletedForEveryone;
+                return (
+                  <View
+                    key={itemInx}
+                    style={[
+                      styles.MessageTextView,
+                      item.chatReceiverId === username
+                        ? styles.alignEnd
+                        : styles.alignStart,
+                    ]}
+                  >
+                    {(item?.chatFiles?.length > 0 && item?.chatFiles[0]?.filePath) ||
+                      item?.replyToMessage?.mediaUrl
+                      ? renderMediaMessage(item)
+                      : renderTextMessage({
+                        ...item,
+                        isDeletedForEveryone: isDeleted,
+                      })}
+                  </View>
+                );
+              })}
+            </View>
+          ))}
+        </ScrollView>
+        {replyingTo && (
+          <View style={styles.replyPreview}>
+            <Text style={styles.replyingToText}>
+              Replying to {replyingTo.chatSenderId === uid ? "You" : replyingTo.userAccountName}
+            </Text>
+            {replyingTo.chatFiles?.length > 0 ? (
+              <Image
+                source={{ uri: replyingTo.chatFiles[0].filePath }}
+                style={styles.replyThumbnail}
+              />
+            ) : (
+              <Text style={styles.replyMessageText} numberOfLines={1}>
+                {replyingTo.message}
+              </Text>
             )}
 
-            <View style={styles.MessageEnteringView}>
-              <TouchableOpacity onPress={openEmojiPicker}>
-                <Image
-                  source={Images.happy}
-                  style={styles.emojiIcon}
-                  color="blue"
-                />
+            <TouchableOpacity onPress={() => setReplyingTo(null)}>
+              <Ionicons name="close" size={20} color="red" />
+            </TouchableOpacity>
+          </View>
+        )}
+        <View
+          style={[
+            styles.inputBarContainer,
+            Platform.OS === 'android' && isKeyboardOpen && styles.androidKeyboardOpen,
+          ]}
+        >
+          <View style={styles.MessageEnteringView}>
+            <TouchableOpacity onPress={openEmojiPicker}>
+              <Image
+                source={Images.happy}
+                style={styles.emojiIcon}
+                color="blue"
+              />
+            </TouchableOpacity>
+
+            <View style={styles.WholeScreen}>
+              <TextInput
+                style={styles.MessageInput}
+                multiline
+                onFocus={() => {
+                  setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 50);
+                }}
+                placeholder={editingMessage ? "Edit message..." : "Message..."}
+                onChangeText={(text) => {
+                  editingMessage ? setEditContent(text) : setContent(text);
+                }}
+                value={editingMessage ? editContent : content}
+                keyboardShouldPersistTaps="handled"
+                blurOnSubmit={false}
+              />
+            </View>
+            <View style={styles.sendButtonContainer}>
+              <TouchableOpacity
+                style={styles.SendBTN}
+                onPress={() => saveMessages('text')}
+                disabled={sendingType === 'text'}
+              >
+                {sendingType === 'text' ? (
+                  <ActivityIndicator size="small" color="#007AFF" />
+                ) : (
+                  <Image
+                    source={Images.sendicon3dlight}
+                    style={[
+                      styles.sendIcon,
+                      sendingType && styles.sendIconDisabled,
+                    ]}
+                  />
+                )}
               </TouchableOpacity>
+            </View>
 
-              <View style={{ flex: 1 }}>
-                <TextInput
-                  multiline
-                  style={styles.MessageInput}
-                  placeholder={editingMessage ? 'Edit message...' : 'Message...'}
-                  placeholderTextColor={'grey'}
-                  onChangeText={text => {
-                    editingMessage ? setEditContent(text) : setContent(text);
-                  }}
-                  value={editingMessage ? editContent : content}
-                />
-              </View>
-
-              <View style={styles.sendButtonContainer}>
+            <View style={styles.mediaButtonsContainer}>
+              <View style={styles.iconContainer}>
                 <TouchableOpacity
-                  style={styles.SendBTN}
-                  onPress={saveMessages}
-                  disabled={isSending}
+                  style={styles.touchableIcon}
+                  onPress={() => selectMedia('camera')}
                 >
-                  {isSending ? (
-                    <ActivityIndicator size="small" color="#007AFF" />
-                  ) : (
-                    <Image
-                      source={Images.sendicon3dlight}
-                      style={[styles.sendIcon, { opacity: isSending ? 0.5 : 1 }]}
-                    />
-                  )}
+                  <Image
+                    source={Images.cameralight}
+                    style={styles.cameraIcon}
+                  />
                 </TouchableOpacity>
               </View>
-
-              <View style={styles.mediaButtonsContainer}>
-                <View style={styles.iconContainer}>
-                  <TouchableOpacity
-                    style={styles.touchableIcon}
-                    onPress={() => selectMedia('camera')}
-                  >
-                    <Image
-                      source={Images.cameralight}
-                      style={styles.cameraIcon}
-                    />
-                  </TouchableOpacity>
-                </View>
-                <View style={styles.iconContainer}>
-                  <TouchableOpacity
-                    style={styles.touchableIcon}
-                    onPress={() => selectMedia('gallery')}
-                  >
-                    <Image
-                      source={Images.gallery}
-                      style={styles.galleryIcon}
-                    />
-                  </TouchableOpacity>
-                </View>
+              <View style={styles.iconContainer}>
+                <TouchableOpacity
+                  style={styles.touchableIcon}
+                  onPress={() => selectMedia('gallery')}
+                >
+                  <Image
+                    source={Images.gallery}
+                    style={styles.galleryIcon}
+                  />
+                </TouchableOpacity>
               </View>
             </View>
-            <Modal
-              style={styles.centeredModal}
-              isVisible={mediaLoading}
-              onBackdropPress={closeImagePickerModal}
-            >
-              <ActivityIndicator />
-            </Modal>
-
-            <Modal
-              transparent
-              visible={actionModalVisible}
-              animationType="fade"
-              onRequestClose={() => setActionModalVisible(false)}
-            >
-              <Pressable style={styles.modalOverlay} onPress={() => setActionModalVisible(false)}>
-                <View style={styles.modalContentformodel}>
-                  {getActions().map(action => (
-                    <Pressable
-                      key={action.label}
-                      style={styles.actionButtonformodel}
-                      onPress={() => handleAction(action.label)}
-                    >
-                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        {action.icon}
-                        <Text style={[styles.actionText, { marginLeft: 10 }]}>{action.label}</Text>
-                      </View>
-                    </Pressable>
-                  ))}
-                </View>
-              </Pressable>
-            </Modal>
-            <Modal
-              style={styles.centeredModal}
-              isVisible={longPressOpen}
-              onBackdropPress={closeLongPressModal}
-            >
-              <View style={styles.deleteModalContainer}>
-                <Text style={styles.textModal}>
-                  Delete {selectedMessages.length} Message{selectedMessages.length > 1 ? 's' : ''}?
-                </Text>
-                <View
-                  style={{
-                    flexDirection: 'column',
-                    justifyContent: 'flex-start',
-                    alignItems: 'flex-start',
-                  }}
-                >
-                  {selectedMessages.every(msg => msg.userId === uid) && (
-                    <TouchableOpacity onPress={handleConfirmModal}>
-                      <Text style={styles.subtextModal}>Delete for everyone</Text>
-                    </TouchableOpacity>
-                  )}
-                  <TouchableOpacity onPress={() => handleDeleteMessage('me')}>
-                    <Text style={styles.subtextModal}>Delete for me</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={handleCancel}>
-                    <Text style={styles.subtextModal}>Cancel</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </Modal>
-
-            <Modal
-              visible={isImageModalVisible}
-              transparent={true}
-              onRequestClose={closeImageModal}
-              style={styles.modalfullview}
-            >
-              <View style={styles.modalBackground}>
-                <TouchableOpacity style={styles.closeButton} onPress={closeImageModal}>
-                  <Feather name="x" color="#00a2e8" size={30} />
-                </TouchableOpacity>
-                <ImageZoomViewer
-                  imageUrls={[{ url: selectedImageUri }]}
-                  enableSwipeDown
-                  onSwipeDown={closeImageModal}
-                  style={styles.imageViewer}
-                  renderIndicator={() => null}
-                />
-              </View>
-            </Modal>
-
-            <Modal
-              visible={isModalVisible}
-              transparent={true}
-              animationType="slide"
-              onRequestClose={closeMediaModal}
-            >
-              <View style={styles.modalContainer}>
-                <View style={styles.modalContent}>
-                  <TouchableOpacity style={styles.closeButtonp} onPress={closeMediaModal}>
-                    <Text style={styles.closeButtonTextp}>X</Text>
-                  </TouchableOpacity>
-
-                  {selectedMedia && (
-                    <View style={styles.mediaContainer}>
-                      {selectedMedia.type.startsWith('image/') ? (
-                        <Image source={{ uri: selectedMedia.uri }} style={styles.mediaContent} />
-                      ) : selectedMedia.type.startsWith('video/') ? (
-                        <Video
-                          source={{ uri: selectedMedia.uri }}
-                          style={styles.mediaContent}
-                          controls={true}
-                          resizeMode="cover"
-                        />
-                      ) : (
-                        <Text>Unsupported media type</Text>
-                      )}
-                    </View>
-                  )}
-
-                  <TouchableOpacity style={styles.sendButton} onPress={saveMessages}>
-                    {isSending || mediaLoading ? (
-                      <ActivityIndicator size="small" color="#000" />
-                    ) : (
-                      <MaterialDesignIcons name="send" size={24} color="#000" />
-                    )}
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </Modal>
-
-            <Modal
-              isVisible={confirmModal}
-              onBackdropPress={() => setConfirmModal(false)}
-              style={styles.confirmModal}
-            >
-              <View style={styles.confirmModalContent}>
-                <Text style={styles.confirmModalText}>
-                  Are you sure you want to delete{' '}
-                  {selectedMessages.length > 1 ? 'these messages' : 'this message'}?
-                </Text>
-                <View style={styles.confirmModalButtons}>
-                  <TouchableOpacity onPress={() => handleDeleteMessage('everyone')}>
-                    <Text style={{ color: 'black' }}>Yes</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.cancelButton}
-                    onPress={() => setConfirmModal(false)}
-                  >
-                    <Text style={styles.cancelButtonText}>No</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </Modal>
-
-            {openEmojiKeyboard && (
-              <EmojiPicker
-                onEmojiSelected={handleEmojiSelect}
-                open={openEmojiKeyboard}
-                onClose={handleCloseEmojiPicker}
-              />
-            )}
-          </ImageBackground>
+          </View>
         </View>
-      </View>
-    </KeyboardAvoidingView>
+        <Modal
+          style={styles.centeredModal}
+          isVisible={mediaLoading}
+          onBackdropPress={closeImagePickerModal}
+        >
+          <ActivityIndicator />
+        </Modal>
+
+        <Modal
+          transparent
+          visible={actionModalVisible}
+          animationType="fade"
+          onRequestClose={() => {
+            setActionModalVisible(false);
+          }}
+        >
+          <Pressable
+            style={styles.modalOverlay}
+            onPress={() => setActionModalVisible(false)}
+          >
+            <View style={styles.modalContentformodel}>
+              {getActions().map((action) => (
+                <Pressable
+                  key={action.label}
+                  style={styles.actionButtonformodel}
+                  onPress={() => handleAction(action.label)}
+                >
+                  <View style={styles.actionRow}>
+                    {action.icon}
+                    <Text style={styles.actionText}>
+                      {action.label}
+                    </Text>
+                  </View>
+                </Pressable>
+              ))}
+            </View>
+          </Pressable>
+        </Modal>
+        <Modal
+          style={styles.centeredModal}
+          isVisible={longPressOpen}
+          onBackdropPress={closeLongPressModal}
+        >
+          <View style={styles.deleteModalContainer}>
+            <Text style={styles.textModal}>
+              Delete {selectedMessages.length} Message{selectedMessages.length > 1 ? 's' : ''}?
+            </Text>
+            <View style={styles.deleteOptionsContainer}>
+              {selectedMessages.every(msg => msg.userId === uid) && (
+                <TouchableOpacity onPress={handleConfirmModal}>
+                  <Text style={styles.subtextModal}>Delete for everyone</Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity onPress={() => handleDeleteMessage("me", () => setLongPressOpen(false))}>
+                <Text style={styles.subtextModal}>Delete for me</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={handleCancel}>
+                <Text style={styles.subtextModal}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+
+        {isImageModalVisible && selectedImageUri && (
+          <MediaViewer
+            visible={isImageModalVisible}
+            onClose={closeImageModal}
+            media={{
+              type: 'image',
+              uri: selectedImageUri,
+            }}
+          />
+        )}
+
+        <Modal
+          visible={isModalVisible}
+          transparent={true}
+          animationType="slide"
+          onRequestClose={closeMediaModal}
+        >
+          <View style={styles.modalContainer}>
+            <View style={styles.modalContent}>
+              <TouchableOpacity
+                style={styles.closeButtonp}
+                onPress={closeMediaModal}
+              >
+                <Text style={styles.closeButtonTextp}>X</Text>
+              </TouchableOpacity>
+
+              {selectedMedia && (
+                <View style={styles.mediaContainer}>
+                  {selectedMedia.type.startsWith('image/') ? (
+                    <Image
+                      source={{ uri: selectedMedia.uri }}
+                      style={styles.mediaContent}
+                    />
+                  ) : selectedMedia.type.startsWith('video/') ? (
+                    <Video
+                      source={{ uri: selectedMedia.uri }}
+                      style={styles.mediaContent}
+                      controls={true}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <Text>Unsupported media type</Text>
+                  )}
+                </View>
+              )}
+
+              <TouchableOpacity style={styles.sendButton} onPress={() => saveMessages('media')}
+                disabled={sendingType === 'media'}>
+                {sendingType === 'media' || mediaLoading ? (
+                  <ActivityIndicator size="small" color="#000" />
+                ) : (
+                  <MaterialDesignIcons name="send" size={24} color="#000" />
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+
+        <Modal
+          isVisible={confirmModal}
+          onBackdropPress={() => {
+            setConfirmModal(false);
+          }}
+          style={styles.confirmModal}
+        >
+          <View style={styles.confirmModalContent}>
+            <Text style={styles.confirmModalText}>
+              Are you sure you want to delete {selectedMessages.length > 1 ? 'these messages' : 'this message'}?
+            </Text>
+            <View style={styles.confirmModalButtons}>
+              <TouchableOpacity onPress={() => handleDeleteMessage("everyone", () => setConfirmModal(false))}>
+                <Text style={styles.cancelButtonText}>Yes</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.cancelButton}
+                onPress={() => setConfirmModal(false)}
+              >
+                <Text style={styles.cancelButtonText}>No</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+
+        {openEmojiKeyboard && (
+          <EmojiPicker
+            onEmojiSelected={handleEmojiSelect}
+            open={openEmojiKeyboard}
+            onClose={handleCloseEmojiPicker}
+          />
+        )}
+      </ImageBackground>
+    </KeyboardAvoidingView >
+
   );
 };
 
@@ -1573,20 +1748,20 @@ const styles = StyleSheet.create({
   WholeScreen: {
     flex: 1,
   },
-  WholeContentView: {
-    flex: 1,
-    justifyContent: 'center',
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 12,
+    paddingBottom: 10,
   },
   backgroundImage: {
     flex: 1,
-    justifyContent: 'center',
   },
   TopBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    backgroundColor: 'white',
+    // backgroundColor: 'white',
     paddingVertical: 10,
   },
   topBarLeft: {
@@ -1607,8 +1782,7 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 50,
     marginRight: 10,
-    backgroundColor: 'white',
-    resizeMode: 'cover',
+    resizeMode: "cover"
   },
   ratingBadge: {
     flexDirection: 'row',
@@ -1635,30 +1809,17 @@ const styles = StyleSheet.create({
     width: responsiveWidth(2.5),
     height: responsiveWidth(2.5),
   },
-  selectedCountText: {
-    color: '#000',
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginLeft: 10,
-  },
-  actionButton: {
-    padding: 8,
-  },
-  TopBarRightIcons: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 20,
-  },
   UsernameText: {
-    color: '#000',
     fontSize: 16,
     fontWeight: 'bold',
   },
-  ScrollView: {
-    flex: 1,
-    alignItems: 'flex-start',
-    justifyContent: 'flex-end',
+  inputBarContainer: {
+    paddingHorizontal: 10,
+    paddingBottom: Platform.OS === 'android' ? 10 : 10,
+    paddingTop: 6,
+  },
+  androidKeyboardOpen: {
+    marginBottom: 30,
   },
   MessageEnteringView: {
     flexDirection: 'row',
@@ -1666,26 +1827,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderColor: '#cdd4cf',
     borderWidth: 2,
-    bottom: 5,
     borderRadius: 20,
-    backgroundColor: 'white',
-    width: '90%',
+    // backgroundColor: 'white',
+    width: "90%",
     left: 15,
-    top: 4,
+    top: 0,
+    marginBottom: 5,
   },
   emojiIcon: {
     height: 25,
     width: 25,
   },
   MessageInput: {
-    color: 'black',
-    fontSize: 17,
-    width: '80%',
-    borderRadius: 5,
-    paddingLeft: 15,
+    flex: 1,
+    fontSize: 16,
     paddingVertical: 10,
-    maxHeight: 100,
-    overflow: 'scroll',
+    paddingHorizontal: 10,
+    maxHeight: 120,
   },
   sendButtonContainer: {
     flexDirection: 'row',
@@ -1703,13 +1861,16 @@ const styles = StyleSheet.create({
     height: 38,
     width: 38,
   },
+  sendIconDisabled: {
+    opacity: 0.5,
+  },
   mediaButtonsContainer: {
     flexDirection: 'row',
     width: responsiveWidth(20),
     justifyContent: 'space-around',
+    borderRadius: responsiveHeight(3),
   },
   iconContainer: {
-    backgroundColor: 'white',
     height: responsiveHeight(4),
     width: responsiveWidth(9.5),
     borderRadius: responsiveHeight(3),
@@ -1733,9 +1894,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
   },
+  alignEnd: {
+    justifyContent: 'flex-end',
+  },
+  alignStart: {
+    justifyContent: 'flex-start',
+  },
   mediaMessageContainer: {
     flexDirection: 'row',
-    width: '100%',
+    width: "100%",
     paddingHorizontal: 10,
   },
   messageBubble: {
@@ -1750,16 +1917,37 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   senderBubble: {
-    backgroundColor: '#ADD8E6',
+    backgroundColor: "white",
   },
   receiverBubble: {
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
+  outgoingMessage: {
+    backgroundColor: '#ffffff',
+    borderTopRightRadius: 0,
+    borderTopLeftRadius: 10,
+  },
+
+  incomingMessage: {
+    backgroundColor: '#d8eaf9',
+    borderTopRightRadius: 10,
+    borderTopLeftRadius: 0,
+  },
+
+  deletedMessageBubble: {
+    backgroundColor: '#a8afe3ff',
+    opacity: 0.6,
+  },
+
   media: {
     width: 220,
     height: 220,
     borderRadius: 16,
     marginBottom: 6,
+  },
+  videoContainer: {
+    borderRadius: 16,
+    overflow: 'hidden',  
   },
   captionText: {
     fontSize: 14,
@@ -1788,23 +1976,24 @@ const styles = StyleSheet.create({
   },
   textMessageContainer: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    width: '100%',
+    alignItems: "flex-start",
+    width: "100%",
     paddingHorizontal: 12,
   },
   senderContainer: {
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
+    justifyContent: "flex-end",
+    alignSelf: "flex-end",
   },
   receiverContainer: {
-    justifyContent: 'flex-start',
-    alignSelf: 'flex-start',
+    justifyContent: "flex-start",
+    alignSelf: "flex-start",
   },
   senderProfilePicText: {
     width: 30,
     height: 30,
     borderRadius: 50,
     marginRight: 10,
+
   },
   receiverProfilePicText: {
     width: 30,
@@ -1813,24 +2002,19 @@ const styles = StyleSheet.create({
     marginTop: 5,
     marginLeft: 5,
   },
-  messageContentContainer: {
-    flexDirection: 'column',
-    alignItems: 'flex-end',
-    borderRadius: 10,
-    padding: 4,
-    marginBottom: 5,
-  },
   storyReplyContainer: {
     alignItems: 'center',
-    justifyContent: 'flex-end',
+    justifyContent: "flex-end",
+
   },
   storyPhotoContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: "#d8eaf9"
   },
   storyPhotoText: {
-    color: 'white',
     fontSize: 14,
+    color: "black"
   },
   storyThumbnail: {
     width: 50,
@@ -1838,12 +2022,21 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   MessageText: {
-    color: 'white',
+    color: 'gray',
     fontSize: 16,
   },
+  urlText: {
+    textDecorationLine: 'underline',
+    color: '#ADD8E6',
+  },
+  editedLabel: {
+    fontSize: 10,
+    color: 'grey',
+    marginLeft: 5,
+  },
   Timestamp: {
-    fontSize: 12,
-    color: 'white',
+    fontSize: 10,
+    color: 'gray',
     alignSelf: 'flex-end',
     marginTop: 2,
     paddingRight: 10,
@@ -1854,10 +2047,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: 'gray',
   },
-  // Modal styles
   centeredModal: {
     justifyContent: 'center',
     alignItems: 'center',
+
   },
   deleteModalContainer: {
     backgroundColor: '#ffffff',
@@ -1868,63 +2061,30 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     alignItems: 'flex-start',
   },
-  deleteModalCloseButton: {
-    padding: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-  },
-  deleteButton: {
-    padding: 10,
-  },
   textModal: {
     fontSize: 18,
-    color: '#000',
     fontWeight: 'bold',
+    color: "black"
   },
   subtextModal: {
     fontSize: 16,
-    color: '#000',
     marginTop: 15,
+    color: "black"
   },
-
-  modalfullview: {
-    margin: 0,
-  },
-  modalBackground: {
-    backgroundColor: '#F3F3F3',
-    height: '100%',
-    width: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  closeButton: {
-    position: 'absolute',
-    top: 40,
-    right: 20,
-    zIndex: 1,
-    padding: 10,
-    backgroundColor: 'white',
-    borderRadius: 10,
-  },
-  closeButtonText: {
-    color: '#000',
-    fontWeight: 'bold',
-  },
-  imageViewer: {
-    width: width,
-    height: height,
+  deleteOptionsContainer: {
+    flexDirection: "column",
+    justifyContent: "flex-start",
+    alignItems: "flex-start",
+    backgroundColor: "#fff",
   },
   modalContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   modalContent: {
     width: '90%',
     height: '80%',
-    backgroundColor: 'white',
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1944,7 +2104,6 @@ const styles = StyleSheet.create({
   closeButtonTextp: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: 'white',
   },
   mediaContainer: {
     flex: 1,
@@ -1986,6 +2145,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: '100%',
+    backgroundColor: "#ffffff"
   },
   cancelButton: {
     marginLeft: 20,
@@ -1994,17 +2154,17 @@ const styles = StyleSheet.create({
     color: '#000',
   },
   selectedMessage: {
-    backgroundColor: 'rgba(173, 216, 230, 0.3)',
+    backgroundColor: "rgba(173, 216, 230, 0.3)",
     borderRadius: 10,
     padding: 5,
   },
   modalOverlay: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   modalContentformodel: {
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     borderRadius: 10,
     padding: 15,
     width: 250,
@@ -2012,26 +2172,32 @@ const styles = StyleSheet.create({
   actionButtonformodel: {
     paddingVertical: 12,
   },
+  actionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#fff",
+  },
   actionText: {
     fontSize: 16,
-    color: '#333',
+    color: "#333",
+    marginLeft: 10
   },
   replyPreview: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     padding: 8,
-    backgroundColor: '#f1f1f1',
+    backgroundColor: "#f1f1f1",
     borderLeftWidth: 3,
-    borderLeftColor: '#00A2E8',
+    borderLeftColor: "#00A2E8",
     borderRadius: 8,
     marginBottom: 5,
   },
   replyingToText: {
-    fontWeight: 'bold',
-    color: '#333',
+    fontWeight: "bold",
+    color: "#333",
   },
   replyMessageText: {
-    color: '#555',
+    color: "#555",
     marginLeft: 5,
     flex: 1,
   },
@@ -2040,33 +2206,45 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 6,
     marginTop: 4,
-    backgroundColor: '#000',
+    backgroundColor: "#000"
   },
   replyBlock: {
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: "rgba(255,255,255,0.1)",
     borderLeftWidth: 3,
-    borderLeftColor: '#34B7F1',
+    borderLeftColor: "#34B7F1",
     padding: 5,
     borderRadius: 8,
     marginBottom: 5,
   },
   replySender: {
     fontSize: 12,
-    fontWeight: 'bold',
-    color: '#555',
+    fontWeight: "bold",
+    color: "#555",
   },
   replyText: {
     fontSize: 12,
-    color: '#666',
+    color: "#666",
   },
   videoReplyContainer: {
-    position: 'relative',
+    position: "relative",
   },
   videoIconOverlay: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
+    position: "absolute",
+    top: "50%",
+    left: "50%",
     transform: [{ translateX: -10 }, { translateY: -10 }],
+  },
+  videoPlayIcon: {
+    color: '#ffffff',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  deletedMessageText: {
+    color: '#000000',
+    fontStyle: 'italic',
+  },
+  keyboardAvoidingView: {
+    flex: 1,
   },
 });
 

@@ -25,55 +25,27 @@ const General_Ack = () => {
       // Navigate to the next screen
       navigation.navigate('SignUpTwo', { checked, setChecked });
     } else {
-      // Show a message or perform some action when the checkbox is not checked
       alert('Please agree to continue.');
     }
   };
-  //===================================
 
-  const [showTerms, setShowTerms] = useState(false);
 
   return (
     <View style={styles.container}>
       <View
-        style={{
-          height: responsiveHeight(8),
-          width: responsiveWidth(55),
-          marginBottom: responsiveHeight(0.2),
-          flexDirection: 'row',
-          position: 'relative',
-          alignSelf: 'center',
-        }}
+        style={styles.imageContainer}
       >
         <Image
-          style={{
-            height: responsiveHeight(8.3),
-            width: responsiveWidth(18),
-            bottom: responsiveHeight(1),
-            alignSelf: 'center',
-          }}
+          style={styles.imageLogo}
           source={Images.FH_logos}
         />
 
         <Image
-          style={{
-            height: responsiveHeight(3.5),
-            width: responsiveWidth(40),
-            position: 'absolute',
-            left: responsiveWidth(10),
-            top: responsiveHeight(3),
-          }}
+          style={styles.filmHookName}
           source={Images.Film_hook_name}
         />
         <Text
-          style={{
-            color: 'blue',
-            fontWeight: 'bold',
-            fontSize: responsiveFontSize(1.3),
-            position: 'absolute',
-            left: responsiveWidth(35),
-            top: responsiveHeight(6),
-          }}
+          style={styles.userTypeText}
         >
           Public User
         </Text>
@@ -100,34 +72,11 @@ const General_Ack = () => {
         <TouchableOpacity onPress={() => navigation.navigate('Terms&Conditions')}>
           <Text style={styles.termsButton}>TERMS & CONDITIONS</Text>
         </TouchableOpacity>
-        {/* <SwipeButton
-          title="            Accept Terms & Conditions"
-          titleFontSize={15}
-          titleColor='white'
-          onSwipeSuccess={handleSwipe}
-        //   railFillBackgroundColor="#e688a1"
-          railFillBorderColor="blue"
-          thumbIconBackgroundColor="#ed9a73"
-          thumbIconBorderColor="#ed9aff"
-          railBackgroundColor="blue"
-          railBorderColor="blue"
-          height={60} 
-        /> */}
 
-        {/* //============================================= */}
-
-        <View style={{ flexDirection: 'row', marginTop: responsiveHeight(2) }}>
+        <View style={styles.boxContainer}>
           <TouchableOpacity onPress={handleCheckboxPress}>
             <View
-              style={{
-                width: responsiveWidth(6),
-                height: responsiveWidth(6),
-                // borderRadius: responsiveWidth(6),
-                borderWidth: responsiveWidth(0.5),
-                borderColor: 'black',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
+              style={styles.checkImg}
             >
               {checked && (
                 <Image
@@ -144,39 +93,21 @@ const General_Ack = () => {
           </TouchableOpacity>
 
           <Text
-            style={{
-              left: responsiveWidth(3),
-              fontWeight: '500',
-              fontSize: responsiveFontSize(1.8),
-              bottom: responsiveHeight(0.5),
-              color: 'black',
-            }}
+            style={styles.agreeText}
           >
-            I agree to the <Text style={{ color: '#0c92f0' }}>Term & Conditions</Text> and{' '}
-            <Text style={{ color: '#0c92f0' }}> Privacy Policy </Text>
+            I agree to the <Text style={styles.termText}>Term & Conditions</Text> and{' '}
+            <Text style={styles.termText}> Privacy Policy </Text>
           </Text>
         </View>
-        {/* <Text>{checked ? 'You agreed!' : 'Not agreed yet.'}</Text> */}
         <TouchableOpacity
           onPress={handleNextPress}
-          style={{
-            width: responsiveFontSize(20),
-            borderWidth: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-            height: responsiveHeight(5),
-            marginTop: responsiveHeight(2),
-            left: responsiveWidth(14),
-            backgroundColor: 'blue',
-            borderRadius: responsiveWidth(3),
-          }}
+          style={styles.nextBtn}
         >
-          <Text style={{ fontSize: responsiveFontSize(2), fontWeight: '800', color: 'white' }}>
+          <Text style={styles.nextText}>
             Next
           </Text>
         </TouchableOpacity>
 
-        {/* //================================================ */}
       </View>
     </View>
   );
@@ -188,6 +119,73 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#f5f5f5',
+  },
+  imageContainer: {
+    height: responsiveHeight(8),
+    width: responsiveWidth(55),
+    marginBottom: responsiveHeight(0.2),
+    flexDirection: 'row',
+    position: 'relative',
+    alignSelf: 'center',
+  },
+  termText: {
+    color: '#0c92f0'
+  },
+
+  agreeText: {
+    left: responsiveWidth(3),
+    fontWeight: '500',
+    fontSize: responsiveFontSize(1.8),
+    bottom: responsiveHeight(0.5),
+    color: 'black',
+  },
+  nextBtn: {
+    width: responsiveFontSize(20),
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: responsiveHeight(5),
+    marginTop: responsiveHeight(2),
+    left: responsiveWidth(14),
+    backgroundColor: 'blue',
+    borderRadius: responsiveWidth(3),
+  },
+  nextText: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '800',
+    color: 'white'
+  },
+  checkImg: {
+    width: responsiveWidth(6),
+    height: responsiveWidth(6),
+    borderWidth: responsiveWidth(0.5),
+    borderColor: 'black',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  boxContainer: {
+    flexDirection: 'row', marginTop: responsiveHeight(2)
+  },
+  imageLogo: {
+    height: responsiveHeight(8.3),
+    width: responsiveWidth(18),
+    bottom: responsiveHeight(1),
+    alignSelf: 'center',
+  },
+  filmHookName: {
+    height: responsiveHeight(3.5),
+    width: responsiveWidth(40),
+    position: 'absolute',
+    left: responsiveWidth(10),
+    top: responsiveHeight(3),
+  },
+  userTypeText: {
+    color: 'blue',
+    fontWeight: 'bold',
+    fontSize: responsiveFontSize(1.3),
+    position: 'absolute',
+    left: responsiveWidth(35),
+    top: responsiveHeight(6),
   },
   formContainer: {
     width: '80%',

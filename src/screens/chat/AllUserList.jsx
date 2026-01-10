@@ -1,44 +1,59 @@
 import { Feather } from '@react-native-vector-icons/feather';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   ToastAndroid,
-  TouchableOpacity,
-  View,
 } from 'react-native';
 
 import RNFS from 'react-native-fs';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ChatServices } from '../../hooks/services';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const AllUserList = () => {
   const [users, setUsers] = useState([]);
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [messagesToForward, setMessagesToForward] = useState([]);
-  const [sent, setSent] = useState(true); // Start as true, set to false when sending
+  const [sent, setSent] = useState(true);
   const [forwardCaption, setForwardCaption] = useState('');
   const route = useRoute();
   const navigation = useNavigation();
-  const [filteredUsers, setFilteredUsers] = useState([]); // 👈 Add this
-  const [searchQuery, setSearchQuery] = useState(''); // 👈 Add this
+  const [filteredUsers, setFilteredUsers] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+
+    const showSub = Keyboard.addListener('keyboardDidShow', () =>
+      setIsKeyboardOpen(true)
+    );
+    const hideSub = Keyboard.addListener('keyboardDidHide', () =>
+      setIsKeyboardOpen(false)
+    );
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+  const theme = useContext(ThemeContext);
   useEffect(() => {
     const fetchUsers = async () => {
       try {
         const res = await ChatServices.getAllUsers();
         setUsers(res);
-        setFilteredUsers(res); // 👈 Initialize filtered users
+        setFilteredUsers(res);
       } catch (error) {
         console.log('Error getting users', error);
       }
@@ -68,7 +83,6 @@ const AllUserList = () => {
     }
   };
 
-  // Helper function to convert file extension to proper MIME type
   const getMediaType = fileType => {
     const typeMap = {
       '.webp': 'image/webp',
@@ -85,7 +99,6 @@ const AllUserList = () => {
     return typeMap[fileType] || 'application/octet-stream';
   };
 
-  // Toggle user selection
   const toggleUserSelection = user => {
     setSelectedUsers(prevSelected => {
       const isAlreadySelected = prevSelected.find(u => u.userId === user.userId);
@@ -119,12 +132,11 @@ const AllUserList = () => {
 
       for (const message of messagesToForward) {
         const actualMessage = message.originalMessage || message;
-        let mediaUriCache = {}; // 👈 cache per fileId
+        let mediaUriCache = {};
 
         for (const user of selectedUsers) {
           let captionSent = false;
 
-          // Handle text message
           if (
             actualMessage.message &&
             actualMessage.message.trim() &&
@@ -139,15 +151,12 @@ const AllUserList = () => {
             );
             captionSent = true;
           }
-
-          // Handle media
           if (actualMessage.chatFiles?.length > 0) {
             for (const file of actualMessage.chatFiles) {
               if (file.filePath) {
                 let mediaUri = mediaUriCache[file.fileId];
 
                 if (!mediaUri) {
-                  // Only download once per file
                   if (file.filePath.startsWith('http')) {
                     const fileExt = file.filePath.split('.').pop();
                     const uniqueName = `${file.fileId}_${Date.now()}.${fileExt}`;
@@ -211,12 +220,9 @@ const AllUserList = () => {
     }
   };
 
-  // Check if user is selected
   const isUserSelected = userId => {
     return selectedUsers.find(u => u.userId === userId) !== undefined;
   };
-
-  // Get preview text for the messages being forwarded
   const getForwardPreview = () => {
     if (messagesToForward.length === 0) return '';
 
@@ -237,108 +243,103 @@ const AllUserList = () => {
   };
 
   return (
-    <SafeAreaProvider>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 50}
-      >
-        <FlatList
-          keyExtractor={item => item.userId.toString()}
-          data={filteredUsers}
-          contentContainerStyle={styles.container}
-          showsVerticalScrollIndicator={false}
-          ListHeaderComponent={
-            <View style={styles.headerContainer}>
-              <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-                <Feather name="arrow-left" size={24} color="black" />
-              </TouchableOpacity>
-              <Text style={styles.headerText}>Forward To...</Text>
+    <KeyboardAvoidingView
+      style={[styles.keyboardAvoidingView, { backgroundColor: theme.backgroundColor }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 0}
+    >
+      <FlatList
+        keyExtractor={item => item.userId.toString()}
+        data={filteredUsers}
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <View style={styles.headerContainer}>
+            <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+              <Feather name="arrow-left" size={24} color={theme.color} />
+            </TouchableOpacity>
+            <Text style={styles.headerText}>Forward To...</Text>
+            <View style={styles.searchContainer}>
+              <Feather name="search" size={20} color="#666" />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search users..."
+                placeholderTextColor="#999"
+                value={searchQuery}
+                onChangeText={handleSearch}
+              />
+              {searchQuery.length > 0 && (
+                <TouchableOpacity onPress={() => handleSearch('')}>
+                  <MaterialDesignIcons name="close" size={20} color="#666" />
+                </TouchableOpacity>
+              )}
+            </View>
 
-              {/* 👇 Add Search Bar */}
-              <View style={styles.searchContainer}>
-                <Feather name="search" size={20} color="#666" />
-                <TextInput
-                  style={styles.searchInput}
-                  placeholder="Search users..."
-                  placeholderTextColor="#999"
-                  value={searchQuery}
-                  onChangeText={handleSearch}
-                />
-                {searchQuery.length > 0 && (
-                  <TouchableOpacity onPress={() => handleSearch('')}>
-                    <MaterialDesignIcons name="close" size={20} color="#666" />
-                  </TouchableOpacity>
-                )}
+            {messagesToForward.length > 0 && (
+              <View style={styles.previewContainer}>
+                <Text style={styles.previewText}>{getForwardPreview()}</Text>
               </View>
-
-              {messagesToForward.length > 0 && (
-                <View style={styles.previewContainer}>
-                  <Text style={styles.previewText}>{getForwardPreview()}</Text>
+            )}
+          </View>
+        }
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            style={[
+              styles.userListContainer,
+              isUserSelected(item.userId) && styles.selectedUserContainer,
+            ]}
+            onPress={() => toggleUserSelection(item)}
+          >
+            <View style={styles.ProPicContainer}>
+              <Image
+                source={item.profilePicUrl ? { uri: item.profilePicUrl } : Images.profile3d}
+                style={styles.ProPic}
+              />
+              {item.userType === 'Industry User' && item.adminReview && (
+                <View style={styles.review}>
+                  <Text style={styles.reviewText}>{item.adminReview?.toFixed(1)}</Text>
+                  <Image source={Images.star} style={styles.star} resizeMode="cover" />
                 </View>
               )}
             </View>
-          }
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={[
-                styles.userListContainer,
-                isUserSelected(item.userId) && styles.selectedUserContainer,
-              ]}
-              onPress={() => toggleUserSelection(item)}
-            >
-              <View style={styles.ProPicContainer}>
-                <Image
-                  source={item.profilePicUrl ? { uri: item.profilePicUrl } : Images.profile3d}
-                  style={styles.ProPic}
-                />
-                {item.userType === 'Industry User' && item.adminReview && (
-                  <View style={styles.review}>
-                    <Text style={styles.reviewText}>{item.adminReview?.toFixed(1)}</Text>
-                    <Image source={Images.star} style={styles.star} resizeMode="cover" />
-                  </View>
-                )}
+            <View style={styles.userInfo}>
+              <Text
+                style={[styles.userName, isUserSelected(item.userId) && styles.selectedUserText]}
+              >
+                {item.userName}
+              </Text>
+              <Text
+                style={[styles.userType, isUserSelected(item.userId) && styles.selectedUserText]}
+              >
+                {item.userType}
+              </Text>
+            </View>
+            {isUserSelected(item.userId) && (
+              <View style={styles.selectedIndicator}>
+                <Text style={styles.checkMark}>✓</Text>
               </View>
-              <View style={styles.userInfo}>
-                <Text
-                  style={[styles.userName, isUserSelected(item.userId) && styles.selectedUserText]}
-                >
-                  {item.userName}
-                </Text>
-                <Text
-                  style={[styles.userType, isUserSelected(item.userId) && styles.selectedUserText]}
-                >
-                  {item.userType}
-                </Text>
-              </View>
-              {isUserSelected(item.userId) && (
-                <View style={styles.selectedIndicator}>
-                  <Text style={styles.checkMark}>✓</Text>
-                </View>
-              )}
-            </TouchableOpacity>
-          )}
-        />
+            )}
+          </TouchableOpacity>
+        )}
+      />
 
-        {selectedUsers.length > 0 && (
-          <View style={styles.sendButtonContainer}>
-            {/* Selected Users List */}
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingRight: 10 }}
-            >
-              {selectedUsers.map(user => (
-                <Text key={user.userId} style={styles.receiverNameChip}>
-                  {user.userName}
-                </Text>
-              ))}
-            </ScrollView>
+      {selectedUsers.length > 0 && (
+        <View style={[styles.sendButtonContainer, Platform.OS === 'android' && isKeyboardOpen && styles.androidKeyboardOpen,]}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+          >
+            {selectedUsers.map(user => (
+              <Text key={user.userId} style={styles.receiverNameChip}>
+                {user.userName}
+              </Text>
+            ))}
+          </ScrollView>
 
-            {messagesToForward.some(msg => {
-              const m = msg.originalMessage || msg;
-              return m.chatFiles?.length > 0;
-            }) && (
+          {messagesToForward.some(msg => {
+            const m = msg.originalMessage || msg;
+            return m.chatFiles?.length > 0;
+          }) && (
               <TextInput
                 placeholder="Add a message..."
                 placeholderTextColor="#999"
@@ -348,33 +349,26 @@ const AllUserList = () => {
                 multiline
               />
             )}
-
-            {/* Send Button */}
-            <TouchableOpacity
-              style={[styles.sendButton, !sent && styles.disabledButton]}
-              onPress={sendMessageToSelectedUsers}
-              disabled={!sent}
-            >
-              {!sent ? (
-                <ActivityIndicator size="small" color="#00a2e8" />
-              ) : (
-                <MaterialDesignIcons name="send" color="#00a2e8" size={25} />
-              )}
-            </TouchableOpacity>
-          </View>
-        )}
-      </KeyboardAvoidingView>
-    </SafeAreaProvider>
+          <TouchableOpacity
+            style={[styles.sendButton, !sent && styles.disabledButton]}
+            onPress={sendMessageToSelectedUsers}
+            disabled={!sent}
+          >
+            {!sent ? (
+              <ActivityIndicator size="small" color="#00a2e8" />
+            ) : (
+              <MaterialDesignIcons name="send" color="#00a2e8" size={25} />
+            )}
+          </TouchableOpacity>
+        </View>
+      )}
+    </KeyboardAvoidingView>
   );
 };
 
 export default AllUserList;
 
 const styles = StyleSheet.create({
-  mainContainer: {
-    flex: 1,
-    backgroundColor: 'white',
-  },
   container: {
     padding: 14,
     paddingBottom: 100,
@@ -389,24 +383,18 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 20,
     fontWeight: '700',
-    color: 'black',
     marginBottom: 10,
   },
   previewContainer: {
-    backgroundColor: '#f0f0f0',
     padding: 10,
     borderRadius: 8,
     marginTop: 5,
+    backgroundColor: '#f0f0f0',
   },
   previewText: {
     fontSize: 14,
     color: '#666',
     fontStyle: 'italic',
-  },
-  selectedCountText: {
-    fontSize: 16,
-    color: '#007AFF',
-    fontWeight: '600',
   },
   userListContainer: {
     flexDirection: 'row',
@@ -418,7 +406,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   selectedUserContainer: {
-    backgroundColor: '#E3F2FD',
   },
   ProPicContainer: {
     width: 60,
@@ -456,13 +443,11 @@ const styles = StyleSheet.create({
   },
   userName: {
     fontSize: 18,
-    color: 'black',
     textAlign: 'left',
     fontWeight: '500',
   },
   userType: {
     fontSize: 14,
-    color: '#666',
     marginTop: 2,
   },
   selectedUserText: {
@@ -485,7 +470,7 @@ const styles = StyleSheet.create({
   sendButtonContainer: {
     backgroundColor: '#00a2e8',
     padding: 15,
-    paddingBottom: 15,
+    paddingBottom: Platform.OS === 'android' ? 10 : 10,
     borderTopLeftRadius: 12,
     borderTopRightRadius: 12,
     elevation: 4,
@@ -493,6 +478,9 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: -2 },
     shadowOpacity: 0.15,
     shadowRadius: 3.5,
+  },
+  androidKeyboardOpen: {
+    marginBottom: 30,
   },
   receiverNameChip: {
     backgroundColor: '#fff',
@@ -528,25 +516,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#f0f0f0',
     opacity: 0.7,
   },
-  sendButtonText: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  disabledButtonText: {
-    color: '#888888',
-  },
-  receiverNames: {
-    fontSize: 14,
-    color: 'white',
-    fontWeight: '500',
-  },
-  forwardingText: {
-    fontSize: 12,
-    color: 'white',
-    opacity: 0.8,
-    marginTop: 2,
-  },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -562,5 +531,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#000',
     paddingVertical: 0,
+  },
+  keyboardAvoidingView: {
+    flex: 1,
   },
 });

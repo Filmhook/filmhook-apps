@@ -5,12 +5,23 @@ import { NativeModules, PermissionsAndroid, StyleSheet, Text, TextInput, View } 
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { Provider } from 'react-redux';
-import { store } from './src/state/redux/store';
-import Appnavigator from './src/navigation/appnavigator';
 import NetworkBanner from './src/legacy/Screens/NetworkBanner';
+import Appnavigator from './src/navigation/appnavigator';
+import { store } from './src/state/redux/store';
 import ThemeProvider from './src/theme/ThemeProvider';
 // import { app, db, auth } from './FirebaseConfig';
+import { getApp } from '@react-native-firebase/app';
+import {
+  getMessaging,
+  getToken,
+  onTokenRefresh,
+  requestPermission,
+} from '@react-native-firebase/messaging';
 
+import { Platform } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+const app = getApp();
+const messagingInstance = getMessaging(app);
 export default function App() {
   const requestAppPermission = async () => {
     try {
@@ -29,6 +40,51 @@ export default function App() {
     requestAppPermission();
   }, []);
 
+  const requestNotificationPermission = async () => {
+    try {
+      if (Platform.OS === 'android' && Platform.Version >= 33) {
+        const result = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
+        );
+
+        console.log('🔔 Notification permission:', result);
+      }
+    } catch (error) {
+      console.warn('Notification permission error:', error);
+    }
+  };
+
+  useEffect(() => {
+    requestNotificationPermission();
+    requestFCMPermission();
+  }, []);
+
+  const requestFCMPermission = async () => {
+    const authStatus = await requestPermission(messagingInstance);
+    console.log('FCM permission:', authStatus);
+  };
+
+  useEffect(() => {
+    const initFCM = async () => {
+      try {
+        // 1️⃣ Get token
+        const token = await getToken(messagingInstance);
+        console.log('🔥 FCM TOKEN:', token);
+      } catch (error) {
+        console.error('❌ Error getting FCM token:', error);
+      }
+    };
+
+    initFCM();
+
+    const unsubscribe = onTokenRefresh(messagingInstance, token => {
+      console.log('🔄 FCM TOKEN REFRESHED:', token);
+    });
+
+
+    return unsubscribe;
+  }, []);
+
   // Disable globally
   if (Text.defaultProps == null) Text.defaultProps = {};
   Text.defaultProps.allowFontScaling = false;
@@ -37,13 +93,15 @@ export default function App() {
   TextInput.defaultProps.allowFontScaling = false;
 
   return (
-    <SafeAreaProvider>
-      <Provider store={store}>
-        <ThemeProvider>
-          <MainApp />
-        </ThemeProvider>
-      </Provider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.GestureHandlerRootView}>
+      <SafeAreaProvider>
+        <Provider store={store}>
+          <ThemeProvider>
+            <MainApp />
+          </ThemeProvider>
+        </Provider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -51,19 +109,19 @@ const MainApp = () => {
   // const navigationRef = useNavigationContainerRef();
 
   const insets = useSafeAreaInsets();
-  useEffect(() => {
-    const { ShareIntent } = NativeModules;
+  // useEffect(() => {
+  //   const { ShareIntent } = NativeModules;
 
-    if (ShareIntent?.getSharedData) {
-      ShareIntent.getSharedData()
-        .then(data => {
-          console.log('📨 Shared Data:', data);
-        })
-        .catch(err => console.warn('❌ Error in ShareIntent:', err));
-    } else {
-      console.warn('❌ ShareIntent native module not found.');
-    }
-  }, []);
+  //   if (ShareIntent?.getSharedData) {
+  //     ShareIntent.getSharedData()
+  //       .then(data => {
+  //         console.log('📨 Shared Data:', data);
+  //       })
+  //       .catch(err => console.warn('❌ Error in ShareIntent:', err));
+  //   } else {
+  //     console.warn('❌ ShareIntent native module not found.');
+  //   }
+  // }, []);
 
   // useEffect(() => {
   //   const checkForIncomingCall = async () => {
@@ -83,6 +141,8 @@ const MainApp = () => {
 
   //   checkForIncomingCall();
   // }, [navigationRef]);
+
+
 
   return (
     <View
@@ -106,4 +166,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#00a2e8',
   },
+  GestureHandlerRootView: {
+    flex: 1,
+  }
 });

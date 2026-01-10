@@ -34,7 +34,7 @@ const FilmScreenModeling = ({ route }) => {
 
   useEffect(() => {
     fetchProfession();
-  }, []);
+  });
 
   const fetchProfession = async () => {
     try {

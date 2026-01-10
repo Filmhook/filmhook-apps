@@ -39,18 +39,15 @@ export default function ForgotPasswordSecondPage() {
       }
 
       const response = await PublicAPI.post(`/user/changePassword`, {
-        forgotOtp: otp, // Use retrieved OTP
+        forgotOtp: otp,
         password: password,
       });
 
-      console.log('Password changed', response.data);
-      // Show success message to the user
       Alert.alert('Password Changed', 'Your password has been changed successfully.');
       navigation.navigate('Login');
       navigation.navigate('Login');
     } catch (error) {
       console.log('Error changing password:', error);
-      // Show error message to the user
       Alert.alert(
         'Error',
         'An error occurred while changing your password. Please try again later.',
@@ -64,24 +61,11 @@ export default function ForgotPasswordSecondPage() {
     if (input.length < 8) {
       newSuggestions.push('-Password contains "0-9, A-Z, a-z, @-$"');
     }
-    // if (!/\d/.test(input)) {
-    //  newSuggestions.push('Add at least one number')
-    // }
-
-    // if (!/[A-Z]/.test(input) || !/[a-z]/.test(input)) {
-    //  newSuggestions.push('-Include both upper and lower case letters')
-    // }
-
-    // if (!/[^A-Za-z0-9]/.test(input)) {
-    //  newSuggestions.push('-Include at least one special character')
-    // }
 
     setSuggestions(newSuggestions);
 
-    //  console.log('password '+newSuggestions)
 
-    // Determine password strength based on suggestions
-    if (input.length == 0) {
+    if (input.length === 0) {
       setStrength('Too Weak');
     } else if (input.length <= 3) {
       setStrength('Weak');
@@ -102,23 +86,13 @@ export default function ForgotPasswordSecondPage() {
       <View style={styles.formContainer}>
         <View style={styles.headerContainer}>
           <Image
-            style={{
-              height: responsiveHeight(25),
-              width: responsiveWidth(46),
-              alignSelf: 'center',
-            }}
+            style={styles.fhLogoStyle}
             source={Images.FH_logos}
             resizeMode="stretch"
           />
         </View>
         <View
-          style={{
-            height: responsiveHeight(8),
-            width: responsiveWidth(89),
-            marginBottom: responsiveHeight(2),
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
+          style={styles.filmHookImg}
         >
           <Image
             style={{ height: responsiveHeight(7), width: responsiveWidth(87) }}
@@ -201,6 +175,18 @@ const styles = StyleSheet.create({
     height: responsiveHeight(25),
     width: responsiveWidth(35),
   },
+  fhLogoStyle: {
+    height: responsiveHeight(25),
+    width: responsiveWidth(46),
+    alignSelf: 'center',
+  },
+  filmHookImg: {
+    height: responsiveHeight(8),
+    width: responsiveWidth(89),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   boxContent: {
     height: responsiveHeight(8),
     width: responsiveWidth(85.1),
@@ -241,7 +227,6 @@ const styles = StyleSheet.create({
   },
   resetButton: {
     backgroundColor: 'black',
-    borderRadius: responsiveWidth(2),
     padding: 3,
     justifyContent: 'center',
     alignItems: 'center',
