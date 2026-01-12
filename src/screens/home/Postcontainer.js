@@ -1,5 +1,6 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Entypo from '@react-native-vector-icons/entypo';
 import Feather from '@react-native-vector-icons/feather';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
@@ -10,11 +11,10 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Image,
   Modal,
   Platform,
   StyleSheet,
-  ToastAndroid,
+  ToastAndroid
 } from 'react-native';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import RNFS from 'react-native-fs';
@@ -85,7 +85,6 @@ const Postcontainer = ({ route }) => {
     }
     return media || [];
   });
-  const isPlaying = false;
   const navigation = useNavigation();
   const theme = useContext(ThemeContext);
 
@@ -361,7 +360,7 @@ const Postcontainer = ({ route }) => {
 
     const userId = await AsyncStorage.getItem('userId');
 
-    if (!postidud && selectedMedia.length === 0) {
+    if (!postIdUd && selectedMedia.length === 0) {
       setIsLoading(false);
       setIsUploading(false);
       Alert.alert('Error', 'Please select at least one media file.');
@@ -369,17 +368,14 @@ const Postcontainer = ({ route }) => {
     }
 
     const formData = new FormData();
-    formData.append('postLinkUrl', link.trim());
-    formData.append('address', address || '');
+
     formData.append('userId', userId);
     formData.append('description', description.trim());
-    formData.append('postId', postidud);
-    formData.append('privateOrPublic', postVisibility === 'Private');
-    if (location) {
-      formData.append('latitude', location.latitude);
-      formData.append('longitude', location.longitude);
-    }
-    if (postidud) {
+
+    if (postIdUd) {
+      // ==================== EDIT MODE ====================
+
+      // ✅ Only send NEWLY ADDED tagged users (not existing ones)
       if (newlyAddedTaggedUserIds && newlyAddedTaggedUserIds.length > 0) {
         newlyAddedTaggedUserIds.forEach((id, index) => {
           formData.append(`taggedUsers[${index}]`, id);
@@ -388,6 +384,8 @@ const Postcontainer = ({ route }) => {
       } else {
         console.log('✅ No new tagged users to send');
       }
+
+      // Send deleted tagged users
       if (deletedTaggedUserIds && deletedTaggedUserIds.length > 0) {
         deletedTaggedUserIds.forEach((id, index) => {
           formData.append(`deletedTaggedUserIds[${index}]`, id);
@@ -395,6 +393,7 @@ const Postcontainer = ({ route }) => {
         console.log('🗑️ Sending deleted tagged users:', deletedTaggedUserIds);
       }
 
+      formData.append('postId', postIdUd);
 
       if (deletedFileIds.length > 0) {
         deletedFileIds.forEach((fileId, index) => {
@@ -406,7 +405,7 @@ const Postcontainer = ({ route }) => {
     } else {
       // ==================== NEW POST MODE ====================
 
-    } else {
+      // ✅ Send ALL tagged users for new post
       if (taggedUsers && taggedUsers.length > 0) {
         taggedUsers.forEach((id, index) => {
           formData.append(`taggedUsers[${index}]`, id);
@@ -415,8 +414,18 @@ const Postcontainer = ({ route }) => {
       }
     }
 
-    let newFileIndex = 0;
+    formData.append('postLinkUrl', link.trim());
+    formData.append('address', address || '');
 
+    if (location) {
+      formData.append('latitude', location.latitude);
+      formData.append('longitude', location.longitude);
+    }
+
+    formData.append('privateOrPublic', postVisibility === 'Private');
+
+    // Process media files - only send NEW files to the server
+    let newFileIndex = 0;
     for (let index = 0; index < selectedMedia.length; index++) {
       const media = selectedMedia[index];
 
@@ -457,30 +466,29 @@ const Postcontainer = ({ route }) => {
           Alert.alert('Error', `Failed to process remote file: ${error.message}`);
           return;
         }
-
-        const fileType = media.type || (media.uri.includes('video') ? 'video/mp4' : 'image/jpeg');
-        const fileName = media.fileName || media.name || `media_${Date.now()}_${newFileIndex}.${fileType.includes('video') ? 'mp4' : 'jpg'}`;
-
+      } else {
         formData.append(`files[${newFileIndex}]`, {
-          uri: fileUri,
-          type: fileType,
-          name: fileName,
+          uri: media.uri,
+          type: media.type,
+          name: media.name,
         });
-
         newFileIndex++;
-        console.log('✅ Added new file:', fileName, 'Type:', fileType);
-
-      } catch (err) {
-        console.log('❌ Error processing file:', err);
-        setIsLoading(false);
-        setIsUploading(false);
-        Alert.alert('Error', `Failed to process file: ${err.message}`);
-        return;
+        console.log('📤 Adding new local file:', media.name);
       }
     }
 
+    if (filePath) {
+      formData.append(`files[${newFileIndex}]`, {
+        uri: filePath,
+        name: 'audio.mp4',
+        type: 'audio/mp4',
+      });
+    }
+
     try {
-      const apiEndpoint = postidud ? 'user/post/updatePost' : 'user/post/savePost';
+      const apiEndpoint = postIdUd ? 'user/post/updatePost' : 'user/post/savePost';
+      console.log('🚀 Calling API:', apiEndpoint);
+
       const response = await privateAPI.post(apiEndpoint, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
@@ -492,9 +500,8 @@ const Postcontainer = ({ route }) => {
         setIsUploading(false);
 
         const responsePost = response.data?.data;
-        const successMessage = postidud ? 'Post updated successfully' : 'Post created successfully';
-        ToastAndroid.show(successMessage, ToastAndroid.LONG);
-        navigation.navigate("Homecontents");
+        const successMessage = postIdUd ? 'Post updated successfully' : 'Post created successfully';
+        ToastAndroid.show(successMessage, ToastAndroid.SHORT);
 
         eventEmitter.emit('refreshPostfeedContainer');
         eventEmitter.emit("uploadFinished");
@@ -526,15 +533,15 @@ const Postcontainer = ({ route }) => {
       }
       else {
         setIsLoading(false);
-        setIsUploading(false);
         Alert.alert('Failed to create post');
       }
 
     } catch (error) {
       setIsLoading(false);
-      setIsUploading(false);
-      const errorMessage = postidud ? 'Error updating post' : 'Error creating post';
-      Alert.alert(errorMessage, err.response?.data?.message || err.message);
+      console.log('❌ Error with post:', error);
+      console.log('❌ Error response:', error.response?.data);
+      const errorMessage = postIdUd ? 'Error updating post' : 'Error creating post';
+      Alert.alert(errorMessage, error.response?.data?.message || error.message);
     }
   };
 
@@ -672,13 +679,13 @@ const Postcontainer = ({ route }) => {
             <Feather name='x' size={25} color="#00a2e8" />
           </TouchableOpacity>
         </View>
-      </View >
+      </View>
     );
   };
 
   const filteredMedia = selectedMedia.filter(item => item.uri);
   return (
-    <ScrollView style={globals.flex_1}>
+    <ScrollView style={[globals.flex_1, { padding: 12 }]}>
       <View style={styles.containerMain}>
         <View style={styles.container}>
           <TouchableOpacity style={styles.imageWrapper}>
@@ -762,19 +769,13 @@ const Postcontainer = ({ route }) => {
             style={styles.iconWrapper}
             onPress={() => handlePickImage('camera')}
           >
-            <FastImage
-              style={styles.icon}
-              source={Images.cameralight}
-            />
+            <Entypo name='camera' size={30} color="#00A2E8" />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.iconWrapper}
             onPress={() => handlePickImage("gallery")}
           >
-            <FastImage
-              style={styles.icon}
-              source={Images.photos3d}
-            />
+            <FontAwesome name="photo" color="#00A2E8" size={30} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -787,10 +788,8 @@ const Postcontainer = ({ route }) => {
               description: description,
             })}
           >
-            <FastImage
-              style={styles.tagIcon}
-              source={Images.tag}
-              resizeMode='stretch' />
+            <FontAwesome name="tag" color="#00A2E8" size={30} />
+
           </TouchableOpacity>
 
           <View style={styles.dropdownWrapper}>
@@ -798,19 +797,20 @@ const Postcontainer = ({ route }) => {
               style={styles.dropdownButton}
               onPress={() => setIsVisibilityDropdownOpen(!isVisibilityDropdownOpen)}>
               <View style={styles.dropdownButtonIcon}>
-                <Image source={postVisibility === "Private" ? Images.lock : Images.worldlight} style={styles.smallIconImage} />
-                <FontAwesome name={isVisibilityDropdownOpen ? "chevron-up" : "chevron-down"} size={12} color={theme.iconColor} />
+                <Entypo name={postVisibility === "Private" ? "lock" : "globe"} size={20} color="#00a2e8" />
+
+                <FontAwesome name={isVisibilityDropdownOpen ? "chevron-up" : "chevron-down"} size={12} color="#00A2E8" />
               </View>
             </TouchableOpacity>
             {isVisibilityDropdownOpen && (
               <View style={styles.dropdownList}>
                 <TouchableOpacity
-                  style={[styles.dropdownItem, {borderBottomWidth: 1, borderColor: "#ccc"}]}
+                  style={[styles.dropdownItem, { borderBottomWidth: 1, borderColor: "#ccc" }]}
                   onPress={() => {
                     setPostVisibility('Public');
                     setIsVisibilityDropdownOpen(false);
                   }}>
-                  <Image source={Images.worldlight} style={styles.smallIconImage} />
+                  <Entypo name="globe" size={20} color="#00a2e8" />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.dropdownItem}
@@ -818,7 +818,7 @@ const Postcontainer = ({ route }) => {
                     setPostVisibility('Private');
                     setIsVisibilityDropdownOpen(false);
                   }}>
-                  <Image source={Images.lock} style={styles.smallIconImage} />
+                  <Entypo name="lock" size={20} color="#00a2e8" />
                 </TouchableOpacity>
               </View>
             )}
@@ -906,10 +906,6 @@ const styles = StyleSheet.create({
     height: 40,
   },
 
-  icon: {
-    height: '100%',
-    width: '100%',
-  },
   postButton: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -920,7 +916,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignSelf: 'flex-end',
     marginRight: 10,
-    marginBottom: 80
+    marginVertical: 20
   },
   postButtonText: {
     color: 'white',
@@ -1014,17 +1010,18 @@ const styles = StyleSheet.create({
     width: 60,
   },
   dropdownButton: {
-    borderRadius: 5,
     borderWidth: 1,
     borderColor: '#ddd',
     justifyContent: "center"
   },
+
   dropdownButtonIcon: {
     flexDirection: "row",
     justifyContent: 'space-around',
     alignItems: "center",
     height: 40
   },
+
   dropdownList: {
     position: 'absolute',
     top: -40,
@@ -1038,19 +1035,13 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 5,
     shadowOffset: { width: 0, height: 2 },
+    borderColor: "white",
+    borderWidth: 1
   },
   dropdownItem: {
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  tagIcon: {
-    width: 50,
-    height: 50
-  },
-  smallIconImage: {
-    width: 20,
-    height: 20
   },
 
   ratingText: {

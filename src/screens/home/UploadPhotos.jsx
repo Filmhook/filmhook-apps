@@ -1,4 +1,4 @@
-import FastImage from '@d11/react-native-fast-image';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
 import { useNavigation } from '@react-navigation/native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +6,6 @@ import { StyleSheet } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import { Text, TouchableOpacity, View } from '../../components/themed';
-import { Images } from '../../constants/assetsImports';
 export default function UploadPhotos() {
   const navigation = useNavigation();
   const { t } = useTranslation();
@@ -31,11 +30,7 @@ export default function UploadPhotos() {
       themed={false}
     >
       <View style={styles.albumIconWrapper}>
-        <FastImage
-          source={Images.photos3dlight}
-          style={styles.albumIcon}
-          resizeMode="stretch"
-        />
+        <FontAwesome name="photo" color="#00A2E8" size={30} />
       </View>
       <Text style={styles.albumText}>{t('Albums')}</Text>
     </TouchableOpacity>
@@ -55,11 +50,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: responsiveHeight(5),
-  },
-  albumIcon: {
-    width: '76%',
-    height: '88%',
-    marginLeft: 3,
   },
   albumText: {
     marginTop: 2,

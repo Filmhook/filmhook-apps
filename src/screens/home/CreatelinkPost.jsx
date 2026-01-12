@@ -64,9 +64,9 @@ const CreateLinkPost = ({ route }) => {
   };
 
   const extractYouTubeId = url => {
-    const regex = /(?:v=|\.be\/)([^&\n?#]+)/;
+    const regex = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))??v?=?([^#&?]{11}).*/;
     const match = url.match(regex);
-    return match ? match[1] : null;
+    return (match && match[7].length === 11) ? match[7] : null;
   };
 
   useEffect(() => {
@@ -202,7 +202,7 @@ const CreateLinkPost = ({ route }) => {
 
   return (
     <KeyboardAvoidingView
-      style={[styles.container, {backgroundColor: theme.backgroundColor}]}
+      style={[styles.container, { backgroundColor: theme.backgroundColor }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={80}
     >
@@ -275,8 +275,8 @@ const CreateLinkPost = ({ route }) => {
               source={{ uri: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` }}
               style={styles.thumbnail}
             />
-            <View style={styles.playIconContainer}>
-              <Ionicons name="play-circle" size={50} color="white" />
+            <View style={styles.playIconContainer} themed={false}>
+              <Ionicons name="play-circle" size={50} color={theme.color} />
             </View>
           </View>
         )}

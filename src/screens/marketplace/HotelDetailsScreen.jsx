@@ -35,6 +35,7 @@ const HotelHighlights = () => {
           <Text style={styles.text}>Front desk [24-hour]</Text>
         </View>
       </View>
+      
 
       {/* Top Amenities Section */}
       <View style={styles.section}>

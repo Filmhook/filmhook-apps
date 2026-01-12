@@ -12,29 +12,26 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   RefreshControl,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   ToastAndroid,
-  TouchableOpacity,
   TouchableWithoutFeedback,
-  View
 } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import ImagePicker from 'react-native-image-crop-picker';
 import Modal from 'react-native-modal';
+import Carousel from 'react-native-reanimated-carousel';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-// import Carousel from 'react-native-snap-carousel';
 import privateAPI from '../../api/privateAPI';
+import { Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { UserServices } from '../../hooks/services';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
+import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
 import Biography from './BioGraphy';
@@ -44,11 +41,10 @@ import Education from './Education';
 import Profession from './Profession';
 import Professionalinfo from './Professional_Info';
 import ProfessionAtIndustry from './ProfessionAtIndustry';
-
 const { width, height } = Dimensions.get('window');
 
-
 // Constants
+// ---------- CONSTANTS ----------
 const IMAGE_PICKER_OPTIONS = {
   cropping: true,
   hideBottomControls: false,
@@ -71,6 +67,9 @@ const COVER_IMAGE_PICKER_OPTIONS = {
   hideBottomControls: true,
   freeStyleCropEnabled: true,
 };
+
+
+
 
 // Custom Hook for Profile Data
 const useProfileData = () => {
@@ -126,7 +125,7 @@ const useModalState = () => {
   return { modalState, updateModalState };
 };
 
-// Custom Hook for Image Selection
+// ---------- HOOK: IMAGE SELECTION ----------
 const useImageSelection = () => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedImagesCover, setSelectedImagesCover] = useState([]);
@@ -144,16 +143,14 @@ const useImageSelection = () => {
     resetSelections,
   };
 };
-
-const ProfileHeader = ({ imageURL, onPress, isLoading }) => {
-  console.log("imageURL============", imageURL);
+const ProfileHeader = ({ imageURL, onPress, isLoading, userType, loginUserReview }) => {
   return (
     <View style={styles.profilPic}>
       <Pressable
         onPress={onPress}
         style={[
           styles.profilecontainer,
-          imageURL === undefined && { backgroundColor: '#ccc' },
+          imageURL === undefined && globals.bgColorGray,
         ]}
         disabled={isLoading}
       >
@@ -171,107 +168,46 @@ const ProfileHeader = ({ imageURL, onPress, isLoading }) => {
           />
         )}
       </Pressable>
-    </View>
-  );
-};
-
-const ProfileStats = ({ userId, followerCount, followingCount, userType, loginUserReview }) => {
-  const navigation = useNavigation();
-  console.log("Prfofilestate naviagte", userId, followerCount, followingCount, userType, loginUserReview)
-  return (
-    <View style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
-      <View style={{ flexDirection: 'row' }}>
-        <TouchableOpacity
-          style={styles.followers}
-          onPress={() => navigation.navigate('FollowersList', { userId })}
-        >
-          <Text style={styles.followers_text}>
-            {followerCount} Followers
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.followings}
-          onPress={() => navigation.navigate('FollowingList', { userId })}
-        >
-          <Text style={styles.followings_text}>
-            {followingCount} Followings
-          </Text>
-        </TouchableOpacity>
-      </View>
-
       {userType === 'Industry User' && parseFloat(loginUserReview) > 0 && (
-        <View style={{
-          flexDirection: 'row',
-          bottom: responsiveHeight(3),
-          justifyContent: "flex-start",
-          right: responsiveWidth(33)
-        }}>
-          <View style={styles.review_box}>
-            <Text style={styles.review_num}>
-              {parseFloat(loginUserReview || 0).toFixed(1)}
-            </Text>
-            <FastImage
-              source={Images.star}
-              style={styles.review_img}
-            />
-          </View>
+        <View style={styles.reviewBoxContainer} >
+          <Text style={styles.review_num}>
+            {parseFloat(loginUserReview || 0).toFixed(1)}
+          </Text>
+          <FastImage
+            source={Images.star}
+            style={styles.review_img}
+          />
         </View>
       )}
     </View>
   );
 };
 
+const ProfileStats = ({ userId, followerCount, followingCount }) => {
+  const navigation = useNavigation();
 
-// Cover Photo Carousel Component
-// const CoverPhotoCarousel = ({ coverPics, onPress, setActiveIndex }) => {
-//   const carouselRef = useRef(null);
+  return (
+    <View style={globals.fdRow}>
+      <TouchableOpacity
+        style={styles.followers}
+        onPress={() => navigation.navigate('FollowersList', { userId })}
+      >
+        <Text style={styles.followers_text}>
+          {followerCount} Followers
+        </Text>
+      </TouchableOpacity>
 
-//   const carouselData = useMemo(() => {
-//     return coverPics.length > 0 ? coverPics : [{ filePath: '' }];
-//   }, [coverPics]);
-
-//   const renderItem = useCallback(({ item }) => {
-//     const isValidFilePath =
-//       item.filePath &&
-//       typeof item.filePath === 'string' &&
-//       item.filePath.trim() !== '' &&
-//       item.filePath !== 'null' &&
-//       item.filePath !== 'undefined';
-
-//     return (
-//       <TouchableOpacity style={styles.bgprofilePic} onPress={onPress}>
-//         <Image
-//           source={
-//             isValidFilePath
-//               ? { uri: item.filePath }
-//               : Images.filmhook
-//           }
-//           style={styles.coverimage}
-//           resizeMode='cover'
-//         />
-//       </TouchableOpacity>
-//     );
-//   }, [onPress]);
-
-//   return (
-//     <Carousel
-//       ref={carouselRef}
-//       data={carouselData}
-//       renderItem={renderItem}
-//       sliderWidth={width}
-//       itemWidth={width}
-//       onSnapToItem={setActiveIndex}
-//       containerCustomStyle={styles.bgprofile}
-//       keyExtractor={(item, index) => `cover-${index}`}
-//       paginationStyle={styles.pagination}
-//       autoplay={true}
-//       autoplayInterval={5000}
-//       loop={true}
-//     />
-//   );
-// };
-
+      <TouchableOpacity
+        style={styles.followings}
+        onPress={() => navigation.navigate('FollowingList', { userId })}
+      >
+        <Text style={styles.followings_text}>
+          {followingCount} Followings
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+};
 // Edit Name Modal Component
 const EditNameModal = ({
   visible,
@@ -331,7 +267,8 @@ const EditNameModal = ({
 );
 
 // Gallery Modal Component
-const GalleryModal = ({ visible,
+const GalleryModal = ({
+  visible,
   onClose,
   onCamera,
   onGallery,
@@ -339,14 +276,15 @@ const GalleryModal = ({ visible,
   onDelete,
   type = 'profile',
   ownerId,
-  routedId }) => {
+  routedId
+}) => {
   if (ownerId !== routedId) {
     return null;
   }
 
   return (
     <Modal
-      style={{ padding: 0, margin: 0 }}
+      style={[globals.m_0, globals.p_0]}
       visible={visible}
       transparent
       animationType="fade"
@@ -403,7 +341,7 @@ const GalleryModal = ({ visible,
             onPress={onClose}
             style={styles.modalItem}
           >
-            <Text style={[styles.modalText, { color: 'red' }]}>Cancel</Text>
+            <Text style={[styles.modalText, globals.textRed]}>Cancel</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -411,16 +349,15 @@ const GalleryModal = ({ visible,
   );
 };
 
-
 // Error Display Component
 const ErrorDisplay = ({ error }) => {
   if (!error) return null;
   ToastAndroid.show(error, ToastAndroid.LONG);
+  return null;
 };
 
 // Main Component
 export default function ProfileRoot() {
-
   const [activeIndex, setActiveIndex] = useState(0);
   const [isRefreshing, setRefreshing] = useState(false);
   const [userDetails, setUserDetails] = useState([]);
@@ -430,12 +367,46 @@ export default function ProfileRoot() {
   const [projectName, setProjectName] = useState('');
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(new Date());
-
   const [startPickerVisible, setStartPickerVisible] = useState(false);
   const [endPickerVisible, setEndPickerVisible] = useState(false);
-  const [loginUserType, setloginUserType] = useState()
+  const [loginUserType, setloginUserType] = useState();
   const [loginReview, setloginReview] = useState(0.0);
-  console.log("loginReview======", loginUserType, loginReview)
+
+  const navigation = useNavigation();
+  const route = useRoute();
+  const theme = useContext(ThemeContext)
+
+  // Destructure all values from route.params
+  const {
+    userId: routeUserId,
+    userName: routeUserName,
+    currentReview,
+    CurrentUserType,
+    CurrentProfile
+  } = route.params || {};
+
+  const [userId, setUserId] = useState(routeUserId);
+
+  const {
+    profileState,
+    setLocalValues,
+    updateProfileState,
+    handleError,
+  } = useProfileData();
+
+  const { modalState, updateModalState } = useModalState();
+  const {
+    selectedImage,
+    setSelectedImage,
+    selectedImagesCover,
+    setSelectedImagesCover,
+  } = useImageSelection();
+
+  useEffect(() => {
+    if (routeUserId) {
+      setUserId(routeUserId);
+    }
+  }, [routeUserId]);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -451,271 +422,26 @@ export default function ProfileRoot() {
     fetchUserData();
   }, []);
 
-  const navigation = useNavigation();
-  const route = useRoute();
-  console.log(route.params, "<<<<<<<<<<<receiving<<<<<<<")
-  const { backgroundColor, color } = useContext(ThemeContext);
-
-  const [userId, setUserId] = useState(route.params?.userId);
-  // 👇 Update userId whenever route.params.userId changes
   useEffect(() => {
-    if (route.params?.userId) {
-      setUserId(route.params.userId);
+    if (routeUserName) {
+      updateProfileState({ userName: routeUserName });
     }
-  }, [route.params?.userId]);
+    if (CurrentUserType) {
+      updateProfileState({ userType: CurrentUserType });
+    }
+    if (currentReview) {
+      updateProfileState({ loginUserReview: parseFloat(currentReview).toFixed(1) });
+    }
+  }, [routeUserName, CurrentUserType, currentReview, updateProfileState]);
+
+
   useEffect(() => {
     const fetchOwnerId = async () => {
       const id = await getUserId();
-      setOwnerId(id)
+      setOwnerId(id);
     };
     fetchOwnerId();
   }, []);
-
-  const handleChat = (userId, userName, profilePicUrl) => {
-    console.log('handleChat called with:', { profilePicUrl });
-
-    const currentReviewRaw = route.params.currentReview;
-    const currentReview = parseFloat(currentReviewRaw) || 0;
-    const CurrentUserType = route.params.CurrentUserType;
-
-    const data = {
-      userId,
-      userName,
-      profilePicUrl: route.params.profilePic,
-      userType: route.params.userType,
-      adminReview: route.params.review,
-    };
-    // console.log(data, ">>>>>>>>>>sending>>>>>>>>>>>")
-    // console.log('Inside handleChat - CurrentUserType:', CurrentUserType);
-    // console.log('Inside handleChat - currentReview (raw and parsed):', currentReviewRaw, currentReview);
-    // console.log('Inside handleChat - loginUserType:', loginUserType);
-    // console.log('Inside handleChat - loginReview:', loginReview);
-
-    if (loginUserType === "Public User" && CurrentUserType === "Public User") {
-      console.log('Case: Public User -> Public User');
-      navigation.navigate('ChatScreen', { data });
-    }
-    else if (loginUserType === "Industry User") {
-      if (loginReview > 5) {
-        console.log('Industry User with review > 5 can message anyone');
-        navigation.navigate('ChatScreen', { data });
-      } else {
-        // loginReview <= 5 case
-        if (CurrentUserType === "Public User" || currentReview <= 5) {
-          console.log('Industry User with review <= 5 can message Public User or Users with review <= 5');
-          navigation.navigate('ChatScreen', { data });
-        } else {
-          console.log('Industry User with review <= 5 cannot message this user');
-          Alert.alert('Cannot Chat', 'Your review rating must be above 5 to message industry users with higher review rating.');
-        }
-      }
-    } else {
-      console.log('No conditions matched - navigation prevented');
-      Alert.alert('Cannot Chat', 'Messaging is allowed only between users of compatible user types and review ratings.');
-    }
-  };
-  const [userTypes, setUserTypes] = useState('');
-
-  useEffect(() => {
-    const jwt = async () => {
-      const userType = await AsyncStorage.getItem('userType');
-      setUserTypes(userType);
-
-    }
-    jwt()
-  }, [])
-
-
-  const handlePressBlock = async userId => {
-    const apiUrl = 'block/addBlock';
-
-    try {
-      const userLoginId = await getUserId();
-      const response = await privateAPI.post(apiUrl, {
-        blockedBy: userLoginId,
-        blockedUser: userId
-      }, {
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      });
-      if (response.status !== 200) {
-        Alert.alert('Error', 'Network response was not ok');
-      }
-    } catch (error) {
-      Alert.alert('Error', 'Something went wrong');
-    }
-  };
-
-  const pinProfile = async (userId) => {
-    try {
-      const body = {
-        flag: 0,
-        pinProfileId: userId
-      }
-      const response = await privateAPI.post('pin/addPin', body);
-      Alert.alert('success', response.data.data)
-    } catch (error) {
-      console.log('Error pinning profile:', error);
-    }
-  };
-
-  const handleFollow = async () => {
-    try {
-      const senderId = await AsyncStorage.getItem('id');
-      const response = await privateAPI.post('friendRequest/saveFriendRequest', {
-        followersRequestSenderId: senderId,
-        followersRequestReceiverId: userId,
-      });
-
-      ToastAndroid.show(response.data, ToastAndroid.SHORT);
-      // ✅ Refresh follower count after following
-      await fetchFollowerCount();
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  useEffect(() => {
-    if (route.params?.userId) {
-      Promise.all([
-        fetchFollowerCount(),
-        fetchFollowingCount()
-      ])
-        .then(([followers, following]) => {
-          // optional: handle the results here if the functions return data
-          console.log('Followers:', followers);
-          console.log('Following:', following);
-        })
-        .catch(error => {
-          console.error('Error fetching follower/following count:', error);
-        });
-    }
-  }, [route.params?.userId]);
-
-
-  const handleUnFollow = async userId => {
-    try {
-      senderId = await AsyncStorage.getItem('userId')
-      const response = await privateAPI.put(`friendRequest/updateFriendRequest`, {
-        followersRequestSenderId: senderId,
-        followersRequestReceiverId: userId
-      });
-      console.log(response.data)
-      ToastAndroid.show(response.data, ToastAndroid.SHORT);
-      // Alert.alert('Success', response.data)
-    } catch (error) {
-      console.log("Error while unfollowing:", error.response ? error.response.data : error.message);
-    }
-  };
-
-  const handleStartDateChange = (event, selectedDate) => {
-    setStartPickerVisible(false); // Close picker on Android
-
-    if (event.type === 'set') { // User confirmed selection
-      const currentDate = selectedDate || startDate;
-      setStartDate(currentDate);
-    }
-    // If event.type === 'dismissed', user cancelled
-  };
-
-  const handleEndDateChange = (event, selectedDate) => {
-    setEndPickerVisible(false); // Close picker on Android
-
-    if (event.type === 'set') { // User confirmed selection
-      const currentDate = selectedDate || endDate;
-      setEndDate(currentDate);
-    }
-    // If event.type === 'dismissed', user cancelled
-  };
-
-  const saveBookingRequest = async () => {
-    try {
-
-      if (!projectName || !startDate || !endDate) {
-        alert('Please fill in all fields');
-        return;
-      }
-      const formattedStartDate = moment(startDate).format('DD-MM-YYYY');
-      const formattedEndDate = moment(endDate).format('DD-MM-YYYY');
-      const userIdLogin = await AsyncStorage.getItem('id')
-      const response = await privateAPI.post('user/booking/saveBookingRequest', {
-        currentUserId: userIdLogin,
-        bookingUserId: userId,
-        projectName: projectName,
-        fromDate: formattedStartDate,
-        toDate: formattedEndDate,
-        bookingStatus: 'Pending'
-      },)
-      Alert.alert('Success', 'Booked Sucessfully')
-    }
-    catch (error) {
-      console.log('Error:', error);
-    }
-    finally {
-      setShowRequestModal(false);
-
-    }
-
-  };
-
-  const handleFormCancel = () => {
-    // Close the modal
-    setShowRequestModal(false);
-  };
-
-  const handleFloatingButtonClick = () => {
-    setShowIcons(!showIcons);
-    console.log(showIcons, "icons state");
-  };
-  const items = { username: route.params.userName, receiverProfilePic: route.params.CurrentProfile, userType: route.params.CurrentUserType, adminReview: route.params.currentReview }
-  const handleIconClick = (icon) => {
-    setShowIcons(false); // Close the menu first
-
-    switch (icon) {
-      case 'Icon 1':
-        handleFollow(route.params.userId);
-        break;
-      case 'Icon 2':
-        handleUnFollow(route.params.userId);
-        break;
-      case 'Icon 3':
-        pinProfile(route.params.userId);
-        break;
-      case 'Icon 4':
-        handleChat(route.params.userId, userDetails.name, route.params.profilePic, route.params.review, route.params.userType);
-        break;
-      case 'Icon 5':
-        navigation.navigate('ProjectByUserHomePage', { userId: route.params.userId, userName: userDetails.name });
-        break;
-      case 'Icon 6':
-        handlePressBlock(route.params.userId);
-        break;
-      case 'Icon 7':
-        setShowRequestModal(true);
-        break;
-      case 'Icon 8':
-        navigation.navigate('BuyRental', { userId: route.params.userId });
-        break;
-      default:
-    }
-  };
-
-  const {
-    profileState,
-    localValues,
-    setLocalValues,
-    updateProfileState,
-    handleError,
-  } = useProfileData();
-
-  const { modalState, updateModalState } = useModalState();
-  const {
-    selectedImage,
-    setSelectedImage,
-    selectedImagesCover,
-    setSelectedImagesCover,
-  } = useImageSelection();
 
   useEffect(() => {
     const getStoredValues = async () => {
@@ -745,107 +471,89 @@ export default function ProfileRoot() {
     };
 
     getStoredValues();
-  }, []);
+  }, [handleError, setLocalValues]);
 
-
-  useFocusEffect(
-    useCallback(() => {
-      const initializeProfile = async () => {
-        if (!route.params?.userId) return;
-
-        // ✅ Reset state immediately
-        updateProfileState({
-          imageURL: undefined,
-          userName: '',
-          followerCount: 0,
-          followingCount: 0,
-          coverPics: [{ filePath: '' }],
-          isLoading: true,
-          error: null,
-        });
-
-        try {
-          const response = await UserServices.fetchUserDetails(route.params.userId);
-          setUserDetails(response);
-          console.log(userDetails, "userdetails)))))))))))))))))))))))))))))")
-          // ✅ Fetch all data in parallel
-          await Promise.allSettled([
-            fetchProfilePicture(),
-            fetchCover(),
-            fetchUserData(),
-            fetchFollowerCount(),    // ✅ These will now use updated userId
-            fetchFollowingCount(),
-          ]);
-        } catch (error) {
-          handleError(error, 'initialize profile');
-        } finally {
-          updateProfileState({ isLoading: false });
-        }
-      };
-
-      initializeProfile();
-    }, [
-      route.params?.userId,
-      route.params?.currentReview,
-      route.params?.timestamp,
-      route.params?.CurrentProfile,
-      fetchFollowerCount,           // ✅ Include callbacks
-      fetchFollowingCount,
-    ])
-  );
-
-
-  // Sync route params profile picture with state
   useEffect(() => {
-    if (route.params?.CurrentProfile) {
-      updateProfileState({ imageURL: route.params.CurrentProfile });
+    if (CurrentProfile) {
+      updateProfileState({ imageURL: CurrentProfile });
     }
-  }, [route.params?.CurrentProfile]);
+  }, [CurrentProfile, updateProfileState]);
 
 
-  // Handle image upload when selectedImage changes
   useEffect(() => {
     if (selectedImage) {
       handleUpload();
     }
-  }, [selectedImage]);
+  }, [handleUpload, selectedImage]);
 
-  // Handle cover images upload when selectedImagesCover changes
+  const uploadCoverBatch = useCallback(async (images) => {
+    if (!images?.length) return false;
+
+    try {
+      const id = await getUserId();
+      const jwt = await AsyncStorage.getItem('jwt');
+      const formData = new FormData();
+
+      formData.append('userId', id);
+      formData.append('coverPhoto.description', 'Cover Pic');  // single like Postman
+
+      images.forEach((img, index) => {
+        const ext = img.uri.split('.').pop() || 'jpg';
+        const timestamp = Date.now();
+        const uniqueName = `cover_${timestamp}_${index}.${ext}`;
+
+        formData.append('coverPhoto.files', {
+          uri: img.uri,
+          type: img.type || `image/${ext}`,
+          name: uniqueName,
+        });
+      });
+      const response = await privateAPI.post('user/saveCoverPhoto', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          Authorization: `Bearer ${jwt}`,
+        },
+      });
+      return response?.data?.status === 1;
+    } catch (e) {
+      console.error('uploadCoverBatch error', e);
+      return false;
+    }
+  }, []);
+
+
   useEffect(() => {
-    const uploadAllCoverImages = async () => {
-      if (selectedImagesCover.length > 0) {
-        updateProfileState({ isLoading: true });
-        let allSuccess = true;
+    const run = async () => {
+      if (selectedImagesCover.length === 0) return;
 
-        for (const image of selectedImagesCover) {
-          const success = await handleUploadCover(image);
-          if (!success) {
-            allSuccess = false;
-          }
-        }
+      updateProfileState({ isLoading: true });
 
-        if (allSuccess) {
-          Alert.alert('Success', 'All images uploaded successfully.');
-          await fetchCover();
-        } else {
-          Alert.alert(
-            'Partial Success',
-            'Some images failed to upload. Please try again for those images.'
-          );
-        }
-
-        updateProfileState({ isLoading: false });
-        setSelectedImagesCover([]);
+      const ok = await uploadCoverBatch(selectedImagesCover);
+      if (ok) {
+        await fetchCover();
+        Alert.alert('Success', 'Cover photos uploaded successfully.');
+      } else {
+        Alert.alert('Error', 'Failed to upload cover photos');
       }
+
+      updateProfileState({ isLoading: false });
+      setSelectedImagesCover([]);
     };
 
-    uploadAllCoverImages();
-  }, [selectedImagesCover]);
+    run();
+  }, [selectedImagesCover, uploadCoverBatch, fetchCover, updateProfileState, setSelectedImagesCover]);
 
-  const fetchProfilePicture = useCallback(async () => {
+
+  const fetchProfilePicture = useCallback(async (force = false) => {
     try {
+      // If CurrentProfile exists in route.params AND not forcing refresh, use it and skip API call
+      if (CurrentProfile && !force) {
+        updateProfileState({ imageURL: CurrentProfile });
+        return;
+      }
+
       const response = await privateAPI.post('/user/getProfilePic', {
-        userId: route.params.userId,
+        userId: userId,
       });
 
       const responseData = response.data;
@@ -858,12 +566,12 @@ export default function ProfileRoot() {
       handleError(error, 'fetch profile picture');
       updateProfileState({ imageURL: null });
     }
-  }, [updateProfileState, handleError, route.params.userId]);
+  }, [updateProfileState, handleError, userId, CurrentProfile]);
 
   const fetchCover = useCallback(async () => {
     try {
       const response = await privateAPI.post(`user/getCoverPic`, {
-        userId: route.params.userId,
+        userId: userId,
       });
 
       const responseData = response.data;
@@ -880,35 +588,35 @@ export default function ProfileRoot() {
       handleError(error, 'fetch cover pictures');
       updateProfileState({ coverPics: [{ filePath: '' }] });
     }
-  }, [updateProfileState, handleError, route.params.userId]);
+  }, [updateProfileState, handleError, userId]);
 
   const fetchUserData = useCallback(async () => {
     try {
-      const targetUserId = route.params.userId;
+      const targetUserId = userId;
       const userResponse = await UserServices.fetchUserDetails(targetUserId);
       setUserDetails(userResponse);
-      const userType = route.params.CurrentUserType || userResponse.userType || '';
-      const review = route.params.currentReview || userResponse.adminReview || userResponse.review || 0;
+
+      // Only update if route.params doesn't have the value
       updateProfileState({
-        userType: userType,
-        loginUserReview: parseFloat(review).toFixed(1), // Ensure it's formatted properly
-        userName: route.params.userName || userResponse.name || '',
+        userType: CurrentUserType || userResponse.userType || '',
+        loginUserReview: currentReview
+          ? parseFloat(currentReview).toFixed(1)
+          : parseFloat(userResponse.adminReview || userResponse.review || 0).toFixed(1),
+        userName: routeUserName || userResponse.name || '',
       });
     } catch (error) {
       handleError(error, 'fetch user data');
     }
-  }, [updateProfileState, handleError, route.params, userDetails]);
-
+  }, [updateProfileState, handleError, CurrentUserType, currentReview, routeUserName, userId]);
 
   const fetchFollowingCount = useCallback(async () => {
     try {
       const response = await privateAPI.get(
-        `friendRequest/getFriendRequest?userId=${route.params.userId}`
+        `friendRequest/getFriendRequest?userId=${userId}`
       );
       const data = response.data.data;
 
       if (data && data.followingList) {
-        // ✅ Filter out entries where followersRequestStatus === "UnFollowed"
         const validFollowing = data.followingList.filter(
           item => item.followersRequestStatus === 'Followed'
         );
@@ -918,13 +626,12 @@ export default function ProfileRoot() {
     } catch (error) {
       handleError(error, 'fetch following count');
     }
-  }, [route.params.userId, updateProfileState, handleError]);
-
+  }, [userId, updateProfileState, handleError]);
 
   const fetchFollowerCount = useCallback(async () => {
     try {
       const response = await privateAPI.get(
-        `friendRequest/getFriendRequest?userId=${route.params.userId}`
+        `friendRequest/getFriendRequest?userId=${userId}`
       );
       const data = response.data.data;
       if (data && data.followersList) {
@@ -937,9 +644,256 @@ export default function ProfileRoot() {
     } catch (error) {
       handleError(error, 'fetch follower count');
     }
-  }, [route.params.userId, updateProfileState, handleError]); // ✅ Add all dependencies
+  }, [userId, updateProfileState, handleError]);
 
-  // Image Handling Functions
+  useFocusEffect(
+    useCallback(() => {
+      const initializeProfile = async () => {
+        if (!userId) return;
+
+        // Initialize with route.params values FIRST - don't clear them
+        updateProfileState({
+          imageURL: CurrentProfile || undefined,  // Use route.params value
+          userName: routeUserName || '',           // Use route.params value
+          userType: CurrentUserType || '',         // Use route.params value
+          loginUserReview: currentReview ? parseFloat(currentReview).toFixed(1) : '',
+          followerCount: 0,
+          followingCount: 0,
+          coverPics: [{ filePath: '' }],
+          isLoading: true,
+          error: null,
+        });
+
+        try {
+          const response = await UserServices.fetchUserDetails(userId);
+          setUserDetails(response);
+
+          // Only fetch profile picture if NOT provided in route.params OR if it's own profile
+          const fetchTasks = [
+            fetchCover(),
+            fetchFollowerCount(),
+            fetchFollowingCount(),
+          ];
+
+          // Only fetch user data if route.params is incomplete
+          if (!routeUserName || !CurrentUserType) {
+            fetchTasks.push(fetchUserData());
+          }
+
+          // For own profile, always fetch latest pic. For other profiles, use route.params
+          if (!CurrentProfile || userId === ownerId) {
+            fetchTasks.push(fetchProfilePicture(true)); // Force fetch for own profile
+          }
+
+          await Promise.allSettled(fetchTasks);
+        } catch (error) {
+          handleError(error, 'initialize profile');
+        } finally {
+          updateProfileState({ isLoading: false });
+        }
+      };
+
+      initializeProfile();
+    }, [
+      userId,
+      ownerId,
+      CurrentProfile,
+      routeUserName,
+      CurrentUserType,
+      currentReview,
+      updateProfileState,
+      fetchProfilePicture,
+      fetchCover,
+      fetchUserData,
+      fetchFollowerCount,
+      fetchFollowingCount,
+      handleError
+    ])
+  );
+  useEffect(() => {
+    if (userId) {
+      Promise.all([
+        fetchFollowerCount(),
+        fetchFollowingCount()
+      ])
+        .catch(error => {
+          console.error('Error fetching follower/following count:', error);
+        });
+    }
+  }, [userId, fetchFollowerCount, fetchFollowingCount]);
+
+  const handleChat = (userId, userName, profilePicUrl) => {
+    const data = {
+      userId,
+      userName: routeUserName || userName,
+      profilePicUrl: CurrentProfile || profilePicUrl,
+      userType: CurrentUserType,
+      adminReview: currentReview,
+    };
+
+    if (loginUserType === "Public User" && CurrentUserType === "Public User") {
+      navigation.navigate('ChatScreen', { data });
+    } else if (loginUserType === "Industry User") {
+      if (loginReview > 5) {
+        navigation.navigate('ChatScreen', { data });
+      } else {
+        if (CurrentUserType === "Public User" || currentReview <= 5) {
+          navigation.navigate('ChatScreen', { data });
+        } else {
+          Alert.alert('Cannot Chat', 'Your review rating must be above 5 to message industry users with higher review rating.');
+        }
+      }
+    } else {
+      Alert.alert('Cannot Chat', 'Messaging is allowed only between users of compatible user types and review ratings.');
+    }
+  };
+
+  const handlePressBlock = async userId => {
+    const apiUrl = 'block/addBlock';
+
+    try {
+      const userLoginId = await getUserId();
+      const response = await privateAPI.post(apiUrl, {
+        blockedBy: userLoginId,
+        blockedUser: userId
+      }, {
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+      if (response.status !== 200) {
+        Alert.alert('Error', 'Network response was not ok');
+      }
+    } catch (error) {
+      Alert.alert('Error', 'Something went wrong');
+    }
+  };
+
+  const pinProfile = async (userId) => {
+    try {
+      const body = {
+        flag: 0,
+        pinProfileId: userId
+      };
+      const response = await privateAPI.post('pin/addPin', body);
+      Alert.alert('success', response.data.data);
+    } catch (error) {
+      console.error('Error pinning profile:', error);
+    }
+  };
+
+  const handleFollow = async () => {
+    try {
+      const senderId = await AsyncStorage.getItem('id');
+      const response = await privateAPI.post('friendRequest/saveFriendRequest', {
+        followersRequestSenderId: senderId,
+        followersRequestReceiverId: userId,
+      });
+
+      ToastAndroid.show(response.data, ToastAndroid.SHORT);
+      await fetchFollowerCount();
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleUnFollow = async userId => {
+    try {
+      const senderId = await AsyncStorage.getItem('userId');
+      const response = await privateAPI.put(`friendRequest/updateFriendRequest`, {
+        followersRequestSenderId: senderId,
+        followersRequestReceiverId: userId
+      });
+
+      ToastAndroid.show(response.data, ToastAndroid.SHORT);
+    } catch (error) {
+      console.error("Error while unfollowing:", error.response ? error.response.data : error.message);
+    }
+  };
+
+  const handleStartDateChange = (event, selectedDate) => {
+    setStartPickerVisible(false);
+
+    if (event.type === 'set') {
+      const currentDate = selectedDate || startDate;
+      setStartDate(currentDate);
+    }
+  };
+
+  const handleEndDateChange = (event, selectedDate) => {
+    setEndPickerVisible(false);
+
+    if (event.type === 'set') {
+      const currentDate = selectedDate || endDate;
+      setEndDate(currentDate);
+    }
+  };
+
+  const saveBookingRequest = async () => {
+    try {
+      if (!projectName || !startDate || !endDate) {
+        Alert.alert('Please fill in all fields');
+        return;
+      }
+      const formattedStartDate = moment(startDate).format('DD-MM-YYYY');
+      const formattedEndDate = moment(endDate).format('DD-MM-YYYY');
+      const userIdLogin = await AsyncStorage.getItem('id');
+      await privateAPI.post('user/booking/saveBookingRequest', {
+        currentUserId: userIdLogin,
+        bookingUserId: userId,
+        projectName: projectName,
+        fromDate: formattedStartDate,
+        toDate: formattedEndDate,
+        bookingStatus: 'Pending'
+      });
+      Alert.alert('Success', 'Booked Sucessfully');
+    } catch (error) {
+      console.error('Error:', error);
+    } finally {
+      setShowRequestModal(false);
+    }
+  };
+
+  const handleFormCancel = () => {
+    setShowRequestModal(false);
+  };
+
+  const handleFloatingButtonClick = () => {
+    setShowIcons(!showIcons);
+  };
+
+  const handleIconClick = (icon) => {
+    setShowIcons(false);
+
+    switch (icon) {
+      case 'Icon 1':
+        handleFollow();
+        break;
+      case 'Icon 2':
+        handleUnFollow(userId);
+        break;
+      case 'Icon 3':
+        pinProfile(userId);
+        break;
+      case 'Icon 4':
+        handleChat(userId, userDetails.name, route.params.profilePic, route.params.review, route.params.userType);
+        break;
+      case 'Icon 5':
+        navigation.navigate('ProjectByUserHomePage', { userId: userId, userName: userDetails.name });
+        break;
+      case 'Icon 6':
+        handlePressBlock(userId);
+        break;
+      case 'Icon 7':
+        setShowRequestModal(true);
+        break;
+      case 'Icon 8':
+        navigation.navigate('BuyRental', { userId: userId });
+        break;
+      default:
+    }
+  };
+
   const openGallery = useCallback(() => {
     ImagePicker.openPicker(IMAGE_PICKER_OPTIONS)
       .then(image => {
@@ -951,9 +905,10 @@ export default function ProfileRoot() {
         });
       })
       .catch(error => {
-        console.log('ImagePicker Error: ', error);
+        console.error('ImagePicker Error: ', error);
       });
-  }, []);
+  }, [setSelectedImage]);
+
 
   const openCamera = useCallback(() => {
     ImagePicker.openCamera(IMAGE_PICKER_OPTIONS)
@@ -966,34 +921,9 @@ export default function ProfileRoot() {
         });
       })
       .catch(error => {
-        console.log('ImagePicker Error: ', error);
+        console.error('ImagePicker Error: ', error);
       });
-  }, []);
-
-  const openCameraCover = useCallback(() => {
-    ImagePicker.openCamera(IMAGE_PICKER_OPTIONS)
-      .then(image => {
-        const generateName = image.path.split('/').pop();
-        setSelectedImagesCover([{
-          uri: image.path,
-          type: image.mime,
-          name: generateName,
-        }]);
-      })
-      .catch(error => {
-        handleError(error, 'open camera for cover');
-      });
-  }, [handleError]);
-
-
-  const navigateToProfilePicFullView = useCallback(() => {
-    if (profileState.imageURL) {
-      console.log(profileState.imageURL, "++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
-      navigation.navigate('ProfilePicFullView', {
-        imageUrl: profileState.imageURL,
-      });
-    }
-  }, [navigation, profileState.imageURL, profileState.userName]);
+  }, [setSelectedImage]);
 
   const openGalleryCover = useCallback(() => {
     ImagePicker.openPicker(COVER_IMAGE_PICKER_OPTIONS)
@@ -1005,11 +935,35 @@ export default function ProfileRoot() {
         setSelectedImagesCover(formattedImages);
       })
       .catch(error => {
-        console.log('ImagePicker Error: ', error);
+        console.error('ImagePicker Error: ', error);
       });
-  }, []);
+  }, [setSelectedImagesCover]);
 
-  // Upload Functions
+  const openCameraCover = useCallback(() => {
+    ImagePicker.openCamera(COVER_IMAGE_PICKER_OPTIONS)
+      .then(image => {
+        const generateName = image.path.split('/').pop();
+        setSelectedImagesCover(prev => ([
+          ...prev,
+          { uri: image.path, type: image.mime, name: generateName },
+        ]));
+      })
+      .catch(error => {
+        handleError(error, 'open camera for cover');
+      });
+  }, [handleError, setSelectedImagesCover]);
+
+
+  const navigateToProfilePicFullView = useCallback(() => {
+    if (profileState.imageURL) {
+      navigation.navigate('ProfilePicFullView', {
+        imageUrl: profileState.imageURL,
+      });
+    }
+  }, [navigation, profileState.imageURL]);
+
+
+
   const handleUpload = useCallback(async () => {
     if (!selectedImage) return;
     updateProfileState({ isLoading: true });
@@ -1041,10 +995,9 @@ export default function ProfileRoot() {
 
       if (response.data && response.data.status === 1) {
         Alert.alert('Success', 'Profile picture updated successfully.');
-        await AsyncStorage.setItem('profilePic', response.data.data.filePath);
-        await fetchProfilePicture();
-
         const newProfilePic = response.data.data.filePath;
+        await AsyncStorage.setItem('profilePic', newProfilePic);
+        updateProfileState({ imageURL: newProfilePic });
         eventEmitter.emit('updateProfilePic', newProfilePic);
       }
     } catch (error) {
@@ -1057,43 +1010,9 @@ export default function ProfileRoot() {
       updateProfileState({ isLoading: false });
       setSelectedImage(null);
     }
-  }, [selectedImage, updateProfileState, handleError, fetchProfilePicture]);
+  }, [selectedImage, updateProfileState, handleError, setSelectedImage]);
 
 
-
-  const handleUploadCover = useCallback(async (image) => {
-    if (!image) return false;
-
-    try {
-      const id = await getUserId();
-      const jwt = await AsyncStorage.getItem('jwt');
-      const formData = new FormData();
-      formData.append('userId', id);
-      const imageUriParts = image.uri.split('.');
-      const fileType = imageUriParts[imageUriParts.length - 1];
-
-      formData.append('coverPhoto.files', {
-        uri: image.uri,
-        type: `image/${fileType}`,
-        name: `image.${fileType}`,
-      });
-      formData.append('coverPhoto.description', 'Cover Pic');
-
-      const response = await privateAPI.post('user/saveCoverPhoto', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          Authorization: `Bearer ${jwt}`,
-        },
-      });
-
-      return response?.data && response.data.status === 1;
-    } catch (error) {
-      console.log('Error uploading cover image:', image.name, error);
-      return false;
-    }
-  }, []);
-
-  // Delete Functions
   const handleDeleteProfile = useCallback(async () => {
     try {
       updateProfileState({ isLoading: true });
@@ -1130,14 +1049,13 @@ export default function ProfileRoot() {
     }
   }, [updateProfileState, handleError, fetchCover]);
 
-  // Name Update Function
   const updateUserName = useCallback(async () => {
     try {
       updateProfileState({ isLoading: true });
-      const userId = await getUserId();
+      const userIdLocal = await getUserId();
 
       const updateResponse = await privateAPI.put(`user/updateUserName`, {
-        userId,
+        userId: userIdLocal,
         firstName: profileState.firstName,
         lastName: profileState.lastName,
       });
@@ -1153,23 +1071,6 @@ export default function ProfileRoot() {
     }
   }, [profileState.firstName, profileState.lastName, updateProfileState, updateModalState, handleError]);
 
-  useEffect(() => {
-    // Clear previous user data when userId changes
-    if (route.params?.userId) {
-      updateProfileState({
-        imageURL: undefined,
-        userName: '',
-        followerCount: 0,      // ✅ Reset to 0
-        followingCount: 0,
-        coverPics: [{ filePath: '' }],
-        isLoading: true,
-      });
-    }
-  }, [route.params?.userId]);
-
-
-
-  // Refresh Function
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
@@ -1186,22 +1087,16 @@ export default function ProfileRoot() {
     }
   }, [fetchProfilePicture, fetchCover, fetchFollowerCount, fetchFollowingCount, handleError]);
 
-  // Navigation Functions
-  const navigateToFullView = useCallback((screen) => {
-    navigation.navigate(screen);
-  }, [navigation]);
 
-  // Dismiss Error
   const dismissError = useCallback(() => {
     updateProfileState({ error: null });
   }, [updateProfileState]);
 
-  // Update the loading state render at the bottom
   if (profileState.isLoading) {
     return (
-      <View style={[styles.container, styles.centered, { backgroundColor }]}>
+      <View style={[styles.container, styles.centered,]}>
         <ActivityIndicator size="large" color="#25D366" />
-        <Text style={[styles.loadingText, { color, marginTop: 10 }]}>
+        <Text style={[styles.loadingText, globals.mt_10]}>
           Loading Profile...
         </Text>
       </View>
@@ -1214,13 +1109,14 @@ export default function ProfileRoot() {
         <TouchableOpacity
           style={styles.floatingButton}
           onPress={handleFloatingButtonClick}>
-          {/* Replace with your floating button icon */}
           <FastImage
             source={Images.Chats_MenuNew}
-            style={styles.floatingButtonImage} resizeMode={FastImage.resizeMode.stretch}
+            style={styles.floatingButtonImage}
+            resizeMode={FastImage.resizeMode.stretch}
           />
         </TouchableOpacity>
       }
+
       {showIcons && ownerId !== userId && (
         <TouchableWithoutFeedback onPress={() => setShowIcons(false)}>
           <View style={styles.iconGridOverlay}>
@@ -1231,7 +1127,6 @@ export default function ProfileRoot() {
                     key={index}
                     style={styles.iconContainer}
                     onPress={() => handleIconClick(`Icon ${index + 1}`)}>
-                    {/* Your existing icon code remains unchanged */}
                     {index === 0 && (
                       <FastImage
                         source={Images.hireNew}
@@ -1245,28 +1140,22 @@ export default function ProfileRoot() {
                       />
                     )}
                     {index === 2 && (
-                      <FastImage source={Images.hireNew}
-                      />
+                      <FastImage source={Images.hireNew} />
                     )}
                     {index === 3 && (
-                      <FastImage source={Images.hireNew}
-                      />
+                      <FastImage source={Images.hireNew} />
                     )}
                     {index === 4 && (
-                      <FastImage source={Images.hireNew}
-                      />
+                      <FastImage source={Images.hireNew} />
                     )}
                     {index === 5 && (
-                      <FastImage source={Images.hireNew}
-                      />
+                      <FastImage source={Images.hireNew} />
                     )}
                     {index === 6 && (
-                      <FastImage source={Images.hireNew}
-                      />
+                      <FastImage source={Images.hireNew} />
                     )}
                     {index === 7 && (
-                      <FastImage source={Images.hireNew}
-                      />
+                      <FastImage source={Images.hireNew} />
                     )}
                   </TouchableOpacity>
                 ))}
@@ -1276,13 +1165,15 @@ export default function ProfileRoot() {
         </TouchableWithoutFeedback>
       )}
 
+
+
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={{ flex: 1 }}
+        style={globals.flex_1}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
       >
         <ScrollView
-          style={[styles.container, { backgroundColor }]}
+          style={styles.container}
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}
@@ -1290,24 +1181,53 @@ export default function ProfileRoot() {
             />
           }
         >
+          <GestureHandlerRootView style={styles.coverCarouselContainer}>
+            <Pressable
+              onPress={() => {
+                if (userId === ownerId) {
+                  updateModalState({ showGalleryCover: true });
+                } else {
+                  navigation.navigate('coverpicfullview', {
+                    coverPics: profileState.coverPics,
+                    activeIndex: 0
+                  });
+                }
+              }}
+            >
+              <Carousel
+                loop={profileState.coverPics.length > 1}
+                width={width}
+                height={300}
+                // autoPlay={profileState.coverPics.length > 1}
+                data={profileState.coverPics}
+                scrollAnimationDuration={1000}
+                onSnapToItem={(index) => setActiveIndex(index)}
+                renderItem={({ item }) => (
+                  <View style={styles.coverSlide}>
+                    {item.filePath ? (
+                      <FastImage
+                        source={{ uri: item.filePath }}
+                        style={styles.coverImage}
+                        resizeMode={FastImage.resizeMode.cover}
+                      />
+                    ) : (
+                      <View style={styles.placeholderCover}>
+                        <FastImage
+                          source={Images.Filmhook_UserProfileNew}
+                          style={styles.coverPlaceholderImage}
+                          resizeMode={FastImage.resizeMode.contain}
+                        />
+                        <Text style={styles.placeholderText}>No Cover Photo</Text>
+                      </View>
+                    )}
+                  </View>
+                )}
+              />
+            </Pressable>
+          </GestureHandlerRootView>
+
           <ErrorDisplay error={profileState.error} onDismiss={dismissError} />
 
-          {/* <CoverPhotoCarousel
-            coverPics={profileState.coverPics}
-            onPress={() => {
-              console.log(profileState, "}||||||sending||||||{")
-              if (userId === ownerId) {
-                updateModalState({ showGalleryCover: true });
-              } else {
-                navigation.navigate('coverpicfullview', {
-                  coverPics: profileState.coverPics,
-                  activeIndex: activeIndex
-                });
-              }
-            }}
-            activeIndex={activeIndex}
-            setActiveIndex={setActiveIndex}
-          /> */}
           <ProfileHeader
             imageURL={profileState.imageURL}
             onPress={() => {
@@ -1318,6 +1238,9 @@ export default function ProfileRoot() {
               }
             }}
             isLoading={profileState.isLoading}
+            userType={CurrentUserType || userDetails.userType}
+            loginUserReview={userId === ownerId ? loginReview : (currentReview || route.params.review)}
+            userId={userId}
           />
 
           <GalleryModal
@@ -1332,15 +1255,18 @@ export default function ProfileRoot() {
             routedId={userId}
           />
 
+          {/* // ---------- COVER GALLERY MODAL ---------- */}
           <GalleryModal
             visible={modalState.showGalleryCover}
             onClose={() => updateModalState({ showGalleryCover: false })}
             onCamera={openCameraCover}
             onGallery={openGalleryCover}
-            onView={() => navigation.navigate('coverpicfullview', {
-              coverPics: profileState.coverPics,
-              activeIndex: activeIndex
-            })}
+            onView={() =>
+              navigation.navigate('coverpicfullview', {
+                coverPics: profileState.coverPics,
+                activeIndex: activeIndex,
+              })
+            }
             onDelete={handleDeleteCover}
             type="cover"
             ownerId={ownerId}
@@ -1364,17 +1290,13 @@ export default function ProfileRoot() {
               isLoading={profileState.isLoading}
             />
 
+
             {!modalState.editing && (
               <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  columnGap: responsiveWidth(3),
-                  width: responsiveWidth(50),
-                }}
+                style={styles.editNameModal}
               >
-                <Text style={[styles.profile_name, { color }]}>
-                  {userDetails.name || 'No Name'}
+                <Text style={[styles.profile_name]}>
+                  {routeUserName || userDetails.name || 'No Name'}
                 </Text>
               </View>
             )}
@@ -1382,26 +1304,27 @@ export default function ProfileRoot() {
             <ProfileStats
               followerCount={profileState.followerCount}
               followingCount={profileState.followingCount}
-              userType={userDetails.userType}
-              loginUserReview={userId == ownerId ? loginReview : route.params.review || route.params.currentReview}
-              userId={route.params.userId}
+              userType={CurrentUserType || userDetails.userType}
+              loginUserReview={userId === ownerId ? loginReview : (currentReview || route.params.review)}
+              userId={userId}
             />
           </View>
-
-          <Biography userId={route.params.userId} />
-          {userDetails.userType === 'Industry User' && (
-            <>
-              <CurrentIndustry userId={route.params.userId} />
-              <Profession userId={route.params.userId} />
-            </>
-          )}
-          <ProfessionAtIndustry userId={route.params.userId} />
-          <Professionalinfo userId={route.params.userId} />
-          <Bodymeasurement userId={route.params.userId} />
-          <Education userId={route.params.userId} />
-          <TouchableOpacity onPress={() => navigation.navigate('Myactive', { userId: route.params.userId })} style={styles.bio_title}>
-            <Text style={styles.bio_title_text}>MY ACTIVITIES</Text>
-          </TouchableOpacity>
+          <View style={globals.p_10}>
+            <Biography userId={userId} />
+            {userDetails.userType === 'Industry User' && (
+              <>
+                <CurrentIndustry userId={userId} />
+                <Profession userId={userId} />
+              </>
+            )}
+            <ProfessionAtIndustry userId={userId} />
+            <Professionalinfo userId={userId} />
+            <Bodymeasurement userId={userId} />
+            <Education userId={userId} />
+            <TouchableOpacity onPress={() => navigation.navigate('Myactive', { userId: userId })} style={[styles.bio_title, { backgroundColor: theme.backgroundColorSecondary }]}>
+              <Text style={styles.bio_title_text}>MY ACTIVITIES</Text>
+            </TouchableOpacity>
+          </View>
 
           <Modal
             visible={showRequestModal}
@@ -1410,45 +1333,47 @@ export default function ProfileRoot() {
             onRequestClose={() => setShowRequestModal(false)}>
             <TouchableWithoutFeedback onPress={() => setShowRequestModal(false)}>
               <View style={styles.modalContainer}>
-                <View style={styles.modalContent}>
-                  <TextInput
-                    style={styles.input}
-                    placeholderTextColor="black"
-                    placeholder="Project Name"
-                    value={projectName}
-                    onChangeText={setProjectName}
-                  />
-                  <TouchableOpacity onPress={() => setStartPickerVisible(true)}>
-                    <View style={styles.rowContainer}>
-                      <Text style={styles.label}>Start Date:</Text>
-                      <Image
-                        source={Images.BookingNew}
-                        style={styles.calendarIcon}
-                      />
-                      <Text style={styles.dateText}>
-                        {startDate.toLocaleDateString()}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
+                <TouchableWithoutFeedback>
+                  <View style={styles.modalContent}>
+                    <TextInput
+                      style={styles.input}
+                      placeholderTextColor="black"
+                      placeholder="Project Name"
+                      value={projectName}
+                      onChangeText={setProjectName}
+                    />
+                    <TouchableOpacity onPress={() => setStartPickerVisible(true)}>
+                      <View style={styles.rowContainer}>
+                        <Text style={styles.label}>Start Date:</Text>
+                        <Image
+                          source={Images.BookingNew}
+                          style={styles.calendarIcon}
+                        />
+                        <Text style={styles.dateText}>
+                          {startDate.toLocaleDateString()}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
 
-                  <TouchableOpacity onPress={() => setEndPickerVisible(true)}>
-                    <View style={styles.rowContainer}>
-                      <Text style={styles.label}>End Date:</Text>
-                      <Image
-                        source={Images.BookingNew}
-                        style={styles.calendarIcon}
-                      />
-                      <Text style={styles.dateText}>
-                        {endDate.toLocaleDateString()}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
+                    <TouchableOpacity onPress={() => setEndPickerVisible(true)}>
+                      <View style={styles.rowContainer}>
+                        <Text style={styles.label}>End Date:</Text>
+                        <Image
+                          source={Images.BookingNew}
+                          style={styles.calendarIcon}
+                        />
+                        <Text style={styles.dateText}>
+                          {endDate.toLocaleDateString()}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
 
-                  <View style={styles.buttonContainer}>
-                    <Button title="Submit" onPress={saveBookingRequest} />
-                    <Button title="Cancel" onPress={handleFormCancel} />
+                    <View style={styles.buttonContainer}>
+                      <Button title="Submit" onPress={saveBookingRequest} />
+                      <Button title="Cancel" onPress={handleFormCancel} />
+                    </View>
                   </View>
-                </View>
+                </TouchableWithoutFeedback>
               </View>
             </TouchableWithoutFeedback>
           </Modal>
@@ -1459,7 +1384,6 @@ export default function ProfileRoot() {
               mode="date"
               is24Hour={true}
               display="default"
-              // onConfirm={handleStartDateChange}
               onChange={handleStartDateChange}
             />
           )}
@@ -1469,7 +1393,6 @@ export default function ProfileRoot() {
               mode="date"
               is24Hour={true}
               display="default"
-              // onConfirm={handleEndDateChange}
               onChange={handleEndDateChange}
             />
           )}
@@ -1479,43 +1402,39 @@ export default function ProfileRoot() {
     </>
   );
 }
-
 const styles = StyleSheet.create({
+  editNameModal: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: responsiveWidth(3),
+    width: responsiveWidth(50),
+  },
+  reviewBoxContainer: {
+    flexDirection: 'row',
+    position: 'absolute',
+    bottom: -10,
+    zIndex: 999,
+    width: responsiveWidth(12),
+    height: responsiveHeight(3.3),
+    borderColor: "black",
+    borderWidth: 1,
+    borderRadius: 10
+  },
   container: {
     flex: 1,
   },
-  bgprofilePic: {
-    width: '100%',
-    height: "100%",
-    overflow: 'hidden',
-  },
-  coverimage: {
-    width: '100%',
-    height: '100%',
-    resizeMode: 'contain',
-  },
-  pagination: {
-    bottom: 7,
-    left: 10,
-  },
-  bgprofile: {
-    height: 200,
-    width: '100%',
-    backgroundColor: '#F4EEE8',
-  },
+
   profilPic: {
     height: responsiveHeight(20),
     width: responsiveWidth(35),
     borderRadius: responsiveWidth(6),
-    top: responsiveHeight(-8),
+    bottom: 100,
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 9999,
+    borderWidth: 1,
   },
-  noProfileText: {
-    color: 'black',
-    fontSize: responsiveFontSize(2),
-    top: responsiveHeight(1),
-  },
+
   fullScreenOverlay: {
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
     justifyContent: 'center',
@@ -1526,7 +1445,6 @@ const styles = StyleSheet.create({
   },
   modalContainerforpic: {
     width: '80%',
-    backgroundColor: '#fff',
     borderRadius: 10,
     padding: 20,
     elevation: 10,
@@ -1539,35 +1457,17 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   modalText: {
-    color: '#000',
     fontSize: 16,
     textAlign: 'center',
   },
-  cameraIconC: {
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    padding: 8,
-    borderRadius: 15,
-  },
+
   profile_name: {
     fontWeight: 'bold',
     fontSize: responsiveFontSize(2.5),
   },
-  review: {
-    fontSize: responsiveFontSize(2.3),
-    color: '#323232',
-    marginTop: responsiveHeight(0.7),
-    fontFamily: 'Quicksand-Medium',
-  },
-  review_box: {
-    marginTop: responsiveHeight(0.8),
-    backgroundColor: 'black',
-    width: responsiveWidth(12),
-    height: responsiveHeight(3.3),
-    borderRadius: responsiveWidth(2),
-  },
+
   review_num: {
     fontSize: responsiveFontSize(1.8),
-    color: '#FFFF',
     marginLeft: responsiveWidth(1.5),
     marginTop: responsiveHeight(0.4),
     fontWeight: 'bold',
@@ -1589,13 +1489,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#949EE9',
   },
-  cameraIcon: {
-    top: responsiveHeight(2),
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    padding: 8,
-    borderRadius: 15,
-    borderWidth: 2
-  },
+
   followings: {
     borderWidth: 1,
     height: responsiveHeight(4.8),
@@ -1615,7 +1509,6 @@ const styles = StyleSheet.create({
   followings_text: {
     fontSize: responsiveFontSize(1.8),
     fontWeight: 'bold',
-    color: '#E4E4E4',
   },
   profileImage: {
     width: '100%',
@@ -1623,33 +1516,8 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(5),
     borderColor: 'black',
     borderWidth: responsiveWidth(0.7),
-    backgroundColor: 'white'
   },
-  modalContainerP: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff',
-  },
-  title: {
-    fontSize: responsiveFontSize(3),
-    fontWeight: 'bold',
-    marginBottom: 20,
-  },
-  selectButton: {
-    backgroundColor: '#007bff',
-    padding: responsiveWidth(2),
-    width: responsiveWidth(60),
-    marginBottom: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: responsiveWidth(3),
-  },
-  selectButtonText: {
-    color: '#fff',
-    fontSize: responsiveFontSize(2),
-    fontWeight: '500',
-  },
+
   cancelButton: {
     backgroundColor: '#dc3545',
     padding: responsiveWidth(2),
@@ -1659,14 +1527,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: responsiveWidth(3),
   },
-  cancelButtonText: {
-    color: '#fff',
-    fontSize: responsiveFontSize(2),
-    fontWeight: '500',
-  },
+
   modalView: {
     width: 300,
-    backgroundColor: 'white',
     borderRadius: 10,
     padding: 20,
     alignItems: 'center',
@@ -1702,60 +1565,38 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
   },
-  modal: {
-    justifyContent: 'flex-end',
-    margin: 0,
-  },
+
   modalContent: {
-    backgroundColor: 'white',
     padding: 20,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    alignItems: 'center',
-  },
-  button: {
-    width: '100%',
-    padding: 15,
-    marginVertical: 10,
-    backgroundColor: '#007BFF',
-    borderRadius: 10,
     alignItems: 'center',
   },
 
   bio_title: {
     width: '100%',
     flexDirection: 'row',
-    backgroundColor: '#d3d3d3',
     padding: responsiveWidth(3),
     borderRadius: 8,
     marginTop: responsiveHeight(1),
     marginBottom: responsiveHeight(1),
     justifyContent: 'flex-start',
+
   },
   bio_title_text: {
     fontWeight: 'bold',
     fontSize: 18,
-    color: 'black',
+
     fontFamily: 'Cochin',
     width: responsiveWidth(70),
     textAlign: 'left',
     right: 2
   },
   profilecontainer: {
-    height: 170,
-    width: responsiveWidth(35),
+    height: "100%",
+    width: "100%",
     borderRadius: responsiveWidth(5),
   },
-  overlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    zIndex: 998,
-  },
-
   iconGrid: {
     position: 'absolute',
     bottom: "8%",
@@ -1793,14 +1634,6 @@ const styles = StyleSheet.create({
     height: 35,
   },
 
-  iconLabel: {
-    fontSize: responsiveFontSize(1.2),
-    color: '#333',
-    marginTop: 3,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-
   floatingButton: {
     position: 'absolute',
     bottom: 20,
@@ -1815,10 +1648,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 5,
-    backgroundColor: 'white',
     zIndex: 1000,
   },
-
 
   floatingButtonImage: {
     width: 50,
@@ -1836,7 +1667,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   dateText: {
-    fontSize: 16, color: 'black'
+    fontSize: 16,
     // marginBottom: 10,
   },
   rowContainer: {
@@ -1870,5 +1701,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 1000,
   },
-
+  coverCarouselContainer: {
+    width: width,
+    height: 300,
+    marginBottom: responsiveHeight(2),
+  },
+  coverSlide: {
+    flex: 1,
+    width: width,
+    height: '100%',
+  },
+  coverImage: {
+    width: '100%',
+    height: '100%',
+  },
+  placeholderCover: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  coverPlaceholderImage: {
+    width: 80,
+    height: 80,
+    opacity: 0.3,
+  },
+  placeholderText: {
+    marginTop: 10,
+    color: '#888',
+    fontSize: responsiveFontSize(1.8),
+  },
 })

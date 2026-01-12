@@ -1,17 +1,21 @@
 // import AsyncStorage from '@react-native-async-storage/async-storage';
 // import { useNavigationContainerRef } from '@react-navigation/native';
-import { useEffect } from 'react';
-import { NativeModules, PermissionsAndroid, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useContext, useEffect } from 'react';
+
+import { NativeModules, PermissionsAndroid, StyleSheet, Text, TextInput } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { Provider } from 'react-redux';
-import { store } from './src/state/redux/store';
-import Appnavigator from './src/navigation/appnavigator';
+import { View } from './src/components/themed';
 import NetworkBanner from './src/legacy/Screens/NetworkBanner';
-import ThemeProvider from './src/theme/ThemeProvider';
+import Appnavigator from './src/navigation/appnavigator';
+import { store } from './src/state/redux/store';
+import ThemeProvider, { ThemeContext } from './src/theme/ThemeProvider';
 // import { app, db, auth } from './FirebaseConfig';
 
 export default function App() {
+
+
   const requestAppPermission = async () => {
     try {
       await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA);
@@ -49,7 +53,7 @@ export default function App() {
 
 const MainApp = () => {
   // const navigationRef = useNavigationContainerRef();
-
+  const theme = useContext(ThemeContext)
   const insets = useSafeAreaInsets();
   useEffect(() => {
     const { ShareIntent } = NativeModules;
@@ -91,6 +95,7 @@ const MainApp = () => {
         {
           paddingTop: insets.top,
           paddingBottom: insets.bottom,
+          backgroundColor: theme.statusBar
         },
       ]}
     >
@@ -104,6 +109,5 @@ const MainApp = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#00a2e8',
   },
 });

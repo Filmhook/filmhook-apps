@@ -1,47 +1,85 @@
-import { Alert, ImageBackground, StyleSheet, TextInput } from 'react-native';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import React, { useState, useEffect } from 'react';
-import { View, TouchableOpacity, Text, ScrollView, Image } from 'react-native';
-import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
-import { Checkbox } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import PublicAPI from '../../api/publicAPI';
-import privateAPI from '../../api/privateAPI';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import axios from 'axios';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
+
+import Feather from '@react-native-vector-icons/feather';
+import { Alert, Animated, Image, StyleSheet } from 'react-native';
+import { Checkbox } from 'react-native-paper';
+import privateAPI from '../../api/privateAPI';
+import PublicAPI from '../../api/publicAPI';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from './../../constants/assetsImports';
+
+// Animated Box Component
+const AnimatedBox = ({ children, delay = 0, style }) => {
+  const animValue = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.spring(animValue, {
+      toValue: 1,
+      delay,
+      tension: 50,
+      friction: 7,
+      useNativeDriver: true,
+    }).start();
+  }, [animValue, delay]);
+
+  const translateY = animValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: [20, 0],
+  });
+
+  return (
+    <Animated.View
+      style={[
+        style,
+        {
+          opacity: animValue,
+          transform: [{ translateY }],
+        },
+      ]}
+    >
+      {children}
+    </Animated.View>
+  );
+};
 
 const IndustryUpdateTwo = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const { userId } = route.params || {};
-
-  console.log('Received userId:', userId);
+  const theme = useContext(ThemeContext);
   const [tempData, setTempData] = useState({});
-  const checked = route?.params?.checked;
   const [makeData, setMakeData] = useState([]);
   const [toggleCheckBox, setToggleCheckBox] = useState([]);
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
   useEffect(() => {
-    //    setMakeData([])
     const fetchData = async () => {
       try {
         const id = await AsyncStorage.getItem('userId');
         console.log(`User Id from ISconfirm ${id}`);
         const response = await PublicAPI.post(`/industryUser/getTemporaryDuplicateDetails`, {
-          userId: parseInt(id),
+          userId: parseInt(id, 10),
         });
         console.log(response);
         setTempData(response.data || {});
+
+        // Trigger fade-in animation after data is loaded
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 400,
+          useNativeDriver: true,
+        }).start();
       } catch (error) {
         console.log('Error fetching data:', error);
       }
     };
 
     fetchData();
-  }, []);
+  }, [fadeAnim]);
 
   const makeActiveInd = (indKey, status) => {
     let prevInd = { ...tempData };
@@ -101,9 +139,7 @@ const IndustryUpdateTwo = () => {
               isProfNameIndex
             ].subProfessionName.includes(subProfName);
           if (isSubProfFound) {
-            //Sub Profession Found
             console.log('Do remove');
-            //prev.splice(isIndIndex, 1)
           } else {
             prev[isIndIndex].platformDetails[isPlatformIndex].professionDetails[
               isProfNameIndex
@@ -143,12 +179,9 @@ const IndustryUpdateTwo = () => {
           userId: userId,
         },
       );
-
-      // Check if the request was successful
       if (response.status === 200) {
         console.log('Temporary details deleted successfully');
-
-        navigation.goBack(); // Replace 'YourNextScreen' with your target screen
+        navigation.goBack();
       }
     } catch (error) {
       console.error('Failed to delete temporary details:', error);
@@ -164,7 +197,6 @@ const IndustryUpdateTwo = () => {
 
       const response = await privateAPI.post(
         `/industryUser/updatePermanentDetails?userId=${id}`,
-
         makeData,
       );
       Alert.alert('Success', 'Added successfully');
@@ -180,120 +212,42 @@ const IndustryUpdateTwo = () => {
   };
 
   return (
-    <ScrollView>
-      <View
-        style={{
-          flex: 1,
-          justifyContent: 'center',
-          alignItems: 'center',
-          marginTop: responsiveHeight(6),
-        }}
-      >
-        <View
-          style={{
-            height: responsiveHeight(14),
-            width: responsiveWidth(89),
-            marginBottom: responsiveHeight(5),
-            flexDirection: 'row',
-            position: 'relative',
-          }}
-        >
-          <Image
-            style={{
-              height: responsiveHeight(15.2),
-              width: responsiveWidth(30),
-              alignSelf: 'center',
-            }}
-            source={Images.FH_logos}
-            resizeMode="stretch"
-          />
+    <ScrollView style={styles.scrollView}>
+      <Animated.View style={[styles.mainContainer, { opacity: fadeAnim }]}>
+        <Image
+          style={styles.mainLogo}
+          source={Images.filmhook}
+          resizeMode="contain"
+        />
+        <Text style={styles.userTypeText}>Industry User</Text>
 
-          <Image
-            style={{
-              height: responsiveHeight(6.2),
-              width: responsiveWidth(65),
-              position: 'absolute',
-              left: responsiveWidth(15),
-              top: responsiveHeight(8),
-            }}
-            source={Images.Film_hook_name}
-            resizeMode="stretch"
-          />
-          <Text
-            style={{
-              color: 'blue',
-              fontWeight: 'bold',
-              position: 'absolute',
-              left: responsiveWidth(60),
-              top: responsiveHeight(14),
-            }}
-          >
-            {' '}
-            Industry User
-          </Text>
-        </View>
-
-        {Object.keys(tempData).map(industries => (
-          <>
-            <View style={styles.searchBox}>
-              <Text style={styles.industries}>Industry</Text>
-              <ImageBackground
-                style={styles.inputContainernew}
-                source={Images.Medium_B_User_Profile}
-                resizeMode="stretch"
-              >
-                <Text style={styles.input}>{industries}</Text>
+        {Object.keys(tempData).map((industries, indIndex) => (
+          <AnimatedBox key={industries} delay={indIndex * 100}>
+            <View style={[styles.searchBox, { backgroundColor: theme.backgroundColorSecondary, }]}>
+              <Text style={[styles.labelText, styles.industries]}>Industry</Text>
+              <View style={styles.toggleButtonContainer} themed={false}>
+                <Text style={[styles.input]}>{industries}</Text>
                 <TouchableOpacity
-                  style={{
-                    width: 20,
-                    height: 20,
-                    borderRadius: 10,
-                    borderWidth: 1,
-                    borderColor: 'black',
-                    bottom: responsiveHeight(2.5),
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    left: responsiveWidth(2),
-                  }}
+                  style={[styles.toggleButton]}
                   onPress={() => makeActiveInd(industries, !tempData[industries].inductryActive)}
+                  activeOpacity={0.7}
                 >
                   {tempData[industries]?.inductryActive && (
-                    <View
-                      style={{
-                        width: 10,
-                        height: 10,
-                        borderRadius: 5,
-                        backgroundColor: 'black',
-                      }}
-                    />
+                    <View style={styles.toggleActive} />
                   )}
                 </TouchableOpacity>
-              </ImageBackground>
+              </View>
             </View>
 
             {tempData[industries]?.inductryActive &&
               tempData[industries].platforms.map((platform, platformInx) => (
-                <>
-                  <View style={styles.searchBox}>
-                    <Text style={styles.platform}>Platform</Text>
-                    <ImageBackground
-                      style={styles.inputContainernew}
-                      source={Images.Medium_B_User_Profile}
-                      resizeMode="stretch"
-                    >
-                      <Text style={styles.input}>{platform.platformName}</Text>
+                <AnimatedBox key={`${industries}-${platformInx}`} delay={(indIndex * 100) + ((platformInx + 1) * 80)}>
+                  <View style={[styles.searchBox, styles.nestedBox, { backgroundColor: theme.backgroundColorSecondary }]}>
+                    <Text style={[styles.labelText, styles.platform]}>Platform</Text>
+                    <View style={styles.toggleButtonContainer} themed={false}>
+                      <Text style={[styles.input]}>{platform.platformName}</Text>
                       <TouchableOpacity
-                        style={{
-                          width: 20,
-                          height: 20,
-                          borderRadius: 10,
-                          borderWidth: 1,
-                          borderColor: 'black',
-                          bottom: responsiveHeight(2.5),
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          left: responsiveWidth(2),
-                        }}
+                        style={[styles.toggleButton]}
                         onPress={() => {
                           makeActivePlatform(
                             industries,
@@ -301,138 +255,99 @@ const IndustryUpdateTwo = () => {
                             platformInx,
                           );
                         }}
+                        activeOpacity={0.7}
                       >
                         {tempData[industries].platforms[platformInx].active && (
-                          <View
-                            style={{
-                              width: 10,
-                              height: 10,
-                              borderRadius: 5,
-                              backgroundColor: 'black',
-                            }}
-                          />
+                          <View style={styles.toggleActive} />
                         )}
                       </TouchableOpacity>
-                    </ImageBackground>
+                    </View>
                   </View>
 
                   {tempData[industries].platforms[platformInx].active &&
                     tempData[industries].platforms[platformInx].professions.map((prof, profInx) => (
-                      <>
-                        <View style={styles.searchBox}>
-                          <Text style={styles.Profession}>Profession</Text>
-                          <ImageBackground
-                            style={styles.inputContainernew}
-                            source={Images.Medium_B_User_Profile}
-                            resizeMode="stretch"
-                          >
-                            <Text style={styles.input}>{prof?.professionName}</Text>
+                      <AnimatedBox key={`${industries}-${platformInx}-${profInx}`} delay={(indIndex * 100) + ((platformInx + 1) * 80) + ((profInx + 1) * 60)}>
+                        <View style={[styles.searchBox, styles.nestedBox, { backgroundColor: theme.backgroundColorSecondary }]}>
+                          <Text style={[styles.labelText, styles.Profession]}>Profession</Text>
+                          <View style={styles.toggleButtonContainer} themed={false}>
+                            <Text style={[styles.input]}>{prof?.professionName}</Text>
                             <TouchableOpacity
-                              style={{
-                                width: 20,
-                                height: 20,
-                                borderRadius: 10,
-                                borderWidth: 1,
-                                borderColor: 'black ',
-                                bottom: responsiveHeight(2.5),
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                left: responsiveWidth(2),
-                              }}
+                              style={[styles.toggleButton]}
                               onPress={() => {
                                 makeActiveProfessions(
                                   industries,
-                                  !tempData[industries].platforms[platformInx].professions[profInx]
-                                    .active,
+                                  !tempData[industries].platforms[platformInx].professions[profInx].active,
                                   platformInx,
                                   profInx,
                                 );
                               }}
+                              activeOpacity={0.7}
                             >
-                              {tempData[industries].platforms[platformInx].professions[profInx]
-                                .active && (
-                                  <View
-                                    style={{
-                                      width: 10,
-                                      height: 10,
-                                      borderRadius: 5,
-                                      backgroundColor: 'black',
-                                    }}
-                                  />
-                                )}
+                              {tempData[industries].platforms[platformInx].professions[profInx].active && (
+                                <View style={styles.toggleActive} />
+                              )}
                             </TouchableOpacity>
-                          </ImageBackground>
+                          </View>
                         </View>
-                        {tempData[industries].platforms[platformInx].professions[profInx].active &&
-                          prof.subProfessionName?.map(spName => (
-                            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-                              <View>
-                                <Text style={styles.subProfession}>SubProfession</Text>
-                              </View>
 
-                              <View style={styles.checkboxContainer}>
-                                <Checkbox
-                                  status={makeActiveCheckbox(
-                                    industries,
-                                    platform.platformName,
-                                    prof?.professionName,
-                                    spName,
-                                  )}
-                                  onPress={() => {
-                                    makeFormattedData(
+                        {tempData[industries].platforms[platformInx].professions[profInx].active &&
+                          prof.subProfessionName?.map((spName, spIdx) => (
+                            <AnimatedBox
+                              key={`${industries}-${platformInx}-${profInx}-${spIdx}`}
+                              delay={(indIndex * 100) + ((platformInx + 1) * 80) + ((profInx + 1) * 60) + ((spIdx + 1) * 40)}
+                            >
+                              <View
+                                style={[styles.subProfessionRow,]}
+                              >
+                                <Text style={[styles.labelText, styles.subProfession]}>SubProfession</Text>
+                                <View style={styles.checkboxContainer}>
+                                  <Checkbox
+                                    status={makeActiveCheckbox(
                                       industries,
                                       platform.platformName,
                                       prof?.professionName,
                                       spName,
-                                    );
-                                  }}
-                                />
-                                <Text style={styles.inputcheckbox}>{spName}</Text>
+                                    )}
+                                    onPress={() => {
+                                      makeFormattedData(
+                                        industries,
+                                        platform.platformName,
+                                        prof?.professionName,
+                                        spName,
+                                      );
+                                    }}
+                                    color="#00a2e8"
+                                  />
+                                  <Text style={[styles.inputcheckbox]}>{spName}</Text>
+                                </View>
                               </View>
-                            </View>
+                            </AnimatedBox>
                           ))}
-                      </>
+                      </AnimatedBox>
                     ))}
-                </>
+                </AnimatedBox>
               ))}
-          </>
+          </AnimatedBox>
         ))}
-        <View
-          style={{
-            flexDirection: 'row',
-            columnGap: responsiveWidth(18),
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: responsiveWidth(4),
-          }}
-        >
+
+        {/* Action Buttons */}
+        <View style={styles.actionButtonContainer}>
           <TouchableOpacity
             onPress={() => handleDeleteTemporaryDetails()}
-            style={styles.backButton}
+            style={[styles.actionButton, styles.backButton]}
+            activeOpacity={0.8}
           >
-            <Text
-              style={{
-                color: 'white',
-                fontWeight: 'bold',
-                fontSize: responsiveFontSize(2),
-              }}
-            >
-              Back
-            </Text>
+            <Feather name='arrow-left' size={20} color="white" />
           </TouchableOpacity>
-          <TouchableOpacity onPress={handleSave} style={styles.nextButton}>
-            <Text
-              style={{
-                color: 'white',
-                fontWeight: 'bold',
-                fontSize: responsiveFontSize(2),
-              }}
-            >
-              Confirm
-            </Text>
+          <TouchableOpacity
+            onPress={handleSave}
+            style={[styles.actionButton, styles.confirmButton]}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.actionButtonText}>Confirm</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </Animated.View>
     </ScrollView>
   );
 };
@@ -440,81 +355,143 @@ const IndustryUpdateTwo = () => {
 export default IndustryUpdateTwo;
 
 const styles = StyleSheet.create({
-  searchBox: {
-    width: '100%',
-    marginBottom: 10,
-    position: 'relative',
-    left: responsiveWidth(1),
+  scrollView: {
+    flex: 1,
   },
-
-  inputContainernew: {
-    width: '100%',
-    marginBottom: 10,
-    padding: 5,
-    height: responsiveHeight(8),
+  mainContainer: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 20,
+  },
+  mainLogo: {
+    width: "100%",
+    height: 140,
+    marginBottom: 16,
+  },
+  userTypeText: {
+    color: "#00a2e8",
+    fontSize: 16,
+    fontWeight: "600",
+    alignSelf: "flex-end",
+    marginBottom: 24,
+    letterSpacing: 0.5,
+  },
+  searchBox: {
+    width: "100%",
+    padding: 16,
+    marginBottom: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 1,
+    borderColor: '#e0e0e0'
+  },
+  nestedBox: {
+    marginLeft: 16,
+    marginBottom: 8,
+    borderColor: '#e0e0e0'
+  },
+  labelText: {
+    fontSize: 12,
+    fontWeight: "600",
+    marginBottom: 8,
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+    opacity: 0.7,
   },
   input: {
-    // borderWidth: 1,
-    color: 'black',
-    borderColor: '#ccc',
-    padding: 10,
-    top: responsiveHeight(0.6),
-    left: responsiveWidth(7),
+    fontSize: 15,
+    fontWeight: "500",
+    flex: 1,
   },
   inputcheckbox: {
+    fontSize: 15,
+    fontWeight: "400",
+    marginLeft: 8,
+    flex: 1,
+  },
+  toggleButtonContainer: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    color: 'black',
-    borderColor: '#ccc',
-    padding: 10,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  toggleButton: {
+    width: 44,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    justifyContent: 'center',
+    padding: 2,
+    borderColor: '#e0e0e0'
+
+  },
+  toggleActive: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: "#00a2e8",
+    alignSelf: 'flex-end',
   },
   checkboxContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: responsiveWidth(2),
-    marginBottom: 10,
-    borderWidth: responsiveWidth(0.5),
-    width: responsiveWidth(60),
+    marginTop: 4,
   },
-  backButton: {
-    backgroundColor: 'black',
-    // padding: responsiveWidth(2.5),
-    borderRadius: responsiveWidth(2),
-    justifyContent: 'center',
-    alignItems: 'center',
-    // alignSelf: 'center',
-    height: responsiveHeight(6),
-    width: responsiveWidth(30),
-    borderWidth: responsiveWidth(0.6),
-    borderColor: 'black',
-  },
-  nextButton: {
-    backgroundColor: '#616161',
-    // padding: responsiveWidth(2.5),
-    borderRadius: responsiveWidth(2),
-    justifyContent: 'center',
-    alignItems: 'center',
-    // alignSelf: 'center',
-    height: responsiveHeight(6),
-    width: responsiveWidth(30),
-    //bottom: responsiveHeight(1.5)
-    borderWidth: responsiveWidth(0.6),
-    borderColor: 'black',
+  subProfessionRow: {
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    marginLeft: 32,
+    marginBottom: 6,
+    borderLeftWidth: 2,
+    borderColor: '#e0e0e0'
   },
   industries: {
-    left: responsiveWidth(2),
-    color: 'black',
+    // Inherits from labelText
   },
   platform: {
-    left: responsiveWidth(2),
-    color: 'black',
+    // Inherits from labelText
   },
   Profession: {
-    left: responsiveWidth(2),
-    color: 'black',
+    // Inherits from labelText
   },
   subProfession: {
-    color: 'black',
-    top: responsiveHeight(1),
+    // Inherits from labelText
+  },
+  actionButtonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 32,
+    marginBottom: 20,
+    gap: 12,
+  },
+  actionButton: {
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  backButton: {
+    backgroundColor: "#ef4444",
+    minWidth: 52,
+  },
+  confirmButton: {
+    backgroundColor: "#00a2e8",
+    flex: 1,
+  },
+  actionButtonText: {
+    fontWeight: "600",
+    fontSize: 16,
+    color: 'white',
+    letterSpacing: 0.5,
   },
 });

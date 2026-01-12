@@ -1,29 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
-  View,
-  TextInput,
   FlatList,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  ImageBackground,
   Image,
-  Platform,
+  Keyboard,
+  StyleSheet
 } from 'react-native';
-import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
-
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Feather from '@react-native-vector-icons/feather';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { Alert } from 'react-native';
+import privateAPI from '../../api/privateAPI';
 import PublicAPI from '../../api/publicAPI';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from './../../constants/assetsImports';
-import { KeyboardAvoidingView } from 'react-native';
 
 const IndustryUpdateOne = () => {
   const navigation = useNavigation();
@@ -31,11 +22,28 @@ const IndustryUpdateOne = () => {
   const { userId } = route.params || {};
 
   console.log('Received userId:', userId);
-  const [allData, setAllData] = useState([]); // Store the original data
-  const [data, setData] = useState([]); // Store the data to be displayed (filtered or full)
+  const [allData, setAllData] = useState([]);
+  const [data, setData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [showSearchBox, setShowSearchBox] = useState(false);
   const [selectedItems, setSelectedItems] = useState([]);
+  const [professionData, setProfessionData] = useState([]);
+  const [professionSearchValue, setProfessionSearchValue] = useState('');
+  const [professionSelectedItems, setProfessionSelectedItems] = useState([]);
+  const [subProfessionData, setSubProfessionData] = useState([]);
+  const [subProfessionSearchValue, setSubProfessionSearchValue] = useState('');
+  const [subProfessionSelectedItems, setSubProfessionSelectedItems] = useState([]);
+  const [originalProfessionData, setOriginalProfessionData] = useState([]);
+  const [originalSubProfessionData, setOriginalSubProfessionData] = useState([]);
+  const [platformId, setPlatformId] = useState();
+  const [Platformdata, setPlatformData] = useState([]);
+  const [originalPlatformData, setOriginalPlatformData] = useState([]);
+  const [PlatformsearchValue, setPlatformSearchValue] = useState('');
+  const [PlatformselectedItems, setPlatformSelectedItems] = useState([]);
+  const [PlatformshowFullList, setPlatformShowFullList] = useState(false);
+  const [showSubProfessionDropdown, setShowSubProfessionDropdown] = useState(false);
+
+  const theme = useContext(ThemeContext);
 
   useEffect(() => {
     const fetchIndustries = async () => {
@@ -48,7 +56,7 @@ const IndustryUpdateOne = () => {
           name: industry.industryName,
           logo: industry.logo_file_path,
           countryLogo: industry.country_logo_file_path,
-          code: industry.code, // Add the code
+          code: industry.code,
         }));
         setAllData(industries);
         setData(industries);
@@ -67,10 +75,10 @@ const IndustryUpdateOne = () => {
 
     if (!text || filteredData.length === 0) {
       setShowSearchBox(false);
-      setData(allData); // Reset to full list if search is empty or no results found
+      setData(allData);
     } else {
       setShowSearchBox(true);
-      setData(filteredData); // Show filtered list
+      setData(filteredData);
     }
     setSearchValue(text);
   };
@@ -83,67 +91,74 @@ const IndustryUpdateOne = () => {
     } else {
       setSelectedItems(selectedItems.filter(selectedItem => selectedItem.id !== item.id));
     }
-    setSearchValue(''); // Clear search input after selection
-    setData(allData); // Reset to full list after selection
+    setSearchValue('');
+    setData(allData);
   };
 
   const handleRemove = item => {
     setSelectedItems(selectedItems.filter(selectedItem => selectedItem.id !== item.id));
   };
 
-  const [professionData, setProfessionData] = useState([]);
-  const [professionSearchValue, setProfessionSearchValue] = useState('');
-  const [professionSelectedItems, setProfessionSelectedItems] = useState([]);
-
-  const [subProfessionData, setSubProfessionData] = useState([]);
-  const [subProfessionSearchValue, setSubProfessionSearchValue] = useState('');
-  const [subProfessionSelectedItems, setSubProfessionSelectedItems] = useState([]);
-  const [originalProfessionData, setOriginalProfessionData] = useState([]);
-  const [originalSubProfessionData, setOriginalSubProfessionData] = useState([]);
-  const [platformId, setPlatformId] = useState();
   useEffect(() => {
     fetchProfessionData(platformId);
   }, [platformId]);
 
-  const fetchProfessionData = async platformId => {
+  const fetchProfessionData = async (platformId) => {
+    if (!platformId) return;
+
     try {
       const response = await PublicAPI.post('/Film/getProfessionMapList', {
-        platformId: platformId,
+        platformId,
       });
+
       if (response.status === 200) {
         const professions = response.data.professionMapList.map(item => ({
+          id: item.filmProfessionId,
           label: item.professionName,
-          value: item.filmProfessionId,
         }));
+
+        console.log('Profession response:', professions);
+
         setProfessionData(professions);
         setOriginalProfessionData(professions);
       } else {
-        console.log('Error fetching dropdown data: Invalid status code', response.status);
+        console.log('Invalid status:', response.status);
       }
     } catch (error) {
-      console.log('Error fetching dropdown data:', error);
+      console.log('Error fetching profession data:', error);
     }
   };
 
-  const fetchSubProfessionData = async professionIds => {
+
+  const fetchSubProfessionData = async (professionIds = []) => {
+    if (!professionIds.length) {
+      setSubProfessionData([]);
+      setOriginalSubProfessionData([]);
+      return;
+    }
+
     try {
-      const promises = professionIds.map(async professionId => {
-        const response = await PublicAPI.post('/Film/getProfessionList', {
-          filmProfesssionId: professionId,
-        });
-        if (response.status === 200) {
-          return response.data.subProfessionName.map(name => ({
-            label: name,
-            value: `${professionId}_${name}`, // Unique value for each sub-profession
-          }));
-        } else {
-          console.log('Error fetching sub-profession data: Invalid status code', response.status);
-          return [];
-        }
+      console.log('Fetching sub-professions for IDs:', professionIds);
+
+      const responses = await Promise.all(
+        professionIds.map(id =>
+          privateAPI.post('/user/getSubProfessionByProfession', {
+            professionIds: [id],
+          })
+        )
+      );
+      const subProfessions = responses.flatMap((res, index) => {
+        const list =
+          res?.data?.data?.[0]?.subProfessionList || [];
+
+        return list.map(sub => ({
+          id: sub.id,
+          label: sub.subProfessionName,
+          professionId: professionIds[index],
+        }));
       });
 
-      const subProfessionsArray = await Promise.all(promises);
-      const subProfessions = subProfessionsArray.flat(); // Flatten the array of arrays
+
       setSubProfessionData(subProfessions);
       setOriginalSubProfessionData(subProfessions);
     } catch (error) {
@@ -151,16 +166,12 @@ const IndustryUpdateOne = () => {
     }
   };
 
-  const searchProfessionData = text => {
-    // Convert the search text to lowercase for case-insensitive search
-    const searchText = text.toLowerCase();
 
-    // Filter the original profession data based on the search text
+  const searchProfessionData = text => {
+    const searchText = text.toLowerCase();
     const filteredData = originalProfessionData.filter(item =>
       item.label.toLowerCase().includes(searchText),
     );
-
-    // Update the state with the filtered data and the search value
     setProfessionSearchValue(text);
     setProfessionData(text ? filteredData : originalProfessionData);
   };
@@ -169,45 +180,43 @@ const IndustryUpdateOne = () => {
     const filteredData = originalSubProfessionData.filter(item =>
       item.label.toLowerCase().includes(text.toLowerCase()),
     );
+
     setSubProfessionSearchValue(text);
     setSubProfessionData(text ? filteredData : originalSubProfessionData);
+    setShowSubProfessionDropdown(!!text); // 👈 open only while typing
   };
 
   const handleProfessionSelect = item => {
-    const isSelected = professionSelectedItems.some(
-      selectedItem => selectedItem.value === item.value,
-    );
-    let updatedSelectedItems;
+    const isSelected = professionSelectedItems.some(p => p.id === item.id);
 
-    if (!isSelected) {
-      updatedSelectedItems = [...professionSelectedItems, item];
-    } else {
-      updatedSelectedItems = professionSelectedItems.filter(
-        selectedItem => selectedItem.value !== item.value,
-      );
-    }
+    const updatedItems = isSelected
+      ? professionSelectedItems.filter(p => p.id !== item.id)
+      : [...professionSelectedItems, item];
 
-    setProfessionSelectedItems(updatedSelectedItems);
+    setProfessionSelectedItems(updatedItems);
 
-    // Fetch sub-professions for all selected professions
-    const selectedProfessionIds = updatedSelectedItems.map(selectedItem => selectedItem.value);
-    fetchSubProfessionData(selectedProfessionIds);
-
+    const professionIds = updatedItems
+      .map(p => p.id)
+      .filter(Boolean); // 👈 safety net
+    fetchSubProfessionData(professionIds);
     setProfessionSearchValue('');
   };
 
   const handleSubProfessionSelect = item => {
     const isSelected = subProfessionSelectedItems.some(
-      selectedItem => selectedItem.value === item.value,
+      selectedItem => selectedItem.id === item.id
     );
+
     if (!isSelected) {
-      setSubProfessionSelectedItems([...subProfessionSelectedItems, item]);
+      setSubProfessionSelectedItems(prev => [...prev, item]);
     } else {
-      setSubProfessionSelectedItems(
-        subProfessionSelectedItems.filter(selectedItem => selectedItem.value !== item.value),
+      setSubProfessionSelectedItems(prev =>
+        prev.filter(selectedItem => selectedItem.id !== item.id)
       );
     }
+
     setSubProfessionSearchValue('');
+    setShowSubProfessionDropdown(false); // 👈 CLOSE dropdown
   };
 
   const handleProfessionRemove = item => {
@@ -215,8 +224,6 @@ const IndustryUpdateOne = () => {
       selectedItem => selectedItem.value !== item.value,
     );
     setProfessionSelectedItems(updatedSelectedItems);
-
-    // Update sub-profession data after removing a profession
     const selectedProfessionIds = updatedSelectedItems.map(selectedItem => selectedItem.value);
     fetchSubProfessionData(selectedProfessionIds);
 
@@ -229,11 +236,7 @@ const IndustryUpdateOne = () => {
     );
   };
 
-  const [Platformdata, setPlatformData] = useState([]);
-  const [originalPlatformData, setOriginalPlatformData] = useState([]); // New state to store original platform data
-  const [PlatformsearchValue, setPlatformSearchValue] = useState('');
-  const [PlatformselectedItems, setPlatformSelectedItems] = useState([]);
-  const [PlatformshowFullList, setPlatformShowFullList] = useState(false);
+
 
   const fetchPlatformData = async () => {
     try {
@@ -247,8 +250,8 @@ const IndustryUpdateOne = () => {
         logo: platform.logo_file_path,
       }));
 
-      setPlatformData(platformData); // Set the fetched data to state
-      setOriginalPlatformData(platformData); // Also store the original data
+      setPlatformData(platformData);
+      setOriginalPlatformData(platformData);
     } catch (error) {
       console.error('Error fetching platform data:', error);
     }
@@ -269,7 +272,7 @@ const IndustryUpdateOne = () => {
       setPlatformShowFullList(true);
     }
     setPlatformSearchValue(text);
-    setPlatformData(PlatformfilteredData); // Update the filtered list to be displayed
+    setPlatformData(PlatformfilteredData);
   };
 
   const PlatformhandleSelect = item => {
@@ -286,9 +289,9 @@ const IndustryUpdateOne = () => {
       );
     }
 
-    setPlatformSearchValue(''); // Clear the search input after selection
-    setPlatformData(originalPlatformData); // Reset the data to the original list for the next search
-    setPlatformShowFullList(false); // Hide the full list after selection
+    setPlatformSearchValue('');
+    setPlatformData(originalPlatformData);
+    setPlatformShowFullList(false);
   };
 
   console.log('plattttt', platformId);
@@ -298,16 +301,14 @@ const IndustryUpdateOne = () => {
       PlatformselectedItems.filter(selectedItem => selectedItem.id !== item.id),
     );
 
-    setPlatformData(originalPlatformData); // Reset the data to the original list
-    setPlatformShowFullList(false); // Hide the full list after removal
+    setPlatformData(originalPlatformData);
+    setPlatformShowFullList(false);
   };
 
   const handlepressNav = async () => {
     try {
       const id = await AsyncStorage.getItem('userId');
       console.log(`User Id from IS One ${id}`);
-
-      // Check if any of the required fields are empty
       if (
         !selectedItems.length ||
         !PlatformselectedItems.length ||
@@ -318,22 +319,20 @@ const IndustryUpdateOne = () => {
         return;
       }
 
-      // Map profession names
       const mapProfessionName = professionSelectedItems.map(p => {
-        const profName = professionData.find(n => n.value === p.value); // Changed to use p.value
+        const profName = professionData.find(n => n.value === p.value);
         return profName?.label;
       });
 
       const requestData = {
-        userId: parseInt(id),
-        industriesName: selectedItems.map(item => item.name), // Extract names only
-        platformName: PlatformselectedItems.map(item => item.name), // Extract names only
+        userId: parseInt(id, 10),
+        industriesName: selectedItems.map(item => item.name),
+        platformName: PlatformselectedItems.map(item => item.name),
         professionName: mapProfessionName,
-        subProfessionName: subProfessionSelectedItems.map(item => item.label), // Extract labels only
+        subProfessionName: subProfessionSelectedItems.map(item => item.label),
       };
 
-      console.log('Request Data:', requestData); // Log request data for debugging
-
+      console.log('Request Data:', requestData);
       const response = await PublicAPI.post('/industryUser/addTemporaryDetails', requestData);
 
       console.log('Registration successful:', response.data);
@@ -344,691 +343,292 @@ const IndustryUpdateOne = () => {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+    <ScrollView
+      style={[styles.container, { backgroundColor: theme.backgroundColor }]}
+      contentContainerStyle={[styles.ScrollView, {
+        backgroundColor: theme.backgroundColor,
+      }]}
+      keyboardShouldPersistTaps="handled"
+      onScrollBeginDrag={() => Keyboard.dismiss()} // Dismiss keyboard when scrolling
+
     >
-      <ScrollView>
-        <View style={styles.container}>
-          <View
-            style={{
-              height: responsiveHeight(14),
-              width: responsiveWidth(89),
-              marginBottom: responsiveHeight(2),
-              flexDirection: 'row',
-              position: 'relative',
-            }}
-          >
-            <Image
-              style={{
-                height: responsiveHeight(15.2),
-                width: responsiveWidth(30),
-                alignSelf: 'center',
-              }}
-              source={Images.FH_logos}
-              resizeMode="stretch"
-            />
-            <Image
-              style={{
-                height: responsiveHeight(6.2),
-                width: responsiveWidth(65),
-                position: 'absolute',
-                left: responsiveWidth(15),
-                top: responsiveHeight(8),
-              }}
-              source={Images.Film_hook_name}
-              resizeMode="stretch"
-            />
-            <Text
-              style={{
-                color: 'blue',
-                fontWeight: 'bold',
-                position: 'absolute',
-                left: responsiveWidth(60),
-                top: responsiveHeight(14),
-              }}
-            >
-              {' '}
-              Industry User
-            </Text>
-          </View>
+      <Image
+        style={styles.mainLogo}
+        source={Images.filmhook}
+        resizeMode="contain"
+      />
+      <Text style={styles.userTypeText}>Industry User</Text>
 
-          <View style={styles.searchBox}>
-            <ImageBackground
-              style={styles.inputContainernew}
-              source={Images.Medium_B_User_Profile}
-              resizeMode="stretch"
-            >
-              <TextInput
-                onChangeText={searchText}
-                value={searchValue}
-                placeholder="Search Your Industrie."
-                placeholderTextColor="gray"
-                style={styles.input}
-              />
-            </ImageBackground>
-          </View>
+      {/* Industry Search */}
+      <TextInput
+        onChangeText={searchText}
+        value={searchValue}
+        placeholder="Search Your Industries..."
+        placeholderTextColor={theme.color}
+        style={styles.input}
+      />
 
-          <View style={styles.selectedItemsContainer}>
-            {selectedItems.map(item => (
-              <View key={item.id} style={styles.selectedItem}>
-                <Text style={styles.codeone}>{item.code}</Text>
-                <Image
-                  source={{ uri: item.logo }}
-                  style={styles.selectedItemLogo} // Style for the logo
-                />
-                <Text style={styles.selectedItemText}>{item.name}</Text>
-                <Image source={{ uri: item.countryLogo }} style={styles.countryLogoOne} />
-                <TouchableOpacity onPress={() => handleRemove(item)} style={styles.removeButton}>
-                  <Text style={styles.removeButtonText}>X</Text>
-                </TouchableOpacity>
-              </View>
-            ))}
-          </View>
-
-          {showSearchBox && (
-            <View style={styles.dataBox}>
-              <FlatList
-                data={data}
-                keyExtractor={item => item.id.toString()}
-                renderItem={({ item }) => (
-                  <TouchableOpacity
-                    style={[
-                      styles.item,
-                      selectedItems.some(selectedItem => selectedItem.id === item.id) &&
-                        styles.selected,
-                    ]}
-                    onPress={() => handleSelect(item)}
-                  >
-                    {/* Display code text in front of the logo */}
-                    <Text style={styles.code}>{item.code}</Text>
-
-                    <Image
-                      source={{ uri: item.logo }} // Industry logo
-                      style={styles.logo}
-                    />
-                    <Text style={styles.itemText}>{item.name}</Text>
-                    {/* Country logo on the right */}
-                    <Image source={{ uri: item.countryLogo }} style={styles.countryLogo} />
-                  </TouchableOpacity>
-                )}
-              />
+      <View style={styles.selectedItemsContainer}>
+        {selectedItems.map(item => (
+          <View key={item.id} style={[styles.selectedItem, { backgroundColor: theme.backgroundColorSecondary, marginBottom: 10 }]} >
+            <View themed={false} style={styles.selectedItem}>
+              <Text style={styles.codeone}>{item.code}</Text>
+              <Image source={{ uri: item.logo }} style={styles.selectedItemLogo} />
+              <Text style={styles.selectedItemText}>{item.name}</Text>
             </View>
-          )}
-          <View style={styles.searchBox}>
-            <ImageBackground
-              style={styles.inputContainernew}
-              source={Images.Medium_B_User_Profile}
-              resizeMode="stretch"
-            >
-              <TextInput
-                onChangeText={PlatformsearchText}
-                value={PlatformsearchValue}
-                placeholder="Search Your Platform..."
-                placeholderTextColor="gray"
-                style={styles.input}
-              />
-            </ImageBackground>
-          </View>
-          <View style={styles.selectedItemsContainer}>
-            {PlatformselectedItems.map(item => (
-              <View key={item.id} style={styles.selectedItem}>
-                <Text>{item.name}</Text>
-                <TouchableOpacity
-                  onPress={() => PlatformhandleRemove(item)}
-                  style={styles.removeButton}
-                >
-                  <Text style={styles.removeButtonText}>X</Text>
-                </TouchableOpacity>
-              </View>
-            ))}
-          </View>
-          {PlatformshowFullList && (
-            <View style={styles.dataBox}>
-              <FlatList
-                data={Platformdata}
-                keyExtractor={item => item.id.toString()}
-                renderItem={({ item }) => (
-                  <TouchableOpacity
-                    style={[
-                      styles.item,
-                      PlatformselectedItems.some(
-                        PlatformselectedItem => PlatformselectedItem.id === item.id,
-                      ) && styles.selected,
-                    ]}
-                    onPress={() => PlatformhandleSelect(item)}
-                  >
-                    <Text>{item.name}</Text>
-                  </TouchableOpacity>
-                )}
-              />
-            </View>
-          )}
 
-          {/* Profession Search Box */}
-          <View style={styles.searchBox}>
-            <ImageBackground
-              style={styles.inputContainernew}
-              source={Images.Medium_B_User_Profile}
-              resizeMode="stretch"
-            >
-              <TextInput
-                onChangeText={searchProfessionData}
-                value={professionSearchValue}
-                placeholder="Search Your Profession..."
-                placeholderTextColor="gray"
-                style={styles.input}
-              />
-            </ImageBackground>
+            <Image source={{ uri: item.countryLogo }} style={styles.countryLogoOne} />
+            <TouchableOpacity onPress={() => handleRemove(item)} style={styles.removeButton}>
+              <Feather name='x' size={15} color={theme.color} />
+            </TouchableOpacity>
           </View>
-
-          {/* Profession List */}
-          {professionSearchValue.length > 0 && (
-            <View style={styles.dataBox}>
-              <FlatList
-                data={professionData}
-                keyExtractor={item => item.value.toString()}
-                renderItem={({ item }) => (
-                  <TouchableOpacity
-                    style={[
-                      styles.item,
-                      professionSelectedItems.some(
-                        selectedItem => selectedItem.value === item.value,
-                      ) && styles.selected,
-                    ]}
-                    onPress={() => handleProfessionSelect(item)}
-                  >
-                    <Text>{item.label}</Text>
-                  </TouchableOpacity>
-                )}
-              />
-            </View>
-          )}
-
-          {/* Selected Professions */}
-          <View style={styles.selectedItemsContainer}>
-            {professionSelectedItems.map(item => (
-              <View key={item.value} style={styles.selectedItem}>
-                <Text>{item.label}</Text>
-                <TouchableOpacity
-                  onPress={() => handleProfessionRemove(item)}
-                  style={styles.removeButton}
-                >
-                  <Text style={styles.removeButtonText}>X</Text>
-                </TouchableOpacity>
-              </View>
-            ))}
-          </View>
-
-          {/* Sub-Profession Search Box */}
-          <View style={styles.searchBox}>
-            <ImageBackground
-              style={styles.inputContainernew}
-              source={Images.Medium_B_User_Profile}
-              resizeMode="stretch"
-            >
-              <TextInput
-                onChangeText={subProfessionSearchText}
-                value={subProfessionSearchValue}
-                placeholder="Search Your SubProfession..."
-                placeholderTextColor="gray"
-                style={styles.input}
-                editable={professionSelectedItems.length > 0} // Only editable if a profession is selected
-              />
-            </ImageBackground>
-          </View>
-
-          {/* Sub-Profession List */}
-          <View style={styles.dataBox}>
+        ))}
+        {showSearchBox && (
+          <View style={[styles.dataBox, { backgroundColor: theme.backgroundColorSecondary }]}>
             <FlatList
-              data={subProfessionData}
-              keyExtractor={item => item.value.toString()}
+              data={data}
+              keyExtractor={item => item.id.toString()}
               renderItem={({ item }) => (
                 <TouchableOpacity
                   style={[
                     styles.item,
-                    subProfessionSelectedItems.some(
-                      selectedItem => selectedItem.value === item.value,
-                    ) && styles.selected,
+                    selectedItems.some(selectedItem => selectedItem.id === item.id) && styles.selected,
                   ]}
-                  onPress={() => handleSubProfessionSelect(item)}
+                  onPress={() => handleSelect(item)}
                 >
-                  <Text>{item.label}</Text>
+                  <Text style={styles.code}>{item.code}</Text>
+                  <Image source={{ uri: item.logo }} style={styles.logo} />
+                  <Text style={styles.itemText}>{item.name}</Text>
+                  <Image source={{ uri: item.countryLogo }} style={styles.countryLogo} />
                 </TouchableOpacity>
               )}
             />
           </View>
+        )}
+      </View>
 
-          {/* Selected Sub-Professions */}
-          <View style={styles.selectedItemsContainer}>
-            {subProfessionSelectedItems.map(item => (
-              <View key={item.value} style={styles.selectedItem}>
-                <Text>{item.label}</Text>
+
+      {/* Platform Search */}
+      <View style={styles.searchBox}>
+        <TextInput
+          onChangeText={PlatformsearchText}
+          value={PlatformsearchValue}
+          placeholder="Search Your Platform..."
+          placeholderTextColor={theme.color}
+          style={styles.input}
+        />
+      </View>
+
+      <View style={styles.selectedItemsContainer}>
+        {PlatformselectedItems.map(item => (
+          <View key={item.id} style={[styles.selectedItem, { backgroundColor: theme.backgroundColorSecondary, marginBottom: 10 }]} >
+            <Text style={[styles.selectedItemText, { paddingVertical: 10 }]}>{item.name}</Text>
+            <TouchableOpacity onPress={() => PlatformhandleRemove(item)} style={styles.removeButton}>
+              <Feather name='x' size={15} color={theme.color} />
+            </TouchableOpacity>
+          </View>
+        ))}
+        {PlatformshowFullList && (
+          <View style={[styles.dataBox, { backgroundColor: theme.backgroundColorSecondary }]}>
+            <FlatList
+              data={Platformdata}
+              keyExtractor={item => item.id.toString()}
+              renderItem={({ item }) => (
                 <TouchableOpacity
-                  onPress={() => handleSubProfessionRemove(item)}
-                  style={styles.removeButton}
+                  style={[
+                    styles.item,
+                    PlatformselectedItems.some(PlatformselectedItem => PlatformselectedItem.id === item.id) &&
+                    styles.selected,
+                  ]}
+                  onPress={() => PlatformhandleSelect(item)}
                 >
-                  <Text style={styles.removeButtonText}>X</Text>
+                  <Text style={styles.itemText}>{item.name}</Text>
                 </TouchableOpacity>
-              </View>
-            ))}
+              )}
+            />
           </View>
+        )}
+      </View>
 
-          <View style={{ flexDirection: 'row', columnGap: responsiveWidth(18) }}>
-            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-              <Text style={{ color: 'white', fontWeight: 'bold', fontSize: responsiveFontSize(2) }}>
-                Back
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={handlepressNav} style={styles.nextButton}>
-              <Text style={{ color: 'white', fontWeight: 'bold', fontSize: responsiveFontSize(2) }}>
-                Confirm
-              </Text>
+
+      {/* Profession Search */}
+      <View style={styles.searchBox}>
+        <TextInput
+          onChangeText={searchProfessionData}
+          value={professionSearchValue}
+          placeholder="Search Your Profession..."
+          placeholderTextColor={theme.color}
+          style={styles.input}
+        />
+      </View>
+
+      <View style={styles.selectedItemsContainer}>
+        {professionSelectedItems.map(item => (
+          <View key={item.id} style={[styles.selectedItem, { backgroundColor: theme.backgroundColorSecondary, marginBottom: 10 }]} >
+            <Text style={[styles.selectedItemText, { paddingVertical: 10 }]} >{item.label}</Text>
+            <TouchableOpacity onPress={() => handleProfessionRemove(item)} style={styles.removeButton}>
+              <Feather name='x' size={15} color={theme.color} />
             </TouchableOpacity>
           </View>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        ))}
+        {professionSearchValue.length > 0 && (
+          <View style={[styles.dataBox, { backgroundColor: theme.backgroundColorSecondary }]}>
+            <FlatList
+              data={professionData}
+              keyExtractor={item => item?.id?.toString()}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={[
+                    styles.item,
+                    professionSelectedItems.some(p => p.id === item.id) && styles.selected,
+                  ]}
+                  onPress={() => handleProfessionSelect(item)}
+                >
+                  <Text style={styles.itemText}>{item.label}</Text>
+                </TouchableOpacity>
+              )}
+            />
+
+          </View>
+        )}
+      </View>
+
+      {/* Sub-Profession Search */}
+      <View style={styles.searchBox}>
+        <TextInput
+          onChangeText={subProfessionSearchText}
+          value={subProfessionSearchValue}
+          placeholder="Search Your Subprofession..."
+          placeholderTextColor={theme.color}
+          style={styles.input}
+          editable={professionSelectedItems.length > 0}
+        />
+      </View>
+
+
+
+      <View style={styles.selectedItemsContainer}>
+        {subProfessionSelectedItems.map(item => (
+          <View key={item.value} style={[styles.selectedItem, { backgroundColor: theme.backgroundColorSecondary, marginBottom: 10 }]} >
+            <Text style={[styles.selectedItemText, { paddingVertical: 10 }]} >{item.label}</Text>
+            <TouchableOpacity onPress={() => handleSubProfessionRemove(item)} style={styles.removeButton}>
+              <Feather name='x' size={15} color={theme.color} />
+            </TouchableOpacity>
+          </View>
+        ))}
+        {showSubProfessionDropdown &&
+          <View style={[styles.dataBox, { backgroundColor: theme.backgroundColorSecondary }]}>
+            <FlatList
+              data={subProfessionData}
+              keyExtractor={item => item.id.toString()}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={[
+                    styles.item,
+                    subProfessionSelectedItems.some(p => p.id === item.id) && styles.selected,
+                  ]}
+                  onPress={() => handleSubProfessionSelect(item)}
+                >
+                  <Text style={styles.itemText}>{item.label}</Text>
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+        }
+      </View>
+
+      {/* Action Buttons */}
+      <View style={styles.actionButtonContainer}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.actionButton, { backgroundColor: "red" }]}>
+          <Feather name='arrow-left' size={20} color="white" />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={handlepressNav} style={styles.actionButton}>
+          <Text style={styles.actioButtonText}>
+            Confirm
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: responsiveHeight(5),
-    paddingHorizontal: 20,
-    paddingTop: 20,
+    paddingHorizontal: 12
   },
-  searchBox: {
-    width: '100%',
-    marginBottom: 10,
-    padding: 5,
-    // right:responsiveWidth(16)
+  ScrollView: {
+    flexGrow: 1,
+    paddingBottom: 20 // Add some bottom padding
   },
-
-  inputContainernew: {
-    width: '100%',
-    marginBottom: 10,
-    padding: 5,
-    height: responsiveHeight(8),
+  mainLogo: {
+    width: "100%",
+    height: 200,
+  },
+  userTypeText: {
+    color: "#00a2e8",
+    fontSize: 18,
+    fontWeight: "700",
+    alignSelf: "flex-end"
   },
   input: {
+    width: '100%',
+    padding: 8,
     borderColor: '#ccc',
-    padding: 10,
-    top: responsiveHeight(0.6),
-    color: 'black',
-  },
-  dataBox: {
-    width: '80%',
     borderWidth: 1,
-    borderColor: '#ccc',
-    padding: 10,
-    maxHeight: 200,
-    overflow: 'scroll',
-  },
+    marginVertical: 8,
+    borderRadius: 8,
+    marginTop: 20
 
-  selectedItemsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginBottom: 10,
-    justifyContent: 'center',
   },
   selectedItem: {
-    backgroundColor: 'lightblue',
-    padding: 10,
-    margin: 5,
-    borderRadius: 20, // Rounded corners
-    flexDirection: 'row',
-    alignItems: 'center', // Align text and X button vertically
-  },
-  removeButton: {
-    marginLeft: 10,
-    backgroundColor: 'red',
+    flexDirection: "row",
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 8,
     borderRadius: 10,
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-  },
-  removeButtonText: {
-    color: 'white',
-    fontWeight: 'bold',
+    gap: 12
   },
   selectedItemLogo: {
     width: 40,
     height: 40,
-    marginRight: 10,
-    borderRadius: 20, // Rounded logo
+    backgroundColor: 'white'
   },
 
+  dataBox: {
+    maxHeight: 250,
+    borderRadius: 10,
+    padding: 8,
+    position: 'absolute',
+    width: "100%",
+    zIndex: 999
+  },
   item: {
-    padding: 5,
-    borderBottomColor: '#ccc',
-    borderBottomWidth: 1,
-    flexDirection: 'row', // Add flexDirection to align logo and text
-    alignItems: 'center', // Center align logo and text vertically
+    flexDirection: "row",
+    gap: 10,
+    padding: 6,
+    borderRadius: 10,
   },
-  logo: {
-    width: 40, // Width of the logo image
-    height: 20, // Height of the logo image
-    marginRight: 10, // Space between the logo and the text
+
+  actionButton: {
+    backgroundColor: "#00a2e8",
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 8,
   },
-  countryLogo: {
-    width: 40, // Country logo smaller than industry logo
-    height: 40, // Country logo height
-    borderRadius: 2, // Make the country logo circular
-    marginLeft: 'auto', // Align to the right side
+  actionButtonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 30
   },
-  countryLogoOne: {
-    width: 20, // Country logo smaller than industry logo
-    height: 20, // Country logo height
-    borderRadius: 2, // Make the country logo circular
-    marginLeft: 3, // Align to the right side
+  actioButtonText: {
+    fontWeight: "700",
+    fontSize: 17,
+    color: 'white'
   },
-  code: {
-    fontSize: 12, // Adjust as per your design
-    fontWeight: 'bold',
-    marginRight: 10, // Space between the code and the logo
-    position: 'absolute',
-    top: responsiveHeight(4),
-    left: responsiveWidth(4),
-    color: 'white',
-    backgroundColor: 'blue',
-    borderRadius: responsiveHeight(0.4),
-  },
-  codeone: {
-    fontSize: 12, // Adjust as per your design
-    fontWeight: 'bold',
-    marginRight: 10, // Space between the code and the logo
-    position: 'absolute',
-    top: responsiveHeight(4),
-    left: responsiveWidth(5.3),
-    color: 'white',
-    backgroundColor: 'blue',
-    borderRadius: responsiveHeight(0.4),
-  },
-  itemText: {
-    flex: 1, // Take up remaininhg space between logos
-  },
-  selected: {
-    backgroundColor: 'lightblue',
-  },
-  backButton: {
-    backgroundColor: 'black',
-    // padding: responsiveWidth(2.5),
-    borderRadius: responsiveWidth(2),
-    justifyContent: 'center',
-    alignItems: 'center',
-    // alignSelf: 'center',
-    height: responsiveHeight(6),
-    width: responsiveWidth(30),
-    borderWidth: responsiveWidth(0.6),
-    borderColor: 'black',
-  },
-  nextButton: {
-    backgroundColor: '#616161',
-    // padding: responsiveWidth(2.5),
-    borderRadius: responsiveWidth(2),
-    justifyContent: 'center',
-    alignItems: 'center',
-    // alignSelf: 'center',
-    height: responsiveHeight(6),
-    width: responsiveWidth(30),
-    //bottom: responsiveHeight(1.5)
-    borderWidth: responsiveWidth(0.6),
-    borderColor: 'black',
-  },
+  selectedItemsContainer: {
+    position: "relative"
+  }
 });
 
 export default IndustryUpdateOne;
-
-// import React, { useState } from 'react';
-// import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, ImageBackground, ScrollView } from 'react-native';
-// import { responsiveHeight } from 'react-native-responsive-dimensions';
-
-// const Industry_S_One = () => {
-//   const initialData = [
-//     { id: 1, name: 'TOLLYWOOD' },
-//     { id: 2, name: 'BHOJIWOOD' },
-//     { id: 3, name: 'KANADAGA' },
-//     // ... (other items)
-//   ];
-
-//   const PlatformData = [
-//     { id: 1, name: 'MOVIES' },
-//     { id: 2, name: 'TV DRAMA SHOWS' },
-//     { id: 3, name: 'WEB SERIES' },
-//     { id: 4, name: 'DOCUMENTARIES' },
-//     { id: 5, name: 'NEWS REPORTER' },
-//     { id: 6, name: 'ADS INDUSTRY' },
-//     { id: 7, name: 'MODELING INDUSTRY' },
-//   ];
-
-//   const [data, setData] = useState(initialData);
-//   const [searchValue, setSearchValue] = useState('');
-//   const [showSearchBox, setShowSearchBox] = useState(false);
-//   const [selectedItems, setSelectedItems] = useState([]);
-
-//   const [Platformdata, setPlatformData] = useState(PlatformData);
-//   const [PlatformsearchValue, setPlatformSearchValue] = useState('');
-//   const [PlatformshowFullList, setPlatformShowFullList] = useState(false);
-//   const [PlatformselectedItems, setPlatformSelectedItems] = useState([]);
-
-//   const searchText = (text) => {
-//     let filteredData = initialData.filter((item) => {
-//       return item.name.toLowerCase().includes(text.toLowerCase());
-//     });
-
-//     if (!text || text === '' || filteredData.length === 0) {
-//       setShowSearchBox(false);
-//       setData(initialData);
-//     } else {
-//       setShowSearchBox(true);
-//       setData(filteredData);
-//     }
-//     setSearchValue(text);
-//   };
-
-//   const handleSelect = (item) => {
-//     const isSelected = selectedItems.some(selectedItem => selectedItem.id === item.id);
-//     if (!isSelected) {
-//       setSelectedItems([...selectedItems, item]);
-//     } else {
-//       setSelectedItems(selectedItems.filter(selectedItem => selectedItem.id !== item.id));
-//     }
-//   };
-
-//   const handleRemove = (item) => {
-//     setSelectedItems(selectedItems.filter(selectedItem => selectedItem.id !== item.id));
-//   };
-
-//   const PlatformsearchText = (text) => {
-//     let filteredData = PlatformData.filter((item) => {
-//       return item.name.toLowerCase().includes(text.toLowerCase());
-//     });
-
-//     setPlatformShowFullList(true);
-//     if (!text || text === '' || filteredData.length === 0) {
-//       setPlatformData(PlatformData);
-//     } else {
-//       setPlatformData(filteredData);
-//     }
-//     setPlatformSearchValue(text);
-//   };
-
-//   const PlatformhandleSelect = (item) => {
-//     const isSelected = PlatformselectedItems.some(selectedItem => selectedItem.id === item.id);
-//     if (!isSelected) {
-//       setPlatformSelectedItems([...PlatformselectedItems, item]);
-//     } else {
-//       setPlatformSelectedItems(PlatformselectedItems.filter(selectedItem => selectedItem.id !== item.id));
-//     }
-//   };
-
-//   const PlatformhandleRemove = (item) => {
-//     setPlatformSelectedItems(PlatformselectedItems.filter(selectedItem => selectedItem.id !== item.id));
-//   };
-
-//   return (
-//     <ScrollView>
-//       <View style={styles.searchBox}>
-//         <ImageBackground
-//           style={styles.inputContainernew}
-//           source={Images.Medium_B_User_Profile}
-//           resizeMode="stretch"
-//         >
-//           <TextInput
-//             onChangeText={searchText}
-//             value={searchValue}
-//             placeholder='Search Your Industries...'
-//             style={styles.input}
-//           />
-//         </ImageBackground>
-//       </View>
-
-//       <View style={styles.selectedItemsContainer}>
-//         {selectedItems.map(item => (
-//           <View key={item.id} style={styles.selectedItem}>
-//             <Text>{item.name}</Text>
-//             <TouchableOpacity onPress={() => handleRemove(item)} style={styles.removeButton}>
-//               <Text style={styles.removeButtonText}>X</Text>
-//             </TouchableOpacity>
-//           </View>
-//         ))}
-//       </View>
-
-//       {showSearchBox && (
-//         <View style={styles.dataBox}>
-//           <FlatList
-//             data={data}
-//             keyExtractor={(item) => item.id.toString()}
-//             renderItem={({ item }) => (
-//               <TouchableOpacity
-//                 style={[styles.item, selectedItems.some(selectedItem => selectedItem.id === item.id) && styles.selected]}
-//                 onPress={() => handleSelect(item)}
-//               >
-//                 <Text>{item.name}</Text>
-//               </TouchableOpacity>
-//             )}
-//           />
-//         </View>
-//       )}
-
-//       <View style={styles.searchBox}>
-//         <ImageBackground
-//           style={styles.inputContainernew}
-//           source={Images.Medium_B_User_Profile}
-//           resizeMode="stretch"
-//         >
-//           <TextInput
-//             onChangeText={PlatformsearchText}
-//             value={PlatformsearchValue}
-//             placeholder='Search Your Platform...'
-//             style={styles.input}
-//           />
-//         </ImageBackground>
-//       </View>
-
-//       {PlatformshowFullList && (
-//         <ScrollView style={styles.dataBox2}>
-//           <FlatList
-//             data={Platformdata}
-//             keyExtractor={(item) => item.id.toString()}
-//             renderItem={({ item }) => (
-//               <TouchableOpacity
-//                 style={[
-//                   styles.item,
-//                   PlatformselectedItems.some((selectedItem) => selectedItem.id === item.id) && styles.selectedItem,
-//                 ]}
-//                 onPress={() => PlatformhandleSelect(item)}
-//               >
-//                 <Text>{item.name}</Text>
-//               </TouchableOpacity>
-//             )}
-//           />
-//         </ScrollView>
-//       )}
-
-//       {PlatformselectedItems.length > 0 && (
-//         <View style={styles.selectedItemsContainer}>
-//           {PlatformselectedItems.map((item) => (
-//             <TouchableOpacity key={item.id} onPress={() => PlatformhandleRemove(item)} style={styles.selectedItem}>
-//               <Text>{item.name}</Text>
-//             </TouchableOpacity>
-//           ))}
-//         </View>
-//       )}
-//     </ScrollView>
-//   );
-// };
-
-// const styles = StyleSheet.create({
-//   searchBox: {
-//     width: '100%',
-//     marginBottom: 10,
-//     padding: 5,
-//   },
-//   inputContainernew: {
-//     width: '100%',
-//     marginBottom: 10,
-//     padding: 5,
-//     height: responsiveHeight(8),
-//   },
-//   input: {
-//     borderColor: '#ccc',
-//     padding: 10,
-//     top: responsiveHeight(0.6),
-//   },
-//   selectedItemsContainer: {
-//     flexDirection: 'row',
-//     flexWrap: 'wrap',
-//     marginBottom: 10,
-//     justifyContent: 'center',
-//   },
-//   selectedItem: {
-//     backgroundColor: 'lightblue',
-//     padding: 10,
-//     margin: 5,
-//     borderRadius: 20,
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//   },
-//   removeButton: {
-//     marginLeft: 10,
-//     backgroundColor: 'red',
-//     borderRadius: 10,
-//     paddingHorizontal: 5,
-//     paddingVertical: 2,
-//   },
-//   removeButtonText: {
-//     color: 'white',
-//     fontWeight: 'bold',
-//   },
-//   dataBox: {
-//     width: '80%',
-//     borderWidth: 1,
-//     borderColor: '#ccc',
-//     padding: 10,
-//     maxHeight: 200,
-//     overflow: 'scroll',
-//   },
-//   dataBox2: {
-//     width: '80%',
-//     borderWidth: 1,
-//     borderColor: '#ccc',
-//     padding: 10,
-//     maxHeight: 200,
-//     overflow: 'scroll',
-//   },
-//   item: {
-//     padding: 5,
-//     borderBottomColor: '#ccc',
-//     borderBottomWidth: 1,
-//   },
-//   selected: {
-//     backgroundColor: 'lightblue',
-//   },
-// });
-
-// export default Industry_S_One;

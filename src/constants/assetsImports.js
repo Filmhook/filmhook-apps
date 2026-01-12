@@ -1,4 +1,3 @@
-import Entypo from '@react-native-vector-icons/entypo';
 
 export const Images = {
   see_morelight: require('./../assets/see_morelight.png'),
@@ -101,11 +100,7 @@ export const Images = {
   camera_icon: require('./../assets/camera_icon.png'),
   livelight: require('./../assets/livelight.png'),
   promotelight: require('./../assets/promotelight.png'),
-  linklight: <Entypo
-    name="link"
-    size={30}
-    color="#00a2e8"
-  />,
+  linklight: require('../assets/link_light.png'),
   sync: require('./../assets/sync.png'),
   user: require('./../assets/user.png'),
   down: require('./../assets/down.png'),

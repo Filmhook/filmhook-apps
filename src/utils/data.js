@@ -474,3 +474,71 @@ export const promoteObjectives = [
       'An Individual = A single person acting independently, not representing a company or partnership.',
   },
 ];
+
+
+export const skinToneOptions = [
+  'Asian Skin Color',
+  'Arab Skin Color',
+  'Black Skin Color',
+  'Latine Skin Color',
+  'Indian Skin Color',
+  'White Skin Color',
+  'Other Mixed Skin Color',
+];
+
+
+
+export const hairColorOptions = [
+  'Blonde',
+  'Black',
+  'Brunette',
+  'Red',
+  'White',
+  'Gold',
+  'Silver',
+  'Brown',
+  'Purple',
+  'Blue',
+  'Other',
+];
+
+
+export const RELIGIONS = [
+  'Christianity',
+  'Islam',
+  'Hinduism',
+  'Buddhism',
+  'Sikhism',
+  'Judaism',
+  'Jainism',
+  'Atheist',
+  'Agnostic',
+  'Shinto',
+  "Baha'i Faith",
+  'Zoroastrianism',
+  'Taoism',
+  'Confucianism',
+  'Yoruba Religion',
+  'Spiritism',
+  'Mu-ism',
+  'Cheondoism',
+  'Hoahaoism',
+  'Caodaism',
+  'Tenriism',
+  'Druze',
+  'Spiritual but not Religious',
+  'Other',
+];
+
+export const MARITAL_OPTIONS = [
+  'Single',
+  'In a relationship',
+  'Engaged',
+  'Married',
+  'In a civil union',
+  'Live-in together',
+  'Relationship with openness',
+  'Separated',
+  'Divorced',
+  'Widowed',
+];

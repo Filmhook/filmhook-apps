@@ -859,7 +859,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     return (
       <FontAwesome
         name={isLiked ? "thumbs-up" : "thumbs-o-up"}
-        size={30}
+        size={28}
         color="#00a2e8"
       />
     );
@@ -878,6 +878,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const navigateToUserProfile = async (item) => {
     try {
+      console.log(item, "------debug log---------")
       navigation.navigate('ProfileRoot', {
         userId: item.userId,
         userName: item.userName,
@@ -1143,7 +1144,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 <TouchableOpacity onPress={() => onCommentPress(item.id)} style={styles.buttonContent} >
                   <FontAwesome
                     name="comment"
-                    size={30}
+                    size={28}
                     color="#00a2e8"
                   />
                 </TouchableOpacity>
@@ -1156,10 +1157,11 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   onPress={() => handleShareOption(item)}
                   style={styles.buttonContent}
                 >
-                  <Feather
-                    name="share"
-                    size={30}
+                  <Ionicons
+                    name="share-outline"
+                    size={28}
                     color="#00a2e8"
+                    style={[styles.icon, { transform: [{ rotate: '90deg' }] }]}
                   />
                 </TouchableOpacity>
               </View>
@@ -1496,11 +1498,10 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
   },
   divider: {
-    borderBottomWidth: 10,
-    borderBottomColor: '#D7D7D7',
+    borderBottomWidth: 4,
+    borderBottomColor: '#f5f5f5',
     marginVertical: 5,
   },
-
   imageViewer: {
     width: width,
     height: height,
@@ -1572,7 +1573,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: "center",
-    paddingVertical: 8
+    paddingTop: 3
   },
 
   roundProImg: {

@@ -1,19 +1,15 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
+import Feather from '@react-native-vector-icons/feather';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import {
   Alert,
   FlatList,
-  Image,
   Modal,
   ScrollView,
   StyleSheet,
   Switch,
-  Text,
-  TextInput,
-  ToastAndroid,
-  TouchableOpacity,
-  View
+  ToastAndroid
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -21,13 +17,10 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import { Images } from '../../constants/assetsImports';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
-
-// if (Platform.OS === 'android') {
-//   UIManager.setLayoutAnimationEnabledExperimental &&
-//     UIManager.setLayoutAnimationEnabledExperimental(true);
-// }
 
 const ProfessionAtIndustry = ({ userId }) => {
   const [companyName, setCompanyName] = useState('');
@@ -46,6 +39,8 @@ const ProfessionAtIndustry = ({ userId }) => {
   const [editingItem, setEditingItem] = useState(null);
   const [isEditMode, setIsEditMode] = useState(false);
 
+  const theme = useContext(ThemeContext);
+
   const formatDate = date => {
     const day = String(date.getDate()).padStart(2, '0');
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -60,7 +55,6 @@ const ProfessionAtIndustry = ({ userId }) => {
     return `${year}-${month}-${day}`;
   };
 
-  // Add this function to populate form when editing
   const initializeForm = (item = null) => {
     if (item) {
       setCompanyName(item.companyName);
@@ -72,7 +66,6 @@ const ProfessionAtIndustry = ({ userId }) => {
       setEditingItem(item);
       setIsEditMode(true);
     } else {
-      // Reset form for new entry
       setCompanyName('');
       setDesignation('');
       setCompanyLocation('');
@@ -85,7 +78,6 @@ const ProfessionAtIndustry = ({ userId }) => {
     setShowForm(true);
   };
 
-  // Fetch work experiences
   const fetchWorkExperiences = useCallback(async () => {
     setLoading(true);
     try {
@@ -136,7 +128,7 @@ const ProfessionAtIndustry = ({ userId }) => {
   const confirmDelete = async id => {
     setLoading(true);
     try {
-      const response = await privateAPI.delete(`/api/user-work-experience/delete/${id}`);
+      await privateAPI.delete(`/api/user-work-experience/delete/${id}`);
       ToastAndroid.show('Experience deleted successfully!', ToastAndroid.SHORT);
       fetchWorkExperiences();
     } catch (error) {
@@ -171,11 +163,11 @@ const ProfessionAtIndustry = ({ userId }) => {
       startDate: formatDateForAPI(startDate),
       endDate: currentlyWorking ? null : formatDateForAPI(endDate),
       currentlyWorking: currentlyWorking,
-      userId: parseInt(userId) || Number(userId),
+      userId: parseInt(userId, 10) || Number(userId),
     };
 
     if (isEditMode && editingItem) {
-      requestData.id = parseInt(editingItem.id);
+      requestData.id = parseInt(editingItem.id, 10);
     }
 
     try {
@@ -195,11 +187,8 @@ const ProfessionAtIndustry = ({ userId }) => {
           ? 'Experience updated successfully!'
           : 'Experience added successfully!';
         ToastAndroid.show(message, ToastAndroid.LONG);
-
-        // Reset form
         initializeForm();
         setShowForm(false);
-        // Refresh the list
         fetchWorkExperiences();
       }
     } catch (error) {
@@ -223,7 +212,7 @@ const ProfessionAtIndustry = ({ userId }) => {
           <MaterialDesignIcons
             name="domain"
             size={22}
-            color="#1a73e8"
+            color={theme.color}
             style={styles.companyIcon}
           />
           <Text style={styles.companyName}>{item.companyName}</Text>
@@ -237,7 +226,7 @@ const ProfessionAtIndustry = ({ userId }) => {
           {ownerId && (
             <View style={styles.actionButtons}>
               <TouchableOpacity style={styles.editButton} onPress={() => initializeForm(item)}>
-                <MaterialDesignIcons name="pencil" size={18} color="#1a73e8" />
+                <MaterialDesignIcons name="pencil" size={18} color={theme.color} />
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.deleteButton} onPress={() => handleDelete(item)}>
@@ -248,20 +237,19 @@ const ProfessionAtIndustry = ({ userId }) => {
         </View>
       </View>
 
-      {/* Rest of the card content remains the same */}
       <View style={styles.experienceDetails}>
         <View style={styles.detailRow}>
-          <MaterialDesignIcons name="briefcase" size={16} color="#5f6368" />
+          <MaterialDesignIcons name="briefcase" size={16} color={theme.color} />
           <Text style={styles.designation}>{item.designation}</Text>
         </View>
 
         <View style={styles.detailRow}>
-          <MaterialDesignIcons name="map-marker" size={16} color="#5f6368" />
+          <MaterialDesignIcons name="map-marker" size={16} color={theme.color} />
           <Text style={styles.location}>{item.companyLocation}</Text>
         </View>
 
         <View style={styles.detailRow}>
-          <MaterialDesignIcons name="calendar-range" size={16} color="#5f6368" />
+          <MaterialDesignIcons name="calendar-range" size={16} color={theme.color} />
           <Text style={styles.dates}>
             {formatDate(new Date(item.startDate))} to{' '}
             {item.currentlyWorking ? 'Present' : formatDate(new Date(item.endDate))}
@@ -273,23 +261,21 @@ const ProfessionAtIndustry = ({ userId }) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.bio_title}>
+      <View style={[styles.bio_title, { backgroundColor: theme.backgroundColorSecondary }]}>
         <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleModal}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={[globals.fdRow, globals.align_center, globals.gap_10]} themed={false}>
             <MaterialDesignIcons
               name="office-building"
               size={20}
-              color="#000"
-              style={{ marginRight: 9 }}
+              color={theme.color}
             />
             <Text style={styles.bio_title_text}>PROFESSION OUT OF INDUSTRY</Text>
           </View>
-          <View style={styles.downArrowContainer}>
-            <Image
-              source={Images.down_arrow}
-              style={[styles.downArrow, { transform: [{ rotate: '-90deg' }] }]}
-            />
-          </View>
+          <Feather
+            name="chevron-right"
+            size={22}
+            color={theme.color}
+          />
         </TouchableOpacity>
       </View>
 
@@ -304,7 +290,7 @@ const ProfessionAtIndustry = ({ userId }) => {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Work Experience</Text>
               <TouchableOpacity onPress={() => setModalVisible(false)} style={styles.closeButton}>
-                <MaterialDesignIcons name="close" size={26} color="#5f6368" />
+                <MaterialDesignIcons name="close" size={26} color={theme.color} />
               </TouchableOpacity>
             </View>
 
@@ -353,13 +339,13 @@ const ProfessionAtIndustry = ({ userId }) => {
                     </View>
 
                     <View style={styles.dateRow}>
-                      <View style={[styles.inputGroup, { flex: 1, marginRight: 8 }]}>
+                      <View style={[styles.inputGroup, styles.date]}>
                         <Text style={styles.label}>Start Date *</Text>
                         <TouchableOpacity
                           style={styles.dateBox}
                           onPress={() => setShowStartPicker(true)}
                         >
-                          <MaterialDesignIcons name="calendar" size={18} color="#1a73e8" />
+                          <MaterialDesignIcons name="calendar" size={18} color={theme.color} />
                           <Text style={styles.dateText}>{formatDate(startDate)}</Text>
                         </TouchableOpacity>
                         {showStartPicker && (
@@ -373,11 +359,12 @@ const ProfessionAtIndustry = ({ userId }) => {
                             }}
                             minimumDate={new Date(1900, 0, 1)}
                             maximumDate={new Date(2200, 11, 31)}
+                            textColor='red'
                           />
                         )}
                       </View>
 
-                      <View style={[styles.inputGroup, { flex: 1, marginLeft: 8 }]}>
+                      <View style={[styles.inputGroup, styles.date]}>
                         <Text style={styles.label}>End Date</Text>
                         {currentlyWorking ? (
                           <View style={styles.presentBox}>
@@ -389,7 +376,7 @@ const ProfessionAtIndustry = ({ userId }) => {
                               style={styles.dateBox}
                               onPress={() => setShowEndPicker(true)}
                             >
-                              <MaterialDesignIcons name="calendar" size={18} color="#1a73e8" />
+                              <MaterialDesignIcons name="calendar" size={18} color={theme.color} />
                               <Text style={styles.dateText}>{formatDate(endDate)}</Text>
                             </TouchableOpacity>
                             {showEndPicker && (
@@ -446,15 +433,15 @@ const ProfessionAtIndustry = ({ userId }) => {
                       onPress={() => (ownerId ? initializeForm() : null)}
                       style={styles.addButton}
                     >
-                      <MaterialDesignIcons name="plus" size={20} color="#fff" />
-                      <Text style={styles.addButtonText}>Add</Text>
+                      <MaterialDesignIcons name="plus" size={20} color="white" />
+                      <Text style={styles.addButtonText} themed={false}>Add</Text>
                     </TouchableOpacity>
                   )}
                 </View>
 
                 {loading ? (
                   <View style={styles.loadingContainer}>
-                    <MaterialDesignIcons name="loading" size={32} color="#1a73e8" />
+                    <MaterialDesignIcons name="loading" size={32} color={theme.color} />
                     <Text style={styles.loadingText}>Loading experiences...</Text>
                   </View>
                 ) : workExperiences.length > 0 ? (
@@ -469,7 +456,7 @@ const ProfessionAtIndustry = ({ userId }) => {
                   </View>
                 ) : (
                   <View style={styles.emptyContainer}>
-                    <MaterialDesignIcons name="briefcase-outline" size={64} color="#e0e0e0" />
+                    <MaterialDesignIcons name="briefcase-outline" size={64} color={theme.color} />
                     <Text style={styles.emptyTitle}>No Work Experience Yet</Text>
                     {ownerId && (
                       <Text style={styles.emptySubtitle}>
@@ -494,7 +481,6 @@ const styles = StyleSheet.create({
   bio_title: {
     width: '100%',
     flexDirection: 'row',
-    backgroundColor: '#d3d3d3',
     padding: responsiveWidth(2),
     borderRadius: 8,
   },
@@ -507,29 +493,18 @@ const styles = StyleSheet.create({
   bio_title_text: {
     fontWeight: 'bold',
     fontSize: 18,
-    color: 'black',
     fontFamily: 'Cochin',
     width: responsiveWidth(70),
     textAlign: 'left',
     right: 2,
   },
-  downArrowContainer: {
-    width: responsiveWidth(6),
-    height: responsiveHeight(4),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  downArrow: {
-    width: 20,
-    height: 20,
-  },
+
   modalContainer: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.6)',
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#f8f9fa',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     height: '95%',
@@ -541,7 +516,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(5),
     paddingVertical: responsiveHeight(2),
-    backgroundColor: '#fff',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderBottomWidth: 1,
@@ -550,7 +524,6 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: responsiveFontSize(2.6),
     fontWeight: '700',
-    color: '#202124',
   },
   closeButton: {
     padding: 4,
@@ -564,7 +537,6 @@ const styles = StyleSheet.create({
     marginBottom: responsiveHeight(3),
   },
   formCard: {
-    backgroundColor: '#fff',
     borderRadius: 16,
     padding: responsiveWidth(5),
     shadowColor: '#000',
@@ -576,7 +548,6 @@ const styles = StyleSheet.create({
   formTitle: {
     fontSize: responsiveFontSize(2.2),
     fontWeight: '700',
-    color: '#202124',
     marginBottom: responsiveHeight(2.5),
   },
   inputGroup: {
@@ -585,25 +556,21 @@ const styles = StyleSheet.create({
   label: {
     fontSize: responsiveFontSize(1.75),
     fontWeight: '600',
-    color: '#5f6368',
     marginBottom: responsiveHeight(0.8),
   },
   input: {
-    backgroundColor: '#f8f9fa',
     borderWidth: 1.5,
     borderColor: '#e8eaed',
     borderRadius: 10,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: responsiveFontSize(1.85),
-    color: '#202124',
   },
   dateRow: {
     flexDirection: 'row',
     marginBottom: responsiveHeight(2.2),
   },
   dateBox: {
-    backgroundColor: '#f8f9fa',
     borderColor: '#e8eaed',
     borderWidth: 1.5,
     borderRadius: 10,
@@ -615,11 +582,9 @@ const styles = StyleSheet.create({
   },
   dateText: {
     fontSize: responsiveFontSize(1.85),
-    color: '#202124',
     flex: 1,
   },
   presentBox: {
-    backgroundColor: '#e8f5e9',
     borderColor: '#4caf50',
     borderWidth: 1.5,
     borderRadius: 10,
@@ -637,14 +602,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: responsiveHeight(3),
-    backgroundColor: '#f8f9fa',
     padding: responsiveWidth(3),
     borderRadius: 10,
   },
   switchLabel: {
     fontSize: responsiveFontSize(1.85),
     marginLeft: 12,
-    color: '#202124',
     fontWeight: '500',
   },
   buttonRow: {
@@ -653,7 +616,6 @@ const styles = StyleSheet.create({
   },
   cancelButton: {
     flex: 1,
-    backgroundColor: '#fff',
     borderWidth: 2,
     borderColor: '#e8eaed',
     paddingVertical: responsiveHeight(1.8),
@@ -661,7 +623,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cancelButtonText: {
-    color: '#5f6368',
     fontSize: responsiveFontSize(1.9),
     fontWeight: '600',
   },
@@ -678,7 +639,6 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   submitButtonText: {
-    color: '#fff',
     fontSize: responsiveFontSize(1.9),
     fontWeight: '700',
   },
@@ -694,7 +654,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: responsiveFontSize(2.3),
     fontWeight: '700',
-    color: '#202124',
   },
   addButton: {
     flexDirection: 'row',
@@ -711,15 +670,14 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   addButtonText: {
-    color: '#fff',
     fontSize: responsiveFontSize(1.75),
     fontWeight: '700',
+    color: 'white'
   },
   listWrapper: {
     gap: responsiveHeight(1.5),
   },
   experienceCard: {
-    backgroundColor: '#fff',
     padding: responsiveWidth(4.5),
     borderRadius: 16,
     marginBottom: responsiveHeight(1.5),
@@ -748,11 +706,9 @@ const styles = StyleSheet.create({
   companyName: {
     fontSize: responsiveFontSize(2.1),
     fontWeight: '700',
-    color: '#202124',
     flex: 1,
   },
   currentBadge: {
-    backgroundColor: '#e8f5e9',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
@@ -777,15 +733,12 @@ const styles = StyleSheet.create({
   designation: {
     fontSize: responsiveFontSize(1.85),
     fontWeight: '600',
-    color: '#3c4043',
   },
   location: {
     fontSize: responsiveFontSize(1.75),
-    color: '#5f6368',
   },
   dates: {
     fontSize: responsiveFontSize(1.65),
-    color: '#80868b',
     fontStyle: 'italic',
   },
   loadingContainer: {
@@ -795,20 +748,17 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: responsiveHeight(2),
     fontSize: responsiveFontSize(1.8),
-    color: '#5f6368',
     fontWeight: '500',
   },
   emptyContainer: {
     alignItems: 'center',
     paddingVertical: responsiveHeight(8),
-    backgroundColor: '#fff',
     borderRadius: 16,
     marginTop: responsiveHeight(2),
   },
   emptyTitle: {
     fontSize: responsiveFontSize(2.2),
     fontWeight: '700',
-    color: '#202124',
     marginTop: responsiveHeight(2),
   },
   emptySubtitle: {
@@ -829,17 +779,16 @@ const styles = StyleSheet.create({
   editButton: {
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#f0f7ff',
     borderWidth: 1,
     borderColor: '#e3f2fd',
   },
   deleteButton: {
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#fff5f5',
     borderWidth: 1,
     borderColor: '#ffebee',
   },
+  date: { flex: 1, marginRight: 8 }
 });
 
 export default ProfessionAtIndustry;

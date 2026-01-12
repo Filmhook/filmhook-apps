@@ -9,6 +9,7 @@ import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AntDesign from '@react-native-vector-icons/ant-design';
 import Entypo from '@react-native-vector-icons/entypo';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -267,8 +268,8 @@ export default function StatusPost() {
             style={styles.buttonContainer}
 
           >
-            <Entypo
-              name="video-camera"
+            <MaterialDesignIcons
+              name="bullhorn"
               size={30}
               color="#00a2e8"
             />
@@ -282,11 +283,7 @@ export default function StatusPost() {
             style={styles.buttonContainer}
 
           >
-            <Entypo
-              name="link"
-              size={30}
-              color="#00a2e8"
-            />
+            <FastImage source={Images.linklight} style={{width: 50, height: 50}} />
             <Text style={styles.liveText}>
               {t('Link')}
             </Text>

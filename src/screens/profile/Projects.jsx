@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Image, TextInput, ScrollView, Modal } from 'react-native';
+import { useState } from 'react';
+import { Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { Images } from '../../constants/assetsImports';
 
@@ -30,7 +30,7 @@ export default function Profession_project() {
         setCurrentTitle('');
         setSelectedImages(prevImages => [
           ...prevImages,
-          { uri: imageUri, title: '' }, // Initialize with an empty title
+          { uri: imageUri, title: '' },
         ]);
       }
     });
@@ -56,42 +56,42 @@ export default function Profession_project() {
     const remainingImages = selectedImages.slice(maxInitialImages);
 
     return (
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginVertical: 10, marginLeft: 15 }}>
+      <View style={styles.renderContainer}>
         {displayImages.map((image, index) => (
-          <View key={index} style={{ margin: 5 }}>
+          <View key={index} style={styles.m5}>
             <Image
               source={{ uri: image.uri }}
-              style={{ width: 120, height: 180 }}
+              style={styles.image}
               resizeMode="contain"
             />
-            <Text style={{ marginTop: -5 }}>{image.title}</Text>
+            <Text style={styles.m_neg5}>{image.title}</Text>
           </View>
         ))}
         {selectedImages.length > maxInitialImages && !showAllImages && (
           <TouchableOpacity
-            style={{ alignSelf: 'flex-end', marginRight: 15, marginTop: 5 }}
+            style={styles.selectedImagesContainer}
             onPress={() => setShowAllImages(true)}
           >
-            <Text style={{ color: 'blue', fontWeight: 'bold', marginTop: 5 }}>See More</Text>
+            <Text style={styles.seeMore}>See More</Text>
           </TouchableOpacity>
         )}
         {showAllImages &&
           remainingImages.map((image, index) => (
-            <View key={maxInitialImages + index} style={{ margin: 5 }}>
+            <View key={maxInitialImages + index} style={styles.m5}>
               <Image
                 source={{ uri: image.uri }}
-                style={{ width: 120, height: 180 }}
+                style={styles.image}
                 resizeMode="contain"
               />
-              <Text style={{ marginTop: -5 }}>{image.title}</Text>
+              <Text style={styles.m_neg5}>{image.title}</Text>
             </View>
           ))}
         {showAllImages && (
           <TouchableOpacity
-            style={{ alignSelf: 'flex-end', marginRight: 15, marginTop: 5 }}
+            style={styles.selectedImagesContainer}
             onPress={() => setShowAllImages(false)}
           >
-            <Text style={{ color: 'blue', fontWeight: 'bold', marginTop: 5 }}>See Less</Text>
+            <Text style={styles.seeMore}>See Less</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -100,33 +100,18 @@ export default function Profession_project() {
   return (
     <ScrollView>
       <View>
-        <View>
-          <Text
-            style={{
-              fontSize: 25,
-              color: '#323232',
-              fontWeight: 'bold',
-              marginLeft: 10,
-              textDecorationLine: 'underline',
-            }}
-          >
+        <View style={styles.titleContainer}>
+          <Text style={styles.titleText}>
             Projects
           </Text>
         </View>
         <TouchableOpacity
           onPress={openImagePicker}
-          style={{
-            width: 130,
-            height: 150,
-            borderWidth: 1,
-            marginLeft: 20,
-            marginTop: 10,
-            backgroundColor: '#F5F5F5',
-          }}
+          style={styles.addProjectButton}
         >
           <Image
             source={Images.postlight}
-            style={{ width: 80, height: 80, alignSelf: 'center', top: 29 }}
+            style={styles.projectImage}
           />
         </TouchableOpacity>
         {renderImages()}
@@ -137,45 +122,25 @@ export default function Profession_project() {
         visible={modalVisible}
         onRequestClose={() => setModalVisible(false)}
       >
-        <View
-          style={{
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-          }}
-        >
-          <View
-            style={{
-              backgroundColor: 'white',
-              padding: 20,
-              borderRadius: 10,
-              elevation: 5,
-              width: '80%',
-            }}
-          >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
             {selectedImages[currentImageIndex]?.uri && (
               <Image
                 source={{ uri: selectedImages[currentImageIndex].uri }}
-                style={{ width: '100%', height: 200 }}
+                style={styles.modalImage}
               />
             )}
             <TextInput
               placeholder="Project's Title Goes Here..."
               value={currentTitle}
               onChangeText={text => setCurrentTitle(text)}
-              style={{ borderWidth: 1, borderRadius: 5, marginVertical: 10, padding: 5 }}
+              style={styles.titleInput}
             />
             <TouchableOpacity
               onPress={addImageWithTitle}
-              style={{
-                backgroundColor: 'blue',
-                borderRadius: 10,
-                padding: 10,
-                alignSelf: 'center',
-              }}
+              style={styles.addButton}
             >
-              <Text style={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>Add</Text>
+              <Text style={styles.addButtonText}>Add</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -183,3 +148,69 @@ export default function Profession_project() {
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  seeMore: { color: 'blue', fontWeight: 'bold', marginTop: 5 },
+  selectedImagesContainer: { alignSelf: 'flex-end', marginRight: 15, marginTop: 5 },
+  m_neg5: { marginTop: -5 },
+  image: { width: 120, height: 180 },
+  m5: { margin: 5 },
+  renderContainer: { flexDirection: 'row', flexWrap: 'wrap', marginVertical: 10, marginLeft: 15 },
+  titleContainer: {
+    marginLeft: 10,
+  },
+  titleText: {
+    fontSize: 25,
+    color: '#323232',
+    fontWeight: 'bold',
+    textDecorationLine: 'underline',
+  },
+  addProjectButton: {
+    width: 130,
+    height: 150,
+    borderWidth: 1,
+    marginLeft: 20,
+    marginTop: 10,
+    backgroundColor: '#F5F5F5',
+  },
+  projectImage: {
+    width: 80,
+    height: 80,
+    alignSelf: 'center',
+    top: 29,
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    padding: 20,
+    borderRadius: 10,
+    elevation: 5,
+    width: '80%',
+  },
+  modalImage: {
+    width: '100%',
+    height: 200,
+  },
+  titleInput: {
+    borderWidth: 1,
+    borderRadius: 5,
+    marginVertical: 10,
+    padding: 5,
+  },
+  addButton: {
+    backgroundColor: 'blue',
+    borderRadius: 10,
+    padding: 10,
+    alignSelf: 'center',
+  },
+  addButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+})

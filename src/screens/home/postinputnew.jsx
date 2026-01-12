@@ -33,7 +33,6 @@ const styles = StyleSheet.create({
     height: responsiveHeight(7),
     width: responsiveWidth(83),
     borderRadius: responsiveWidth(2),
-    backgroundColor: "white"
   },
 
   postNavigate: {
