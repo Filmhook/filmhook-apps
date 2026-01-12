@@ -132,8 +132,6 @@ const CreatAccount = () => {
         } else {
             setCountryError('');
         }
-
-
         if (!isError) {
             navigation.navigate('SignUpTwo', {
                 name,

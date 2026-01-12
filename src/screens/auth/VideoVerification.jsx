@@ -6,30 +6,30 @@ import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { Text, TouchableOpacity, View } from '../../components/themed';
-// import { Camera, useCameraDevice } from 'react-native-vision-camera';
+import { Camera, useCameraDevice } from 'react-native-vision-camera';
 
 
 const VideoVerificationScreen = ({ route }) => {
     const navigation = useNavigation();
     const [formData, setFormData] = useState(null);
-    // const [position, setPosition] = useState('back');
-    // const device = useCameraDevice(position);
+    const [position, setPosition] = useState('back');
+    const device = useCameraDevice(position);
     const cameraRef = useRef(null);
     const [recording, setRecording] = useState(false);
     const [paused, setPaused] = useState(false);
     const [recordSeconds, setRecordSeconds] = useState(0);
     const [showGuide, setShowGuide] = useState(false);
     const [recordState, setRecordState] = useState('idle');
-    // const [savedVideoData, setSavedVideoData] = useState(null);
+    const [savedVideoData, setSavedVideoData] = useState(null);
     const { email, password } = route?.params || {};
 
     const openGuide = () => setShowGuide(prev => !prev);
 
     useEffect(() => {
         (async () => {
-            // const cameraPermission = await Camera.requestCameraPermission();
-            // const micPermission = await Camera.requestMicrophonePermission();
-            // console.log('Permissions:', cameraPermission, micPermission);
+            const cameraPermission = await Camera.requestCameraPermission();
+            const micPermission = await Camera.requestMicrophonePermission();
+            console.log('Permissions:', cameraPermission, micPermission);
         })();
     }, []);
 
@@ -61,17 +61,17 @@ const VideoVerificationScreen = ({ route }) => {
         };
     }, [recording, paused]);
 
-    // if (device == null) {
-    //     return (
-    //         <View style={styles.noCameraBox}>
-    //             <Text>No camera device</Text>
-    //         </View>
-    //     );
-    // }
+    if (device == null) {
+        return (
+            <View style={styles.noCameraBox}>
+                <Text>No camera device</Text>
+            </View>
+        );
+    }
 
-    // const toggleCamera = () => {
-    //     setPosition(prev => (prev === 'back' ? 'front' : 'back'));
-    // };
+    const toggleCamera = () => {
+        setPosition(prev => (prev === 'back' ? 'front' : 'back'));
+    };
 
     const startVideoRecording = () => {
         if (!cameraRef.current) return;
@@ -138,14 +138,14 @@ const VideoVerificationScreen = ({ route }) => {
 
     return (
         <View style={styles.mainContainer}>
-            {/* <Camera
+           <Camera
                 ref={cameraRef}
                 style={[StyleSheet.absoluteFill]}
                 device={device}
                 isActive={true}
                 video={true}
                 audio={true}
-            /> */}
+            /> 
 
             {/* Top timer placeholder */}
             <View style={styles.timerContainer}>

@@ -1,6 +1,5 @@
-import { StyleSheet, Image, Alert, Platform } from 'react-native'
+import { StyleSheet, Image, Alert, Platform,KeyboardAvoidingView } from 'react-native'
 import React, { useState } from 'react'
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { Images } from '../../constants/assetsImports';
 import { Entypo } from '@react-native-vector-icons/entypo';
 import Video from 'react-native-video';
