@@ -16,17 +16,15 @@ import ChatScreenShootingLocation from '../legacy/Screens/ChatScreenShootingLoca
 import FollowersList from '../legacy/Screens/FollowersList.jsx';
 import FollowingList from '../legacy/Screens/FollowingList.jsx';
 import GetBookingList from '../legacy/Screens/GetBookingList.jsx';
-import AccountsTeamScreen from '../screens/auditions/AccountsTeam';
-import ApplyPage from '../screens/auditions/Applypage';
-import AssignedUsers from '../screens/auditions/AssignedUsers';
-import AudditionPostView from '../screens/auditions/AudditionPostView';
-import AuditionCart from '../screens/auditions/AuditionCart';
-import AuditionCompanyDetail from '../screens/auditions/AuditionCompanyDetail';
-import AuditionCompanyProfile from '../screens/auditions/AuditionCompanyProfile';
-import AuditionPayment from '../screens/auditions/AuditionPayment';
-import AuditionPostCard from '../screens/auditions/AuditionPostCard';
-import AuditionRoot from '../screens/auditions/AuditionRoot';
+import CountryPage from '../screens/allSearch/CountryPage.jsx';
+import FilmScreenModeling from '../screens/allSearch/FilmScreenModeling.jsx';
+import India from '../screens/allSearch/Industry.jsx';
+import IndustryScreen from '../screens/allSearch/IndustryScreen.jsx';
 import AuditionStatus from '../screens/auditions/AuditionStatus';
+import Accessibility from '../screens/allSearch/shootingLocation/Accessibility.jsx';
+import AuditionCompanyDetail from '../screens/auditions/AuditionCompanyDetail.jsx';
+import AgreeToListLocation from '../screens/allSearch/shootingLocation/AgreeToListLocation.jsx'
+import BookingScreen from '../screens/allSearch/shootingLocation/BookingScreen.jsx'
 import BillSummary from '../screens/auditions/BillSummary';
 import ChooseCountry from '../screens/auditions/ChooseCountry';
 import CompanyRegisterFormOne from '../screens/auditions/CompanyRegisterFormOne';
@@ -47,70 +45,28 @@ import ScreenTwo from '../screens/auditions/STwo';
 import Subcategory from '../screens/auditions/Subcategory';
 import ViewCart from '../screens/auditions/ViewCart';
 import ChatuserRoot from '../screens/chat/ChatUserRoot.jsx';
-import Accessibility from '../screens/marketplace/Accessibility';
-import AgreeToMarket from '../screens/marketplace/AgreeToMarket';
-import AnimalSingleSelectList from '../screens/marketplace/AnimalSingleSelectList';
-import BookingScreen from '../screens/marketplace/BookingScreen';
-import BookingUI from '../screens/marketplace/BookingUI';
-import BookingUI_outdoor from '../screens/marketplace/BookingUI_outdoor';
-import BusinessForm from '../screens/marketplace/BusinessForm';
-import BusinessForm_Sh from '../screens/marketplace/BusinessForm_Sh';
-import BusinessFormformarket from '../screens/marketplace/BusinessFormformarket';
-import BuyProducts from '../screens/marketplace/BuyProducts';
-import CartBuy from '../screens/marketplace/cartBuy';
-import CartRental from '../screens/marketplace/CartRental';
-import Chatbot from '../screens/marketplace/Chatbot';
-import CheckOutBuy from '../screens/marketplace/CheckOutBuy';
-import CountryPage from '../screens/marketplace/CountryPage';
-import DescribeServiceScreen from '../screens/marketplace/DescribeServiceScreen';
-import FacilitiesScreen from '../screens/marketplace/FacilitiesScreen';
-import FavoriteDetails from '../screens/marketplace/FavoriteDetails';
-import FilmingRequirementsForm from '../screens/marketplace/FilmingRequirementsForm';
-import FilmScreenModeling from '../screens/marketplace/FilmScreenModeling';
-import FullviewBuy from '../screens/marketplace/FullviewBuy';
-import FullviewRental from '../screens/marketplace/FullviewRental';
-import India from '../screens/marketplace/Industry';
-import IndustryScreen from '../screens/marketplace/IndustryScreen';
-import MarketPlaceCatagory from '../screens/marketplace/MarketPlaceCatagory';
-import MarketPlaceSubCategory from '../screens/marketplace/MarketPlaceSubCategory';
-import MarketPost from "../screens/marketplace/MarketPost.jsx";
-import MediaUploader from '../screens/marketplace/MediaUploader';
-import { default as PaymentScreen, default as PayUScreen } from '../screens/marketplace/PaymentScreen';
-import PetCards from '../screens/marketplace/PetCards';
-import Photo_Video from '../screens/marketplace/Photo_Video';
-import PostProdcuts from '../screens/marketplace/PostProducts';
-import Pricing from '../screens/marketplace/Pricing';
-import ProjectByUser from '../screens/marketplace/ProjectByUser';
-import PropertyDetails from '../screens/marketplace/PropertyDetails';
-import RentalProducts from '../screens/marketplace/RentalProducts';
-import SellerForm from '../screens/marketplace/SellerForm';
-import ServiceNameScreen from '../screens/marketplace/ServiceNameScreen';
-import ShootingLocationPage from '../screens/marketplace/ShootingLocation';
-import ShootingLocationCardFullView from '../screens/marketplace/ShootingLocationCardFullView';
-import {
-  ShootingLocationList,
-  ShootingLocationsFullView,
-} from '../screens/marketplace/ShootingLocationList';
-import LocationInfoForm from '../screens/marketplace/shootinglocationoutdoorpost';
-import ShootinglocationPost2 from '../screens/marketplace/ShootinglocationPost2';
-import ShootingLocationScreen from '../screens/marketplace/ShootingLocationScreen';
-import ShootingLocationScreen_outdoor from '../screens/marketplace/ShootingLocationScreen_outdoor';
-import DetailsScreen from '../screens/marketplace/ShootingLocationSub';
-import ShootingLocationPostNew from '../screens/marketplace/Shootinglocatiopostnew';
-import ShopForm from '../screens/marketplace/ShopForm';
-import SingleSelectList from '../screens/marketplace/SingleSelectList';
-import SingleSelectList_outdoor from '../screens/marketplace/SingleSelectList_outdoor';
-import SubProfession from '../screens/marketplace/SubProfession';
-import UserData from '../screens/marketplace/UserData';
-import UserProfileDetials from '../screens/marketplace/UserProfileDetials';
-import VerificationForm from '../screens/marketplace/VerificationForm';
-import VerifyBankDetailsScreen from '../screens/marketplace/VerifyBankDetailsScreen';
-import WelcomeMarket from '../screens/marketplace/WelcomeMarket';
+import BookingUI from '../screens/allSearch/shootingLocation/BookingUI.jsx';
+import BookingUI_outdoor from '../screens/allSearch/shootingLocation/BookingUI_outdoor.jsx';
+import BusinessForm_Sh from '../screens/allSearch/shootingLocation/BusinessForm_Sh.jsx';
+import DescribeServiceScreen from '../screens/allSearch/shootingLocation/DescribeServiceScreen.jsx';
+import FacilitiesScreen from '../screens/allSearch/shootingLocation/FacilitiesScreen.jsx';
+import FavoriteDetails from '../screens/allSearch/shootingLocation/FavoriteDetails.jsx';
+import FilmingRequirementsForm from '../screens/allSearch/shootingLocation/FilmingRequirementsForm.jsx';
+import { default as PaymentScreen, default as PayUScreen } from '../screens/allSearch/shootingLocation/PaymentScreen.jsx';
+import Pricing from '../screens/allSearch/shootingLocation/Pricing.jsx';
+import PropertyDetails from '../screens/allSearch/shootingLocation/PropertyDetails.jsx';
+import ServiceNameScreen from '../screens/allSearch/shootingLocation/ServiceNameScreen.jsx';
+import ShootingLocationPage from '../screens/allSearch/shootingLocation/ShootingLocation.jsx';
+
+import LocationInfoForm from '../screens/allSearch/shootingLocation/shootinglocationoutdoorpost.jsx';
+import ShootingLocationScreen from '../screens/allSearch/shootingLocation/ShootingLocationScreen.jsx';
+import ShootingLocationScreen_outdoor from '../screens/allSearch/shootingLocation/ShootingLocationScreen_outdoor.jsx';
+import ShootingLocationPostNew from '../screens/allSearch/shootingLocation/Shootinglocatiopostnew.jsx';
+import SingleSelectList from '../screens/allSearch/shootingLocation/SingleSelectList.jsx';
+import SingleSelectList_outdoor from '../screens/allSearch/shootingLocation/SingleSelectList_outdoor.jsx';
+import VerifyBankDetailsScreen from '../screens/allSearch/shootingLocation/VerifyBankDetailsScreen.jsx';
 import JobListingInnerSubCategory from "./../../src/screens/auditions/JobListingInnerSubCategory.jsx";
 import MyCompanies from "./../../src/screens/auditions/MyCompanies";
-import AgreeToListLocation from "./../../src/screens/marketplace/AgreeToListLocation";
-import HotelDetailsScreen from "./../../src/screens/marketplace/HotelDetailsScreen";
-import MapIframe from "./../../src/screens/marketplace/MapIframe";
 import BlockedProfiles from './../legacy/Screens/BlockedProfiles.jsx';
 import BuyRental from './../legacy/Screens/BuyRental.jsx';
 import ChatScreen from './../legacy/Screens/ChatScreen.jsx';
@@ -215,6 +171,41 @@ import Tabbar from './../navigation/tabbar.jsx';
 import PostDetails from './../screens/home/PostDetails';
 import NotificationScreen from './../screens/notifications/NotificationScreen.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
+import AgreeToMarket from '../screens/allSearch/marketplace/AgreeToMarket.jsx';
+import AnimalSingleSelectList from '../screens/allSearch/marketplace/AnimalSingleSelectList.jsx';
+import BusinessForm from '../screens/allSearch/marketplace/BusinessForm.jsx'
+import BusinessFormformarket from '../screens/allSearch/marketplace/BusinessFormformarket.jsx';
+import BuyProducts from '../screens/allSearch/marketplace/BuyProducts.jsx';
+import CartBuy from '../screens/allSearch/marketplace/cartBuy.jsx';
+import CartRental from '../screens/allSearch/marketplace/CartRental.jsx';
+import Chatbot from '../screens/allSearch/marketplace/Chatbot.jsx';
+import CheckOutBuy from '../screens/allSearch/marketplace/CheckOutBuy.jsx';
+import FullviewBuy from '../screens/allSearch/marketplace/FullviewBuy.jsx';
+import FullviewRental from '../screens/allSearch/marketplace/FullviewRental.jsx';
+import MarketPlaceCatagory from '../screens/allSearch/marketplace/MarketPlaceCatagory.jsx';
+import MarketPlaceSubCategory from '../screens/allSearch/marketplace/MarketPlaceSubCategory.jsx';
+import MarketPost from '../screens/allSearch/marketplace/MarketPost.jsx';
+import MediaUploader from '../screens/allSearch/marketplace/MediaUploader.jsx';
+import PetCards from '../screens/allSearch/marketplace/PetCards.jsx';
+import PostProdcuts from '../screens/allSearch/marketplace/PostProducts.jsx';
+import ProjectByUser from '../screens/allSearch/marketplace/ProjectByUser.jsx';
+import RentalProducts from '../screens/allSearch/marketplace/RentalProducts.jsx';
+import SellerForm from '../screens/allSearch/marketplace/SellerForm.jsx';
+import ShopForm from '../screens/allSearch/marketplace/ShopForm.jsx';
+import VerificationForm from '../screens/allSearch/marketplace/VerificationForm.jsx';
+import WelcomeMarket from '../screens/allSearch/marketplace/WelcomeMarket.jsx';
+import SubProfession from '../screens/allSearch/SubProfession.jsx';
+import UserData from '../screens/allSearch/UserData.jsx';
+import UserProfileDetials from '../screens/allSearch/UserProfileDetials.jsx';
+import AccountsTeamScreen from '../screens/auditions/AccountsTeam.jsx';
+import ApplyPage from '../screens/auditions/Applypage.jsx';
+import AssignedUsers from '../screens/auditions/AssignedUsers.jsx';
+import AudditionPostView from '../screens/auditions/AudditionPostView.jsx';
+import AuditionCart from '../screens/auditions/AuditionCart.jsx';
+import AuditionCompanyProfile from '../screens/auditions/AuditionCompanyProfile.jsx';
+import AuditionPayment from '../screens/auditions/AuditionPayment.jsx';
+import AuditionPostCard from '../screens/auditions/AuditionPostCard.jsx';
+import AuditionRoot from '../screens/auditions/AuditionRoot.jsx';
 
 const Stack = createNativeStackNavigator();
 
@@ -267,7 +258,7 @@ export default function Appnavigator() {
         <Stack.Screen name="RetryPaymentScreen" component={RetryPaymentScreen} />
         <Stack.Screen name="HomeRoot" component={HomeRoot} />
         <Stack.Screen name="AuditionRoot" component={AuditionRoot} />
-        <Stack.Screen name="ShootingLocationCardFullView" component={ShootingLocationCardFullView} />
+        <Stack.Screen name="ShootingLocationCardFullView" component={ShootingLocationUseridCardFullView} />
         <Stack.Screen component={SignUpRoot} name="SignUpRoot" />
         <Stack.Screen component={Login} name="Login" />
         <Stack.Screen component={Tabbar} name="Tabbar" />
@@ -299,6 +290,7 @@ export default function Appnavigator() {
         <Stack.Screen component={ReportMail} name="ReportMail" />
         <Stack.Screen name="IndustryUpdateOne" component={IndustryUpdateOne} />
         <Stack.Screen name="IndustryUpdateTwo" component={IndustryUpdateTwo} />
+        <Stack.Screen name="AuditionCompaniDetail" component={AuditionCompanyDetail} />
         <Stack.Screen name="TaggedPost" component={TaggedPost} />
         <Stack.Screen name="MarketPlace" component={MarketPlace} />
         <Stack.Screen name="MarketPlaceRequest" component={MarketPlaceRequest} />
@@ -334,7 +326,6 @@ export default function Appnavigator() {
         <Stack.Screen name="AllUserList" component={AllUserList} />
         <Stack.Screen name="NotificationScreen" component={NotificationScreen} />
         <Stack.Screen name="AuditionStatus" component={AuditionStatus} />
-        <Stack.Screen name="AuditionCompanyDetail" component={AuditionCompanyDetail} />
         <Stack.Screen component={FollowingList} name="FollowingList" />
         <Stack.Screen component={FollowersList} name="FollowersList" />
         <Stack.Screen name="BusinessForm" component={BusinessForm} />
@@ -377,8 +368,6 @@ export default function Appnavigator() {
         <Stack.Screen name="CheckOutBuy" component={CheckOutBuy} />
         <Stack.Screen name="CartBuy" component={CartBuy} />
         <Stack.Screen name="ShootingLocationPage" component={ShootingLocationPage} />
-        <Stack.Screen name="DetailsScreen" component={DetailsScreen} />
-        <Stack.Screen name="ShootinglocationPost2" component={ShootinglocationPost2} />
         <Stack.Screen component={UserProfileDetials} name="UserProfileDetials" />
         <Stack.Screen component={ProjectByUser} name="ProjectByuser" />
         <Stack.Screen component={BlockedProfiles} name="BlockedProfiles" />
@@ -400,20 +389,15 @@ export default function Appnavigator() {
         <Stack.Screen name="AgreeToMarket" component={AgreeToMarket} />
         <Stack.Screen name="MarketPlaceCatagory" component={MarketPlaceCatagory} />
         <Stack.Screen name="MarketPlaceSubCategory" component={MarketPlaceSubCategory} />
-        <Stack.Screen name="Photo_Video" component={Photo_Video} />
         <Stack.Screen name="VerifyBankDetailsScreen" component={VerifyBankDetailsScreen} />
         <Stack.Screen name="Chatbot" component={Chatbot} />
         <Stack.Screen name="PropertyDetails" component={PropertyDetails} />
         <Stack.Screen name="SingleSelectList_outdoor" component={SingleSelectList_outdoor} />
         <Stack.Screen name="ShootingLocationScreen_outdoor" component={ShootingLocationScreen_outdoor} />
-        <Stack.Screen name="ShootingLocationList" component={ShootingLocationList} />
-        <Stack.Screen name="ShootingLocationsFullView" component={ShootingLocationsFullView} />
-        <Stack.Screen name="HotelDetailsScreen" component={HotelDetailsScreen} />
         <Stack.Screen name="MediaUploader" component={MediaUploader} />
         <Stack.Screen name="BusinessForm_Sh" component={BusinessForm_Sh} />
         <Stack.Screen name="PetCards" component={PetCards} />
         <Stack.Screen name="AnimalSingleSelectList" component={AnimalSingleSelectList} />
-        <Stack.Screen name="MapIframe" component={MapIframe} />
         <Stack.Screen name="BusinessFormformarket" component={BusinessFormformarket} />
         <Stack.Screen name="SellerForm" component={SellerForm} />
         <Stack.Screen name="WelcomeMarket" component={WelcomeMarket} />

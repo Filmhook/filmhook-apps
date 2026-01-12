@@ -5,8 +5,8 @@ import { ScrollView, Text } from '../../components/themed';
 const Termsofservice = () => {
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.header}>Terms of Service</Text>
-      <Text style={{}}>Last Update: [18-11-2024]</Text>
+      <Text style={styles.header}>Terms of Services</Text>
+      <Text>Last Update: [18-11-2024]</Text>
       <Text style={styles.subHeader}>1. Acceptance of Terms</Text>
       <Text style={styles.body}>
         By accessing or using Film-hook, you agree to comply with and be bound by these Terms of
@@ -159,32 +159,27 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: '#fff',
   },
   header: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 10,
     textAlign: 'center', 
-    color: 'black',
   },
 
   subHeader: {
     fontSize: 18, 
     fontWeight: 'bold',
-    color: 'black', 
     marginTop: 20,
     marginBottom: 5,
   },
   body: {
     fontSize: 16,
     lineHeight: 24,
-    color: '#333',
   },
   text: {
     fontSize: 16,
     lineHeight: 24,
-    color: '#333',
     marginBottom: 25
   }
 });

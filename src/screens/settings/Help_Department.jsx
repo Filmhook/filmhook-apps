@@ -79,14 +79,11 @@ const Help_Department = () => {
           >
             Account Settings
           </Text>
-          <View
-            style={styles.featherIcon}
-          >
-            <Feather name="chevron-right" color={color} size={30} />
-          </View>
+
+          <Feather name="chevron-right" color={color} size={30} />
         </TouchableOpacity>
         <TouchableOpacity
-          style={styles.loginBox}
+          style={styles.accountSettingtouch}
           onPress={() => navigation.navigate('Login_and_Password')}
         >
           <Text
@@ -94,11 +91,7 @@ const Help_Department = () => {
           >
             Login and Password
           </Text>
-          <View
-            style={styles.loginArrowIcon}
-          >
-            <Feather name="chevron-right" color={color} size={30} />
-          </View>
+          <Feather name="chevron-right" color={color} size={30} />
         </TouchableOpacity>
       </View>
     </View>
@@ -138,16 +131,16 @@ const styles = StyleSheet.create({
   accountSettingtouch: {
     width: '97%',
     height: responsiveHeight(6),
+    flexDirection: 'row',
     borderRadius: responsiveHeight(1),
     marginTop: responsiveHeight(1),
-    alignSelf: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    alignItems: 'center'
   },
   accountSettingText: {
     fontSize: responsiveFontSize(2.5),
     fontWeight: '700',
     left: responsiveWidth(3),
-    top: responsiveHeight(1.6),
   },
   featherIcon: {
     justifyContent: 'flex-start',
@@ -166,7 +159,6 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(2.5),
     fontWeight: '700',
     left: responsiveWidth(3),
-    top: responsiveHeight(1.6),
   },
   loginArrowIcon: {
     justifyContent: 'flex-start',

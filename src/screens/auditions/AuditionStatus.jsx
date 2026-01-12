@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Modal,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,6 +16,7 @@ import { SkeletonList } from '../../../src/components/SkeletonLoader';
 import { AuditionServices } from '../../../src/hooks/services';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
+import { SafeAreaProvider } from '../../components/themed';
 
 const AuditionStatus = () => {
   const [projects, setProjects] = useState([]);
@@ -329,7 +329,7 @@ const AuditionStatus = () => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaProvider style={styles.container}>
       {/* Top Search + Filter */}
       <View style={styles.searchFilterRow}>
         <TextInput
@@ -711,7 +711,7 @@ const AuditionStatus = () => {
           ))}
         </View>
       </Modal>
-    </SafeAreaView>
+    </SafeAreaProvider>
   );
 };
 

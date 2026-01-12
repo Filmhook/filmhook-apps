@@ -158,7 +158,8 @@ const styles = StyleSheet.create({
     bottom: -4,
     paddingHorizontal: 12,
     columnGap: 2,
-    borderRadius: 5
+    borderRadius: 5,
+    zIndex: 999
   },
 
   reviewText: {

@@ -26,7 +26,7 @@ const AuditionCompanyDetail = () => {
       }
     } catch (error) {
       console.error('Error fetching companies:', error);
-      setData([]);
+      setData([]);  
     } finally {
       setLoading(false);
     }
@@ -111,7 +111,6 @@ const styles = StyleSheet.create({
   },
   searchContainer: {
     flex: 1,
-    backgroundColor: '#585858',
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 25,

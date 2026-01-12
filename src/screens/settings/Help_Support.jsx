@@ -1,19 +1,19 @@
-import { StyleSheet } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import React, { useContext } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
-import { useNavigation } from '@react-navigation/native';
+import { Text, View } from '../../components/themed';
+import Feather from '@react-native-vector-icons/feather';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { Text, TouchableOpacity, View } from '../../components/themed';
 const HelpAndSupport = () => {
-  const { backgroundColor, color } = useContext(ThemeContext);
   const navigation = useNavigation();
+  const { color } = useContext(ThemeContext);
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
       <View
         style={styles.helpContainer}
       >
@@ -24,49 +24,39 @@ const HelpAndSupport = () => {
         </Text>
       </View>
       <View>
-        <TouchableOpacity
-          style={[styles.hellpDepartmentHeading, { backgroundColor }]}
+        <Pressable
           onPress={() => navigation.navigate('Help_Department')}
-        >
-          <Text
-            style={[styles.helpDepartment, { color: color }]}
-          >         n 
-            Help Department
-          </Text>
-          <View
-            style={styles.arrowRight}
-          >
-            <Feather name="chevron-right" color={color} size={30} />
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity
           style={styles.supportBox}
         >
           <Text
-            style={[styles.supportText, { color: color }]}
+            style={styles.helpDepartment}
+          >
+            Help Department
+          </Text>
+          <Feather name="chevron-right" size={30} color={color} />
+        </Pressable>
+        <Pressable
+          style={styles.supportBox}
+        >
+          <Text
+            style={styles.supportText}
           >
             Support Department
           </Text>
-          <View
-            style={styles.arrowRightIcon}
-          >
-            <Feather name="chevron-right" color={color} size={30} />
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.reportBox}
+
+          <Feather name="chevron-right" color={color} size={30} />
+        </Pressable>
+        <Pressable
+          style={styles.supportBox}
           onPress={() => navigation.navigate('ReportMail')}
         >
           <Text
-            style={[styles.reportText]}
+            style={styles.reportText}>
             Report an Issue
-          />
-          <View
-            style={styles.arrowRight}
-          >
+          </Text>
+         
             <Feather name="chevron-right" color={color} size={30} />
-          </View>
-        </TouchableOpacity>
+        </Pressable>
       </View>
     </View>
   );
@@ -93,59 +83,29 @@ const styles = StyleSheet.create({
     left: responsiveWidth(3),
     top: responsiveHeight(1),
   },
-  hellpDepartmentHeading: {
-    width: '97%',
-    height: responsiveHeight(6),
-    borderRadius: responsiveHeight(1),
-    marginTop: responsiveHeight(1),
-    alignSelf: 'center',
-    justifyContent: 'center',
-  },
+
   helpDepartment: {
     fontSize: responsiveFontSize(2.5),
     fontWeight: '700',
     left: responsiveWidth(3),
-    top: responsiveHeight(1.6),
-    color: 'black'
-  },
-  arrowRight: {
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
-    bottom: responsiveHeight(1.7),
   },
   supportBox: {
-    width: '97%',
+    width: '98%',
+    flexDirection: 'row',
     height: responsiveHeight(6),
     borderRadius: responsiveHeight(1),
     marginTop: responsiveHeight(1),
-    alignSelf: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    alignItems: 'center'
   },
   supportText: {
     fontSize: responsiveFontSize(2.5),
     fontWeight: '700',
     left: responsiveWidth(3),
-    top: responsiveHeight(1.6),
-    color: 'black'
-  },
-  arrowRightIcon: {
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
-    bottom: responsiveHeight(1.7),
-  },
-  reportBox: {
-    width: '97%',
-    height: responsiveHeight(6),
-    borderRadius: responsiveHeight(1),
-    marginTop: responsiveHeight(1),
-    alignSelf: 'center',
-    justifyContent: 'center',
   },
   reportText: {
     fontSize: responsiveFontSize(2.5),
     fontWeight: '700',
     left: responsiveWidth(3),
-    top: responsiveHeight(1.6),
-    color: 'red'
   }
 });

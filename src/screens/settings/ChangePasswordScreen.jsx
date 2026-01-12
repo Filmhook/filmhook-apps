@@ -1,15 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { Alert, Image, ImageBackground, StyleSheet } from 'react-native';
+import { Alert, Image, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
+import { TextInput } from 'react-native-paper';
 
 
 const ChangePasswordScreen = () => {
@@ -51,67 +52,73 @@ const ChangePasswordScreen = () => {
     <>
       <View style={styles.container}>
         <View style={styles.formContainer}>
-          <View style={styles.headerContainer}>
-            <Image
-              style={styles.image}
-              source={Images.FH_logos}
-              resizeMode="stretch"
-            />
-          </View>
-          <View
-            style={styles.imgContainer}
-          >
-            <Image
-              style={{ height: responsiveHeight(7), width: responsiveWidth(87) }}
-              source={Images.Film_hook}
-              resizeMode="stretch"
-            />
+          <View style={styles.headerImgContainer}>
+            <Image style={{ height: responsiveHeight(12), width: responsiveWidth(87) }} source={Images.filmhook} resizeMode="stretch" />
           </View>
           <View style={styles.boxContent}>
-            <ImageBackground
-              style={styles.inputContainer}
-              source={Images.Medium_B_User_Profile}
-              resizeMode="stretch"
-            >
-              <TextInput
-                style={styles.input}
-                placeholder="Current Password"
-                placeholderTextColor="black"
-                value={currentPassword}
-                onChangeText={text => setCurrentPassword(text)}
-              />
-            </ImageBackground>
+
+            {/* <TextInput
+              style={styles.input}
+              placeholder="Current Password"
+              placeholderTextColor="black"
+              value={currentPassword}
+              onChangeText={text => setCurrentPassword(text)}
+            /> */}
+
+            <TextInput
+              mode="outlined"
+              label="Current Password"
+              activeOutlineColor="gray"
+              placeholderTextColor="gray"
+              value={currentPassword}
+              onChangeText={text => setCurrentPassword(text)}
+              style={styles.input}
+              autoCapitalize="none"
+              theme={{ colors: { outline: 'transparent' } }}
+            />
           </View>
 
           <View style={styles.boxContent}>
-            <ImageBackground
-              style={styles.inputContainer}
-              source={Images.Medium_B_User_Profile}
-              resizeMode="stretch"
-            >
-              <TextInput
-                style={styles.input}
-                placeholder="New Password"
-                placeholderTextColor="black"
-                value={newPassword}
-                onChangeText={text => setNewPassword(text)}
-              />
-            </ImageBackground>
+            {/* <TextInput
+              style={styles.input}
+              placeholder="New Password"
+              placeholderTextColor="black"
+              value={newPassword}
+              onChangeText={text => setNewPassword(text)}
+            /> */}
+
+            <TextInput
+              mode="outlined"
+              label="New Password"
+              activeOutlineColor="gray"
+              placeholderTextColor="gray"
+              value={newPassword}
+              onChangeText={text => setNewPassword(text)}
+              style={styles.input}
+              autoCapitalize="none"
+              theme={{ colors: { outline: 'transparent' } }}
+            />
           </View>
           <View style={styles.boxContent}>
-            <ImageBackground
-              style={styles.inputContainer}
-              source={Images.Medium_B_User_Profile}
-              resizeMode="stretch"
-            >
-              <TextInput
-                style={styles.input}
-                placeholder="Confirm Password"
-                placeholderTextColor="black"
-                value={confirmPassword}
-                onChangeText={text => setConfirmPassword(text)}
-              />
-            </ImageBackground>
+            {/* <TextInput
+              style={styles.input}
+              placeholder="Confirm Password"
+              placeholderTextColor="black"
+              value={confirmPassword}
+              onChangeText={text => setConfirmPassword(text)}
+            /> */}
+
+            <TextInput
+              mode="outlined"
+              label="Confirm Password"
+              activeOutlineColor="gray"
+              placeholderTextColor="gray"
+              value={confirmPassword}
+              onChangeText={text => setConfirmPassword(text)}
+              style={styles.input}
+              autoCapitalize="none"
+              theme={{ colors: { outline: 'transparent' } }}
+            />
           </View>
 
           <TouchableOpacity style={styles.resetButton} onPress={handleChangePassword}>
@@ -129,51 +136,37 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  headerContainer: {
-    height: responsiveHeight(25),
-    width: responsiveWidth(35),
-  },
-  image: {
-    height: responsiveHeight(25),
-    width: responsiveWidth(35),
-    alignSelf: 'center',
-  },
-  imgContainer: {
-    height: responsiveHeight(8),
-    width: responsiveWidth(89),
-    marginBottom: responsiveHeight(2),
+  headerImgContainer: {
+    height: responsiveHeight(7.5),
+    width: responsiveWidth(85),
+    marginBottom: responsiveHeight(5),
     justifyContent: 'center',
     alignItems: 'center',
   },
   boxContent: {
-    height: responsiveHeight(8),
-    width: responsiveWidth(85.1),
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: responsiveHeight(2),
-    borderRadius: responsiveWidth(3.2),
-    borderWidth: responsiveWidth(0.3),
-    color: 'black',
-  },
-
-  inputContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: responsiveHeight(8.4),
-    width: responsiveWidth(86.7),
-    margin: responsiveWidth(1),
-    color: 'black',
-    resizeMode: 'cover',
+    marginVertical: 7,
+    width: 350,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
+    borderRadius: 10,
+    alignItems: 'center'
   },
 
   input: {
-    height: responsiveHeight(6),
-    borderColor: 'black',
-    width: '90%',
-    fontSize: responsiveFontSize(2),
-    color: 'black',
+    height: responsiveHeight(4.1),
+    borderColor: 'none',
+    width: 350,
+    fontSize: responsiveFontSize(1.7),
     fontWeight: '500',
+    fontFamily: 'Quicksand-Medium',
+    color: 'black',
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    justifyContent: 'center',
+    outlineStyle: { borderRadius: 8 },
   },
   formContainer: {
     width: '100%',

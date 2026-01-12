@@ -44,40 +44,41 @@ const Login_and_Password = () => {
         <TouchableOpacity
           style={styles.emailBox}
         >
-          <Text
-            style={styles.emailText}
-          >
-            Email
-          </Text>
-          <Text
-            style={styles.email}
-          >
-            {email}
-          </Text>
-          <View
-            style={styles.arrowBtn}
-          >
-            <Feather name="chevron-right" color={color} size={30} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', width: '70%' }}>
+
+            <Text
+              style={styles.emailText}
+            >
+              Email:
+            </Text>
+            <Text
+              style={styles.email}
+            >
+              {email}
+            </Text>
           </View>
+
+          <Feather name="chevron-right" color={color} size={30} />
+
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.passwordTouch}
         >
-          <Text
-            style={styles.passwordText}
-          >
-            Password
-          </Text>
-          <Text
-            style={styles.starBtn}
-          >
-            *************
-          </Text>
-          <View
-          style={styles.arrowBtn}
-          >
-            <Feather name="chevron-right" color={color} size={30} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', width: '70%' }}>
+            <Text
+              style={styles.passwordText}
+            >
+              Password
+            </Text>
+            <Text
+              style={styles.starBtn}
+            >
+              *************
+            </Text>
           </View>
+
+          <Feather name="chevron-right" color={color} size={30} />
+
         </TouchableOpacity>
       </View>
     </View>
@@ -106,23 +107,22 @@ const styles = StyleSheet.create({
     top: responsiveHeight(1),
   },
   emailBox: {
-    width: '97%',
+    width: '100%',
     height: responsiveHeight(6),
     borderRadius: responsiveHeight(1),
     marginTop: responsiveHeight(1),
-    alignSelf: 'center',
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 10
   },
   emailText: {
     fontSize: responsiveFontSize(2.5),
     fontWeight: '700',
-    left: responsiveWidth(3),
-    top: responsiveHeight(3),
   },
   email: {
     fontSize: responsiveFontSize(2),
     fontWeight: '400',
-    left: responsiveWidth(35),
   },
   arrowBtn: {
     justifyContent: 'flex-start',
@@ -132,20 +132,19 @@ const styles = StyleSheet.create({
   passwordTouch: {
     width: '97%',
     height: responsiveHeight(6),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     borderRadius: responsiveHeight(1),
     marginTop: responsiveHeight(1),
     alignSelf: 'center',
-    justifyContent: 'center',
   },
   passwordText: {
     fontSize: responsiveFontSize(2.5),
     fontWeight: '700',
-    left: responsiveWidth(3),
-    top: responsiveHeight(3),
   },
   starBtn: {
     fontSize: responsiveFontSize(2),
     fontWeight: '400',
-    left: responsiveWidth(35),
   }
 });

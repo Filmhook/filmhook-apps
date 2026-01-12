@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ImageBackground,  Alert, StyleSheet } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import { Image } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -10,7 +10,8 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { CountryPicker } from 'react-native-country-codes-picker';
 import { Images } from '../../constants/assetsImports';
-import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Text, TouchableOpacity, View } from '../../components/themed';
+import { TextInput } from 'react-native-paper';
 
 const AddSecondMobileNumber = () => {
   const [newPhoneNumber, setNewPhoneNumber] = useState('');
@@ -72,97 +73,78 @@ const AddSecondMobileNumber = () => {
   return (
     <View style={styles.container}>
       <View style={styles.formContainer}>
-        <View style={styles.headerContainer}>
-          <Image
-            style={styles.imgContainer}
-            source={Images.FH_logos}
-            resizeMode="stretch"
-          />
+        <View style={styles.headerImgContainer}>
+          <Image style={{ height: responsiveHeight(12), width: responsiveWidth(87) }} source={Images.filmhook} resizeMode="stretch" />
         </View>
-        <View
-          style={styles.filmHookContainer}
-        >
-          <Image
-            style={{ height: responsiveHeight(7), width: responsiveWidth(87) }}
-            source={Images.Film_hook}
-            resizeMode="stretch"
-          />
-        </View>
-        <View style={styles.boxContent}>
-          <ImageBackground
-            style={styles.inputContainer}
-            source={Images.Medium_B_User_Profile}
-            resizeMode="stretch"
+        <View style={styles.boxContent1}>
+
+          <Text
+            style={styles.codeText}
           >
-            <Text
-              style={styles.codeText}
-            >
-              {code + ' ' + phoneNumber}
-            </Text>
-          </ImageBackground>
+            {code + ' ' + phoneNumber}
+          </Text>
         </View>
 
         <View
           style={styles.countryCode}
         >
-          <TouchableOpacity onPress={() => setShow(true)}>
-            <ImageBackground
-              style={styles.changeinputContainer}
-              source={Images.Medium_B_User_Profile}
-              resizeMode="stretch"
+          <TouchableOpacity style={styles.flagContainer} onPress={() => setShow(true)}>
+            <Text
+              style={styles.countryCodeText}
             >
-              <Text
-                style={styles.countryCodeText}
-              >
-                {countryCode || `+${countryCode}`}
-              </Text>
-            </ImageBackground>
+              {countryCode || `+${countryCode}`}
+            </Text>
           </TouchableOpacity>
 
-          <ImageBackground
-            style={styles.enterNewNumber}
-            source={Images.Medium_B_User_Profile}
-            resizeMode="stretch"
-          >
-            <TextInput
-              style={styles.input}
-              placeholder="Enter New Number"
-              placeholderTextColor="black"
-              value={newPhoneNumber}
-              onChangeText={text => setNewPhoneNumber(text)}
-            />
-          </ImageBackground>
+          <TextInput
+            mode="outlined"
+            label="Enter New Number"
+            activeOutlineColor="gray"
+            placeholderTextColor="gray"
+            value={newPhoneNumber}
+            onChangeText={text => setNewPhoneNumber(text)}
+            style={styles.input1}
+            theme={{
+              colors: {
+                outline: 'transparent',
+                primary: 'gray',
+              },
+            }}
+          />
         </View>
 
-        {showOtpField && (
-          <View style={styles.boxContent}>
-            <ImageBackground
-              style={styles.inputContainer}
-              source={Images.Medium_B_User_Profile}
-              resizeMode="stretch"
-            >
-              <TextInput
-                style={styles.input}
-                placeholder="Enter OTP"
-                placeholderTextColor="black"
-                value={otp}
-                onChangeText={text => setOtp(text)}
-              />
-            </ImageBackground>
+        {/* {showOtpField && (
+          <View style={styles.otpBox}>
+            <TextInput
+              mode="outlined"
+              label="Enter OTP"
+              activeOutlineColor="gray"
+              placeholderTextColor="gray"
+              value={otp}
+              onChangeText={text => setOtp(text)}
+              style={styles.input}
+              theme={{
+                colors: {
+                  outline: 'transparent',
+                  primary: 'gray',
+                },
+              }}
+            />
           </View>
-        )}
-
-        <CountryPicker
-          show={show}
-          style={styles.countryPickerContainer}
-          pickerButtonOnPress={item => {
-            setCountryCode(item.dial_code);
-            setShow(false);
-          }}
-        />
-        <TouchableOpacity style={styles.resetButton} onPress={ChangeNumberNew}>
-          <Text style={styles.resetButtonText}>Change Number</Text>
-        </TouchableOpacity>
+        )} */}
+        <View>
+          <CountryPicker
+            show={show}
+            style={styles.countryPickerContainer}
+            pickerButtonOnPress={item => {
+              setCountryCode(item.dial_code);
+              setShow(false);
+            }}
+          />
+          <TouchableOpacity style={styles.resetButton} onPress={ChangeNumberNew}>
+            <Text style={styles.resetButtonText}>Change Number</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </View>
   );
@@ -175,55 +157,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  headerContainer: {
-    height: responsiveHeight(25),
-    width: responsiveWidth(35),
-  },
-  imgContainer: {
-    height: responsiveHeight(25),
-    width: responsiveWidth(35),
-    alignSelf: 'center',
-  },
-  filmHookContainer: {
-    height: responsiveHeight(8),
-    width: responsiveWidth(89),
-    marginBottom: responsiveHeight(2),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  boxContent: {
-    height: responsiveHeight(8),
-    width: responsiveWidth(85.1),
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: responsiveHeight(2),
-    borderRadius: responsiveWidth(3.2),
-    borderWidth: responsiveWidth(0.3),
-    color: 'black',
-  },
-  changeinputContainer: {
-    width: responsiveWidth(22),
-    height: responsiveHeight(8.3),
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: responsiveWidth(2),
-  },
-  enterNewNumber: {
-    width: responsiveWidth(60),
-    height: responsiveHeight(8.4),
-    justifyContent: 'center',
-    paddingLeft: responsiveWidth(2),
-  },
-  inputContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: responsiveHeight(8.4),
-    width: responsiveWidth(86.7),
-    margin: responsiveWidth(1),
-    color: 'black',
-    resizeMode: 'cover',
-  },
   codeText: {
     borderColor: 'black',
     width: '90%',
@@ -231,10 +164,28 @@ const styles = StyleSheet.create({
     color: 'black',
     fontWeight: '500',
   },
+  otpBox: {
+    marginTop: 10
+  },
   countryCode: {
     flexDirection: 'row',
-    width: responsiveWidth(85),
-    columnGap: responsiveWidth(3.5),
+    columnGap: responsiveWidth(3),
+    alignItems: 'center'
+  },
+  boxContent1: {
+    backgroundColor: '#fff',
+    borderRadius: 5,
+    marginVertical: 7,
+    width: 350,
+    height: 40,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    paddingLeft: 25
   },
   countryCodeText: {
     color: 'gray',
@@ -242,13 +193,41 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     fontWeight: '500',
   },
-  input: {
-    height: responsiveHeight(6),
-    borderColor: 'black',
-    width: '90%',
-    fontSize: responsiveFontSize(2),
-    color: 'black',
+  flagContainer: {
+    width: responsiveWidth(20),
+    height: responsiveHeight(4.0),
+    borderWidth: 0,
+    borderColor: 'transparent',
+    backgroundColor: '#fff',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: responsiveWidth(1),
+    marginRight: responsiveWidth(2),
+    marginLeft: 1,
+    flexDirection: 'row',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  input1: {
+    height: responsiveHeight(4.0),
+    borderColor: 'none',
+    width: 243,
+    fontSize: responsiveFontSize(1.7),
     fontWeight: '500',
+    fontFamily: 'Quicksand-Medium',
+    color: 'black',
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    justifyContent: 'center',
+    outlineStyle: { borderRadius: 8 },
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
   },
   countryPickerContainer: {
     height: 20,
@@ -264,6 +243,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: responsiveHeight(3),
+  },
+  headerImgContainer: {
+    height: responsiveHeight(7.5),
+    width: responsiveWidth(85),
+    marginBottom: responsiveHeight(5),
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   resetButton: {
     backgroundColor: '#00A2E8',

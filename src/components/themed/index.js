@@ -9,7 +9,7 @@ export {
   Image,
   FlatList,
   SectionList,
-  SafeAreaView,
+  SafeAreaProvider,
   ActivityIndicator,
   Modal,
   KeyboardAvoidingView,

@@ -152,7 +152,6 @@ function HelpAndSupport() {
 
   const handleHelpAndSupport = () => {
     navigation.navigate('HelpAndSupport');
-    console.log('HelpAndSupport');
   };
 
   const styles = StyleSheet.create({
