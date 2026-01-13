@@ -1,15 +1,15 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
+import Feather from '@react-native-vector-icons/feather';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { BackHandler, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import Feather from '@react-native-vector-icons/feather';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../constants/assetsImports';
-import { countries } from '../../utils/data';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { countries } from '../../utils/data';
 
 const CreatAccount = () => {
     const navigation = useNavigation();
@@ -147,16 +147,71 @@ const CreatAccount = () => {
     // };
 
     const handlePressNav = () => {
-        navigation.navigate('SignUpTwo', {
-            name,
-            date,
-            selectedGender,
-            birthPlace: searchQuery1,
-            livingPlace: searchQuery2,
-            country: watchedCountry,
-            userType: 'Public',
-        });
+        let isError = false;
+
+        if (name.trim() === '') {
+            setNameError('Full Name cannot be empty.');
+            isError = true;
+        } else {
+            setNameError('');
+        }
+
+        if (!date) {
+            setDobError('Date of birth cannot be empty.');
+            isError = true;
+        } else {
+            setDobError('');
+        }
+
+        if (!selectedGender) {
+            setGenderError('Gender must be selected.');
+            isError = true;
+        } else {
+            setGenderError('');
+        }
+
+        if (searchQuery1.trim() === '') {
+            setBirthPlaceError('Birth place cannot be empty.');
+            isError = true;
+        } else {
+            setBirthPlaceError('');
+        }
+
+        if (searchQuery2.trim() === '') {
+            setLivingPlaceError('Living place cannot be empty.');
+            isError = true;
+        } else {
+            setLivingPlaceError('');
+        }
+
+        if (!watchedCountry) {
+            setCountryError('Country must be selected.');
+        } else {
+            setCountryError('');
+        }
+        if (!isError) {
+            navigation.navigate('SignUpTwo', {
+                name,
+                date,
+                selectedGender,
+                birthPlace: searchQuery1,
+                livingPlace: searchQuery2,
+                country: watchedCountry,
+            });
+        }
     };
+
+    // const handlePressNav = () => {
+    //     navigation.navigate('SignUpTwo', {
+    //         name,
+    //         date,
+    //         selectedGender,
+    //         birthPlace: searchQuery1,
+    //         livingPlace: searchQuery2,
+    //         country: watchedCountry,
+    //         userType: 'Public',
+    //     });
+    // };
 
 
     const formatDate = (dateObj) => {

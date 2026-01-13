@@ -1,4 +1,4 @@
-import { addDoc, collection } from 'firebase/firestore';
+// import { addDoc, collection } from 'firebase/firestore';
 import { useNavigation } from '@react-navigation/native';
 import { doc, getFirestore, updateDoc } from 'firebase/firestore';
 import React, { useMemo, useState } from 'react';
@@ -80,47 +80,47 @@ export default function PostProdcuts() {
 
   const collectionName = 'Product-Post';
 
-  const postContent = async () => {
-    if (!isFormValid()) {
-      Alert.alert('Please fill in all the required fields.');
-      return;
-    }
-    try {
-      const docRef = await addDoc(collection(firestore, collectionName), {
-        Company_Name: CompanyName,
-        Product_Name: ProductName,
-        Product_Description: productDescription,
-        CompanyLogo: selectedImage,
-        Type: selectedId,
-        Price: priceValue,
-        Quantity: quantity,
-        ProductCondition: productType,
-        ProductImage: selectedProductImage,
-      });
-      const productId = docRef.id;
-      await updateDoc(doc(firestore, collectionName, productId), {
-        ProductId: productId,
-      });
-      Alert.alert('Product Added to Market Successfully');
-      console.log('Document written with ID: ', docRef.id);
-      navigation.navigate('RentalProducts', {
-        CompanyName,
-        ProductName,
-        productDescription,
-        selectedImage,
-        selectedId,
-        priceValue,
-        quantity,
-        productType,
-        collectionName,
-        productId,
-        selectedProductImage,
-      });
-      console.log('Product Id:', productId);
-    } catch (error) {
-      console.log('Error adding document: ', error);
-    }
-  };
+  // const postContent = async () => {
+  //   if (!isFormValid()) {
+  //     Alert.alert('Please fill in all the required fields.');
+  //     return;
+  //   }
+  //   try {
+  //     const docRef = await addDoc(collection(firestore, collectionName), {
+  //       Company_Name: CompanyName,
+  //       Product_Name: ProductName,
+  //       Product_Description: productDescription,
+  //       CompanyLogo: selectedImage,
+  //       Type: selectedId,
+  //       Price: priceValue,
+  //       Quantity: quantity,
+  //       ProductCondition: productType,
+  //       ProductImage: selectedProductImage,
+  //     });
+  //     const productId = docRef.id;
+  //     await updateDoc(doc(firestore, collectionName, productId), {
+  //       ProductId: productId,
+  //     });
+  //     Alert.alert('Product Added to Market Successfully');
+  //     console.log('Document written with ID: ', docRef.id);
+  //     navigation.navigate('RentalProducts', {
+  //       CompanyName,
+  //       ProductName,
+  //       productDescription,
+  //       selectedImage,
+  //       selectedId,
+  //       priceValue,
+  //       quantity,
+  //       productType,
+  //       collectionName,
+  //       productId,
+  //       selectedProductImage,
+  //     });
+  //     console.log('Product Id:', productId);
+  //   } catch (error) {
+  //     console.log('Error adding document: ', error);
+  //   }
+  // };
   const radioButtons = useMemo(() => [
     {
       id: '1',
@@ -341,7 +341,7 @@ export default function PostProdcuts() {
         )}
 
         <TouchableOpacity
-          onPress={postContent}
+          // onPress={postContent}
           style={styles.logoContainer}
         >
           <Text
