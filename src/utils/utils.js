@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import moment from 'moment';
 import { DeviceEventEmitter, Dimensions, Image, Linking, PermissionsAndroid, Platform } from 'react-native';
-import Geolocation from 'react-native-geolocation-service';
+import GetLocation from 'react-native-get-location';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { MULTI_MEDIA_ASPECT_RATIO, SINGLE_MEDIA_ASPECT_RATIO } from '../constants/constants';
 
@@ -34,27 +34,23 @@ export const requestLocationPermission = async () => {
 };
 
 export const getCurrentLocation = async (setLat, setLon) => {
-  const hasPermission = await requestLocationPermission();
-  if (!hasPermission) {
-    console.log('Location permission denied');
-    return;
-  }
+  try {
+    const hasPermission = await requestLocationPermission();
+    if (!hasPermission) {
+      console.log('Location permission denied');
+      return;
+    }
 
-  Geolocation.getCurrentPosition(
-    position => {
-      const { latitude, longitude } = position.coords;
-      setLat(latitude);
-      setLon(longitude);
-    },
-    error => {
-      console.log('Location Error - ', error?.code, error?.message);
-    },
-    {
+    const location = await GetLocation.getCurrentPosition({
       enableHighAccuracy: true,
-      timeout: 60000,
-      maximumAge: 1000,
-    },
-  );
+      timeout: 15000,
+    });
+
+    setLat(location.latitude);
+    setLon(location.longitude);
+  } catch (error) {
+    console.log('Location error:', error.code, error.message);
+  }
 };
 
 export const requestLocationPermissionref = async () => {
@@ -76,6 +72,22 @@ export const requestLocationPermissionref = async () => {
     return false;
   }
 };
+export const reverseGeocode = async (latitude, longitude) => {
+  try {
+    const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${API_KEY}`;
+    const response = await axios.get(url);
+
+    if (response?.data?.results?.length > 0) {
+      return response.data.results[0].formatted_address;
+    }
+
+    return null;
+  } catch (error) {
+    console.log('reverseGeocode error:', error);
+    return null;
+  }
+};
+
 
 export const fetchAddressFromCoords = async (latitude, longitude) => {
   try {
@@ -89,24 +101,33 @@ export const fetchAddressFromCoords = async (latitude, longitude) => {
 
 export const getCurrentAddress = async () => {
   try {
-    const hasPermission = await requestLocationPermissionref();
-    if (!hasPermission) throw new Error('Location permission denied');
-
-    const coords = await new Promise((resolve, reject) => {
-      Geolocation.getCurrentPosition(
-        position => resolve(position.coords),
-        error => reject(error),
-        { enableHighAccuracy: true, timeout: 60000, maximumAge: 1000 },
+    if (Platform.OS === 'android') {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
       );
+
+      if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+        return null;
+      }
+    }
+
+    const location = await GetLocation.getCurrentPosition({
+      enableHighAccuracy: true,
+      timeout: 15000,
     });
 
-    const address = await fetchAddressFromCoords(coords.latitude, coords.longitude);
+    const address = await reverseGeocode(
+      location.latitude,
+      location.longitude,
+    );
+
     return address;
   } catch (error) {
-    console.error('Location/address error:', error);
-    return 'Location unavailable';
+    console.log('getCurrentAddress error:', error.code, error.message);
+    return null;
   }
 };
+
 
 export const getTaggedUsernames = taggedUserss => {
   if (!taggedUserss) return [];
