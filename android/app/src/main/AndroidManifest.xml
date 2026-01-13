@@ -32,5 +32,8 @@
     </activity>
     <activity android:name="com.ahmedadeltito.photoeditor.PhotoEditorActivity" />
     <activity android:name="com.yalantis.ucrop.UCropActivity" />
+    <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE" />
   </application>
 </manifest>

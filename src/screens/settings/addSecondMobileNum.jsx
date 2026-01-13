@@ -17,8 +17,6 @@ const AddSecondMobileNumber = () => {
   const [newPhoneNumber, setNewPhoneNumber] = useState('');
   const [countryCode, setCountryCode] = useState();
   const [show, setShow] = useState(false);
-  const [otp, setOtp] = useState('');
-  const showOtpField = "false";
   const [phoneNumber, setPhoneNumber] = useState();
   const [code, setCode] = useState('');
 
@@ -96,7 +94,7 @@ const AddSecondMobileNumber = () => {
             </Text>
           </TouchableOpacity>
 
-          <TextInput
+          {/* <TextInput
             mode="outlined"
             label="Enter New Number"
             activeOutlineColor="gray"
@@ -110,6 +108,19 @@ const AddSecondMobileNumber = () => {
                 primary: 'gray',
               },
             }}
+          /> */}
+
+          <TextInput
+            mode="outlined"
+            label="Enter New Number"
+            activeOutlineColor="gray"
+            placeholderTextColor="gray"
+            value={newPhoneNumber}
+            onChangeText={text => setNewPhoneNumber(text)}
+            style={styles.input1}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            theme={{ colors: { outline: 'transparent' } }}
           />
         </View>
 
@@ -164,12 +175,9 @@ const styles = StyleSheet.create({
     color: 'black',
     fontWeight: '500',
   },
-  otpBox: {
-    marginTop: 10
-  },
   countryCode: {
     flexDirection: 'row',
-    columnGap: responsiveWidth(3),
+    columnGap: responsiveWidth(2),
     alignItems: 'center'
   },
   boxContent1: {
@@ -195,7 +203,7 @@ const styles = StyleSheet.create({
   },
   flagContainer: {
     width: responsiveWidth(20),
-    height: responsiveHeight(4.0),
+    height: 40,
     borderWidth: 0,
     borderColor: 'transparent',
     backgroundColor: '#fff',
@@ -211,24 +219,17 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 4,
   },
+
   input1: {
-    height: responsiveHeight(4.0),
-    borderColor: 'none',
-    width: 243,
-    fontSize: responsiveFontSize(1.7),
-    fontWeight: '500',
-    fontFamily: 'Quicksand-Medium',
+    borderColor: 'black',
+    width: '60%',
+    fontSize: responsiveFontSize(2),
     color: 'black',
-    paddingHorizontal: 12,
-    borderRadius: 20,
-    justifyContent: 'center',
-    outlineStyle: { borderRadius: 8 },
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 4,
+    fontWeight: '500',
+    height: 40,
+    borderRadius: 5
   },
+
   countryPickerContainer: {
     height: 20,
     paddingLeft: 5,

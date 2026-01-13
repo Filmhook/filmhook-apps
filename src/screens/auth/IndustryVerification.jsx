@@ -695,8 +695,8 @@ const IndustryVerification = () => {
                         )}
 
                         <View
-                            style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
-                            pointerEvents={isStep1Valid ? 'auto' : 'none'}
+                            // style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
+                            // pointerEvents={isStep1Valid ? 'auto' : 'none'}
                         >
                             <Text style={styles.stepText}>Step 2: Confirming your Secure Identity</Text>
                             <Text style={styles.stepSubTitle} >We require official government identification to confirm your identity and ensure the security of your account</Text>
@@ -810,8 +810,8 @@ const IndustryVerification = () => {
                         </View>
 
                         <View
-                            style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
-                            pointerEvents={isStep2Valid ? 'auto' : 'none'}
+                            // style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
+                            // pointerEvents={isStep2Valid ? 'auto' : 'none'}
                         >
 
                             <Text style={styles.step3Text}>Step 3: Final Video Confirmation</Text>

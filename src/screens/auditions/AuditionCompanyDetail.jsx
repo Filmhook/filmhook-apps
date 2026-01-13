@@ -1,32 +1,41 @@
-import { useNavigation } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   FlatList,
-  Image,
   StyleSheet,
+  Image,
 } from 'react-native';
-import { SkeletonList } from '../../../src/components/SkeletonLoader';
-import { AuditionServices } from '../../../src/hooks/services';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { useNavigation } from '@react-navigation/native';
+import { AuditionServices } from '../../hooks/services';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import { SkeletonList } from '../../components/SkeletonLoader';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const AuditionCompanyDetail = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigation = useNavigation();
+  const [searchText, setSearchText] = useState("");
+  const { color } = useContext(ThemeContext);
+
+  const filteredData = data.filter(item =>
+    item.companyName?.toLowerCase().includes(searchText.toLowerCase())
+  );
 
   const fetchCompanies = async () => {
     try {
       setLoading(true);
-      const res = await AuditionServices.companyDetails();
-      if (res && res.length > 0) {
-        setData(res);
-      } else {
-        setData([]);
-      }
+
+      const res = await AuditionServices.auditionLogin();
+      console.log("API Response:", res);
+
+      const companyList = res?.data || [];
+
+      setData(companyList);
+
     } catch (error) {
-      console.error('Error fetching companies:', error);
-      setData([]);  
+      console.error("Error fetching companies:", error);
+      setData([]);
     } finally {
       setLoading(false);
     }
@@ -36,8 +45,8 @@ const AuditionCompanyDetail = () => {
     fetchCompanies();
   }, []);
 
-  const companyDetails = id => {
-    navigation.navigate('AuditionStatus', { id });
+  const companyDetails = (id) => {
+    navigation.navigate("AuditionStatus", { id });
   };
 
   const renderUserItem = ({ item }) => {
@@ -45,7 +54,10 @@ const AuditionCompanyDetail = () => {
       <TouchableOpacity style={styles.userItem} onPress={() => companyDetails(item.id)}>
         <View style={styles.userInfo}>
           {item.logoFilesOutput?.[0]?.filePath ? (
-            <Image source={{ uri: item.logoFilesOutput[0].filePath }} style={styles.avatar} />
+            <Image
+              source={{ uri: item.logoFilesOutput[0].filePath }}
+              style={styles.avatar}
+            />
           ) : (
             <View style={styles.defaultAvatar}>
               <MaterialIcons name="person" size={24} color="#666" />
@@ -61,7 +73,29 @@ const AuditionCompanyDetail = () => {
   };
 
   const renderSkeleton = () => {
-    return <SkeletonList count={10} />;
+    return (
+      <SkeletonList borderRadius={8}>
+        {[1, 2, 3, 4, 5].map((_, index) => (
+          <View
+            key={index}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginBottom: 12,
+              padding: 16,
+              borderRadius: 8,
+              borderColor: 'white'
+            }}
+          >
+            <View style={{ width: 50, height: 50, borderRadius: 25 }} />
+            <View style={{ marginLeft: 16 }}>
+              <View style={{ width: 120, height: 20, borderRadius: 4 }} />
+              <View style={{ width: 80, height: 15, borderRadius: 4, marginTop: 6 }} />
+            </View>
+          </View>
+        ))}
+      </SkeletonList>
+    );
   };
 
   return (
@@ -69,7 +103,14 @@ const AuditionCompanyDetail = () => {
       {/* Header with Search */}
       <View style={styles.header}>
         <View style={styles.searchContainer}>
-          <TextInput style={styles.searchInput} placeholder="Search" />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search"
+            placeholderTextColor="#999"
+            value={searchText}
+            onChangeText={setSearchText}
+          />
+
           <MaterialIcons name="search" size={20} color="#666" style={styles.searchIcon} />
         </View>
       </View>
@@ -86,9 +127,9 @@ const AuditionCompanyDetail = () => {
         </View>
       ) : (
         <FlatList
-          data={data}
+          data={filteredData}
           renderItem={renderUserItem}
-          keyExtractor={item => item.id.toString()}
+          keyExtractor={(item) => item.id.toString()}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.listContainer}
         />
@@ -113,6 +154,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: '#e0e0e0',
     borderRadius: 25,
     paddingHorizontal: 16,
     height: 45,
@@ -120,6 +162,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 16,
+    color: '#333',
   },
   searchIcon: {
     marginLeft: 8,
@@ -134,6 +177,7 @@ const styles = StyleSheet.create({
   },
   userItem: {
     borderRadius: 8,
+    borderColor: 'white',
     padding: 16,
     marginBottom: 8,
     flexDirection: 'row',
@@ -176,6 +220,7 @@ const styles = StyleSheet.create({
   },
   noDataText: {
     fontSize: 16,
+    color: '#888',
   },
 });
 

@@ -1,16 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { useContext, useState } from 'react';
-import { ActivityIndicator, Alert, Image, ImageBackground, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, StyleSheet} from 'react-native';
 import {
     responsiveFontSize,
     responsiveHeight,
     responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import privateAPI from '../../api/privateAPI';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { useNavigation } from '@react-navigation/native';
+import { TextInput } from 'react-native-paper';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 
 const Addmail = () => {
@@ -26,7 +26,6 @@ const Addmail = () => {
         verifyOtp: false,
         verifyNewOtp: false
     });
-    const { backgroundColor } = useContext(ThemeContext)
     const SendOtp = async () => {
         setLoading({ ...loading, sendOtp: true });
         try {
@@ -130,34 +129,56 @@ const Addmail = () => {
 
 
                         <View style={styles.boxContent}>
-                            <ImageBackground
-                                style={styles.inputContainer}
-                                source={Images.Medium_B_User_Profile}
-                                resizeMode="stretch">
-                                <TextInput
-                                    style={styles.input}
-                                    placeholder="Enter secondary mail"
-                                    placeholderTextColor="black"
-                                    value={addMail.toLowerCase()}
-                                    onChangeText={text => setAddMail(text)}
-                                />
-                            </ImageBackground>
+
+                            {/* <TextInput
+                                style={styles.input}
+                                placeholder="Enter secondary mail"
+                                placeholderTextColor="black"
+                                value={addMail.toLowerCase()}
+                                onChangeText={text => setAddMail(text)}
+                            /> */}
+
+                            <TextInput
+                                mode="outlined"
+                                label="Enter secondary mail"
+                                activeOutlineColor="gray"
+                                placeholderTextColor="gray"
+                                value={addMail.toLowerCase()}
+                                onChangeText={text => setAddMail(text)}
+                                style={styles.input}
+                                keyboardType="email-address"
+                                autoCapitalize="none"
+                                theme={{ colors: { outline: 'transparent' } }}
+                            />
+
                         </View>
 
                         {showOtpField && (
                             <View style={styles.boxContent}>
-                                <ImageBackground
-                                    style={styles.inputContainer}
-                                    source={Images.Medium_B_User_Profile}
-                                    resizeMode="stretch">
-                                    <TextInput
+
+                                {/* <TextInput
                                         style={styles.input}
                                         placeholder="Enter OTP"
                                         placeholderTextColor="black"
                                         value={otp}
                                         onChangeText={text => setOtp(text)}
-                                    />
-                                </ImageBackground>
+                                    /> */}
+
+                                <TextInput
+                                    mode="outlined"
+                                    label="Enter OTP"
+                                    activeOutlineColor="gray"
+                                    placeholderTextColor="gray"
+                                    value={otp}
+                                    onChangeText={text => setOtp(text)}
+                                    style={styles.input}
+                                    theme={{
+                                        colors: {
+                                            outline: 'transparent',
+                                            primary: 'gray',
+                                        },
+                                    }}
+                                />
                             </View>
                         )}
 
@@ -165,18 +186,31 @@ const Addmail = () => {
                             <>
                                 <Text style={styles.newMailText}>{newMail}</Text>
                                 <View style={styles.boxContent}>
-                                    <ImageBackground
-                                        style={styles.inputContainer}
-                                        source={Images.Medium_B_User_Profile}
-                                        resizeMode="stretch">
-                                        <TextInput
-                                            style={styles.input}
-                                            placeholder="Enter new OTP"
-                                            placeholderTextColor="black"
-                                            value={newOtp}
-                                            onChangeText={text => setNewOtp(text)}
-                                        />
-                                    </ImageBackground>
+
+                                    {/* <TextInput
+                                        style={styles.input}
+                                        placeholder="Enter new OTP"
+                                        placeholderTextColor="black"
+                                        value={newOtp}
+                                        onChangeText={text => setNewOtp(text)}
+                                    /> */}
+
+                                    <TextInput
+                                        mode="outlined"
+                                        label="Enter New Number"
+                                        activeOutlineColor="gray"
+                                        placeholderTextColor="gray"
+                                        value={newOtp}
+                                        onChangeText={text => setNewOtp(text)}
+                                        style={styles.input}
+                                        theme={{
+                                            colors: {
+                                                outline: 'transparent',
+                                                primary: 'gray',
+                                            },
+                                        }}
+                                    />
+
                                 </View>
                             </>
                         )}
@@ -226,7 +260,6 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         alignItems: 'center',
-        backgroundColor: '#f5f5f5',
         width: '100%',
         height: '100%',
     },
@@ -240,25 +273,21 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
+    // boxContent: {
+    //     height: responsiveHeight(8),
+    //     width: responsiveWidth(85.1),
+    //     justifyContent: 'center',
+    //     alignItems: 'center',
+    //     marginBottom: responsiveHeight(2),
+    //     borderRadius: responsiveWidth(3.2),
+    //     borderWidth: responsiveWidth(0.3),
+    //     color: 'black',
+    // },
     boxContent: {
-        height: responsiveHeight(8),
-        width: responsiveWidth(85.1),
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginBottom: responsiveHeight(2),
-        borderRadius: responsiveWidth(3.2),
-        borderWidth: responsiveWidth(0.3),
-        color: 'black',
-    },
-    inputContainer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: responsiveHeight(8.4),
-        width: responsiveWidth(86.7),
-        margin: responsiveWidth(1),
-        color: 'black',
-        resizeMode: 'cover',
+        marginVertical: 7,
+        width: 350,
+        borderRadius: 10,
+        alignItems: 'center'
     },
     input: {
         height: responsiveHeight(6),
@@ -270,7 +299,6 @@ const styles = StyleSheet.create({
     },
     formContainer: {
         width: '100%',
-        backgroundColor: '#f5f5f5',
         borderRadius: responsiveWidth(5),
         justifyContent: 'center',
         alignItems: 'center',

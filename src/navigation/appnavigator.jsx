@@ -290,7 +290,7 @@ export default function Appnavigator() {
         <Stack.Screen component={ReportMail} name="ReportMail" />
         <Stack.Screen name="IndustryUpdateOne" component={IndustryUpdateOne} />
         <Stack.Screen name="IndustryUpdateTwo" component={IndustryUpdateTwo} />
-        <Stack.Screen name="AuditionCompaniDetail" component={AuditionCompanyDetail} />
+        <Stack.Screen name="AuditionCompanyDetail" component={AuditionCompanyDetail} />
         <Stack.Screen name="TaggedPost" component={TaggedPost} />
         <Stack.Screen name="MarketPlace" component={MarketPlace} />
         <Stack.Screen name="MarketPlaceRequest" component={MarketPlaceRequest} />

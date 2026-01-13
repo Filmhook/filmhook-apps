@@ -1,20 +1,18 @@
-import React, { useState, useContext, useMemo } from "react";
+import { Feather } from '@react-native-vector-icons/feather';
+import { useNavigation } from "@react-navigation/native";
+import React, { useContext, useMemo, useState } from "react";
 import {
-  View,
-  FlatList,
   Image,
+  ScrollView,
   StyleSheet,
-  ScrollView
+  View
 } from "react-native";
 import Modal from "react-native-modal";
-import { Feather } from '@react-native-vector-icons/feather';
 import { responsiveWidth } from "react-native-responsive-dimensions";
-import { useNavigation } from "@react-navigation/native";
+import { Text, TouchableOpacity } from "../../components/themed";
+import { Images } from "../../constants/assetsImports";
 import Profilephoto from "../../screens/settings/ProfilePhoto";
 import { ThemeContext } from "../../theme/ThemeProvider";
-import { Images } from "../../constants/assetsImports";
-import { Text, TouchableOpacity } from "../../components/themed";
-
 
 
 const PlusIcon = () => {
@@ -104,13 +102,10 @@ const PlusIcon = () => {
             >
               <Profilephoto />
 
-              <FlatList
-                data={menuItems}
-                keyExtractor={(item) => item.id}
-                scrollEnabled={true}
-                contentContainerStyle={styles.listContent}
-                renderItem={({ item }) => (
+              <View style={styles.listContent}>
+                {menuItems.map((item) => (
                   <TouchableOpacity
+                    key={item.id}  // Required for map performance
                     activeOpacity={0.8}
                     style={[styles.menuButton, { backgroundColor }]}
                     onPress={() => {
@@ -120,7 +115,7 @@ const PlusIcon = () => {
                   >
                     <View style={styles.menuInner}>
                       <Image style={styles.menuIcon} source={item.icon} />
-                      <Text style={[styles.menuText]}>{item.title}</Text>
+                      <Text style={styles.menuText}>{item.title}</Text>
                       <Feather
                         name="chevron-right"
                         size={22}
@@ -129,9 +124,8 @@ const PlusIcon = () => {
                       />
                     </View>
                   </TouchableOpacity>
-                )}
-              />
-
+                ))}
+              </View>
             </ScrollView>
           </View>
         </View >
