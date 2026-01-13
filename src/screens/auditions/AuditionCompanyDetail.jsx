@@ -1,14 +1,14 @@
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
   FlatList,
-  StyleSheet,
   Image,
+  StyleSheet,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { AuditionServices } from '../../hooks/services';
-import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { SkeletonList } from '../../components/SkeletonLoader';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { AuditionServices } from '../../hooks/services';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 const AuditionCompanyDetail = () => {
