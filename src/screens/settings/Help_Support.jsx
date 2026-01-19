@@ -1,181 +1,62 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import React, { useContext } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
-import { useNavigation } from '@react-navigation/native';
+import { Text, View } from '../../components/themed';
+import Feather from '@react-native-vector-icons/feather';
 import { ThemeContext } from '../../theme/ThemeProvider';
 const HelpAndSupport = () => {
-  const { backgroundColor, color } = useContext(ThemeContext);
   const navigation = useNavigation();
+  const { color } = useContext(ThemeContext);
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
       <View
-        style={{
-          width: '98%',
-          height: responsiveHeight(9),
-          backgroundColor,
-          borderRadius: responsiveHeight(1),
-          marginTop: responsiveHeight(0.2),
-          justifyContent: 'center',
-          left: responsiveWidth(1),
-        }}
+        style={styles.helpContainer}
       >
         <Text
-          style={{
-            color: color,
-            fontSize: responsiveFontSize(3.5),
-            fontWeight: '900',
-            height: responsiveHeight(8),
-            left: responsiveWidth(3),
-            top: responsiveHeight(1),
-          }}
+          style={styles.helpText}
         >
           Help And Support
         </Text>
       </View>
       <View>
-        <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor,
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+        <Pressable
           onPress={() => navigation.navigate('Help_Department')}
+          style={styles.supportBox}
         >
           <Text
-            style={{
-              color: color,
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+            style={styles.helpDepartment}
           >
             Help Department
           </Text>
-          <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
-          >
-            <FeatherIcon name="chevron-right" color={color} size={30} />
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor,
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+          <Feather name="chevron-right" size={30} color={color} />
+        </Pressable>
+        <Pressable
+          style={styles.supportBox}
         >
           <Text
-            style={{
-              color: color,
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+            style={styles.supportText}
           >
             Support Department
           </Text>
-          <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
-          >
-            <FeatherIcon name="chevron-right" color={color} size={30} />
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor,
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+
+          <Feather name="chevron-right" color={color} size={30} />
+        </Pressable>
+        <Pressable
+          style={styles.supportBox}
           onPress={() => navigation.navigate('ReportMail')}
         >
           <Text
-            style={{
-              color: color,
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
-          >
+            style={styles.reportText}>
             Report an Issue
           </Text>
-          <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
-          >
-            <FeatherIcon name="chevron-right" color={color} size={30} />
-          </View>
-        </TouchableOpacity>
-        {/* <TouchableOpacity style={{ width: "97%", height: responsiveHeight(6), backgroundColor: "#3B3B3C", borderRadius: responsiveHeight(1), marginTop: responsiveHeight(1), alignSelf: "center", justifyContent: "center", }}>
-          <Text style={{ color: "white", fontSize: responsiveFontSize(2.5), fontWeight: "700", left: responsiveWidth(3), top: responsiveHeight(1.6) }}>Terms & Policies</Text>
-          <View style={{ justifyContent: "flex-start", alignItems: "flex-end", bottom: responsiveHeight(1.7) }}>
-            <FeatherIcon
-              name='chevron-right'
-              color='white'
-              size={30}
-            />
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ width: "97%", height: responsiveHeight(6), backgroundColor: "#3B3B3C", borderRadius: responsiveHeight(1), marginTop: responsiveHeight(1), alignSelf: "center", justifyContent: "center", }}>
-          <Text style={{ color: "white", fontSize: responsiveFontSize(2.5), fontWeight: "700", left: responsiveWidth(3), top: responsiveHeight(1.6) }}>Terms of Service</Text>
-          <View style={{ justifyContent: "flex-start", alignItems: "flex-end", bottom: responsiveHeight(1.7) }}>
-            <FeatherIcon
-              name='chevron-right'
-              color='white'
-              size={30}
-            />
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ width: "97%", height: responsiveHeight(6), backgroundColor: "#3B3B3C", borderRadius: responsiveHeight(1), marginTop: responsiveHeight(1), alignSelf: "center", justifyContent: "center", }}>
-          <Text style={{ color: "white", fontSize: responsiveFontSize(2.5), fontWeight: "700", left: responsiveWidth(3), top: responsiveHeight(1.6) }}>Privacy Policies</Text>
-          <View style={{ justifyContent: "flex-start", alignItems: "flex-end", bottom: responsiveHeight(1.7) }}>
-            <FeatherIcon
-              name='chevron-right'
-              color='white'
-              size={30}
-            />
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ width: "97%", height: responsiveHeight(6), backgroundColor: "#3B3B3C", borderRadius: responsiveHeight(1), marginTop: responsiveHeight(1), alignSelf: "center", justifyContent: "center", }}>
-          <Text style={{ color: "white", fontSize: responsiveFontSize(2.5), fontWeight: "700", left: responsiveWidth(3), top: responsiveHeight(1.6) }}>Cookies Policies</Text>
-          <View style={{ justifyContent: "flex-start", alignItems: "flex-end", bottom: responsiveHeight(1.7) }}>
-            <FeatherIcon
-              name='chevron-right'
-              color='white'
-              size={30}
-            />
-          </View>
-        </TouchableOpacity> */}
+         
+            <Feather name="chevron-right" color={color} size={30} />
+        </Pressable>
       </View>
     </View>
   );
@@ -187,4 +68,44 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  helpContainer: {
+    width: '98%',
+    height: responsiveHeight(9),
+    borderRadius: responsiveHeight(1),
+    marginTop: responsiveHeight(0.2),
+    justifyContent: 'center',
+    left: responsiveWidth(1),
+  },
+  helpText: {
+    fontSize: responsiveFontSize(3.5),
+    fontWeight: '900',
+    height: responsiveHeight(8),
+    left: responsiveWidth(3),
+    top: responsiveHeight(1),
+  },
+
+  helpDepartment: {
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '700',
+    left: responsiveWidth(3),
+  },
+  supportBox: {
+    width: '98%',
+    flexDirection: 'row',
+    height: responsiveHeight(6),
+    borderRadius: responsiveHeight(1),
+    marginTop: responsiveHeight(1),
+    justifyContent: 'space-between',
+    alignItems: 'center'
+  },
+  supportText: {
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '700',
+    left: responsiveWidth(3),
+  },
+  reportText: {
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '700',
+    left: responsiveWidth(3),
+  }
 });

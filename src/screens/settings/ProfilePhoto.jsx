@@ -1,20 +1,19 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
-import { ImageBackground, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useEffect, useState } from 'react';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
+  StyleSheet,
+} from 'react-native';
+import { Images } from '../../../src/constants/assetsImports';
+import { UserServices } from '../../../src/hooks/services';
 import privateAPI from '../../api/privateAPI';
-
-// Import the background image (fix for Metro Bundler)
-import { Images } from '../../constants/assetsImports';
+import { getUserId } from '../../utils/utils';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 export default function Profilephoto() {
-  const [filePath, setFilePath] = useState(undefined);
+  const [userName, setUsername] = useState('');
+  const [filePath, setFilePath] = useState(null);
   const [filmCode, setFilmCode] = useState('');
   const [userType, setUserType] = useState('');
   const [review, setReview] = useState();
@@ -26,8 +25,12 @@ export default function Profilephoto() {
 
   useEffect(() => {
     const fetchUserType = async () => {
-      const value = await AsyncStorage.getItem('usertype');
+      const value = await AsyncStorage.getItem('userType');
       const review = await AsyncStorage.getItem('review');
+      const userId = await AsyncStorage.getItem('userId');
+      const response = await UserServices.getUsersById(userId);
+      const name = response.data?.name;
+      setUsername(name);
       setUserType(value);
       setReview(review);
 
@@ -39,7 +42,7 @@ export default function Profilephoto() {
 
   const fetchProfilePicture = async () => {
     try {
-      const userId = await AsyncStorage.getItem('userId');
+      const userId = await getUserId();
       const requestData = { userId };
 
       const response = await privateAPI.post('user/getProfilePic', requestData);
@@ -66,105 +69,128 @@ export default function Profilephoto() {
 
   return (
     <View style={styles.container}>
-      <View style={{ width: responsiveWidth(28) }}>
-        <Text style={{ color: 'white', fontSize: responsiveFontSize(2.2) }}>{userType}</Text>
-      </View>
-
-      <ImageBackground
-        source={Images.profilebg}
-        style={styles.background}
-        resizeMode="cover"
-        // key={filePath} // Ensure re-render when filePath changes
-      >
-        <TouchableOpacity style={styles.imgdiv} onPress={handleProfileNavigation}>
+      <View style={styles.mainContainer}>
+        <TouchableOpacity onPress={handleProfileNavigation}>
           {filePath ? (
             <FastImage
               source={{ uri: filePath }}
-              style={{ width: '100%', height: '100%' }}
-              resizeMode={FastImage.resizeMode.stretch}
+              style={styles.userImg}
+              resizeMode={FastImage.resizeMode.cover}
             />
           ) : (
             <FastImage
               source={Images.Filmhook_UserProfileNew}
               resizeMode={FastImage.resizeMode.stretch}
-              style={{ width: '100%', height: '100%' }}
+              style={styles.userProfile}
             />
           )}
         </TouchableOpacity>
-      </ImageBackground>
+      </View>
 
       {userType === 'Industry User' && (
         <View style={styles.reviewContainer}>
           <Text style={styles.reviewText}>{parseFloat(review).toFixed(1)}</Text>
-          <FastImage source={Images.star} style={styles.starIcon} />
+          <FastImage
+            source={Images.star}
+            style={styles.starIcon}
+          />
         </View>
       )}
 
-      {/* {userType === 'Industry User' && ( */}
-      <View style={styles.filmCodeContainer}>
-        <Text style={styles.filmCodeText}>ID : {filmCode}</Text>
-      </View>
-      {/* )} */}
+      {userType === 'Industry User' && (
+        <>
+          <View style={styles.userType}>
+            <Text style={styles.userName}>{userName}</Text>
+            <Text style={styles.userTypeText}>
+              {userType}
+            </Text>
+            <Text style={styles.filmCodeText}>{filmCode}</Text>
+          </View>
+        </>
+      )}
+
+      {userType === 'Public User' && (
+        <>
+          <View style={styles.userType}>
+            <Text style={styles.userName}>{userName}</Text>
+            <Text style={styles.userTypeText}>
+              {userType}
+            </Text>
+            <Text style={styles.filmCodeText}>{filmCode}</Text>
+          </View>
+        </>
+
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  mainContainer: {
+    width: 150,
+    height: 150,
+    justifyContent: 'center',
+    backgroundColor: 'black',
+    borderRadius: 100,
+    alignItems: 'center'
+  },
   container: {
-    height: responsiveHeight(20),
-    width: responsiveWidth(20),
-    borderRadius: responsiveWidth(50),
-    justifyContent: 'center',
+    height: 150,
+    width: '100%',
+    borderRadius: 100,
     alignItems: 'center',
   },
-  imgdiv: {
-    height: responsiveHeight(16),
-    width: responsiveWidth(25),
-    borderRadius: responsiveWidth(50),
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-    bottom: responsiveHeight(2),
+  userImg: {
+    width: 140,
+    height: 140,
+    borderRadius: 100
   },
-  background: {
-    height: responsiveHeight(24),
-    width: responsiveWidth(70),
-    borderRadius: responsiveWidth(50),
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
+  userProfile: {
+    width: '100%',
+    height: '100%'
   },
   reviewContainer: {
-    bottom: responsiveHeight(1),
-    width: responsiveWidth(18),
-    height: responsiveHeight(4),
-    backgroundColor: 'black',
-    borderRadius: responsiveWidth(3),
-    flexDirection: 'row',
+    backgroundColor: "black",
+    flexDirection: "row",
     justifyContent: 'center',
     alignItems: 'center',
-    columnGap: responsiveWidth(2),
     position: 'absolute',
+    bottom: -4,
+    paddingHorizontal: 12,
+    columnGap: 2,
+    borderRadius: 5,
+    zIndex: 999
   },
+
   reviewText: {
     color: 'white',
     fontWeight: '600',
-    fontSize: responsiveFontSize(2),
+    fontSize: 20,
+  },
+  userType: {
+    flexDirection: 'column',
+    alignItems: 'center'
+  },
+  userName: {
+    fontSize: 20,
+    fontWeight: 800,
+    marginTop: 3
+  },
+  userTypeText: {
+    color: '#00a2e8',
+    fontWeight: 600,
+    fontSize: 16
   },
   starIcon: {
-    width: responsiveWidth(4),
-    height: responsiveHeight(3),
+    width: 20,
+    height: 20
   },
-  filmCodeContainer: {
-    position: 'absolute',
-    top: responsiveHeight(23),
-    width: responsiveWidth(58),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+
   filmCodeText: {
-    color: 'white',
     fontWeight: '500',
-    fontSize: responsiveFontSize(2),
+    fontSize: 16,
+    textAlign: 'center',
+    display: 'flex',
+    flexDirection: 'row',
   },
 });

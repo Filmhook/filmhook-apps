@@ -1,5 +1,4 @@
 import { Feather } from '@react-native-vector-icons/feather';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useContext, useEffect, useState } from 'react';
 import {

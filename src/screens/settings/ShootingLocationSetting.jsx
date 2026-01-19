@@ -1,22 +1,21 @@
-import { StyleSheet, Text, TouchableOpacity, View, Switch, ScrollView, Image } from 'react-native';
-import React, { useContext, useEffect, useState } from 'react';
+import { StyleSheet } from 'react-native';
+import React, { useContext } from 'react';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
-import privateAPI from '../../api/privateAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Feather } from '@react-native-vector-icons/feather';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const ShootingLocationSetting = () => {
   const navigation = useNavigation();
   const { backgroundColor, color } = useContext(ThemeContext);
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
       <View style={[styles.header, { backgroundColor }]}>
         <Text style={[styles.headerText, { color: color }]}>Shooting Location</Text>
       </View>
@@ -27,7 +26,7 @@ const ShootingLocationSetting = () => {
         >
           <Text style={[styles.optionText, { color: color }]}>Post Info</Text>
           <View style={styles.iconContainer}>
-            <FeatherIcon name="chevron-right" color={color} size={30} />
+            <Feather name="chevron-right" color={color} size={30} />
           </View>
         </TouchableOpacity>
 
@@ -37,7 +36,7 @@ const ShootingLocationSetting = () => {
         >
           <Text style={[styles.optionText, { color: color }]}>Request</Text>
           <View style={styles.iconContainer}>
-            <FeatherIcon name="chevron-right" color={color} size={30} />
+            <Feather name="chevron-right" color={color} size={30} />
           </View>
         </TouchableOpacity>
       </ScrollView>
@@ -50,7 +49,6 @@ export default ShootingLocationSetting;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // backgroundColor: '#1c1c1c',
     height: '100%',
   },
   header: {
@@ -93,46 +91,4 @@ const styles = StyleSheet.create({
     paddingRight: responsiveWidth(3),
   },
 
-  card: {
-    backgroundColor: '#3B3B3C',
-    borderRadius: responsiveHeight(1),
-    padding: responsiveWidth(2),
-    marginVertical: responsiveHeight(1),
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: responsiveHeight(0.5),
-  },
-  image: {
-    width: responsiveWidth(10),
-    height: responsiveHeight(5),
-    marginRight: responsiveWidth(2),
-  },
-  title: {
-    color: 'white',
-    fontWeight: '700',
-    fontSize: responsiveFontSize(2.5),
-  },
-  text: {
-    color: 'white',
-    fontWeight: '700',
-    fontSize: responsiveFontSize(2),
-  },
-  subText: {
-    color: 'white',
-    fontWeight: '400',
-    fontSize: responsiveFontSize(1.8),
-    marginLeft: responsiveWidth(2),
-  },
-  label: {
-    color: 'white',
-    fontWeight: '700',
-    fontSize: responsiveFontSize(2),
-  },
-  value: {
-    color: 'white',
-    fontWeight: '400',
-    fontSize: responsiveFontSize(2),
-  },
 });

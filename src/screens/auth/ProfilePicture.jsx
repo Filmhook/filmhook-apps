@@ -8,11 +8,7 @@ import {
   Alert,
   FlatList,
   Image,
-  ScrollView,
   StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
 } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import {
@@ -24,6 +20,7 @@ import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
 import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 export default function ProfilePicture({ route }) {
   const navigation = useNavigation();
@@ -38,8 +35,8 @@ export default function ProfilePicture({ route }) {
     ImagePicker.openPicker({
       multiple: false,
       mediaType: 'photo',
-      cropping: true, // Enables cropping
-      cropperCircleOverlay: true, // Optional: If you want a circular crop (useful for profile pictures)
+      cropping: true,
+      cropperCircleOverlay: true,
       cropperToolbarTitle: 'Profile Picture',
       freeStyleCropEnabled: true,
     })
@@ -55,11 +52,11 @@ export default function ProfilePicture({ route }) {
     ImagePicker.openPicker({
       multiple: true,
       mediaType: 'photo',
-      cropping: true, // Enables cropping
-      cropperToolbarTitle: 'Crop Your Cover Photo', // Title for the cropping screen
-      cropperActiveWidgetColor: '#FF5722', // Customizes the active widget color (optional)
-      width: 1200, // Desired width for the crop (adjust as needed)
-      height: 630, // Desired height for the crop (maintains a 16:9 aspect ratio)
+      cropping: true,
+      cropperToolbarTitle: 'Crop Your Cover Photo',
+      cropperActiveWidgetColor: '#FF5722',
+      width: 1200,
+      height: 630,
     }).then(images => {
       const formattedImages = images.map(image => ({ path: image.path }));
       setCoverPics(formattedImages);
@@ -70,9 +67,9 @@ export default function ProfilePicture({ route }) {
     ImagePicker.openPicker({
       multiple: true,
       mediaType: 'photo',
-      cropping: true, // Enables cropping
-      cropperToolbarTitle: 'Crop Your Cover Photo', // Title for the cropping screen
-      cropperActiveWidgetColor: '#FF5722', // Customizes the active widget color (optional)
+      cropping: true,
+      cropperToolbarTitle: 'Crop Your Cover Photo',
+      cropperActiveWidgetColor: '#FF5722',
       width: 1200,
       height: 630,
     }).then(images => {
@@ -198,34 +195,18 @@ export default function ProfilePicture({ route }) {
     <ScrollView style={[styles.container, { backgroundColor }]}>
       <View style={styles.topbar}>
         <View
-          style={{
-            height: responsiveHeight(7),
-            width: responsiveWidth(60),
-            marginBottom: responsiveHeight(3),
-            flexDirection: 'row',
-            position: 'relative',
-          }}
+          style={styles.imgContainer}
         >
           <Image
-            style={{
-              height: responsiveHeight(9),
-              width: responsiveWidth(60),
-              alignSelf: 'center',
-            }}
+            style={styles.image}
             source={Images.FH_Logo}
             resizeMode="stretch"
           />
 
           <View
-            style={{
-              width: responsiveWidth(22),
-              position: 'absolute',
-              top: responsiveHeight(6.7),
-              left: responsiveWidth(36),
-              alignItems: 'flex-end',
-            }}
+            style={styles.userContainer}
           >
-            <Text style={{ color: '#00A2E8', fontWeight: 'bold' }}>Public User</Text>
+            <Text style={styles.userText}>Public User</Text>
           </View>
         </View>
       </View>
@@ -245,7 +226,7 @@ export default function ProfilePicture({ route }) {
             <Image source={{ uri: profilePic }} style={styles.profilepicImage} />
           ) : (
             <View style={styles.profilepicImageContainer}>
-              <Image source={Images.photos3d} style={{ height: '70%', width: '70%' }} />
+              <Image source={Images.photos3d} style={styles.profileImg} />
             </View>
           )}
         </TouchableOpacity>
@@ -269,7 +250,7 @@ export default function ProfilePicture({ route }) {
             />
           ) : (
             <View style={styles.profilepicImageContainer}>
-              <Image source={Images.photos3d} style={{ height: '70%', width: '70%' }} />
+              <Image source={Images.photos3d} style={styles.profileImg} />
             </View>
           )}
         </TouchableOpacity>
@@ -287,15 +268,10 @@ export default function ProfilePicture({ route }) {
       <View style={styles.nextContainer}>
         <TouchableOpacity onPress={uploadPhotos} disabled={isLoading}>
           <View
-            style={{
-              padding: responsiveWidth(1),
-              width: responsiveWidth(20),
-              justifyContent: 'center',
-              alignItems: 'center',
-              borderWidth: 1,
-              borderRadius: responsiveWidth(2),
-              backgroundColor: isLoading ? '#7DCFE8' : '#00A2E8',
-            }}
+            style={[
+              styles.nextButton,
+              isLoading ? styles.nextButtonLoading : styles.nextButtonIdle,
+            ]}
           >
             {isLoading ? (
               <ActivityIndicator color="#fff" size="small" />
@@ -312,6 +288,29 @@ export default function ProfilePicture({ route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  imgContainer: {
+    height: responsiveHeight(7),
+    width: responsiveWidth(60),
+    marginBottom: responsiveHeight(3),
+    flexDirection: 'row',
+    position: 'relative',
+  },
+  image: {
+    height: responsiveHeight(9),
+    width: responsiveWidth(60),
+    alignSelf: 'center',
+  },
+  userContainer: {
+    width: responsiveWidth(22),
+    position: 'absolute',
+    top: responsiveHeight(6.7),
+    left: responsiveWidth(36),
+    alignItems: 'flex-end',
+  },
+  userText: {
+    color: '#00A2E8',
+    fontWeight: 'bold'
   },
   topbar: {
     height: responsiveHeight(10),
@@ -364,6 +363,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'lightgray',
   },
+  profileImg: {
+    height: '70%',
+    width: '70%'
+  },
   profilepicImage: {
     height: '100%',
     width: '100%',
@@ -412,6 +415,32 @@ const styles = StyleSheet.create({
     display: 'flex',
     alignSelf: 'flex-end',
     marginBottom: 10,
+  },
+  nextButton: {
+    padding: responsiveWidth(1),
+    width: responsiveWidth(20),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: responsiveWidth(2),
+  },
+  nextButtonLoading: {
+    padding: responsiveWidth(1),
+    width: responsiveWidth(20),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: responsiveWidth(2),
+    backgroundColor: '#7DCFE8',
+  },
+  nextButtonIdle: {
+    padding: responsiveWidth(1),
+    width: responsiveWidth(20),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: responsiveWidth(2),
+    backgroundColor: '#00A2E8',
   },
   nextText: {
     color: 'white',

@@ -1,7 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import BuyRental from '../../legacy/Screens/BuyRental';
-import PayUScreen from '../marketplace/PaymentScreen';
 import ProfileRoot from '../profile/ProfileRoot';
+import PayUScreen from '../allSearch/shootingLocation/PaymentScreen';
 import ImageViewScreen from './../../components/shared/ImageViewScreen';
 import ProjectByUserHomePage from './../../legacy/Screens/ProjectByUserHomePage';
 import DemoPromote from './../../screens/home/DemoPromote';

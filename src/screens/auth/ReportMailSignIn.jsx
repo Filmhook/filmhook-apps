@@ -1,4 +1,4 @@
-import { Image, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
   responsiveFontSize,
@@ -6,16 +6,17 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import { TouchableOpacity } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import privateAPI from '../../api/privateAPI';
 import { Linking } from 'react-native';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from '../../constants/assetsImports';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ScrollView, Text, TextInput, View } from '../../components/themed';
 
 const ReportMailSignIn = () => {
   const [data, setData] = useState('');
   const [usertype, setUsertype] = useState(null);
-  const recipient = 'reportanissue@supportfilm-hookapp.com'; // Constant
+  const recipient = 'reportanissue@supportfilm-hookapp.com';
   const { backgroundColor, color } = useContext(ThemeContext);
 
   const [subject, setSubject] = useState('');
@@ -68,23 +69,12 @@ const ReportMailSignIn = () => {
         <View style={styles.formContainer}>
           <View style={styles.headerContainer}>
             <Image
-              style={{
-                height: responsiveHeight(25),
-                width: responsiveWidth(41),
-                alignSelf: 'center',
-              }}
+              style={styles.image}
               source={Images.FH_logos}
             />
           </View>
           <View
-            style={{
-              height: responsiveHeight(8),
-              width: responsiveWidth(85),
-              marginBottom: responsiveHeight(2),
-              justifyContent: 'center',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-            }}
+            style={styles.imgContainer}
           >
             <Image
               style={{
@@ -95,57 +85,23 @@ const ReportMailSignIn = () => {
               resizeMode="stretch"
             />
           </View>
-          <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+          <View style={styles.reportBox}>
             <Text
-              style={{
-                fontSize: responsiveFontSize(4),
-                fontWeight: '900',
-                color: color,
-                textDecorationLine: 'underline',
-              }}
+              style={styles.reportTextStyled}
             >
               Report Issues
             </Text>
           </View>
           <View>
-            {/* <View style={styles.imageContainer}>
-            <TouchableOpacity style={styles.profileImageWrapper}>
-              <FastImage source={{ uri: data?.userProfilePic }} style={styles.profileImage} />
-            </TouchableOpacity>
-            <View style={styles.userInfo}>
-              <Text style={styles.userName}>{data.userName}</Text>
-              <Text style={styles.usertype}>{usertype}</Text>
-            </View>
-          </View> */}
-            {/* <View style={{ marginTop: responsiveHeight(3) }}>
-            <Text style={{ flexDirection: "row", marginLeft: responsiveWidth(5), color: "black", fontSize: responsiveFontSize(3), fontWeight: "500", marginBottom: responsiveHeight(2) }}>From:</Text>
-            <View style={styles.inputContainer}>
-              <TextInput
-                placeholder='Email'
-                placeholderTextColor="black"
-                value={email}
-                onChangeText={text => setEmail(text)}
-                style={styles.input}
-              />
-            </View>
-          </View> */}
             <View style={{ marginTop: responsiveHeight(3) }}>
               <Text
-                style={{
-                  flexDirection: 'row',
-                  marginLeft: responsiveWidth(5),
-                  color: color,
-                  fontWeight: '500',
-                  fontSize: responsiveHeight(3),
-                  marginBottom: responsiveHeight(2),
-                }}
+                style={styles.subjectText}
               >
                 Subject:
               </Text>
               <View style={styles.inputContainer}>
                 <TextInput
                   placeholder="Title"
-                  // placeholderTextColor="black"
                   value={subject}
                   onChangeText={text => setSubject(text)}
                   style={styles.input}
@@ -157,7 +113,6 @@ const ReportMailSignIn = () => {
               <View style={styles.multilineInputContainer}>
                 <TextInput
                   placeholder="Compose email"
-                  // placeholderTextColor="black"
                   multiline
                   value={message}
                   onChangeText={text => setMessage(text)}
@@ -178,6 +133,11 @@ const ReportMailSignIn = () => {
 export default ReportMailSignIn;
 
 const styles = StyleSheet.create({
+  reportTextStyled: {
+    fontSize: responsiveFontSize(4),
+    fontWeight: '900',
+    textDecorationLine: 'underline'
+  },
   container: {
     flex: 1,
     alignItems: 'center',
@@ -198,47 +158,29 @@ const styles = StyleSheet.create({
     width: responsiveWidth(35),
     bottom: responsiveHeight(1),
   },
-  profileImageWrapper: {
-    borderRadius: responsiveHeight(4),
-    width: responsiveWidth(12),
-    height: responsiveHeight(6),
-    top: responsiveHeight(0.5),
-    left: responsiveWidth(1.5),
+  image: {
+    height: responsiveHeight(25),
+    width: responsiveWidth(41),
+    alignSelf: 'center',
   },
-  profileImage: {
-    height: '100%',
-    width: '100%',
-    borderRadius: responsiveHeight(5),
+  imgContainer: {
+    height: responsiveHeight(8),
+    width: responsiveWidth(85),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexWrap: 'wrap',
   },
-  imageContainer: {
+  reportBox: {
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  subjectText: {
     flexDirection: 'row',
-    marginLeft: responsiveWidth(3),
-    marginTop: responsiveHeight(2),
-    backgroundColor: 'white',
-    borderRadius: responsiveHeight(5),
-    width: responsiveWidth(15),
-    height: responsiveHeight(7),
-    shadowColor: 'blue',
-    shadowOffset: { width: 0, height: 0.1 },
-    shadowOpacity: 0.8,
-    shadowRadius: 10,
-    elevation: 10,
-  },
-  userInfo: {
-    flexDirection: 'column',
-    width: responsiveWidth(78),
-    left: responsiveWidth(5),
-    height: 70,
-  },
-  userName: {
-    color: 'black',
-    fontSize: responsiveHeight(2),
-    fontWeight: '600',
-  },
-  usertype: {
-    color: 'black',
-    fontSize: responsiveFontSize(1.5),
-    fontWeight: '600',
+    marginLeft: responsiveWidth(5),
+    fontWeight: '500',
+    fontSize: responsiveHeight(3),
+    marginBottom: responsiveHeight(2),
   },
   inputContainer: {
     // borderWidth: 1.5,

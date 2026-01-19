@@ -1,13 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Image, KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, TouchableOpacity, useColorScheme, View, ScrollView } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Image, KeyboardAvoidingView, Linking, Platform, StyleSheet, useColorScheme } from 'react-native';
 import { CountryPicker } from "react-native-country-codes-picker";
 import { TextInput } from 'react-native-paper';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import Feather from '@react-native-vector-icons/feather';
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
+
 
 const Signup_Credentials = () => {
     const navigation = useNavigation();
@@ -21,28 +23,33 @@ const Signup_Credentials = () => {
     const [email, setEmail] = useState('');
     const [otp, setOtp] = useState('');
     const [isOtpSending, setIsOtpSending] = useState(false);
-    const [isVerifying, setIsVerifying] = useState(false);
-    const [validationErrors, setValidationErrors] = useState({});
+    const isVerifying = false;
+    const [validationErrors,  ] = useState({});
     const [password, setPassword] = useState('');
-    const [showPassword, setShowPassword] = useState('')
+    const [showPassword, setShowPassword] = useState(false)
     const [confirmPassword, setConfirmPassword] = useState('');
-    const [showCreatePassword, setShowCreatePassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [phone, setPhone] = useState('');
     const [countryCode, setCountryCode] = useState('+91');
     const [show, setShow] = useState(false);
     const [flag, setFlag] = useState('🇮🇳');
     const [agree, setAgree] = useState(false);
-    const [isLoading, setIsLoading] = useState(false)
+    const [, setIsLoading] = useState(false)
     const [passwordsMatch, setPasswordsMatch] = useState(true);
     const [errors, setErrors] = useState({});
-    const [publicLoading, setPublicLoading] = useState(false);
-    const [industryLoading, setIndustryLoading] = useState(false);
+    const publicLoading = false;
+    const industryLoading = false;
     const handleEmailChange = text => setEmail(text);
     const handleOtpChange = text => setOtp(text);
-    const toggleCreatePassword = () => setShowCreatePassword(prev => !prev);
-    const toggleConfirmPassword = () => setShowConfirmPassword(prev => !prev);
     const [userId, setuserid] = useState("")
+
+    const toggleShowPassword = () => {
+        setShowPassword(!showPassword);
+    };
+
+    const toggleShowConfirmPassword = () => {
+        setShowConfirmPassword(!showConfirmPassword)
+    };
 
     const {
         name: paramName,
@@ -98,7 +105,8 @@ const Signup_Credentials = () => {
         }
     };
 
-    // eslint-disable-next-line no-shadow
+
+
     const verifyOtp = async (userId) => {
         try {
             setIsLoading(true);
@@ -115,7 +123,7 @@ const Signup_Credentials = () => {
 
             const emailOtp = parseInt(otp.trim(), 10);
 
-            const response = await PublicAPI.post('/user/verifyEmailOtp', {
+            await PublicAPI.post('/user/verifyEmailOtp', {
                 userId,
                 emailOtp
             });
@@ -215,95 +223,98 @@ const Signup_Credentials = () => {
         }
     };
 
+    // const handlePressVerifyIndustry = async () => {
+    //     const newValidationErrors = {};
+    //     if (!email?.trim()) newValidationErrors.email = 'Email is required';
+    //     if (!password?.trim()) newValidationErrors.password = 'Password is required';
+    //     if (!confirmPassword?.trim()) newValidationErrors.confirmPassword = 'Confirm password is required';
+    //     if (!phone?.trim()) newValidationErrors.phone = 'Phone number is required';
+    //     if (!gender?.trim()) newValidationErrors.gender = 'Gender is required';
+    //     if (!agree) newValidationErrors.agree = 'Please accept terms & conditions';
+
+    //     if (Object.keys(newValidationErrors).length > 0) {
+    //         setErrors(newValidationErrors);
+    //         return;
+    //     }
+
+
+    //     if (!passwordsMatch) {
+    //         setErrors({ ...newValidationErrors, password: 'Passwords do not match' });
+    //         return;
+    //     }
+
+    //     const passwordValid = Object.values(passwordRules).every(rule => rule(password));
+
+    //     if (!passwordValid) {
+    //         setErrors({ ...newValidationErrors, password: 'Password must meet all requirements' });
+    //         return;
+    //     }
+
+    //     const storedUserId = await AsyncStorage.getItem('userId');
+
+    //     if (!storedUserId) {
+    //         Alert.alert('Error', 'Please verify OTP first');
+    //         return;
+    //     }
+
+    //     try {
+    //         setIsLoading(true);
+    //         const payload = {
+    //             userId: parseInt(storedUserId, 10),
+    //             email: email.trim(),
+    //             phone: phone.trim(),
+    //             countryCode: countryCode?.trim() || '',
+    //             password: '***HIDDEN***'
+    //         };
+
+    //         const fullPhone = `${countryCode?.trim() || ''}${phone.trim()}`;
+
+    //         await PublicAPI.post('/user/register', {
+    //             userId: parseInt(storedUserId, 10),
+    //             email: email.trim(),
+    //             phoneNumber: fullPhone,
+    //             mobileNumber: fullPhone,
+    //             countryCode: countryCode?.trim() || '',
+    //             password: password.trim()
+    //         });
+
+    //         await AsyncStorage.removeItem('userId');
+
+    //         navigation.navigate('SignUpFour', {
+    //             userType: 'Industry',
+    //             userId: parseInt(storedUserId, 10),
+    //             email: email,
+    //             password: password
+    //         });
+
+    //     } catch (error) {
+    //         console.error('❌ REGISTRATION ERROR FULL:', {
+    //             status: error.response?.status,
+    //             statusText: error.response?.statusText,
+    //             data: error.response?.data,
+    //             message: error.message,
+    //             url: error.config?.url,
+    //             method: error.config?.method
+    //         });
+    //         console.error('❌ RAW ERROR:', error);
+
+    //         Alert.alert('Error', error.response?.data?.message || 'Registration failed');
+    //     } finally {
+    //         setIsLoading(false);
+    //         // console.log('🏁 handlePressNav FINISHED');
+    //     }
+    // }
+
     const handlePressVerifyIndustry = async () => {
-        const newValidationErrors = {};
-        if (!email?.trim()) newValidationErrors.email = 'Email is required';
-        if (!password?.trim()) newValidationErrors.password = 'Password is required';
-        if (!confirmPassword?.trim()) newValidationErrors.confirmPassword = 'Confirm password is required';
-        if (!phone?.trim()) newValidationErrors.phone = 'Phone number is required';
-        if (!gender?.trim()) newValidationErrors.gender = 'Gender is required';
-        if (!agree) newValidationErrors.agree = 'Please accept terms & conditions';
-
-        if (Object.keys(newValidationErrors).length > 0) {
-            setErrors(newValidationErrors);
-            return;
-        }
-
-
-        if (!passwordsMatch) {
-            setErrors({ ...newValidationErrors, password: 'Passwords do not match' });
-            return;
-        }
-
-        const passwordValid = Object.values(passwordRules).every(rule => rule(password));
-
-        if (!passwordValid) {
-            setErrors({ ...newValidationErrors, password: 'Password must meet all requirements' });
-            return;
-        }
-
         const storedUserId = await AsyncStorage.getItem('userId');
-
-        if (!storedUserId) {
-            Alert.alert('Error', 'Please verify OTP first');
-            return;
-        }
-
-        try {
-            setIsLoading(true);
-            const payload = {
-                userId: parseInt(storedUserId, 10),
-                email: email.trim(),
-                phone: phone.trim(),
-                countryCode: countryCode?.trim() || '',
-                password: '***HIDDEN***'
-            };
-
-            const fullPhone = `${countryCode?.trim() || ''}${phone.trim()}`;
-
-            await PublicAPI.post('/user/register', {
-                userId: parseInt(storedUserId, 10),
-                email: email.trim(),
-                phoneNumber: fullPhone,
-                mobileNumber: fullPhone,
-                countryCode: countryCode?.trim() || '',
-                password: password.trim()
-            });
-
-            await AsyncStorage.removeItem('userId');
-
-            navigation.navigate('SignUpFour', {
-                userType: 'Industry',
-                userId: parseInt(storedUserId, 10),
-                email: email,
-                password: password
-            });
-
-        } catch (error) {
-            console.error('❌ REGISTRATION ERROR FULL:', {
-                status: error.response?.status,
-                statusText: error.response?.statusText,
-                data: error.response?.data,
-                message: error.message,
-                url: error.config?.url,
-                method: error.config?.method
-            });
-            console.error('❌ RAW ERROR:', error);
-
-            Alert.alert('Error', error.response?.data?.message || 'Registration failed');
-        } finally {
-            setIsLoading(false);
-            // console.log('🏁 handlePressNav FINISHED');
-        }
-    }
-
-    // const handlePressNav = () => {
-    //     navigation.navigate('SignUpThree', {
-    //     email,
-    //     phone: `${countryCode}${phone}`,
-    //     userType: 'public',
-    // });
-    // };
+        navigation.navigate('SignUpFour', {
+            userId: parseInt(storedUserId, 10),
+            email: email,
+            password: password,
+            phone: `${countryCode}${phone}`,
+            userType: 'public',
+        });
+    };
 
     const passwordRules = useMemo(() => ({
         length: pwd => pwd.length >= 8 && pwd.length <= 15,
@@ -330,10 +341,10 @@ const Signup_Credentials = () => {
     return (
         <KeyboardAvoidingView
             style={styles.mainContainer}
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            // behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
-            <ScrollView >
+            <ScrollView>
                 <View style={styles.container}>
                     <View style={styles.formContainer}>
                         <View style={styles.header}>
@@ -429,25 +440,40 @@ const Signup_Credentials = () => {
                                         onChangeText={setPassword}
                                         maxLength={15}
                                         style={styles.input1}
-                                        secureTextEntry={!showCreatePassword}
-                                        right={
-                                            <TextInput.Icon
-                                                icon={() => (
-                                                    <TouchableOpacity
-                                                        onPress={toggleCreatePassword}
-                                                        style={styles.createPasswordStyle}
-                                                    >
-                                                        <Image
-                                                            source={showCreatePassword ? Images.password_eye : Images.eye}
-                                                            style={styles.passwordEyeIcon}
-                                                            resizeMode="contain"
-                                                        />
-                                                    </TouchableOpacity>
-                                                )}
-                                                forceTextInputFocus={false}
-                                            />
-                                        }
+                                        secureTextEntry={!showPassword}
+                                    // right={
+                                    //     <TextInput.Icon
+                                    //         icon={() => (
+                                    //             <TouchableOpacity
+                                    //                 onPress={toggleCreatePassword}
+                                    //                 style={styles.createPasswordStyle}
+                                    //             >
+                                    //                 <Image
+                                    //                     source={showCreatePassword ? Images.password_eye : Images.eye}
+                                    //                     style={styles.passwordEyeIcon}
+                                    //                 />
+                                    //             </TouchableOpacity>
+                                    //         )}
+                                    //         forceTextInputFocus={false}
+                                    //     />
+                                    // }
                                     />
+                                    <TouchableOpacity
+                                        onPress={toggleShowPassword}
+                                        style={styles.showPassword}
+                                    >
+                                        {showPassword ? (
+                                            <Image
+                                                source={Images.password_eye}
+                                                style={styles.eyeIcon}
+                                            />
+                                        ) : (
+                                            <Image
+                                                source={Images.eye}
+                                                style={styles.eyeIcon}
+                                            />
+                                        )}
+                                    </TouchableOpacity>
                                 </View>
                             </View>
 
@@ -510,24 +536,41 @@ const Signup_Credentials = () => {
                                         }}
                                         style={styles.input1}
                                         secureTextEntry={!showConfirmPassword}
-                                        right={
-                                            <TextInput.Icon
-                                                icon={() => (
-                                                    <TouchableOpacity
-                                                        onPress={toggleConfirmPassword}
-                                                        style={styles.confirmPasswordEye}
-                                                    >
-                                                        <Image
-                                                            source={showConfirmPassword ? Images.password_eye : Images.eye}
-                                                            style={styles.eyeImg}
-                                                            resizeMode="contain"
-                                                        />
-                                                    </TouchableOpacity>
-                                                )}
-                                                forceTextInputFocus={false}
-                                            />
-                                        }
+                                    // right={
+                                    //     <TextInput.Icon
+                                    //         icon={() => (
+                                    //             <TouchableOpacity
+                                    //                 onPress={toggleConfirmPassword}
+                                    //                 style={styles.confirmPasswordEye}
+                                    //             >
+                                    //                 <Image
+                                    //                     source={showConfirmPassword ? Images.password_eye : Images.eye}
+                                    //                     style={styles.eyeImg}
+                                    //                     resizeMode="contain"
+                                    //                 />
+                                    //             </TouchableOpacity>
+                                    //         )}
+                                    //         forceTextInputFocus={false}
+                                    //     />
+                                    // }
                                     />
+                                    <TouchableOpacity
+                                        onPress={toggleShowConfirmPassword}
+                                        style={styles.showPassword}
+                                    >
+                                        {showConfirmPassword ? (
+                                            <Image
+                                                source={Images.password_eye}
+                                                style={styles.eyeIcon}
+                                            />
+                                        ) : (
+                                            <Image
+                                                source={Images.eye}
+                                                style={styles.eyeIcon}
+                                            />
+                                        )}
+                                    </TouchableOpacity>
+
                                 </View>
                             </View>
 
@@ -579,11 +622,24 @@ const Signup_Credentials = () => {
                                     show={show}
                                     style={{
                                         ...pickerBaseStyle,
-                                        modal: pickerModalStyle,
-                                        countryName: colorScheme === 'dark' ? pickerTextDark : pickerTextLight,
-                                        dialCode: colorScheme === 'dark' ? pickerTextDark : pickerTextLight,
+                                        modal: {
+                                            ...pickerModalStyle,
+                                        },
+                                        countryName: {
+                                            ...(colorScheme === 'dark' ? pickerTextDark : pickerTextLight),
+                                        },
+                                        dialCode: {
+                                            ...(colorScheme === 'dark' ? pickerTextDark : pickerTextLight),
+                                        },
                                     }}
+                                    pickerButtonOnPress={item => {
+                                        setCountryCode(item.dial_code);
+                                        setFlag(item.flag);
+                                        setShow(false);
+                                    }}
+                                    onBackdropPress={() => setShow(false)}
                                 />
+
 
                             </View>
 
@@ -677,7 +733,7 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: 'center',
         width: '100%',
-        height: '100%'
+        height: '100%',
     },
     header: {
         marginTop: 15,
@@ -707,6 +763,18 @@ const styles = StyleSheet.create({
         marginTop: 8,
         marginLeft: 15,
         marginRight: 15
+    },
+    showPassword: {
+        position: 'absolute',
+        right: responsiveWidth(6),
+        height: responsiveHeight(2.8),
+        width: responsiveWidth(7),
+        top: 20,
+    },
+    eyeIcon: {
+        width: '100%',
+        height: '100%',
+        tintColor: '#00a2e8'
     },
     headerImgContainer: {
         height: responsiveHeight(7.5),
@@ -739,11 +807,11 @@ const styles = StyleSheet.create({
         color: '#00a2e8'
     },
     mainContainer: {
-        flex: 1
+       height: '100%',
+       backgroundColor: 'red'
     },
     agreeText: {
         fontSize: 14,
-        color: 'black'
     },
     finishBtn: {
         flexDirection: 'row', justifyContent: 'center', marginTop: responsiveHeight(1)
@@ -819,7 +887,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
         borderRadius: 20,
         justifyContent: 'center',
-        backgroundColor: '#fff',
         outlineStyle: { borderRadius: 8 },
     },
     input1: {
@@ -828,37 +895,12 @@ const styles = StyleSheet.create({
         fontSize: responsiveFontSize(1.7),
         fontWeight: '500',
         fontFamily: 'Quicksand-Medium',
-        color: 'black',
         paddingHorizontal: 12,
         borderRadius: 20,
-        backgroundColor: 'transparent',
         outlineStyle: { borderRadius: 8 },
-    },
-    confirmPasswordEye: {
-        height: 24,
-        width: 24,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    eyeImg: {
-        width: '100%',
-        height: '100%',
-        tintColor: '#00a2e8'
-    },
-    createPasswordStyle: {
-        height: 24,
-        width: 24,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    passwordEyeIcon: {
-        width: '100%',
-        height: '100%',
-        tintColor: '#00a2e8'
     },
     passwordText: {
         fontWeight: '600',
-        color: '#000',
         fontSize: 15,
         marginBottom: 0
     },
@@ -940,7 +982,6 @@ const styles = StyleSheet.create({
         borderRadius: 3,
     },
     boxContent: {
-        backgroundColor: '#fff',
         marginVertical: 7,
         width: 250,
         shadowColor: '#000',
@@ -952,7 +993,6 @@ const styles = StyleSheet.create({
         alignItems: 'center'
     },
     boxContent1: {
-        backgroundColor: '#fff',
         marginVertical: 7,
         width: 345,
         shadowColor: '#000',
@@ -962,26 +1002,6 @@ const styles = StyleSheet.create({
         elevation: 4,
         borderRadius: 10,
         alignItems: 'center'
-    },
-    ruleRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginTop: 2,
-    },
-    ruleIcon: {
-        fontSize: 14,
-        color: 'gray',
-    },
-    ruleIconValid: {
-        color: '#00A651',
-    },
-    ruleText: {
-        marginLeft: 4,
-        fontSize: 12,
-        color: 'gray',
-    },
-    ruleTextValid: {
-        color: '#00A651',
     },
     nextButton: {
         backgroundColor: '#00a2e8',
@@ -1000,14 +1020,10 @@ const styles = StyleSheet.create({
         zIndex: 10
     },
     verifyButton: {
-        backgroundColor: '#fff',
-        borderRadius: responsiveWidth(2),
         justifyContent: 'center',
         alignItems: 'center',
         height: responsiveHeight(4),
         width: responsiveWidth(45),
-        borderWidth: responsiveWidth(0.6),
-        borderColor: '#fff',
         color: '#00a2e8',
         zIndex: 10
     },

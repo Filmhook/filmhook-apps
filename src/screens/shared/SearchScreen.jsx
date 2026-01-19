@@ -1,5 +1,5 @@
 import { Feather } from '@react-native-vector-icons/feather';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -62,8 +62,7 @@ const SearchScreen = () => {
       console.error('Error fetching recent search history from API:', error);
     }
   };
-
-  const saveSearchToAPI = async (searchedUserId) => {
+  const saveSearchToAPI = async searchedUserId => {
     if (!userId) return;
     try {
       await privateAPI.post(
@@ -74,7 +73,7 @@ const SearchScreen = () => {
             searchedUserId,
             source: 'search',
           },
-        }
+        },
       );
 
       fetchRecentSearchesFromAPI(userId);
@@ -273,7 +272,7 @@ const SearchScreen = () => {
             {item.userType === 'Industry User' && item.adminReview ? (
               <View style={styles.reviewBadge}>
                 <Text style={styles.adminReview}>{item.adminReview.toFixed(1)}</Text>
-                <MaterialDesignIcons name="star" size={10} color="#FFD700" style={globals.mr_4} />
+                <MaterialIcons name="star" size={10} color="#FFD700" style={globals.mr_4} />
               </View>
             ) : null}
           </View>
@@ -299,7 +298,7 @@ const SearchScreen = () => {
           </TouchableOpacity>
         ) : (
           <TouchableOpacity onPress={() => handleMoreOptions(item)} style={globals.p_10}>
-            <MaterialDesignIcons
+            <MaterialIcons
               name={isPinned(item.userId) ? 'pin' : 'dots-vertical'}
               size={20}
               color={isPinned(item.userId) ? '#00A2E8' : 'gray'}
@@ -363,18 +362,18 @@ const SearchScreen = () => {
         <View style={styles.modalContent}>
           {isPinned(selectedItem?.userId) ? (
             <TouchableOpacity onPress={handleUnpin} style={styles.modalOption}>
-              <MaterialDesignIcons name="pin" size={18} color="#00A2E8" style={styles.modalIcon} />
+              <MaterialIcons name="pin" size={18} color="#00A2E8" style={styles.modalIcon} />
               <Text style={styles.modalOptionText}>Unpin User Search</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={handlePin} style={styles.modalOption}>
-              <MaterialDesignIcons name="pin" size={18} color="#00A2E8" style={styles.modalIcon} />
+              <MaterialIcons name="pin" size={18} color="#00A2E8" style={styles.modalIcon} />
               <Text style={styles.modalOptionText}>Pin User Search</Text>
             </TouchableOpacity>
           )}
 
           <TouchableOpacity onPress={handleDelete} style={styles.modalOption}>
-            <MaterialDesignIcons name="trash-can" size={18} color="red" style={styles.modalIcon} />
+            <MaterialIcons name="trash-can" size={18} color="red" style={styles.modalIcon} />
             <Text style={styles.modalOptionText}>Delete</Text>
           </TouchableOpacity>
         </View>
@@ -401,7 +400,6 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     padding: 6,
   },
-  
   item: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -447,6 +445,7 @@ const styles = StyleSheet.create({
   },
   adminReview: {
     fontSize: 11,
+    color: 'white',
     textAlign: 'center',
     paddingHorizontal: 6,
     maxWidth: 100,

@@ -3,7 +3,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   FlatList,
   Modal,
-  SafeAreaView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -11,6 +10,7 @@ import {
 } from 'react-native';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 export default function GoLive() {
   const navigation = useNavigation();
@@ -35,7 +35,7 @@ export default function GoLive() {
   }, [openLiveUser]);
 
   return (
-    <SafeAreaView style={[styles.main, { backgroundColor }]}>
+    <SafeAreaProvider style={[styles.main, { backgroundColor }]}>
       <TouchableOpacity onPress={() => navigation.navigate('GoLiveHost')}>
         <Text style={styles.liveBtn}>Host Live</Text>
       </TouchableOpacity>
@@ -63,7 +63,7 @@ export default function GoLive() {
           />
         </View>
       </Modal>
-    </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 

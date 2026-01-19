@@ -1,0 +1,835 @@
+// ShootingLocationPage.js
+// import MasonryList from "@react-native-seoul/masonry-list";
+import FastImage from "@d11/react-native-fast-image";
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Animated,
+  Dimensions,
+  Easing,
+  Modal,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View
+} from "react-native";
+import { Calendar } from 'react-native-calendars';
+import { SafeAreaProvider } from "../../../components/themed";
+import { Images } from "../../../constants/assetsImports";
+import { shootingLocationServices } from "../../../hooks/services";
+import { getUserId } from "../../../utils/utils";
+// import styles from "./ShootingLocationPageStyls";
+const { width } = Dimensions.get("window");
+const CARD_WIDTH = (width - 36) / 2;
+
+const PriceRow = ({ label, hrs, discount, price, isLast }) => {
+  if (!price || Number(price.replace?.(/[^\d]/g, "")) === 0) {
+    return null;
+  }
+
+  return (
+    <View
+      style={[
+        styles.priceRow,
+        isLast && styles.priceRowLast,
+      ]}
+    >
+      <Text style={styles.priceLabel}>{label}</Text>
+      <Text style={styles.priceHrs}>{hrs}</Text>
+      <View style={styles.discountChip}>
+        <Text style={styles.discountText}>{discount ?? "-"}</Text>
+      </View>
+      <Text style={styles.priceValue}>{price}</Text>
+    </View>
+  );
+};
+
+const EmptyState = () => (
+  <View style={styles.emptyWrapper}>
+    <Ionicons name="home-outline" size={48} color="#ccc" />
+    <Text style={styles.emptyTitle}>No property post found</Text>
+    <Text style={styles.emptySub}>
+      Try selecting a different industry or check back later
+    </Text>
+  </View>
+);
+
+const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId, }) => {
+  const navigation = useNavigation();
+  return (
+    <TouchableOpacity style={styles.card} onPress={() =>
+      navigation.navigate("ShootingLocationDetail", {
+        property: item.__raw,
+        industryId,
+      })
+    }
+      activeOpacity={0.8}>
+      <View style={styles.imageWrapper}>
+        <FastImage
+          source={item.image ? { uri: item.image } : Images.placeholder}
+          style={styles.cardImage}
+        />
+        <View style={styles.leftBadge}>
+          <Text style={styles.badgeText}>⭐{item.rating}</Text>
+        </View>
+        <TouchableOpacity
+          disabled={likingId === item.id}
+          style={[styles.favBtn, likingId === item.id && { opacity: 0.5 }]}
+          onPress={() => onToggleFav(item.id)}
+        >
+          <Ionicons
+            name={item.fav ? "heart" : "heart-outline"}
+            size={16}
+            color={item.fav ? "#ff2d55" : "#ff2d55"}
+          />
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.cardBody}>
+        <Text style={styles.cardTitle} numberOfLines={1}>
+          {item.name}
+        </Text>
+        <Text style={styles.cardSubTitle}>{item.location}</Text>
+        <View style={styles.locationDivider}>
+        </View>
+        {item.entire && (
+          <>
+            <Text style={styles.sectionTitle}>Entire Property</Text>
+
+            {item.entire.day && (
+              <PriceRow
+                label="Day Shoot"
+                hrs="12hrs"
+                discount={item.entire.day.discount}
+                price={item.entire.day.price}
+              />
+            )}
+
+            {item.entire.night && (
+              <PriceRow
+                label="Night Shoot"
+                hrs="12hrs"
+                discount={item.entire.night.discount}
+                price={item.entire.night.price}
+              />
+            )}
+
+            {item.entire.full && (
+              <PriceRow
+                label="Full Day"
+                hrs="24hrs"
+                discount={item.entire.full.discount}
+                price={item.entire.full.price}
+                isLast={!item.single}
+              />
+            )}
+          </>
+        )}
+
+        {item.entire && item.single && (
+          <View style={styles.sectionDivider} />
+        )}
+
+        {item.single && (
+          <>
+            <View style={styles.sectionDivider} />
+            <Text style={styles.sectionTitle}>Single Property</Text>
+
+            {item.single.day && (
+              <PriceRow
+                label="Day Shoot"
+                hrs="12hrs"
+                discount={item.single.day.discount}
+                price={item.single.day.price}
+              />
+            )}
+
+            {item.single.night && (
+              <PriceRow
+                label="Night Shoot"
+                hrs="12hrs"
+                discount={item.single.night.discount}
+                price={item.single.night.price}
+              />
+            )}
+
+            {item.single.full && (
+              <PriceRow
+                label="Full Day"
+                hrs="24hrs"
+                discount={item.single.full.discount}
+                price={item.single.full.price}
+                isLast
+              />
+            )}
+          </>
+        )}
+      </View>
+    </TouchableOpacity>
+  );
+});
+
+const mapApiPropertyToCard = (property) => {
+  const pricing = property.subcategorySelectionDTO || {};
+
+  return {
+    id: property.id,
+    __raw: property,
+    name:
+      property.propertyName ||
+      property.category?.name ||
+      "Outdoor Shooting Location",
+    location: property.location,
+    rating: property.adminRating?.toFixed(1) || "0.0",
+    fav: property.likedByUser,
+    image: property.imageUrls?.[0] || "",
+    industryName: property.industryName,
+    locationType:
+      property.type?.name?.toLowerCase().includes("outdoor")
+        ? "OUTDOOR"
+        : "INDOOR",
+    entire: pricing.entireProperty
+      ? {
+        day: {
+          discount: `${pricing.entirePropertyDayDiscountPercent || 0}%`,
+          price: `₹ ${pricing.entireDayPropertyPrice || 0}`,
+        },
+        night: {
+          discount: `${pricing.entirePropertyNightDiscountPercent || 0}%`,
+          price: `₹ ${pricing.entireNightPropertyPrice || 0}`,
+        },
+        full: {
+          discount: `${pricing.entirePropertyFullDayDiscountPercent || 0}%`,
+          price: `₹ ${pricing.entireFullDayPropertyPrice || 0}`,
+        },
+      }
+      : null,
+
+    single: pricing.singleProperty
+      ? {
+        day: {
+          discount: `${pricing.singlePropertyDayDiscountPercent || 0}%`,
+          price: `₹ ${pricing.singleDayPropertyPrice || 0}`,
+        },
+        night: {
+          discount: `${pricing.singlePropertyNightDiscountPercent || 0}%`,
+          price: `₹ ${pricing.singleNightPropertyPrice || 0}`,
+        },
+        full: {
+          discount: `${pricing.singlePropertyFullDayDiscountPercent || 0}%`,
+          price: `₹ ${pricing.singleFullDayPropertyPrice || 0}`,
+        },
+      }
+      : null,
+  };
+};
+
+const ShootingLocationPage = ({ route }) => {
+  const [filter, setFilter] = useState("BOLLYWOOD");
+  const [query, setQuery] = useState("");
+  const colorAnimation = useRef(new Animated.Value(0)).current;
+  const navigation = useNavigation();
+  const [properties, setProperties] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const { selectedIndIds } = route.params || {};
+  const [showFilterModal, setShowFilterModal] = useState(false);
+  const [showCalendar, setShowCalendar] = useState(false);
+  const [markedDates, setMarkedDates] = useState({});
+  const [startDate, setStartDate] = useState(null);
+  const [endDate, setEndDate] = useState(null)
+  const [selected, setSelected] = useState('Day');
+  const [locationTypeFilter, setLocationTypeFilter] = useState('');
+  const [selectedDates, setSelectedDates] = useState('Select dates');
+  const [filters, setFilters] = useState({
+    sortBy: null,
+    propertyType: null,
+    priceType: null,
+    order: null,
+  });
+  const selectSortBy = (value) => {
+    if (value === "rating") {
+      setFilters({
+        sortBy: "rating",
+        order: "desc",
+        propertyType: null,
+        priceType: null,
+      });
+    } else {
+      setFilters({
+        sortBy: "price",
+        propertyType: null,
+        priceType: null,
+        order: null,
+      });
+    }
+  };
+
+  const selectPropertyType = (value) => {
+    setFilters(p => ({
+      ...p,
+      propertyType: value,
+      priceType: null,
+      order: null,
+    }));
+  };
+
+  const selectPriceType = (value) => {
+    setFilters(p => ({
+      ...p,
+      priceType: value,
+      order: p.order ?? "asc",
+    }));
+  };
+
+  const isApplyDisabled =
+    filters.sortBy === "rating"
+      ? !filters.order
+      : !filters.sortBy ||
+      !filters.propertyType ||
+      !filters.priceType ||
+      !filters.order;
+
+  useEffect(() => {
+    if (!selectedIndIds) return;
+    fetchProperties();
+  }, [selectedIndIds]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!selectedIndIds) return;
+      fetchProperties();
+    }, [selectedIndIds])
+  );
+
+
+  const fetchProperties = async () => {
+    try {
+      setLoading(true);
+
+      const userId = await getUserId();
+
+      const data = await shootingLocationServices.getPropertiesByIndustry({
+        industryId: selectedIndIds,
+        userId,
+        ...(startDate && { startDate }),
+        ...(endDate && { endDate }),
+      });
+      setProperties(data);
+    } catch (error) {
+      console.log('❌ Error:', error.response?.data || error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const applyFilters = async () => {
+    try {
+      setLoading(true);
+
+      const params = {
+        sortBy: filters.sortBy,
+        order: filters.order,
+        propertyType: filters.propertyType,
+        priceType: filters.priceType,
+        industryId: selectedIndIds,
+      };
+
+      const data = await shootingLocationServices.getSortedProperties(params);
+      setProperties(data);
+
+    } catch (error) {
+      console.log("Filter error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const startAnimation = () => {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(colorAnimation, {
+            toValue: 1,
+            duration: 1000,
+            easing: Easing.linear,
+            useNativeDriver: false,
+          }),
+          Animated.timing(colorAnimation, {
+            toValue: 0,
+            duration: 1000,
+            easing: Easing.linear,
+            useNativeDriver: false,
+          }),
+        ])
+      ).start();
+    };
+
+    startAnimation();
+  }, []);
+
+  const color = colorAnimation.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#FF0000', '#0000FF'],
+  });
+  const [likingId, setLikingId] = useState(null);
+
+  const handleToggleFav = async (propertyId) => {
+    if (likingId === propertyId) return;
+
+    try {
+      setLikingId(propertyId);
+      const userId = await getUserId();
+
+      await shootingLocationServices.togglePropertyLike({
+        propertyId,
+        userId,
+      });
+
+      await fetchProperties();
+    } finally {
+      setLikingId(null);
+    }
+  };
+  const handleSearch = () => {
+    fetchProperties();
+  };
+
+  const onDayPress = (day) => {
+    const dateString = day.dateString;
+
+    // First date selection
+    if (!startDate || (startDate && endDate)) {
+      setStartDate(dateString);
+      setEndDate(null);
+      setMarkedDates({
+        [dateString]: { selected: true, marked: true }
+      });
+      return;
+    }
+
+    // If second date is before first
+    if (dateString < startDate) {
+      setStartDate(dateString);
+      setMarkedDates({
+        [dateString]: { selected: true, marked: true }
+      });
+      return;
+    }
+
+    // Create range
+    const range = {};
+    let d = new Date(startDate);
+    const end = new Date(dateString);
+
+    while (d <= end) {
+      const ds = d.toISOString().split('T')[0];
+      range[ds] = { selected: true, marked: true };
+      d.setDate(d.getDate() + 1);
+    }
+
+    setMarkedDates(range);
+    setEndDate(dateString);
+  };
+
+  const formatDate = (date) => {
+    const d = new Date(date);
+    return `${d.getDate().toString().padStart(2, '0')}/${(d.getMonth() + 1)
+      .toString()
+      .padStart(2, '0')}/${d.getFullYear()}`;
+  };
+
+
+  const FilterOption = ({ label, active, onPress }) => (
+    <TouchableOpacity
+      style={[styles.optionBtn, active && styles.optionActive]}
+      onPress={onPress}
+    >
+      <Text style={[styles.optionText, active && styles.optionTextActive]}>
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+
+  const FilterModal = () => (
+    <Modal visible={showFilterModal} transparent animationType="slide">
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalContainer}>
+
+          <Text style={styles.modalTitle}>Filter & Sort</Text>
+
+          <Text style={styles.sectionLabel}>Sort By</Text>
+          <View style={styles.row}>
+            <FilterOption
+              label="Price"
+              active={filters.sortBy === "price"}
+              onPress={() => selectSortBy("price")}
+            />
+            <FilterOption
+              label="Rating"
+              active={filters.sortBy === "rating"}
+              onPress={() => selectSortBy("rating")}
+            />
+          </View>
+
+          {filters.sortBy === "rating" && (
+            <>
+              <Text style={styles.sectionLabel}>Rating Order</Text>
+              <View style={styles.row}>
+                <FilterOption
+                  label="Low → High"
+                  active={filters.order === "asc"}
+                  onPress={() =>
+                    setFilters(p => ({ ...p, order: "asc" }))
+                  }
+                />
+                <FilterOption
+                  label="High → Low"
+                  active={filters.order === "desc"}
+                  onPress={() =>
+                    setFilters(p => ({ ...p, order: "desc" }))
+                  }
+                />
+              </View>
+            </>
+          )}
+
+          {filters.sortBy === "price" && (
+            <>
+              <Text style={styles.sectionLabel}>Property Type</Text>
+              <View style={styles.row}>
+                <FilterOption
+                  label="Entire Property"
+                  active={filters.propertyType === "entire"}
+                  onPress={() => selectPropertyType("entire")}
+                />
+                <FilterOption
+                  label="Single Property"
+                  active={filters.propertyType === "single"}
+                  onPress={() => selectPropertyType("single")}
+                />
+              </View>
+            </>
+          )}
+
+          {filters.sortBy === "price" && filters.propertyType && (
+            <>
+              <Text style={styles.sectionLabel}>Price Type</Text>
+              <View style={styles.row}>
+                <FilterOption
+                  label="Day"
+                  active={filters.priceType === "day"}
+                  onPress={() => selectPriceType("day")}
+                />
+
+                <FilterOption
+                  label="Night"
+                  active={filters.priceType === "night"}
+                  onPress={() => selectPriceType("night")}
+                />
+
+                <FilterOption
+                  label="Full Day"
+                  active={filters.priceType === "full"}
+                  onPress={() => selectPriceType("full")}
+                />
+              </View>
+            </>
+          )}
+
+
+          {filters.sortBy === "price" && filters.priceType && (
+            <>
+              <Text style={styles.sectionLabel}>Price Order</Text>
+              <View style={styles.row}>
+                <FilterOption
+                  label="Low → High"
+                  active={filters.order === "asc"}
+                  onPress={() =>
+                    setFilters(p => ({ ...p, order: "asc" }))
+                  }
+                />
+                <FilterOption
+                  label="High → Low"
+                  active={filters.order === "desc"}
+                  onPress={() =>
+                    setFilters(p => ({ ...p, order: "desc" }))
+                  }
+                />
+              </View>
+            </>
+          )}
+
+
+          {/* ACTIONS */}
+          <View style={styles.actionRow}>
+            <TouchableOpacity onPress={() => setShowFilterModal(false)}>
+              <Text style={styles.cancelBtn}>Cancel</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.applyBtn,
+                isApplyDisabled && { opacity: 0.5 }
+              ]}
+              disabled={isApplyDisabled}
+              onPress={() => {
+                applyFilters();
+                setShowFilterModal(false);
+              }}
+            >
+              <Text style={styles.applyText}>Apply</Text>
+            </TouchableOpacity>
+
+          </View>
+
+        </View>
+      </View>
+    </Modal>
+  );
+
+
+  const renderItem = useCallback(
+    ({ item }) => <LocationCard item={item} onToggleFav={handleToggleFav} />,
+    [handleToggleFav]
+  );
+
+  const keyExtractor = useCallback((item) => item.id.toString(), []);
+
+  const headerComponent = useMemo(
+    () => (
+      <View style={styles.headerRow}>
+        {/* LEFT SIDE */}
+        <View style={styles.leftColumn}>
+          <Text style={styles.headerTitle}>Shoot Locations</Text>
+
+          <TouchableOpacity style={styles.allSearchWrap}>
+            <Text style={styles.allSearch}>All Search</Text>
+          </TouchableOpacity>
+        </View>
+        {/* RIGHT SIDE */}
+        <View style={styles.headerRight}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('AgreeToListLocation')}
+            style={styles.floatingButton}
+          >
+            <Animated.Text style={[styles.listPropertyText, { color }]}>
+              List New Property here!
+            </Animated.Text>
+            <View style={styles.writeIconWrapper}>
+              <FastImage
+                source={Images.write_icon_148501_removebg}
+                style={styles.floatingButtonIcon}
+                resizeMode={FastImage.resizeMode.contain}
+              />
+            </View>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconHeart} onPress={() => navigation.navigate("FavoriteDetails")}>
+            <Ionicons name="heart" size={20} color="#ff2d55" />
+            <Text style={styles.Favorite}>Favorite</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    ),
+    []
+  );
+
+  const mappedProperties = useMemo(
+    () => properties.map(mapApiPropertyToCard),
+    [properties]
+  );
+  const industryName = mappedProperties?.[0]?.industryName ?? "";
+  const filteredProperties = useMemo(() => {
+    return mappedProperties.filter(item => {
+      const matchesSearch =
+        !query ||
+        item.name?.toLowerCase().includes(query.trim().toLowerCase());
+
+
+      const matchesLocationType =
+        !locationTypeFilter || item.locationType === locationTypeFilter;
+
+      return matchesSearch && matchesLocationType;
+    });
+  }, [mappedProperties, query, locationTypeFilter]);
+
+  const searchSection = useMemo(
+    () => (
+      <>
+        <View style={styles.searchBox}>
+          <MaterialIcons name="search" size={20} color="#0077c8" />
+          <TextInput
+            placeholder="Search by Property Name"
+            placeholderTextColor="#9b9b9b"
+            style={styles.searchInput}
+            value={query}
+            onChangeText={setQuery}
+          />
+          <TouchableOpacity onPress={() => setShowFilterModal(true)}>
+            <Ionicons name="funnel-outline" size={20} color="#00a2e8" />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.dateRow}>
+          <TouchableOpacity
+            style={styles.dateLeft}
+            onPress={() => {
+              console.log('📅 Date pressed');
+              setShowCalendar(true);
+            }}
+            activeOpacity={0.7}
+          >
+            <View pointerEvents="none">
+              {/* <FastImage
+                source={require('../../Assets/Userprofile_And_Fonts/update/BookingNew.png')}
+                style={styles.icon}
+              /> */}
+            </View>
+
+            <Text style={styles.dateText}>{selectedDates}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.searchBtn} onPress={handleSearch}>
+            <Text style={styles.searchBtnText}>Search</Text>
+          </TouchableOpacity>
+        </View>
+
+        <Modal
+          visible={showCalendar}
+          transparent
+          animationType="slide"
+          onRequestClose={() => setShowCalendar(false)}
+          style={{ position: 'absolute', }}
+        >
+          {/* Backdrop */}
+          <TouchableWithoutFeedback onPress={() => setShowCalendar(false)}>
+            <View style={styles.modalOverlay}>
+
+              {/* Bottom sheet */}
+              <TouchableWithoutFeedback>
+                <View style={styles.calendarContainer}>
+                  <Calendar
+                    markedDates={markedDates}
+                    onDayPress={onDayPress}
+                    markingType="range"
+                    minDate={new Date().toISOString().split('T')[0]}
+                    theme={{
+                      selectedDayBackgroundColor: '#007AFF',
+                      arrowColor: '#007AFF',
+                      textDayFontWeight: '300',
+                      textMonthFontWeight: 'bold',
+                    }}
+                  />
+
+                  <TouchableOpacity
+                    style={styles.closeBtn}
+                    onPress={() => {
+                      if (startDate && endDate) {
+                        setSelectedDates(
+                          `${formatDate(startDate)} - ${formatDate(endDate)}`
+                        );
+                      } else if (startDate) {
+                        setSelectedDates(formatDate(startDate));
+                      }
+
+                      setShowCalendar(false);
+                    }}
+                  >
+                    <Text style={styles.closeBtnText}>Done</Text>
+                  </TouchableOpacity>
+
+                </View>
+              </TouchableWithoutFeedback>
+
+            </View>
+          </TouchableWithoutFeedback>
+        </Modal>
+
+        <View style={styles.tabsRow}>
+          <View style={styles.textbollywood}>
+            <Text
+              style={styles.tabTextbolly}
+            >
+              {industryName}
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            style={[
+              styles.tabBtnOutline,
+              locationTypeFilter === 'INDOOR' && styles.tabActive,
+            ]}
+            onPress={() => setLocationTypeFilter('INDOOR')}
+          >
+            <Text
+              style={[
+                styles.tabText,
+                locationTypeFilter === 'INDOOR' && styles.tabTextActive,
+              ]}
+            >
+              INDOOR
+            </Text>
+          </TouchableOpacity>
+
+
+          <TouchableOpacity
+            style={[
+              styles.tabBtnOutline,
+              locationTypeFilter === 'OUTDOOR' && styles.tabActive,
+            ]}
+            onPress={() => setLocationTypeFilter('OUTDOOR')}
+          >
+            <Text
+              style={[
+                styles.tabText,
+                locationTypeFilter === 'OUTDOOR' && styles.tabTextActive,
+              ]}
+            >
+              OUTDOOR
+            </Text>
+          </TouchableOpacity>
+
+        </View>
+      </>
+    ),
+    [filter, query, selectedDates, industryName, showCalendar, startDate, endDate, selected]
+  );
+
+  return (
+    <SafeAreaProvider style={styles.screen}>
+      <View style={styles.container}>
+        {headerComponent}
+        {searchSection}
+        <FilterModal />
+
+
+        {/* {!loading && filteredProperties.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <MasonryList
+            data={filteredProperties}
+            keyExtractor={(item) => item.id.toString()}
+            numColumns={2}
+            renderItem={({ item }) => (
+              <LocationCard
+                item={item}
+                onToggleFav={handleToggleFav}
+                likingId={likingId}
+                industryId={selectedIndIds}
+              />
+            )}
+          />
+        )} */}
+      </View>
+    </SafeAreaProvider>
+  );
+};
+
+export default ShootingLocationPage;
+
+const styles = StyleSheet.create({
+  
+})

@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Image, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -7,6 +7,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 const ShootingLocationRequest = () => {
   const [receivers, setReceivers] = useState([]);
@@ -28,17 +29,12 @@ const ShootingLocationRequest = () => {
     <TouchableOpacity
       key={item.id}
       style={[styles.itemContainer, { borderColor: color }]}
-      onPress={() => console.log('clicked')}
     >
       <View style={styles.avatarContainer}>
         <Image style={styles.avatarImage} resizeMode="cover" source={{ uri: item.profilePic }} />
       </View>
       <View style={styles.infoContainer}>
         <Text style={[styles.itemText, { color: color }]}>{item.name}</Text>
-        {/* <TouchableOpacity style={[styles.statusContainer, item.accept && styles.activeStatusColor]}>
-                    {item.accept && <MaterialDesignIcons name="chat" size={20} color="white" style={styles.chatIcon} />}
-                    <Text style={[styles.statusText, item.accept && styles.activecolor]}>{item.accept ? 'Message' : 'Pending'}</Text>
-                </TouchableOpacity> */}
       </View>
     </TouchableOpacity>
   );
@@ -106,32 +102,8 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(2),
     fontWeight: 'bold',
     color: 'black',
-    textAlign: 'left', // Align to the left regardless of language
-    writingDirection: 'ltr', // Force left-to-right direction
-  },
-  statusContainer: {
-    alignSelf: 'flex-end',
-    backgroundColor: 'red',
-    borderRadius: responsiveWidth(2),
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: responsiveWidth(2),
-    flexDirection: 'row',
-  },
-  activeStatusColor: {
-    backgroundColor: '#1616f0',
-  },
-  statusText: {
-    color: 'black',
-    fontWeight: '600',
-    fontSize: responsiveFontSize(2),
-  },
-  activecolor: {
-    color: 'white',
-  },
-  chatIcon: {
-    paddingRight: responsiveWidth(1),
-    paddingTop: responsiveHeight(0.5),
+    textAlign: 'left', 
+    writingDirection: 'ltr',
   },
 });
 

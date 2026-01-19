@@ -1,5 +1,4 @@
 import { pick, types } from '@react-native-documents/picker';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
@@ -27,6 +26,7 @@ import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import RadioButton from './../../components/RadioButton';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const ActionButton = () => {
   const [selectedOption, setSelectedOption] = useState(null);
@@ -253,7 +253,7 @@ const ActionButton = () => {
           borderWidth={0}
         />
       </View>
-      {item.progress === 1 && <MaterialDesignIcons name='check' color="green" size={16} />}
+      {item.progress === 1 && <MaterialIcons name='check' color="green" size={16} />}
     </TouchableOpacity>
   );
 
@@ -266,7 +266,7 @@ const ActionButton = () => {
       <View style={styles.titleRow}>
         <Text style={styles.title}>
           Upload media (video & image) that represents your business story{' '}
-          <MaterialDesignIcons name="info-outline" size={16} color="#007bff" />
+          <MaterialIcons name="info-outline" size={16} color="#007bff" />
         </Text>
       </View>
 

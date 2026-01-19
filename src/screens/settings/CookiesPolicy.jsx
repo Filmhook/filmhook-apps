@@ -1,6 +1,7 @@
 import React from 'react';
-import { ScrollView, Text, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { responsiveHeight } from 'react-native-responsive-dimensions';
+import { ScrollView, Text } from '../../components/themed';
 
 const CookiesPolicy = () => {
   return (
@@ -70,7 +71,7 @@ const CookiesPolicy = () => {
       </Text>
 
       <Text style={styles.subHeader}>8. Contact Us</Text>
-      <Text style={{ fontSize: 16, lineHeight: 24, color: '#333', marginBottom: 25 }}>
+      <Text style={styles.paraText}>
         If you have any questions or concerns about our Cookies Policy, you can contact us at:
         Email: support@film-hookmediaapps.com Address: Film-hook Media Apps Pvt Ltd, Bengaluru,
         Karnataka, India Acceptance of Cookies Policy By using our app, you agree to the use of
@@ -96,16 +97,22 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 10,
-    textAlign: 'center', // Centers the text horizontally
+    textAlign: 'center', 
     color: 'black',
   },
 
   subHeader: {
-    fontSize: 18, // Increased font size
+    fontSize: 18, 
     fontWeight: 'bold',
-    color: 'black', // Set color to black
+    color: 'black', 
     marginTop: 20,
     marginBottom: 5,
+  },
+  paraText: {
+    fontSize: 16,
+    lineHeight: 24,
+    color: '#333',
+    marginBottom: 25
   },
   body: {
     fontSize: 16,

@@ -25,7 +25,7 @@ import ImagePicker from 'react-native-image-crop-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import messaging from '@react-native-firebase/messaging';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { launchCamera } from 'react-native-image-picker';
 import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
@@ -158,7 +158,7 @@ export default function IndustryUpdateDocs() {
             style={styles.closeIconContainer}
             onPress={() => setModalVisibleAdhar(false)}
           >
-            <MaterialDesignIcons name="close" size={30} color="black" />
+            <MaterialIcons name="close" size={30} color="black" />
           </TouchableOpacity>
 
           {/* Full View of Image or Video */}
@@ -181,7 +181,7 @@ export default function IndustryUpdateDocs() {
               style={styles.editButton}
               onPress={() => handleEditImageAdhar(currentIndexAdhar)}
             >
-              <MaterialDesignIcons name="edit" size={30} color="blue" />
+              <MaterialIcons name="edit" size={30} color="blue" />
               <Text style={styles.buttonText}>Edit</Text>
             </TouchableOpacity>
           )}
@@ -191,7 +191,7 @@ export default function IndustryUpdateDocs() {
             style={styles.deleteButton}
             onPress={() => handleDeleteMediaAdhar(currentIndexAdhar)}
           >
-            <MaterialDesignIcons name="delete" size={30} color="red" />
+            <MaterialIcons name="delete" size={30} color="red" />
             <Text style={styles.buttonText}>Delete</Text>
           </TouchableOpacity>
         </View>
@@ -265,7 +265,7 @@ export default function IndustryUpdateDocs() {
                   repeat={true}
                 />
                 <View style={styles.playButtonOverlay}>
-                  <MaterialDesignIcons name="play-circle-outline" size={40} color="white" />
+                  <MaterialIcons name="play-circle-outline" size={40} color="white" />
                 </View>
               </View>
             </TouchableOpacity>
@@ -336,7 +336,7 @@ export default function IndustryUpdateDocs() {
             style={styles.closeIconContainer}
             onPress={() => setModalVisible(false)}
           >
-            <MaterialDesignIcons name="close" size={30} color="black" />
+            <MaterialIcons name="close" size={30} color="black" />
           </TouchableOpacity>
 
           {/* Full View of Image or Video */}
@@ -359,7 +359,7 @@ export default function IndustryUpdateDocs() {
               style={styles.editButton}
               onPress={() => handleEditImage(currentIndex)}
             >
-              <MaterialDesignIcons name="edit" size={30} color="blue" />
+              <MaterialIcons name="edit" size={30} color="blue" />
               <Text style={styles.buttonText}>Edit</Text>
             </TouchableOpacity>
           )}
@@ -369,7 +369,7 @@ export default function IndustryUpdateDocs() {
             style={styles.deleteButton}
             onPress={() => handleDeleteMedia(currentIndex)}
           >
-            <MaterialDesignIcons name="delete" size={30} color="red" />
+            <MaterialIcons name="delete" size={30} color="red" />
             <Text style={styles.buttonText}>Delete</Text>
           </TouchableOpacity>
         </View>
@@ -1531,12 +1531,12 @@ export default function IndustryUpdateDocs() {
 
                 <View style={styles.optionsRow}>
                   <TouchableOpacity style={styles.optionItem} onPress={openCamera}>
-                    <MaterialDesignIcons name="photo-camera" size={30} color="#34a853" />
+                    <MaterialIcons name="photo-camera" size={30} color="#34a853" />
                     <Text style={styles.optionText}>Camera</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity style={styles.optionItem} onPress={openGallery}>
-                    <MaterialDesignIcons name="photo-library" size={30} color="#34a853" />
+                    <MaterialIcons name="photo-library" size={30} color="#34a853" />
                     <Text style={styles.optionText}>Gallery</Text>
                   </TouchableOpacity>
                 </View>

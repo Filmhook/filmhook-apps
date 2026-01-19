@@ -44,6 +44,7 @@ import ImageViewer from 'react-native-image-zoom-viewer';
 import RenderVideo from './RenderVideo';
 const { width, height } = Dimensions.get('window');
 
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { Images } from './../../constants/assetsImports';
 // const screenWidth = Dimensions.get('window').width;
 const { width: screenWidth } = Dimensions.get('window');
@@ -2567,7 +2568,7 @@ const Profession = userId => {
                                   onPress={() => toggleModal(subProfession.subProfessionId)}
                                   style={{ marginLeft: responsiveWidth(3) }}
                                 >
-                                  <MaterialDesignIcons name="calendar" size={responsiveWidth(7)} color="blue" />
+                                  <MaterialIcons name="calendar" size={responsiveWidth(7)} color="blue" />
                                 </TouchableOpacity>
                               ) : (
                                 <Text style={styleProfession.subProfessionYear}>

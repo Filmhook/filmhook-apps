@@ -1,16 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   Image,
   ImageBackground,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
+  StyleSheet
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -20,25 +16,13 @@ import {
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 export default function Otp({ route }) {
   const { password } = route.params;
   const [otp, setOTP] = useState('');
   const navigation = useNavigation();
 
-  const [mail, setMail] = useState('');
-
-  useEffect(() => {
-    const retrieveMail = async () => {
-      const mailId = await AsyncStorage.getItem('mail');
-      if (mailId !== null) {
-        setMail(mailId);
-      }
-    };
-
-    // Call the async function inside useEffect
-    retrieveMail();
-  }, []);
   const [isLoading, setIsLoading] = useState(false);
 
   const verifyOtp = async () => {
@@ -118,21 +102,12 @@ export default function Otp({ route }) {
                 keyboardType={'numeric'}
               />
             </ImageBackground>
-            {/* <TouchableOpacity
-              style={{
-                borderRadius: responsiveWidth(2),
-                justifyContent: 'center',
-                alignItems: 'center',
-                height: responsiveHeight(5),
-                width: responsiveWidth(25),
-                borderWidth: responsiveWidth(0),
-                left: responsiveWidth(60),
-              }}>
-              <Text style={{color: 'blue'}}>Resend OTP</Text>
-            </TouchableOpacity> */}
             <TouchableOpacity
               onPress={verifyOtp}
-              style={[styles.verifyBtn, { backgroundColor: isLoading ? '#7DCFE8' : '#00A2E8' }]}
+              style={[
+                styles.verifyBtn,
+                isLoading ? styles.verifyBtnLoading : styles.verifyBtnIdle,
+              ]}
               disabled={isLoading}
             >
               {isLoading ? (
@@ -173,12 +148,35 @@ const styles = StyleSheet.create({
     marginBottom: responsiveHeight(2),
     justifyContent: 'center',
     alignItems: 'center',
-
     height: responsiveHeight(5),
     width: responsiveWidth(25),
     borderWidth: responsiveWidth(0),
     left: responsiveWidth(35),
     marginTop: responsiveHeight(3),
+  },
+  verifyBtnLoading: {
+    borderRadius: responsiveWidth(2),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: responsiveHeight(5),
+    width: responsiveWidth(25),
+    borderWidth: responsiveWidth(0),
+    left: responsiveWidth(35),
+    marginTop: responsiveHeight(3),
+    backgroundColor: '#7DCFE8',
+  },
+  verifyBtnIdle: {
+    borderRadius: responsiveWidth(2),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: responsiveHeight(5),
+    width: responsiveWidth(25),
+    borderWidth: responsiveWidth(0),
+    left: responsiveWidth(35),
+    marginTop: responsiveHeight(3),
+    backgroundColor: '#00A2E8',
   },
   enterText: {
     fontSize: responsiveFontSize(2.2),

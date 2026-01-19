@@ -166,7 +166,7 @@ const PostActions = ({
     try {
       const reasonsString = selectedReasons.join('; ');
       const subject = subjectText.trim();
-      // const description = customReason.trim();
+      const description = customReason.trim();
 
       // const reportData = {
       //   postId,

@@ -1,4 +1,4 @@
-import { addDoc, collection } from 'firebase/firestore';
+// import { addDoc, collection } from 'firebase/firestore';
 // import app from '../../../FirebaseConfig';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { getFirestore } from 'firebase/firestore';
@@ -19,7 +19,7 @@ export default function ScreenThree() {
   const { TitleText, selected, startDate, endDate, inputText, items } = route.params;
   const FormatedStartDate = startDate.toISOString().split('T')[0];
   const FormatedEndDate = endDate.toISOString().split('T')[0];
-  const firestore = getFirestore(app);
+  // const firestore = getFirestore(app);
 
   const openImagePicker = () => {
     const options = {
@@ -43,32 +43,32 @@ export default function ScreenThree() {
 
   const collectionName = 'Audition-Form';
 
-  const postContent = async () => {
-    try {
-      const docRef = await addDoc(collection(firestore, collectionName), {
-        title: TitleText,
-        experience: selected,
-        startDate: FormatedStartDate,
-        endDate: FormatedEndDate,
-        requirements: items,
-        logo: selectedImage,
-      });
+  // const postContent = async () => {
+  //   try {
+  //     const docRef = await addDoc(collection(firestore, collectionName), {
+  //       title: TitleText,
+  //       experience: selected,
+  //       startDate: FormatedStartDate,
+  //       endDate: FormatedEndDate,
+  //       requirements: items,
+  //       logo: selectedImage,
+  //     });
 
-      alert('Job Posted Successfull');
-      console.log('Document written with ID: ', docRef.id);
-      navigation.navigate('SearchBars', {
-        TitleText,
-        selected,
-        startDate,
-        endDate,
-        inputText,
-        selectedImage,
-        collectionName,
-      });
-    } catch (error) {
-      console.log('Error adding document: ', error);
-    }
-  };
+  //     alert('Job Posted Successfull');
+  //     console.log('Document written with ID: ', docRef.id);
+  //     navigation.navigate('SearchBars', {
+  //       TitleText,
+  //       selected,
+  //       startDate,
+  //       endDate,
+  //       inputText,
+  //       selectedImage,
+  //       collectionName,
+  //     });
+  //   } catch (error) {
+  //     console.log('Error adding document: ', error);
+  //   }
+  // };
 
   return (
     <View style={{ height: '100%', alignItems: 'center', justifyContent: 'center' }}>
@@ -187,7 +187,7 @@ export default function ScreenThree() {
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={postContent}
+            // onPress={postContent}
             style={{
               backgroundColor: '#616161',
               // padding: responsiveWidth(2.5),

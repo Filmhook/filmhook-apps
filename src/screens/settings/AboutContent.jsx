@@ -1,36 +1,21 @@
-import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
-import React, { useContext } from 'react';
+
+import FastImage from '@d11/react-native-fast-image';
+import { useNavigation } from '@react-navigation/native';
+import React from 'react';
+
+import { StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { TouchableOpacity } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import FastImage from '@d11/react-native-fast-image';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 
 export default function AboutContent() {
-  const TermConditionLink = async () => {
-    const url = 'https://film-hookapps.com/terms-and-conditions';
-
-    try {
-      const supported = await Linking.canOpenURL(url);
-      if (supported) {
-        await Linking.openURL(url);
-      } else {
-        Alert.alert('Error', 'Cannot open the URL. Please try again later.');
-      }
-    } catch (error) {
-      Alert.alert('Error', 'Something went wrong. Please try again.');
-      console.error(error);
-    }
-  };
-  const { backgroundColor, color } = useContext(ThemeContext);
   const navigation = useNavigation();
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
       <View style={styles.logoContainer}>
         <FastImage
           source={Images.FH_logos}
@@ -39,9 +24,9 @@ export default function AboutContent() {
         />
       </View>
       <View style={styles.body}>
-        <Text style={[styles.heading, { color: color }]}>Film-hook for Android {'\n'}</Text>
+        <Text style={styles.heading}>Film-hook for Android {'\n'}</Text>
 
-        <Text style={[styles.bodyTop, { color: color }]}>
+        <Text style={styles.bodyTop}>
           Version {'\n'}5(1.4) {'\n'}
           {'\n'}Film-hook and the Film-hook logos are trademarks of Film-hook. All rights reserved.
           {'\n'}
@@ -58,7 +43,6 @@ export default function AboutContent() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // justifyContent: 'center',
     alignItems: 'center',
     padding: responsiveWidth(5),
   },
@@ -78,13 +62,11 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: responsiveFontSize(3.5),
-    color: 'gray',
     fontWeight: '500',
   },
   bodyTop: {
     alignSelf: 'flex-start',
     fontSize: responsiveFontSize(2),
-    color: '#333',
   },
   termsCondition: {
     color: 'blue',
