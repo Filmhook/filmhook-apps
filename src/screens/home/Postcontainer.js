@@ -8,13 +8,13 @@ import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Modal,
-  Platform,
-  StyleSheet,
-  ToastAndroid
+    ActivityIndicator,
+    Alert,
+    FlatList,
+    Modal,
+    Platform,
+    StyleSheet,
+    ToastAndroid
 } from 'react-native';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import RNFS from 'react-native-fs';
@@ -22,9 +22,9 @@ import GetLocation from 'react-native-get-location';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { PERMISSIONS, request } from 'react-native-permissions';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+    responsiveFontSize,
+    responsiveHeight,
+    responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
@@ -735,7 +735,7 @@ const Postcontainer = ({ route }) => {
         <View style={styles.textInputWrapper}>
           <TextInput
             placeholder="Write something about this ..."
-            placeholderTextColor={theme.color}
+             placeholderTextColor="rgb(145, 145, 145)"
             multiline={true}
             value={description}
             onChangeText={setDescription}

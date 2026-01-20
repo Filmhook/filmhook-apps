@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
-import { FlatList, Image, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useContext, useEffect, useState } from 'react';
+import { FlatList, Image, Modal, StyleSheet } from 'react-native';
+import { Text, TouchableOpacity, View } from '../components/themed';
 import { allCountries } from '../hooks/services';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const CountryPicker = ({ onSelect, placeholder }) => {
   const [countries, setCountries] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [visible, setVisible] = useState(false);
+  const theme = useContext(ThemeContext);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -34,7 +37,7 @@ const CountryPicker = ({ onSelect, placeholder }) => {
 
   return (
     <View>
-      <TouchableOpacity style={styles.selector} onPress={() => setVisible(true)}>
+      <TouchableOpacity style={[styles.selector, { backgroundColor: theme.backgroundColorSecondary }]} onPress={() => setVisible(true)}>
         {selectedCountry ? (
           <>
             <Image source={{ uri: selectedCountry.filePath }} style={styles.flag} />
@@ -72,16 +75,13 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     borderRadius: 8,
     padding: 10,
-    backgroundColor: '#fff',
   },
   placeholder: {
-    color: 'black',
     fontSize: 16,
   },
   selectedText: {
     fontSize: 16,
     marginLeft: 8,
-    color: 'black',
   },
   flag: {
     width: 28,
@@ -93,13 +93,11 @@ const styles = StyleSheet.create({
   modalContainer: {
     flex: 1,
     padding: 16,
-    backgroundColor: '#fff',
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 12,
-    color: 'black',
   },
   item: {
     flexDirection: 'row',
@@ -110,7 +108,6 @@ const styles = StyleSheet.create({
   },
   countryName: {
     fontSize: 16,
-    color: 'black',
   },
   closeButton: {
     marginTop: 20,
@@ -121,7 +118,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#007BFF',
   },
   closeText: {
-    color: '#fff',
     fontSize: 16,
   },
 });

@@ -1,22 +1,18 @@
-import { useNavigation } from '@react-navigation/native';
-import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-  FlatList,
-  RefreshControl,
-  Platform,
-  Alert,
-} from 'react-native';
-import MIIcons from '@react-native-vector-icons/material-design-icons';
-import { AuditionServices } from '../../../src/hooks/services';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { useNavigation } from '@react-navigation/native';
+import React, { memo, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import {
+    Alert,
+    FlatList,
+    Image,
+    RefreshControl,
+    StyleSheet
+} from 'react-native';
+import { AuditionServices } from '../../../src/hooks/services';
+import { Pressable, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-import { cleanSingle } from 'react-native-image-crop-picker';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 // Separate memoized footer component
 const ListFooter = memo(
@@ -34,6 +30,7 @@ const ListFooter = memo(
     accessCodeRef,
     navigate,
     handleNext,
+    theme
   }) => {
     const handleTextInputFocus = () => {
       if (selectedCompany) {
@@ -56,9 +53,9 @@ const ListFooter = memo(
 
         <TextInput
           ref={designationRef}
-          style={[styles.textInput, { backgroundColor: selectedCompany ? '#eee' : '#fff' }]}
+          style={[styles.textInput, { backgroundColor: selectedCompany ? theme.backgroundColorSecondary : theme.backgroundColor }]}
           placeholder="Enter your Designation"
-          placeholderTextColor="black"
+           placeholderTextColor="rgb(145, 145, 145)"
           value={designation}
           onFocus={handleTextInputFocus}
           onChangeText={setDesignation}
@@ -66,18 +63,12 @@ const ListFooter = memo(
 
         <TextInput
           ref={accessCodeRef}
-          style={[
-            styles.textInput,
-            {
-              backgroundColor: selectedCompany ? '#eee' : '#fff',
-              marginBottom: 20,
-            },
-          ]}
+          style={[styles.textInput, { backgroundColor: selectedCompany ? theme.backgroundColorSecondary : theme.backgroundColor }]}
           placeholder="Enter the access code"
           value={accessCode}
           onFocus={handleTextInputFocus}
           onChangeText={setAccessCode}
-          placeholderTextColor="black"
+           placeholderTextColor="rgb(145, 145, 145)"
         />
 
         <TouchableOpacity onPress={() => navigate.navigate('RegisterCompany')}>
@@ -89,8 +80,6 @@ const ListFooter = memo(
             <Text style={styles.btnText}>CONTINUE</Text>
           </TouchableOpacity>
         )}
-
-        <View style={{ height: 100 }} />
       </View>
     );
   },
@@ -103,12 +92,12 @@ const ProductionCompanyScreen = () => {
   const [isTextInputActive, setIsTextInputActive] = useState(false);
   const [selectedCompany, setSelectedCompany] = useState(null);
   const [fhCode, setFhCode] = useState('');
-  const handleToggleSwitch = () => setEnabled(prev => !prev);
   const designationRef = useRef(null);
   const accessCodeRef = useRef(null);
   const navigate = useNavigation();
   const navigation = useNavigation();
   const [refreshing, setRefreshing] = useState(false);
+  const theme = useContext(ThemeContext);
 
   const fetchCompanies = async () => {
     try {
@@ -151,12 +140,8 @@ const ProductionCompanyScreen = () => {
     try {
       if (selectedCompany) {
         const freshCompany = companies.find(c => c.id === selectedCompany.id) || selectedCompany;
-
         const { id, verificationStatus, status, companyName, logoFilesOutput, userId, createdBy } =
           freshCompany;
-
-        console.log('Fresh selected company:', freshCompany);
-
         const isVerified = verificationStatus === 'SUCCESS';
         const isActive = status === true || status === 'true';
 
@@ -202,14 +187,7 @@ const ProductionCompanyScreen = () => {
         Alert.alert('Ooops! Something went wrong!');
       }
     }
-  }, [selectedCompany, designation, accessCode, fhCode, navigation]);
-
-  const handleCompanyPress = useCallback(company => {
-    setSelectedCompany(company);
-    setIsTextInputActive(false);
-    designationRef.current?.blur();
-    accessCodeRef.current?.blur();
-  }, []);
+  }, [selectedCompany, designation, accessCode, companies, navigation, fhCode]);
 
   const renderCompanyItem = useCallback(
     ({ item: company }) => {
@@ -221,52 +199,51 @@ const ProductionCompanyScreen = () => {
       const isSelected = selectedCompany?.id === company.id;
 
       return (
-        <TouchableOpacity
-          style={[styles.companyCard, { opacity: isTextInputActive ? 0.5 : 1 }]}
+        <Pressable
+          style={[styles.companyCard, { backgroundColor: theme.backgroundColorSecondary }]}
           onPress={() => {
             const freshCompany = companies.find(c => c.id === company.id);
             if (freshCompany) {
               setSelectedCompany(freshCompany);
             } else {
-              setSelectedCompany(company); // fallback
+              setSelectedCompany(company);
             }
-            setIsTextInputActive(false);
             designationRef.current?.blur();
             accessCodeRef.current?.blur();
           }}
           activeOpacity={0.8}
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
         >
-          <View style={{ width: '50%' }}>
-            <View style={styles.companyImage}>
+          <View style={styles.imageContainer} themed={false}>
+            <View style={styles.companyImage} themed={false}>
               <Image
                 source={logo}
-                style={{ width: '100%', height: '100%', borderRadius: 10 }}
+                style={styles.image}
                 resizeMode="cover"
               />
               {company.verificationStatus === 'SUCCESS' && (
-                <MIIcons name="verified" size={30} color="#00a2e8" style={styles.verified} />
+                <MaterialIcons name="verified" size={30} color="#00a2e8" style={styles.verified} />
               )}
             </View>
           </View>
-          <View style={{ width: '50%' }}>
+          <View style={styles.imageContainer} themed={false}>
             <Text style={styles.companyName}>
               {company.companyName} {isSelected ? '✓' : ''}
             </Text>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       );
     },
-    [selectedCompany, isTextInputActive, handleCompanyPress],
+    [selectedCompany?.id, theme.backgroundColorSecondary, companies],
   );
 
   const ListHeaderComponent = useCallback(
     () => <Text style={styles.sectionTitle}>Production Companies</Text>,
-    [],
+    []
   );
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.container}>
       <FlatList
         data={companies}
         keyExtractor={item => item.id.toString()}
@@ -287,6 +264,7 @@ const ProductionCompanyScreen = () => {
             accessCodeRef={accessCodeRef}
             navigate={navigate}
             handleNext={handleNext}
+            theme={theme}
           />
         }
         keyboardShouldPersistTaps="handled"
@@ -305,17 +283,16 @@ const ProductionCompanyScreen = () => {
 };
 
 const styles = StyleSheet.create({
+  image: { width: '100%', height: '100%', borderRadius: 10 },
+  imageContainer: { width: '50%' },
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-    paddingHorizontal: 20,
-    paddingTop: 28,
+    padding: 12,
   },
   sectionTitle: {
     fontSize: 19,
     fontWeight: 'bold',
     marginVertical: 10,
-    color: 'black',
   },
   companyCard: {
     flexDirection: 'row',
@@ -324,8 +301,15 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 12,
     marginBottom: 15,
-    borderWidth: 2,
-    borderColor: '#ddd',
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+
+    elevation: 5,
   },
   companyImage: {
     width: 100,
@@ -343,7 +327,6 @@ const styles = StyleSheet.create({
     flex: 1,
     flexWrap: 'wrap',
     textAlign: 'right',
-    color: '#000',
   },
   dividerContainer: {
     flexDirection: 'row',
@@ -367,7 +350,6 @@ const styles = StyleSheet.create({
     padding: 13,
     marginVertical: 7,
     fontSize: 15,
-    color: 'black',
   },
   textInput: {
     borderWidth: 1,
@@ -375,7 +357,6 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 8,
     marginBottom: 12,
-    color: 'black',
   },
   link: {
     color: '#1877F2',

@@ -190,7 +190,6 @@ export const initiateWhatsApp = mobileNumber => {
 export const getUserId = async () => {
   try {
     const userId = Number(await AsyncStorage.getItem('userId'));
-    // console.log(userId, typeof userId, "userid-----------")
     return userId;
   } catch (error) {
     console.error('Failed to get userId:', error);

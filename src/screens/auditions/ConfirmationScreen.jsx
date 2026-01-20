@@ -1,14 +1,14 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 import { AuditionServices } from '../../../src/hooks/services';
+import { Pressable, Text, View } from '../../components/themed';
 
 export default function ConfirmationScreen() {
   const [loading, setLoading] = useState(false);
   const navigation = useNavigation();
   const route = useRoute();
   const { id, verificationStatus, userId, isOwner } = route.params;
-  // console.log("isOwner",is)
 
   const handleStatusChange = async () => {
     try {
@@ -39,8 +39,8 @@ export default function ConfirmationScreen() {
           </Text>
 
           {/* Continue Button */}
-          <TouchableOpacity
-            style={[styles.continueBtn, loading && { opacity: 0.7 }]}
+          <Pressable
+            style={[styles.continueBtn]}
             onPress={handleStatusChange}
             disabled={loading}
           >
@@ -49,7 +49,7 @@ export default function ConfirmationScreen() {
             ) : (
               <Text style={styles.btnText}>Continue</Text>
             )}
-          </TouchableOpacity>
+          </Pressable>
         </>
       ) : verificationStatus === 'PENDING' ? (
         <>
@@ -77,10 +77,9 @@ export default function ConfirmationScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
-  title: { fontSize: 24, marginBottom: 20, textAlign: 'center', color: 'black', fontWeight: '700' },
-  subtitle: { fontSize: 20, marginBottom: 20, color: 'black', textAlign: 'center' },
-  para: { fontSize: 16, marginBottom: 20, color: 'black' },
-  text: { fontSize: 18, marginBottom: 10 },
+  title: { fontSize: 24, marginBottom: 20, textAlign: 'center', fontWeight: '700' },
+  subtitle: { fontSize: 20, marginBottom: 20, textAlign: 'center' },
+  para: { fontSize: 16, marginBottom: 20, },
   continueBtn: {
     backgroundColor: '#19a1f7',
     borderRadius: 10,
@@ -90,7 +89,6 @@ const styles = StyleSheet.create({
     marginBottom: 40,
   },
   btnText: {
-    color: '#fff',
     fontWeight: 'bold',
     fontSize: 17,
   },

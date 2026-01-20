@@ -4,14 +4,13 @@ import { useContext, useEffect, useState } from 'react';
 import {
   FlatList,
   Image,
-  StyleSheet,
-  TouchableOpacity,
-  View,
+  StyleSheet
 } from 'react-native';
 import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
+import { TouchableOpacity, View } from '../../components/themed';
 
 import SkeletonCard from '../../../src/components/CardSkeleton';
 import RNCard from '../../../src/components/RNCard';
@@ -23,14 +22,12 @@ import AuditionListHeader from './AuditionListHeader';
 
 const SearchBar = () => {
   const navigation = useNavigation();
-  const { color } = useContext(ThemeContext);
-
+  const theme = useContext(ThemeContext);
   const [searchText, setSearchText] = useState('');
   const [data, setData] = useState([]);
   const [usertype, setUsertype] = useState('');
   const [loadingData, setLoadingData] = useState(true);
   const [address, setAddress] = useState(null);
-  console.log("address--", address)
   useEffect(() => {
     const loadAddress = async () => {
       try {
@@ -112,9 +109,10 @@ const SearchBar = () => {
 
   /* ---------------- UI ---------------- */
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.container}>
       <FlatList
-        data={loadingData ? Array.from({ length: 5 }) : filteredData}
+        style={{ backgroundColor: theme.backgroundColor }}
+        data={loadingData ? Array.from({ length: 10 }) : filteredData}
         keyExtractor={(item, index) =>
           loadingData ? index.toString() : String(item.id)
         }
@@ -126,7 +124,7 @@ const SearchBar = () => {
             searchText={searchText}
             setSearchText={setSearchText}
             address={address}
-            color={color}
+            color={theme.color}
           />
         }
       />
@@ -136,9 +134,9 @@ const SearchBar = () => {
 };
 
 const styles = StyleSheet.create({
-  flatListContent: {
-    padding: 12,
-    paddingBottom: responsiveHeight(12),
+  container: {
+    flex: 1,
+    padding: 12
   },
   floatingButton: {
     position: 'absolute',

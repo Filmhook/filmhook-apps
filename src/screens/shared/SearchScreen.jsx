@@ -4,17 +4,17 @@ import { useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
-  FlatList,
-  Image,
-  Keyboard,
-  StyleSheet,
-  TextInput
+    FlatList,
+    Image,
+    Keyboard,
+    StyleSheet,
+    TextInput
 } from 'react-native';
 import Modal from 'react-native-modal';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+    responsiveFontSize,
+    responsiveHeight,
+    responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Text, TouchableOpacity, View } from '../../components/themed';
@@ -297,8 +297,13 @@ const SearchScreen = () => {
             <Feather name="x" size={20} color="red" />
           </TouchableOpacity>
         ) : (
+<<<<<<< HEAD
           <TouchableOpacity onPress={() => handleMoreOptions(item)} style={globals.p_10}>
             <MaterialIcons
+=======
+          <TouchableOpacity onPress={() => handleMoreOptions(item)} style={globals.p_12}>
+            <MaterialDesignIcons
+>>>>>>> d7ba0e1 (audtion module completed)
               name={isPinned(item.userId) ? 'pin' : 'dots-vertical'}
               size={20}
               color={isPinned(item.userId) ? '#00A2E8' : 'gray'}

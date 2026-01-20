@@ -1,24 +1,24 @@
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import Feather from '@react-native-vector-icons/feather';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Image,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    FlatList,
+    Image,
+    Modal,
+    StyleSheet,
+    Switch
 } from 'react-native';
 import { SkeletonList } from '../../../src/components/SkeletonLoader';
 import { AuditionServices } from '../../../src/hooks/services';
 import { formatDateToDDMMYYY } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
+import { Pressable, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const AssignedUsers = () => {
   const [data, setData] = useState(null);
@@ -45,6 +45,7 @@ const AssignedUsers = () => {
   const route = useRoute();
 
   const { userId, companyId } = route.params;
+  const theme = useContext(ThemeContext);
 
   // Filter data based on search text
   const filteredData =
@@ -75,20 +76,17 @@ const AssignedUsers = () => {
       if (!selectedUser) return;
 
       const newStatus = !selectedUser.status;
-      console.log(selectedUsers, '---');
 
-      if (selectedUser.status == true) {
+      if (selectedUser.status === true) {
         const response = await AuditionServices.removeAssignedUser(selectedUsers);
         console.log(response);
-      } else if (selectedUser.status == false) {
-        console.log(userId, companyId, selectedUser.filmHookCode, '=========');
+      } else if (selectedUser.status === false) {
         const response = await privateAPI.post('/api/companies/assignAccessCode', {
           ownerId: userId,
           companyId: companyId,
           filmHookCode: selectedUser.filmHookCode,
         });
         console.log(response);
-        console.log(!selectedUser.status, '====status====');
       }
 
       // Update UI after success
@@ -147,19 +145,12 @@ const AssignedUsers = () => {
   const performDelete = async () => {
     setIsDeleting(true);
     try {
-      console.log(selectedUsers, '=====');
-      const response = await AuditionServices.deleteAssignedUser(selectedUsers);
-
-      console.log('Delete response:', response);
-
+      await AuditionServices.deleteAssignedUser(selectedUsers);
       const updatedData = data.filter(user => !selectedUsers.includes(user.id));
       setData(updatedData);
-
       exitSelectionMode();
-
       Alert.alert('Success', `${selectedUsers.length} user(s) deleted successfully`);
     } catch (error) {
-      console.error('Error deleting users:', error);
       Alert.alert('Error', 'Failed to delete users. Please try again.');
     } finally {
       setIsDeleting(false);
@@ -241,21 +232,17 @@ const AssignedUsers = () => {
     setIsUpdating(true);
 
     try {
-      const response = await AuditionServices.editAccessCode(modalUser.id, {
+      await AuditionServices.editAccessCode(modalUser.id, {
         designation: editedDesignation,
         accessKey: editedAccessKey,
       });
-      console.log(modalUser.id, editedDesignation, editedAccessKey, '====front end response====');
-
-      console.log('Edit response:', response);
-
       const updatedData = data.map(user =>
         user.id === modalUser.id
           ? {
-              ...user,
-              designation: editedDesignation,
-              accessKey: editedAccessKey,
-            }
+            ...user,
+            designation: editedDesignation,
+            accessKey: editedAccessKey,
+          }
           : user,
       );
       setData(updatedData);
@@ -269,7 +256,6 @@ const AssignedUsers = () => {
       setIsEditMode(false);
       Alert.alert('Success', 'Access code updated successfully');
     } catch (error) {
-      console.log(modalUser.id, editedDesignation, editedAccessKey, '====front end response====');
       console.error('Error updating access code:', error);
       Alert.alert('Error', error.message || 'Failed to update access code');
     } finally {
@@ -292,12 +278,9 @@ const AssignedUsers = () => {
         style: 'destructive',
         onPress: async () => {
           try {
-            const response = await AuditionServices.deleteAssignedUser([modalUser.id]);
-            console.log('Delete response:', response);
-
+            await AuditionServices.deleteAssignedUser([modalUser.id]);
             const updatedData = data.filter(user => user.id !== modalUser.id);
             setData(updatedData);
-
             setModalVisible(false);
             Alert.alert('Success', 'User deleted successfully');
           } catch (error) {
@@ -338,11 +321,11 @@ const AssignedUsers = () => {
 
     return (
       <TouchableOpacity
-        style={[styles.userItem, isSelected && selectionMode && styles.selectedUserItem]}
+        style={[styles.userItem, isSelected && selectionMode && styles.selectedUserItem, { backgroundColor: theme.backgroundColorSecondary }]}
         onLongPress={() => handleLongPress(item)}
         onPress={() => handlePress(item)}
       >
-        <View style={styles.userInfo}>
+        <View style={styles.userInfo} themed={false}>
           {item.assignedUserProfilePicture ? (
             <Image source={{ uri: item.assignedUserProfilePicture }} style={styles.avatar} />
           ) : (
@@ -350,7 +333,7 @@ const AssignedUsers = () => {
               <MaterialIcons name="person" size={24} color="#00a2e8" />
             </View>
           )}
-          <View style={styles.userDetails}>
+          <View style={styles.userDetails} themed={false}>
             <Text style={styles.userName}>{item?.assignedUserName}</Text>
             <Text style={styles.userRole}>{item?.designation}</Text>
           </View>
@@ -362,7 +345,7 @@ const AssignedUsers = () => {
                 borderRadius: 5,
               }}
             >
-              <Text style={{ color: '#fff' }}>{!item.status ? 'Inactive' : 'Active'}</Text>
+              <Text>{!item.status ? 'Inactive' : 'Active'}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -370,50 +353,60 @@ const AssignedUsers = () => {
     );
   };
 
+  const emptyComponent = (
+    <View style={styles.emptyContainer}>
+      <Text style={styles.emptyText}>
+        {searchText
+          ? 'No users found matching your search'
+          : 'No assigned users found'}
+      </Text>
+    </View>
+  );
+
   return (
     <View style={styles.container}>
       {/* Header with Search and Add User */}
       {!headerVisible && (
         <View style={styles.header}>
-          <View style={styles.searchContainer}>
+          <View style={[styles.searchContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
             <TextInput
               style={styles.searchInput}
               placeholder="Search by name or designation..."
-              placeholderTextColor="#999"
+               placeholderTextColor="rgb(145, 145, 145)"
               value={searchText}
               onChangeText={setSearchText}
             />
-            <MaterialIcons name="search" size={20} color="#666" style={styles.searchIcon} />
+            <MaterialDesignIcons name="magnify" size={20} color={theme.color} />
           </View>
           <TouchableOpacity
             style={styles.addButton}
             onPress={() => navigation.navigate('CreateAccessCode', { companyId, userId })}
           >
-            <MaterialIcons name="person-add" size={20} color="#007AFF" />
+            <Feather name="user-plus" size={20} color="#007AFF" />
           </TouchableOpacity>
         </View>
       )}
 
       {/* Selection Header */}
       {headerVisible && (
-        <View style={[styles.row, { justifyContent: 'space-between' }]}>
+        <View style={[styles.row, { justifyContent: "space-between", backgroundColor: theme.backgroundColorSecondary }]}>
           <TouchableOpacity onPress={exitSelectionMode}>
-            <MaterialIcons name="close" size={30} color="black" />
+            <MaterialDesignIcons name="close" size={30} color={theme.color} />
           </TouchableOpacity>
 
           <Text style={styles.selectedCount}>{selectedUsers.length} selected</Text>
 
-          <View style={styles.actionButtons}>
+          <View style={styles.actionButtons} themed={false}>
             {selectedUsers.length === 1 && (
               <TouchableOpacity onPress={handleEyePress} style={styles.actionButton}>
-                <MaterialIcons name="eye-plus" size={30} color="black" />
+                <MaterialDesignIcons name="account-eye" size={30} color={theme.color} />
               </TouchableOpacity>
             )}
 
             {selectedUsers.length === 1 && (
-              <View style={styles.switchContainer}>
+              <View style={styles.switchContainer} themed={false}>
                 {isSwitchLoading ? (
-                  <ActivityIndicator size="small" color="#007AFF" />
+                  <ActivityIndicator size="small" color={theme.color} />
                 ) : (
                   <Switch
                     trackColor={{ false: '#ef362f', true: '#1DB954' }}
@@ -431,7 +424,7 @@ const AssignedUsers = () => {
               onPress={deleteUsers}
               disabled={isDeleting}
             >
-              <MaterialIcons name="delete-circle" size={30} color={isDeleting ? '#ccc' : 'red'} />
+              <MaterialDesignIcons name="trash-can" size={30} color={isDeleting ? '#ccc' : 'red'} />
             </TouchableOpacity>
           </View>
         </View>
@@ -451,13 +444,7 @@ const AssignedUsers = () => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.listContainer}
           extraData={selectedUsers}
-          ListEmptyComponent={() => (
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>
-                {searchText ? 'No users found matching your search' : 'No assigned users found'}
-              </Text>
-            </View>
-          )}
+          ListEmptyComponent={emptyComponent}
         />
       )}
 
@@ -480,16 +467,16 @@ const AssignedUsers = () => {
                 />
               ) : (
                 <View style={styles.defaultAvatar}>
-                  <MaterialIcons name="person" size={24} color="#666" />
+                  <MaterialDesignIcons name="person" size={24} color={theme.color} />
                 </View>
               )}
-              <View style={{ flex: 1, alignItems: 'center' }}>
+              <View style={globals.align_center}>
                 <Text style={styles.name}>{modalUser?.assignedUserName}</Text>
                 <Text style={styles.status}>{modalUser?.status ? 'Active' : 'Inactive'}</Text>
               </View>
               {!isEditMode && (
                 <TouchableOpacity ref={moreIconRef} onPress={handleMorePress}>
-                  <MaterialIcons name="more-vert" size={25} color="black" style={{ paddingRight: 10 }} />
+                  <Feather name="more-vertical" size={25} color={theme.color} style={{ paddingRight: 10 }} />
                 </TouchableOpacity>
               )}
             </View>
@@ -497,7 +484,7 @@ const AssignedUsers = () => {
             <View style={styles.details}>
               <View style={[styles.row, { paddingVertical: 4 }]}>
                 <Text style={styles.label}>Fh_Id :</Text>
-                <Text style={{ color: 'black' }}> {modalUser?.filmHookCode}</Text>
+                <Text> {modalUser?.filmHookCode}</Text>
               </View>
 
               <View style={[styles.row, { paddingVertical: 4 }]}>
@@ -512,7 +499,7 @@ const AssignedUsers = () => {
                     editable={!isUpdating}
                   />
                 ) : (
-                  <Text style={{ color: 'black' }}> {modalUser?.designation}</Text>
+                  <Text> {modalUser?.designation}</Text>
                 )}
               </View>
 
@@ -528,13 +515,13 @@ const AssignedUsers = () => {
                     autoCapitalize="characters"
                   />
                 ) : (
-                  <Text style={{ color: 'black' }}> {modalUser?.accessKey}</Text>
+                  <Text> {modalUser?.accessKey}</Text>
                 )}
               </View>
 
               <View style={[styles.row, { paddingVertical: 4 }]}>
                 <Text style={styles.label}>Created On :</Text>
-                <Text style={{ color: 'black' }}>
+                <Text >
                   {' '}
                   {formatDateToDDMMYYY(modalUser?.createdDate)}
                 </Text>
@@ -584,6 +571,7 @@ const AssignedUsers = () => {
                 position: 'absolute',
                 top: moreIconPosition.y,
                 left: moreIconPosition.x,
+                backgroundColor: theme.backgroundColorSecondary
               },
             ]}
           >
@@ -608,7 +596,6 @@ const AssignedUsers = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
     paddingHorizontal: 16,
     paddingTop: 16,
   },
@@ -624,7 +611,6 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#e0e0e0',
     borderRadius: 25,
     paddingHorizontal: 16,
     height: 45,
@@ -632,35 +618,25 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 16,
-    color: '#333',
   },
-  searchIcon: {
-    marginLeft: 8,
-  },
+
   addButton: {
     flexDirection: 'column',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#e0e0e0',
     padding: 10,
     borderRadius: 99,
   },
-  addButtonText: {
-    color: '#00a2e8',
-    fontSize: 14,
-    fontWeight: '500',
-  },
+
   title: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#333',
     marginVertical: 16,
   },
   listContainer: {
     paddingBottom: 20,
   },
   userItem: {
-    backgroundColor: '#e8e8e8',
     borderRadius: 8,
     padding: 16,
     marginBottom: 8,
@@ -669,7 +645,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   selectedUserItem: {
-    backgroundColor: '#d4edda',
     borderColor: '#007AFF',
     borderWidth: 1,
   },
@@ -688,7 +663,6 @@ const styles = StyleSheet.create({
     width: 70,
     height: 70,
     borderRadius: 99,
-    backgroundColor: '#ccc',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
@@ -699,31 +673,25 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#333',
     marginBottom: 4,
     textAlign: 'left',
   },
   userRole: {
     fontSize: 14,
-    color: '#666',
     placeholderTextColor: '#000',
   },
-  checkboxContainer: {
-    marginLeft: 16,
-  },
+
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 10,
     paddingHorizontal: 16,
-    backgroundColor: '#fff',
     marginBottom: 10,
     borderRadius: 8,
   },
   selectedCount: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#333',
   },
   actionButtons: {
     flexDirection: 'row',
@@ -741,7 +709,6 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 18,
-    color: '#333',
     marginBottom: 1,
     fontWeight: '700',
   },
@@ -752,7 +719,6 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: '#999',
   },
   modalOverlay: {
     flex: 1,
@@ -761,7 +727,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContainer: {
-    backgroundColor: 'white',
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     paddingHorizontal: 0,
@@ -771,13 +736,11 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#333',
     direction: 'ltr',
     textAlign: 'left',
   },
   status: {
     fontSize: 14,
-    color: '#666',
     marginLeft: 16,
     marginTop: 4,
   },
@@ -793,8 +756,6 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     marginLeft: 10,
     fontSize: 14,
-    color: '#333',
-    backgroundColor: '#f9f9f9',
   },
   editButtonsContainer: {
     flexDirection: 'row',
@@ -812,7 +773,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cancelEditButton: {
-    backgroundColor: '#f5f5f5',
     borderWidth: 1,
     borderColor: '#ddd',
   },
@@ -825,7 +785,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#007AFF',
   },
   saveEditButtonText: {
-    color: '#fff',
     fontSize: 16,
     fontWeight: '600',
   },
@@ -834,7 +793,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   moreModalContainer: {
-    backgroundColor: 'white',
     borderRadius: 8,
     padding: 8,
     minWidth: 150,
@@ -853,7 +811,6 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   moreModalText: {
-    color: 'black',
     fontSize: 16,
     fontWeight: '500',
   },

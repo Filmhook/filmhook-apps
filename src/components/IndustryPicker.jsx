@@ -1,20 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
-  Modal,
-  View,
-  Text,
-  TouchableOpacity,
   FlatList,
-  StyleSheet,
   Image,
-  ToastAndroid,
+  Modal,
+  StyleSheet,
+  ToastAndroid
 } from 'react-native';
-import { allCountries } from './../hooks/services'; // you'll create this file
+import { Text, TouchableOpacity, View } from '../components/themed';
+import { ThemeContext } from '../theme/ThemeProvider';
+import { allCountries } from './../hooks/services';
 
 const IndustryPicker = ({ countryId, onSelect }) => {
   const [industries, setIndustries] = useState([]);
   const [selectedIndustries, setSelectedIndustries] = useState([]);
   const [visible, setVisible] = useState(false);
+  const theme = useContext(ThemeContext);
 
   useEffect(() => {
     if (!countryId) return;
@@ -61,15 +61,15 @@ const IndustryPicker = ({ countryId, onSelect }) => {
   };
 
   return (
-    <View style={styles.view}>
+    <View style={[styles.container, { backgroundColor: theme.backgroundColorSecondary }]}>
       <TouchableOpacity
         style={selectedIndustries.length > 0 ? null : styles.selector}
         onPress={chooseIndustries}
       >
         {selectedIndustries.length > 0 ? (
-          <View style={styles.selectedContainer}>
+          <View >
             {selectedIndustries.map(i => (
-              <View key={i.id} style={styles.selectedBox}>
+              <View key={i.id} style={[styles.selectedBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                 <Image
                   source={i.iconFilePath ? { uri: i.iconFilePath } : null}
                   style={styles.iconStyles}
@@ -104,26 +104,22 @@ const IndustryPicker = ({ countryId, onSelect }) => {
 export default IndustryPicker;
 
 const styles = StyleSheet.create({
-    view: { flexGrow: 1, marginBottom: 30 },
+  container: { flexGrow: 1, marginBottom: 30 },
   selector: {
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 8,
     padding: 10,
-    backgroundColor: '#fff',
   },
   placeholder: {
-    color: '#999',
     fontSize: 16,
   },
   selectedText: {
     fontSize: 16,
-    color: 'black',
   },
   modalContainer: {
     flex: 1,
     padding: 16,
-    backgroundColor: '#fff',
   },
   modalTitle: {
     fontSize: 18,
@@ -140,7 +136,6 @@ const styles = StyleSheet.create({
   },
   industryName: {
     fontSize: 16,
-    color: 'black',
   },
   checkbox: {
     width: 22,
@@ -174,7 +169,6 @@ const styles = StyleSheet.create({
     gap: 5,
     marginVertical: 4,
     borderWidth: 1,
-    backgroundColor: '#fff',
     padding: 12,
     borderRadius: 8,
   },
@@ -194,7 +188,6 @@ const styles = StyleSheet.create({
     left: 20,
     bottom: 8,
     backgroundColor: '#001adc',
-    color: '#fff',
     paddingHorizontal: 6,
     borderRadius: 4,
   },

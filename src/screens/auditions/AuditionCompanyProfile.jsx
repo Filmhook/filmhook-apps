@@ -1,9 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { useRoute } from '@react-navigation/native';
+import React, { useContext, useEffect, useState } from 'react';
+import { ActivityIndicator, StyleSheet } from 'react-native';
+import { AuditionServices } from '../../../src/hooks/services';
+import { View } from '../../components/themed';
+import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import AuditionListHeader from './AuditionListHeader';
 import AuditionPostCard from './AuditionPostCard';
-import { AuditionServices } from '../../../src/hooks/services';
-import { useRoute } from '@react-navigation/native';
 
 const AuditionCompanyProfile = () => {
   const [auditions, setAuditions] = useState([]);
@@ -11,9 +14,8 @@ const AuditionCompanyProfile = () => {
   const [searchText, setSearchText] = useState('');
   const [loading, setLoading] = useState(true);
   const route = useRoute();
+  const theme = useContext(ThemeContext);
   const { companyId, teamLeadId, professionId, companyLogo } = route.params;
-
-  // Enhanced search function with priority sorting
   const filterAndSortAuditions = (auditions, searchText) => {
     if (!searchText.trim()) return auditions;
 
@@ -21,8 +23,6 @@ const AuditionCompanyProfile = () => {
       .toLowerCase()
       .split(' ')
       .filter(term => term.length > 0);
-
-    // First, filter auditions that have matching roles
     const matchingAuditions = auditions.filter(audition => {
       return audition.teamNeeds?.some(role => {
         const searchableFields = [
@@ -36,7 +36,6 @@ const AuditionCompanyProfile = () => {
       });
     });
 
-    // Sort matching auditions by relevance (number of matching roles)
     return matchingAuditions.sort((a, b) => {
       const aMatches =
         a.teamNeeds?.filter(role => {
@@ -62,7 +61,7 @@ const AuditionCompanyProfile = () => {
           return searchTerms.every(term => combinedText.includes(term));
         }).length || 0;
 
-      return bMatches - aMatches; // Sort by most matches first
+      return bMatches - aMatches;
     });
   };
 
@@ -84,31 +83,34 @@ const AuditionCompanyProfile = () => {
     };
 
     fetchData();
-  });
+  }, [companyId, professionId, teamLeadId]);
 
-  // Apply search filtering with priority sorting
   useEffect(() => {
     const filtered = filterAndSortAuditions(auditions, searchText);
     setFilteredAuditions(filtered);
   }, [searchText, auditions]);
 
   if (loading) {
-    return <ActivityIndicator size="large" style={{ marginTop: 20 }} />;
+    return <ActivityIndicator size="large" style={globals.mt_15} />;
   }
 
   return (
-    <View>
-      <View style={{ paddingHorizontal: 16, paddingVertical: 10 }}>
-        <AuditionListHeader
-          searchText={searchText}
-          setSearchText={setSearchText}
-          address={auditions[0]?.address || 'Location not specified'}
-          color="#333"
-        />
-      </View>
+    <View style={styles.container} >
+      <AuditionListHeader
+        searchText={searchText}
+        setSearchText={setSearchText}
+        address={auditions[0]?.address || 'Location not specified'}
+        color={theme.color}
+      />
+
       <AuditionPostCard data={filteredAuditions} companyLogo={companyLogo} />
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: { paddingVertical: 10 },
+
+})
 
 export default AuditionCompanyProfile;

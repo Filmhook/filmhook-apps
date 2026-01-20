@@ -1,38 +1,31 @@
 import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+  Image,
+  ImageBackground,
   ScrollView,
   StyleSheet,
-  ImageBackground,
-  FlatList,
+  Text,
   TextInput,
-  Image,
-  Alert,
+  TouchableOpacity,
   useColorScheme,
-  ActivityIndicator,
-  Button,
+  View
 } from 'react-native';
 import {
+  responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
-  responsiveFontSize,
 } from 'react-native-responsive-dimensions';
-import ImagePicker from 'react-native-image-crop-picker';
 
-import { SelectList } from 'react-native-dropdown-select-list';
-import { Calendar } from 'react-native-calendars';
-import { Picker } from '@react-native-picker/picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import privateAPI from '../../api/privateAPI';
+import CheckBox from '@react-native-community/checkbox';
+import { Picker } from '@react-native-picker/picker';
+import { useNavigation } from '@react-navigation/native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import { useNavigation } from '@react-navigation/native';
-import { DefaultTheme, DarkTheme, Provider as PaperProvider, useTheme } from 'react-native-paper';
-import { color } from 'react-native-elements/dist/helpers';
-import { white } from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
-import CheckBox from '@react-native-community/checkbox';
+import { DarkTheme, DefaultTheme, Provider as PaperProvider } from 'react-native-paper';
+import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 export default function SOne() {
   const scheme = useColorScheme();

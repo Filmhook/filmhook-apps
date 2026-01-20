@@ -1,25 +1,24 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
-
+import React, { useContext, useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  TouchableWithoutFeedback,
-  Keyboard,
-  Platform,
-  StyleSheet,
-  ScrollView,
-  Linking,
+    Keyboard,
+    KeyboardAvoidingView,
+    Linking,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    TouchableWithoutFeedback
 } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const RegisterCompany = () => {
   const [isRegistered, setIsRegistered] = useState(null);
   const [companyLink, setCompanyLink] = useState('');
   const navigate = useNavigation();
+  const theme = useContext(ThemeContext);
 
   useEffect(() => {
     const loadCompanyLink = async () => {
@@ -46,14 +45,14 @@ const RegisterCompany = () => {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
+      style={[styles.container, { backgroundColor: theme.backgroundColor }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 70 : 0} // adjust if needed
     >
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <ScrollView
           style={styles.container}
-          contentContainerStyle={{ paddingBottom: 80 }}
+          contentContainerStyle={styles.pb80}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -69,9 +68,9 @@ const RegisterCompany = () => {
           {/* Question */}
           <View style={styles.questionWrap}>
             <Text style={styles.question}>
-              <Text style={{ color: '#00a2e8' }}> i </Text>
+              <Text style={globals.colorPrimary}> i </Text>
               Is that your Company has already been Legally Registered as per Government records &
-              been shown as still <Text style={{ fontWeight: 'bold' }}>ACTIVE</Text> status at any
+              been shown as still <Text style={styles.textBold}>ACTIVE</Text> status at any
               of the corporate website page links?
             </Text>
           </View>
@@ -79,7 +78,7 @@ const RegisterCompany = () => {
           {/* Note */}
           <View style={styles.noteWrap}>
             <Text style={styles.noteText}>
-              <Text style={{ fontWeight: 'bold' }}>Note :</Text> If Selected,
+              <Text style={styles.textBold}>Note :</Text> If Selected,
               <Text style={styles.boldYes}> YES </Text>
               submit a link by any of the website link of your company registered.
               {'\n'}
@@ -106,7 +105,7 @@ const RegisterCompany = () => {
             <View style={styles.linkBox}>
               <Text style={styles.linkHelper}>
                 To get Verified Faster, Copy the link from
-                <Text style={{ fontWeight: 'bold' }}> ACTIVE </Text>
+                <Text style={styles.textBold}> ACTIVE </Text>
                 status company's valid corporate page.
               </Text>
 
@@ -116,11 +115,11 @@ const RegisterCompany = () => {
                   placeholder="Paste the link here!"
                   value={companyLink}
                   onChangeText={setCompanyLink}
-                  placeholderTextColor="black"
+                   placeholderTextColor="rgb(145, 145, 145)"
                 />
               </View>
 
-              <View style={{ paddingHorizontal: 16, marginTop: 8 }}>
+              <View style={styles.linkContainer}>
                 <TouchableOpacity
                   onPress={() => Linking.openURL('https://www.thecompanycheck.com')}
                 >
@@ -163,26 +162,26 @@ const RegisterCompany = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff', paddingVertical: 16 },
+    linkContainer: { paddingHorizontal: 16, marginTop: 8 },
+  textBold: { fontWeight: 'bold' },
+  container: { flex: 1, paddingVertical: 16 },
   header: {
     fontWeight: '800',
     fontSize: 22,
     textAlign: 'center',
     marginBottom: 10,
     letterSpacing: 0.4,
-    color: 'black',
   },
   desc: {
     textAlign: 'justify',
     fontSize: 15,
-    color: '#343434',
     marginBottom: 18,
     fontWeight: '600',
     lineHeight: 22,
     paddingHorizontal: 16,
   },
   questionWrap: { padding: 8, marginBottom: 6 },
-  question: { fontSize: 15, color: '#2a2a2a', letterSpacing: 0.1 },
+  question: { fontSize: 15, letterSpacing: 0.1 },
   noteWrap: {
     backgroundColor: '#3fbffd',
     paddingHorizontal: 16,
@@ -191,9 +190,9 @@ const styles = StyleSheet.create({
     borderColor: 'black',
     borderWidth: 2,
   },
-  noteText: { fontSize: 13.5, color: '#fff', lineHeight: 18 },
-  boldYes: { fontWeight: 'bold', color: '#fff', paddingHorizontal: 2, borderRadius: 2 },
-  boldNo: { fontWeight: 'bold', color: '#fff', paddingHorizontal: 2, borderRadius: 2 },
+  noteText: { fontSize: 13.5, lineHeight: 18 },
+  boldYes: { fontWeight: 'bold', paddingHorizontal: 2, borderRadius: 2 },
+  boldNo: { fontWeight: 'bold', paddingHorizontal: 2, borderRadius: 2 },
 
   radioRow: {
     flexDirection: 'column',
@@ -211,16 +210,14 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#00a2e8',
     marginRight: 7,
-    backgroundColor: '#fff',
   },
   radioSelected: { backgroundColor: '#00a2e8', borderColor: '#00a2e8' },
-  radioLabel: { fontSize: 16, fontWeight: 'bold', color: '#000' },
+  radioLabel: { fontSize: 16, fontWeight: 'bold', },
 
   linkBox: { marginBottom: 12 },
   linkHelper: {
     fontSize: 14,
     marginBottom: 7,
-    color: '#222',
     fontWeight: '500',
     paddingHorizontal: 16,
     paddingVertical: 5,
@@ -241,18 +238,7 @@ const styles = StyleSheet.create({
     padding: 8,
     marginRight: 7,
     fontSize: 14.5,
-    color: 'black',
   },
-  submitBtn: {
-    backgroundColor: '#19a1f7',
-    borderRadius: 7,
-    paddingVertical: 9,
-    paddingHorizontal: 16,
-    position: 'absolute',
-    right: 30,
-  },
-  submitBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
-
   continueBtn: {
     backgroundColor: '#20b8ff',
     borderRadius: 11,
@@ -263,7 +249,8 @@ const styles = StyleSheet.create({
     elevation: 2,
     marginHorizontal: 16,
   },
-  continueBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 18, letterSpacing: 0.7 },
+  continueBtnText: { fontWeight: 'bold', fontSize: 18, letterSpacing: 0.7, color: "white" },
+  pb80: { paddingBottom: 80 }
 });
 
 export default RegisterCompany;

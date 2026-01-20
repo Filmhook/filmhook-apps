@@ -20,7 +20,7 @@ const globals = StyleSheet.create({
     mv_12: { marginVertical: 12 },
 
     p_0: { padding: 0 },
-    p_10: { padding: 10 },
+    p_12: { padding: 12 },
     pb_20: { paddingBottom: 20 },
 
     fdColumn: {

@@ -13,13 +13,16 @@ const ThemeProvider = ({ children }) => {
   const themes = {
     light: {
       backgroundColor: '#FFFFFF',
+      backgroundColorSecondary: "#ebebebff",
       color: '#1e1f25',
       borderColor: '#1e1f25',
       buttonColor: '#ffffff',
       iconColor: '#00a2e8',
+      placeholderTextColor: "rgb(63, 63, 63)"
     },
     dark: {
       backgroundColor: '#262729',
+      backgroundColorSecondary: "#494949ff",
       color: '#ffffff',
       borderColor: '#ffffff',
       buttonColor: '#433A3F',

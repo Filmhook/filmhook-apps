@@ -14,7 +14,7 @@ import NotificationBadge from './NotificationBadge';
 
 const TopBar = () => {
   const navigation = useNavigation();
-  const theme = useContext(ThemeContext); // Add this line
+  const theme = useContext(ThemeContext);
 
   const { userType } = useUserProfile();
   const { unseenCount, refreshCount } = useNotifications();
