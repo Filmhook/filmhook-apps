@@ -3,20 +3,14 @@ import { useNavigation } from '@react-navigation/native';
 import { useContext, useEffect, useState } from 'react';
 import {
   FlatList,
-  Image,
   StyleSheet
 } from 'react-native';
-import {
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
-import { TouchableOpacity, View } from '../../components/themed';
+import { View } from '../../components/themed';
 
 import SkeletonCard from '../../../src/components/CardSkeleton';
 import RNCard from '../../../src/components/RNCard';
 import { AuditionServices } from '../../../src/hooks/services';
 import { getCurrentAddress } from '../../../src/utils/utils';
-import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from './../../theme/ThemeProvider';
 import AuditionListHeader from './AuditionListHeader';
 
@@ -120,23 +114,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 12
-  },
-  floatingButton: {
-    position: 'absolute',
-    width: responsiveWidth(15),
-    height: responsiveHeight(7),
-    bottom: responsiveHeight(4),
-    right: responsiveWidth(5),
-    backgroundColor: '#00A2E8',
-    borderRadius: 50,
-    justifyContent: 'center',
-    alignItems: 'center',
-    elevation: 6,
-  },
-  floatingButtonIcon: {
-    width: '50%',
-    height: '50%',
-    tintColor: '#fff',
   },
 });
 

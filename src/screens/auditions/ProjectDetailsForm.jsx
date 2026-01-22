@@ -5,10 +5,10 @@ import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
-    Alert,
-    Image,
-    Modal,
-    StyleSheet
+  Alert,
+  Image,
+  Modal,
+  StyleSheet
 } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
@@ -411,21 +411,32 @@ const ProjectDetailsForm = () => {
     sameAsPreviousStates,
   ]);
 
-  const loadFormDataFromStorage = async () => {
-    try {
-      const savedData = await AsyncStorage.getItem(FORM_DATA_KEY);
-      if (savedData) {
+  useEffect(() => {
+    const loadAndCheckFormData = async () => {
+      try {
+        const savedData = await AsyncStorage.getItem(FORM_DATA_KEY);
+
+        console.log('📂 Checking saved form data:', savedData ? 'EXISTS' : 'EMPTY');
+
+        if (!savedData) {
+          console.log('✅ No saved data - starting fresh');
+          return;
+        }
+
         const parsedData = JSON.parse(savedData);
 
-        // Check if data is not too old (optional - 24 hours)
+        // Check if data is not too old (24 hours)
         const savedAt = new Date(parsedData.savedAt);
         const now = new Date();
         const hoursDiff = (now - savedAt) / (1000 * 60 * 60);
 
         if (hoursDiff > 24) {
-          console.log('Saved data is too old, not restoring');
+          console.log('⏰ Saved data is too old, clearing it');
+          await AsyncStorage.removeItem(FORM_DATA_KEY);
           return;
         }
+
+        console.log('📥 Restoring form data from storage');
 
         // Restore form data
         if (parsedData.projectTitle) setProjectTitle(parsedData.projectTitle);
@@ -442,23 +453,46 @@ const ProjectDetailsForm = () => {
         if (parsedData.actorEthnicity) setActorEthnicity(parsedData.actorEthnicity);
         if (parsedData.actorBodyType) setActorBodyType(parsedData.actorBodyType);
         if (parsedData.professionStates) setProfessionStates(parsedData.professionStates);
-        if (parsedData.sameAsPreviousStates)
-          setSameAsPreviousStates(parsedData.sameAsPreviousStates);
+        if (parsedData.sameAsPreviousStates) setSameAsPreviousStates(parsedData.sameAsPreviousStates);
         if (parsedData.activeTab) setActiveTab(parsedData.activeTab);
         if (parsedData.nationalLocations) setNationalLocations(parsedData.nationalLocations);
-        if (parsedData.internationalLocations)
-          setInternationalLocations(parsedData.internationalLocations);
+        if (parsedData.internationalLocations) setInternationalLocations(parsedData.internationalLocations);
         if (parsedData.fullAddress) setFullAddress(parsedData.fullAddress);
         if (parsedData.googleMapsLink) setGoogleMapsLink(parsedData.googleMapsLink);
-      }
-    } catch (error) {
-      console.error('Error loading form data:', error);
-    }
-  };
 
+        console.log('✅ Form data restored successfully');
+      } catch (error) {
+        console.error('❌ Error loading form data:', error);
+      }
+    };
+
+    loadAndCheckFormData();
+  }, []); // Run only once on mount
+
+  // REMOVE the old useEffect for paymentStatus completely and replace with this:
   useEffect(() => {
-    loadFormDataFromStorage();
-  }, []);
+    const handlePaymentFailure = async () => {
+      const { paymentStatus, errorMessage } = route.params || {};
+
+      if (paymentStatus === 'failed') {
+        console.log('❌ Payment failed - form data should be preserved');
+
+        Alert.alert(
+          'Payment Failed',
+          errorMessage || 'Your form data has been preserved. You can try payment again.',
+          [{ text: 'OK' }]
+        );
+
+        // Clear the params
+        navigation.setParams({
+          paymentStatus: undefined,
+          errorMessage: undefined
+        });
+      }
+    };
+
+    handlePaymentFailure();
+  }, [route.params?.paymentStatus]);
 
   useEffect(() => {
     if (!projectTitle && !projectDescription) return;
@@ -989,19 +1023,21 @@ const ProjectDetailsForm = () => {
   // Add this function to check if form is valid
 
   // Add this function to show validation errors
-
   const clearFormDataFromStorage = async () => {
     try {
       await AsyncStorage.removeItem(FORM_DATA_KEY);
-      console.log('Form data cleared from AsyncStorage');
+      await AsyncStorage.removeItem('PROJECTFORMDATA');
+      await AsyncStorage.removeItem('projectFormData');
+      console.log('🗑️ Form data cleared from AsyncStorage');
     } catch (error) {
-      console.error('Error clearing form data:', error);
+      console.error('❌ Error clearing form data:', error);
     }
   };
-
   // Clear all form fields and reset to initial state
-  const clearAllFormFields = () => {
-    // Reset project details
+  const clearAllFormFields = useCallback(async () => {
+    console.log('🧹 FORCE CLEARING all form fields...');
+
+    // Reset ALL project details
     setProjectTitle('');
     setProjectDescription('');
     setShootLocations('');
@@ -1016,10 +1052,11 @@ const ProjectDetailsForm = () => {
     setInternationalLocations('');
     setFullAddress('');
     setGoogleMapsLink('');
-
     setActorGender('');
     setActorEthnicity('');
     setActorBodyType('');
+
+    // Reset profession states
     const initialStates = {};
     const initialSameAsStates = {};
 
@@ -1061,19 +1098,37 @@ const ProjectDetailsForm = () => {
     setProfessionStates(initialStates);
     setSameAsPreviousStates(initialSameAsStates);
 
-    // Reset other states
+    // Reset tab and validation states
     setActiveTab('PROJECT_DETAIL');
-
-    console.log('All form fields cleared');
-    // ADDED: Reset validation trigger when form is cleared
     setValidationTriggered(false);
-    setFieldErrors({}); // Clear validation errors
-    console.log('All form fields cleared including validation state');
-  };
+    setFieldErrors({});
+    setCompletedTabs(new Set(['PROJECT_DETAIL']));
+
+    // Reset payment-related states
+    setIsProjectSaved(false);
+    setSavedProjectId(null);
+    setBillData(null);
+    setLiveDays(1);
+    setShowSummaryModal(false);
+    setPaymentLoading(false);
+    setPostPaymentLoading(false);
+
+    // Clear AsyncStorage
+    try {
+      await AsyncStorage.removeItem(FORM_DATA_KEY);
+      await AsyncStorage.removeItem('PROJECTFORMDATA');
+      await AsyncStorage.removeItem('projectFormData');
+      console.log('✅ All form fields and storage cleared');
+    } catch (error) {
+      console.error('❌ Error clearing storage:', error);
+    }
+  }, [finalGroupedArray]);
+
+
 
   useEffect(() => {
     if (showSummaryModal && !liveDays) {
-      setLiveDays('1'); // Set default value when modal opens
+      setLiveDays(''); // Set default value when modal opens
     }
   }, [liveDays, showSummaryModal]);
 
@@ -1512,7 +1567,7 @@ const ProjectDetailsForm = () => {
   const renderProjectDetailForm = () => (
     <KeyboardAwareScrollView enableOnAndroid={true} keyboardShouldPersistTaps="handled">
       <View style={styles.sectionContainer}>
-        <Text style={styles.title1}>PROJECT DETAIL INFORMATION FORM</Text>
+        <Text style={styles.hyphen_seperator}>PROJECT DETAIL INFORMATION FORM</Text>
         <Text style={styles.subtitle}>
           Welcome! Let us know more information about your Project needs.
         </Text>
@@ -1525,7 +1580,7 @@ const ProjectDetailsForm = () => {
         <TextInput
           style={[styles.input, { backgroundColor: theme.backgroundColorSecondary }]}
           placeholder="Enter Production Company Name"
-           placeholderTextColor="rgb(145, 145, 145)"
+          placeholderTextColor="rgb(145, 145, 145)"
           value={route.params.companyName}
           editable={false}
         />
@@ -1543,7 +1598,7 @@ const ProjectDetailsForm = () => {
             { backgroundColor: theme.backgroundColorSecondary }
           ]}
           placeholder="Suggest a title name to your project"
-           placeholderTextColor="rgb(145, 145, 145)"
+          placeholderTextColor="rgb(145, 145, 145)"
           value={projectTitle}
           onChangeText={text => {
             setProjectTitle(text);
@@ -1631,7 +1686,7 @@ const ProjectDetailsForm = () => {
             setNationalLocations(text);
             clearError('nationalLocations');
           }}
-           placeholderTextColor="rgb(145, 145, 145)"
+          placeholderTextColor="rgb(145, 145, 145)"
           multiline={true}
         />
         {validationTriggered && fieldErrors.nationalLocations && (
@@ -1651,7 +1706,7 @@ const ProjectDetailsForm = () => {
             setInternationalLocations(text);
             clearError('internationalLocations');
           }}
-           placeholderTextColor="rgb(145, 145, 145)"
+          placeholderTextColor="rgb(145, 145, 145)"
           multiline={true}
         />
         {validationTriggered && fieldErrors.internationalLocations && (
@@ -1669,7 +1724,7 @@ const ProjectDetailsForm = () => {
                 validationTriggered && fieldErrors.fullAddress && styles.inputError,
               ]}
               placeholder="Enter the Full Address"
-               placeholderTextColor="rgb(145, 145, 145)"
+              placeholderTextColor="rgb(145, 145, 145)"
               value={fullAddress}
               onChangeText={text => {
                 setFullAddress(text);
@@ -1695,7 +1750,7 @@ const ProjectDetailsForm = () => {
                   validationTriggered && fieldErrors.googleMapsLink && styles.inputError,
                 ]}
                 placeholder="Paste the Google Maps Link here!"
-                 placeholderTextColor="rgb(145, 145, 145)"
+                placeholderTextColor="rgb(145, 145, 145)"
                 value={googleMapsLink}
                 onChangeText={text => {
                   setGoogleMapsLink(text);
@@ -1814,7 +1869,7 @@ const ProjectDetailsForm = () => {
               setProjectDescription(text);
               clearError('projectDescription');
             }}
-             placeholderTextColor="rgb(145, 145, 145)"
+            placeholderTextColor="rgb(145, 145, 145)"
           />
           {validationTriggered && fieldErrors.projectDescription && (
             <Text style={styles.errorText}>{fieldErrors.projectDescription}</Text>
@@ -1885,7 +1940,7 @@ const ProjectDetailsForm = () => {
                     key={actualInstanceIndex}
                     style={styles.view26}
                   >
-                    <Text style={[styles.title1,]}>
+                    <Text style={[styles.hyphen_seperator,]}>
                       {subRole.subProfessionName} {actualInstanceIndex} Details
                     </Text>
 
@@ -1922,13 +1977,14 @@ const ProjectDetailsForm = () => {
                           <TextInput
                             style={[
                               styles.input,
+                              { backgroundColor: theme.backgroundColorSecondary },
                               sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
                                 fieldErrors[errorKey + 'characterName'] &&
                                 styles.inputError,
                             ]}
                             placeholder="Enter character name..."
-                             placeholderTextColor="rgb(145, 145, 145)"
+                            placeholderTextColor="rgb(145, 145, 145)"
                             value={getFieldValue(
                               group.professionName,
                               subRole.subProfessionId,
@@ -2004,7 +2060,7 @@ const ProjectDetailsForm = () => {
                               displayKey="role"
                               valueKey="id"
                               placeholder="Select Gender"
-                               placeholderTextColor="rgb(145, 145, 145)"
+                              placeholderTextColor="rgb(145, 145, 145)"
                               searchable={false}
                               showSelectedCount={true}
                               maxHeight={250}
@@ -2025,13 +2081,12 @@ const ProjectDetailsForm = () => {
                           <Text style={styles.subtitle}>
                             Customize the age requirement for your project?
                           </Text>
-                          <View
-                            style={styles.view23}
-                          >
+                          <View style={styles.view23} >
                             <View style={styles.view24}>
                               <TextInput
                                 style={[
                                   styles.inputSmall2,
+                                  { backgroundColor: theme.backgroundColorSecondary },
                                   sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
 <<<<<<< HEAD
@@ -2040,7 +2095,6 @@ const ProjectDetailsForm = () => {
                                   fieldErrors[errorKey + 'minAge'] && styles.errorBorder,
 >>>>>>> d7ba0e1 (audtion module completed)
                                 ]}
-                                placeholder=""
                                 keyboardType="numeric"
                                 value={getFieldValue(
                                   group.professionName,
@@ -2064,11 +2118,11 @@ const ProjectDetailsForm = () => {
                               />
                               <Text style={styles.currency}>Yrs</Text>
                             </View>
-                            <Text style={styles.title1}>-</Text>
-                            <View style={styles.view22}>
+                            <View style={styles.view24}>
                               <TextInput
                                 style={[
                                   styles.inputSmall2,
+                                  { backgroundColor: theme.backgroundColorSecondary },
                                   sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
 <<<<<<< HEAD
@@ -2182,6 +2236,7 @@ const ProjectDetailsForm = () => {
                               <TextInput
                                 style={[
                                   styles.inputSmall2,
+                                  { backgroundColor: theme.backgroundColorSecondary },
                                   sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
 <<<<<<< HEAD
@@ -2192,7 +2247,6 @@ const ProjectDetailsForm = () => {
                                   fieldErrors[errorKey + 'minHeight'] && styles.errorBorder
 >>>>>>> d7ba0e1 (audtion module completed)
                                 ]}
-                                placeholder=""
                                 keyboardType="numeric"
                                 value={getFieldValue(
                                   group.professionName,
@@ -2216,11 +2270,11 @@ const ProjectDetailsForm = () => {
                               />
                               <Text style={styles.currency}>ft</Text>
                             </View>
-                            <Text style={styles.title1}>-</Text>
                             <View style={styles.view19}>
                               <TextInput
                                 style={[
                                   styles.inputSmall2,
+                                  { backgroundColor: theme.backgroundColorSecondary },
                                   sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
 <<<<<<< HEAD
@@ -2333,6 +2387,7 @@ const ProjectDetailsForm = () => {
                           <TextInput
                             style={[
                               styles.input,
+                              { backgroundColor: theme.backgroundColorSecondary },
                               sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
                                 fieldErrors[errorKey + 'regionalDescription'] &&
@@ -2357,7 +2412,7 @@ const ProjectDetailsForm = () => {
                                 clearError(errorKey + 'regionalDescription');
                               }
                             }}
-                             placeholderTextColor="rgb(145, 145, 145)"
+                            placeholderTextColor="rgb(145, 145, 145)"
                             editable={!sameAsPreviousStates[key]}
                           />
                           <Text style={styles.subtitle}>For example: "Malayali"</Text>
@@ -2423,6 +2478,7 @@ const ProjectDetailsForm = () => {
                             placeholder="Describe about your needs of employment..."
                             style={[
                               styles.input,
+                              { backgroundColor: theme.backgroundColorSecondary },
                               styles.h100,
                               sameAsPreviousStates[key] && globals.opacity50,
                               fieldErrors[errorKey + 'rolesDescription'] && styles.inputError,
@@ -2445,7 +2501,7 @@ const ProjectDetailsForm = () => {
                                 clearError(errorKey + 'rolesDescription');
                               }
                             }}
-                             placeholderTextColor="rgb(145, 145, 145)"
+                            placeholderTextColor="rgb(145, 145, 145)"
                             editable={!sameAsPreviousStates[key]}
                           />
                           {validationTriggered && fieldErrors[errorKey + 'rolesDescription'] && (
@@ -2457,15 +2513,18 @@ const ProjectDetailsForm = () => {
 
                         <Text style={styles.titleHead}>Salary</Text>
                         <View
-                          style={styles.view16}
+                          style={styles.SalaryContainerMain}
                         >
                           <Text style={[styles.subtitle, styles.w30]}>
                             How much pay of salary can expect?
                           </Text>
-                          <View style={styles.view35}>
+                          <View style={styles.SalaryPickerMainContainer}>
+                            <Text style={styles.currency}>Rs.</Text>
                             <TextInput
                               style={[
                                 styles.inputSmall,
+                                { backgroundColor: theme.backgroundColorSecondary },
+
                                 sameAsPreviousStates[key] && globals.opacity50,
                                 validationTriggered &&
 <<<<<<< HEAD
@@ -2476,8 +2535,6 @@ const ProjectDetailsForm = () => {
                                 fieldErrors[errorKey + 'salaryAmount'] && styles.errorBorder
 >>>>>>> d7ba0e1 (audtion module completed)
                               ]}
-                              placeholder=""
-                               placeholderTextColor="rgb(145, 145, 145)"
                               keyboardType="numeric"
                               value={getFieldValue(
                                 group.professionName,
@@ -2500,7 +2557,6 @@ const ProjectDetailsForm = () => {
                               editable={!sameAsPreviousStates[key]}
                             />
 
-                            <Text style={styles.currency}>Rs.</Text>
                             <View style={[styles.salaryPeriodPickerContainer, { borderColor: theme.color }]}>
                               <Picker
                                 selectedValue={getFieldValue(
@@ -2520,26 +2576,26 @@ const ProjectDetailsForm = () => {
                                     );
                                   }
                                 }}
-                                style={styles.salaryPeriodPicker}
+                                style={[styles.salaryPeriodPicker, { backgroundColor: theme.backgroundColorSecondary }]}
                                 enabled={!sameAsPreviousStates[key]}
                               >
                                 <Picker.Item
                                   label="Daily"
                                   value="daily"
-                                  color="white"
-                                  style={styles.pickerText}
+                                  color={theme.color}
+                                  style={[styles.pickerText, { backgroundColor: theme.backgroundColorSecondary }]}
                                 />
                                 <Picker.Item
                                   label="Monthly"
                                   value="monthly"
-                                  color="white"
-                                  style={styles.pickerText}
+                                  color={theme.color}
+                                  style={[styles.pickerText, { backgroundColor: theme.backgroundColorSecondary }]}
                                 />
                                 <Picker.Item
                                   label="Yearly"
                                   value="yearly"
-                                  color="white"
-                                  style={styles.pickerText}
+                                  color={theme.color}
+                                  style={[styles.pickerText, { backgroundColor: theme.backgroundColorSecondary }]}
                                 />
                               </Picker>
                             </View>
@@ -2552,9 +2608,7 @@ const ProjectDetailsForm = () => {
                         )}
 
                         <Text style={styles.subtitle}>What type of payment mode can be done?</Text>
-                        <View
-                          style={styles.view14}
-                        >
+                        <View style={styles.view14} >
                           {['cash', 'online', 'bank'].map(mode => (
                             <View key={mode} style={styles.view15}>
                               <RadioButton
@@ -2600,7 +2654,7 @@ const ProjectDetailsForm = () => {
                             <TextInput
                               style={[
                                 styles.inputSmall,
-
+                                { backgroundColor: theme.backgroundColorSecondary },
                                 sameAsPreviousStates[key] && globals.opacity50,
                                 validationTriggered &&
 <<<<<<< HEAD
@@ -2612,7 +2666,7 @@ const ProjectDetailsForm = () => {
 >>>>>>> d7ba0e1 (audtion module completed)
                               ]}
                               placeholder=""
-                               placeholderTextColor="rgb(145, 145, 145)"
+                              placeholderTextColor="rgb(145, 145, 145)"
                               keyboardType="numeric"
                               value={getFieldValue(
                                 group.professionName,
@@ -2644,7 +2698,7 @@ const ProjectDetailsForm = () => {
                         )}
 
                         <View className="headerView">
-                          <Text style={styles.title1}>Compensation</Text>
+                          <Text style={styles.hyphen_seperator}>Compensation</Text>
                         </View>
 
                         <View>
@@ -2653,6 +2707,7 @@ const ProjectDetailsForm = () => {
                             placeholder="Describe given facilities..."
                             style={[
                               styles.input,
+                              { backgroundColor: theme.backgroundColorSecondary },
                               styles.h100,
                               sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
@@ -2677,7 +2732,7 @@ const ProjectDetailsForm = () => {
                                 clearError(errorKey + 'facilities');
                               }
                             }}
-                             placeholderTextColor="rgb(145, 145, 145)"
+                            placeholderTextColor="rgb(145, 145, 145)"
                             editable={!sameAsPreviousStates[key]}
                           />
                           {validationTriggered && fieldErrors[errorKey + 'facilities'] && (
@@ -2751,6 +2806,7 @@ const ProjectDetailsForm = () => {
                               <TextInput
                                 style={[
                                   styles.inputSmall,
+                                  { backgroundColor: theme.backgroundColorSecondary },
                                   sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
 <<<<<<< HEAD
@@ -2762,7 +2818,7 @@ const ProjectDetailsForm = () => {
 >>>>>>> d7ba0e1 (audtion module completed)
                                 ]}
                                 placeholder=""
-                                 placeholderTextColor="rgb(145, 145, 145)"
+                                placeholderTextColor="rgb(145, 145, 145)"
                                 keyboardType="numeric"
                                 value={getFieldValue(
                                   group.professionName,
@@ -2800,6 +2856,7 @@ const ProjectDetailsForm = () => {
                             placeholder="Describe about your needs of employment..."
                             style={[
                               styles.input,
+                              { backgroundColor: theme.backgroundColorSecondary },
                               styles.h100,
                               sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
@@ -2824,7 +2881,7 @@ const ProjectDetailsForm = () => {
                                 clearError(errorKey + 'rolesDescription');
                               }
                             }}
-                             placeholderTextColor="rgb(145, 145, 145)"
+                            placeholderTextColor="rgb(145, 145, 145)"
                             editable={!sameAsPreviousStates[key]}
                           />
                           {validationTriggered && fieldErrors[errorKey + 'rolesDescription'] && (
@@ -2842,9 +2899,11 @@ const ProjectDetailsForm = () => {
                             How much pay of salary can expect?
                           </Text>
                           <View style={styles.view13}>
+                            <Text style={styles.currency}>Rs.</Text>
                             <TextInput
                               style={[
                                 styles.inputSmall,
+                                { backgroundColor: theme.backgroundColorSecondary },
                                 sameAsPreviousStates[key] && globals.opacity50,
                                 validationTriggered &&
 <<<<<<< HEAD
@@ -2855,8 +2914,6 @@ const ProjectDetailsForm = () => {
                                 fieldErrors[errorKey + 'salaryAmount'] && styles.errorBorder
 >>>>>>> d7ba0e1 (audtion module completed)
                               ]}
-                              placeholder=""
-                               placeholderTextColor="rgb(145, 145, 145)"
                               keyboardType="numeric"
                               value={getFieldValue(
                                 group.professionName,
@@ -2878,8 +2935,6 @@ const ProjectDetailsForm = () => {
                               }}
                               editable={!sameAsPreviousStates[key]}
                             />
-
-                            <Text style={styles.currency}>Rs.</Text>
                             <View style={[styles.salaryPeriodPickerContainer, { borderColor: theme.color }]}>
                               <Picker
                                 selectedValue={getFieldValue(
@@ -2899,26 +2954,26 @@ const ProjectDetailsForm = () => {
                                     );
                                   }
                                 }}
-                                style={styles.salaryPeriodPicker}
+                                style={[styles.salaryPeriodPicker, { backgroundColor: theme.backgroundColorSecondary }]}
                                 enabled={!sameAsPreviousStates[key]}
                               >
                                 <Picker.Item
                                   label="Daily"
                                   value="daily"
-                                  color="white"
-                                  style={styles.pickerText}
+                                  color={theme.color}
+                                  style={[styles.pickerText, { backgroundColor: theme.backgroundColorSecondary }]}
                                 />
                                 <Picker.Item
                                   label="Monthly"
                                   value="monthly"
-                                  color="white"
-                                  style={styles.pickerText}
+                                  color={theme.color}
+                                  style={[styles.pickerText, { backgroundColor: theme.backgroundColorSecondary }]}
                                 />
                                 <Picker.Item
                                   label="Yearly"
                                   value="yearly"
-                                  color="white"
-                                  style={styles.pickerText}
+                                  color={theme.color}
+                                  style={[styles.pickerText, { backgroundColor: theme.backgroundColorSecondary }]}
                                 />
                               </Picker>
                             </View>
@@ -2977,6 +3032,7 @@ const ProjectDetailsForm = () => {
                             <TextInput
                               style={[
                                 styles.inputSmall,
+                                { backgroundColor: theme.backgroundColorSecondary },
                                 sameAsPreviousStates[key] && globals.opacity50,
                                 validationTriggered &&
 <<<<<<< HEAD
@@ -2987,8 +3043,6 @@ const ProjectDetailsForm = () => {
                                 fieldErrors[errorKey + 'workingDays'] && styles.errorBorder
 >>>>>>> d7ba0e1 (audtion module completed)
                               ]}
-                              placeholder=""
-                               placeholderTextColor="rgb(145, 145, 145)"
                               keyboardType="numeric"
                               value={getFieldValue(
                                 group.professionName,
@@ -3020,15 +3074,17 @@ const ProjectDetailsForm = () => {
                         )}
 
                         <View className="headerView">
-                          <Text style={styles.title1}>Compensation</Text>
+                          <Text style={styles.hyphen_seperator}>Compensation</Text>
                         </View>
 
                         <View>
                           <Text style={styles.titleHead}>Facilities Provided?</Text>
                           <TextInput
                             placeholder="Describe given facilities..."
+                            placeholderTextColor="rgb(145, 145, 145)"
                             style={[
                               styles.input,
+                              { backgroundColor: theme.backgroundColorSecondary },
                               styles.h100,
                               sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
@@ -3053,7 +3109,6 @@ const ProjectDetailsForm = () => {
                                 clearError(errorKey + 'facilities');
                               }
                             }}
-                             placeholderTextColor="rgb(145, 145, 145)"
                             editable={!sameAsPreviousStates[key]}
                           />
                           {validationTriggered && fieldErrors[errorKey + 'facilities'] && (
@@ -3127,6 +3182,58 @@ const ProjectDetailsForm = () => {
       fetchBillSummary();
     }
   }, [showSummaryModal, fetchBillSummary]);
+
+  // ✅ Remove useFocusEffect import if added
+  // Add this useEffect instead
+  // ✅ ADD THIS useEffect for paymentStatus handling
+  useEffect(() => {
+    const handlePaymentStatus = async () => {
+      console.log('🔍 Payment Status Check:', route.params?.paymentStatus);
+
+      const { paymentStatus } = route.params || {};
+      if (!paymentStatus) return;
+
+      if (paymentStatus === 'success') {
+        console.log('✅ SUCCESS - Clearing form');
+        try {
+          // Clear AsyncStorage
+          await clearFormDataFromStorage();
+
+          // Clear all form fields
+          clearAllFormFields();
+
+          // Reset project saved state
+          setIsProjectSaved(false);
+          setSavedProjectId(null);
+          setBillData(null);
+          setLiveDays(1);
+
+          Alert.alert('Success', 'Payment completed successfully!');
+        } catch (error) {
+          console.error('❌ Clear error:', error);
+        }
+      } else if (paymentStatus === 'failed' || paymentStatus === 'cancelled') {
+        console.log('❌ FAIL/CANCEL - Preserving form');
+
+        // Don't clear the form, but reset payment-related states
+        setShowSummaryModal(false);
+        setPaymentLoading(false);
+        setPostPaymentLoading(false);
+
+        Alert.alert(
+          'Payment Failed',
+          'Your form data has been preserved. You can try payment again.',
+          [{ text: 'OK' }]
+        );
+      }
+
+      // Clear the payment status parameter
+      navigation.setParams({ paymentStatus: undefined });
+    };
+
+    handlePaymentStatus();
+  }, [route.params?.paymentStatus, navigation]);
+  // 🔥 CLEAR FORM ON SUCCESS
 
   // Add AuditionPayment functions
   const generateTransactionId = () => {
@@ -3202,23 +3309,20 @@ const ProjectDetailsForm = () => {
     }
   };
 
-  // Update handleMakePayment to use new payment flow
+
   const handleMakePayment = async () => {
     setShowSummaryModal(false);
     setPostPaymentLoading(true);
 
     try {
-      await handlePayment();
+      // Save current form state before payment
+      await saveFormDataToStorage();
+      console.log('💾 Form data saved before payment');
 
-      // Reset after successful payment
-      setIsProjectSaved(false);
-      setSavedProjectId(null);
-      setBillData(null);
-      await clearFormDataFromStorage();
-      clearAllFormFields();
+      await handlePayment();
     } catch (error) {
-      console.error('Payment failed:', error);
-      Alert.alert('Error', 'Payment processing failed');
+      console.error('Payment initiation error:', error);
+      Alert.alert('Error', 'Failed to start payment');
     } finally {
       setPostPaymentLoading(false);
     }
@@ -3400,7 +3504,7 @@ const ProjectDetailsForm = () => {
                             value={liveDays}
                             onChangeText={handleDaysChange}
                             style={[styles.inputSmall2, styles.daysStyle]}
-                             placeholderTextColor="rgb(145, 145, 145)"
+                            placeholderTextColor="rgb(145, 145, 145)"
                           />
                         </View>
                       </View>
@@ -3504,7 +3608,7 @@ const styles = StyleSheet.create({
   image: { width: 80, height: 80 },
   image1: { width: 30, height: 30 },
   scrollview: { flexGrow: 1, padding: 16 },
-  view35: { flexDirection: 'row', alignItems: 'center' },
+  SalaryPickerMainContainer: { flexDirection: 'row', alignItems: 'center', width: "70%" },
   view34: { flexDirection: 'row', alignItems: 'center' },
   view33: {
     flexDirection: 'row',
@@ -3550,13 +3654,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     borderRadius: 8,
   },
-  view24: { flexDirection: 'row', alignItems: 'center' },
+  view24: { flexDirection: 'row', alignItems: 'center', marginTop: 10 },
   view23: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  view22: { flexDirection: 'row', alignItems: 'center' },
   view21: { flexDirection: 'row', alignItems: 'center' },
   view20: {
     flexDirection: 'row',
@@ -3575,7 +3678,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginVertical: 5,
   },
-  view16: {
+  SalaryContainerMain: {
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
@@ -3675,11 +3778,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   text: { marginTop: 15, fontSize: 16, },
-  title1: {
+  hyphen_seperator: {
     fontWeight: 'bold',
     fontSize: 16,
-    marginBottom: 10,
-    textTransform: 'uppercase',
   },
   subtitle: {
     fontSize: 12,
@@ -3854,7 +3955,6 @@ const styles = StyleSheet.create({
   imageLabel: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
     marginBottom: 12,
   },
   selectedImage: {
@@ -3870,26 +3970,14 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderRadius: 6,
     paddingHorizontal: 8,
-    paddingVertical: 5,
-
+    paddingVertical: 8,
     fontWeight: 'bold',
     fontSize: 16,
-
   },
   currency: {
-    width: 50,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    borderWidth: 2,
-    borderLeftWidth: 0,
-    borderRightWidth: 2,
-
-    borderRadius: 4,
-    textAlign: 'center',
-
-    marginLeft: -5,
-    position: 'relative',
-    zIndex: -1,
+    fontSize: 18,
+    fontWeight: "700",
+    marginLeft: 10
   },
 
   inputSmall2: {
@@ -3897,6 +3985,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     fontWeight: 'bold',
     fontSize: 14,
+    width: "50%"
   },
 
   row: {
@@ -3913,7 +4002,7 @@ const styles = StyleSheet.create({
   },
 
   saveButtonText: {
-
+    color: "white",
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -3998,7 +4087,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   salaryPeriodPickerContainer: {
-    width: 110,
+    width: "50%",
     height: 42,
     borderWidth: 2,
     borderRadius: 4,
@@ -4007,6 +4096,7 @@ const styles = StyleSheet.create({
   },
   salaryPeriodPicker: {
     alignItems: "center",
+    marginTop: -7
   },
   pickerText: {
     fontSize: 14,

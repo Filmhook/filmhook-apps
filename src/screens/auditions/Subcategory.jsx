@@ -1,5 +1,5 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { FlatList } from 'react-native';
 import SkeletonCard from '../../../src/components/CardSkeleton';
 import RNCard from '../../../src/components/RNCard';
@@ -20,8 +20,6 @@ const Subcategory = () => {
   const [address, setAddress] = useState(null);
   const [loading, setLoading] = useState(true);
   const theme = useContext(ThemeContext);
-  const latRef = useRef(null);
-  const lonRef = useRef(null);
 
   useEffect(() => {
     const loadAddress = async () => {
