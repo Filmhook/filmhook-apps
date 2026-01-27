@@ -3,12 +3,12 @@ import { StatusBar, StyleSheet } from 'react-native';
 
 // import Video from 'react-native-fast-video';
 import Video from 'react-native-video';
-import { Images } from '../../constants/assetsImports';
 import { View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 const LoadingScreen = ({ navigation }) => {
   useEffect(() => {
     const timeout = setTimeout(() => {
-      navigation.replace('SignUpRoot');
+      navigation.navigate('SignUpRoot');
     }, 3500);
 
     return () => clearTimeout(timeout);

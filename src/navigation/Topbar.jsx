@@ -4,9 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import React, { useCallback, useContext } from 'react';
 import { Image, StyleSheet } from 'react-native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import { Text, View } from '../components/themed';
-
-import { TouchableOpacity } from '../components/themed';
+import { Text, TouchableOpacity, View } from '../components/themed';
 import { Images } from '../constants/assetsImports';
 import { useNotifications } from '../hooks/useNotifications';
 import { useUserProfile } from '../hooks/useUserProfile';
@@ -31,7 +29,6 @@ const TopBar = () => {
     });
   }, [navigation, refreshCount]);
 
-  const displayUserType = userType === "Public User" ? "Public User" : "Industry User";
 
   return (
     <View style={styles.topBar}>
@@ -41,7 +38,7 @@ const TopBar = () => {
           source={Images.Film_hook_old}
           resizeMode="cover"
         />
-        <Text style={styles.userTypeText}>{displayUserType}</Text>
+        <Text style={styles.userTypeText}>{userType}</Text>
       </View>
 
       <View style={styles.rightSection}>
@@ -82,7 +79,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
     textAlign: 'right',
-    marginTop: 4,
   },
   rightSection: {
     width: responsiveWidth(33),

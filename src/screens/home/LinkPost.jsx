@@ -18,6 +18,7 @@ import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI.js';
 import { Images } from '../../constants/assetsImports';
 import PostContainer from '../home/PostContainer';
+import FastImage from '@d11/react-native-fast-image';
 
 export default function LinkPost() {
   const { width } = useWindowDimensions();

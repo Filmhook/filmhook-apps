@@ -7,6 +7,8 @@ import { Text, TextInput, TouchableOpacity, View } from '../../components/themed
 
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import AntDesign from '@react-native-vector-icons/ant-design';
+import Entypo from '@react-native-vector-icons/entypo';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -62,14 +64,11 @@ export default function StatusPost() {
 
   const handlePost = () => {
     const isValidLink = text => {
-      // Regular expression to check if the text is a valid link
       const urlRegex = /^(ftp|http|https):\/\/|^www\.[a-zA-Z0-9-]+(\.[a-zA-Z]{2,})+/;
       return urlRegex.test(text);
     };
 
     const trimmedPost = linkstory.trim();
-
-    // Validate if the entered text is a valid link
     if (!isValidLink(trimmedPost)) {
       Alert.alert('Please enter a valid link.');
       return;
@@ -128,15 +127,15 @@ export default function StatusPost() {
       console.log('Profile picture updated via event:', newProfilePic);
       setFilePath(newProfilePic);
     };
-
     eventEmitter.on('updateProfilePic', handleProfilePicUpdate);
-
-    // Cleanup listener
     return () => {
       eventEmitter.removeListener('updateProfilePic', handleProfilePicUpdate);
     };
   }, []);
 
+  const handleCloseModal = () => {
+    setModalVisible(false);
+  };
   return (
     <>
       <View style={styles.mainWrapper}>

@@ -204,7 +204,9 @@ export default function Login() {
 
         {/* Register / Forgot Password */}
         <View style={styles.linkRow}>
-          <TouchableOpacity onPress={() => navigation.navigate('SignUpOne')}>
+          <TouchableOpacity onPress={() => navigation.navigate('SignUpRoot', {
+            screen: 'SignUpOne',
+          })}>
             <Text style={styles.linkText}>Register New Acoount</Text>
           </TouchableOpacity>
           <View style={styles.separator} />
@@ -254,8 +256,8 @@ const styles = StyleSheet.create({
   inputGroup: {
     width: responsiveWidth(85),
     marginTop: responsiveHeight(2),
-    borderRadius: 10, 
-    marginVertical: 7, 
+    borderRadius: 10,
+    marginVertical: 7,
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4, elevation: 4,
 
   },

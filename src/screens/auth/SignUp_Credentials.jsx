@@ -7,8 +7,8 @@ import { CountryPicker } from "react-native-country-codes-picker";
 import { TextInput } from 'react-native-paper';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
-import { Images } from '../../constants/assetsImports';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 
 
 const Signup_Credentials = () => {
@@ -306,9 +306,8 @@ const Signup_Credentials = () => {
     // }
 
     const handlePressVerifyIndustry = async () => {
-        const storedUserId = await AsyncStorage.getItem('userId');
         navigation.navigate('SignUpFour', {
-            userId: parseInt(storedUserId, 10),
+            userId: 20,
             email: email,
             password: password,
             phone: `${countryCode}${phone}`,

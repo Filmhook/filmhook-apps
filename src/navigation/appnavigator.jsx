@@ -176,12 +176,12 @@ import Termsofservice from '../screens/settings/Termsofservice';
 import TermsofUse from '../screens/settings/TermsofUse';
 import UserProfile from "./../../src/legacy/Screens/UserProfile.jsx";
 import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
-import SignUpOne from './../../src/screens/auth/CreateAccount.jsx';
+// import SignUpOne from './../../src/screens/auth/CreateAccount.jsx';
 import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
 import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
 import SignUpCountry from './../../src/screens/auth/G_S_Country.jsx';
 import LoadingScreen from './../../src/screens/auth/LoadinScreen.jsx';
-import Login from './../../src/screens/auth/Login.jsx';
+// import Login from './../../src/screens/auth/Login.jsx';
 import Logout from './../../src/screens/auth/Logout.jsx';
 import Otp from './../../src/screens/auth/otp.jsx';
 import Otp_GS from './../../src/screens/auth/otp_gs.jsx';
@@ -190,7 +190,7 @@ import ProfilePictureIndustryUser from './../../src/screens/auth/ProfilePictureI
 import SignUpThree from './../../src/screens/auth/RegisterProfilePic.jsx';
 import ReportMailSignIn from './../../src/screens/auth/ReportMailSignIn.jsx';
 import SignOut_Login from './../../src/screens/auth/signout_login.jsx';
-import SignUpTwo from './../../src/screens/auth/SignUp_Credentials.jsx';
+// import SignUpTwo from './../../src/screens/auth/SignUp_Credentials.jsx';
 import SignUp_Login from './../../src/screens/auth/signup_login.jsx';
 import SignUpRoot from './../../src/screens/auth/signUpRoot.jsx';
 import Subscription from './../../src/screens/auth/Subscription.jsx';
@@ -257,7 +257,7 @@ export default function Appnavigator() {
         <Stack.Screen name="AuditionRoot" component={AuditionRoot} />
         <Stack.Screen name="ShootingLocationCardFullView" component={ShootingLocationUseridCardFullView} />
         <Stack.Screen component={SignUpRoot} name="SignUpRoot" />
-        <Stack.Screen component={Login} name="Login" />
+        {/* <Stack.Screen component={Login} name="Login" /> */}
         <Stack.Screen component={Tabbar} name="Tabbar" />
         <Stack.Screen component={Logout} name="Logout" />
         <Stack.Screen component={PinnedProfile} name="Pinned Profiles" />
@@ -400,8 +400,8 @@ export default function Appnavigator() {
         <Stack.Screen name="LocationInfoForm" component={LocationInfoForm} />
         <Stack.Screen name="FavoriteDetails" component={FavoriteDetails} />
         {/* <Stack.Screen name="PaymentScreen" component={PaymentScreen} /> */}
-        <Stack.Screen component={SignUpOne} name="SignUpOne" />
-        <Stack.Screen component={SignUpTwo} name="SignUpTwo" />
+        {/* <Stack.Screen component={SignUpOne} name="SignUpOne" /> */}
+        {/* <Stack.Screen component={SignUpTwo} name="SignUpTwo" /> */}
         <Stack.Screen component={SignUpThree} name="SignUpThree" />
         <Stack.Screen component={Subscription} name="Subscription" />
         <Stack.Screen component={Terms_Conditions} name="Terms&Conditions" />
