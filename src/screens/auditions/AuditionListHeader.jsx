@@ -45,7 +45,7 @@ const AuditionListHeader = ({ searchText, setSearchText, address, color }) => {
         <TouchableOpacity
           style={styles.auditionListBox}
           onPress={() => {
-            if (userType == 'Industry User') {
+            if (userType === 'Industry User') {
               navigate.navigate('ListAudition');
             } else {
               Alert.alert(

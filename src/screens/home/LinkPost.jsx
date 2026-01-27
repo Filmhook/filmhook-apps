@@ -18,6 +18,7 @@ import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI.js';
 import { Images } from '../../constants/assetsImports';
 import PostContainer from '../home/PostContainer';
+import FastImage from '@d11/react-native-fast-image';
 
 export default function LinkPost() {
   const { width } = useWindowDimensions();
@@ -205,18 +206,13 @@ export default function LinkPost() {
               Post a Link here
             </Text>
 
-            {/* <FastImage
+            <FastImage
               source={Images.write_icon_148501_removebg}
               style={{
                 width: width * 0.06,
                 height: width * 0.06,
               }}
               resizeMode={FastImage.resizeMode.contain}
-            /> */}
-            <Feather
-              name="edit"
-              size={30}
-              color="#00a2e8"
             />
           </TouchableOpacity>
         </View>

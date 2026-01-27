@@ -11,68 +11,36 @@ export default function Neartome() {
   return (
     <View style={style.container}>
       <View
-        style={{
-          width: '98%',
-          height: responsiveHeight(5),
-          justifyContent: 'center',
-          alignItems: 'center',
-          backgroundColor: '#3B3B3C',
-          borderRadius: responsiveHeight(0.5),
-          marginLeft: responsiveWidth(1),
-          marginTop: responsiveHeight(0.5),
-        }}
+        style={style.nearToMeBox}
       >
-        <Text style={{ color: 'white', fontSize: responsiveFontSize(2), fontWeight: '700' }}>
+        <Text style={style.nearToMeText}>
           Near to me
         </Text>
       </View>
       <View
-        style={{
-          borderBottomWidth: responsiveWidth(0.6),
-          borderBottomColor: 'black',
-          bottom: responsiveHeight(0.5),
-          top: responsiveHeight(1.3),
-        }}
+        style={style.mainContainer}
       />
       <View style={style.imageContainer}>
         <TouchableOpacity style={style.profileImageWrapper}>
           <Image
-            source={Images.salman-Khan-header-1}
+            // source={Images.salman - Khan - header - 1}
             style={style.profileImage}
           />
         </TouchableOpacity>
         <View
-          style={{
-            width: responsiveWidth(9),
-            height: responsiveHeight(2.4),
-            borderRadius: responsiveWidth(2),
-            borderWidth: 1,
-            backgroundColor: '#000000',
-            top: responsiveHeight(5.5),
-            right: responsiveWidth(8),
-          }}
+          style={style.ratingDiv}
         >
           <Text
-            style={{
-              color: '#ffffff',
-              fontSize: responsiveFontSize(1.4),
-              fontWeight: '800',
-              left: responsiveWidth(0.2),
-            }}
+            style={style.ratingText}
           >
             9.4
           </Text>
           <View
-            style={{
-              width: responsiveWidth(3),
-              height: responsiveHeight(1.8),
-              left: responsiveWidth(4.8),
-              bottom: responsiveHeight(1.9),
-            }}
+            style={style.imgContainer}
           >
             <Image
               source={Images.star}
-              style={{ width: '100%', height: '100%' }}
+              style={style.starIcon}
               resizeMode="stretch"
             />
           </View>
@@ -83,11 +51,11 @@ export default function Neartome() {
         </View>
         <View style={style.nearby}>
           <Text style={style.away}>2kms</Text>
-          <View style={{ flexDirection: 'row', width: responsiveWidth(50) }}>
-            <View style={{ width: responsiveWidth(6), height: responsiveHeight(3) }}>
+          <View style={style.cashSection}>
+            <View style={style.cashIconDiv}>
               <Image
                 source={Images.Cash_icon}
-                style={{ width: '100%', height: '100%' }}
+                style={style.cashIcon}
                 resizeMode="stretch"
               />
             </View>
@@ -95,15 +63,7 @@ export default function Neartome() {
           </View>
         </View>
       </View>
-      <View
-        style={{
-          borderBottomWidth: responsiveWidth(0.6),
-          borderBottomColor: 'black',
-          bottom: responsiveHeight(0.5),
-          top: responsiveHeight(1.3),
-        }}
-      />
-    </View>
+      </View>
   );
 }
 
@@ -165,4 +125,63 @@ const style = StyleSheet.create({
     fontWeight: '500',
     fontSize: responsiveFontSize(1.5),
   },
+  nearToMeBox: {
+    width: '98%',
+    height: responsiveHeight(5),
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#3B3B3C',
+    borderRadius: responsiveHeight(0.5),
+    marginLeft: responsiveWidth(1),
+    marginTop: responsiveHeight(0.5),
+  },
+  nearToMeText: {
+    color: 'white',
+    fontSize: responsiveFontSize(2),
+    fontWeight: '700'
+  },
+  mainContainer: {
+    borderBottomWidth: responsiveWidth(0.6),
+    borderBottomColor: 'black',
+    bottom: responsiveHeight(0.5),
+    top: responsiveHeight(1.3),
+  },
+  ratingDiv: {
+    width: responsiveWidth(9),
+    height: responsiveHeight(2.4),
+    borderRadius: responsiveWidth(2),
+    borderWidth: 1,
+    backgroundColor: '#000000',
+    top: responsiveHeight(5.5),
+    right: responsiveWidth(8),
+  },
+  ratingText: {
+    color: '#ffffff',
+    fontSize: responsiveFontSize(1.4),
+    fontWeight: '800',
+    left: responsiveWidth(0.2),
+  },
+  imgContainer: {
+    width: responsiveWidth(3),
+    height: responsiveHeight(1.8),
+    left: responsiveWidth(4.8),
+    bottom: responsiveHeight(1.9),
+  },
+  starIcon: {
+    width: '100%',
+    height: '100%'
+  },
+  cashSection: {
+    flexDirection: 'row',
+    width: responsiveWidth(50)
+  },
+  cashIconDiv: {
+    width: responsiveWidth(6),
+    height: responsiveHeight(3)
+  },
+  cashIcon: {
+    width: '100%',
+    height: '100%'
+  }
+
 });

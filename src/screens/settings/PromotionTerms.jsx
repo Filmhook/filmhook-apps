@@ -1,8 +1,8 @@
 import React, { useContext } from 'react';
-import { TouchableOpacity } from 'react-native';
-import { ScrollView, Text, StyleSheet, Linking } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 import { responsiveHeight } from 'react-native-responsive-dimensions';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TouchableOpacity } from '../../components/themed';
 
 const PromotionTerms = () => {
   const { backgroundColor, color } = useContext(ThemeContext);
@@ -91,14 +91,14 @@ const PromotionTerms = () => {
       </Text>
 
       <Text style={[styles.subHeader, { color: color }]}>10. Changes to Terms</Text>
-      <Text style={{ fontSize: 16, lineHeight: 24, color: color, marginBottom: 25 }}>
+      <Text style={[styles.paragraph, { color: color, }]}>
         We reserve the right to modify or update these Promotion Terms and Conditions at any time.
         Notice of any changes will be provided to users, and continued use of promotion services
         constitutes acceptance of the new terms. Contact Us If you have any questions or need
         further clarification regarding these Terms and Conditions, please contact our support team
         at:{' '}
         <TouchableOpacity onPress={() => openEmail('support@film-hookmediaapps.com')}>
-          <Text style={{ color: 'lightblue' }}>support@film-hookmediaapps.com</Text>
+          <Text style={styles.emailText}>support@film-hookmediaapps.com</Text>
         </TouchableOpacity>
       </Text>
     </ScrollView>
@@ -111,20 +111,19 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: '#fff',
   },
   header: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 10,
-    textAlign: 'center', // Centers the text horizontally
+    textAlign: 'center',
     color: 'black',
   },
 
   subHeader: {
-    fontSize: 18, // Increased font size
+    fontSize: 18,
     fontWeight: 'bold',
-    color: 'black', // Set color to black
+    color: 'black',
     marginTop: 20,
     marginBottom: 5,
   },
@@ -133,4 +132,12 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: '#333',
   },
+  paragraph: {
+    fontSize: 16,
+    lineHeight: 24,
+    marginBottom: 25
+  },
+  emailText: {
+    color: 'lightblue'
+  }
 });

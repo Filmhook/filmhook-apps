@@ -1,6 +1,7 @@
 import React from 'react';
-import { ScrollView, Text, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { responsiveHeight } from 'react-native-responsive-dimensions';
+import { ScrollView, Text } from '../../components/themed';
 
 const TermsofUse = () => {
   return (
@@ -146,7 +147,7 @@ const TermsofUse = () => {
         India
       </Text>
       <Text style={styles.subHeader}>14. Miscellaneous</Text>
-      <Text style={{ fontSize: 16, lineHeight: 24, color: '#333', marginBottom: 25 }}>
+      <Text style={styles.text}>
         These Terms constitute the entire agreement between you and Film-hook regarding your use of
         the Service. If any provision of these Terms is found to be unenforceable, the remaining
         provisions will remain in full force and effect. By using Film-hook, you agree to these
@@ -187,4 +188,10 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: '#333',
   },
+  text: {
+    fontSize: 16,
+    lineHeight: 24,
+    color: '#333',
+    marginBottom: 25
+  }
 });

@@ -1466,7 +1466,6 @@ export default function MyActiveUserProfile({ route }) {
                       style={{ width: '92%', height: '92%' }}
                       resizeMode="cover"
                     />
-                    // <MaterialDesignIcons name="public" size={20} color="#1C00D6" />
                   )}
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>

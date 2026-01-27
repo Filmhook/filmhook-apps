@@ -25,7 +25,6 @@ const Postinputnew = () => {
 
 export default Postinputnew;
 
-
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
@@ -33,7 +32,6 @@ const styles = StyleSheet.create({
     height: responsiveHeight(7),
     width: responsiveWidth(83),
     borderRadius: responsiveWidth(2),
-    backgroundColor: "white"
   },
 
   postNavigate: {

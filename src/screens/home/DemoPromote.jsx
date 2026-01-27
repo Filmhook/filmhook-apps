@@ -1,4 +1,4 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
@@ -35,8 +35,6 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
   const [hasCompany, setHasCompany] = useState(false);
   const [uid, setUid] = useState(null);
   const [selectedOption, setSelectedOption] = useState(null);
-
-  // const selectedOption = null
 
   useEffect(() => {
     getAsyncStorage();
@@ -158,7 +156,7 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
         <View style={styles.titleRow}>
           <Text style={styles.title}>Promote Your Content Reach More People </Text>
           <TouchableOpacity onPress={() => setIsInfoVisible(true)}>
-            <MaterialDesignIcons name="info-outline" size={20} color="#007bff" />
+            <MaterialIcons name="info-outline" size={20} color="#007bff" />
           </TouchableOpacity>
         </View>
         {/* First Modal */}
@@ -187,7 +185,7 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
         <View style={styles.titleRow}>
           <Text style={styles.label}>Choose your organization located</Text>
           <TouchableOpacity onPress={() => setIsNationInfoVisible(true)}>
-            <MaterialDesignIcons name="info-outline" size={20} color="#007bff" />
+            <MaterialIcons name="info-outline" size={20} color="#007bff" />
           </TouchableOpacity>
         </View>
         <Modal
@@ -230,7 +228,7 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
         <View style={styles.titleRow}>
           <Text style={styles.label}>Mention Your Products/Non-Products </Text>
           <TouchableOpacity onPress={() => setisBrandName(true)}>
-            <MaterialDesignIcons name="info-outline" size={20} color="#007bff" />
+            <MaterialIcons name="info-outline" size={20} color="#007bff" />
           </TouchableOpacity>
         </View>
         <Modal visible={isBrandName} transparent animationType="fade">
@@ -357,7 +355,7 @@ const ProductionCompanyScreen = ({ navigation, route }) => {
             <View style={styles.titleRow}>
               <Text style={styles.label}>Mention Your Organization Name </Text>
               <TouchableOpacity onPress={() => SetisCompany(true)}>
-                <MaterialDesignIcons name="info-outline" size={20} color="#007bff" />
+                <MaterialIcons name="info-outline" size={20} color="#007bff" />
               </TouchableOpacity>
             </View>
             <TextInput

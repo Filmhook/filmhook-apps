@@ -1,5 +1,3 @@
-import Entypo from '@react-native-vector-icons/entypo';
-
 export const Images = {
   see_morelight: require('./../assets/see_morelight.png'),
   likedlight: require('./../assets/likedlight.png'),
@@ -99,13 +97,9 @@ export const Images = {
   add_icon: require('./../assets/add_icon.png'),
   mic_icon: require('./../assets/mic_icon.png'),
   camera_icon: require('./../assets/camera_icon.png'),
-  livelight: require('./../assets/livelight.png'),
+  livelight: require('./../assets/Fh_Live_Icon_2026.png'),
   promotelight: require('./../assets/promotelight.png'),
-  linklight: <Entypo
-    name="link"
-    size={30}
-    color="#00a2e8"
-  />,
+  linklight: require('./../assets/linklight.png'),
   sync: require('./../assets/sync.png'),
   user: require('./../assets/user.png'),
   down: require('./../assets/down.png'),
@@ -125,7 +119,7 @@ export const Images = {
   Work_Exp: require('./../assets/Work_Exp.png'),
   promotemyActive: require('./../assets/promotemyActive.png'),
   Networth: require('./../assets/Networth.png'),
-  filmhook: require('./../assets/filmhook.png'),
+  filmhook: require('./../assets/Filmhookapplogo.png'),
   password_eye_show: require('./../assets/password_eye_show.png'),
   password_eye: require('./../assets/password_eye.png'),
   eye: require('./../assets/eye.png'),
@@ -149,5 +143,11 @@ export const Images = {
   logo_fallback: require('./../assets/logo-fallback.png'),
   Film_hook_old: require('./../assets/Film_hook_old.png'),
   testImage: require('./../assets/testCompanyImage.jpeg'),
-  directorImage: require('./../assets/directorImage.png')
+  directorImage: require('./../assets/directorImage.png'),
+  calander_new: require('./../assets/calender-new.png'),
+  setting_new: require('./../assets/setting-new.png'),
+  handshake: require('./../assets/handshake.png'),
+  loginvideoanimation: require('./../assets/loginvideoanimation.mp4'),
+  introduce_yourself: require("./../assets/introduce_yourself.jpg"),
+  self: require("./../assets/self.jpg")
 };

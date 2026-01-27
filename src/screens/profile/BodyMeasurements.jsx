@@ -1,7 +1,6 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Picker } from '@react-native-picker/picker';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useEffect, useState } from 'react';
 import {
   Alert,
@@ -466,7 +465,7 @@ const BodyMeasurement = ({ userId }) => {
                           },
                         }}
                         useNativeAndroidPickerStyle={false}
-                        MaterialDesignIcons={() => (
+                        MaterialIcons={() => (
                           <View
                             style={{
                               backgroundColor: 'transparent',

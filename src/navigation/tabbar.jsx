@@ -9,10 +9,10 @@ import TopBar from './Topbar';
 
 // Screens
 import { Images } from '../constants/assetsImports';
+import SearchRoot from '../screens/allSearch/SearchRoot';
 import AuditionRoot from '../screens/auditions/AuditionRoot';
 import ChatuserRoot from '../screens/chat/ChatUserRoot';
 import HomeRoot from '../screens/home/HomeRoot';
-import SearchRoot from '../screens/marketplace/SearchRoot';
 import ProfileRoot from '../screens/profile/ProfileRoot';
 
 const Tab = createBottomTabNavigator();

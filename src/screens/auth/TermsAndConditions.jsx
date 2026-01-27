@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { StyleSheet } from 'react-native';
+import { ScrollView, Text, View } from '../../components/themed';
 
 const Terms_Conditions = () => {
 
@@ -157,36 +157,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     left: 36,
     textDecorationLine: 'underline',
-  },
-  subHeader: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  description: {
-    textAlign: 'justify',
-    marginBottom: 10,
-  },
-  nextSteps: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  impact: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  thankYou: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    bottom: 30,
-  },
-  termsButton: {
-    color: 'blue',
-    textDecorationLine: 'underline',
-    textAlign: 'center',
-    marginBottom: 20,
   },
 });
 

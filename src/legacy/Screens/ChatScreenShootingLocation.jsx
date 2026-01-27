@@ -24,7 +24,7 @@ import moment from 'moment';
 import Modal from 'react-native-modal';
 import { Images } from '../../constants/assetsImports';
 // import { ZegoSendCallInvitationButton } from '@zegocloud/zego-uikit-prebuilt-call-rn';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import { Alert, Platform } from 'react-native';
 import ImageCropPicker from 'react-native-image-crop-picker';
@@ -633,7 +633,7 @@ const ChatScreenShootingLocation = () => {
                 }}
               >
                 <TouchableOpacity style={styles.SendBTN} onPress={SaveMessages}>
-                  <MaterialDesignIcons name="send" size={34} color="#1042ad" />
+                  <MaterialIcons name="send" size={34} color="#1042ad" />
                 </TouchableOpacity>
 
                 <Modal
@@ -672,7 +672,7 @@ const ChatScreenShootingLocation = () => {
                       )}
 
                       <TouchableOpacity style={styles.sendButton} onPress={SaveMessages}>
-                        <MaterialDesignIcons name="send" size={24} color="#000" />
+                        <MaterialIcons name="send" size={24} color="#000" />
                       </TouchableOpacity>
                     </View>
                   </View>

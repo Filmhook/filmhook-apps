@@ -16,14 +16,10 @@ const BlockedProfiles = ({ onPress }) => {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  });
 
   const fetchData = async () => {
     const userId = await AsyncStorage.getItem('userId');
-    const jwt = await AsyncStorage.getItem('jwt');
-    console.log('idblack', userId);
-    const url = 'http://3.27.207.83:8080/filmhook-0.1/block/getAllBlock';
-    const token = 'your_token_here';
     const requestData = {
       blockedBy: userId,
     };
@@ -49,22 +45,11 @@ const BlockedProfiles = ({ onPress }) => {
 
       console.log(response.data);
       Alert.alert('Success', 'Unblock successfully');
-      // After unblocking, fetch the updated list
       fetchData();
     } catch (error) {
       console.log('Error:', error);
     }
   };
-
-  // const renderItem = ({ item }) => (
-  //   <View style={{ flexDirection: 'row', padding: responsiveWidth(3) }}>
-  //     <Image source={{ uri: item.blockedUserProfilePicUrl }} style={{ width: 50, height: 50, borderRadius: 25, borderColor: 'red', backgroundColor: 'gray' }} />
-  //     <Text style={{ marginLeft: 10, alignSelf: 'center', color: 'black', fontSize: responsiveFontSize(2), fontWeight: '500' }}>{item.blockedUserName}</Text>
-  //     <TouchableOpacity onPress={() => handleUnblock(item.blockedUser, item.blockedBy)} style={{ marginLeft: 'auto', alignSelf: 'center', padding: 10, backgroundColor: 'blue', borderRadius: 5 }}>
-  //       <Text style={{ color: 'white' }}>Unblock</Text>
-  //     </TouchableOpacity>
-  //   </View>
-  // );
 
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={onPress} style={styles.containernew}>
@@ -72,20 +57,11 @@ const BlockedProfiles = ({ onPress }) => {
         <Image source={{ uri: item.blockedUserProfilePicUrl }} style={styles.profileAvatar} />
       </View>
 
-      {item.userType == 'Industry User' && (
+      {item.userType === 'Industry User' && (
         <View
-          style={{
-            position: 'absolute',
-            backgroundColor: '#525254',
-            padding: responsiveWidth(0.5),
-            borderRadius: responsiveWidth(2),
-            flexDirection: 'row',
-            columnGap: responsiveWidth(2),
-            left: responsiveWidth(4.5),
-            top: responsiveHeight(6),
-          }}
+          style={styles.industryUserBox}
         >
-          <Text style={{ color: 'white' }}>{parseFloat(item.review).toFixed(1)}</Text>
+          <Text style={styles.reviewText}>{parseFloat(item.review).toFixed(1)}</Text>
           <FastImage
             source={Images.star}
             style={{ width: responsiveWidth(3), height: responsiveHeight(2) }}
@@ -95,33 +71,26 @@ const BlockedProfiles = ({ onPress }) => {
 
       <View style={styles.NameContainer}>
         <Text style={styles.profileName}>{item.blockedUserName}</Text>
-        <Text style={{ color: 'black', width: responsiveWidth(60), fontWeight: '500' }}>
+        <Text style={styles.userType}>
           {item.userType}
         </Text>
         <TouchableOpacity
           onPress={() => handleUnblock(item.blockedUser, item.blockedBy)}
-          style={{
-            position: 'absolute',
-            backgroundColor: 'black',
-            padding: responsiveWidth(1.5),
-            borderRadius: responsiveWidth(2),
-            left: responsiveWidth(60),
-            top: '60%',
-          }}
+          style={styles.unblock}
         >
-          <Text style={{ color: 'white' }}>Unblock</Text>
+          <Text style={styles.unblockText}>Unblock</Text>
         </TouchableOpacity>
       </View>
     </TouchableOpacity>
   );
 
   return (
-    <View style={{ flex: 1, padding: responsiveWidth(2), alignItems: 'center' }}>
+    <View style={styles.blockContainer}>
       <View style={styles.header}>
-        <Text style={{ color: 'white', fontSize: responsiveFontSize(2.5), fontWeight: '800' }}>
+        <Text style={styles.blockProfileText}>
           Blocked Profile
         </Text>
-        <Text style={{ fontSize: responsiveFontSize(2), color: 'white', fontWeight: '700' }}>
+        <Text style={styles.sizeText}>
           {size}
         </Text>
       </View>
@@ -156,6 +125,19 @@ const styles = StyleSheet.create({
     marginRight: responsiveWidth(1),
     borderWidth: 1,
   },
+  industryUserBox: {
+    position: 'absolute',
+    backgroundColor: '#525254',
+    padding: responsiveWidth(0.5),
+    borderRadius: responsiveWidth(2),
+    flexDirection: 'row',
+    columnGap: responsiveWidth(2),
+    left: responsiveWidth(4.5),
+    top: responsiveHeight(6),
+  },
+  reviewText: {
+    color: 'white'
+  },
   profileAvatar: {
     resizeMode: 'stretch',
     width: responsiveWidth(15),
@@ -168,10 +150,26 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     width: responsiveWidth(60),
   },
-  container: {
-    flex: 1,
-    paddingVertical: 24,
-    paddingHorizontal: 24,
+  userType: {
+    color: 'black',
+    width: responsiveWidth(60),
+    fontWeight: '500'
+  },
+  unblock: {
+    position: 'absolute',
+    backgroundColor: 'black',
+    padding: responsiveWidth(1.5),
+    borderRadius: responsiveWidth(2),
+    left: responsiveWidth(60),
+    top: '60%',
+  },
+  unblockText: {
+    color: 'white'
+  },
+  blockProfileText: {
+    color: 'white',
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '800'
   },
   header: {
     marginBottom: responsiveHeight(1),
@@ -185,20 +183,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     columnGap: responsiveWidth(53),
   },
-  title: {
-    fontSize: 32,
-    fontWeight: '700',
-    color: '#1d1d1d',
-    marginBottom: 6,
+  blockContainer: {
+    flex: 1,
+    padding: responsiveWidth(2),
+    alignItems: 'center'
   },
-  subtitle: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#929292',
-  },
-  profile: {
-    width: responsiveWidth(98),
-  },
+  sizeText: {
+    fontSize: responsiveFontSize(2),
+    color: 'white',
+    fontWeight: '700'
+  }
 });
 
 export default BlockedProfiles;

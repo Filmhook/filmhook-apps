@@ -20,7 +20,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Images } from './../../constants/assetsImports';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 const ShootingLocationChatList = () => {
   const navigation = useNavigation();
   const [userList, setUserList] = useState([]);
@@ -179,7 +179,7 @@ const ShootingLocationChatList = () => {
             }}
             onChangeText={handleSearch}
           />
-          <MaterialDesignIcons name="search" size={20} color="gray" style={styles.searchIcon} />
+          <MaterialIcons name="search" size={20} color="gray" style={styles.searchIcon} />
         </View>
       </View>
       {loading ? (

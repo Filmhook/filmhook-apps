@@ -5,12 +5,9 @@ import {
   Alert,
   FlatList,
   Image,
-  SafeAreaView,
   StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
 } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -19,6 +16,7 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 const BlockedProfiles = ({ onPress }) => {
   const [blockedList, setBlockedList] = useState([]);
@@ -74,20 +72,11 @@ const BlockedProfiles = ({ onPress }) => {
           style={styles.profileAvatar}
         />
       </View>
-      {item.userType == 'Industry User' && (
+      {item.userType === 'Industry User' && (
         <View
-          style={{
-            position: 'absolute',
-            backgroundColor: '#525254',
-            padding: responsiveWidth(0.5),
-            borderRadius: responsiveWidth(2),
-            flexDirection: 'row',
-            columnGap: responsiveWidth(2),
-            left: responsiveWidth(4.5),
-            top: responsiveHeight(6),
-          }}
+          style={styles.blockedProfileHeader}
         >
-          <Text style={{ color: 'white' }}>{parseFloat(item.review).toFixed(1)}</Text>
+          <Text style={styles.rating}>{parseFloat(item.review).toFixed(1)}</Text>
           <FastImage
             source={Images.star}
             style={{ width: responsiveWidth(3), height: responsiveHeight(2) }}
@@ -96,40 +85,34 @@ const BlockedProfiles = ({ onPress }) => {
       )}
 
       <View style={styles.NameContainer}>
-        <Text style={[styles.profileName, { color: color, textAlign: 'left' }]}>
+        <Text style={[styles.profileName, { color: color }]}>
           {item.blockedUserName}
         </Text>
         <Text
-          style={{ color: color, width: responsiveWidth(60), fontWeight: '500', textAlign: 'left' }}
+          style={[styles.userType, { color: color }]}
         >
           {item.userType}
         </Text>
         <TouchableOpacity
-          style={{
-            position: 'absolute',
-            backgroundColor: 'black',
-            padding: responsiveWidth(1.5),
-            borderRadius: responsiveWidth(2),
-            left: responsiveWidth(55),
-            top: '35%',
-          }}
+          style={styles.unblockBox}
           onPress={() => handleUnblock(item.blockedUser, item.blockedBy)}
         >
-          <Text style={{ color: 'white' }}>Unblock</Text>
+          <Text style={styles.rating}>Unblock</Text>
         </TouchableOpacity>
       </View>
     </TouchableOpacity>
   );
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, padding: responsiveWidth(2), alignItems: 'center', backgroundColor }}
+    <SafeAreaProvider
+      style={[styles.safeContainer, { backgroundColor }]}
     >
+
       <View style={[styles.header, { backgroundColor, borderColor: color }]}>
-        <Text style={{ color: color, fontSize: responsiveFontSize(2.5), fontWeight: '800' }}>
+        <Text style={[styles.blockedText, { color: color }]}>
           Blocked Profile
         </Text>
-        <Text style={{ fontSize: responsiveFontSize(2), color: color, fontWeight: '700' }}>
+        <Text style={[styles.textSize, { color: color }]}>
           {size}
         </Text>
       </View>
@@ -138,11 +121,16 @@ const BlockedProfiles = ({ onPress }) => {
         renderItem={renderItem}
         keyExtractor={item => item.blockUserId}
       />
-    </SafeAreaView>
+    </SafeAreaProvider>
   );
 };
 
 const styles = StyleSheet.create({
+  safeContainer: {
+    flex: 1,
+    padding: responsiveWidth(2),
+    alignItems: 'center'
+  },
   containernew: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -174,13 +162,20 @@ const styles = StyleSheet.create({
     color: 'black',
     fontWeight: 'bold',
     width: responsiveWidth(60),
+    textAlign: 'left'
   },
-  container: {
-    paddingVertical: 24,
-    paddingHorizontal: 0,
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 0,
+  userType: {
+    width: responsiveWidth(60),
+    fontWeight: '500',
+    textAlign: 'left'
+  },
+  unblockBox: {
+    position: 'absolute',
+    backgroundColor: 'black',
+    padding: responsiveWidth(1.5),
+    borderRadius: responsiveWidth(2),
+    left: responsiveWidth(55),
+    top: '35%',
   },
   header: {
     marginBottom: responsiveHeight(1),
@@ -194,28 +189,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     columnGap: responsiveWidth(55),
   },
-  title: {
-    fontSize: 32,
-    fontWeight: '700',
-    color: '#1d1d1d',
-    marginBottom: 6,
+  blockedProfileHeader: {
+    position: 'absolute',
+    backgroundColor: '#525254',
+    padding: responsiveWidth(0.5),
+    borderRadius: responsiveWidth(2),
+    flexDirection: 'row',
+    columnGap: responsiveWidth(2),
+    left: responsiveWidth(4.5),
+    top: responsiveHeight(6),
   },
-  subtitle: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#929292',
+  rating: {
+    color: 'white'
   },
-  flatlistContent: {
-    flexGrow: 1,
+  blockedText: {
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '800'
   },
-  errorText: {
-    fontSize: 16,
-    color: 'red',
-    alignSelf: 'center',
-  },
-  profile: {
-    width: responsiveWidth(98),
-  },
+  textSize: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '700'
+  }
 });
 
 export default BlockedProfiles;

@@ -1,20 +1,17 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import React, { useContext, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Feather } from '@react-native-vector-icons/feather';
+import { useNavigation } from '@react-navigation/native';
+import React, { useContext, useEffect, useState } from 'react';
+import { Image, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
-import { useNavigation } from '@react-navigation/native';
-import { TextInput } from 'react-native';
-import { Image } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useState } from 'react';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../constants/assetsImports';
-import privateAPI from '../../api/privateAPI';
 import { UserServices } from '../../../src/hooks/services';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const Help_Department = () => {
   const navigation = useNavigation();
@@ -26,17 +23,7 @@ const Help_Department = () => {
       try {
         const userId = await AsyncStorage.getItem('userId');
 
-        // console.log("UserId:", userId);
-
-        // if (!userId) {
-        //   console.log("No userId found in AsyncStorage");
-        //   setUsername("there");
-        //   return;
-        // }
-
         const response = await UserServices.getUsersById(userId);
-
-        // console.log("API Response:", response.data);
 
         const name = response.data?.name || 'there';
 
@@ -53,25 +40,10 @@ const Help_Department = () => {
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <View
-        style={{
-          width: '98%',
-          height: responsiveHeight(9),
-          backgroundColor,
-          borderRadius: responsiveHeight(1),
-          marginTop: responsiveHeight(0.2),
-          justifyContent: 'center',
-          left: responsiveWidth(1),
-        }}
+        style={styles.mainContainer}
       >
         <Text
-          style={{
-            color: color,
-            fontSize: responsiveFontSize(3.5),
-            fontWeight: '900',
-            height: responsiveHeight(8),
-            left: responsiveWidth(3),
-            top: responsiveHeight(1),
-          }}
+          style={styles.helpDepartMentText}
         >
           Help Department
         </Text>
@@ -80,12 +52,7 @@ const Help_Department = () => {
         <TextInput
           placeholder={`Hi ${userName || 'there'}, how can I help you?`}
           placeholderTextColor={color}
-          style={{
-            fontSize: responsiveFontSize(2.2),
-            fontWeight: '700',
-            left: responsiveWidth(3),
-            color: 'black',
-          }}
+          style={styles.helpText}
         />
         <View
           style={{
@@ -97,108 +64,35 @@ const Help_Department = () => {
         >
           <Image
             source={Images.search_icon}
-            style={{ width: '100%', height: '100%' }}
+            style={styles.searchIcon}
             resizeMode="stretch"
           />
         </View>
       </View>
       <View style={{ marginTop: responsiveHeight(-5) }}>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor,
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+          style={styles.accountSettingtouch}
           onPress={() => navigation.navigate('Account_Settings')}
         >
           <Text
-            style={{
-              color: color,
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+            style={styles.accountSettingText}
           >
             Account Settings
           </Text>
-          <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
-          >
-            <FeatherIcon name="chevron-right" color={color} size={30} />
-          </View>
+
+          <Feather name="chevron-right" color={color} size={30} />
         </TouchableOpacity>
         <TouchableOpacity
-          style={{
-            width: '97%',
-            height: responsiveHeight(6),
-            backgroundColor,
-            borderRadius: responsiveHeight(1),
-            marginTop: responsiveHeight(1),
-            alignSelf: 'center',
-            justifyContent: 'center',
-          }}
+          style={styles.accountSettingtouch}
           onPress={() => navigation.navigate('Login_and_Password')}
         >
           <Text
-            style={{
-              color: color,
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-              left: responsiveWidth(3),
-              top: responsiveHeight(1.6),
-            }}
+            style={styles.loginText}
           >
             Login and Password
           </Text>
-          <View
-            style={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              bottom: responsiveHeight(1.7),
-            }}
-          >
-            <FeatherIcon name="chevron-right" color={color} size={30} />
-          </View>
+          <Feather name="chevron-right" color={color} size={30} />
         </TouchableOpacity>
-        {/* <TouchableOpacity style={{ width: "97%", height: responsiveHeight(6), backgroundColor, borderRadius: responsiveHeight(1), marginTop: responsiveHeight(1), alignSelf: "center", justifyContent: "center", }} onPress={()=>navigation.navigate("Verification_Issus")}>
-            <Text style={{ color:color, fontSize: responsiveFontSize(2.5), fontWeight: "700", left: responsiveWidth(3), top: responsiveHeight(1.6) }}>Verification Issue</Text>
-            <View style={{ justifyContent: "flex-start", alignItems: "flex-end", bottom: responsiveHeight(1.7) }}>
-              <FeatherIcon
-                name='chevron-right'
-                color={color}
-                size={30}
-              />
-            </View>
-          </TouchableOpacity> */}
-        {/* <TouchableOpacity style={{ width: "97%", height: responsiveHeight(6), backgroundColor: "#3B3B3C", borderRadius: responsiveHeight(1), marginTop: responsiveHeight(1), alignSelf: "center", justifyContent: "center", }} onPress={()=>navigation.navigate("Shooting_location")}>
-            <Text style={{ color: "white", fontSize: responsiveFontSize(2.5), fontWeight: "700", left: responsiveWidth(3), top: responsiveHeight(1.6) }}>Shooting Location</Text>
-            <View style={{ justifyContent: "flex-start", alignItems: "flex-end", bottom: responsiveHeight(1.7) }}>
-              <FeatherIcon
-                name='chevron-right'
-                color='white'
-                size={30}
-              />
-            </View>
-          </TouchableOpacity>
-          <TouchableOpacity style={{ width: "97%", height: responsiveHeight(6), backgroundColor: "#3B3B3C", borderRadius: responsiveHeight(1), marginTop: responsiveHeight(1), alignSelf: "center", justifyContent: "center", }} onPress={()=>navigation.navigate("Market_Place")}>
-            <Text style={{ color: "white", fontSize: responsiveFontSize(2.5), fontWeight: "700", left: responsiveWidth(3), top: responsiveHeight(1.6) }}>Market Place</Text>
-            <View style={{ justifyContent: "flex-start", alignItems: "flex-end", bottom: responsiveHeight(1.7) }}>
-              <FeatherIcon
-                name='chevron-right'
-                color='white'
-                size={30}
-              />
-            </View>
-          </TouchableOpacity> */}
       </View>
     </View>
   );
@@ -210,4 +104,65 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  mainContainer: {
+    width: '98%',
+    height: responsiveHeight(9),
+    borderRadius: responsiveHeight(1),
+    marginTop: responsiveHeight(0.2),
+    justifyContent: 'center',
+    left: responsiveWidth(1),
+  },
+  helpDepartMentText: {
+    fontSize: responsiveFontSize(3.5),
+    fontWeight: '900',
+    height: responsiveHeight(8),
+    left: responsiveWidth(3),
+    top: responsiveHeight(1),
+  },
+  helpText: {
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: '700',
+    left: responsiveWidth(3),
+  },
+  searchIcon: {
+    width: '100%',
+    height: '100%'
+  },
+  accountSettingtouch: {
+    width: '97%',
+    height: responsiveHeight(6),
+    flexDirection: 'row',
+    borderRadius: responsiveHeight(1),
+    marginTop: responsiveHeight(1),
+    justifyContent: 'space-between',
+    alignItems: 'center'
+  },
+  accountSettingText: {
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '700',
+    left: responsiveWidth(3),
+  },
+  featherIcon: {
+    justifyContent: 'flex-start',
+    alignItems: 'flex-end',
+    bottom: responsiveHeight(1.7),
+  },
+  loginBox: {
+    width: '97%',
+    height: responsiveHeight(6),
+    borderRadius: responsiveHeight(1),
+    marginTop: responsiveHeight(1),
+    alignSelf: 'center',
+    justifyContent: 'center',
+  },
+  loginText: {
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '700',
+    left: responsiveWidth(3),
+  },
+  loginArrowIcon: {
+    justifyContent: 'flex-start',
+    alignItems: 'flex-end',
+    bottom: responsiveHeight(1.7),
+  }
 });

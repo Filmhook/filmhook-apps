@@ -1,5 +1,5 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
-import React from 'react';
+import { default as React, } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   responsiveFontSize,
@@ -247,36 +247,6 @@ const styles = StyleSheet.create({
     color: 'black',
     textAlign: 'center',
     textDecorationLine: 'underline',
-  },
-  subHeader: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  description: {
-    textAlign: 'justify',
-    marginBottom: 10,
-  },
-  nextSteps: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  impact: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  thankYou: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    bottom: 30,
-  },
-  termsButton: {
-    color: 'blue',
-    textDecorationLine: 'underline',
-    textAlign: 'center',
-    marginBottom: 20,
   },
 });
 

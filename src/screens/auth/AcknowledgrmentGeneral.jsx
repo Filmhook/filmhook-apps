@@ -1,20 +1,18 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 
 const General_Ack = () => {
   const navigation = useNavigation();
 
-
-  //======================================
   const [checked, setChecked] = useState(false);
-  //const navigation = useNavigation();
 
   const handleCheckboxPress = () => {
     setChecked(!checked);
@@ -22,10 +20,9 @@ const General_Ack = () => {
 
   const handleNextPress = () => {
     if (checked) {
-      // Navigate to the next screen
       navigation.navigate('SignUpTwo', { checked, setChecked });
     } else {
-      alert('Please agree to continue.');
+      Alert.alert('Please agree to continue.');
     }
   };
 
@@ -87,7 +84,7 @@ const General_Ack = () => {
                     bottom: responsiveHeight(0.8),
                     left: responsiveWidth(0.8),
                   }}
-                 />
+                />
               )}
             </View>
           </TouchableOpacity>

@@ -2,21 +2,18 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import {
-    Alert,
-    Image,
-    ImageBackground,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Image,
+  ImageBackground,
+  StyleSheet
 } from 'react-native';
 import {
-    responsiveFontSize,
-    responsiveHeight,
-    responsiveWidth,
+  responsiveFontSize,
+  responsiveHeight,
+  responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 
 export default function ForgotPasswordSecondPage() {
@@ -32,13 +29,13 @@ export default function ForgotPasswordSecondPage() {
 
   const handleResetPassword = async () => {
     try {
-      const otp = await AsyncStorage.getItem('otp'); // Retrieve OTP from AsyncStorage
+      const otp = await AsyncStorage.getItem('otp');
       if (!password || !cPassword || password !== cPassword) {
         Alert.alert('Error', "Passwords doesn't match.");
         return;
       }
 
-      const response = await PublicAPI.post(`/user/changePassword`, {
+      await PublicAPI.post(`/user/changePassword`, {
         forgotOtp: otp,
         password: password,
       });
@@ -64,22 +61,9 @@ export default function ForgotPasswordSecondPage() {
 
     setSuggestions(newSuggestions);
 
-
-    if (input.length === 0) {
-      setStrength('Too Weak');
-    } else if (input.length <= 3) {
-      setStrength('Weak');
-    } else if (input.length >= 3 && input.length <= 5) {
-      setStrength('Moderate');
-    } else if (input.length >= 5 && input.length < 8) {
-      setStrength('Strong');
-    } else {
-      setStrength('Very Strong');
-    }
   };
 
   const [suggestions, setSuggestions] = useState([]);
-  const [strength, setStrength] = useState('');
 
   return (
     <View style={styles.container}>
@@ -248,17 +232,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: responsiveHeight(3),
-  },
-  signInButtonText: {
-    color: 'blue',
-    fontSize: responsiveFontSize(2),
-    fontWeight: 'bold',
-    textDecorationLine: 'underline',
-  },
-  backTopic: {
-    color: 'black',
-    fontSize: responsiveFontSize(2),
-    fontWeight: '500',
   },
   suggestionsText: {
     color: 'red',
