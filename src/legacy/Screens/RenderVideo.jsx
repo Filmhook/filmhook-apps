@@ -19,6 +19,7 @@ const RenderVideo = ({
   repeat = false,
   play = true,
   onLongPress = null,
+  showMuteIcon = true,
 }) => {
   const [fullView, setFullView] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -51,17 +52,18 @@ const RenderVideo = ({
             onPress={() => setFullView(true)}
             onLongPress={onLongPress}
           />
-
-          <Pressable
-            onPress={() => setMuted(!muted)}
-            style={styles.mute}
-          >
-            <Feather
-              name={muted ? 'volume-x' : 'volume-2'}
-              size={20}
-              color="white"
-            />
-          </Pressable>
+          {showMuteIcon && (
+            <Pressable
+              onPress={() => setMuted(!muted)}
+              style={styles.mute}
+            >
+              <Feather
+                name={muted ? 'volume-x' : 'volume-2'}
+                size={20}
+                color="white"
+              />
+            </Pressable>
+          )}
         </>
       )}
 

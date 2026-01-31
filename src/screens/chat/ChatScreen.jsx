@@ -16,8 +16,9 @@ import {
   PermissionsAndroid,
   Platform,
   RefreshControl,
+  ScrollView,
   StyleSheet,
-  ToastAndroid,
+  ToastAndroid, View
 } from 'react-native';
 import RNFS from 'react-native-fs';
 import ImageCropPicker from 'react-native-image-crop-picker';
@@ -36,9 +37,10 @@ import RenderVideo from '../../legacy/Screens/RenderVideo';
 import { formatDate, getUserId } from '../../utils/utils';
 // import PhotoEditor from '@baronha/react-native-photo-editor';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import MediaViewer from '../../../src/legacy/Screens/MediaViewer';
-import { Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Pressable, Text, TextInput, TouchableOpacity, } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 const ChatScreen = () => {
@@ -993,10 +995,10 @@ const ChatScreen = () => {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      safeScrollToBottom(false);  // ✅ Fixed
+      safeScrollToBottom(false);
     }, 100);
     return () => clearTimeout(timer);
-  }, [chatMessageStatus.length, safeScrollToBottom]); // ✅ No warning
+  }, [chatMessageStatus.length, safeScrollToBottom]);
 
 
 
@@ -1076,45 +1078,23 @@ const ChatScreen = () => {
   const renderStoryReply = (item) => {
     if (item.replyType !== "story") return null;
 
-    const isMyReply = item.userId === loggedInUserId;
-
-    const replyText = isMyReply
-      ? "You replied to the story "
-      : item.storyMediaType
-        ? item.storyMediaType === ".webp"
-          ? "Replied to your Story "
-          : "Replied to your Story "
-        : "Replied to your Story";
-
     return (
-      <View style={styles.storyReplyContainer}>
-        {item.storyMediaType === ".webp" ? (
-          <View style={styles.storyPhotoContainer}>
-            <Text style={styles.storyPhotoText}>{replyText}</Text>
-            {item.storyMediaType && (
-              <Image
-                source={{ uri: item.storyMediaUrl }}
-                style={styles.storyThumbnail}
-                resizeMode="cover"
-              />
-            )}
+      <View style={styles.storyReplyOuter}>
+        <Text style={styles.storyReplyTitle}>Replied to your story</Text>
+
+        <View style={styles.storyReplyContainer}>
+          <View style={styles.storyReplyRow}>
+            <Image
+              source={{ uri: item.storyMediaUrl }}
+              style={styles.storyReplyThumb}
+            />
+
+            <View style={styles.storyReplyMeta}>
+              <Text style={styles.storyReplyIcon}>📷</Text>
+              <Text style={styles.storyReplyType}>Photo</Text>
+            </View>
           </View>
-        ) : (
-          <View style={styles.storyPhotoContainer}>
-            <Text style={styles.storyPhotoText}>{replyText}</Text>
-            {item.storyMediaType && (
-              <RenderVideo
-                showEye={false}
-                style={styles.storyThumbnail}
-                resizeMode="cover"
-                itemFile={{
-                  filePath: item.storyMediaUrl,
-                  fileType: item.storyMediaType,
-                }}
-              />
-            )}
-          </View>
-        )}
+        </View>
       </View>
     );
   };
@@ -1136,14 +1116,6 @@ const ChatScreen = () => {
           isSelected && styles.selectedMessage
         ]}
       >
-        {!isSender &&
-          renderProfileImage(
-            item?.senderProfilePic,
-            styles.senderProfilePic,
-            Images.profile3d
-          )
-        }
-
         <TouchableOpacity
           activeOpacity={1}
           onLongPress={() => handleMediaLongPress(item)}
@@ -1156,47 +1128,47 @@ const ChatScreen = () => {
         >
           <View
             style={[
-              styles.messageBubble,
+              styles.messageBubblevideo,
               isSender ? styles.senderBubble : styles.receiverBubble
             ]}
           >
-
             {item.replyToMessage && (
               <View style={styles.replyBlock}>
                 <Text style={styles.replySender}>
                   {item.replyToMessage.chatSenderId === uid ? "You" : item.replyToMessage.userAccountName}
                 </Text>
 
-                {item.replyToMessage.message ? (
-                  <Text style={styles.replyText} numberOfLines={1}>
-                    {item.replyToMessage.message}
-                  </Text>
-                ) : item.replyToMessage.mediaUrl ? (
-                  item.replyToMessage.mediaType === ".webm" || item.replyToMessage.mediaType === ".mp4" ? (
-                    <View style={styles.videoReplyContainer}>
-                      <Image
-                        source={{ uri: item.replyToMessage.mediaUrl }}
-                        style={styles.replyThumbnail}
-                        resizeMode="cover"
-                      />
-                      <View style={styles.videoIconOverlay}>
-                        <Text style={styles.videoPlayIcon}>▶</Text>
-                      </View>
-                    </View>
-                  ) : (
+                {item.replyToMessage.mediaUrl ? (
+                  <View style={styles.mediaReplyContainer}>
                     <Image
                       source={{ uri: item.replyToMessage.mediaUrl }}
                       style={styles.replyThumbnail}
                       resizeMode="cover"
                     />
-                  )
+                    <View style={styles.mediaTypeBadge}>
+                      {item.replyToMessage.mediaType === ".webm" || item.replyToMessage.mediaType === ".mp4" ? (
+                        <>
+                          <Text style={styles.videoIcon}>▶</Text>
+                          <Text style={styles.mediaTypeLabel}>Video</Text>
+                        </>
+                      ) : (
+                        <>
+                          <Text style={styles.photoIcon}>📷</Text>
+                          <Text style={styles.mediaTypeLabel}>Photo</Text>
+                        </>
+                      )}
+                    </View>
+                  </View>
+                ) : item.replyToMessage.message ? (
+                  <Text style={styles.replyText} numberOfLines={1}>
+                    {item.replyToMessage.message}
+                  </Text>
                 ) : null}
 
               </View>
             )}
             {item?.chatFiles?.length > 0 ? (
               item.chatFiles[0].fileType === '.webm' ? (
-                // ✅ VIDEO: Wrap RenderVideo in clipping View
                 <TouchableOpacity
                   onPress={() => {
                     if (selectedMessages.length > 0) {
@@ -1210,12 +1182,10 @@ const ChatScreen = () => {
                 >
                   <View style={styles.videoContainer}>
                     <RenderVideo
-                      showEye={false}
                       style={styles.media}
                       resizeMode="cover"
                       itemFile={item.chatFiles[0]}
-                      paused={videoPause}
-                      pointerEvents="none"
+                      showMuteIcon={false}   // 🚫 hide audio icon in chat
                     />
                   </View>
                 </TouchableOpacity>
@@ -1240,7 +1210,6 @@ const ChatScreen = () => {
               )
             ) : null}
 
-
             {!!item.message && (
               <Text style={styles.captionText}>{item.message}</Text>
             )}
@@ -1250,17 +1219,9 @@ const ChatScreen = () => {
             </Text>
           </View>
         </TouchableOpacity>
-        {isSender &&
-          renderProfileImage(
-            item?.senderProfilePic,
-            styles.receiverProfilePic,
-            Images.profile3d
-          )
-        }
       </View>
     );
   };
-
 
   const renderTextMessage = (item) => {
     const isSelected = isMessageSelected(item);
@@ -1274,19 +1235,12 @@ const ChatScreen = () => {
           isSender ? styles.senderContainer : styles.receiverContainer
         ]}
       >
-        {!isSender &&
-          renderProfileImage(
-            item?.senderProfilePic,
-            styles.senderProfilePicText,
-            Images.profile3d
-          )
-        }
         <TouchableOpacity
           disabled={item.isDeletedForEveryone}
           onPress={() => {
             if (selectedMessages.length > 0) {
               handleMessagePress(item);
-            } else {
+            } else if (item.chatFiles?.length > 0 && item.chatFiles[0]?.filePath) {
               handleImagePress(item.chatFiles[0].filePath);
             }
           }}
@@ -1316,40 +1270,34 @@ const ChatScreen = () => {
             </View>
           )}
           <View>{renderStoryReply(item)}</View>
+          <View style={styles.textContent}>
+            <ParsedText
+              style={styles.MessageText}
+              parse={[
+                {
+                  type: 'url',
+                  style: styles.urlText,
+                  onPress: item.isDeletedForEveryone ? undefined : handleUrlPress,
+                },
+              ]}
+            >
+              {item.isDeletedForEveryone ? (
+                <Text style={styles.deletedMessageText}>
+                  This message was deleted
+                </Text>
+              ) : (
+                item.message
+              )}
+            </ParsedText>
 
-          <ParsedText
-            style={styles.MessageText}
-            parse={[
-              {
-                type: 'url',
-                style: styles.urlText,
-                onPress: item.isDeletedForEveryone ? undefined : handleUrlPress,
-              },
-            ]}
-          >
-            {item.isDeletedForEveryone ? (
-              <Text style={styles.deletedMessageText}>
-                This message was deleted
-              </Text>
-            ) : (
-              item.message
+            {item.isEdited && (
+              <Text style={styles.editedLabel}>edited</Text>
             )}
-          </ParsedText>
-
-          {item.isEdited && (
-            <Text style={styles.editedLabel}>edited</Text>
-          )}
-          <Text style={styles.Timestamp}>
-            {moment(item.chatCreatedOn).format('h:mm A')}
-          </Text>
+            <Text style={styles.Timestamp}>
+              {moment(item.chatCreatedOn).format('h:mm A')}
+            </Text>
+          </View>
         </TouchableOpacity>
-        {isSender &&
-          renderProfileImage(
-            item?.senderProfilePic,
-            styles.receiverProfilePicText,
-            Images.profile3d
-          )
-        }
       </View>
     );
   };
@@ -1373,11 +1321,11 @@ const ChatScreen = () => {
   };
 
   const renderNormalTopBar = () => (
-    <View style={styles.TopBar}>
+    <View style={[styles.TopBar, { backgroundColor: theme.backgroundColor }]}>
       <View style={styles.topBarLeft}>
-        <Ionicons
-          name="arrow-back"
-          size={25}
+        <FontAwesome
+          name="arrow-left"
+          size={22}
           color={theme.color}
           style={styles.backButton}
           onPress={() => navigation.goBack()}
@@ -1432,7 +1380,7 @@ const ChatScreen = () => {
     // behavior="padding"
     >
       <ImageBackground
-        source={Images.chat_bg}
+        source={Images.chat_bgdark}
         style={styles.backgroundImage}
         resizeMode="cover"
       >
@@ -1508,75 +1456,48 @@ const ChatScreen = () => {
             Platform.OS === 'android' && isKeyboardOpen && styles.androidKeyboardOpen,
           ]}
         >
-          <View style={styles.MessageEnteringView}>
-            <TouchableOpacity onPress={openEmojiPicker}>
-              <Image
-                source={Images.happy}
-                style={styles.emojiIcon}
-                color="blue"
-              />
-            </TouchableOpacity>
+          <View style={styles.inputRow}>
 
-            <View style={styles.WholeScreen}>
+            {/* Input Bubble */}
+            <View style={styles.inputBubble}>
+              <TouchableOpacity onPress={openEmojiPicker}>
+                <Image source={Images.happy} style={styles.emojiIcon} />
+              </TouchableOpacity>
+
               <TextInput
                 style={styles.MessageInput}
                 multiline
-                onFocus={() => {
-                  setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 50);
-                }}
-                placeholder={editingMessage ? "Edit message..." : "Message..."}
-                onChangeText={(text) => {
-                  editingMessage ? setEditContent(text) : setContent(text);
-                }}
+                placeholder={editingMessage ? 'Edit message...' : 'Message'}
                 value={editingMessage ? editContent : content}
-                keyboardShouldPersistTaps="handled"
-                blurOnSubmit={false}
+                onChangeText={(text) =>
+                  editingMessage ? setEditContent(text) : setContent(text)
+                }
               />
-            </View>
-            <View style={styles.sendButtonContainer}>
+
               <TouchableOpacity
-                style={styles.SendBTN}
+                style={styles.stdButton}
                 onPress={() => saveMessages('text')}
                 disabled={sendingType === 'text'}
               >
                 {sendingType === 'text' ? (
                   <ActivityIndicator size="small" color="#007AFF" />
                 ) : (
-                  <Image
-                    source={Images.sendicon3dlight}
-                    style={[
-                      styles.sendIcon,
-                      sendingType && styles.sendIconDisabled,
-                    ]}
-                  />
+                  <Image source={Images.sendicon3dlight} style={styles.sendIcon} />
                 )}
               </TouchableOpacity>
             </View>
 
-            <View style={styles.mediaButtonsContainer}>
-              <View style={styles.iconContainer}>
-                <TouchableOpacity
-                  style={styles.touchableIcon}
-                  onPress={() => selectMedia('camera')}
-                >
-                  <Image
-                    source={Images.cameralight}
-                    style={styles.cameraIcon}
-                  />
-                </TouchableOpacity>
-              </View>
-              <View style={styles.iconContainer}>
-                <TouchableOpacity
-                  style={styles.touchableIcon}
-                  onPress={() => selectMedia('gallery')}
-                >
-                  <Image
-                    source={Images.gallery}
-                    style={styles.galleryIcon}
-                  />
-                </TouchableOpacity>
-              </View>
+            {/* Media Buttons */}
+            <View style={styles.mediaButtons}>
+              <TouchableOpacity onPress={() => selectMedia('camera')}>
+                <Image source={Images.cameralight} style={styles.mediaIcon} />
+              </TouchableOpacity>
+
+              <TouchableOpacity onPress={() => selectMedia('gallery')}>
+                <Image source={Images.gallery} style={styles.mediaIcon} />
+              </TouchableOpacity>
             </View>
+
           </View>
         </View>
         <Modal
@@ -1740,9 +1661,6 @@ const ChatScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  WholeScreen: {
-    flex: 1,
-  },
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: 12,
@@ -1764,9 +1682,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  textBlack: {
-    color: "red",
-  },
   backButton: {
     right: 10,
   },
@@ -1778,9 +1693,10 @@ const styles = StyleSheet.create({
   topBarProfilePic: {
     width: 50,
     height: 50,
-    borderRadius: 50,
+    borderRadius: 8,
     marginRight: 10,
-    resizeMode: "cover"
+    resizeMode: "cover",
+    borderWidth: 2,
   },
   ratingBadge: {
     flexDirection: 'row',
@@ -1789,8 +1705,6 @@ const styles = StyleSheet.create({
     width: responsiveWidth(9),
     height: responsiveHeight(2.5),
     borderRadius: responsiveWidth(2),
-    borderWidth: 1,
-    borderColor: '#ffffff',
     backgroundColor: '#000000',
     position: 'absolute',
     top: responsiveHeight(3.5),
@@ -1819,74 +1733,48 @@ const styles = StyleSheet.create({
   androidKeyboardOpen: {
     marginBottom: 30,
   },
-  MessageEnteringView: {
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+  },
+  inputBubble: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 10,
+    borderWidth: 1.5,
     borderColor: '#cdd4cf',
-    borderWidth: 2,
-    borderRadius: 20,
-    // backgroundColor: 'white',
-    width: "90%",
-    left: 15,
-    top: 0,
-    marginBottom: 5,
+    borderRadius: 15,
+    paddingHorizontal: 10,
   },
   emojiIcon: {
-    height: 25,
-    width: 25,
+    width: 24,
+    height: 24,
+    marginRight: 6,
   },
   MessageInput: {
     flex: 1,
     fontSize: 16,
-    paddingVertical: 10,
     paddingHorizontal: 10,
     maxHeight: 120,
   },
-  sendButtonContainer: {
-    flexDirection: 'row',
+  stdButton: {
+    paddingLeft: 6,
     justifyContent: 'center',
-    right: '5%',
-    gap: 5,
-  },
-  SendBTN: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    right: responsiveWidth(1),
-    paddingLeft: responsiveWidth(2),
   },
   sendIcon: {
-    height: 38,
-    width: 38,
+    width: 32,
+    height: 32,
   },
-  sendIconDisabled: {
-    opacity: 0.5,
-  },
-  mediaButtonsContainer: {
+  mediaButtons: {
     flexDirection: 'row',
-    width: responsiveWidth(20),
-    justifyContent: 'space-around',
-    borderRadius: responsiveHeight(3),
-  },
-  iconContainer: {
-    height: responsiveHeight(4),
-    width: responsiveWidth(9.5),
-    borderRadius: responsiveHeight(3),
     alignItems: 'center',
+    marginLeft: 8,
+    gap: 6,
+    alignSelf: "center"
   },
-  touchableIcon: {
-    alignItems: 'center',
-    width: '100%',
-    height: '100%',
-    top: responsiveHeight(0.1),
-  },
-  cameraIcon: {
-    height: 30,
-    width: 30,
-  },
-  galleryIcon: {
-    height: 30,
-    width: 30,
+  mediaIcon: {
+    width: 38,
+    height: 38,
   },
   MessageTextView: {
     flexDirection: 'row',
@@ -1903,51 +1791,54 @@ const styles = StyleSheet.create({
     width: "100%",
     paddingHorizontal: 10,
   },
+  messageBubblevideo: {
+    borderRadius: 18, padding: 8, maxWidth: 280, marginVertical: 6, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.2, shadowRadius: 1.41, elevation: 2,
+  },
   messageBubble: {
-    borderRadius: 18,
-    padding: 8,
-    maxWidth: 280,
-    marginVertical: 6,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.2,
-    shadowRadius: 1.41,
-    elevation: 2,
+    position: 'relative',
+    borderRadius: 16,
+    paddingTop: 6,
+    paddingBottom: 10,
+    paddingHorizontal: 10,
+    maxWidth: '78%',
+    marginVertical: 4,
   },
   senderBubble: {
     backgroundColor: "white",
-  },
-  receiverBubble: {
-    backgroundColor: "#fff",
-  },
-  outgoingMessage: {
-    backgroundColor: '#ffffff',
     borderTopRightRadius: 0,
     borderTopLeftRadius: 10,
   },
-
-  incomingMessage: {
-    backgroundColor: '#d8eaf9',
+  receiverBubble: {
+    backgroundColor: "#fff",
     borderTopRightRadius: 10,
     borderTopLeftRadius: 0,
   },
+  outgoingMessage: {
+    backgroundColor: '#e0e0e0',
+    borderTopRightRadius: 4,
+  },
 
+  incomingMessage: {
+    backgroundColor: '#91d8f8',
+    borderTopLeftRadius: 4,
+  },
   deletedMessageBubble: {
     backgroundColor: '#a8afe3ff',
     opacity: 0.6,
   },
 
   media: {
-    width: 220,
-    height: 220,
-    borderRadius: 16,
+    width: 165,
+    height: 129,
+    borderRadius: 12,
     marginBottom: 6,
   },
-  // ✅ NEW: Clipping container for video
+
   videoContainer: {
-    borderRadius: 16,
-    overflow: 'hidden',  // ← KEY: Clips RenderVideo
+    borderRadius: 12,
+    overflow: 'hidden',
   },
+
   captionText: {
     fontSize: 14,
     color: '#000',
@@ -1955,23 +1846,9 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   timestamp: {
-    fontSize: 11,
+    fontSize: 9,
     color: 'gray',
     alignSelf: 'flex-end',
-  },
-  senderProfilePic: {
-    width: 30,
-    height: 30,
-    borderRadius: 50,
-    marginTop: 10,
-    marginRight: 10,
-  },
-  receiverProfilePic: {
-    width: 30,
-    height: 30,
-    borderRadius: 50,
-    marginTop: 10,
-    marginLeft: 5,
   },
   textMessageContainer: {
     flexDirection: 'row',
@@ -1987,40 +1864,60 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
     alignSelf: "flex-start",
   },
-  senderProfilePicText: {
-    width: 30,
-    height: 30,
-    borderRadius: 50,
-    marginRight: 10,
-
-  },
-  receiverProfilePicText: {
-    width: 30,
-    height: 30,
-    borderRadius: 50,
-    marginTop: 5,
-    marginLeft: 5,
-  },
   storyReplyContainer: {
-    alignItems: 'center',
-    justifyContent: "flex-end",
+    backgroundColor: '#cfeeff',
+    padding: 6,
+    borderRadius: 6,
+    marginBottom: 4,
+    width: '100%',
   },
-  storyPhotoContainer: {
+  storyReplyOuter: {
+    width: '100%',
+  },
+  storyReplyTitle: {
+    fontSize: 11,
+    color: '#2b7dbf',
+    marginBottom: 4,
+    fontWeight: '500',
+  },
+  storyReplyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+
+  storyReplyThumb: {
+    width: 34,
+    height: 34,
+    borderRadius: 4,
+  },
+
+  storyReplyMeta: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  storyPhotoText: {
-    color: "white",
-    fontSize: 14,
+
+  storyReplyIcon: {
+    fontSize: 12,
+    marginRight: 4,
   },
-  storyThumbnail: {
-    width: 50,
-    height: 50,
-    borderRadius: 10,
+
+  storyReplyType: {
+    fontSize: 11,
+    color: '#2b7dbf',
+    fontWeight: '600',
+  },
+
+  textContent: {
+    position: 'relative',
+    flexDirection: 'column',
   },
   MessageText: {
-    color: 'gray',
-    fontSize: 16,
+    fontSize: 14,
+    color: '#111',
+    lineHeight: 20,
+    paddingRight: 38,
+    flexWrap: 'wrap',
   },
   urlText: {
     textDecorationLine: 'underline',
@@ -2032,11 +1929,11 @@ const styles = StyleSheet.create({
     marginLeft: 5,
   },
   Timestamp: {
-    fontSize: 10,
-    color: 'gray',
-    alignSelf: 'flex-end',
-    marginTop: 2,
-    paddingRight: 10,
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    fontSize: 8,
+    color: '#6b7280',
   },
   DateHeader: {
     textAlign: 'center',
@@ -2199,42 +2096,59 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   replyThumbnail: {
-    width: 40,
-    height: 40,
+    width: 36,
+    height: 36,
     borderRadius: 6,
-    marginTop: 4,
-    backgroundColor: "#000"
+    backgroundColor: '#000',
   },
   replyBlock: {
-    backgroundColor: "rgba(255,255,255,0.1)",
+    backgroundColor: 'rgba(0,0,0,0.05)',
     borderLeftWidth: 3,
-    borderLeftColor: "#34B7F1",
-    padding: 5,
-    borderRadius: 8,
-    marginBottom: 5,
+    borderLeftColor: '#34B7F1',
+    paddingVertical: 4,
+    paddingHorizontal: 6,
+    borderRadius: 6,
+    marginBottom: 6,
+    maxWidth: '100%',
+    paddingRight: 60
   },
+
   replySender: {
-    fontSize: 12,
-    fontWeight: "bold",
-    color: "#555",
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#1e88e5',
   },
+
   replyText: {
+    fontSize: 11,
+    color: '#555',
+  },
+
+  mediaReplyContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 4,
+  },
+  mediaTypeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  mediaTypeLabel: {
+    color: '#000000',
+    fontSize: 10,
+    fontWeight: '600',
+    marginLeft: 2,
+  },
+  photoIcon: {
+    color: '#fff',
     fontSize: 12,
-    color: "#666",
-  },
-  videoReplyContainer: {
-    position: "relative",
-  },
-  videoIconOverlay: {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: [{ translateX: -10 }, { translateY: -10 }],
-  },
-  videoPlayIcon: {
-    color: '#ffffff',
-    fontSize: 20,
     fontWeight: 'bold',
+  },
+  videoIcon: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginRight: 2,
   },
   deletedMessageText: {
     color: '#000000',

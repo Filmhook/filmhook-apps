@@ -1,11 +1,12 @@
 import React from 'react';
 import { useColorScheme } from 'react-native';
 import { useSelector } from 'react-redux';
+import { Images } from '../constants/assetsImports';
 
 export const ThemeContext = React.createContext();
 
 const ThemeProvider = ({ children }) => {
-  const systemColorScheme = useColorScheme(); // 'light' | 'dark'
+  const systemColorScheme = useColorScheme(); 
   const theme = useSelector(state => state.theme.theme);
 
   const activeTheme = theme === 'sys_def' ? systemColorScheme : theme;
@@ -17,6 +18,8 @@ const ThemeProvider = ({ children }) => {
       borderColor: '#1e1f25',
       buttonColor: '#ffffff',
       iconColor: '#00a2e8',
+      borderBottomColor: "#f5f5f5",
+      chat_bg: Images.chat_bglight,
     },
     dark: {
       backgroundColor: '#262729',
@@ -24,6 +27,8 @@ const ThemeProvider = ({ children }) => {
       borderColor: '#ffffff',
       buttonColor: '#433A3F',
       iconColor: 'white',
+      borderBottomColor: "#000000",
+      chat_bg: Images.chat_bgdark,
     },
   };
 

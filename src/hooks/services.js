@@ -48,7 +48,7 @@ export const HomescreenServices = {
   getAllUsersPosts: async (pageNo, pageSize, userId) => {
     try {
       const response = await privateAPI.get(
-        `/user/post/getAllUsersPosts?pageNo=${pageNo}&pageSize=${pageSize}&userId=${userId}`,
+        `/user/post/getAllUsersPosts?pageNo=${pageNo}&pageSize=${pageSize}&userId=${userId}&userCountry=India`,
       );
       return response.data;
     } catch (error) {

@@ -20,9 +20,10 @@ import { Images } from '../../constants/assetsImports';
 import { ChatServices, UserServices } from '../../hooks/services';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
 
-import { getUserId } from '../../utils/utils';
+import { useContext } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
-
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { getUserId } from '../../utils/utils';
 export default function Chatprofiles() {
   const [items, setItems] = useState([]);
   const [filteredItems, setFilteredItems] = useState([]);
@@ -30,7 +31,7 @@ export default function Chatprofiles() {
   const isSearchingRef = useRef(false);
   const navigation = useNavigation();
   const appState = useRef(AppState.currentState);
-
+  const theme = useContext(ThemeContext);
   const [loading, setLoading] = useState(true);
   const [profilepic, setProfilepic] = useState(undefined);
   const [userId, setUserId] = useState(null);
@@ -106,28 +107,36 @@ export default function Chatprofiles() {
       subscription.remove();
     };
   });
+  const getChatTime = (date) => {
+    const messageTime = moment(date);
+    const now = moment();
+
+    if (messageTime.isSame(now, 'day')) {
+      return messageTime.format('h:mm A');
+    }
+    if (messageTime.isSame(now.clone().subtract(1, 'day'), 'day')) {
+      return 'Yesterday';
+    }
+    return messageTime.format('DD-MM-YYYY');
+  };
+
 
   useEffect(() => {
     const getLastestMessage = async () => {
       try {
         const response = await privateAPI.get('/chat/getAllUser');
         setItems(response.data);
-
-        // Use ref instead of state
         if (!isSearchingRef.current) {
           setFilteredItems(response.data);
         } else {
         }
-
         setLoading(false);
       } catch (error) {
         console.log('Error fetching message', error);
         setLoading(false);
       }
     };
-
     getLastestMessage();
-
     const interval = setInterval(() => {
       getLastestMessage();
     }, 1000);
@@ -186,6 +195,20 @@ export default function Chatprofiles() {
 
   return (
     <View style={styles.scrollContainer}>
+      <View style={[styles.header, { backgroundColor: theme.backgroundColor }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+          <FontAwesome
+            name="arrow-left"
+            size={22}
+            color={theme.color}
+          />
+        </TouchableOpacity>
+
+        <Text style={[styles.headerTitle, { color: theme.color }]}>
+          Converse
+        </Text>
+      </View>
+
       <View style={styles.container}>
         <TouchableOpacity
           activeOpacity={1}
@@ -209,13 +232,13 @@ export default function Chatprofiles() {
 
         <View style={styles.inputField}>
           <TextInput
-            placeholder="Search..."
+            placeholder="Search"
             placeholderTextColor="gray"
             value={search}
             style={styles.textInput}
             onChangeText={handleHybridSearch}
           />
-          <FontAwesome name="search" size={20} color="gray" style={styles.searchIcon} />
+          <FontAwesome name="search" size={24} color={theme.iconColor} style={styles.searchIcon} />
         </View>
       </View>
 
@@ -247,7 +270,10 @@ export default function Chatprofiles() {
             }
           >
             <View
-              style={styles.avatarcontainer}
+              style={[
+                styles.avatarcontainer,
+                { borderBottomColor: theme.borderBottomColor }, 
+              ]}
             >
               <View style={styles.avatarWrapper}>
                 <View>
@@ -298,9 +324,9 @@ export default function Chatprofiles() {
 
               <View>
                 {item.latestMsgTime != null && (
-               <View style={styles.timeColumn}>
+                  <View style={styles.timeColumn}>
                     <Text style={styles.time}>
-                      {moment(item.latestMsgTime).format('h:mm A')}{' '}
+                      {getChatTime(item.latestMsgTime)}
                     </Text>
                     {item.receiverUnreadCount > 0 ? (
                       <Text style={styles.unreadBadge}>{item.receiverUnreadCount}</Text>
@@ -328,9 +354,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   avatar: {
-    width: 55,
-    height: 55,
-    borderRadius: 30,
+    width: 50,
+    height: 50,
+    borderRadius: 8,
+    borderWidth: 1
   },
   onlineDot: {
     position: 'absolute',
@@ -339,8 +366,8 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: 'green',
-    borderWidth: 2,
+    backgroundColor: '#21ff00',
+    borderWidth: 1,
     borderColor: 'white',
   },
   ratingContainer: {
@@ -354,8 +381,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     paddingVertical: 2,
     borderRadius: 5,
-    borderWidth: 1,
-    borderColor: '#fff',
+    // borderWidth: 1,
+    // borderColor: '#fff',
   },
   ratingText: {
     color: '#fff',
@@ -399,13 +426,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     marginTop: 10,
-    marginLeft: 15,
+    marginLeft: 13,
   },
   profileContainer: {
     width: 50,
     height: 50,
     borderRadius: 5,
     overflow: 'hidden',
+    borderWidth: 1
   },
   profileImage: {
     width: '100%',
@@ -417,14 +445,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#000',
     borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#fff',
-     paddingHorizontal: 7,
+    // borderWidth: 1,
+    // borderColor: '#fff',
+    paddingHorizontal: 7,
     paddingVertical: 2,
     position: 'absolute',
     top: 40,
-    left: 3,
-    zIndex:1
+    left: 5,
+    zIndex: 1
   },
   reviewText: {
     color: '#fff',
@@ -445,20 +473,21 @@ const styles = StyleSheet.create({
   textInput: {
     width: '95%',
     height: 50,
-    backgroundColor: 'lightgray',
     borderRadius: 8,
     paddingLeft: 10,
     paddingRight: 35,
     textAlign: 'center',
     color: 'black',
-    fontSize: 16,
+    fontSize: 18,
+    borderWidth: 2,
+    borderColor: "#757575"
   },
   searchIcon: {
     position: 'absolute',
-    right: 20,
+    right: 30,
     top: 13,
     width: 22,
-    height: 22,
+    height: 25,
   },
   subprofile: {
     backgroundColor: '#ccc'
@@ -475,13 +504,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop:10
+    marginTop: 10,
+    borderBottomWidth: 2,
   },
   latestmessagebold: {
     fontWeight: 'bold',
   },
-   timeColumn: {
+  timeColumn: {
     flexDirection: 'column',
     justifyContent: 'flex-start',
   },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+  },
+
+  backBtn: {
+    padding: 6,
+  },
+
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    marginLeft: 12,
+  },
+
 });
