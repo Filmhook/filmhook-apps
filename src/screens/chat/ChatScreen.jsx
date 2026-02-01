@@ -1185,7 +1185,7 @@ const ChatScreen = () => {
                       style={styles.media}
                       resizeMode="cover"
                       itemFile={item.chatFiles[0]}
-                      showMuteIcon={false}   // 🚫 hide audio icon in chat
+                      showMuteIcon={false} 
                     />
                   </View>
                 </TouchableOpacity>
@@ -1376,11 +1376,9 @@ const ChatScreen = () => {
       style={styles.keyboardAvoidingView}
       behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 0}
-    // keyboardVerticalOffset={0}
-    // behavior="padding"
     >
       <ImageBackground
-        source={Images.chat_bgdark}
+        source={theme.chat_bg}
         style={styles.backgroundImage}
         resizeMode="cover"
       >
@@ -1403,7 +1401,7 @@ const ChatScreen = () => {
 
           {Object.entries(groupedMessages).map(([date, messages], inx) => (
             <View key={inx}>
-              <Text style={styles.DateHeader}>{date}</Text>
+              <Text style={[styles.DateHeader, { color: theme.color }]}>{date}</Text>
               {messages.map((item, itemInx) => {
                 const isDeleted = item.isDeletedForEveryone;
                 return (
@@ -1468,6 +1466,7 @@ const ChatScreen = () => {
                 style={styles.MessageInput}
                 multiline
                 placeholder={editingMessage ? 'Edit message...' : 'Message'}
+                placeholderTextColor={theme.placeholderColor} 
                 value={editingMessage ? editContent : content}
                 onChangeText={(text) =>
                   editingMessage ? setEditContent(text) : setContent(text)
@@ -1580,10 +1579,10 @@ const ChatScreen = () => {
           animationType="slide"
           onRequestClose={closeMediaModal}
         >
-          <View style={styles.modalContainer}>
+          <View style={[styles.modalContainer, { backgroundColor: theme.backgroundColor }]}>
             <View style={styles.modalContent}>
               <TouchableOpacity
-                style={styles.closeButtonp}
+                style={[styles.closeButtonp, { backgroundColor: theme.backgroundColor }]}
                 onPress={closeMediaModal}
               >
                 <Text style={styles.closeButtonTextp}>X</Text>
@@ -1755,7 +1754,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     paddingHorizontal: 10,
-    maxHeight: 120,
+    maxHeight: 100,
   },
   stdButton: {
     paddingLeft: 6,
@@ -1939,7 +1938,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginVertical: 1,
     fontSize: 14,
-    color: 'gray',
   },
   centeredModal: {
     justifyContent: 'center',

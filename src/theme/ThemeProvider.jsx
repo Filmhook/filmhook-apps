@@ -20,6 +20,7 @@ const ThemeProvider = ({ children }) => {
       iconColor: '#00a2e8',
       borderBottomColor: "#f5f5f5",
       chat_bg: Images.chat_bglight,
+       placeholderColor: '#8e8e93',
     },
     dark: {
       backgroundColor: '#262729',
@@ -29,6 +30,7 @@ const ThemeProvider = ({ children }) => {
       iconColor: 'white',
       borderBottomColor: "#000000",
       chat_bg: Images.chat_bgdark,
+      placeholderColor: '#ffffff',
     },
   };
 

@@ -319,7 +319,9 @@ export const ChatServices = {
         pageNo,
         pageSize,
       });
-      return res?.data?.data?.userChat?.reverse() || [];
+      // In ChatServices
+      return res?.data?.data?.userChat || [];
+
     } catch (error) {
       console.error('ChatServices.getMessagesByUserId Error:', error.response?.data || error.message);
       throw error;
