@@ -6,7 +6,7 @@ import { Images } from '../constants/assetsImports';
 export const ThemeContext = React.createContext();
 
 const ThemeProvider = ({ children }) => {
-  const systemColorScheme = useColorScheme(); 
+  const systemColorScheme = useColorScheme();
   const theme = useSelector(state => state.theme.theme);
 
   const activeTheme = theme === 'sys_def' ? systemColorScheme : theme;
@@ -20,7 +20,8 @@ const ThemeProvider = ({ children }) => {
       iconColor: '#00a2e8',
       borderBottomColor: "#f5f5f5",
       chat_bg: Images.chat_bglight,
-       placeholderColor: '#8e8e93',
+      placeholderColor: '#8e8e93',
+      inputBackgroundColor: '#fafafa',
     },
     dark: {
       backgroundColor: '#262729',
@@ -31,6 +32,7 @@ const ThemeProvider = ({ children }) => {
       borderBottomColor: "#000000",
       chat_bg: Images.chat_bgdark,
       placeholderColor: '#ffffff',
+      inputBackgroundColor: '#494949',
     },
   };
 

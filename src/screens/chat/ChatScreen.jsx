@@ -3,10 +3,11 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import moment from 'moment';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  FlatList,
   Image,
   ImageBackground,
   Keyboard,
@@ -15,8 +16,6 @@ import {
   NativeModules,
   PermissionsAndroid,
   Platform,
-  RefreshControl,
-  ScrollView,
   StyleSheet,
   ToastAndroid, View
 } from 'react-native';
@@ -43,12 +42,12 @@ import MediaViewer from '../../../src/legacy/Screens/MediaViewer';
 import { Pressable, Text, TextInput, TouchableOpacity, } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+
 const ChatScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const [mediaLoading, setMediaLoading] = useState(false);
   const [longPressOpen, setLongPressOpen] = useState(false);
-  const [scrollCount, setScrollCount] = useState(1);
   const [content, setContent] = useState('');
   const [chatMessageStatus, setChatMessageStatus] = useState([]);
   const [imagePickerModalVisible, setImagePickerModalVisible] = useState(false);
@@ -58,7 +57,6 @@ const ChatScreen = () => {
   const [pageSize] = useState(20);
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [videoPause, setVideoPause] = useState(true);
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [isImageModalVisible, setImageModalVisible] = useState(false);
   const [selectedImageUri, setSelectedImageUri] = useState(null);
@@ -66,7 +64,6 @@ const ChatScreen = () => {
   const [sendingType, setSendingType] = useState(null);
   const [confirmModal, setConfirmModal] = useState(false);
   const [userDetails, setUserDetails] = useState([])
-  const scrollViewRef = useRef(null);
   const [isInteracting, setIsInteracting] = useState(false);
   const [processingAction, setProcessingAction] = useState(false);
   const [scrollDisabled, setScrollDisabled] = useState(false);
@@ -101,6 +98,13 @@ const ChatScreen = () => {
   const handleUrlPress = (url) => {
     Linking.openURL(url).catch(err => console.error('Failed to open URL:', err));
   };
+  useEffect(() => {
+    setPageNo(1);
+  }, [username]);
+  const handleLoadMore = useCallback(() => {
+    if (loadingMore || refreshing) return;
+    setPageNo(prev => prev + 1);
+  }, [loadingMore, refreshing]);
 
   const getAllMessages = useCallback(async (isLoadMore = false) => {
     try {
@@ -111,10 +115,16 @@ const ChatScreen = () => {
         pageSize,
       });
 
-      setChatMessageStatus(prev =>
-        isLoadMore ? [...newMessages, ...prev] : [...newMessages]
-      );
+      setChatMessageStatus(prev => {
+        const combined = isLoadMore
+          ? [...prev, ...newMessages]
+          : newMessages;
+        const unique = Array.from(
+          new Map(combined.map(item => [item.chatId, item])).values()
+        );
 
+        return unique;
+      });
 
     } catch (error) {
       console.log("getAllMessages error:", error);
@@ -123,6 +133,43 @@ const ChatScreen = () => {
       setLoadingMore(false);
     }
   }, [username, pageNo, pageSize]);
+
+  const pollLatestMessages = useCallback(async () => {
+    try {
+      const latestMessages = await ChatServices.getMessagesByUserId({
+        chatReceiverId: username,
+        pageNo: 1,        // 🔑 ALWAYS page 1
+        pageSize,
+      });
+
+      setChatMessageStatus(prev => {
+        const filteredPrev = prev.filter(msg => !msg.isSending);
+
+        const merged = [...latestMessages, ...filteredPrev];
+
+        const unique = Array.from(
+          new Map(merged.map(item => [
+            `${item.chatSenderId}-${item.message}-${item.chatCreatedOn}`,
+            item
+          ])).values()
+        );
+
+        return unique;
+      });
+
+    } catch (err) {
+      console.log('Polling error:', err);
+    }
+  }, [username, pageSize]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      pollLatestMessages();
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [pollLatestMessages]);
+
   const [editingMessageId, setEditingMessageId] = useState(null);
 
   const saveMessages = async (type = 'text') => {
@@ -131,7 +178,6 @@ const ChatScreen = () => {
     setSendingType(type);
 
     try {
-
       if (editingMessageId) {
         if (!editContent.trim()) return;
 
@@ -139,21 +185,56 @@ const ChatScreen = () => {
           message: editContent.trim(),
         });
 
+        setChatMessageStatus(prev =>
+          prev.map(msg =>
+            msg.chatId === editingMessageId
+              ? { ...msg, message: editContent.trim(), isEdited: true }
+              : msg
+          )
+        );
+
         setEditingMessageId(null);
         setEditingMessage(null);
         setEditContent('');
         setContent('');
-        getAllMessages();
         return;
       }
 
       if (!selectedMedia && !content.trim()) return;
 
-      // 📎 MEDIA
-      if (type === 'media') {
-        setMediaLoading(true);
-      }
+      const newMessage = {
+        chatId: Date.now(),
+        chatSenderId: uid,
+        chatReceiverId: username,
+        message: content,
+        chatCreatedOn: new Date().toISOString(),
 
+        chatFiles: selectedMedia
+          ? [
+            {
+              filePath: selectedMedia.uri,
+              fileType: selectedMedia.type.includes('video') ? '.mp4' : '.jpg',
+              fileName: selectedMedia.name,
+            },
+          ]
+          : [],
+
+        replyToMessage: replyingTo || null,
+        senderRead: true,
+        receiverRead: false,
+        isSending: true,
+      };
+
+      // 🔹 IMMEDIATE UI UPDATE (FAST)
+      setChatMessageStatus(prev => [newMessage, ...prev]);
+
+      // 🔹 RESET UI INPUTS
+      setContent('');
+      setSelectedMedia(null);
+      setIsModalVisible(false);
+      setReplyingTo(null);
+
+      // 🔹 API CALL
       await ChatServices.saveMessage({
         chatReceiverId: username,
         message: content,
@@ -161,35 +242,36 @@ const ChatScreen = () => {
         replyToMessageId: replyingTo?.chatId || null,
       });
 
-      setContent('');
-      setSelectedMedia(null);
-      setIsModalVisible(false);
-      setReplyingTo(null);
 
-      safeScrollToBottom()
-      getAllMessages();
     } catch (err) {
       console.log('SaveMessages Error:', err.message);
+
+      setChatMessageStatus(prev =>
+        prev.filter(msg => !msg.isSending)
+      );
     } finally {
       setSendingType(null);
-      setMediaLoading(false);
     }
   };
 
-
   const handleDeleteMessage = async (deleteType, closeModalFn) => {
     try {
-      for (const message of selectedMessages) {
-        await ChatServices.deleteMessageById(message.chatId, uid, deleteType);
-      }
-      setSelectedMessages([]);
-      await getAllMessages();
+      const idsToDelete = selectedMessages.map(m => m.chatId);
 
+      // 🔹 API calls
+      for (const id of idsToDelete) {
+        await ChatServices.deleteMessageById(id, uid, deleteType);
+      }
+
+      // 🔹 OPTIMISTIC UI UPDATE (THIS is the key)
+      setChatMessageStatus(prev =>
+        prev.filter(msg => !idsToDelete.includes(msg.chatId))
+      );
+
+      setSelectedMessages([]);
     } catch (e) {
       console.error("Delete Error:", e);
-      await getAllMessages();
       Alert.alert('Error', 'Delete failed');
-
     } finally {
       closeModalFn();
       setConfirmModal(false);
@@ -552,10 +634,7 @@ const ChatScreen = () => {
         } else {
           permissions.push(PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES);
         }
-
         console.log('Requesting permissions:', permissions);
-
-
         const results = {};
         for (const permission of permissions) {
           const result = await PermissionsAndroid.request(permission, {
@@ -986,95 +1065,42 @@ const ChatScreen = () => {
   const onRefresh = () => {
     setRefreshing(true);
     setPageNo(1);
-    getAllMessages(false);
   };
 
   useEffect(() => {
     getAllMessages(pageNo > 1);
   }, [pageNo, getAllMessages]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      safeScrollToBottom(false);
-    }, 100);
-    return () => clearTimeout(timer);
-  }, [chatMessageStatus.length, safeScrollToBottom]);
+  const flatListData = useMemo(() => {
+    const items = [];
 
+    const sortedDates = Object.keys(groupedMessages)
+      .sort((a, b) => new Date(b) - new Date(a)); // 🔥 newest first
 
-
-  const scrollToBottom = (animated = true) => {
-    if (userActionActive || scrollDisabled || processingAction) {
-      console.log('🛑 Scroll blocked during delete');
-      return;
-    }
-    if (scrollViewRef.current) {
-      requestAnimationFrame(() => {
-        scrollViewRef.current?.scrollToEnd({ animated });
+    sortedDates.forEach(date => {
+      // 🔹 DATE HEADER
+      items.push({
+        type: 'date',
+        id: `date-${date}`,
+        date,
       });
-    }
-  };
 
+      // 🔹 MESSAGES (newest → oldest)
+      const msgs = [...groupedMessages[date]].sort(
+        (a, b) => new Date(b.chatCreatedOn) - new Date(a.chatCreatedOn)
+      );
 
-  const safeScrollToBottom = useCallback((animated = true) => {
-    // Block scroll during user interaction/actions
-    if (scrollDisabled || isInteracting || processingAction ||
-      longPressOpen || confirmModal || actionModalVisible) {
-      return;
-    }
-
-    if (scrollViewRef.current) {
-      requestAnimationFrame(() => {
-        scrollViewRef.current?.scrollToEnd({ animated });
+      msgs.forEach(msg => {
+        items.push({
+          type: 'message',
+          ...msg,
+        });
       });
-    }
-  }, [scrollDisabled, isInteracting, processingAction, longPressOpen, confirmModal, actionModalVisible]);
-
-  useEffect(() => {
-    const showSub = Keyboard.addListener('keyboardDidShow', () => {
-      if (!scrollDisabled) {
-        safeScrollToBottom(true);
-      }
     });
-    return () => showSub?.remove();
-  }, [safeScrollToBottom, scrollDisabled]);
 
+    return items;
+  }, [groupedMessages]);
 
-
-  useEffect(() => {
-    if (scrollCount === 2) {
-      safeScrollToBottom();
-    }
-
-    if (processingAction || scrollDisabled) return;
-
-    const chatInterval = setInterval(() => {
-      getAllMessages();
-      setScrollCount(c => c + 1);
-    }, 1000);
-
-    return () => clearInterval(chatInterval);
-  }, [getAllMessages, scrollCount, username, pageNo, processingAction, scrollDisabled, safeScrollToBottom]);
-
-
-  const renderProfileImage = (profilePic, style, defaultImage) => (
-    <Image
-      source={
-        profilePic?.trim()
-          ? { uri: profilePic }
-          : defaultImage
-      }
-      style={style}
-      resizeMode="cover"
-    />
-  );
-  const [loggedInUserId, setLoggedInUserId] = useState(null);
-  useEffect(() => {
-    const getUserId = async () => {
-      const id = await AsyncStorage.getItem("userId");
-      setLoggedInUserId(Number(id));
-    };
-    getUserId();
-  }, []);
   const renderStoryReply = (item) => {
     if (item.replyType !== "story") return null;
 
@@ -1185,7 +1211,7 @@ const ChatScreen = () => {
                       style={styles.media}
                       resizeMode="cover"
                       itemFile={item.chatFiles[0]}
-                      showMuteIcon={false} 
+                      showMuteIcon={false}
                     />
                   </View>
                 </TouchableOpacity>
@@ -1213,6 +1239,7 @@ const ChatScreen = () => {
             {!!item.message && (
               <Text style={styles.captionText}>{item.message}</Text>
             )}
+
 
             <Text style={styles.timestamp}>
               {moment(item.chatCreatedOn).format('h:mm A')}
@@ -1289,7 +1316,6 @@ const ChatScreen = () => {
                 item.message
               )}
             </ParsedText>
-
             {item.isEdited && (
               <Text style={styles.editedLabel}>edited</Text>
             )}
@@ -1301,6 +1327,60 @@ const ChatScreen = () => {
       </View>
     );
   };
+
+
+  const MemoTextMessage = React.memo(renderTextMessage);
+  const MemoMediaMessage = React.memo(renderMediaMessage);
+
+
+  const renderItem = useCallback(({ item }) => {
+    if (item.type === 'date') {
+      return (
+        <Text style={[styles.DateHeader, { color: theme.color }]}>
+          {item.date}
+        </Text>
+      );
+    }
+
+    const isSender = item.chatSenderId === uid;
+
+    return (
+      <View
+        style={[
+          styles.MessageTextView,
+          isSender ? styles.alignEnd : styles.alignStart,
+        ]}
+      >
+        {(item?.chatFiles?.length > 0 && item?.chatFiles[0]?.filePath) ||
+          item?.replyToMessage?.mediaUrl ? (
+          <MemoMediaMessage {...item} />
+        ) : (
+          <MemoTextMessage {...item} />
+        )}
+      </View>
+    );
+  }, [theme.color, uid]);
+
+
+  const renderProfileImage = (profilePic, style, defaultImage) => (
+    <Image
+      source={
+        profilePic?.trim()
+          ? { uri: profilePic }
+          : defaultImage
+      }
+      style={style}
+      resizeMode="cover"
+    />
+  );
+  const [loggedInUserId, setLoggedInUserId] = useState(null);
+  useEffect(() => {
+    const getUserId = async () => {
+      const id = await AsyncStorage.getItem("userId");
+      setLoggedInUserId(Number(id));
+    };
+    getUserId();
+  }, []);
 
   const renderRatingBadge = () => {
     if (userType.toLowerCase() !== 'industry user') return null;
@@ -1348,25 +1428,6 @@ const ChatScreen = () => {
           {renderRatingBadge()}
         </TouchableOpacity>
       </View>
-
-      {/* <View style={styles.TopBarRightIcons}>
-        <ZegoSendCallInvitationButton
-          invitees={[
-            {
-              userID: data?.userId?.toString(),
-              userName: data?.userName,
-            },
-          ]}
-          isVideoCall={false}
-          resourceID={'zego_call'}
-
-        />
-        <ZegoSendCallInvitationButton
-          invitees={[{ userID: data?.userId?.toString(), userName: data?.userName }]}
-          isVideoCall={true}
-          resourceID={'zego_call'}
-        />
-      </View> */}
     </View>
   );
 
@@ -1383,50 +1444,31 @@ const ChatScreen = () => {
         resizeMode="cover"
       >
         {renderNormalTopBar()}
-
-        <ScrollView
-          ref={scrollViewRef}
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        <FlatList
+          data={flatListData}
+          keyExtractor={(item) =>
+            item.type === 'date'
+              ? `date-${item.date}`
+              : `msg-${item.chatId}`
           }
-          onContentSizeChange={() => {
-            safeScrollToBottom(true);
+          renderItem={renderItem}
+          inverted
+          maintainVisibleContentPosition={{
+            minIndexForVisible: 1,
+            autoscrollToTopThreshold: 20,
           }}
-          onLayout={() => {
-            safeScrollToBottom(false);
-          }}
-        >
-
-          {Object.entries(groupedMessages).map(([date, messages], inx) => (
-            <View key={inx}>
-              <Text style={[styles.DateHeader, { color: theme.color }]}>{date}</Text>
-              {messages.map((item, itemInx) => {
-                const isDeleted = item.isDeletedForEveryone;
-                return (
-                  <View
-                    key={itemInx}
-                    style={[
-                      styles.MessageTextView,
-                      item.chatReceiverId === username
-                        ? styles.alignEnd
-                        : styles.alignStart,
-                    ]}
-                  >
-                    {(item?.chatFiles?.length > 0 && item?.chatFiles[0]?.filePath) ||
-                      item?.replyToMessage?.mediaUrl
-                      ? renderMediaMessage(item)
-                      : renderTextMessage({
-                        ...item,
-                        isDeletedForEveryone: isDeleted,
-                      })}
-                  </View>
-                );
-              })}
-            </View>
-          ))}
-        </ScrollView>
+          initialNumToRender={20}
+          maxToRenderPerBatch={20}
+          windowSize={7}
+          removeClippedSubviews
+          updateCellsBatchingPeriod={50}
+          keyboardShouldPersistTaps="handled"
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.15}
+          contentContainerStyle={styles.scrollContent}
+        />
         {replyingTo && (
           <View style={styles.replyPreview}>
             <Text style={styles.replyingToText}>
@@ -1452,12 +1494,13 @@ const ChatScreen = () => {
           style={[
             styles.inputBarContainer,
             Platform.OS === 'android' && isKeyboardOpen && styles.androidKeyboardOpen,
+            { backgroundColor: theme.backgroundColor } // ✅ FIX
           ]}
         >
           <View style={styles.inputRow}>
 
             {/* Input Bubble */}
-            <View style={styles.inputBubble}>
+            <View style={[styles.inputBubble,{backgroundColor: theme.inputBackgroundColor}]}>
               <TouchableOpacity onPress={openEmojiPicker}>
                 <Image source={Images.happy} style={styles.emojiIcon} />
               </TouchableOpacity>
@@ -1466,7 +1509,7 @@ const ChatScreen = () => {
                 style={styles.MessageInput}
                 multiline
                 placeholder={editingMessage ? 'Edit message...' : 'Message'}
-                placeholderTextColor={theme.placeholderColor} 
+                placeholderTextColor={theme.placeholderColor}
                 value={editingMessage ? editContent : content}
                 onChangeText={(text) =>
                   editingMessage ? setEditContent(text) : setContent(text)
@@ -1478,11 +1521,7 @@ const ChatScreen = () => {
                 onPress={() => saveMessages('text')}
                 disabled={sendingType === 'text'}
               >
-                {sendingType === 'text' ? (
-                  <ActivityIndicator size="small" color="#007AFF" />
-                ) : (
-                  <Image source={Images.sendicon3dlight} style={styles.sendIcon} />
-                )}
+                <Image source={Images.sendicon3dlight} style={styles.sendIcon} />
               </TouchableOpacity>
             </View>
 
@@ -1499,14 +1538,6 @@ const ChatScreen = () => {
 
           </View>
         </View>
-        <Modal
-          style={styles.centeredModal}
-          isVisible={mediaLoading}
-          onBackdropPress={closeImagePickerModal}
-        >
-          <ActivityIndicator />
-        </Modal>
-
         <Modal
           transparent
           visible={actionModalVisible}

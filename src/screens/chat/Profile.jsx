@@ -477,7 +477,6 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     paddingRight: 35,
     textAlign: 'center',
-    color: 'black',
     fontSize: 18,
     borderWidth: 2,
     borderColor: "#757575"
