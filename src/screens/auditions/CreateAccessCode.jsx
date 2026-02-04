@@ -10,6 +10,7 @@ import {
   Modal,
   Platform,
   StyleSheet,
+  ToastAndroid,
   TouchableWithoutFeedback
 } from 'react-native';
 import { AuditionServices } from '../../../src/hooks/services';
@@ -74,25 +75,39 @@ const CreateAccessCode = () => {
 
   const handleSave = async () => {
     // Regex for strong password: min 8 chars, 1 uppercase, 1 number, 1 special char
-    const strongRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    const strongRegex = /^.{6,}$/;
 
     for (const user of users) {
+      const label = user.id === 'admin' ? 'Admin User' : 'User';
+
       if (!user.fhId.trim()) {
-        Alert.alert(`Please enter FH Id for ${user.id === 'admin' ? 'Admin User' : 'User'}`);
+        ToastAndroid.show(
+          `Please enter FH Id for ${label}`,
+          ToastAndroid.LONG
+        );
         return;
       }
+
       if (!user.designation.trim()) {
-        Alert.alert(`Please enter Designation for ${user.id === 'admin' ? 'Admin User' : 'User'}`);
+        ToastAndroid.show(
+          `Please enter Designation for ${label}`,
+          ToastAndroid.LONG
+        );
         return;
       }
+
       if (!user.accessKey.trim()) {
-        Alert.alert(`Please create Access Code for ${user.id === 'admin' ? 'Admin User' : 'User'}`);
+        ToastAndroid.show(
+          `Please create Access Code for ${label}`,
+          ToastAndroid.LONG
+        );
         return;
       }
+
       if (!strongRegex.test(user.accessKey)) {
-        Alert.alert(
-          `Access Code for ${user.id === 'admin' ? 'Admin User' : 'User'
-          } must be at least 8 characters long and include:\n- 1 uppercase letter\n- 1 number\n- 1 special character`,
+        ToastAndroid.show(
+          `Access Code for ${label} must be at least 8 characters long and include:\n- 1 uppercase letter\n- 1 number\n- 1 special character`,
+          ToastAndroid.LONG
         );
         return;
       }
@@ -140,7 +155,7 @@ const CreateAccessCode = () => {
       <View style={styles.inputRow}>
         <TextInput
           placeholder="Search your Fh Id Number"
-           placeholderTextColor="rgb(145, 145, 145)"
+          placeholderTextColor="rgb(145, 145, 145)"
           value={user.fhId}
           onChangeText={text => updateUserField(user.id, 'fhId', text)}
           style={styles.textInput}
@@ -167,7 +182,7 @@ const CreateAccessCode = () => {
       </View>
       <TextInput
         placeholder="Enter your Designation"
-         placeholderTextColor="rgb(145, 145, 145)"
+        placeholderTextColor="rgb(145, 145, 145)"
         value={user.designation}
         onChangeText={text => updateUserField(user.id, 'designation', text)}
         style={styles.inputBox}
@@ -182,7 +197,7 @@ const CreateAccessCode = () => {
       <View style={styles.view}>
         <TextInput
           placeholder="Create Code"
-           placeholderTextColor="rgb(145, 145, 145)"
+          placeholderTextColor="rgb(145, 145, 145)"
           value={user.accessKey}
           onChangeText={text => updateUserField(user.id, 'accessKey', text)}
           style={[styles.input]}

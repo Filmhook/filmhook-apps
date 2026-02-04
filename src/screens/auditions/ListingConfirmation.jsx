@@ -49,7 +49,7 @@ const ListingConfirmation = () => {
             {industries && industries.length > 0 ? (
               industries.map((ind, idx) => (
                 <View style={[styles.boxContainer, { backgroundColor: theme.backgroundColorSecondary }]} key={idx}>
-                  <Text style={styles.label}>Primary Industry</Text>
+                  <Text style={[styles.label, { backgroundColor: theme.backgroundColor }]}>Primary Industry</Text>
                   <Image source={{ uri: ind.iconFilePath }} style={styles.image} />
                   <Text style={styles.boxTitle} key={idx}>
                     {ind.industryName}
@@ -75,7 +75,7 @@ const ListingConfirmation = () => {
                 {industries2 && industries2.length > 0 ? (
                   industries2.map((ind, idx) => (
                     <View style={[styles.boxContainer, { backgroundColor: theme.backgroundColorSecondary }]} key={idx}>
-                      <Text style={styles.label}>Dubbed Industry</Text>
+                       <Text style={[styles.label, { backgroundColor: theme.backgroundColor }]}>Dubbed Industry</Text>
                       <Image source={{ uri: ind.iconFilePath }} style={styles.image} />
                       <Text style={styles.boxTitle} key={idx}>
                         {ind.industryName}

@@ -26,10 +26,7 @@ const FORM_STORAGE_KEY = 'companyFormData';
 
 export default function CompanyRegisterFormOne({ navigation }) {
   const [companyName, setCompanyName] = useState('');
-  const [companyDoc, setCompanyDoc] = useState('');
   const [gst, setGst] = useState('');
-  const [businessCertificate, setBusinessCertificate] = useState('');
-  const [gstCertificate, setGstCertificate] = useState('');
   const [location, setLocation] = useState(null);
   const [companyType, setCompanyType] = useState('');
   const [selectedMedia, setSelectedMedia] = useState(null);
@@ -41,6 +38,10 @@ export default function CompanyRegisterFormOne({ navigation }) {
   const [landMark, setLandmark] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
+  const [companyDoc, setCompanyDoc] = useState(null);
+  const [businessCertificate, setBusinessCertificate] = useState(null);
+  const [gstCertificate, setGstCertificate] = useState(null);
+
   const route = useRoute();
   const theme = useContext(ThemeContext);
 
@@ -69,6 +70,10 @@ export default function CompanyRegisterFormOne({ navigation }) {
         setState(parsedData.state || '');
         setPinCode(parsedData.pinCode || '');
         setLandmark(parsedData.landMark || '');
+        setCompanyDoc(parsedData.companyDoc || null);
+        setGstCertificate(parsedData.gstCertificate || null);
+        setBusinessCertificate(parsedData.businessCertificate || null);
+
       }
     } catch (error) {
       console.error('Error loading form data:', error);
@@ -90,7 +95,10 @@ export default function CompanyRegisterFormOne({ navigation }) {
         state,
         pinCode,
         landMark,
+        companyDoc,
+        gstCertificate,
       };
+
 
       await AsyncStorage.setItem(
         FORM_STORAGE_KEY,
@@ -99,20 +107,7 @@ export default function CompanyRegisterFormOne({ navigation }) {
     } catch (error) {
       console.error('Error saving form data:', error);
     }
-  }, [
-    companyName,
-    gst,
-    businessCertificate,
-    location,
-    companyType,
-    selectedMedia,
-    haveGst,
-    haveBusinessCertificate,
-    houseNumber,
-    state,
-    pinCode,
-    landMark,
-  ]);
+  }, [companyName, gst, businessCertificate, location, companyType, selectedMedia, haveGst, haveBusinessCertificate, houseNumber, state, pinCode, landMark, companyDoc, gstCertificate]);
 
   useEffect(() => {
     saveFormData();
@@ -317,6 +312,7 @@ export default function CompanyRegisterFormOne({ navigation }) {
       }
     }
   };
+
   const pickCompanyCertificate = async () => {
     try {
       const res = await pick({
@@ -332,6 +328,7 @@ export default function CompanyRegisterFormOne({ navigation }) {
       }
     }
   };
+
   const pickGstCertificate = async () => {
     try {
       const res = await pick({
@@ -348,6 +345,24 @@ export default function CompanyRegisterFormOne({ navigation }) {
     }
   };
 
+  const removeCompanyDoc = () => {
+    setCompanyDoc(null);
+    setErrors(prev => ({ ...prev, companyDoc: undefined }));
+  };
+
+  const removeGstCertificate = () => {
+    setGstCertificate(null);
+    setErrors(prev => ({ ...prev, gst: undefined }));
+  };
+
+  const removeBusinessCertificateFile = () => {
+    setBusinessCertificate(null);
+    setErrors(prev => ({ ...prev, businessCertificate: undefined }));
+  };
+
+  const removeLogo = () => {
+    setSelectedMedia(null);
+  };
 
   return (
     <KeyboardAvoidingView
@@ -364,18 +379,17 @@ export default function CompanyRegisterFormOne({ navigation }) {
         <Text style={styles.subLabel}>Where does your Company Operate?</Text>
 
         {/* Country Picker */}
-        <View style={[styles.pickerSelect, errors.location && styles.inputError]}>
+        <View style={[styles.pickerSelect, { backgroundColor: theme.backgroundColorSecondary }, errors.location && styles.inputError]}>
           <Picker
             selectedValue={location}
             onValueChange={(itemValue) => setLocation(itemValue)}
-            style={{ backgroundColor: theme.backgroundColorSecondary }}
+            style={styles.picker}
           >
             {/* Placeholder */}
             <Picker.Item
               label="Select country..."
               value={null}
               color={theme.color}
-              style={{ backgroundColor: theme.backgroundColorSecondary }}
             />
 
             {countries.map(c => (
@@ -427,20 +441,29 @@ export default function CompanyRegisterFormOne({ navigation }) {
               Please enter the Production company name to be displayed as on (MSME / UDYAM Certificate), & ensure the correct use of suffixes,
               spaces, and punctuation.
             </Text>
-
             <TouchableOpacity
               style={[
                 styles.input,
                 { backgroundColor: theme.backgroundColorSecondary },
                 styles.uploadBox,
-                errors.businessCertificate && styles.inputError,
+                errors.companyDoc && styles.inputError,
               ]}
               onPress={pickCompanyCertificate}
             >
-              <Text style={companyDoc.name ? "rgb(145, 145, 145)" : styles.placeholderColor}>
-                {companyDoc ? companyDoc.name : 'Upload Company Certificates'}
-              </Text>
+              <View themed={false} style={styles.center_row}>
+                <Text style={companyDoc?.name ? theme.color : styles.placeholderColor}>
+                  {companyDoc ? companyDoc.name : 'Upload Company Certificates'}
+                </Text>
+
+                {companyDoc && (
+                  <TouchableOpacity onPress={removeCompanyDoc}>
+                    <Text style={globals.textRed}>Remove</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
             </TouchableOpacity>
+            {errors.companyDoc && <Text style={styles.errorText}>{errors.companyDoc}</Text>}
+
 
             <TextInput
               style={[styles.input, { backgroundColor: theme.backgroundColorSecondary },
@@ -459,18 +482,27 @@ export default function CompanyRegisterFormOne({ navigation }) {
               <Text style={styles.label}>Upload Company Logo</Text>
 
               {selectedMedia ? (
-                <TouchableOpacity
-                  style={[
-                    styles.logoPreview,
-                    { backgroundColor: theme.backgroundColorSecondary },
-                  ]}
-                  onPress={openGallery}
-                >
-                  <Image
-                    source={{ uri: selectedMedia }}
-                    style={globals.width_height_full}
-                  />
-                </TouchableOpacity>
+                <View>
+                  <TouchableOpacity
+                    style={[
+                      styles.logoPreview,
+                      { backgroundColor: theme.backgroundColorSecondary },
+                    ]}
+                    onPress={openGallery}
+                  >
+                    <Image
+                      source={{ uri: selectedMedia }}
+                      style={globals.width_height_full}
+                    />
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={removeLogo}
+                    style={styles.touchableOpacity}
+                  >
+                    <Text style={globals.textRed}>Remove Logo</Text>
+                  </TouchableOpacity>
+                </View>
               ) : (
                 <TouchableOpacity
                   style={[
@@ -482,7 +514,7 @@ export default function CompanyRegisterFormOne({ navigation }) {
                   <View
                     style={[
                       styles.uploadLogo,
-                      { backgroundColor: theme.backgroundColorSecondary },
+                      { backgroundColor: theme.backgroundColorSecondary, borderRadius: 12 },
                     ]}
                   >
                     <Text style={styles.uploadButtonText}>Upload Logo</Text>
@@ -520,14 +552,23 @@ export default function CompanyRegisterFormOne({ navigation }) {
                     styles.input,
                     { backgroundColor: theme.backgroundColorSecondary },
                     styles.uploadBox,
-                    errors.businessCertificate && styles.inputError,
+                    errors.gst && styles.inputError,
                   ]}
                   onPress={pickGstCertificate}
                 >
-                  <Text style={gstCertificate.name ? theme.color : styles.placeholderColor}>
-                    {gstCertificate ? gstCertificate.name : 'Upload GST Certificate'}
-                  </Text>
+                  <View themed={false} style={styles.center_row}>
+                    <Text style={gstCertificate?.name ? theme.color : styles.placeholderColor}>
+                      {gstCertificate ? gstCertificate.name : 'Upload GST Certificate'}
+                    </Text>
+
+                    {gstCertificate && (
+                      <TouchableOpacity onPress={removeGstCertificate}>
+                        <Text style={globals.textRed}>Remove Logo</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
                 </TouchableOpacity>
+
 
                 {errors.gst && (
                   <Text style={styles.errorText}>{errors.gst}</Text>
@@ -566,11 +607,19 @@ export default function CompanyRegisterFormOne({ navigation }) {
                   ]}
                   onPress={pickBusinessCertificate}
                 >
-                  <Text style={businessCertificate.name ? theme.color : styles.placeholderColor}>
-                    {businessCertificate
-                      ? businessCertificate.name
-                      : 'Upload Business Certificate'}
-                  </Text>
+                  <View themed={false} style={styles.center_row}>
+                    <Text style={businessCertificate?.name ? theme.color : styles.placeholderColor}>
+                      {businessCertificate
+                        ? businessCertificate.name
+                        : 'Upload Business Certificate'}
+                    </Text>
+
+                    {businessCertificate && (
+                      <TouchableOpacity onPress={removeBusinessCertificateFile}>
+                        <Text style={globals.textRed}>Remove Logo</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
                 </TouchableOpacity>
 
                 {errors.businessCertificate && (
@@ -652,6 +701,9 @@ export default function CompanyRegisterFormOne({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  touchableOpacity: { marginTop: 8, alignSelf: 'flex-start' },
+  center_row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  picker: { borderRadius: 12 },
   mb20: { marginBottom: 20 },
   container: { flex: 1, padding: 16 },
   formTitle: {
@@ -720,7 +772,7 @@ const styles = StyleSheet.create({
   pickerSelect: {
     borderWidth: 2,
     borderColor: '#000',
-    borderRadius: 10,
+    borderRadius: 12,
   },
   uploadButton: {
     width: 150,
@@ -728,7 +780,7 @@ const styles = StyleSheet.create({
     marginTop: 15,
     borderColor: '#000',
     borderWidth: 3,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   uploadButtonText: {
     fontWeight: 'bold',
@@ -800,6 +852,7 @@ const styles = StyleSheet.create({
   btnText: {
     fontWeight: 'bold',
     fontSize: 17,
+    color: "white"
   },
   errorText: {
     fontSize: 12,

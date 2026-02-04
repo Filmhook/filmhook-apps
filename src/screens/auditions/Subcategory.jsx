@@ -1,11 +1,10 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
-import axios from 'axios';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { FlatList } from 'react-native';
 import SkeletonCard from '../../../src/components/CardSkeleton';
 import RNCard from '../../../src/components/RNCard';
 import { AuditionServices } from '../../../src/hooks/services';
-import { getCurrentLocation } from '../../../src/utils/utils';
+import { getCurrentAddress } from '../../../src/utils/utils';
 import { View } from '../../components/themed';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -24,41 +23,16 @@ const Subcategory = () => {
   const latRef = useRef(null);
   const lonRef = useRef(null);
 
-  const fetchAddress = async (latitude, longitude) => {
-    try {
-      const API_KEY = 'AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE';
-      const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${API_KEY}`;
-      const response = await axios.get(url);
-
-      if (response.data.results && response.data.results.length > 0) {
-        const addressIndex = response.data.results.length > 4 ? 4 : 0;
-        const address = response.data.results[addressIndex].formatted_address;
-        setAddress(address);
-      } else {
-        setAddress('Address not found');
-      }
-    } catch (error) {
-      setAddress('Unable to fetch address');
-    }
-  };
-
   useEffect(() => {
-    getCurrentLocation(
-      lat => {
-        latRef.current = lat;
-        console.log('Latitude received:', lat);
-        if (lonRef.current !== null) {
-          fetchAddress(latRef.current, lonRef.current);
-        }
-      },
-      lon => {
-        lonRef.current = lon;
-        console.log('Longitude received:', lon);
-        if (latRef.current !== null) {
-          fetchAddress(latRef.current, lonRef.current);
-        }
-      },
-    );
+    const loadAddress = async () => {
+      try {
+        const addr = await getCurrentAddress();
+        if (addr) setAddress(addr);
+      } catch (error) {
+        console.log('getCurrentAddress error:', error);
+      }
+    };
+    loadAddress();
   }, []);
 
   useEffect(() => {

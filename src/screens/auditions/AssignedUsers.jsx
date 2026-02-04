@@ -3,13 +3,13 @@ import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    FlatList,
-    Image,
-    Modal,
-    StyleSheet,
-    Switch
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Image,
+  Modal,
+  StyleSheet,
+  Switch
 } from 'react-native';
 import { SkeletonList } from '../../../src/components/SkeletonLoader';
 import { AuditionServices } from '../../../src/hooks/services';
@@ -372,7 +372,7 @@ const AssignedUsers = () => {
             <TextInput
               style={styles.searchInput}
               placeholder="Search by name or designation..."
-               placeholderTextColor="rgb(145, 145, 145)"
+              placeholderTextColor="rgb(145, 145, 145)"
               value={searchText}
               onChangeText={setSearchText}
             />
@@ -476,18 +476,18 @@ const AssignedUsers = () => {
               </View>
               {!isEditMode && (
                 <TouchableOpacity ref={moreIconRef} onPress={handleMorePress}>
-                  <Feather name="more-vertical" size={25} color={theme.color} style={{ paddingRight: 10 }} />
+                  <Feather name="more-vertical" size={25} color={theme.color} style={styles.pr4} />
                 </TouchableOpacity>
               )}
             </View>
 
             <View style={styles.details}>
-              <View style={[styles.row, { paddingVertical: 4 }]}>
+              <View style={[styles.row, styles.pv4]}>
                 <Text style={styles.label}>Fh_Id :</Text>
                 <Text> {modalUser?.filmHookCode}</Text>
               </View>
 
-              <View style={[styles.row, { paddingVertical: 4 }]}>
+              <View style={[styles.row, styles.pv4]}>
                 <Text style={styles.label}>Designation :</Text>
                 {isEditMode ? (
                   <TextInput
@@ -503,7 +503,7 @@ const AssignedUsers = () => {
                 )}
               </View>
 
-              <View style={[styles.row, { paddingVertical: 4 }]}>
+              <View style={[styles.row, styles.pv4]}>
                 <Text style={styles.label}>Access code :</Text>
                 {isEditMode ? (
                   <TextInput
@@ -519,7 +519,7 @@ const AssignedUsers = () => {
                 )}
               </View>
 
-              <View style={[styles.row, { paddingVertical: 4 }]}>
+              <View style={[styles.row, styles.pv4]}>
                 <Text style={styles.label}>Created On :</Text>
                 <Text >
                   {' '}
@@ -579,7 +579,7 @@ const AssignedUsers = () => {
               <Text style={styles.moreModalText}>Edit</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.moreModalOption} onPress={handleDeletePress}>
-              <Text style={[styles.moreModalText, { color: 'red' }]}>Delete</Text>
+              <Text style={[styles.moreModalText, globals.textRed]}>Delete</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.moreModalOption} onPress={handleDeactivatePress}>
               <Text style={styles.moreModalText}>
@@ -594,6 +594,7 @@ const AssignedUsers = () => {
 };
 
 const styles = StyleSheet.create({
+    pr4: { paddingRight: 10 },
   container: {
     flex: 1,
     paddingHorizontal: 16,
@@ -814,6 +815,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
   },
+  pv4: {paddingVertical: 4}
 });
 
 export default AssignedUsers;

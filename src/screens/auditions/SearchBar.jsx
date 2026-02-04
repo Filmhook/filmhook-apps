@@ -91,22 +91,6 @@ const SearchBar = () => {
     />
   );
 
-  const renderFloatingButton = () => {
-    if (usertype !== 'Industry User') return null;
-
-    return (
-      <TouchableOpacity
-        style={styles.floatingButton}
-        onPress={() => navigation.navigate('ScreenOne')}
-      >
-        <Image
-          source={Images.write_icon_148501_removebg}
-          style={styles.floatingButtonIcon}
-        />
-      </TouchableOpacity>
-    );
-  };
-
   /* ---------------- UI ---------------- */
   return (
     <View style={styles.container}>
@@ -128,7 +112,6 @@ const SearchBar = () => {
           />
         }
       />
-      {renderFloatingButton()}
     </View>
   );
 };

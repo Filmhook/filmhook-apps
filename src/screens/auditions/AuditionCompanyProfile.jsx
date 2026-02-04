@@ -5,6 +5,7 @@ import { AuditionServices } from '../../../src/hooks/services';
 import { View } from '../../components/themed';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { getCurrentAddress } from '../../utils/utils';
 import AuditionListHeader from './AuditionListHeader';
 import AuditionPostCard from './AuditionPostCard';
 
@@ -13,6 +14,7 @@ const AuditionCompanyProfile = () => {
   const [filteredAuditions, setFilteredAuditions] = useState([]);
   const [searchText, setSearchText] = useState('');
   const [loading, setLoading] = useState(true);
+  const [address, setAddress] = useState(null);
   const route = useRoute();
   const theme = useContext(ThemeContext);
   const { companyId, teamLeadId, professionId, companyLogo } = route.params;
@@ -66,6 +68,18 @@ const AuditionCompanyProfile = () => {
   };
 
   useEffect(() => {
+    const loadAddress = async () => {
+      try {
+        const addr = await getCurrentAddress();
+        if (addr) setAddress(addr);
+      } catch (error) {
+        console.log('getCurrentAddress error:', error);
+      }
+    };
+    loadAddress();
+  }, []);
+
+  useEffect(() => {
     const fetchData = async () => {
       try {
         const response = await AuditionServices.fetchAuditionsByCompany(
@@ -99,7 +113,7 @@ const AuditionCompanyProfile = () => {
       <AuditionListHeader
         searchText={searchText}
         setSearchText={setSearchText}
-        address={auditions[0]?.address || 'Location not specified'}
+        address={address}
         color={theme.color}
       />
 
