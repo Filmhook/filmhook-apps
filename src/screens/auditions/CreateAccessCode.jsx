@@ -1,5 +1,5 @@
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useContext, useState } from 'react';
 import {
   ActivityIndicator,
@@ -33,7 +33,7 @@ const CreateAccessCode = () => {
     { id: 1, fhId: '', designation: '', accessKey: '' },
   ]);
   const theme = useContext(ThemeContext);
-
+  const navigation = useNavigation();
   const updateUserField = async (id, field, value) => {
     setUsers(prevUsers => prevUsers.map(u => (u.id === id ? { ...u, [field]: value } : u)));
 
@@ -127,7 +127,7 @@ const CreateAccessCode = () => {
       }
 
       //     if (navigation && typeof navigation.goBack === 'function') {
-      //     navigation.goBack();
+      navigation.goBack();
       // }
       Alert.alert('All users saved successfully!');
     } catch (error) {
@@ -214,7 +214,7 @@ const CreateAccessCode = () => {
         <View style={styles.view1}>
           <TouchableOpacity style={styles.saveBtn} onPress={handleSave} disabled={isSaving}>
             {isSaving ? (
-              <ActivityIndicator color={theme.color} />
+              <ActivityIndicator color="white" />
             ) : (
               <Text style={styles.saveBtnText}>SAVE</Text>
             )}
@@ -538,6 +538,7 @@ const styles = StyleSheet.create({
   saveBtnText: {
     fontWeight: 'bold',
     fontSize: 18,
+    color: "white"
   },
   trashIcon: {
     position: 'absolute',

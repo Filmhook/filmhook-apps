@@ -119,5 +119,6 @@ const styles = StyleSheet.create({
   },
   closeText: {
     fontSize: 16,
+    color: "#fff"
   },
 });

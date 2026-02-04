@@ -21,16 +21,8 @@ import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-<<<<<<< HEAD
-
-
-import { Picker } from '@react-native-picker/picker';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-=======
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
->>>>>>> d7ba0e1 (audtion module completed)
 
 const ProjectDetailsForm = () => {
   const [selectedItems, setSelectedItems] = useState([]);
@@ -75,8 +67,7 @@ const ProjectDetailsForm = () => {
   const [completedTabs, setCompletedTabs] = useState(new Set(['PROJECT_DETAIL']));
   const [postPaymentLoading, setPostPaymentLoading] = useState(false);
   const [isProjectSaved, setIsProjectSaved] = useState(false);
-  const [debouncedDays, setDebouncedDays] = useState('');
-
+  const [debouncedDays, setDebouncedDays] = useState(1);
   const debounceTimeoutRef = useRef(null);
   const theme = useContext(ThemeContext);
 
@@ -91,34 +82,37 @@ const ProjectDetailsForm = () => {
       setDebouncedDays(liveDays);
     }, 1000);
 
-    return () => {
-      clearTimeout(handler);
-    };
+    return () => clearTimeout(handler);
   }, [liveDays]);
 
   useEffect(() => {
     const fetchBillData = async () => {
-      if (debouncedDays === '') {
+      if (!debouncedDays) {
         setBillData(null);
         return;
       }
-      if (/^[0-9\b]+$/.test(debouncedDays)) {
-        if (savedProjectId && userId) {
-          try {
-            setLoading(true);
-            const data = await AuditionServices.billPayment(savedProjectId, userId, debouncedDays);
-            setBillData(data);
-          } catch (error) {
-            console.error('Error updating bill', error);
-          } finally {
-            setLoading(false);
-          }
+
+      if (!/^[0-9]+$/.test(debouncedDays)) return;
+
+      if (savedProjectId && userId) {
+        try {
+          setLoading(true);
+          const data = await AuditionServices.billPayment(
+            savedProjectId,
+            userId,
+            debouncedDays
+          );
+          setBillData(data);
+        } catch (error) {
+          console.error('Error updating bill:', error);
+        } finally {
+          setLoading(false);
         }
       }
     };
+
     fetchBillData();
   }, [debouncedDays, savedProjectId, userId]);
-
   useEffect(() => {
     const getUid = async () => {
       const UID = await getUserId();
@@ -1782,14 +1776,7 @@ const ProjectDetailsForm = () => {
               { backgroundColor: theme.backgroundColorSecondary, borderColor: theme.color },
               styles.datePickerContainer,
               validationTriggered &&
-<<<<<<< HEAD
-                (fieldErrors.startDate || fieldErrors.endDate) && {
-                  borderColor: '#ff0000',
-                  borderWidth: 2,
-                },
-=======
               (fieldErrors.startDate || fieldErrors.endDate) && styles.errorBorder
->>>>>>> d7ba0e1 (audtion module completed)
             ]}
             onPress={() => {
               openCalendar();
@@ -1845,10 +1832,20 @@ const ProjectDetailsForm = () => {
                   </TouchableOpacity>
                 </View>
                 <Calendar
-                  style={{ backgroundColor: theme.backgroundColor }}
                   markedDates={markedDates()}
                   markingType={'period'}
                   onDayPress={onDayPress}
+                  theme={{
+                    backgroundColor: theme.backgroundColor,
+                    calendarBackground: theme.backgroundColor,
+                    textSectionTitleColor: theme.color,
+                    selectedDayTextColor: theme.color,
+                    todayTextColor: theme.color,
+                    dayTextColor: theme.color,
+                    textDisabledColor: "gray",
+                    monthTextColor: theme.color,
+                    todayBackgroundColor: "#00a2e8",
+                  }}
                 />
               </View>
             </View>
@@ -2089,11 +2086,7 @@ const ProjectDetailsForm = () => {
                                   { backgroundColor: theme.backgroundColorSecondary },
                                   sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
-<<<<<<< HEAD
-                                    fieldErrors[errorKey + 'minAge'] && { borderColor: '#ff0000' },
-=======
                                   fieldErrors[errorKey + 'minAge'] && styles.errorBorder,
->>>>>>> d7ba0e1 (audtion module completed)
                                 ]}
                                 keyboardType="numeric"
                                 value={getFieldValue(
@@ -2125,11 +2118,7 @@ const ProjectDetailsForm = () => {
                                   { backgroundColor: theme.backgroundColorSecondary },
                                   sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
-<<<<<<< HEAD
-                                    fieldErrors[errorKey + 'maxAge'] && { borderColor: '#ff0000' },
-=======
                                   fieldErrors[errorKey + 'maxAge'] && styles.errorBorder,
->>>>>>> d7ba0e1 (audtion module completed)
                                 ]}
                                 keyboardType="numeric"
                                 value={getFieldValue(
@@ -2239,13 +2228,7 @@ const ProjectDetailsForm = () => {
                                   { backgroundColor: theme.backgroundColorSecondary },
                                   sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
-<<<<<<< HEAD
-                                    fieldErrors[errorKey + 'minHeight'] && {
-                                      borderColor: '#ff0000',
-                                    },
-=======
                                   fieldErrors[errorKey + 'minHeight'] && styles.errorBorder
->>>>>>> d7ba0e1 (audtion module completed)
                                 ]}
                                 keyboardType="numeric"
                                 value={getFieldValue(
@@ -2277,14 +2260,8 @@ const ProjectDetailsForm = () => {
                                   { backgroundColor: theme.backgroundColorSecondary },
                                   sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
-<<<<<<< HEAD
-                                    fieldErrors[errorKey + 'maxHeight'] && {
-                                      borderColor: '#ff0000',
-                                    },
-=======
                                   fieldErrors[errorKey + 'maxHeight'] &&
                                   styles.errorBorder
->>>>>>> d7ba0e1 (audtion module completed)
                                 ]}
                                 keyboardType="numeric"
                                 value={getFieldValue(
@@ -2527,13 +2504,7 @@ const ProjectDetailsForm = () => {
 
                                 sameAsPreviousStates[key] && globals.opacity50,
                                 validationTriggered &&
-<<<<<<< HEAD
-                                  fieldErrors[errorKey + 'salaryAmount'] && {
-                                    borderColor: '#ff0000',
-                                  },
-=======
                                 fieldErrors[errorKey + 'salaryAmount'] && styles.errorBorder
->>>>>>> d7ba0e1 (audtion module completed)
                               ]}
                               keyboardType="numeric"
                               value={getFieldValue(
@@ -2657,13 +2628,7 @@ const ProjectDetailsForm = () => {
                                 { backgroundColor: theme.backgroundColorSecondary },
                                 sameAsPreviousStates[key] && globals.opacity50,
                                 validationTriggered &&
-<<<<<<< HEAD
-                                  fieldErrors[errorKey + 'workingDays'] && {
-                                    borderColor: '#ff0000',
-                                  },
-=======
                                 fieldErrors[errorKey + 'workingDays'] && styles.errorBorder
->>>>>>> d7ba0e1 (audtion module completed)
                               ]}
                               placeholder=""
                               placeholderTextColor="rgb(145, 145, 145)"
@@ -2809,13 +2774,7 @@ const ProjectDetailsForm = () => {
                                   { backgroundColor: theme.backgroundColorSecondary },
                                   sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
-<<<<<<< HEAD
-                                    fieldErrors[errorKey + 'experienceYears'] && {
-                                      borderColor: '#ff0000',
-                                    },
-=======
                                   fieldErrors[errorKey + 'experienceYears'] && styles.errorBorder
->>>>>>> d7ba0e1 (audtion module completed)
                                 ]}
                                 placeholder=""
                                 placeholderTextColor="rgb(145, 145, 145)"
@@ -2906,13 +2865,7 @@ const ProjectDetailsForm = () => {
                                 { backgroundColor: theme.backgroundColorSecondary },
                                 sameAsPreviousStates[key] && globals.opacity50,
                                 validationTriggered &&
-<<<<<<< HEAD
-                                  fieldErrors[errorKey + 'salaryAmount'] && {
-                                    borderColor: '#ff0000',
-                                  },
-=======
                                 fieldErrors[errorKey + 'salaryAmount'] && styles.errorBorder
->>>>>>> d7ba0e1 (audtion module completed)
                               ]}
                               keyboardType="numeric"
                               value={getFieldValue(
@@ -3035,13 +2988,7 @@ const ProjectDetailsForm = () => {
                                 { backgroundColor: theme.backgroundColorSecondary },
                                 sameAsPreviousStates[key] && globals.opacity50,
                                 validationTriggered &&
-<<<<<<< HEAD
-                                  fieldErrors[errorKey + 'workingDays'] && {
-                                    borderColor: '#ff0000',
-                                  },
-=======
                                 fieldErrors[errorKey + 'workingDays'] && styles.errorBorder
->>>>>>> d7ba0e1 (audtion module completed)
                               ]}
                               keyboardType="numeric"
                               value={getFieldValue(
@@ -3129,63 +3076,14 @@ const ProjectDetailsForm = () => {
     </KeyboardAwareScrollView>
   );
 
-  const handleDaysChange = text => {
-    setLiveDays(text); // update input immediately
+  const handleDaysChange = (text) => {
+    setLiveDays(text); // Just update the input value
 
-    if (debounceTimeoutRef.current) {
-      clearTimeout(debounceTimeoutRef.current);
-    }
-
-    debounceTimeoutRef.current = setTimeout(async () => {
-      if (text === '') {
-        setBillData(null);
-        return;
-      }
-      if (/^[0-9\b]+$/.test(text)) {
-        if (savedProjectId && userId) {
-          try {
-            setLoading(true);
-            const data = await AuditionServices.billPayment(savedProjectId, userId, text);
-            setBillData(data);
-          } catch (error) {
-            console.error('Error updating bill', error);
-          } finally {
-            setLoading(false);
-          }
-        }
-      }
-    }, 1000); // debounce delay 1000ms
-  };
-
-  const fetchBillSummary = useCallback(async () => {
-    console.log('fetchBillSummary clled');
-    setLoading(true);
-    try {
-      const data = await AuditionServices.billPayment(
-        savedProjectId,
-        userId,
-        liveDays
-      );
-      setBillData(data);
-    } catch (error) {
-      console.error('API error:', error);
+    if (!text) {
       setBillData(null);
-    } finally {
-      setLoading(false);
     }
-  }, [savedProjectId, userId, liveDays]);
+  }
 
-  useEffect(() => {
-    console.log('showSummaryModal changed:', showSummaryModal);
-
-    if (showSummaryModal) {
-      fetchBillSummary();
-    }
-  }, [showSummaryModal, fetchBillSummary]);
-
-  // ✅ Remove useFocusEffect import if added
-  // Add this useEffect instead
-  // ✅ ADD THIS useEffect for paymentStatus handling
   useEffect(() => {
     const handlePaymentStatus = async () => {
       console.log('🔍 Payment Status Check:', route.params?.paymentStatus);
@@ -3440,11 +3338,7 @@ const ProjectDetailsForm = () => {
             style={styles.view5}
           >
             <View style={styles.billIcon}>
-<<<<<<< HEAD
-              <MaterialIcons name="receipt" size={24} color="#666" />
-=======
               <Ionicons name="receipt" size={24} color={theme.color} />
->>>>>>> d7ba0e1 (audtion module completed)
             </View>
             <View style={styles.view33}>
               <View>
@@ -3455,12 +3349,6 @@ const ProjectDetailsForm = () => {
                 <MaterialDesignIcons name="chevron-down" size={24} color={theme.color} />
               </TouchableOpacity>
             </View>
-<<<<<<< HEAD
-            <TouchableOpacity onPress={() => setShowSummaryModal(false)} style={styles.closeButton}>
-              <MaterialIcons name="keyboard-arrow-up" size={24} color="#666" />
-            </TouchableOpacity>
-=======
->>>>>>> d7ba0e1 (audtion module completed)
             {loading ? (
               <ActivityIndicator size="large" color="#007AFF" />
             ) : (
@@ -3759,7 +3647,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     alignItems: 'center',
   },
-  text1: { fontWeight: 'bold' },
+  text1: { fontWeight: 'bold', color: "white" },
   view1: {
     position: 'absolute',
     top: 0,

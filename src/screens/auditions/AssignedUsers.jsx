@@ -1,7 +1,7 @@
 import Feather from '@react-native-vector-icons/feather';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
+import React, { useCallback, useContext, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -16,6 +16,7 @@ import { AuditionServices } from '../../../src/hooks/services';
 import { formatDateToDDMMYYY } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
 import { Pressable, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
@@ -102,21 +103,33 @@ const AssignedUsers = () => {
     }
   };
 
-  useEffect(() => {
-    const fetchCompanies = async () => {
-      setLoading(true);
-      try {
-        const res = await AuditionServices.getAssignedUsers(userId, companyId);
-        setData(res);
-      } catch (error) {
-        console.error('Error fetching assigned users:', error);
-        Alert.alert('Error', 'Failed to load users');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchCompanies();
-  }, [userId, companyId]);
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+
+      const fetchCompanies = async () => {
+        setLoading(true);
+        try {
+          const res = await AuditionServices.getAssignedUsers(userId, companyId);
+          if (isActive) {
+            setData(res);
+          }
+        } catch (error) {
+          console.error('Error fetching assigned users:', error);
+          Alert.alert('Error', 'Failed to load users');
+        } finally {
+          if (isActive) setLoading(false);
+        }
+      };
+
+      fetchCompanies();
+
+      // cleanup when screen loses focus
+      return () => {
+        isActive = false;
+      };
+    }, [userId, companyId])
+  );
 
   // Delete Users Function
   const deleteUsers = async () => {
@@ -326,13 +339,7 @@ const AssignedUsers = () => {
         onPress={() => handlePress(item)}
       >
         <View style={styles.userInfo} themed={false}>
-          {item.assignedUserProfilePicture ? (
-            <Image source={{ uri: item.assignedUserProfilePicture }} style={styles.avatar} />
-          ) : (
-            <View style={styles.defaultAvatar}>
-              <MaterialIcons name="person" size={24} color="#00a2e8" />
-            </View>
-          )}
+          <Image source={item.assignedUserProfilePicture ? { uri: item.assignedUserProfilePicture } : Images.profile3d} style={styles.avatar} />
           <View style={styles.userDetails} themed={false}>
             <Text style={styles.userName}>{item?.assignedUserName}</Text>
             <Text style={styles.userRole}>{item?.designation}</Text>
@@ -594,7 +601,7 @@ const AssignedUsers = () => {
 };
 
 const styles = StyleSheet.create({
-    pr4: { paddingRight: 10 },
+  pr4: { paddingRight: 10 },
   container: {
     flex: 1,
     paddingHorizontal: 16,
@@ -815,7 +822,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
   },
-  pv4: {paddingVertical: 4}
+  pv4: { paddingVertical: 4 }
 });
 
 export default AssignedUsers;

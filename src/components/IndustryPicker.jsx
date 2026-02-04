@@ -125,7 +125,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 12,
-    color: 'black',
   },
   item: {
     flexDirection: 'row',
@@ -188,6 +187,7 @@ const styles = StyleSheet.create({
     left: 20,
     bottom: 8,
     backgroundColor: '#001adc',
+    color: "#fff",
     paddingHorizontal: 6,
     borderRadius: 4,
   },

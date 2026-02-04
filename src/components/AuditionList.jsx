@@ -23,6 +23,8 @@ const AuditionList = ({ fetchData, header }) => {
   const [expandedIndex, setExpandedIndex] = useState(null);
   const [likedItems, setLikedItems] = useState({});
   const [isLoading, setIsLoading] = useState(true);
+  const [processingLikes, setProcessingLikes] = useState({}); // Track ongoing requests
+
   const theme = useContext(ThemeContext);
 
   useEffect(() => {
@@ -59,19 +61,34 @@ const AuditionList = ({ fetchData, header }) => {
   };
 
   const handleToggleLike = async teamNeedId => {
-    try {
-      const result = await AuditionServices.toggleLike(teamNeedId);
-      console.log('Like toggled:', result);
+    // Prevent multiple clicks if already processing
+    if (processingLikes[teamNeedId]) {
+      return;
+    }
 
+    try {
+      setProcessingLikes(prev => ({ ...prev, [teamNeedId]: true }));
+
+      // Optimistically update UI
       setLikedItems(prev => ({
         ...prev,
         [teamNeedId]: !prev[teamNeedId],
       }));
+
+      const result = await AuditionServices.toggleLike(teamNeedId);
+      console.log('Like toggled:', result);
     } catch (error) {
       console.error('Failed to toggle like:', error);
+
+      // Revert on error
+      setLikedItems(prev => ({
+        ...prev,
+        [teamNeedId]: !prev[teamNeedId],
+      }));
+    } finally {
+      setProcessingLikes(prev => ({ ...prev, [teamNeedId]: false }));
     }
   };
-
   function formatDateDDMMYYY(expiryTime) {
     if (!expiryTime) return '';
     const str = expiryTime.toString();
@@ -205,13 +222,16 @@ const AuditionList = ({ fetchData, header }) => {
                           console.warn('No teamNeedId found for this item');
                         }
                       }}
+                      disabled={processingLikes[item.teamNeeds?.[0]?.id]}
                     >
                       <MaterialDesignIcons
                         name={likedItems[item.teamNeeds?.[0]?.id] ? 'heart' : 'heart-outline'}
                         size={26}
                         color="#E91E63"
+                        style={processingLikes[item.teamNeeds?.[0]?.id] && { opacity: 0.5 }}
                       />
                     </TouchableOpacity>
+
 
                     <TouchableOpacity
                       onPress={() => {

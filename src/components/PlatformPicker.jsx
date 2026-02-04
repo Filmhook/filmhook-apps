@@ -107,7 +107,7 @@ const PlatformPicker = ({
 
   return (
     <View>
-      <TouchableOpacity style={[styles.selector, {backgroundColor: theme.backgroundColorSecondary}]} onPress={handleOpenModal}>
+      <TouchableOpacity style={[styles.selector, { backgroundColor: theme.backgroundColorSecondary }]} onPress={handleOpenModal}>
         {selectedItem ? (
           <>
             {selectedItem.iconFilePath && (
@@ -215,6 +215,7 @@ const styles = StyleSheet.create({
   closeText: {
     fontSize: 16,
     fontWeight: '500',
+    color: "white"
   },
   centerContainer: {
     flex: 1,
