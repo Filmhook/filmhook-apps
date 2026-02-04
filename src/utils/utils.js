@@ -177,16 +177,6 @@ export const calculateCarouselHeight = (postFiles, callback) => {
   }
 };
 
-export const initiateWhatsApp = mobileNumber => {
-  if (mobileNumber.length !== 10) {
-    alert('Invalid WhatsApp number');
-    return;
-  }
-
-  const url = `whatsapp://send?text=&phone=91${mobileNumber}`;
-  Linking.openURL(url).catch(() => alert('Make sure Whatsapp installed on your device'));
-};
-
 export const getUserId = async () => {
   try {
     const userId = Number(await AsyncStorage.getItem('userId'));

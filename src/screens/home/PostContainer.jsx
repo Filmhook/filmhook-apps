@@ -835,7 +835,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   }
 
   const { t } = useTranslation();
-  console.log(carouselHeight)
 
   const handleLikeToggle = () => {
     const newReaction = selectedReaction === "like" ? null : "like";

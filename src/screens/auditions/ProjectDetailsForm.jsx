@@ -1832,6 +1832,7 @@ const ProjectDetailsForm = () => {
                   </TouchableOpacity>
                 </View>
                 <Calendar
+                  style={{ backgroundColor: theme.backgroundColor }}
                   markedDates={markedDates()}
                   markingType={'period'}
                   onDayPress={onDayPress}
@@ -3125,6 +3126,76 @@ const ProjectDetailsForm = () => {
         );
       }
 
+  const fetchBillSummary = useCallback(async () => {
+    console.log('fetchBillSummary clled');
+    setLoading(true);
+    try {
+      const data = await AuditionServices.billPayment(
+        savedProjectId,
+        userId,
+        liveDays
+      );
+      setBillData(data);
+    } catch (error) {
+      console.error('API error:', error);
+      setBillData(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [savedProjectId, userId, liveDays]);
+
+  useEffect(() => {
+    console.log('showSummaryModal changed:', showSummaryModal);
+
+    if (showSummaryModal) {
+      fetchBillSummary();
+    }
+  }, [showSummaryModal, fetchBillSummary]);
+
+  // ✅ Remove useFocusEffect import if added
+  // Add this useEffect instead
+  // ✅ ADD THIS useEffect for paymentStatus handling
+  useEffect(() => {
+    const handlePaymentStatus = async () => {
+      console.log('🔍 Payment Status Check:', route.params?.paymentStatus);
+
+      const { paymentStatus } = route.params || {};
+      if (!paymentStatus) return;
+
+      if (paymentStatus === 'success') {
+        console.log('✅ SUCCESS - Clearing form');
+        try {
+          // Clear AsyncStorage
+          await clearFormDataFromStorage();
+
+          // Clear all form fields
+          clearAllFormFields();
+
+          // Reset project saved state
+          setIsProjectSaved(false);
+          setSavedProjectId(null);
+          setBillData(null);
+          setLiveDays(1);
+
+          Alert.alert('Success', 'Payment completed successfully!');
+        } catch (error) {
+          console.error('❌ Clear error:', error);
+        }
+      } else if (paymentStatus === 'failed' || paymentStatus === 'cancelled') {
+        console.log('❌ FAIL/CANCEL - Preserving form');
+
+        // Don't clear the form, but reset payment-related states
+        setShowSummaryModal(false);
+        setPaymentLoading(false);
+        setPostPaymentLoading(false);
+
+        Alert.alert(
+          'Payment Failed',
+          'Your form data has been preserved. You can try payment again.',
+          [{ text: 'OK' }]
+        );
+      }
+
       // Clear the payment status parameter
       navigation.setParams({ paymentStatus: undefined });
     };
@@ -3634,6 +3705,40 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   text3: {
+    fontWeight: 'bold',
+    textDecorationLine: 'line-through',
+
+    marginRight: 10,
+  },
+  text2: {},
+  touchableOpacity: {
+    marginTop: 24,
+    paddingVertical: 10,
+    backgroundColor: '#00a2e8',
+    borderRadius: 6,
+    alignItems: 'center',
+  },
+  text1: { fontWeight: 'bold' },
+  view1: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 9999,
+  },
+  view: {
+
+    padding: 30,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  text: { marginTop: 15, fontSize: 16, },
+  hyphen_seperator: {
+    fontWeight: 'bold',
     fontWeight: 'bold',
     textDecorationLine: 'line-through',
 

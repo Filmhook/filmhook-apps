@@ -15,7 +15,6 @@ export const UserServices = {
       const response = await privateAPI.get(`/user/getUserByUserId?userId=${userId}`);
       return response.data;
     } catch (error) {
-      console.log(error)
       throw new Error(
         error.response?.data?.message ||
         error.message ||
@@ -45,10 +44,10 @@ export const UserServices = {
 // POST SERVICES
 // ======================
 export const HomescreenServices = {
-  getAllUsersPosts: async (pageNo, pageSize, userId) => {
+  getAllUsersPosts: async (pageNo, pageSize, userId, userCountry = "India") => {
     try {
       const response = await privateAPI.get(
-        `/user/post/getAllUsersPosts?pageNo=${pageNo}&pageSize=${pageSize}&userId=${userId}&userCountry=India`,
+        `/user/post/getAllUsersPosts?pageNo=${pageNo}&pageSize=${pageSize}&userId=${userId}&userCountry=${userCountry}`,
       );
       return response.data;
     } catch (error) {
@@ -56,7 +55,6 @@ export const HomescreenServices = {
     }
   },
   getPostsByUserId: async (userId, pageNo, pageSize) => {
-    console.log('userid', userId);
     try {
       const response = await privateAPI.get(
         `/user/post/getPostsByUserId?userId=${userId}&pageNo=${pageNo}&pageSize=${pageSize}`,
@@ -104,7 +102,6 @@ export const ReactServices = {
         likeId,
         reactionType,
       });
-      console.log('response', response);
       return response.data;
     } catch (error) {
       throw new Error(error.response?.data?.message || 'Failed to add like');
@@ -174,7 +171,6 @@ export const CommentServices = {
 // ==================
 export const ShareServices = {
   addShare: async (userId, postId) => {
-    console.log('userId, postId', userId, postId);
     try {
       const response = await privateAPI.post('/user/post/addShare', {
         userId,
@@ -241,11 +237,6 @@ export const PostManagementServices = {
       });
       return response.data;
     } catch (error) {
-      console.log(
-        'REPORT API ERROR:',
-        error.response?.status,
-        error.response?.data
-      );
       throw error;
     }
   },
@@ -285,24 +276,46 @@ export const StoryServices = {
       throw error.response?.data || error;
     }
   },
+  // Update the StoryServices method with detailed logging
   async trackStoryView({ storyId, mediaFileId, viewerId }) {
     try {
-      return await privateAPI.post(
-        `/user/stories/saveView?storyId=${storyId}&mediaFileId=${mediaFileId}&viewerId=${viewerId}`,
+      const params = {
+        storyId: storyId,
+        mediaFileId: mediaFileId, // Try this first (what backend expects)
+        viewerId: viewerId,
+      };
+
+      const response = await privateAPI.post(
+        `/user/stories/saveView`,
+        null,
+        { params }
       );
+      return response;
     } catch (error) {
-      console.log(`Error tracking view for media ${mediaFileId}:`, error.message);
+      console.error('📡 API Error Full:', {
+        url: error.config?.url,
+        params: error.config?.params,
+        status: error.response?.status,
+        data: error.response?.data
+      });
       throw error;
     }
   },
   async likeStory({ storyId, mediaFileId, viewerId, liked }) {
     try {
-      const response = await privateAPI.post(
-        `/user/stories/saveView?storyId=${storyId}&mediaFileId=${mediaFileId}&viewerId=${viewerId}&liked=${liked}`,
+      return await privateAPI.post(
+        `/user/stories/saveView`,
+        null,
+        {
+          params: {
+            storyId: storyId,
+            mediaFileId: mediaFileId,
+            viewerId: viewerId,
+            liked: liked // This is the key parameter for liking
+          }
+        }
       );
-      return response.data;
     } catch (error) {
-      console.error(`Error toggling like:`, error.message);
       throw error;
     }
   },
@@ -495,7 +508,6 @@ export const AuditionServices = {
   },
 
   saveCartAudition: async (userId, companyId, subProfessionId, count) => {
-    console.log(userId, companyId, subProfessionId, count, '+++++++++++++++');
     try {
       const response = await privateAPI.post(
         `/audition/cart?userId=${userId}&companyId=${companyId}&subProfessionId=${subProfessionId}&count=${count}`,
@@ -670,7 +682,6 @@ export const AuditionServices = {
     }
   },
   deleteUserByRole: async roleId => {
-    console.log('roleId', roleId);
     try {
       const response = await privateAPI.delete(
         `/api/companies/user?roleId=${encodeURIComponent(roleId)}`,
@@ -788,7 +799,6 @@ export const AuditionServices = {
   },
 
   saveAudition: async payload => {
-    console.log('payload');
     try {
       const response = await privateAPI.post(`/audition/saveAuditions`, payload, {
         headers: {
@@ -803,7 +813,7 @@ export const AuditionServices = {
   },
 
   deleteAuditionTeamNeed: async (teamNeedId, userId, companyId) => {
-    console.log('teamNeedId, userId, companyId', teamNeedId, userId, companyId);
+
     try {
       const response = await privateAPI.delete('/audition/deleteAuditionTeamNeed', {
         params: {
