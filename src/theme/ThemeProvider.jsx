@@ -16,7 +16,7 @@ const ThemeProvider = ({ children }) => {
       backgroundColorSecondary: "#ebebebff",
       color: '#1e1f25',
       borderColor: '#1e1f25',
-      buttonColor: '#ffffff',
+      buttonColor: '#333333',
       iconColor: '#00a2e8',
       placeholderTextColor: "rgb(63, 63, 63)"
     },
@@ -27,6 +27,7 @@ const ThemeProvider = ({ children }) => {
       borderColor: '#ffffff',
       buttonColor: '#433A3F',
       iconColor: 'white',
+      statusBar: "#414141ff"
     },
   };
 

@@ -45,12 +45,8 @@ import RenderVideo from '../../legacy/Screens/RenderVideo';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
-import {
-  CommentServices,
-  PostManagementServices,
-  ReactServices,
-  ShareServices
-} from './../../../src/hooks/services';
+
+import { CommentServices, PostManagementServices, ReactServices, ShareServices } from '../../hooks/services';
 import LongTextComponent from './../../components/LongTextComponent';
 import './../../legacy/Screens/i18n';
 import PostActions from './../home/PostActions';
@@ -878,6 +874,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         currentReview: item.adminReview,
         CurrentUserType: item.userType,
         CurrentProfile: item.userProfilePic,
+        key: `profile-${item.userId}-${Date.now()}` // Add this unique key
       });
     } catch (error) {
       ToastAndroid.show('Error fetching userId', ToastAndroid.SHORT);
@@ -1255,7 +1252,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                       setCommentText(commentToEdit.content);
                       commentInputRef?.current?.focus();
                     }
-                    setCommentActionButton(false); 
+                    setCommentActionButton(false);
                   }}
                 >
                   <Text style={styles.actionSheetText}>Edit</Text>
@@ -1386,8 +1383,8 @@ const styles = StyleSheet.create({
 
   modalContainer: {
     flex: 1,
-    justifyContent: 'flex-end', 
-    backgroundColor: 'rgba(0, 0, 0, 0.5)', 
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   commentInput: {
     position: "relative",

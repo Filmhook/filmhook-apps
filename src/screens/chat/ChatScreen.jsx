@@ -948,6 +948,8 @@ const ChatScreen = () => {
       currentReview: data?.adminReview,
       CurrentUserType: data?.userType,
       currentProfile: data?.profilePicUrl,
+      key: `profile-${data?.userId}-${Date.now()}` // Add this unique key
+
     });
   };
 
@@ -1947,7 +1949,7 @@ const styles = StyleSheet.create({
   },
   videoContainer: {
     borderRadius: 16,
-    overflow: 'hidden',  
+    overflow: 'hidden',
   },
   captionText: {
     fontSize: 14,

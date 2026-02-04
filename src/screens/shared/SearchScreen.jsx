@@ -130,6 +130,7 @@ const SearchScreen = () => {
       userName: name,
       CurrentUserType: userType,
       currentReview: adminReview,
+      key: `profile-${userId}-${Date.now()}` // Add this unique key
     });
   };
 

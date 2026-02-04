@@ -48,7 +48,7 @@ export const HomescreenServices = {
   getAllUsersPosts: async (pageNo, pageSize, userId) => {
     try {
       const response = await privateAPI.get(
-        `/user/post/getAllUsersPosts?pageNo=${pageNo}&pageSize=${pageSize}&userId=${userId}`,
+        `/user/post/getAllUsersPosts?pageNo=${pageNo}&pageSize=${pageSize}&userId=${userId}&userCountry=India`,
       );
       return response.data;
     } catch (error) {
@@ -61,7 +61,6 @@ export const HomescreenServices = {
       const response = await privateAPI.get(
         `/user/post/getPostsByUserId?userId=${userId}&pageNo=${pageNo}&pageSize=${pageSize}`,
       );
-      console.log('response=========', response.data);
       return response.data;
     } catch (error) {
       throw new Error(error.response?.data?.message || 'Failed to fetch posts');
@@ -194,8 +193,10 @@ export const ShareServices = {
 
 export const ProfileServices = {
   getProfilePicture: async userId => {
+    console.log(" login ", userId)
     try {
       const response = await privateAPI.post('/user/getProfilePic', { userId });
+      console.log("jhhjjbjjbj", response.data)
       return response.data;
     } catch (error) {
       throw new Error(error.response?.data?.message || 'Failed to get profile picture');
