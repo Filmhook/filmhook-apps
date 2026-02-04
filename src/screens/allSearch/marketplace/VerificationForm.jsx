@@ -11,10 +11,11 @@ import {
   StyleSheet
 } from 'react-native';
 import { responsiveWidth } from 'react-native-responsive-dimensions';
-import privateAPI from '../../api/privateAPI';
-import { Pressable, Text, TextInput, View } from '../../components/themed';
-import globals from '../../styles/globalStyles';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import privateAPI from '../../../api/privateAPI';
+import globals from '../../../styles/globalStyles';
+import { ThemeContext } from '../../../theme/ThemeProvider';
+
+import { Pressable, Text, TextInput, View } from '../../../components/themed';
 import { getUserId } from '../../utils/utils';
 
 const steps = [
