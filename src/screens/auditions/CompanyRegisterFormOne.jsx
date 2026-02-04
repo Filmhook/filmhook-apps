@@ -1,12 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { pick, types } from '@react-native-documents/picker';
 import { Picker } from '@react-native-picker/picker';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
 import { useRoute } from '@react-navigation/native';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import {
   Alert,
   Image,
   KeyboardAvoidingView,
+  PermissionsAndroid,
   Platform,
   ScrollView,
   StyleSheet,
@@ -159,7 +161,6 @@ export default function CompanyRegisterFormOne({ navigation }) {
 
     // Business certificate
     if (haveBusinessCertificate) {
-      // Either business certificate number or file is required
       if (!businessCertificate && !businessCertificate?.name) {
         newErrors.businessCertificate = 'Please upload your business certificate';
       }
@@ -181,7 +182,6 @@ export default function CompanyRegisterFormOne({ navigation }) {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
-
 
   async function openGallery() {
     try {
@@ -219,7 +219,6 @@ export default function CompanyRegisterFormOne({ navigation }) {
         companyType: companyType,
         gstRegistered: haveGst,
         businessCertificate: haveBusinessCertificate,
-        businessCertificateNumber: businessCertificate,
         gstNumber: gst,
         state: state,
         userId: id,
@@ -228,7 +227,6 @@ export default function CompanyRegisterFormOne({ navigation }) {
         pinCode: pinCode,
         govtVerified: route.params.isRegistered,
         govtVerificationLink: route.params.companyLink,
-        accessCode: '',
       };
 
       const formData = new FormData();
@@ -247,32 +245,32 @@ export default function CompanyRegisterFormOne({ navigation }) {
         });
       }
 
-      // // 👇 NEW: Append Company Certificate document
-      // if (companyDoc) {
-      //   formData.append('companyCertificate', {
-      //     uri: companyDoc.uri || companyDoc.path, // Handle both uri/path formats
-      //     type: companyDoc.type || 'application/pdf', // Default to PDF
-      //     name: companyDoc.name || 'company_certificate.pdf',
-      //   });
-      // }
+      // 👇 NEW: Append Company Certificate document
+      if (companyDoc) {
+        formData.append('companyCertificateFiles', {
+          uri: companyDoc.uri || companyDoc.path, // Handle both uri/path formats
+          type: companyDoc.type || 'application/pdf', // Default to PDF
+          name: companyDoc.name || 'company_certificate.pdf',
+        });
+      }
 
-      // // 👇 NEW: Append GST Certificate document (when GST is enabled)
-      // if (haveGst && gstCertificate) {
-      //   formData.append('gstCertificate', {
-      //     uri: gstCertificate.uri || gstCertificate.path,
-      //     type: gstCertificate.type || 'application/pdf',
-      //     name: gstCertificate.name || 'gst_certificate.pdf',
-      //   });
-      // }
+      // 👇 NEW: Append GST Certificate document (when GST is enabled)
+      if (haveGst && gstCertificate) {
+        formData.append('gstCertificateFiles', {
+          uri: gstCertificate.uri || gstCertificate.path,
+          type: gstCertificate.type || 'application/pdf',
+          name: gstCertificate.name || 'gst_certificate.pdf',
+        });
+      }
 
       // 👇 NEW: Append Business Certificate document (when business cert is enabled)
-      // if (haveBusinessCertificate && businessCertificate) {
-      //   formData.append('businessCertificateFile', {
-      //     uri: businessCertificate.uri || businessCertificate.path,
-      //     type: businessCertificate.type || 'application/pdf',
-      //     name: businessCertificate.name || 'business_certificate.pdf',
-      //   });
-      // }
+      if (haveBusinessCertificate && businessCertificate) {
+        formData.append('businessCertificateFiles', {
+          uri: businessCertificate.uri || businessCertificate.path,
+          type: businessCertificate.type || 'application/pdf',
+          name: businessCertificate.name || 'business_certificate.pdf',
+        });
+      }
 
       const response = await privateAPI.post('/api/companies/saveAuditionCompany', formData, {
         headers: {
@@ -289,7 +287,7 @@ export default function CompanyRegisterFormOne({ navigation }) {
         })
         : navigation.navigate('CreateAudition');
     } catch (error) {
-      ToastAndroid.show('Validation Error', ToastAndroid.LONG);
+      ToastAndroid.show('Something gone wrong while uploading your form.', ToastAndroid.LONG);
       console.log('Error uploading:', error.response?.data || error.message);
     } finally {
       setIsSubmitting(false);
@@ -297,7 +295,37 @@ export default function CompanyRegisterFormOne({ navigation }) {
   };
 
 
+  const requestStoragePermission = async () => {
+    if (Platform.OS === 'android') {
+      const androidVersion = Platform.Version;
+
+      // Android 13+ doesn't need READ_EXTERNAL_STORAGE
+      if (androidVersion >= 33) {
+        return true;
+      }
+
+      // Android 6-12 needs READ_EXTERNAL_STORAGE
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+        {
+          title: 'Storage Permission',
+          message: 'App needs access to your storage to pick documents',
+          buttonPositive: 'OK',
+        }
+      );
+      return granted === PermissionsAndroid.RESULTS.GRANTED;
+    }
+    return true;
+  };
+
+
   const pickBusinessCertificate = async () => {
+
+    const hasPermission = await requestStoragePermission();
+    if (!hasPermission) {
+      Alert.alert('Permission denied', 'Please grant storage permission');
+      return;
+    }
     try {
       const res = await pick({
         type: [types.pdf, types.images],
@@ -464,7 +492,6 @@ export default function CompanyRegisterFormOne({ navigation }) {
             </TouchableOpacity>
             {errors.companyDoc && <Text style={styles.errorText}>{errors.companyDoc}</Text>}
 
-
             <TextInput
               style={[styles.input, { backgroundColor: theme.backgroundColorSecondary },
               errors.companyName && styles.inputError]}
@@ -563,7 +590,7 @@ export default function CompanyRegisterFormOne({ navigation }) {
 
                     {gstCertificate && (
                       <TouchableOpacity onPress={removeGstCertificate}>
-                        <Text style={globals.textRed}>Remove Logo</Text>
+                        <FontAwesome name='trash' size={20} color="red" />
                       </TouchableOpacity>
                     )}
                   </View>
@@ -616,7 +643,7 @@ export default function CompanyRegisterFormOne({ navigation }) {
 
                     {businessCertificate && (
                       <TouchableOpacity onPress={removeBusinessCertificateFile}>
-                        <Text style={globals.textRed}>Remove Logo</Text>
+                        <FontAwesome name='trash' size={20} color="red" />
                       </TouchableOpacity>
                     )}
                   </View>
