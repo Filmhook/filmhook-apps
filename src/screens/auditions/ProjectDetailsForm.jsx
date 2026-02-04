@@ -24,7 +24,7 @@ import { Images } from '../../constants/assetsImports';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
-const ProjectDetailsForm = () => {
+export default ProjectDetailsForm = () => {
   const [selectedItems, setSelectedItems] = useState([]);
   const [subMovieTypes, setSubMovieTypes] = useState([]);
   const [checkbox1, setCheckbox1] = useState(false);
@@ -3126,6 +3126,13 @@ const ProjectDetailsForm = () => {
         );
       }
 
+      // Clear the payment status parameter
+      navigation.setParams({ paymentStatus: undefined });
+    };
+
+    handlePaymentStatus();
+  }, [route.params?.paymentStatus, navigation]);
+
   const fetchBillSummary = useCallback(async () => {
     console.log('fetchBillSummary clled');
     setLoading(true);
@@ -3560,8 +3567,6 @@ const ProjectDetailsForm = () => {
     </ScrollView>
   );
 };
-
-export default ProjectDetailsForm;
 
 const styles = StyleSheet.create({
   image: { width: 80, height: 80 },
