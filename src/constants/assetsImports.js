@@ -17,7 +17,7 @@ export const Images = {
   chat_bglight: require('./../assets/Fh_BG_Img_Coverse_2026_lightmode_1.png'),
   chat_bgdark: require('./../assets/Fh_BG_Img_Coverse_2026.png'),
   userprofile: require('./../assets/userprofile.png'),
-  happy: require('./../assets/happy.png'),
+  happy: require('./../assets/Fh_Emoji_Icon_2026.png'),
   sendicon3dlight: require('./../assets/Fh_Message_Sending_Icon_2026.png'),
   cameralight: require('./../assets/Fh_Followers_Homeinn_Icon_2026.png'),
   gallery: require('./../assets/Fh_Album_Icon_2026.png'),

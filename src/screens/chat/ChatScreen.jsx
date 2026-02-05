@@ -68,6 +68,7 @@ const ChatScreen = () => {
   const [processingAction, setProcessingAction] = useState(false);
   const [scrollDisabled, setScrollDisabled] = useState(false);
   const [userActionActive, setUserActionActive] = useState(false);
+  const lastMessageIdRef = React.useRef(null);
 
   const { data } = route?.params || {};
   const username = data?.userId || '';
@@ -101,10 +102,51 @@ const ChatScreen = () => {
   useEffect(() => {
     setPageNo(1);
   }, [username]);
-  const handleLoadMore = useCallback(() => {
+  const isPaginatingRef = React.useRef(false);
+  const handleLoadMore = () => {
     if (loadingMore || refreshing) return;
+
+    isPaginatingRef.current = true;
+    isAtBottomRef.current = false;
+
     setPageNo(prev => prev + 1);
-  }, [loadingMore, refreshing]);
+  };
+
+  useEffect(() => {
+    if (!loadingMore) {
+      isPaginatingRef.current = false;
+    }
+  }, [loadingMore]);
+
+  const canRefreshRef = React.useRef(true);
+
+  const handleScroll = (e) => {
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+
+    const isAtBottom =
+      contentOffset.y + layoutMeasurement.height >= contentSize.height - 10;
+
+    isAtBottomRef.current = isAtBottom;
+  };
+
+  useEffect(() => {
+    if (!chatMessageStatus.length) return;
+
+    const lastMsg = chatMessageStatus[chatMessageStatus.length - 1];
+    const lastMsgId = lastMsg.chatId;
+
+    // 🚫 Same message → don't scroll
+    if (lastMessageIdRef.current === lastMsgId) return;
+
+    lastMessageIdRef.current = lastMsgId;
+
+    // ✅ SCROLL ONLY HERE
+    if (isAtBottomRef.current && !isPaginatingRef.current) {
+      requestAnimationFrame(() => {
+        listRef.current?.scrollToEnd({ animated: true });
+      });
+    }
+  }, [chatMessageStatus]);
 
   const getAllMessages = useCallback(async (isLoadMore = false) => {
     try {
@@ -116,21 +158,22 @@ const ChatScreen = () => {
       });
 
       setChatMessageStatus(prev => {
-        const combined = isLoadMore
-          ? [...prev, ...newMessages]
-          : newMessages;
-        const unique = Array.from(
-          new Map(combined.map(item => [item.chatId, item])).values()
-        );
+        if (isLoadMore) {
+          // pagination → append older messages at END
+          return [...prev, ...newMessages];
+        }
 
-        return unique;
+        // refresh / initial load → replace
+        return newMessages;
       });
+
 
     } catch (error) {
       console.log("getAllMessages error:", error);
     } finally {
       setRefreshing(false);
       setLoadingMore(false);
+      canRefreshRef.current = true;
     }
   }, [username, pageNo, pageSize]);
 
@@ -145,7 +188,7 @@ const ChatScreen = () => {
       setChatMessageStatus(prev => {
         const filteredPrev = prev.filter(msg => !msg.isSending);
 
-        const merged = [...latestMessages, ...filteredPrev];
+        const merged = [...filteredPrev, ...latestMessages];
 
         const unique = Array.from(
           new Map(merged.map(item => [
@@ -208,15 +251,15 @@ const ChatScreen = () => {
         chatReceiverId: username,
         message: content,
         chatCreatedOn: new Date().toISOString(),
+        userAccountName: "You",
 
         chatFiles: selectedMedia
-          ? [
-            {
-              filePath: selectedMedia.uri,
-              fileType: selectedMedia.type.includes('video') ? '.mp4' : '.jpg',
-              fileName: selectedMedia.name,
-            },
-          ]
+          ? [{
+            filePath: selectedMedia.uri,
+            fileType: selectedMedia.type.startsWith('video')
+              ? '.mp4'
+              : '.jpg',
+          }]
           : [],
 
         replyToMessage: replyingTo || null,
@@ -226,7 +269,7 @@ const ChatScreen = () => {
       };
 
       // 🔹 IMMEDIATE UI UPDATE (FAST)
-      setChatMessageStatus(prev => [newMessage, ...prev]);
+      setChatMessageStatus(prev => [...prev, newMessage]);
 
       // 🔹 RESET UI INPUTS
       setContent('');
@@ -458,6 +501,8 @@ const ChatScreen = () => {
   const [actionModalVisible, setActionModalVisible] = useState(false);
   const [longPressedMessage, setLongPressedMessage] = useState(null);
   const [modalType, setModalType] = useState(null);
+  const listRef = React.useRef(null);
+  const isAtBottomRef = React.useRef(true);
   const toggleMessageSelection = (item) => {
     setSelectedMessages((prev) => {
       const isSelected = prev.some((msg) => msg.chatId === item.chatId);
@@ -1055,12 +1100,17 @@ const ChatScreen = () => {
     setSelectedMessages([]);
   };
 
-  const groupedMessages = chatMessageStatus.reduce((acc, item) => {
-    const date = formatDate(item.chatCreatedOn);
-    if (!acc[date]) acc[date] = [];
-    acc[date].push(item);
-    return acc;
-  }, {});
+  const groupedMessages = useMemo(() => {
+    return chatMessageStatus.reduce((acc, item) => {
+      // REAL date key (sortable)
+      const dateKey = moment(item.chatCreatedOn).format('YYYY-MM-DD');
+
+      if (!acc[dateKey]) acc[dateKey] = [];
+      acc[dateKey].push(item);
+
+      return acc;
+    }, {});
+  }, [chatMessageStatus]);
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -1074,23 +1124,24 @@ const ChatScreen = () => {
   const flatListData = useMemo(() => {
     const items = [];
 
-    const sortedDates = Object.keys(groupedMessages)
-      .sort((a, b) => new Date(b) - new Date(a)); // 🔥 newest first
+    const sortedDates = Object.keys(groupedMessages).sort(
+      (a, b) => new Date(a) - new Date(b)
+    );
 
-    sortedDates.forEach(date => {
-      // 🔹 DATE HEADER
+    sortedDates.forEach(dateKey => {
+      // ✅ DATE FIRST
       items.push({
         type: 'date',
-        id: `date-${date}`,
-        date,
+        id: `date-${dateKey}`,
+        date: formatDate(dateKey),
       });
 
-      // 🔹 MESSAGES (newest → oldest)
-      const msgs = [...groupedMessages[date]].sort(
-        (a, b) => new Date(b.chatCreatedOn) - new Date(a.chatCreatedOn)
+      // ✅ THEN messages
+      const sortedMessages = [...groupedMessages[dateKey]].sort(
+        (a, b) => new Date(a.chatCreatedOn) - new Date(b.chatCreatedOn)
       );
 
-      msgs.forEach(msg => {
+      sortedMessages.forEach(msg => {
         items.push({
           type: 'message',
           ...msg,
@@ -1100,6 +1151,12 @@ const ChatScreen = () => {
 
     return items;
   }, [groupedMessages]);
+
+  useEffect(() => {
+    console.log(
+      flatListData.map(i => (i.type === 'date' ? i.date : i.chatId))
+    );
+  }, [flatListData]);
 
   const renderStoryReply = (item) => {
     if (item.replyType !== "story") return null;
@@ -1133,6 +1190,18 @@ const ChatScreen = () => {
 
     const isSelected = isMessageSelected(item);
     const isSender = item.chatSenderId?.toString() === uid?.toString();
+    const file = item.chatFiles?.[0];
+
+    const filePath = file?.filePath?.toLowerCase() || '';
+    const fileType = file?.fileType?.toLowerCase() || '';
+
+    const isVideo =
+      fileType.includes('mp4') ||
+      fileType.includes('webm') ||
+      fileType.includes('mov') ||
+      filePath.endsWith('.mp4') ||
+      filePath.endsWith('.webm') ||
+      filePath.endsWith('.mov');
 
     return (
       <View
@@ -1194,7 +1263,7 @@ const ChatScreen = () => {
               </View>
             )}
             {item?.chatFiles?.length > 0 ? (
-              item.chatFiles[0].fileType === '.webm' ? (
+              isVideo ? (
                 <TouchableOpacity
                   onPress={() => {
                     if (selectedMessages.length > 0) {
@@ -1207,12 +1276,20 @@ const ChatScreen = () => {
                   delayLongPress={300}
                 >
                   <View style={styles.videoContainer}>
-                    <RenderVideo
-                      style={styles.media}
-                      resizeMode="cover"
-                      itemFile={item.chatFiles[0]}
-                      showMuteIcon={false}
-                    />
+                    {isVideo ? (
+                      <RenderVideo
+                        style={styles.media}
+                        resizeMode="cover"
+                        itemFile={file}
+                        showMuteIcon={false}
+                      />
+                    ) : (
+                      <Image
+                        source={{ uri: file.filePath }}
+                        style={styles.media}
+                        resizeMode="cover"
+                      />
+                    )}
                   </View>
                 </TouchableOpacity>
               ) : (
@@ -1451,24 +1528,21 @@ const ChatScreen = () => {
               ? `date-${item.date}`
               : `msg-${item.chatId}`
           }
+          ref={listRef}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
           renderItem={renderItem}
-          inverted
-          maintainVisibleContentPosition={{
-            minIndexForVisible: 1,
-            autoscrollToTopThreshold: 20,
-          }}
           initialNumToRender={20}
           maxToRenderPerBatch={20}
           windowSize={7}
           removeClippedSubviews
           updateCellsBatchingPeriod={50}
           keyboardShouldPersistTaps="handled"
-          refreshing={refreshing}
-          onRefresh={onRefresh}
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.15}
           contentContainerStyle={styles.scrollContent}
         />
+
         {replyingTo && (
           <View style={styles.replyPreview}>
             <Text style={styles.replyingToText}>
@@ -1500,7 +1574,7 @@ const ChatScreen = () => {
           <View style={styles.inputRow}>
 
             {/* Input Bubble */}
-            <View style={[styles.inputBubble,{backgroundColor: theme.inputBackgroundColor}]}>
+            <View style={[styles.inputBubble, { backgroundColor: theme.inputBackgroundColor }]}>
               <TouchableOpacity onPress={openEmojiPicker}>
                 <Image source={Images.happy} style={styles.emojiIcon} />
               </TouchableOpacity>
@@ -1777,8 +1851,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   emojiIcon: {
-    width: 24,
-    height: 24,
+    width: 40,
+    height: 40,
     marginRight: 6,
   },
   MessageInput: {
