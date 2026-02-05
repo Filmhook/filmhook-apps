@@ -1,7 +1,7 @@
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -28,6 +28,14 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
   const [recentPhotos, setRecentPhotos] = useState([]);
   const [isLoadingGallery, setIsLoadingGallery] = useState(true);
   const [showCameraOptions, setShowCameraOptions] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [hasMorePhotos, setHasMorePhotos] = useState(true);
+  const [endCursor, setEndCursor] = useState(null);
+  const onEndReachedCalledDuringMomentum = useRef(true); // Add this ref
+  // Add refs to track current state
+  const isLoadingMoreRef = useRef(false);
+  const hasMorePhotosRef = useRef(true);
+  const endCursorRef = useRef(null);
   const theme = useContext(ThemeContext);
 
   // Request Android gallery permissions
@@ -117,11 +125,19 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
     }
   };
 
+  const loadRecentPhotos = useCallback(async (loadMore = false) => {
+    // Prevent duplicate calls when already loading
+    if (loadMore && (isLoadingMoreRef.current || !hasMorePhotosRef.current)) {
+      return;
+    }
 
-  // Load recent photos from gallery
-  const loadRecentPhotos = useCallback(async () => {
     try {
-      setIsLoadingGallery(true);
+      if (loadMore) {
+        setIsLoadingMore(true);
+        isLoadingMoreRef.current = true;
+      } else {
+        setIsLoadingGallery(true);
+      }
 
       const hasGalleryPermission = await hasAndroidGalleryPermission();
       if (!hasGalleryPermission) {
@@ -133,20 +149,56 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
         first: 50,
         assetType: 'All',
         include: ['filename', 'fileSize', 'imageSize', 'playableDuration'],
+        ...(loadMore && endCursorRef.current ? { after: endCursorRef.current } : {}),
       });
 
-      setRecentPhotos(photos.edges);
+      if (loadMore) {
+        setRecentPhotos(prev => [...prev, ...photos.edges]);
+      } else {
+        setRecentPhotos(photos.edges);
+      }
+
+      setEndCursor(photos.page_info.end_cursor);
+      endCursorRef.current = photos.page_info.end_cursor;
+
+      setHasMorePhotos(photos.page_info.has_next_page);
+      hasMorePhotosRef.current = photos.page_info.has_next_page;
     } catch (error) {
       console.error('Error loading photos:', error);
       ToastAndroid.show('Failed to load gallery', ToastAndroid.SHORT);
     } finally {
       setIsLoadingGallery(false);
+      setIsLoadingMore(false);
+      isLoadingMoreRef.current = false;
     }
   }, []);
 
+  // Add this function to handle reaching the end
+  const handleLoadMore = () => {
+    if (!onEndReachedCalledDuringMomentum.current && !isLoadingMoreRef.current && hasMorePhotosRef.current) {
+      loadRecentPhotos(true);
+      onEndReachedCalledDuringMomentum.current = true;
+    }
+  };
+
+
+  // Add this to reset the flag when scrolling begins
+  const handleMomentumScrollBegin = () => {
+    onEndReachedCalledDuringMomentum.current = false;
+  };
+
   useEffect(() => {
     if (visible) {
-      loadRecentPhotos();
+      // Reset state when modal opens
+      setRecentPhotos([]);
+      setEndCursor(null);
+      setHasMorePhotos(true);
+      endCursorRef.current = null;
+      hasMorePhotosRef.current = true;
+      isLoadingMoreRef.current = false;
+      onEndReachedCalledDuringMomentum.current = true;
+
+      loadRecentPhotos(false);
       setShowCameraOptions(false);
     }
   }, [visible, loadRecentPhotos]);
@@ -334,7 +386,19 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
             numColumns={3}
             contentContainerStyle={styles.galleryList}
             showsVerticalScrollIndicator={false}
+            onEndReached={handleLoadMore}
+            onEndReachedThreshold={0.5}
+            onMomentumScrollBegin={handleMomentumScrollBegin}
+            ListFooterComponent={
+              isLoadingMore ? (
+                <View style={styles.loadMoreContainer}>
+                  <ActivityIndicator size="small" color="#00a2e8" />
+                </View>
+              ) : null
+            }
           />
+
+
         )}
 
         {/* Camera Options Modal */}
@@ -563,6 +627,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#999',
     fontWeight: '600',
+  },
+  loadMoreContainer: {
+    padding: 20,
+    alignItems: 'center',
   },
 });
 
