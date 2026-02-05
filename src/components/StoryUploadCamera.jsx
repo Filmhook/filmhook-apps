@@ -59,9 +59,9 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
         ]).then(
           (statuses) =>
             statuses[PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES] ===
-              PermissionsAndroid.RESULTS.GRANTED &&
+            PermissionsAndroid.RESULTS.GRANTED &&
             statuses[PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO] ===
-              PermissionsAndroid.RESULTS.GRANTED,
+            PermissionsAndroid.RESULTS.GRANTED,
         );
       } else {
         return PermissionsAndroid.request(
@@ -73,11 +73,56 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
     return await getRequestPermissionPromise();
   };
 
+  // Add this function after hasAndroidGalleryPermission
+  const hasCameraPermission = async () => {
+    if (Platform.OS !== 'android') return true;
+
+    const hasPermission = await PermissionsAndroid.check(
+      PermissionsAndroid.PERMISSIONS.CAMERA
+    );
+
+    if (hasPermission) return true;
+
+    const status = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.CAMERA
+    );
+
+    return status === PermissionsAndroid.RESULTS.GRANTED;
+  };
+
+  // Update openCameraPhoto function
+  const openCameraPhoto = async () => {
+    setShowCameraOptions(false);
+
+    const hasCameraAccess = await hasCameraPermission();
+    if (!hasCameraAccess) {
+      Alert.alert('Permission Required', 'Camera permission is required to take photos');
+      return;
+    }
+
+    try {
+      const image = await ImageCropPicker.openCamera({
+        mediaType: 'photo',
+        cropping: false,
+      });
+
+      if (image) {
+        await processAndSendMedia(image);
+      }
+    } catch (error) {
+      if (!error.message?.includes('cancelled')) {
+        console.error('Camera error:', error);
+        Alert.alert('Error', 'Failed to open camera');
+      }
+    }
+  };
+
+
   // Load recent photos from gallery
   const loadRecentPhotos = useCallback(async () => {
     try {
       setIsLoadingGallery(true);
-      
+
       const hasGalleryPermission = await hasAndroidGalleryPermission();
       if (!hasGalleryPermission) {
         ToastAndroid.show('Gallery permission required', ToastAndroid.SHORT);
@@ -110,13 +155,13 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
   const processAndSendMedia = async (media) => {
     try {
       let finalUri = media.path || media.uri;
-      
+
       // If it's a content:// URI, copy it to temp directory
       if (finalUri.startsWith('content://')) {
         const extension = media.mime?.includes('video') ? 'mp4' : 'jpg';
         const fileName = `story_${Date.now()}.${extension}`;
         const destPath = `${RNFS.TemporaryDirectoryPath}${fileName}`;
-        
+
         await RNFS.copyFile(finalUri, destPath);
         finalUri = Platform.OS === 'ios' ? destPath : `file://${destPath}`;
       } else if (!finalUri.startsWith('file://')) {
@@ -137,36 +182,24 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
     }
   };
 
-  // Open camera for photo
-  const openCameraPhoto = async () => {
-    setShowCameraOptions(false);
-    try {
-      const image = await ImageCropPicker.openCamera({
-        mediaType: 'photo',
-        cropping: false,
-      });
 
-      if (image) {
-        await processAndSendMedia(image);
-      }
-    } catch (error) {
-      if (!error.message?.includes('cancelled')) {
-        console.error('Camera error:', error);
-        Alert.alert('Error', 'Failed to open camera');
-      }
-    }
-  };
 
   // Open camera for video
   const openCameraVideo = async () => {
     setShowCameraOptions(false);
+
+    const hasCameraAccess = await hasCameraPermission();
+    if (!hasCameraAccess) {
+      Alert.alert('Permission Required', 'Camera permission is required to record videos');
+      return;
+    }
+
     try {
       const video = await ImageCropPicker.openCamera({
         mediaType: 'video',
       });
 
       if (video) {
-        // Check video duration (20 seconds max)
         if (video.duration && video.duration > 20000) {
           Alert.alert(
             'Video Too Long',
@@ -190,16 +223,16 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
   const selectPhoto = async (item) => {
     const uri = item.node.image.uri;
     const isVideo = item.node.type.includes('video');
-    
+
     try {
       let finalUri = uri;
-      
+
       // If it's a content:// URI, copy it to temp directory
       if (finalUri.startsWith('content://')) {
         const extension = isVideo ? 'mp4' : 'jpg';
         const fileName = `story_${Date.now()}.${extension}`;
         const destPath = `${RNFS.TemporaryDirectoryPath}${fileName}`;
-        
+
         await RNFS.copyFile(finalUri, destPath);
         finalUri = Platform.OS === 'ios' ? destPath : `file://${destPath}`;
       }
@@ -240,7 +273,7 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
     if (!photo) return null;
 
     const isVideo = photo.node.type.includes('video');
-    
+
     return (
       <Pressable
         style={styles.thumbnailContainer}
@@ -311,7 +344,7 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
           animationType="fade"
           onRequestClose={() => setShowCameraOptions(false)}
         >
-          <Pressable 
+          <Pressable
             style={styles.optionsOverlay}
             onPress={() => setShowCameraOptions(false)}
           >
@@ -319,7 +352,7 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
               <Text style={[styles.optionsTitle, { color: theme.color }]}>
                 Choose Camera Mode
               </Text>
-              
+
               <Pressable
                 style={styles.optionButton}
                 onPress={openCameraPhoto}
