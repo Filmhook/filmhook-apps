@@ -8,13 +8,14 @@ import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    FlatList,
-    Modal,
-    Platform,
-    StyleSheet,
-    ToastAndroid
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Modal,
+  PermissionsAndroid,
+  Platform,
+  StyleSheet,
+  ToastAndroid
 } from 'react-native';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import RNFS from 'react-native-fs';
@@ -22,9 +23,9 @@ import GetLocation from 'react-native-get-location';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { PERMISSIONS, request } from 'react-native-permissions';
 import {
-    responsiveFontSize,
-    responsiveHeight,
-    responsiveWidth,
+  responsiveFontSize,
+  responsiveHeight,
+  responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
@@ -86,9 +87,8 @@ const Postcontainer = ({ route }) => {
     return media || [];
   });
   const navigation = useNavigation();
-  const theme = useContext(ThemeContext);
-
   const handlePickImage = async (source) => {
+    await requestAppPermission();
     const result = await pickImage(source);
     if (result.success && result.assets) {
       const newMedia = result.assets.map((asset) => ({
@@ -563,6 +563,16 @@ const Postcontainer = ({ route }) => {
     fetchData();
   }, []);
 
+
+  const requestAppPermission = async () => {
+    try {
+      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA);
+    } catch (err) {
+      console.warn(err);
+    }
+  };
+
+
   const handleEditImage = async (index) => {
     const mediaItem = selectedMedia[index];
 
@@ -606,7 +616,7 @@ const Postcontainer = ({ route }) => {
     }
     const isVideo = item.type?.includes('video');
     const isCurrentlyPlaying = playingVideoIndex === index;
-  const isUpdating = !!postIdUd;
+    const isUpdating = !!postIdUd;
     return (
       <View style={styles.postImageFullView}>
         {isVideo ? (
@@ -735,7 +745,7 @@ const Postcontainer = ({ route }) => {
         <View style={styles.textInputWrapper}>
           <TextInput
             placeholder="Write something about this ..."
-             placeholderTextColor="rgb(145, 145, 145)"
+            placeholderTextColor="rgb(145, 145, 145)"
             multiline={true}
             value={description}
             onChangeText={setDescription}
@@ -778,7 +788,7 @@ const Postcontainer = ({ route }) => {
             <FontAwesome name="photo" color="#00A2E8" size={30} />
           </TouchableOpacity>
 
-            <TouchableOpacity
+          <TouchableOpacity
             onPress={() =>
               navigation.navigate('Tagpeople', {
                 currentTaggedUsers: taggedUsers,

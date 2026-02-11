@@ -1,4 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getApp } from '@react-native-firebase/app';
+import { getMessaging, getToken, onTokenRefresh, requestPermission } from '@react-native-firebase/messaging';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -34,14 +36,14 @@ import { Images } from '../../constants/assetsImports.js';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
 import { usePostStore } from '../../state/zustand/usePostStore.js';
 import { ThemeContext } from '../../theme/ThemeProvider.jsx';
-import { PostSkeletonList } from "./../../components/PostSkeletonLoader";
 import StoryUploadCamera from './../../components/StoryUploadCamera.jsx';
 import PostContainer from './PostContainer.jsx';
 import StatusPost from './statusPost.jsx';
 
-
 const { width, height } = Dimensions.get('window');
 const SEEN_STORIES_KEY = '@seen_stories';
+const app = getApp();
+const messagingInstance = getMessaging(app);
 
 const getSeenStories = async () => {
   try {
@@ -52,7 +54,6 @@ const getSeenStories = async () => {
     return {};
   }
 };
-
 
 const hasUserSeenAllStories = (stories, currentUserId) => {
   if (!stories || stories.length === 0) return true;
@@ -109,6 +110,52 @@ const StoryItem = ({ story, onPress, onAddPress, isOwner, currentUserId }) => {
       onAddPress();
     }
   };
+
+  const requestNotificationPermission = async () => {
+    try {
+      if (Platform.OS === 'android' && Platform.Version >= 33) {
+        const result = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
+        );
+
+        console.log('🔔 Notification permission:', result);
+      }
+    } catch (error) {
+      console.warn('Notification permission error:', error);
+    }
+  };
+
+  useEffect(() => {
+    requestNotificationPermission();
+    requestFCMPermission();
+  }, []);
+
+  const requestFCMPermission = async () => {
+    const authStatus = await requestPermission(messagingInstance);
+    console.log('FCM permission:', authStatus);
+  };
+
+  useEffect(() => {
+    const initFCM = async () => {
+      try {
+        // 1️⃣ Get token
+        const token = await getToken(messagingInstance);
+        console.log('🔥 FCM TOKEN:', token);
+      } catch (error) {
+        console.error('❌ Error getting FCM token:', error);
+      }
+    };
+
+    initFCM();
+
+    const unsubscribe = onTokenRefresh(messagingInstance, token => {
+      console.log('🔄 FCM TOKEN REFRESHED:', token);
+    });
+
+
+    return unsubscribe;
+  }, []);
+
 
   return (
     <Pressable
@@ -2069,15 +2116,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minWidth: 200,
   },
-  uploadProgressText: {
-    color: '#fff',
-    fontSize: 16,
-    marginTop: 15,
-    marginBottom: 10,
-    fontWeight: '500',
-    textAlign: 'center',
-    marginLeft: 8,
-  },
   uploadProgressBarContainer: {
     width: 180,
     height: 4,
@@ -2354,6 +2392,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
     marginLeft: 10,
+    color: '#fff',
+    marginTop: 15,
+    marginBottom: 10,
+    textAlign: 'center',
   },
   uploadProgressBarOuter: {
     height: 4,

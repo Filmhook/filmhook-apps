@@ -1,7 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import BuyRental from '../../legacy/Screens/BuyRental';
-import ProfileRoot from '../profile/ProfileRoot';
 import PayUScreen from '../allSearch/shootingLocation/PaymentScreen';
+import ProfileRoot from '../profile/ProfileRoot';
 import ImageViewScreen from './../../components/shared/ImageViewScreen';
 import ProjectByUserHomePage from './../../legacy/Screens/ProjectByUserHomePage';
 import DemoPromote from './../../screens/home/DemoPromote';
@@ -13,7 +13,6 @@ import GoLiveHost from './GoLiveHost';
 import HomePost from './HomePost';
 import LinkPost from './LinkPost';
 import PaymentHome from './PaymentHome';
-// import Postcontainer from './PostContainer';
 import Postfeedcontainor from './postfeedcontainor';
 import Postinputnew from './postinputnew';
 import PromatePhoto from './PromatePhoto';
@@ -21,7 +20,6 @@ import PromoteAgreement from './PromoteAgreement';
 import PromoteObjective from './PromoteObjective';
 import Selectyourgoal from './Selectyourgoal';
 import SocialMediaOptions from './SocialMediaOptions';
-// import TagPeople from './Tagpeople';
 import WatchLater from './WatchLater';
 
 export default function HomeRoot() {
@@ -42,26 +40,16 @@ export default function HomeRoot() {
         <Stack.Screen component={ImageViewScreen} name="ImageViewScreen" />
         <Stack.Screen component={BuyRental} name="BuyRental" />
         <Stack.Screen component={ProjectByUserHomePage} name="ProjectByUserHomePage" />
-        {/* <Stack.Screen component={TagPeople} name="Tagpeople" /> */}
         <Stack.Screen component={Selectyourgoal} name="Selectyourgoal" />
         <Stack.Screen component={ActionButton} name="Actionbutton" />
         <Stack.Screen component={SocialMediaOptions} name="SocialMediaOptions" />
         <Stack.Screen component={DemoPromote} name="DemoPromote" />
         <Stack.Screen component={PromatePhoto} name="PromatePhoto" />
-        <Stack.Screen
-          name="PaymentHome"
-          component={PaymentHome}
-          options={{ title: 'PayU Integration' }}
-        />
-        <Stack.Screen
-          name="PayUScreen"
-          component={PayUScreen}
-          options={{ title: 'PayU Payment' }}
-        />
+        <Stack.Screen name="PaymentHome" component={PaymentHome} options={{ title: 'PayU Integration' }} />
+        <Stack.Screen name="PayUScreen" component={PayUScreen} options={{ title: 'PayU Payment' }}/>
         <Stack.Screen name="PromoteAgreement" component={PromoteAgreement} />
         <Stack.Screen name="PromoteObjective" component={PromoteObjective} />
         <Stack.Screen name="CreateLinkPost" component={CreateLinkPost} />
-        {/* <Stack.Screen name="PostHander" component={Postcontainer} /> */}
       </Stack.Navigator>
     </>
   );
