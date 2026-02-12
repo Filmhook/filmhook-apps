@@ -45,10 +45,10 @@ export const UserServices = {
 // POST SERVICES
 // ======================
 export const HomescreenServices = {
-  getAllUsersPosts: async (pageNo, pageSize, userId) => {
+  getAllUsersPosts: async (pageNo, pageSize, userId, userCountry) => {
     try {
       const response = await privateAPI.get(
-        `/user/post/getAllUsersPosts?pageNo=${pageNo}&pageSize=${pageSize}&userId=${userId}`,
+        `/user/post/getAllUsersPosts?pageNo=${pageNo}&pageSize=${pageSize}&userId=${userId}&userCountry=${userCountry}`,
       );
       return response.data;
     } catch (error) {

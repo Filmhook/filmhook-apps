@@ -1,22 +1,19 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   Alert,
   Modal,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
   TouchableWithoutFeedback,
-  View,
 } from 'react-native';
 import { SkeletonList } from '../../../src/components/SkeletonLoader';
 import { AuditionServices } from '../../../src/hooks/services';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
-import { SafeAreaProvider } from '../../components/themed';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const AuditionStatus = () => {
   const [projects, setProjects] = useState([]);
@@ -31,6 +28,7 @@ const AuditionStatus = () => {
   const [professionFormData, setProfessionFormData] = useState({});
   const [currentEditingProject, setCurrentEditingProject] = useState(null);
   const [currentEditingProfession, setCurrentEditingProfession] = useState(null);
+  const { color } = useContext(ThemeContext);
 
   const route = useRoute();
   const navigation = useNavigation(); // Added navigation
@@ -51,7 +49,7 @@ const AuditionStatus = () => {
       }
     };
     fetchPosts();
-  }, []);
+  }, [id]);
 
   const toggleProject = projectId => {
     setExpandedProjects(prevExpanded => {
@@ -340,7 +338,7 @@ const AuditionStatus = () => {
           onChangeText={setSearchText}
         />
         <TouchableOpacity style={styles.filterButton} onPress={() => setFilterVisible(true)}>
-          <MaterialIcons name="filter-list" size={28} color="#333" />
+          <MaterialIcons name="filter-list" size={28} color={color} />
         </TouchableOpacity>
       </View>
 
@@ -363,34 +361,36 @@ const AuditionStatus = () => {
               const isPaymentSuccessful = project.paymentStatus === 'SUCCESS';
 
               return (
-                <View key={project.id}>
+                <View key={project.id} style={{ marginTop: 10 }}>
                   {/* Project Header */}
                   <TouchableOpacity
                     style={styles.headerCard}
                     onPress={() => toggleProject(project.id)}
                     activeOpacity={0.8}
                   >
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.projectTitle}>{project.projectTitle}</Text>
-                      <Text style={styles.projectDescription}>{project.projectDescription}</Text>
-                      <Text
-                        style={[
-                          styles.paymentStatus,
-                          project.paymentStatus === 'SUCCESS'
-                            ? { color: 'green' }
-                            : project.paymentStatus === 'FAILED'
-                            ? { color: 'red' }
-                            : { color: 'orange' },
-                        ]}
-                      >
-                        Status: {project.paymentStatus}
-                      </Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                      <View style={{ flexDirection: 'column' }}>
+                        <Text style={styles.projectTitle}>{project.projectTitle}</Text>
+                        <Text style={styles.projectDescription}>{project.projectDescription}</Text>
+                        <Text
+                          style={[
+                            styles.paymentStatus,
+                            project.paymentStatus === 'SUCCESS'
+                              ? { color: 'green' }
+                              : project.paymentStatus === 'FAILED'
+                                ? { color: 'red' }
+                                : { color: 'orange' },
+                          ]}
+                        >
+                          Status: {project.paymentStatus}
+                        </Text>
+                      </View>
+                      <MaterialIcons
+                        name={isExpanded ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
+                        size={28}
+                        color={color}
+                      />
                     </View>
-                    <MaterialIcons
-                      name={isExpanded ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
-                      size={28}
-                      color="#444"
-                    />
                   </TouchableOpacity>
 
                   {/* Expanded Section */}
@@ -398,7 +398,7 @@ const AuditionStatus = () => {
                     <View style={styles.expandedContent}>
                       {/* Project-level Editable Fields - Only show if payment is not successful */}
                       {!isPaymentSuccessful && (
-                        <View style={[styles.professionCard, { backgroundColor: '#f8f9fa' }]}>
+                        <View style={styles.professionCard}>
                           <Text style={styles.sectionTitle}>Project Information</Text>
 
                           <View style={styles.row}>
@@ -426,7 +426,7 @@ const AuditionStatus = () => {
                           <View style={styles.row}>
                             <Text style={styles.label}>Project Description</Text>
                             <TextInput
-                              style={[styles.input, { height: 80, textAlignVertical: 'top' }]}
+                              style={styles.input2}
                               placeholder="Project Description"
                               placeholderTextColor={'black'}
                               multiline
@@ -596,8 +596,8 @@ const AuditionStatus = () => {
                                     <Text style={styles.label}>Description</Text>
                                     <TextInput
                                       style={[
-                                        styles.input,
-                                        { height: 60, textAlignVertical: 'top' },
+                                        styles.input1,
+                                        {},
                                       ]}
                                       placeholder="Roles & Responsibilities"
                                       placeholderTextColor={'black'}
@@ -716,13 +716,13 @@ const AuditionStatus = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8f9fa' },
+  container: { flex: 1 },
   scrollView: { flex: 1, paddingHorizontal: 16 },
   searchFilterRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    marginTop: 10,
+    paddingTop: 10,
   },
   searchInput: {
     flex: 1,
@@ -735,29 +735,36 @@ const styles = StyleSheet.create({
   },
   filterButton: { marginLeft: 12, padding: 6 },
   headerCard: {
-    backgroundColor: '#fff',
+    // backgroundColor: '#fff',
     borderRadius: 12,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 16,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.23,
+    shadowRadius: 2.62,
+
     elevation: 4,
-    top: 10,
   },
-  projectTitle: { fontSize: 20, fontWeight: '700', color: '#222', marginBottom: 6 },
+  projectTitle: { fontSize: 20, fontWeight: '700' },
   projectDescription: { fontSize: 15, color: '#666', fontWeight: '400' },
   expandedContent: { paddingBottom: 20 },
   professionCard: {
-    backgroundColor: '#fff',
+    // backgroundColor: '#fff',
     borderRadius: 12,
     padding: 20,
     marginBottom: 16,
     elevation: 3,
   },
-  sectionTitle: { fontSize: 18, fontWeight: '600', color: '#333', marginBottom: 12 },
+  sectionTitle: { fontSize: 18, fontWeight: '600', marginBottom: 12 },
   professionInfo: { marginBottom: 16 },
-  professionLabel: { fontSize: 16, color: '#333', marginBottom: 4, fontWeight: '500' },
+  professionLabel: { fontSize: 16, marginBottom: 4, fontWeight: '500' },
   editingFields: { marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#f0f0f0' },
   actionButtons: {
     flexDirection: 'row',
@@ -811,7 +818,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '500',
-    color: '#333',
     paddingRight: 10,
   },
   input: {
@@ -821,7 +827,27 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    color: 'black',
+    // color: 'black',
+  },
+  input1: {
+    flex: 2,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    height: 60,
+    textAlignVertical: 'top'
+  },
+  input2: {
+    flex: 2,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    height: 80,
+    textAlignVertical: 'top'
   },
   modalContent: {
     position: 'absolute',
@@ -835,7 +861,7 @@ const styles = StyleSheet.create({
   },
   modalOption: { paddingVertical: 12, paddingHorizontal: 16 },
   modalOptionText: { fontSize: 16, color: '#333' },
-  paymentStatus: { fontSize: 16, fontWeight: '500', marginBottom: 4 },
+  paymentStatus: { fontSize: 16, fontWeight: '500' },
 });
 
 export default AuditionStatus;

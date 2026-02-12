@@ -43,20 +43,24 @@ privateAPI.interceptors.request.use(
 
 // REFRESH TOKEN FUNCTION
 const refreshToken = async () => {
-  const refresh = await AsyncStorage.getItem('token');
+  const sessionToken = await AsyncStorage.getItem('token');
 
-  // ✅ If refresh token missing → skip completely
-  if (!refresh) {
-    console.log('No refresh token → user logged out');
+  if (!sessionToken) {
+    console.log('No session token → user logged out');
     await AsyncStorage.removeItem('jwt');
     await AsyncStorage.removeItem('token');
     return null;
   }
 
   try {
-    const response = await privateAPI.post('user/refreshToken', {
-      token: refresh,
-    });
+    const response = await privateAPI.post(
+      '/user/refresh-jwt', null,
+      {
+        headers: {
+          sessionToken: sessionToken,
+        },
+      }
+    );
 
     return response.data.jwt;
   } catch (err) {
