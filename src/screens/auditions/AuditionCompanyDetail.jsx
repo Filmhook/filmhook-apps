@@ -27,7 +27,11 @@ const AuditionCompanyDetail = () => {
       const res = await AuditionServices.auditionLogin();
       console.log("API Response:", res);
 
-      const companyList = res?.data || [];
+      const companyList = Array.isArray(res?.data)
+        ? res.data
+        : Array.isArray(res?.data?.data)
+          ? res.data.data
+          : [];
 
       setData(companyList);
 

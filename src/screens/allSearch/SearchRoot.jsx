@@ -49,6 +49,7 @@ import BusinessForm_Sh from './shootingLocation/BusinessForm_Sh';
 import FavoriteDetails from './shootingLocation/FavoriteDetails';
 import PaymentScreen from './shootingLocation/PaymentScreen';
 import LocationInfoForm from './shootingLocation/shootinglocationoutdoorpost';
+import { ShootingLocationList } from './shootingLocation/ShootingLocationList'
 import VerifyBankDetailsScreen from './shootingLocation/VerifyBankDetailsScreen';
 import AnimalSingleSelectList from './marketplace/AnimalSingleSelectList';
 import BusinessFormformarket from './marketplace/BusinessFormformarket';
@@ -102,6 +103,7 @@ export default function SearchRoot() {
       <Stack.Screen name="AgreeToMarket" component={AgreeToMarket} />
       <Stack.Screen name="MarketPlaceCatagory" component={MarketPlaceCatagory} />
       <Stack.Screen name="MarketPlaceSubCategory" component={MarketPlaceSubCategory} />
+      <Stack.Screen name="ShootingLocationList" component={ShootingLocationList} />
       <Stack.Screen name="VerifyBankDetailsScreen" component={VerifyBankDetailsScreen} />
       <Stack.Screen name="Chatbot" component={Chatbot} />
       <Stack.Screen name="PropertyDetails" component={PropertyDetails} />

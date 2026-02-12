@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
         fontSize: responsiveFontSize(2.2),
         fontWeight: 'bold',
         marginBottom: responsiveHeight(2),
-        color: 'black',
+        // color: 'black',
     },
 });
 

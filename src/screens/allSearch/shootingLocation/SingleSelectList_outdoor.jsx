@@ -1,8 +1,9 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 import privateAPI from '../../../api/privateAPI';
 import { ThemeContext } from '../../../theme/ThemeProvider';
+import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
 
 const SingleSelectList_outdoor = () => {
   const [selectedOption, setSelectedOption] = useState(null); // will hold full object: { id, name }
@@ -12,7 +13,7 @@ const SingleSelectList_outdoor = () => {
   const { backgroundColor } = useContext(ThemeContext);
   const route = useRoute();
   const { selectedTypeId } = route.params;
-  console.log("selectedTypeId_out", selectedTypeId)
+
 
   useEffect(() => {
     const fetchOptions = async () => {
@@ -31,26 +32,24 @@ const SingleSelectList_outdoor = () => {
     };
 
     fetchOptions();
-  }, []);
+  });
 
   return (
-    <View style={{ flex: 1, padding: 20, backgroundColor }}>
+    <View style={[styles.wrapper, backgroundColor]}>
       {loading ? (
         <ActivityIndicator size="large" color="#007bff" />
       ) : (
-        <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
+        <ScrollView contentContainerStyle={styles.paadingBox}>
           {options.map((option) => (
             <TouchableOpacity
               key={option.id}
               onPress={() => setSelectedOption(option)}
               style={[
                 styles.optionCard,
-                {
-                  backgroundColor: selectedOption?.id === option.id ? '#00A2E8' : '#fff',
-                }
+                selectedOption?.id === option.id && styles.optionCardVisible
               ]}
             >
-              <Text style={{ fontStyle:"normal",fontWeight:"bold", fontSize: 18, color: selectedOption?.id === option.id ? 'white' : 'black' }}>
+              <Text style={[styles.optionName, selectedOption?.id === option.id && styles.optionName2]}>
                 {option.name}
               </Text>
 
@@ -69,18 +68,9 @@ const SingleSelectList_outdoor = () => {
           }
         }}
         disabled={!selectedOption}
-        style={{
-          position: 'absolute',
-          bottom: 20,
-          left: 20,
-          right: 20,
-          padding: 15,
-          backgroundColor: selectedOption ? '#00A2E8' : '#cccccc',
-          borderRadius: 10,
-          alignItems: 'center',
-        }}
+        style={[styles.nextBtn, selectedOption && styles.nextBtn2]}
       >
-        <Text style={{ fontSize: 16, color: 'white' }}>Next</Text>
+        <Text style={styles.nextText}>Next</Text>
       </TouchableOpacity>
     </View>
   );
@@ -88,8 +78,24 @@ const SingleSelectList_outdoor = () => {
 
 export default SingleSelectList_outdoor;
 const styles = StyleSheet.create({
-
-
+  wrapper: {
+    flex: 1,
+    padding: 20
+  },
+  paadingBox: {
+    paddingBottom: 100
+  },
+  optionName: {
+    fontStyle: "normal",
+    fontWeight: "bold",
+    fontSize: 18,
+    color: 'black'
+  },
+  optionName2: {
+    fontStyle: "normal",
+    fontWeight: "bold",
+    fontSize: 18,
+  },
   optionCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -97,12 +103,49 @@ const styles = StyleSheet.create({
     padding: 15,
     marginVertical: 5,
     borderRadius: 10,
-    // Shadow for iOS
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 3,
-    // Elevation for Android
     elevation: 3,
+    backgroundColor: '#fff'
+  },
+  optionCardVisible: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 15,
+    marginVertical: 5,
+    borderRadius: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 3,
+    backgroundColor: '#00A2E8'
+  },
+  nextText: {
+    fontSize: 16,
+    color: 'white'
+  },
+  nextBtn: {
+    position: 'absolute',
+    bottom: 20,
+    left: 20,
+    right: 20,
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    backgroundColor: '#cccccc'
+  },
+  nextBtn2: {
+    position: 'absolute',
+    bottom: 20,
+    left: 20,
+    right: 20,
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    backgroundColor: '#00A2E8'
   },
 });

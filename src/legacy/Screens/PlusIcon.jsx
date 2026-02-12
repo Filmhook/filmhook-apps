@@ -34,34 +34,34 @@ const PlusIcon = () => {
     []
   );
 
-  // const handlePress = (item) => {
-  //   setModalVisible(false);
-  //   navigation.navigate(item.title);
-  // };
+  const handlePress = (item) => {
+    setModalVisible(false);
+    navigation.navigate(item.title);
+  };
 
-  // const renderItem = ({ item, index }) => {
-  //   const isProfile = item.isProfile;
+  const renderItem = ({ item, index }) => {
+    const isProfile = item.isProfile;
 
-  //   return (
-  //     <>
-  //       <TouchableOpacity
-  //         style={[
-  //           styles.button,
-  //           isProfile && styles.profileButton,
-  //           { backgroundColor },
-  //         ]}
-  //         onPress={() => handlePress(item)}
-  //       >
-  //         <View style={styles.menuItemContent}>
-  //           <Image source={item.icon} style={styles.iconImg} />
-  //           <Text style={styles.text}>{item.title}</Text>
-  //           <Feather name="chevron-right" size={22} color={color} />
-  //         </View>
+    return (
+      <>
+        <TouchableOpacity
+          style={[
+            styles.button,
+            isProfile && styles.profileButton,
+            { backgroundColor },
+          ]}
+          onPress={() => handlePress(item)}
+        >
+          <View style={styles.menuItemContent}>
+            <Image source={item.icon} style={styles.iconImg} />
+            <Text style={styles.text}>{item.title}</Text>
+            <Feather name="chevron-right" size={22} color={color} />
+          </View>
 
-  //       </TouchableOpacity>
-  //     </>
-  //   );
-  // };
+        </TouchableOpacity>
+      </>
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -221,13 +221,13 @@ const styles = StyleSheet.create({
     marginLeft: 'auto'
   },
 
-  // profileButton: {
-  //   width: 150,
-  //   height: 150,
-  //   borderRadius: 100,
-  //   alignSelf: "center",
-  //   alignItems: "center",
-  //   justifyContent: "center",
-  //   marginBottom: 20,
-  // },
+  profileButton: {
+    width: 150,
+    height: 150,
+    borderRadius: 100,
+    alignSelf: "center",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
+  },
 });

@@ -541,7 +541,7 @@ export const AuditionServices = {
   auditionLogin: async () => {
     try {
       const response = await privateAPI.post(`/api/companies/AuditionLogin`);
-      return response.data; // this is already an array of companies
+      return response.data; 
     } catch (error) {
       console.error('Error in auditionLogin:', error.response?.data || error.message);
       throw error;

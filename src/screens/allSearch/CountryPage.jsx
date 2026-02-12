@@ -1,5 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -12,7 +12,6 @@ import {
 } from 'react-native-responsive-dimensions';
 import { Images } from '../../constants/assetsImports';
 import privateAPI from '../../api/privateAPI';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import Feather from '@react-native-vector-icons/feather';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
@@ -40,7 +39,6 @@ const CountryPage = ({ navigation }) => {
   const [selectedItems, setSelectedItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const { backgroundColor } = useContext(ThemeContext);
   const fetchData = async () => {
     try {
       const response = await privateAPI.get('masterData/getAllCountry');
@@ -86,7 +84,7 @@ const CountryPage = ({ navigation }) => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
       <View
         style={styles.mainContainer}
       >
@@ -151,6 +149,7 @@ const CountryPage = ({ navigation }) => {
 const styles = StyleSheet.create({
   mainContainer: {
     flexDirection: 'row',
+    width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
     columnGap: responsiveWidth(2.5),
@@ -159,34 +158,33 @@ const styles = StyleSheet.create({
   box: {
     width: '100%',
     alignSelf: 'stretch',
-    marginVertical: 3
+    marginVertical: 3,
   },
   container: {
     flex: 1,
     width: '100%',
     alignItems: 'center',
     marginTop: '1%',
-    paddingHorizontal: 20,
+    // paddingHorizontal: 20,
   },
-  flatList: { width: '100%' },
+  flatList: { width: '100%', paddingHorizontal: responsiveWidth(3) },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     width: '64%',
     height: responsiveHeight(5),
     borderRadius: responsiveWidth(3),
-    paddingHorizontal: responsiveWidth(2),
-
+    paddingHorizontal: responsiveWidth(1),
     backgroundColor: 'lightgray',
     justifyContent: 'center',
   },
   searchText: {
     flex: 1,
     height: '100%',
-    color: 'black',
     fontSize: responsiveFontSize(2),
     paddingHorizontal: responsiveWidth(2),
     textAlign: 'center',
+    color: 'black'
   },
   icon: {
     marginLeft: responsiveWidth(2),
@@ -199,7 +197,6 @@ const styles = StyleSheet.create({
     borderRadius: 7,
     paddingHorizontal: 10,
     borderColor: '#ddd',
-    backgroundColor: '#fff',
     shadowColor: '#aaa',
     shadowOpacity: 0.3,
     shadowOffset: { width: 0, height: 2 },
@@ -209,7 +206,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: responsiveFontSize(2.3),
     fontWeight: 'bold',
-    color: 'black',
     marginLeft: responsiveWidth(6),
   },
   countryImage: {

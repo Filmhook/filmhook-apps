@@ -23,7 +23,7 @@ import { ThemeContext } from '../../../theme/ThemeProvider';
 //   "Done"
 // ];
 
-const STEP_WIDTH = 100;
+// const STEP_WIDTH = 100;
 // const StepItem = ({ label, index, isCurrent, isFinished, isLast }) => {
 //   return (
 //     <TouchableOpacity style={styles.stepItem} >

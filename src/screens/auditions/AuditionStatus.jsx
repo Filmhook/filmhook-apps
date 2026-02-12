@@ -11,9 +11,16 @@ import { SkeletonList } from '../../../src/components/SkeletonLoader';
 import { AuditionServices } from '../../../src/hooks/services';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
+<<<<<<< Updated upstream
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeContext } from '../../theme/ThemeProvider';
+=======
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { ThemeContext } from '../../theme/ThemeProvider';
+// import { SafeAreaProvider } from '../../components/themed';
+>>>>>>> Stashed changes
 
 const AuditionStatus = () => {
   const [projects, setProjects] = useState([]);
@@ -34,6 +41,7 @@ const AuditionStatus = () => {
   const navigation = useNavigation(); // Added navigation
   const { id } = route.params;
   const [isLoading, setIsLoading] = useState(false);
+  const { backgroundColor } = useContext(ThemeContext); 
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -327,7 +335,7 @@ const AuditionStatus = () => {
   }
 
   return (
-    <SafeAreaProvider style={styles.container}>
+    <SafeAreaProvider style={[styles.container, { backgroundColor }]}>
       {/* Top Search + Filter */}
       <View style={styles.searchFilterRow}>
         <TextInput
@@ -338,7 +346,11 @@ const AuditionStatus = () => {
           onChangeText={setSearchText}
         />
         <TouchableOpacity style={styles.filterButton} onPress={() => setFilterVisible(true)}>
+<<<<<<< Updated upstream
           <MaterialIcons name="filter-list" size={28} color={color} />
+=======
+          <MaterialIcons name="filter-list" size={28} color="#808080" />
+>>>>>>> Stashed changes
         </TouchableOpacity>
       </View>
 
@@ -368,6 +380,7 @@ const AuditionStatus = () => {
                     onPress={() => toggleProject(project.id)}
                     activeOpacity={0.8}
                   >
+<<<<<<< Updated upstream
                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                       <View style={{ flexDirection: 'column' }}>
                         <Text style={styles.projectTitle}>{project.projectTitle}</Text>
@@ -390,6 +403,23 @@ const AuditionStatus = () => {
                         size={28}
                         color={color}
                       />
+=======
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.projectTitle}>{project.projectTitle}</Text>
+                      <Text style={styles.projectDescription}>{project.projectDescription}</Text>
+                      <Text
+                        style={[
+                          styles.paymentStatus,
+                          project.paymentStatus === 'SUCCESS'
+                            ? { color: 'green' }
+                            : project.paymentStatus === 'FAILED'
+                              ? { color: 'red' }
+                              : { color: 'orange' },
+                        ]}
+                      >
+                        Status: {project.paymentStatus}
+                      </Text>
+>>>>>>> Stashed changes
                     </View>
                   </TouchableOpacity>
 
@@ -716,7 +746,11 @@ const AuditionStatus = () => {
 };
 
 const styles = StyleSheet.create({
+<<<<<<< Updated upstream
   container: { flex: 1 },
+=======
+  container: { flex: 1, },
+>>>>>>> Stashed changes
   scrollView: { flex: 1, paddingHorizontal: 16 },
   searchFilterRow: {
     flexDirection: 'row',
@@ -853,7 +887,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 70,
     right: 20,
-    backgroundColor: '#fff',
+    // backgroundColor: '#fff',
     borderRadius: 8,
     paddingVertical: 10,
     width: 150,

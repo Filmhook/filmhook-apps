@@ -1,10 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+// import { Camera, useCameraDevice, useCameraPermission, useMicrophonePermission } from 'react-native-vision-camera';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 // import { Camera, useCameraDevice } from 'react-native-vision-camera';
 
@@ -20,7 +21,6 @@ const VideoVerificationScreen = ({ route }) => {
     const [recordSeconds, setRecordSeconds] = useState(0);
     const [showGuide, setShowGuide] = useState(false);
     const [recordState, setRecordState] = useState('idle');
-    const [savedVideoData, setSavedVideoData] = useState(null);
     const { email, password } = route?.params || {};
 
     const openGuide = () => setShowGuide(prev => !prev);
@@ -46,7 +46,6 @@ const VideoVerificationScreen = ({ route }) => {
                 console.log('Error loading form data:', e);
             }
         };
-
         loadForm();
         let interval = null;
         if (recording && !paused) {
@@ -76,46 +75,53 @@ const VideoVerificationScreen = ({ route }) => {
     const startVideoRecording = () => {
         if (!cameraRef.current) return;
 
-        setRecordSeconds(0);
-        setRecording(true);
-        setPaused(false);
-        setRecordState('recording');
-        // setSavedVideoData(null);
+        try {
 
-        cameraRef.current.startRecording({
-            onRecordingFinished: async video => {
-                setRecording(false);
-                setPaused(false);
+            setRecordSeconds(0);
+            setRecording(true);
+            setPaused(false);
+            setRecordState('recording');
+            // setSavedVideoData(null);
 
-                const data = {
-                    path: video.path,
-                    durationSec: recordSeconds,
-                };
+            cameraRef.current.startRecording({
+                onRecordingFinished: async video => {
+                    setRecording(false);
+                    setPaused(false);
+
+                    const data = {
+                        path: video.path,
+                        durationSec: recordSeconds,
+                    };
 
 
-                await AsyncStorage.setItem(
-                    'lastRecordedVideo',
-                    JSON.stringify(data),
-                );
+                    await AsyncStorage.setItem(
+                        'lastRecordedVideo',
+                        JSON.stringify(data),
+                    );
 
-                console.log('Video recorded:', data.path);
+                    console.log('Video recorded:', data.path);
 
-                setRecordState('idle');
-                navigation.navigate('RetakePage', {
-                    videoUri: data.path,
-                    userId: route.params.userId,
-                    email,
-                    password
-                });
-            },
-            onRecordingError: error => {
-                setRecording(false);
-                setPaused(false);
-                setRecordState('idle');
-                // setSavedVideoData(null);
-                console.error('record error', error);
-            },
-        });
+                    setRecordState('idle');
+                    navigation.navigate('RetakePage', {
+                        videoUri: data.path,
+                        userId: route.params.userId,
+                        email,
+                        password
+                    });
+                },
+                onRecordingError: error => {
+                    setRecording(false);
+                    setPaused(false);
+                    setRecordState('idle');
+                    // setSavedVideoData(null);
+                    console.error('record error', error);
+                },
+            });
+        } catch (e) {
+            console.error('Start recording failed:', e);
+            setRecordState('idle');
+        }
+
     };
 
 
@@ -135,6 +141,8 @@ const VideoVerificationScreen = ({ route }) => {
 
     const mm = String(Math.floor(recordSeconds / 60)).padStart(2, '0');
     const ss = String(recordSeconds % 60).padStart(2, '0');
+
+
 
     return (
         <View style={styles.mainContainer}>
@@ -246,11 +254,6 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: 'black'
     },
-    // noCameraBox: {
-    //     flex: 1,
-    //     justifyContent: 'center',
-    //     alignItems: 'center'
-    // },
     formContainer: {
         position: 'absolute',
         top: 80,
@@ -363,6 +366,9 @@ const styles = StyleSheet.create({
         fontSize: 32,
         fontWeight: 'bold',
     },
+    noCamera: {
+        color: '#fff'
+    }
 
 });
 

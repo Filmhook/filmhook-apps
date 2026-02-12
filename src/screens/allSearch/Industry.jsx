@@ -13,7 +13,6 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import Feather from '@react-native-vector-icons/feather';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
@@ -23,10 +22,8 @@ const India = ({ route }) => {
   const [selectedItems, setSelectedItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const { backgroundColor } = useContext(ThemeContext);
   const { selectedIds } = route.params;
 
-  console.log('selected ', selectedIds);
 
   const [industries, setIndustries] = useState([]);
 
@@ -37,7 +34,7 @@ const India = ({ route }) => {
   const fetchIndustries = async () => {
     try {
       const response = await privateAPI.post('user/getIndustryByCountry', {
-        countryIds: selectedIds, 
+        countryIds: selectedIds,
       });
 
       if (response.data.status === 1) {
@@ -80,7 +77,7 @@ const India = ({ route }) => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
       <View
         style={styles.searchRow}
       >
@@ -124,7 +121,7 @@ const India = ({ route }) => {
             >
               <IndustryList
                 industryName={item.industryName}
-                iconFilePath={item.iconFilePath} 
+                iconFilePath={item.iconFilePath}
                 stateCode={item.stateCode}
                 isSelected={selectedItems.some(selectedItem => selectedItem.id === item.id)}
               />
@@ -145,12 +142,6 @@ const isValidUrl = url =>
   url.trim().toLowerCase() !== 'undefined';
 
 const IndustryList = ({ industryName, iconFilePath, stateCode, isSelected }) => {
-  console.log('IndustryList props:', {
-    industryName,
-    iconFilePath,
-    stateCode,
-    isSelected,
-  });
 
   return (
     <View style={styles.inputContainer}>
@@ -191,8 +182,8 @@ const styles = StyleSheet.create({
     marginTop: responsiveHeight(1),
   },
   imageContainer: {
-    width: 30,
-    height: 30
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   searchText: {
     borderRadius: responsiveWidth(2),
@@ -218,9 +209,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'lightgray',
   },
   imageContainer1: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 30,
+    height: 30
   },
 
   box: {
@@ -233,7 +223,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: responsiveFontSize(2.3),
     fontWeight: 'bold',
-    color: 'black',
     left: responsiveWidth(6),
     width: responsiveWidth(55),
   },
@@ -246,15 +235,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     width: '100%',
-
     paddingHorizontal: 10,
     borderRadius: 7,
     paddingVertical: 3,
     justifyContent: 'space-between',
-    borderColor: '#ddd', // lighter border
-    backgroundColor: '#fff', // white background for better shadow contrast
-    // iOS shadow
-    shadowColor: '#aaa', // light gray shadow
+    borderColor: '#ddd',
+    shadowColor: '#aaa',
     shadowOpacity: 0.3,
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 3,
@@ -263,12 +249,12 @@ const styles = StyleSheet.create({
   stateText: {
     textAlign: 'center',
     fontWeight: 'bold',
-    color: 'white',
     fontSize: 11,
     backgroundColor: '#3e56c4',
     borderRadius: 15,
     bottom: 6,
     width: 30,
+    color: 'white',
     marginLeft: 7,
   },
   imgbg: {

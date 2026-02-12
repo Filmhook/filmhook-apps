@@ -1,7 +1,7 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Alert, Dimensions, FlatList, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View, } from 'react-native';
+import { Alert, Dimensions, FlatList, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
 import { Button, TextInput } from 'react-native-paper';
 import { responsiveWidth } from 'react-native-responsive-dimensions';
 import Toast from 'react-native-toast-message';
@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { nextStep, setStep } from '../../../state/redux/stepSlice';
 import { setEntireStepData } from '../../../state/redux/formSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
+import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
 const labels = [
   "Property Information",
   "Property Overview Tab",
@@ -43,7 +44,7 @@ const screenWidth = Dimensions.get('window').width;
 const STEP_WIDTH = 100;
 const VerifyBankDetailsScreen = () => {
   const navigation = useNavigation();
-  const [mobileNumber, setMobileNumber] = useState('');
+  const mobileNumber = '';
   const [accountNumber, setAccountNumber] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [confirmAccountNumber, setConfirmAccountNumber] = useState('');
@@ -70,26 +71,21 @@ const VerifyBankDetailsScreen = () => {
     return 'X'.repeat(acc.length - 4) + acc.slice(-4);
   };
 
-  const handleAccountNumberChange = (text) => {
-    // Remove any X from user input
-    const cleaned = text.replace(/X/g, '');
+  // const handleAccountNumberChange = (text) => {
+  //   const cleaned = text.replace(/X/g, '');
 
-    // If the user deletes all, reset
-    if (cleaned === '') {
-      setAccountNumber('');
-      return;
-    }
+  //   if (cleaned === '') {
+  //     setAccountNumber('');
+  //     return;
+  //   }
 
-    // If the user is typing new digit(s)
-    if (cleaned.length > accountNumber.length) {
-      // Append the last digit typed
-      const newDigit = cleaned.slice(-1);
-      setAccountNumber(accountNumber + newDigit);
-    } else {
-      // User is deleting
-      setAccountNumber(accountNumber.slice(0, -1));
-    }
-  };
+  //   if (cleaned.length > accountNumber.length) {
+  //     const newDigit = cleaned.slice(-1);
+  //     setAccountNumber(accountNumber + newDigit);
+  //   } else {
+  //     setAccountNumber(accountNumber.slice(0, -1));
+  //   }
+  // };
 
   const validate = () => {
     const newErrors = {};
@@ -291,14 +287,14 @@ const VerifyBankDetailsScreen = () => {
 
   return (
     <>
-      <View style={{ flex: 1,backgroundColor: 'white' }}>
+      <View style={styles.container2}>
         <View style={styles.headerRow}>
           <Text style={styles.headerTitle}>Shoot Locations</Text>
           <TouchableOpacity>
             <Text style={styles.headerLink}>All Search</Text>
           </TouchableOpacity>
         </View>
-        <View style={{ paddingVertical: 10,backgroundColor:"white" }}>
+        <View style={styles.flastListContainer}>
           <FlatList
             ref={flatListRef}
             horizontal
@@ -327,7 +323,7 @@ const VerifyBankDetailsScreen = () => {
           />
         </View>
         <KeyboardAvoidingView
-          style={{ flex: 1, }}
+          style={styles.keyboardView}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 10}
         >
@@ -342,14 +338,11 @@ const VerifyBankDetailsScreen = () => {
                 mode="outlined"
                 error={!!errors.beneficiaryName}
                 activeOutlineColor='#00A2E8'
-                style={{
-                  width: responsiveWidth(80),
-                  backgroundColor: 'lightgray'
-                }}
+                style={styles.textInput}
               />
               {errors.beneficiaryName && <Text style={styles.error}>{errors.beneficiaryName}</Text>}
             </View>
-       {/*
+            {/*
             <View style={styles.inputBox}>
               <TextInput
                 label="Mobile number registered with bank *"
@@ -378,10 +371,7 @@ const VerifyBankDetailsScreen = () => {
                 mode="outlined"
                 error={!!errors.accountNumber}
                 activeOutlineColor="#00A2E8"
-                style={{
-                  width: responsiveWidth(80),
-                  backgroundColor: 'lightgray',
-                }}
+                style={styles.textInput}
               />
               {errors.accountNumber && <Text style={styles.error}>{errors.accountNumber}</Text>}
             </View>
@@ -394,16 +384,13 @@ const VerifyBankDetailsScreen = () => {
                 mode="outlined"
                 error={!!errors.confirmAccountNumber}
                 activeOutlineColor='#00A2E8'
-                style={{
-                  width: responsiveWidth(80),
-                  backgroundColor: 'lightgray'
-                }}
+                style={styles.textInput}
               />
               {errors.confirmAccountNumber && <Text style={styles.error}>{errors.confirmAccountNumber}</Text>}
             </View>
 
             <View style={styles.ifscContainer}>
-              <View style={{ flex: 1 }}>
+              <View style={styles.keyboardView}>
                 <TextInput
                   label="IFSC Code *"
                   value={ifscCode}
@@ -412,10 +399,7 @@ const VerifyBankDetailsScreen = () => {
                   autoCapitalize="characters"
                   error={!!errors.ifscCode}
                   activeOutlineColor='#00A2E8'
-                  style={{
-                    width: responsiveWidth(80),
-                    backgroundColor: 'lightgray'
-                  }}
+                  style={styles.textInput}
                 />
                 {errors.ifscCode && <Text style={styles.error}>{errors.ifscCode}</Text>}
               </View>
@@ -506,8 +490,10 @@ export default VerifyBankDetailsScreen;
 const styles = StyleSheet.create({
   container: {
     padding: 20,
-    backgroundColor: '#fff',
     flexGrow: 1,
+  },
+  container2: {
+    flex: 1,
   },
   headerRow: {
     width: "100%",
@@ -515,18 +501,22 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 5,
     paddingHorizontal: 20,
-    backgroundColor: "white",
+  },
+  keyboardView: {
+    flex: 1
   },
   headerTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#555",
   },
   headerLink: {
     fontSize: 13,
     fontWeight: "600",
     color: "#00A2E8",
     paddingHorizontal: 10
+  },
+  flastListContainer: {
+    paddingVertical: 10,
   },
   header: {
     fontSize: 22,
@@ -541,6 +531,10 @@ const styles = StyleSheet.create({
   inputBox: {
     marginBottom: 15,
   },
+  textInput: {
+    width: responsiveWidth(90),
+    backgroundColor: 'transparent'
+  },
   error: {
     color: 'red',
     marginTop: 4,
@@ -550,44 +544,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
   },
-  ifscSearchButton: {
-    marginLeft: 10,
-    marginTop: 8,
-    backgroundColor: "#00A2E8"
-  },
-  bankInfoBox: {
-    backgroundColor: '#F0F4F8',
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 20,
-  },
-  bankInfoText: {
-    fontSize: 14,
-    color: '#333',
-    marginBottom: 4,
-  },
   continueButton: {
     marginTop: 10,
     paddingVertical: 8,
     backgroundColor: "#00A2E8",
     marginBottom: 50
-  },
-  ifscDetailsBox: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 15,
-    marginBottom: 20,
-    backgroundColor: '#f9f9f9',
-  },
-  ifscLabel: {
-    fontWeight: 'bold',
-    color: '#555',
-    marginTop: 10,
-  },
-  ifscValue: {
-    fontSize: 14,
-    color: '#222',
   },
   overlay: {
     flex: 1,
@@ -628,17 +589,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     color: '#111',
-  },
-  confirmBtn: {
-    backgroundColor: '#009688',
-    paddingVertical: 12,
-    borderRadius: 10,
-  },
-  confirmText: {
-    textAlign: 'center',
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
   },
   closeButton: {
     position: 'absolute',

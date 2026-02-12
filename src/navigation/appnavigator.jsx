@@ -57,7 +57,6 @@ import Pricing from '../screens/allSearch/shootingLocation/Pricing.jsx';
 import PropertyDetails from '../screens/allSearch/shootingLocation/PropertyDetails.jsx';
 import ServiceNameScreen from '../screens/allSearch/shootingLocation/ServiceNameScreen.jsx';
 import ShootingLocationPage from '../screens/allSearch/shootingLocation/ShootingLocation.jsx';
-
 import LocationInfoForm from '../screens/allSearch/shootingLocation/shootinglocationoutdoorpost.jsx';
 import ShootingLocationScreen from '../screens/allSearch/shootingLocation/ShootingLocationScreen.jsx';
 import ShootingLocationScreen_outdoor from '../screens/allSearch/shootingLocation/ShootingLocationScreen_outdoor.jsx';
@@ -206,6 +205,7 @@ import AuditionCompanyProfile from '../screens/auditions/AuditionCompanyProfile.
 import AuditionPayment from '../screens/auditions/AuditionPayment.jsx';
 import AuditionPostCard from '../screens/auditions/AuditionPostCard.jsx';
 import AuditionRoot from '../screens/auditions/AuditionRoot.jsx';
+import { ShootingLocationList } from '../screens/allSearch/shootingLocation/ShootingLocationList.jsx';
 
 const Stack = createNativeStackNavigator();
 
@@ -293,6 +293,7 @@ export default function Appnavigator() {
         <Stack.Screen name="AuditionCompanyDetail" component={AuditionCompanyDetail} />
         <Stack.Screen name="TaggedPost" component={TaggedPost} />
         <Stack.Screen name="MarketPlace" component={MarketPlace} />
+        <Stack.Screen name="ShootingLocationList" component={ShootingLocationList} />
         <Stack.Screen name="MarketPlaceRequest" component={MarketPlaceRequest} />
         <Stack.Screen name="ShootingLocationSetting" component={ShootingLocationSetting} />
         <Stack.Screen name="ShootingLocationRequest" component={ShootingLocationRequest} />

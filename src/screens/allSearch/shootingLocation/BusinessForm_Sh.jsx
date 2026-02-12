@@ -4,10 +4,7 @@ import {
   Dimensions,
   FlatList, KeyboardAvoidingView,
   Platform,
-  ScrollView,
-  StyleSheet,
-  Text, TouchableOpacity,
-  View,
+  StyleSheet
 } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import RNPickerSelect from 'react-native-picker-select';
@@ -17,6 +14,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setEntireStepData } from '../../../state/redux/formSlice';
 import { nextStep, setMaxCompletedStep, setStep } from '../../../state/redux/stepSlice'; // adjust path
 import { ThemeContext } from '../../../theme/ThemeProvider';
+import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
 const labels = [
 
   "Property Information",
@@ -392,7 +390,7 @@ const BusinessForm_Sh = () => {
         setAddress2(businessRedux.address2 || '');
         setAddress3(businessRedux.address3 || '');
       }
-    }, [businessRedux])
+    }, [businessRedux, dispatch])
   );
 
   const saveBusinessData = () => {
@@ -501,7 +499,8 @@ const BusinessForm_Sh = () => {
         />
       </View>
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+
+        style={styles.boxContainer}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 50}
       >
@@ -526,13 +525,13 @@ const BusinessForm_Sh = () => {
             />
           </View>
 
-          <Text style={[styles.label, { color: errors.selectedType ? 'red' : color }]}>Business Type *</Text>
+          <Text style={[styles.label, {color : color} , errors.selectedType && styles.errorLabel ]}>Business Type *</Text>
           <Text style={[styles.helperText, { color: color }]}>
             (You can use it to retrieve documents such as your GST Registration Certificate or Udyam Certificate to select the appropriate business type. Please note that you can only select "Corporation" if the company name ends with Pvt. Ltd., Ltd., or a similar legal suffix. If your business is registered as a limited liability company, you cannot select "Individual".){' '}
           </Text>
 
           {businessTypes.map((type) => (
-            <View key={type.key} style={{ marginBottom: 20 }}>
+            <View key={type.key} style={styles.keyView}>
               <TouchableOpacity
                 style={[
                   styles.optionContainer,
@@ -683,7 +682,7 @@ const BusinessForm_Sh = () => {
                 <View
                   style={[
                     styles.flexItem,
-                    errors.state && { borderColor: 'red', borderWidth: 1, borderRadius: 5 }
+                    errors.state && styles.errorState
                   ]}
                 >
                   <RNPickerSelect
@@ -705,13 +704,7 @@ const BusinessForm_Sh = () => {
                   }}
                   activeOutlineColor="#00A2E8"
                   outlineColor={errors.postalCode ? "red" : "gray"}
-                  style={{
-                    marginTop: 8,
-                    marginBottom: 12,
-                    width: responsiveWidth(40),
-                    backgroundColor: 'lightgray',
-                    textAlignVertical: 'top',
-                  }}
+                  style={styles.postalCode}
                 />
               </View>
             </>
@@ -737,12 +730,25 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
     backgroundColor: '#fff',
   },
+  keyView: {
+    marginBottom: 20
+  },
+  postalCode: {
+    marginTop: 8,
+    marginBottom: 12,
+    width: responsiveWidth(40),
+    backgroundColor: 'lightgray',
+    textAlignVertical: 'top',
+  },
   textInput2: {
     marginTop: 8,
     marginBottom: 12,
     width: responsiveWidth(80),
     backgroundColor: 'lightgray',
     textAlignVertical: 'top',
+  },
+  errorLabel: {
+    color: 'red'
   },
   crossBtn: {
     color: 'white',
@@ -811,28 +817,18 @@ const styles = StyleSheet.create({
     color: '#666',
     marginBottom: 10,
   },
-  link: {
-    color: '#007bff',
-    textDecorationLine: 'underline',
-  },
   helperText: {
     fontSize: 13,
     color: '#444',
     marginBottom: 14,
   },
-  exampleLink: {
-    fontSize: 13,
-    color: '#007bff',
-    textDecorationLine: 'underline',
-  },
+
   dropdownContainer: {
     borderWidth: 0.5,
     width: responsiveWidth(80),
     borderRadius: 3,
     backgroundColor: 'lightgray',
-
     paddingHorizontal: 10,
-
     marginBottom: 20,
     height: 50,
   },
@@ -889,23 +885,13 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     borderRadius: 3,
     backgroundColor: 'lightgray',
-
     paddingHorizontal: 10,
-
     height: 50,
-
   },
-  postalInput: {
-    flex: 1,
-    // borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 15,
-    // width: responsiveWidth(40),
-    backgroundColor: 'lightgray',
-    height: 5
+  errorState: {
+    borderColor: 'red',
+    borderWidth: 1,
+    borderRadius: 5
   },
   nextButton: {
     backgroundColor: "#00A2E8",
@@ -913,9 +899,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: "center",
     marginBottom: 20,
-  },
-  disabledButton: {
-    backgroundColor: "#B0C4DE", // Light blue-gray color when disabled
   },
   nextButtonText: {
     color: "#fff",

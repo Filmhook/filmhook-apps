@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     width: '85%',
-    backgroundColor: '#fff',
+    // backgroundColor: '#fff',
     borderRadius: 12,
     padding: 20,
     elevation: 5,
@@ -184,12 +184,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#000',
+    // color: '#000',
     marginBottom: 10,
   },
   modalMessage: {
     fontSize: 14,
-    color: '#666',
+    // color: '#666',
     lineHeight: 20,
     marginBottom: 20,
   },

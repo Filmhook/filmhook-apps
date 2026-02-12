@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Dimensions, FlatList, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Dimensions, FlatList, Linking, Platform, StyleSheet } from 'react-native';
 // import FileViewer from 'react-native-file-viewer';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import RNFS from "react-native-fs";
@@ -11,6 +11,7 @@ import privateAPI from '../../../api/privateAPI';
 import { resetForm } from '../../../state/redux/formSlice';
 import { resetStep, setStep } from '../../../state/redux/stepSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
+import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
 
 const labels = [
 
@@ -45,7 +46,16 @@ const StepItem = ({ label, index, isCurrent, isFinished, isLast, onPress }) => {
     </TouchableOpacity>
   );
 };
-const { width } = Dimensions.get('window');
+// const { width } = Dimensions.get('window');
+
+const PricingRow = ({ label, hours, discount, value }) => (
+  <View style={styles.priceRow}>
+    <Text style={styles.priceLabel}>{label}</Text>
+    <Text style={styles.priceDiscount}>{hours}</Text>
+    <Text style={styles.priceDiscount}>{discount ? `${discount}%` : "-"}</Text>
+    <Text style={styles.priceValue}>₹ {value || "0"}</Text>
+  </View>
+);
 
 
 
@@ -53,14 +63,15 @@ const PropertyDetails = () => {
 
   const navigation = useNavigation()
 
-  const propertyInfo = useSelector(state => state.form.propertyInfo);
+  const propertyInfo = useSelector(state => state.form.propertyInfo || {});
+  console.log("Property Info: ",propertyInfo)
   const describeService = useSelector(state => state.form.describeService);
   const facilities = useSelector(state => state.form.facilities);
   const filmingRequirements = useSelector(state => state.form.filmingRequirements);
-  const accessibilityRequirements = useSelector(state => state.form.accessibilityRequirements);
+  // const accessibilityRequirements = useSelector(state => state.form.accessibilityRequirements);
   const pricingRequirements = useSelector(state => state.form.pricingRequirements);
   const [selectedMedia, setSelectedMedia] = useState([]);
-  console.log("facilities.selectedNetural",propertyInfo.description)
+  console.log("facilities.selectedNetural", propertyInfo.description)
   const extractPdfFile = (fileObj) => {
     if (!fileObj) return null;
 
@@ -140,9 +151,9 @@ const PropertyDetails = () => {
     url: item.uri || item.url,
   }));
 
-  console.log("images", images)
+  // console.log("images", images)
 
-  const [modalVisible, setModalVisible] = useState(false);
+  const [, setModalVisible] = useState(false);
   const dispatch = useDispatch();
   const flatListRef = useRef();
   const currentStep = useSelector((state) => state.step.currentStep);
@@ -200,21 +211,21 @@ const PropertyDetails = () => {
         availableDates.length ? availableDates[availableDates.length - 1] : null;
 
       const pausedDates = formState.filmingRequirements.pauseDates || [];
-console.log("formState.facilities.selectedNetural",formState.facilities.selectedNeutral)
+      // console.log("formState.facilities.selectedNetural", formState.facilities.selectedNeutral)
       const propertyDetails = {
-        fullName: formState.propertyInfo.firstName,
-        middleName: formState.propertyInfo.middleName,
-        lastName: formState.propertyInfo.lastName,
-        dateOfBirth: formState.propertyInfo.dob,
-        citizenship: formState.propertyInfo.citizenship,
-        placeOfBirth: formState.propertyInfo.placeOfBirth,
-        proofOfIdentity: formState.propertyInfo.proofOfIdentity,
-        countryOfIssued: formState.propertyInfo.countryOfIssued,
-        propertyName: formState.propertyInfo.propertyName,
-        location: formState.propertyInfo.propertyAddress,
-        industryId: formState.propertyInfo.industryId,
-        idNumber: formState.propertyInfo.number,
-        description: formState.propertyInfo.description,
+        fullName: formState.fullName,
+        middleName: formState.middleName,
+        lastName: formState.lastName,
+        dateOfBirth: formState.dob,
+        citizenship: formState.citizenship,
+        placeOfBirth: formState.placeOfBirth,
+        proofOfIdentity: formState.proofOfIdentity,
+        countryOfIssued: formState.countryOfIssued,
+        propertyName: formState.propertyName,
+        location: formState.propertyAddress,
+        industryId: formState.industryId,
+        idNumber: formState.number,
+        description: formState.description,
         numberOfPeopleAllowed: formState.describeService.crewSize || '',
         totalArea: formState.describeService.totalArea || '',
         selectedUnit: formState.describeService.selectedUnit || '',
@@ -230,7 +241,7 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
         powerSupply: formState.facilities.powerSupply || '',
         airConditionAndHeating: formState.facilities.Conditioning || '',
         wifi: formState.facilities.Internet || '',
-        numberOfWashrooms: parseInt(formState.facilities.numWashrooms || 0),
+        numberOfWashrooms: parseInt(formState.facilities.numWashrooms || '0', 10),
         bakupGenerators: formState.facilities.Generators || '',
         restrooms: Object.entries(formState.facilities.checkedItems || {})
           .filter(([_, v]) => v)
@@ -332,6 +343,8 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
         userId,
         locationLink: formState.propertyInfo.map,
       };
+
+      // console.log('FormState: ',formState)
 
       // Create FormData
       const formData = new FormData();
@@ -471,19 +484,12 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
     pricingRequirements.entireProperty ? "entire" : "single"
   );
 
-  const PricingRow = ({ label, hours, discount, value }) => (
-    <View style={styles.priceRow}>
-      <Text style={styles.priceLabel}>{label}</Text>
-      <Text style={styles.priceDiscount}>{hours}</Text>
-      <Text style={styles.priceDiscount}>{discount ? `${discount}%` : "-"}</Text>
-      <Text style={styles.priceValue}>₹ {value || "0"}</Text>
-    </View>
-  );
+
 
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
-      <View style={{ paddingVertical: 10 }}>
+    <View style={[styles.container, backgroundColor]}>
+      <View style={styles.container2}>
         <FlatList
           ref={flatListRef}
           horizontal
@@ -509,43 +515,9 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
           contentContainerStyle={{ paddingHorizontal: screenWidth / 2 - STEP_WIDTH / 2 }}
         />
       </View>
-      <ScrollView style={{ flex: 1, backgroundColor }}>
+      <ScrollView style={[styles.container, backgroundColor]}>
         {/* Image Slider */}
         <View>
-          {/* <Carousel
-            data={images}
-            renderItem={({ item }) => {
-              const isVideo =
-                item.type?.includes("video") ||
-                item.url?.match(/\.(mp4|mov|mkv|webm)$/);
-
-
-              return (
-                <View style={{ width, height: 250 }}>
-                  {isVideo ? (
-                    <Video
-                      source={{ uri: item.url }}
-                      style={{ width: '100%', height: '100%' }}
-                      resizeMode="cover"
-                      repeat
-                      muted={false}
-                      paused={false} // Auto play
-                    />
-                  ) : (
-                    <Image
-                      source={{ uri: item.url }}
-                      style={{ width: '100%', height: '100%' }}
-                      resizeMode="cover"
-                    />
-                  )}
-                </View>
-              );
-            }}
-            sliderWidth={width}
-            itemWidth={width}
-            loop
-            autoplay
-          /> */}
           {/* Instagram-style Options Button */}
           <TouchableOpacity
             style={styles.optionsButton}
@@ -575,7 +547,7 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
                 }
               }}
             >
-              <Text style={[styles.valueText, { color: "blue", textDecorationLine: "underline" }]}>
+              <Text style={styles.valueText2}>
                 {propertyInfo.map}
               </Text>
             </TouchableOpacity>
@@ -769,7 +741,7 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
                 disabled={!pricingRequirements.entireProperty}
                 style={[
                   styles.tabButton,
-                  !pricingRequirements.entireProperty && { opacity: 0.4 },
+                  !pricingRequirements.entireProperty && styles.tabBtn,
                   selectedPricingTab === "entire" && styles.activeTab
                 ]}
                 onPress={() => pricingRequirements.entireProperty && setSelectedPricingTab("entire")}
@@ -789,7 +761,7 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
                 disabled={!pricingRequirements.singleProperty}
                 style={[
                   styles.tabButton,
-                  !pricingRequirements.singleProperty && { opacity: 0.4 },
+                  !pricingRequirements.singleProperty && styles.tabBtn,
                   selectedPricingTab === "single" && styles.activeTab
                 ]}
                 onPress={() => pricingRequirements.singleProperty && setSelectedPricingTab("single")}
@@ -872,26 +844,14 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
 
 
         </View>
-        {isLoading && <ActivityIndicator size="large" color="#00A2E8" style={{ marginTop: 10 }} />}
+        {isLoading && <ActivityIndicator size="large" color="#00A2E8" style={styles.activityLoading} />}
 
         <Pressable
-          style={{
-            backgroundColor: '#00A2E8',
-            margin: 10,
-            borderRadius: 8,
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 16,
-          }}
+          style={styles.liveBtn}
           onPress={handleSubmit}
         >
           <Text
-            style={{
-              color: '#fff',
-              fontSize: 14,
-              textAlign: 'center',
-              fontWeight: "800"
-            }}
+            style={styles.liveText}
           >
             Go Live
           </Text>
@@ -901,47 +861,33 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
     </View>
   );
 };
+
+
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
-    alignItems: 'center',
+    flex: 1
   },
-  dateContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'gray',
-    borderRadius: 10,
-    padding: 10,
-  },
-  dateBox: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
+  container2: {
+    paddingVertical: 10
   },
   label: {
     fontSize: 12,
     color: 'gray',
     marginBottom: 5,
   },
-  inputBox: {
-    flexDirection: 'row',
+  liveBtn: {
+    backgroundColor: '#00A2E8',
+    margin: 10,
+    borderRadius: 8,
     alignItems: 'center',
-    backgroundColor: '#ddd',
-    padding: 8,
-    borderRadius: 5,
+    justifyContent: 'center',
+    padding: 16,
   },
-  separator: {
-    height: 40,
-    width: 1,
-    backgroundColor: 'gray',
-    marginHorizontal: 10,
-  },
-  dateText: {
+  liveText: {
+    color: '#fff',
     fontSize: 14,
-    fontWeight: 'bold',
-    marginLeft: 5,
-    color: 'gray',
+    textAlign: 'center',
+    fontWeight: "800"
   },
   optionsButton: {
     position: 'absolute',
@@ -952,9 +898,11 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 50,
   },
+  activityLoading: {
+    marginTop: 10
+  },
   sectionContainer: {
     padding: 16,
-    backgroundColor: '#fff',
     margin: 10,
     borderRadius: 12,
     shadowColor: '#000',
@@ -967,7 +915,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '700',
     marginBottom: 16,
-    color: '#1A1A1A',
     textAlign: 'center',
   },
   sectionSubTitle: {
@@ -988,10 +935,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
     paddingBottom: 6,
+    backgroundColor: 'transparent'
   },
   labelText: {
     fontWeight: '600',
-    color: 'black',
     fontSize: 14,
     width: 120
   },
@@ -1002,14 +949,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#F0F0F0",
     paddingBottom: 6,
-
+    backgroundColor: 'transparent'
   },
 
   requirementLabel: {
     width: 150,
     fontSize: 14,
-    fontWeight: "600",
-    color: "#000",
+    fontWeight: "600"
   },
 
   requirementDocIcon: {
@@ -1024,15 +970,7 @@ const styles = StyleSheet.create({
 
   requirementNA: {
     fontSize: 13,
-    color: "#999",
     paddingHorizontal: 12,
-  },
-
-  price: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#222',
-    textAlign: "center"
   },
 
   stepItem: {
@@ -1066,44 +1004,19 @@ const styles = StyleSheet.create({
     color: '#000',
     fontWeight: 'bold',
   },
-  label: {
-    fontSize: 12,
-    color: '#999',
-    textAlign: 'center',
-    marginTop: 4,
-  },
   currentLabel: {
     color: '#00A2E8',
     fontWeight: 'bold',
   },
   valueText: {
-    color: "black",
     width: 200
   },
-  stactural: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    marginVertical: 8,
-    paddingBottom: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
-  },
-  labelLeft: {
-    width: 140,
-    fontWeight: '600',
-    color: 'black',
-    fontSize: 14,
-  },
-
-  valueRight: {
-    flex: 1,
-    flexWrap: 'wrap',
-    color: 'black',
-    fontSize: 14,
+  valueText2: {
+    color: "blue",
+    width: 200,
+    textDecorationLine: 'underline'
   },
   pricingCard: {
-    backgroundColor: "#fff",
     padding: 16,
     borderRadius: 12,
     marginVertical: 16,
@@ -1117,25 +1030,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
+    backgroundColor: 'transparent'
   },
 
   pricingTitle: {
     fontSize: 16,
     fontWeight: "bold",
-    color: "#000",
-  },
-
-  discountTag: {
-    backgroundColor: "#28C76F",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    paddingRight: 10
-  },
-  discountText: {
-    color: "#fff",
-    fontSize: 12,
-    fontWeight: "600",
   },
   tabContainer: {
     flexDirection: "row",
@@ -1150,6 +1050,13 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 8,
     alignItems: "center",
+  },
+  tabBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 8,
+    alignItems: "center",
+    opacity: 0.4
   },
 
   activeTab: {
@@ -1179,7 +1086,6 @@ const styles = StyleSheet.create({
   priceHeaderLabel: {
     flex: 1,
     fontWeight: "700",
-    color: "#000",
     fontSize: 12,
   },
   priceHeaderLabelhr: {
@@ -1192,7 +1098,6 @@ const styles = StyleSheet.create({
     width: 70,
     textAlign: "center",
     fontWeight: "700",
-    color: "#000",
     fontSize: 12,
   },
 
@@ -1200,7 +1105,6 @@ const styles = StyleSheet.create({
     width: 70,
     textAlign: "right",
     fontWeight: "700",
-    color: "#000",
     fontSize: 12,
   },
   priceRow: {
@@ -1220,7 +1124,6 @@ const styles = StyleSheet.create({
     width: 70,
     textAlign: "center",
     fontWeight: "600",
-    color: "#000",
     fontSize: 10,
   },
 
@@ -1230,41 +1133,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     fontSize: 12,
     color: "#000",
-  },
-  rowContainer: {
-    flexDirection: 'row',
-    // justifyContent: 'flex-end',
-    alignItems: 'flex-start',
-    marginVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    paddingBottom: 6,
-
-  },
-
-  rowLabel: {
-    fontWeight: '600',
-    color: 'black',
-    fontSize: 14,
-    width: 120,
-  },
-
-  rowValueGroup: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    maxWidth: 200,
-    paddingLeft: 41
-  },
-
-  documentLink: {
-    color: "blue",
-    textDecorationLine: "underline",
-    marginBottom: 4,
-  },
-
-  rowValue: {
-    color: "black",
-    maxWidth: 200,
   },
 
 });

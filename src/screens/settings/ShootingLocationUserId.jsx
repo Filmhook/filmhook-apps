@@ -1,57 +1,55 @@
-import FastImage from '@d11/react-native-fast-image';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Easing, FlatList, StyleSheet, ToastAndroid, } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Easing, TextInput, ToastAndroid } from 'react-native';
+import { FlatList, StyleSheet } from 'react-native';
+import FastImage from '@d11/react-native-fast-image';
+import { responsiveWidth, responsiveHeight, responsiveFontSize } from 'react-native-responsive-dimensions';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Menu, MenuItem } from 'react-native-material-menu';
-import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
-import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import privateAPI from '../../api/privateAPI';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
+import { getUserId } from '../../utils/utils';
 
-const ShootingLocationUserId = ({ route }) => {
+const ShootingLocationUserId = () => {
+
   const navigation = useNavigation();
   const colorAnimation = useRef(new Animated.Value(0)).current;
-  const { backgroundColor, color: textColor } = useContext(ThemeContext); // Access theme colors
-
+  const { backgroundColor, color: textColor } = useContext(ThemeContext);
 
   useEffect(() => {
-    const startAnimation = () => {
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(colorAnimation, {
-            toValue: 1,
-            duration: 1000,
-            easing: Easing.linear,
-            useNativeDriver: false,
-          }),
-          Animated.timing(colorAnimation, {
-            toValue: 0,
-            duration: 1000,
-            easing: Easing.linear,
-            useNativeDriver: false,
-          }),
-        ]),
-      ).start();
-    };
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(colorAnimation, {
+          toValue: 1,
+          duration: 1000,
+          easing: Easing.linear,
+          useNativeDriver: false,
+        }),
+        Animated.timing(colorAnimation, {
+          toValue: 0,
+          duration: 1000,
+          easing: Easing.linear,
+          useNativeDriver: false,
+        }),
+      ])
+    );
 
-    startAnimation();
-  }, [colorAnimation]);
+    animation.start();
+    return () => animation.stop();
+  });
 
-  const [locations, setLocations] = useState([]);
+
+  const [locations, setLocations] = useState({});
 
   const [likedItems, setLikedItems] = useState({});
 
-  const handleLike = async propertyId => {
+
+  const handleLike = async (propertyId) => {
     try {
-      const storedUserId = await AsyncStorage.getItem('userId');
+      const storedUserId = await getUserId();
       const userId = storedUserId ? parseInt(storedUserId, 10) : null;
 
       if (!userId) {
@@ -59,17 +57,19 @@ const ShootingLocationUserId = ({ route }) => {
         return;
       }
 
-      const response = await privateAPI.post(`/api/shooting-location/addLike`, null, {
-        params: {
-          propertyId,
-          userId,
-        },
-      });
+      await privateAPI.post(
+        `/api/shooting-location/addLike`,
+        null,
+        {
+          params: {
+            propertyId,
+            userId,
+          },
+        }
+      );
 
-      console.log('✅ Like successful:', response.data);
 
-      // Toggle like/unlike
-      setLikedItems(prev => ({
+      setLikedItems((prev) => ({
         ...prev,
         [propertyId]: !prev[propertyId],
       }));
@@ -82,7 +82,7 @@ const ShootingLocationUserId = ({ route }) => {
   const fetchProperties = async () => {
     try {
       setLoading(true); // Start loading
-      const storedUserId = await AsyncStorage.getItem('userId');
+      const storedUserId = await getUserId();
       const userId = storedUserId ? parseInt(storedUserId, 10) : null;
 
       if (!userId) {
@@ -91,17 +91,24 @@ const ShootingLocationUserId = ({ route }) => {
       }
 
       const response = await privateAPI.get(`/api/shooting-location/user/${userId}`);
-      if (!response.data || response.data.length === 0) {
+
+      const properties = Array.isArray(response.data)
+        ? response.data
+        : Array.isArray(response.data?.data)
+          ? response.data.data
+          : [];
+
+      if (properties.length === 0) {
         setLocations({});
         setLikedItems({});
         setNoPostsFound(true);
         return;
       }
 
+
       const grouped = {};
       const likedMap = {};
-      response.data.forEach(item => {
-        console.log('categoryName', item.category);
+      properties.forEach(item => {
         const industry = item.industryName || 'Others';
         if (!grouped[industry]) grouped[industry] = [];
         likedMap[item.id] = item.likedByUser || false;
@@ -185,7 +192,7 @@ const ShootingLocationUserId = ({ route }) => {
 
           // Business Info
           businessInformation: item.businessInformation || {},
-          bankDetails: item.bankDetailsDTO || {},
+          bankDetails: item.bankDetailsDTO || {}
         });
       });
 
@@ -205,24 +212,24 @@ const ShootingLocationUserId = ({ route }) => {
 
   const [menuVisible, setMenuVisible] = useState({});
 
-  const openMenu = itemId => {
+  const openMenu = (itemId) => {
     setMenuVisible(prev => ({
       ...prev,
-      [itemId]: true,
+      [itemId]: true
     }));
   };
 
-  const closeMenu = itemId => {
+  const closeMenu = (itemId) => {
     setMenuVisible(prev => ({
       ...prev,
-      [itemId]: false,
+      [itemId]: false
     }));
   };
-  const handleDeleteItem = async propertyId => {
-    console.log('propertyId', propertyId);
+  const handleDeleteItem = async (propertyId) => {
+    console.log("propertyId", propertyId)
     try {
       const response = await privateAPI.delete(
-        `/api/shooting-location/deleteProperty/${propertyId}`,
+        `/api/shooting-location/deleteProperty/${propertyId}`
       );
       if (response.data.status === 1) {
         ToastAndroid.show('Deleted successfully ✅', ToastAndroid.SHORT);
@@ -236,14 +243,19 @@ const ShootingLocationUserId = ({ route }) => {
     }
   };
 
-  const handleDelete = itemId => {
+  const handleDelete = (itemId) => {
     closeMenu(itemId);
-    Alert.alert('Delete Confirmation', 'Are you sure you want to delete this location?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => handleDeleteItem(itemId) },
-    ]);
+    Alert.alert(
+      'Delete Confirmation',
+      'Are you sure you want to delete this location?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete', style: 'destructive', onPress: () => handleDeleteItem(itemId) },
+      ]
+    );
   };
-  const renderCard = item => {
+  const renderCard = (item) => {
+
     const isOutdoor = item.type === 'Outdoor Shooting Location';
 
     return (
@@ -260,9 +272,13 @@ const ShootingLocationUserId = ({ route }) => {
           resizeMode={FastImage.resizeMode.cover}
         />
 
-        {/* ❤️ Like MaterialDesignIcons */}
+        {/* ❤️ Like Icon */}
         <TouchableOpacity onPress={() => handleLike(item.id)} style={styles.heartIcon}>
-          <Ionicons name={likedItems[item.id] ? 'heart' : 'heart-outline'} size={20} color="red" />
+          <Ionicons
+            name={likedItems[item.id] ? 'heart' : 'heart-outline'}
+            size={20}
+            color="red"
+          />
         </TouchableOpacity>
 
         <View style={styles.menuContainer}>
@@ -276,7 +292,7 @@ const ShootingLocationUserId = ({ route }) => {
             onRequestClose={() => closeMenu(item.id)}
           >
             <MenuItem onPress={() => handleDelete(item.id)}>
-              <Text style={styles.deleteText}>Delete</Text>
+              <Text style={styles.blackText}>Delete</Text>
             </MenuItem>
           </Menu>
         </View>
@@ -297,27 +313,36 @@ const ShootingLocationUserId = ({ route }) => {
           📍 {item.location.charAt(0).toUpperCase() + item.location.slice(1)}
         </Text>
 
-        {!isOutdoor && <Text style={styles.price}>₹{item.priceCustomerPay}</Text>}
+        {!isOutdoor && (
+          <Text style={styles.price}>
+            ₹{item.priceCustomerPay}
+          </Text>
+        )}
       </TouchableOpacity>
     );
   };
 
+
   return (
-    <ScrollView style={[styles.container, { backgroundColor }]}>
+    <ScrollView style={styles.container} >
+      {/* Loading Indicator */}
       {loading ? (
         <ActivityIndicator size="large" color="#00A2E8" style={styles.activityIndicator} />
       ) : noPostsFound ? (
-        <View style={styles.propertyDiv}>
-          <Text style={styles.propertyText}>No properties found</Text>
+        // No Posts Found View
+        <View style={styles.propertyBox} >
+          <Text style={styles.propertiesText}>No properties found</Text>
         </View>
       ) : (
+        // Properties List
         <>
           {Object.entries(locations).map(([industryName, props]) => {
             const indoorItems = props.filter(item => item.type === 'Indoor Shooting Location');
             const outdoorItems = props.filter(item => item.type === 'Outdoor Shooting Location');
 
             return (
-              <View key={industryName} style={styles.industryContainer}>
+              <View key={industryName} style={styles.industryBox}>
+                {/* Industry Header */}
                 <View style={styles.headerRow}>
                   <Text style={[styles.sectionTitle, { color: textColor }]}>{industryName}</Text>
                   <TouchableOpacity>
@@ -325,6 +350,7 @@ const ShootingLocationUserId = ({ route }) => {
                   </TouchableOpacity>
                 </View>
 
+                {/* Indoor Section */}
                 {indoorItems.length > 0 && (
                   <>
                     <Text style={[styles.subSectionTitle, { color: textColor }]}>
@@ -341,6 +367,7 @@ const ShootingLocationUserId = ({ route }) => {
                   </>
                 )}
 
+                {/* Outdoor Section */}
                 {outdoorItems.length > 0 && (
                   <>
                     <Text style={[styles.subSectionTitle, { color: textColor }]}>
@@ -365,21 +392,32 @@ const ShootingLocationUserId = ({ route }) => {
   );
 };
 
+
+// const ShootingLocationUserId = ({ }) => {
+//   return (
+//     <>
+//       <Text style={{ color: 'black' }}>Hello</Text>
+//     </>
+//   );
+// };
+
 const ShootingLocationUserIdFullView = ({ route }) => {
   const { industryName, props = [] } = route.params;
   const navigation = useNavigation();
   const { backgroundColor, color: textColor } = useContext(ThemeContext);
+  // ✅ Add State for Search Text
   const [searchText, setSearchText] = useState('');
   const [likedItems, setLikedItems] = useState({});
   useEffect(() => {
+    // Create a mapping of propertyId => likedByUser
     const initialLikedMap = {};
     props.forEach(item => {
       initialLikedMap[item.id] = item.likedByUser || false;
     });
     setLikedItems(initialLikedMap);
-  }, [props]);
+  }, [props]); // Run when props changes
 
-  const handleLike = async propertyId => {
+  const handleLike = async (propertyId) => {
     try {
       const storedUserId = await AsyncStorage.getItem('userId');
       const userId = storedUserId ? parseInt(storedUserId, 10) : null;
@@ -389,16 +427,21 @@ const ShootingLocationUserIdFullView = ({ route }) => {
         return;
       }
 
-      const response = await privateAPI.post(`/api/shooting-location/addLike`, null, {
-        params: {
-          propertyId,
-          userId,
-        },
-      });
+      const response = await privateAPI.post(
+        `/api/shooting-location/addLike`,
+        null,
+        {
+          params: {
+            propertyId,
+            userId,
+          },
+        }
+      );
 
       console.log('✅ Like successful:', response.data);
 
-      setLikedItems(prev => ({
+      // Toggle like/unlike
+      setLikedItems((prev) => ({
         ...prev,
         [propertyId]: !prev[propertyId],
       }));
@@ -409,41 +452,37 @@ const ShootingLocationUserIdFullView = ({ route }) => {
 
 
 
+
   return (
     <ScrollView style={{ backgroundColor }}>
-      <View
-        style={styles.searchBarBox}
-      >
+      <View style={styles.container2}>
         <View style={styles.searchBarfull}>
-          <MaterialIcons name="search" size={20} color="gray" style={styles.icon} />
+          <Ionicons name="search" size={20} color="gray" style={styles.icon} />
           <TextInput
             style={styles.input}
             placeholder="Search Locations"
             placeholderTextColor="gray"
             value={searchText}
-            onChangeText={setSearchText}
+            onChangeText={setSearchText} // ✅ Update state
           />
         </View>
       </View>
 
-      <Text
-        style={[styles.fullViewTitle, { color: textColor }]}
-      >{`Shooting Locations in ${industryName}`}</Text>
+      {/* 🔹 Display State Title */}
+      <Text style={[styles.fullViewTitle, { color: textColor }]}>{`Shooting Locations in ${industryName}`}</Text>
 
+      {/* 🔹 Filtered List */}
       {props.map(item => (
         <TouchableOpacity
           key={item.id.toString()}
           style={[styles.fullViewCard, { backgroundColor }]}
-          onPress={() =>
-            navigation.navigate('ShootingLocationUseridCardFullView', { locationDetails: item })
-          }
+          onPress={() => navigation.navigate('ShootingLocationUseridCardFullView', { locationDetails: item })}
         >
-          <FastImage
-            source={{ uri: item.imageUrl }}
-            style={styles.image}
-            resizeMode={FastImage.resizeMode.cover}
-          />
-          <TouchableOpacity onPress={() => handleLike(item.id)} style={styles.heartIcon}>
+          <FastImage source={{ uri: item.imageUrl }} style={styles.image} resizeMode={FastImage.resizeMode.cover} />
+          <TouchableOpacity
+            onPress={() => handleLike(item.id)}
+            style={styles.heartIcon}
+          >
             <Ionicons
               name={likedItems[item.id] ? 'heart' : 'heart-outline'}
               size={20}
@@ -460,27 +499,28 @@ const ShootingLocationUserIdFullView = ({ route }) => {
           </View>
           <Text style={[styles.name, { color: textColor }]}>{item.propertyName}</Text>
           <Text style={[styles.location, { color: textColor }]}>📍{item.location}</Text>
-          <Text style={[styles.price, { color: textColor }]}>
-            {item.priceCustomerPay}
-          </Text>
+          <Text style={[styles.price, { color: textColor }]}>{item.priceCustomerPay}<Text style={styles.month} /></Text>
         </TouchableOpacity>
       ))}
     </ScrollView>
   );
 };
 
+
 export { ShootingLocationUserId, ShootingLocationUserIdFullView };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flex: 1
+  },
+  container2: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: responsiveHeight(1)
   },
   activityIndicator: {
     marginTop: 20
-  },
-  propertyDiv: {
-    alignItems: 'center',
-    marginTop: 40
   },
   sectionTitle: {
     fontSize: responsiveFontSize(2.2),
@@ -495,6 +535,10 @@ const styles = StyleSheet.create({
     color: '#4A80F0',
     paddingRight: responsiveWidth(2),
   },
+  propertyBox: {
+    alignItems: 'center',
+    marginTop: 40
+  },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -504,6 +548,10 @@ const styles = StyleSheet.create({
   listContainer: {
     paddingHorizontal: responsiveWidth(2),
     alignItems: 'center',
+  },
+  industryBox: {
+    paddingVertical: 5,
+    paddingHorizontal: 15
   },
   card: {
     backgroundColor: '#fff',
@@ -552,6 +600,9 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginTop: 6,
   },
+  propertiesText: {
+    fontSize: 16,
+  },
   location: {
     fontSize: 14,
     color: '#555',
@@ -563,13 +614,25 @@ const styles = StyleSheet.create({
     color: '#4A80F0',
     marginTop: 8,
   },
+  blackText: {
+    color: 'black'
+  },
+  month: {
+    fontWeight: 'normal',
+    color: '#666',
+  },
   icon: {
     marginRight: responsiveWidth(2),
   },
   input: {
     color: 'black',
   },
-  fullViewTitle: { fontSize: 22, fontWeight: 'bold', textAlign: 'center', marginVertical: 10 },
+  fullViewTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginVertical: 10
+  },
   fullViewCard: {
     padding: 10,
     backgroundColor: '#fff',
@@ -579,9 +642,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   searchBarfull: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    flexDirection: 'row', justifyContent: 'center', alignItems: 'center',
     height: responsiveHeight(5.5),
     width: '83%',
     backgroundColor: 'lightgray',
@@ -601,21 +662,6 @@ const styles = StyleSheet.create({
     right: 5,
     zIndex: 10,
   },
-  deleteText: {
-    color: 'black'
-  },
-  propertyText: {
-    fontSize: 16,
-    color: '#777'
-  },
-  industryContainer: {
-    paddingVertical: 5,
-    paddingHorizontal: 15
-  },
-  searchBarBox: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: responsiveHeight(1),
-  },
+
 });
+

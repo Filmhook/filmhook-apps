@@ -1,23 +1,24 @@
-import React, { useEffect, useState } from 'react';
-import { Alert, StyleSheet } from 'react-native';
-import { Image } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
+import { Alert, Image, StyleSheet } from 'react-native';
+import { CountryPicker } from 'react-native-country-codes-picker';
+import { TextInput } from 'react-native-paper';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import { CountryPicker } from 'react-native-country-codes-picker';
-import { Images } from '../../constants/assetsImports';
 import { Text, TouchableOpacity, View } from '../../components/themed';
-import { TextInput } from 'react-native-paper';
+import { Images } from '../../constants/assetsImports';
 
 const AddSecondMobileNumber = () => {
+  const navigation = useNavigation();
   const [newPhoneNumber, setNewPhoneNumber] = useState('');
-  const [countryCode, setCountryCode] = useState();
+  const [countryCode, setCountryCode] = useState('+91');
   const [show, setShow] = useState(false);
-  const [phoneNumber, setPhoneNumber] = useState();
+  const [phoneNumber, setPhoneNumber] = useState('+91');
   const [code, setCode] = useState('');
 
   const fetchNumber = async () => {
@@ -61,6 +62,7 @@ const AddSecondMobileNumber = () => {
         { cancelable: false },
       );
       fetchNumber();
+      navigation.navigate("Settings")
     } catch (error) {
       console.log('Error:', error);
       Alert.alert('Error', 'An error occurred while changing the number.');
@@ -124,25 +126,7 @@ const AddSecondMobileNumber = () => {
           />
         </View>
 
-        {/* {showOtpField && (
-          <View style={styles.otpBox}>
-            <TextInput
-              mode="outlined"
-              label="Enter OTP"
-              activeOutlineColor="gray"
-              placeholderTextColor="gray"
-              value={otp}
-              onChangeText={text => setOtp(text)}
-              style={styles.input}
-              theme={{
-                colors: {
-                  outline: 'transparent',
-                  primary: 'gray',
-                },
-              }}
-            />
-          </View>
-        )} */}
+
         <View>
           <CountryPicker
             show={show}
@@ -221,13 +205,19 @@ const styles = StyleSheet.create({
   },
 
   input1: {
-    borderColor: 'black',
-    width: '60%',
-    fontSize: responsiveFontSize(2),
-    color: 'black',
-    fontWeight: '500',
+    backgroundColor: '#fff',
+    borderRadius: 5,
+    marginVertical: 7,
+    width: 250,
     height: 40,
-    borderRadius: 5
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    paddingLeft: 25
   },
 
   countryPickerContainer: {

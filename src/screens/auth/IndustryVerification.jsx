@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Feather } from '@react-native-vector-icons/feather';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useRoute, useNavigation } from '@react-navigation/native';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
@@ -14,7 +14,6 @@ import { Images } from '../../constants/assetsImports';
 
 const IndustryVerification = () => {
     const route = useRoute();
-    console.log('Route:', route);
     const navigation = useNavigation();
     const [docType, setDocType] = useState(null);
     const [open, setOpen] = useState(false);
@@ -48,6 +47,7 @@ const IndustryVerification = () => {
     const [platformModalVisible, setPlatformModalVisible] = useState(false);
     const [professionModalVisible, setProfessionModalVisible] = useState(false);
     const [subProfessionModalVisible, setSubProfessionModalVisible] = useState(false);
+
 
 
     const isStep1Valid = useMemo(() => {
@@ -695,8 +695,8 @@ const IndustryVerification = () => {
                         )}
 
                         <View
-                            // style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
-                            // pointerEvents={isStep1Valid ? 'auto' : 'none'}
+                        // style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
+                        // pointerEvents={isStep1Valid ? 'auto' : 'none'}
                         >
                             <Text style={styles.stepText}>Step 2: Confirming your Secure Identity</Text>
                             <Text style={styles.stepSubTitle} >We require official government identification to confirm your identity and ensure the security of your account</Text>
@@ -810,8 +810,8 @@ const IndustryVerification = () => {
                         </View>
 
                         <View
-                            // style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
-                            // pointerEvents={isStep2Valid ? 'auto' : 'none'}
+                        // style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
+                        // pointerEvents={isStep2Valid ? 'auto' : 'none'}
                         >
 
                             <Text style={styles.step3Text}>Step 3: Final Video Confirmation</Text>
@@ -1367,7 +1367,14 @@ const IndustryVerification = () => {
 
                         </View>
                         <View style={styles.backBtn}>
-                            <TouchableOpacity activeOpacity={0.7} style={styles.backBtnTouch}>
+                            <TouchableOpacity activeOpacity={0.7} style={styles.backBtnTouch} onPress={() =>
+                                navigation.navigate('SignUpThree', {
+                                    userType: 'Industry',
+                                    paramUserId,
+                                    email,
+                                    password,
+                                })
+                            }>
                                 <Feather name="arrow-left" size={25} color="#00a2e8" style={styles.arrowBack} />
                                 <Text style={styles.skipText}>
                                     Skip for now

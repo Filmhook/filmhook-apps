@@ -1,4 +1,4 @@
-import { StyleSheet, Image, Alert, Platform,KeyboardAvoidingView } from 'react-native'
+import { StyleSheet, Image, Alert, Platform, KeyboardAvoidingView } from 'react-native'
 import React, { useState } from 'react'
 import { Images } from '../../constants/assetsImports';
 import { Entypo } from '@react-native-vector-icons/entypo';
@@ -13,15 +13,11 @@ import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../compo
 const RetakePage = ({ navigation }) => {
     const [expanded, setExpanded] = useState(true);
     const route = useRoute();
-
     const videoUri = route.params?.videoUri;
     const [photoUri, setPhotoUri] = useState(null);
     const userId = route.params?.userId;
     const email = route.params?.email;
-    console.log('Email is:', email);
     const password = route.params?.password;
-    console.log('Password: ', password)
-    console.log('User ID.......', userId)
     const videoSource = videoUri ? { uri: videoUri } : null;
 
     const toggleExpanded = () => {
@@ -476,7 +472,7 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 16,
         fontWeight: 'bold',
-        textAlign: 'center', 
+        textAlign: 'center',
     },
     uploadPhotoContainerWithImage: {
         justifyContent: 'center',

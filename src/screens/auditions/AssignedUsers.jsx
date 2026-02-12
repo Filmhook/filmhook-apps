@@ -645,11 +645,6 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 99,
   },
-  addButtonText: {
-    color: '#00a2e8',
-    fontSize: 14,
-    fontWeight: '500',
-  },
   title: {
     fontSize: 18,
     fontWeight: 'bold',
@@ -707,9 +702,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
     placeholderTextColor: '#000',
-  },
-  checkboxContainer: {
-    marginLeft: 16,
   },
   row: {
     flexDirection: 'row',

@@ -1,19 +1,21 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Alert, Dimensions, FlatList, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Alert, Dimensions, FlatList, Image, Modal, StyleSheet } from "react-native";
 import { Calendar } from 'react-native-calendars';
 // import DocumentPicker from 'react-native-document-picker';
 // import FileViewer from 'react-native-file-viewer';
-import RNFS from 'react-native-fs';
+import { pick, types } from '@react-native-documents/picker';
 import RNPickerSelect from "react-native-picker-select";
 import { responsiveWidth } from "react-native-responsive-dimensions";
 import Toast from "react-native-toast-message";
 import { useDispatch, useSelector } from 'react-redux';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../../components/themed';
 import { Images } from '../../../constants/assetsImports';
 import { setEntireStepData } from '../../../state/redux/formSlice';
 import { nextStep, setStep } from '../../../state/redux/stepSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
+import RNFS from 'react-native-fs';
 
 const labels = [
   "Property Information",
@@ -53,53 +55,73 @@ const PermissionsRequired = [
 ];
 
 
-const Insurance = [
-  "Property Damage",
-  "Crew Accident Liability",
-];
+// const Insurance = [
+//   "Property Damage",
+//   "Crew Accident Liability",
+// ];
 
 
 const FilmingRequirementsForm = ({ navigation }) => {
   const [petSize, setPetSize] = useState("");
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [Drone, setDrone] = useState("");
-  const [localAuthorities, setLocalAuthorities] = useState('');
-  const [government, setGovernment] = useState('');
+  // const [localAuthorities, setLocalAuthorities] = useState('');
+  // const [government, setGovernment] = useState('');
   const [selectedFeatures, setSelectedFeatures] = useState([]);
   const [imagePreviewVisible, setImagePreviewVisible] = useState(false);
   const [insuranceImages, setInsuranceImages] = useState({});
   const [insurancePreview, setInsurancePreview] = useState(null);
   const [insurancePreviewName, setInsurancePreviewName] = useState(null);
   const [insuranceModalVisible, setInsuranceModalVisible] = useState(false);
-  const [isAvailable, setIsAvailable] = useState(true); // Toggle for 'Available Booking' / 'Pause Bookings'
 
 
-  // const uploadInsuranceImage = async (feature) => {
-  //   try {
-  //     const result = await DocumentPicker.pick({
-  //       type: [DocumentPicker.types.pdf],
-  //       allowMultiSelection: false,
-  //     });
 
-  //     if (result && result.length > 0) {
-  //       const doc = result[0];
+  const copyToLocalFile = async (doc) => {
+    try {
+      const destPath = `${RNFS.DocumentDirectoryPath}/${doc.name}`;
+      await RNFS.copyFile(doc.uri, destPath);
+      return { uri: destPath, name: doc.name, size: doc.size };
+    } catch (error) {
+      console.error('Copy failed:', error);
+      return null;
+    }
+  };
 
-  //       // ⭐ convert content:// → file://
-  //       const fileObject = await copyToLocalFile(doc);
+  const uploadInsuranceImage = async (feature) => {
+    try {
+      const result = await pick({
+        type: [types.pdf],
+        allowMultiSelection: false,  // Still supported
+      });
 
-  //       if (fileObject) {
-  //         setInsuranceImages((prev) => ({
-  //           ...prev,
-  //           [feature]: fileObject,
-  //         }));
-  //       }
-  //     }
-  //   } catch (error) {
-  //     if (!DocumentPicker.isCancel(error)) {
-  //       console.error("Error selecting insurance document:", error);
-  //     }
-  //   }
-  // };
+      if (result && result.length > 0) {
+        const doc = result[0];
+
+        // Validate PDF (Android may bypass type filter)
+        if (!doc.hasRequestedType) {
+          console.warn('Selected file is not PDF');
+          return;
+        }
+
+        // ⭐ convert content:// → file://
+        const fileObject = await copyToLocalFile(doc);
+
+        if (fileObject) {
+          setInsuranceImages((prev) => ({
+            ...prev,
+            [feature]: fileObject,
+          }));
+        }
+      }
+    } catch (error) {
+      // New error handling - no DocumentPicker.isCancel()
+      if (error.code === 'OPERATION_CANCELED' || error.code === 'USER_CANCELED') {
+        console.log('User cancelled');
+      } else {
+        console.error("Error selecting insurance document:", error);
+      }
+    }
+  };
 
   const removeInsuranceImage = (feature) => {
     setInsuranceImages((prev) => {
@@ -123,7 +145,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
   const [markedDates, setMarkedDates] = useState({});
   const [range, setRange] = useState({ start: null, end: null });
   const [selectedPauseDates, setSelectedPauseDates] = useState([]);
-  const [finalAvailableDates, setFinalAvailableDates] = useState([]);
+  const [, setFinalAvailableDates] = useState([]);
 
   const rangeStart = range.start;
   const rangeEnd = range.end;
@@ -144,19 +166,19 @@ const FilmingRequirementsForm = ({ navigation }) => {
   };
 
 
-  const handleSave = () => {
-    if (!range.start || !range.end) {
-      Alert.alert("Select Available Dates", "Please select a date range first.");
-      return;
-    }
-    const allDates = Object.keys(markedDates);
-    const finalDates = allDates.filter(date => !selectedPauseDates.includes(date));
+  // const handleSave = () => {
+  //   if (!range.start || !range.end) {
+  //     Alert.alert("Select Available Dates", "Please select a date range first.");
+  //     return;
+  //   }
+  //   const allDates = Object.keys(markedDates);
+  //   const finalDates = allDates.filter(date => !selectedPauseDates.includes(date));
 
-    setFinalAvailableDates(finalDates);
+  //   setFinalAvailableDates(finalDates);
 
 
-    // navigation.navigate("NextScreen");
-  };
+  //   // navigation.navigate("NextScreen");
+  // };
 
 
   const handleAvailablePress = (date) => {
@@ -248,24 +270,34 @@ const FilmingRequirementsForm = ({ navigation }) => {
   };
 
 
-  // const openRentalPicker = async (setDoc) => {
-  //   try {
-  //     const result = await DocumentPicker.pick({
-  //       type: [DocumentPicker.types.pdf],
-  //       allowMultiSelection: false,
-  //     });
+  const openRentalPicker = async (setDoc) => {
+    try {
+      const result = await pick({
+        type: [types.pdf],
+        allowMultiSelection: false,
+      });
 
-  //     const doc = result[0];
-  //     const fileObj = await copyToLocalFile(doc);
+      const doc = result[0];
 
-  //     if (fileObj) setDoc(fileObj);
+      // Validate PDF type
+      if (!doc.hasRequestedType) {
+        console.warn('Selected file is not PDF');
+        return;
+      }
 
-  //   } catch (err) {
-  //     if (!DocumentPicker.isCancel(err)) {
-  //       console.error("DocumentPicker Error: ", err);
-  //     }
-  //   }
-  // };
+      const fileObj = await copyToLocalFile(doc);
+
+      if (fileObj) setDoc(fileObj);
+
+    } catch (err) {
+      // Updated error handling - no DocumentPicker.isCancel()
+      if (err.code === 'OPERATION_CANCELED' || err.code === 'USER_CANCELED') {
+        console.log('User cancelled');
+      } else {
+        console.error("DocumentPicker Error: ", err);
+      }
+    }
+  };
 
 
   const formatDate = (dateString) => {
@@ -326,26 +358,24 @@ const FilmingRequirementsForm = ({ navigation }) => {
     RENTAL: 'Rental Property',
   };
 
+  const uploadPhoto = async () => {
+    try {
+      const res = await pick({
+        type: [types.pdf],
+      });
 
-  // const uploadPhoto = async () => {
-  //   try {
-  //     const res = await DocumentPicker.pick({
-  //       type: [DocumentPicker.types.pdf],
-  //     });
+      const doc = res[0];
+      const fileObj = await copyToLocalFile(doc);
 
-  //     const doc = res[0];
-  //     const fileObj = await copyToLocalFile(doc);
-
-  //     if (fileObj) setSelectedDoc(fileObj);
-
-  //   } catch (err) {
-  //     if (!DocumentPicker.isCancel(err)) {
-  //       console.error("DocumentPicker Error:", err);
-  //     }
-  //   }
-  // };
-
-
+      if (fileObj) setSelectedDoc(fileObj);
+    } catch (err) {
+      if (err.code === 'USER_CANCELED' || err.message?.includes('cancel')) {
+        console.log('User cancelled');
+      } else {
+        console.error("Picker Error:", err);
+      }
+    }
+  };
 
   const removeDocument = () => {
     setSelectedDoc(null);
@@ -371,33 +401,15 @@ const FilmingRequirementsForm = ({ navigation }) => {
     }
   };
 
-  const copyToLocalFile = async (doc) => {
-    try {
-      const localPath = `${RNFS.CachesDirectoryPath}/${doc.name}`;
-
-      await RNFS.copyFile(doc.uri, localPath);
-
-      return {
-        uri: 'file://' + localPath,
-        type: doc.type,
-        name: doc.name,
-        size: doc.size,
-      };
-    } catch (err) {
-      console.log("Copy failed:", err);
-      return null;
-    }
-  };
-
-
   const dispatch = useDispatch();
   const flatListRef = useRef();
   const currentStep = useSelector((state) => state.step.currentStep);
 
-  const INSURANCE_OPTIONS = [
+  const INSURANCE_OPTIONS = useMemo(() => [
     'Property Damage',
     'Crew Accident Liability',
-  ];
+  ], []);
+
 
 
   useFocusEffect(
@@ -443,7 +455,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
 
     PermissionsRequired.forEach(feature => {
       const pickerValue = pickerValues[feature];
-      if (!pickerValue) {  // Only error if NO selection (null/undefined)
+      if (!pickerValue) {
         if (feature === 'Government') newErrors.govtPicker = true;
         if (feature === 'Local Authorities') newErrors.localAuthPicker = true;
         permissionError = true;
@@ -489,17 +501,19 @@ const FilmingRequirementsForm = ({ navigation }) => {
       }
     });
 
-
-
     if (insuranceError) {
       newErrors.insurance = true;
-    }
-
-    console.log("Validation Errors:", newErrors);
+    }   
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+
+  // const validateFilmingRequirements = () => {
+  //   setErrors({});
+  //   return true;
+  // };
+
 
   const saveToRedux = () => {
     const allAvailableDates = Object.keys(markedDates);
@@ -524,7 +538,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
           },
 
           localAuthorities: pickerValues["Local Authorities"] || "",
-          government: pickerValues["Government"] || "",
+          government: pickerValues.Government || "",
           ownerPermission: selectedProperty || "",
           selfOwnedPropertyDocument:
             selectedProperty === PROPERTY_OPTIONS.SELF_OWNED ? selectedDoc : null,
@@ -564,7 +578,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
       });
       return;
     }
-    dispatch(setStep(index));
+    // dispatch(setStep(index));
     navigation.navigate(screens[index]);
   };
 
@@ -663,12 +677,12 @@ const FilmingRequirementsForm = ({ navigation }) => {
       });
 
       setMarkedDates(marks);
-    }, [filmingRequirements])
+    }, [filmingRequirements, INSURANCE_OPTIONS])
   );
 
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
+    <View style={[styles.wrapper, backgroundColor]}>
       <View style={styles.headerRow}>
         <Text style={styles.headerTitletext}>Shoot Locations</Text>
 
@@ -676,7 +690,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
           <Text style={styles.headerLink}>All Search</Text>
         </TouchableOpacity>
       </View>
-      <View style={{ paddingVertical: 10 }}>
+      <View style={styles.container2}>
         <FlatList
           ref={flatListRef}
           horizontal
@@ -715,6 +729,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
         <Text style={[styles.label, { color }]}>Drone Usage Allowed *</Text>
         <View style={[
           styles.pickerContainer,
+          { borderColor: color },
           errors.Drone && styles.errorStyle
         ]}>
           <RNPickerSelect
@@ -735,6 +750,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
         {/* Picker */}
         <View style={[
           styles.pickerContainer,
+          { borderColor: color },
           errors.CrewSize && styles.errorStyle
         ]}>
           <RNPickerSelect
@@ -756,6 +772,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
         <Text style={[styles.label, { color }]}>Stunt/Action Scene Permission *</Text>
         <View style={[
           styles.pickerContainer,
+          { borderColor: color },
           errors.petSize && styles.errorStyle
         ]}>
           <RNPickerSelect
@@ -777,7 +794,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
           style={[
             styles.label,
             { color },
-            (errors.temporary || errors.dressing || errors.temporaryPicker || errors.dressingPicker) && { color: "red" }
+            (errors.temporary || errors.dressing || errors.temporaryPicker || errors.dressingPicker) && styles.redText
           ]}
         >Structural Modifications Allowed *</Text>
         {Noise.map((feature, index) => (
@@ -798,6 +815,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
               <View
                 style={[
                   styles.pickerContainers,
+                  { borderColor: color },
                   (feature === "Temporary Construction" && errors.temporaryPicker) && styles.errorStyle,
                   (feature === "Set Dressing Allowed" && errors.dressingPicker) && styles.errorStyle,
                 ]}
@@ -821,8 +839,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
         <Text
           style={[
             styles.label,
-            { color: 'black' },
-            errors.permissions && { color: "red" }
+            errors.permissions && styles.redText
           ]}
         >
           Permission Required
@@ -843,11 +860,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
 
               <Text
                 style={[
-                  styles.optionTexts,
-                  {
-                    marginRight: 10,
-                    flex: 1,
-                  }, { color }
+                  styles.optionTextsOne, { color }
                 ]}
               >
                 {feature}
@@ -857,6 +870,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
               <View
                 style={[
                   styles.pickerContainers,
+                  { borderColor: color },
                   pickerError,
                 ]}
               >
@@ -879,7 +893,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
         })}
 
         <View>
-          <Text style={[styles.optionText, errors.ownerPermission && { color: "red" }]}>Owner Permission</Text>
+          <Text style={[styles.optionText, errors.ownerPermission && styles.redText]}>Owner Permission</Text>
 
           <View style={styles.row}>
 
@@ -910,7 +924,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
                   >
                     <Image
                       source={Images.pixelcut_export}
-                      style={{ height: 28, width: 28 }}
+                      style={styles.plxelCutImg}
                     />
                     <Text style={styles.uploadText}>Upload</Text>
                     <Text style={styles.uploadHint}>(For Example: Electric Bill)</Text>
@@ -919,40 +933,28 @@ const FilmingRequirementsForm = ({ navigation }) => {
 
                 {selectedDoc && (
                   <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      marginTop: 10,
-                      paddingHorizontal: 5,
-                    }}
+                    style={styles.documentSelectionBox}
                   >
                     <TouchableOpacity
                       onPress={() => setImagePreviewVisible(true)}
-                      style={{ flexDirection: 'row', alignItems: 'center', marginRight: 10 }}
+                      style={styles.rowBox}
                     >
                       {/* Display a document icon */}
                       <MaterialIcons
                         name="insert-drive-file"
                         size={30}
                         color="#00A2E8"
-                        style={{ marginRight: 5 }}
+                        style={styles.drivefileIcon}
                       />
                       {/* Display the file name */}
-                      <Text style={{
-                        color: '#333',
-                        maxWidth: 150,
-                      }}>
+                      <Text style={styles.docName}>
                         {selectedDoc.name}
                       </Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity onPress={removeDocument}>
                       <Text
-                        style={{
-                          fontSize: 20,
-                          fontWeight: "bold",
-                          color: "red",
-                        }}
+                        style={styles.crossIcon}
                       >
                         X
                       </Text>
@@ -966,23 +968,14 @@ const FilmingRequirementsForm = ({ navigation }) => {
                   animationType="fade"
                 >
                   <View
-                    style={{
-                      flex: 1,
-                      backgroundColor: "rgba(0,0,0,0.9)",
-                      justifyContent: "center",
-                      alignItems: "center",
-                    }}
+                    style={styles.documentContainer}
                   >
-                    <View style={{
-                      backgroundColor: 'white',
-                      padding: 20,
-                      borderRadius: 10,
-                      alignItems: 'center',
-                      width: '80%',
-                    }}>
+                    <View
+                      style={styles.documentPreview}
+                    >
                       {/* Document Icon and File Name (as implemented previously) */}
-                      <MaterialIcons name="description" size={50} color="#00A2E8" style={{ marginBottom: 10 }} />
-                      <Text style={{ fontSize: 18, fontWeight: 'bold', textAlign: 'center', marginBottom: 20 }}>
+                      <MaterialIcons name="description" size={50} color="#00A2E8" style={styles.descriptionIcon} />
+                      <Text style={styles.selectedDoc}>
                         {selectedDoc?.name || "Document Preview"}
                       </Text>
 
@@ -991,8 +984,6 @@ const FilmingRequirementsForm = ({ navigation }) => {
                           if (!selectedDoc?.uri) return;
 
                           try {
-                            // Directly open the already-copied file
-                            // await FileViewer.open(selectedDoc.uri);
 
                           } catch (error) {
                             console.error('FileViewer Error:', error);
@@ -1002,15 +993,9 @@ const FilmingRequirementsForm = ({ navigation }) => {
                             );
                           }
                         }}
-                        style={{
-                          backgroundColor: "#00A2E8",
-                          paddingVertical: 10,
-                          paddingHorizontal: 20,
-                          borderRadius: 5,
-                          marginBottom: 10,
-                        }}
+                        style={styles.rentalPreviewImg}
                       >
-                        <Text style={{ color: "white", fontSize: 16, fontWeight: 'bold' }}>
+                        <Text style={styles.whiteText}>
                           Open Document
                         </Text>
                       </TouchableOpacity>
@@ -1018,28 +1003,21 @@ const FilmingRequirementsForm = ({ navigation }) => {
                       {/* ... (Close button logic) ... */}
                       <TouchableOpacity
                         onPress={() => setImagePreviewVisible(false)}
-                        style={{
-                          backgroundColor: "#f0f0f0",
-                          paddingVertical: 8,
-                          paddingHorizontal: 15,
-                          borderRadius: 5,
-                        }}
+                        style={styles.closeBtn}
                       >
-                        <Text style={{ fontSize: 16 }}>Close</Text>
+                        <Text style={styles.closeText}>Close</Text>
                       </TouchableOpacity>
                     </View>
 
                     {/* ... (Fullscreen X button logic) ... */}
                     <TouchableOpacity
                       onPress={() => setImagePreviewVisible(false)}
-                      style={{ position: "absolute", top: 40, right: 20 }}
+                      style={styles.crossTouch}
                     >
-                      <Text style={{ color: "white", fontSize: 32, fontWeight: "bold" }}>✕</Text>
+                      <Text style={styles.whiteText2}>✕</Text>
                     </TouchableOpacity>
                   </View>
                 </Modal>
-
-
               </View>
             )}
 
@@ -1060,8 +1038,8 @@ const FilmingRequirementsForm = ({ navigation }) => {
 
                   {/* Upload Button */}
                   {!mortgageDoc && (
-                    <TouchableOpacity style={styles.uploadContainer} onPress={uploadMortgage}>
-                      <Image source={Images.pixelcut_export} style={{ height: 28, width: 28 }} />
+                    <TouchableOpacity onPress={uploadMortgage} style={styles.uploadContainer} >
+                      <Image source={Images.pixelcut_export} style={styles.plxelCutImg} />
                       <Text style={styles.uploadText}>Upload</Text>
                       <Text style={styles.uploadHint}>(10MB)</Text>
                     </TouchableOpacity>
@@ -1069,7 +1047,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
 
                   {/* Document Preview (Uses Icon/Text) */}
                   {mortgageDoc && (
-                    <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+                    <View style={styles.rowBox}>
                       <TouchableOpacity
                         onPress={() => {
                           // Set the URI and the Name for the unified modal
@@ -1077,15 +1055,15 @@ const FilmingRequirementsForm = ({ navigation }) => {
                           setRentalPreviewName(mortgageDoc.name);
                           setRentalPreviewVisible(true);
                         }}
-                        style={{ flexDirection: 'row', alignItems: 'center', marginRight: 10 }}
+                        style={styles.rowBox}
                       >
                         {/* Document Icon and Name */}
-                        <MaterialIcons name="insert-drive-file" size={30} color="#00A2E8" style={{ marginRight: 5 }} />
-                        <Text style={{ color: '#333', maxWidth: 100 }}>{mortgageDoc.name}</Text>
+                        <MaterialIcons name="insert-drive-file" size={30} color="#00A2E8" style={styles.drivefileIcon} />
+                        <Text style={styles.docName}>{mortgageDoc.name}</Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity onPress={() => setMortgageDoc(null)}>
-                        <Text style={{ fontSize: 20, color: "red", fontWeight: "bold" }}>X</Text>
+                        <Text style={styles.crossIcon}>X</Text>
                       </TouchableOpacity>
                     </View>
                   )}
@@ -1099,8 +1077,8 @@ const FilmingRequirementsForm = ({ navigation }) => {
 
                   {/* Upload Button */}
                   {!ownerDoc && (
-                    <TouchableOpacity style={styles.uploadContainer} onPress={uploadOwner}>
-                      <Image source={Images.pixelcut_export} style={{ height: 28, width: 28 }} />
+                    <TouchableOpacity onPress={uploadOwner} style={styles.uploadContainer}>
+                      <Image source={Images.pixelcut_export} style={styles.plxelCutImg} />
                       <Text style={styles.uploadText}>Upload</Text>
                       <Text style={styles.uploadHint}>(10MB)</Text>
                     </TouchableOpacity>
@@ -1108,7 +1086,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
 
                   {/* Document Preview (Uses Icon/Text) */}
                   {ownerDoc && (
-                    <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+                    <View style={styles.rowBox}>
                       <TouchableOpacity
                         onPress={() => {
                           // Set the URI and the Name for the unified modal
@@ -1116,15 +1094,15 @@ const FilmingRequirementsForm = ({ navigation }) => {
                           setRentalPreviewName(ownerDoc.name); // <--- Setting the file name
                           setRentalPreviewVisible(true);
                         }}
-                        style={{ flexDirection: 'row', alignItems: 'center', marginRight: 10 }}
+                        style={styles.rowBox}
                       >
                         {/* Document Icon and Name */}
-                        <MaterialIcons name="insert-drive-file" size={30} color="#00A2E8" style={{ marginRight: 5 }} />
-                        <Text style={{ color: '#333', maxWidth: 100 }}>{ownerDoc.name}</Text>
+                        <MaterialIcons name="insert-drive-file" size={30} color="#00A2E8" style={styles.drivefileIcon} />
+                        <Text style={styles.docName}>{ownerDoc.name}</Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity onPress={() => setOwnerDoc(null)}>
-                        <Text style={{ fontSize: 20, color: "red", fontWeight: "bold" }}>X</Text>
+                        <Text style={styles.crossIcon}>X</Text>
                       </TouchableOpacity>
                     </View>
                   )}
@@ -1140,24 +1118,14 @@ const FilmingRequirementsForm = ({ navigation }) => {
                 animationType="fade"
               >
                 <View
-                  style={{
-                    flex: 1,
-                    backgroundColor: "rgba(0,0,0,0.9)",
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
+                  style={styles.documentContainer}
                 >
-                  <View style={{
-                    backgroundColor: 'white',
-                    padding: 20,
-                    borderRadius: 10,
-                    alignItems: 'center',
-                    width: '80%',
-                  }}>
+                  <View
+                    style={styles.documentPreview}>
 
                     {/* Display the Name of the document */}
-                    <MaterialIcons name="description" size={50} color="#00A2E8" style={{ marginBottom: 10 }} />
-                    <Text style={{ fontSize: 18, fontWeight: 'bold', textAlign: 'center', marginBottom: 20 }}>
+                    <MaterialIcons name="description" size={50} color="#00A2E8" style={styles.descriptionIcon} />
+                    <Text style={styles.selectedDoc}>
                       {rentalPreviewName || "Document Preview"}
                     </Text>
 
@@ -1175,15 +1143,9 @@ const FilmingRequirementsForm = ({ navigation }) => {
                           );
                         }
                       }}
-                      style={{
-                        backgroundColor: "#00A2E8",
-                        paddingVertical: 10,
-                        paddingHorizontal: 20,
-                        borderRadius: 5,
-                        marginBottom: 10,
-                      }}
+                      style={styles.rentalPreviewImg}
                     >
-                      <Text style={{ color: "white", fontSize: 16, fontWeight: 'bold' }}>
+                      <Text style={styles.whiteText}>
                         Open Document
                       </Text>
                     </TouchableOpacity>
@@ -1192,23 +1154,18 @@ const FilmingRequirementsForm = ({ navigation }) => {
                     {/* CLOSE BUTTON */}
                     <TouchableOpacity
                       onPress={() => setRentalPreviewVisible(false)}
-                      style={{
-                        backgroundColor: "#f0f0f0",
-                        paddingVertical: 8,
-                        paddingHorizontal: 15,
-                        borderRadius: 5,
-                      }}
+                      style={styles.closeBtn}
                     >
-                      <Text style={{ fontSize: 16 }}>Close</Text>
+                      <Text style={styles.closeText}>Close</Text>
                     </TouchableOpacity>
                   </View>
 
                   {/* Fullscreen X button */}
                   <TouchableOpacity
                     onPress={() => setRentalPreviewVisible(false)}
-                    style={{ position: "absolute", top: 40, right: 20 }}
+                    style={styles.crossTouch}
                   >
-                    <Text style={{ color: "white", fontSize: 32, fontWeight: "bold" }}>✕</Text>
+                    <Text style={styles.whiteText2}>✕</Text>
                   </TouchableOpacity>
                 </View>
               </Modal>
@@ -1221,7 +1178,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
         <View>
           <Text style={[
             styles.label,
-            errors.insurance && { color: "red" }
+            errors.insurance && styles.redText
           ]}>Insurance Coverage Needed *</Text>
 
           {INSURANCE_OPTIONS.map((feature, index) => {
@@ -1241,7 +1198,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
                     size={24}
                     color="#00A2E8"
                   />
-                  <Text style={[styles.optionText, { color }]}>{feature}</Text>
+                  <Text style={styles.optionText}>{feature}</Text>
                 </TouchableOpacity>
 
                 {/* If selected → show description + uploader */}
@@ -1266,13 +1223,13 @@ const FilmingRequirementsForm = ({ navigation }) => {
                       >
                         <Image
                           source={Images.pixelcut_export}
-                          style={{ height: 28, width: 28 }}
+                          style={styles.plxelCutImg}
                         />
                         <Text style={styles.uploadLimit}>Upload (10MB)</Text>
                       </TouchableOpacity>
                     ) : (
                       /* If document selected → show document name/icon + delete */
-                      <View style={{ marginLeft: 10, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
+                      <View style={styles.documentSelectionBox}>
                         <TouchableOpacity
                           onPress={() => {
                             // ⚠️ UPDATED: Set both URI and NAME for the unified modal
@@ -1280,21 +1237,21 @@ const FilmingRequirementsForm = ({ navigation }) => {
                             setInsurancePreviewName(selectedImage.name);
                             setInsuranceModalVisible(true);
                           }}
-                          style={{ flexDirection: 'row', alignItems: 'center', marginRight: 10 }}
+                          style={styles.rowBox}
                         >
                           <MaterialIcons
                             name="insert-drive-file"
                             size={30}
                             color="#00A2E8"
-                            style={{ marginRight: 5 }}
+                            style={styles.drivefileIcon}
                           />
-                          <Text style={{ color: '#333', maxWidth: 100 }}>
+                          <Text style={styles.docName}>
                             {selectedImage.name}
                           </Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity onPress={() => removeInsuranceImage(feature)}>
-                          <Text style={{ fontSize: 20, color: "red", fontWeight: "bold", marginLeft: 10 }}>X</Text>
+                          <Text style={styles.crossIcon}>X</Text>
                         </TouchableOpacity>
                       </View>
                     )}
@@ -1308,24 +1265,15 @@ const FilmingRequirementsForm = ({ navigation }) => {
                   onRequestClose={() => setInsuranceModalVisible(false)}
                 >
                   <View
-                    style={{
-                      flex: 1,
-                      backgroundColor: "rgba(0,0,0,0.9)",
-                      justifyContent: "center",
-                      alignItems: "center",
-                    }}
+                    style={styles.documentContainer}
                   >
-                    <View style={{
-                      backgroundColor: 'white',
-                      padding: 20,
-                      borderRadius: 10,
-                      alignItems: 'center',
-                      width: '80%',
-                    }}>
+                    <View
+                      style={styles.documentPreview}
+                    >
 
                       {/* Document Icon and File Name */}
-                      <MaterialIcons name="description" size={50} color="#00A2E8" style={{ marginBottom: 10 }} />
-                      <Text style={{ fontSize: 18, fontWeight: 'bold', textAlign: 'center', marginBottom: 20 }}>
+                      <MaterialIcons name="description" size={50} color="#00A2E8" style={styles.descriptionIcon} />
+                      <Text style={styles.selectedDoc}>
                         {insurancePreviewName || "Document Preview"}
                       </Text>
 
@@ -1347,15 +1295,9 @@ const FilmingRequirementsForm = ({ navigation }) => {
                             );
                           }
                         }}
-                        style={{
-                          backgroundColor: "#00A2E8",
-                          paddingVertical: 10,
-                          paddingHorizontal: 20,
-                          borderRadius: 5,
-                          marginBottom: 10,
-                        }}
+                        style={styles.rentalPreviewImg}
                       >
-                        <Text style={{ color: "white", fontSize: 16, fontWeight: 'bold' }}>
+                        <Text style={styles.whiteText}>
                           Open Document
                         </Text>
                       </TouchableOpacity>
@@ -1363,23 +1305,18 @@ const FilmingRequirementsForm = ({ navigation }) => {
                       {/* CLOSE BUTTON */}
                       <TouchableOpacity
                         onPress={() => setInsuranceModalVisible(false)}
-                        style={{
-                          backgroundColor: "#f0f0f0",
-                          paddingVertical: 8,
-                          paddingHorizontal: 15,
-                          borderRadius: 5,
-                        }}
+                        style={styles.closeBtn}
                       >
-                        <Text style={{ fontSize: 16 }}>Close</Text>
+                        <Text style={styles.closeText}>Close</Text>
                       </TouchableOpacity>
                     </View>
 
                     {/* Fullscreen X button */}
                     <TouchableOpacity
                       onPress={() => setInsuranceModalVisible(false)}
-                      style={{ position: "absolute", top: 40, right: 20 }}
+                      style={styles.crossTouch}
                     >
-                      <Text style={{ color: "white", fontSize: 32, fontWeight: "bold" }}>✕</Text>
+                      <Text style={styles.whiteText2}>✕</Text>
                     </TouchableOpacity>
                   </View>
                 </Modal>
@@ -1393,9 +1330,8 @@ const FilmingRequirementsForm = ({ navigation }) => {
         <View>
           <Text
             style={[
-              styles.label,
-              { marginTop: 20, marginBottom: 15, textAlign: 'center' },
-              errors.bookingRange && { color: 'red' } // turns red if user hasn't selected booking dates
+              styles.label2,
+              errors.bookingRange && styles.redText // turns red if user hasn't selected booking dates
             ]}
           >
             Pick the dates you want to allow bookings
@@ -1417,7 +1353,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
               style={[
                 styles.toggleButton,
                 mode === "Pause" && styles.activeButton,
-                (!rangeStart || !rangeEnd) && { opacity: 0.4 }
+                (!rangeStart || !rangeEnd) && styles.toggleBtn
               ]}
               onPress={() => {
                 if (rangeStart && rangeEnd) setMode("Pause");
@@ -1427,7 +1363,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
                 style={[
                   styles.toggleText,
                   mode === "Pause" && styles.activeText,
-                  (!rangeStart || !rangeEnd) && { color: "#999" }
+                  (!rangeStart || !rangeEnd) && styles.toggleText2
                 ]}
               >
                 Pause Bookings
@@ -1458,11 +1394,11 @@ const FilmingRequirementsForm = ({ navigation }) => {
           {/* Legend */}
           <View style={styles.legendWrapper}>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: "#c9eaf9" }]} />
+              <View style={[styles.legendDot, styles.legendDot1]} />
               <Text>Available</Text>
             </View>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: "#c3c3c3" }]} />
+              <View style={[styles.legendDot, styles.legendDot2]} />
               <Text>Pause</Text>
             </View>
           </View>
@@ -1472,15 +1408,11 @@ const FilmingRequirementsForm = ({ navigation }) => {
             Booking Available from {formatDate(range.start)} to {formatDate(range.end)}{"\n"}
             Paused Dates: {formatPausedDates(selectedPauseDates)}
           </Text>
-
-          {/* <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-            <Text style={styles.saveButtonText}>SAVE & CONTINUE</Text>
-          </TouchableOpacity> */}
         </View>
 
 
         {/* Next Button insurance*/}
-        <View style={{ display: 'flex', width: '100%', alignItems: 'flex-end', marginTop: 15 }}>
+        <View style={styles.nextBtnBox}>
           <TouchableOpacity
             style={styles.nextButton}
             onPress={() => {
@@ -1509,6 +1441,9 @@ const FilmingRequirementsForm = ({ navigation }) => {
   );
 };
 const styles = StyleSheet.create({
+  wrapper: {
+    flex: 1
+  },
   container: {
     flex: 1,
     backgroundColor: "white",
@@ -1525,7 +1460,12 @@ const styles = StyleSheet.create({
   headerTitletext: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#555",
+  },
+  legendDot1: {
+    backgroundColor: "#c9eaf9"
+  },
+  legendDot2: {
+    backgroundColor: "#c3c3c3"
   },
   headerLink: {
     fontSize: 13,
@@ -1533,32 +1473,52 @@ const styles = StyleSheet.create({
     color: "#00A2E8",
     paddingHorizontal: 10
   },
+  nextBtnBox: {
+    display: 'flex',
+    width: '100%',
+    alignItems: 'flex-end',
+    marginTop: 15
+  },
+  descriptionIcon: {
+    marginRight: 10
+  },
+  selectedDoc: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 20
+  },
+  container2: {
+    paddingVertical: 10
+  },
   pauseText: {
     textAlign: 'center',
     fontWeight: 'bold',
-    color: '#000',
+    // color: '#000',
     fontSize: 15,
     marginBottom: 20
   },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 15,
-    marginBottom: 20,
-  },
-  icon: {
-    width: 35,
-    height: 35,
+  plxelCutImg: {
+    width: 28,
+    height: 28
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     marginBottom: 20,
   },
+  documentContainer: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.9)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  drivefileIcon: {
+    marginRight: 5
+  },
   textInput: {
     flex: 1,
     height: 50,
-    backgroundColor: '#F0F0F0',
     borderRadius: 8,
     paddingHorizontal: 15,
     paddingVertical: 10,
@@ -1566,12 +1526,6 @@ const styles = StyleSheet.create({
     marginRight: 10,
     borderWidth: 1,
     borderColor: '#E0E0E0',
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginLeft: 10,
-    color: "black"
   },
   radioGroup: {
     flexDirection: 'column',
@@ -1583,10 +1537,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
+  redText: {
+    color: 'red'
+  },
   radioLabel: {
     marginLeft: 8,
     fontSize: 16,
-    color: '#333',
   },
   uploadContainer: {
     alignItems: 'center',
@@ -1599,14 +1555,17 @@ const styles = StyleSheet.create({
   },
   uploadText: {
     fontSize: 14,
-    color: '#000',
     marginTop: 4,
   },
   uploadHint: {
     fontSize: 12,
-    color: '#666',
     textAlign: 'center',
     maxWidth: 100,
+  },
+  rowBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 10
   },
   separator: {
     borderBottomWidth: 1,
@@ -1623,11 +1582,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
   },
+  rentalPreviewImg: {
+    backgroundColor: "#00A2E8",
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 5,
+    marginBottom: 10,
+  },
   bottomLabel: {
     fontSize: 16,
     fontWeight: '500',
     marginBottom: 10,
-    color: '#333',
   },
   verticalDivider: {
     width: 1,
@@ -1650,20 +1615,23 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     color: "gray",
   },
-  tooltipContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 15,
-  },
 
   pickerContainer: {
     borderWidth: 0.5,
     width: '100%',
     borderRadius: 3,
-    backgroundColor: '#eee',
     marginTop: 5,
     marginBottom: 15,
-
+  },
+  whiteText: {
+    color: "white",
+    fontSize: 16,
+    fontWeight: 'bold'
+  },
+  whiteText2: {
+    color: "white",
+    fontSize: 32,
+    fontWeight: 'bold'
   },
   nextButton: {
     backgroundColor: "#00A2E8",
@@ -1673,64 +1641,20 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     width: 130
   },
-  disabledButton: {
-    backgroundColor: "#B0C4DE",
-  },
   nextButtonText: {
     fontSize: 16,
     fontWeight: "bold",
     color: "white",
   },
-  tooltipText: {
-    fontSize: 14,
-    color: "black",
-    padding: 10,
-  },
   label: {
     fontSize: 16,
     fontWeight: "bold",
     marginBottom: 5,
-    color: "black"
   },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 10,
-    fontSize: 14,
-    minHeight: 55,
-  },
-  areaContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    overflow: "hidden",
-  },
-  areaInput: {
-    flex: 1,
-    padding: 10,
+  label2: {
     fontSize: 16,
-  },
-  pickerWrapper: {
-    width: 150,
-    // backgroundColor: "#EFEFEF",
-    borderLeftWidth: 1,
-    borderLeftColor: "#ccc",
-  },
-  picker: {
-    width: "100%",
-    height: 50,
-  },
-  categoryContainer: {
-    marginBottom: 10,
-  },
-  categoryTitle: {
-    fontSize: 14,
     fontWeight: "bold",
-    color: "gray",
-    marginBottom: 5,
+    marginTop: 20, marginBottom: 15, textAlign: 'center'
   },
   optionContainer: {
     flexDirection: "row",
@@ -1741,24 +1665,6 @@ const styles = StyleSheet.create({
   optionText: {
     fontSize: 16,
     marginLeft: 8,
-    color: "gray"
-  },
-  checkboxContainer: {
-    marginTop: 10,
-  },
-  checkboxRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 5,
-  },
-  checkboxLabel: {
-    fontSize: 14,
-    marginLeft: 8,
-  },
-  checkboxWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 5,
   },
   row: {
     flexDirection: "row",
@@ -1776,15 +1682,21 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     color: "gray"
   },
+  optionTextsOne: {
+    fontSize: 14,
+    marginLeft: 8,
+    color: "gray",
+    marginRight: 10,
+    flex: 1
+  },
+  docName: {
+    // color: '#333',
+    maxWidth: 150
+  },
   pickerContainers: {
     borderWidth: 0.5,
     width: responsiveWidth(40),
     borderRadius: 3,
-    backgroundColor: '#eee',
-    // width: 120,
-  },
-  pickers: {
-    height: 40,
   },
   stepItem: {
     width: STEP_WIDTH,
@@ -1794,6 +1706,13 @@ const styles = StyleSheet.create({
   stepWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  documentPreview: {
+    backgroundColor: 'white',
+    padding: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    width: '80%',
   },
   circle: {
     width: 30,
@@ -1830,7 +1749,6 @@ const styles = StyleSheet.create({
   errorStyle: {
     borderColor: "red", borderWidth: 1
   },
-  saveText: { color: '#fff', fontWeight: '600' },
   toggleContainer: { flexDirection: "row", marginBottom: 20 },
   toggleButton: {
     flex: 1,
@@ -1840,7 +1758,17 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     marginRight: 5,
   },
+  toggleBtn: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: "#00a2e8",
+    padding: 10,
+    borderRadius: 5,
+    marginRight: 5,
+    opacity: 0.4
+  },
   toggleText: { textAlign: "center", color: "#00a2e8" },
+  toggleText2: { textAlign: "center", color: "#999" },
   activeButton: { backgroundColor: "#00a2e8" },
   activeText: { color: "#fff" },
 
@@ -1860,6 +1788,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: 20,
   },
+  crossIcon: {
+    fontSize: 20, color: "red", fontWeight: "bold"
+  },
   legendDot: {
     width: 14,
     height: 14,
@@ -1868,30 +1799,38 @@ const styles = StyleSheet.create({
   },
 
   infoText: { fontSize: 13, color: "#555", marginBottom: 20 },
-
-  saveButton: {
-    backgroundColor: "#00a2e8",
-    padding: 16,
-    borderRadius: 8,
-    alignItems: "center",
+  closeBtn: {
+    backgroundColor: "#f0f0f0",
+    paddingVertical: 8,
+    paddingHorizontal: 15,
+    borderRadius: 5,
   },
-  saveButtonText: { color: "#fff", fontSize: 15, fontWeight: "600" },
+  closeText: {
+    fontSize: 16
+  },
+  crossTouch: {
+    position: "absolute",
+    top: 40,
+    right: 20
+  },
+  documentSelectionBox: {
+    marginLeft: 10,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center'
+  }
+
 });
 
 const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
     padding: 10,
-    color: "black",
   },
   inputAndroid: {
     fontSize: 16,
     padding: 10,
-    color: "black",
-  },
-  placeholder: {
-    color: "black",
-  },
+  }
 };
 
 

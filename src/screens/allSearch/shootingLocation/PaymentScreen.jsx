@@ -1,10 +1,8 @@
-
-
-
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
 import privateAPI from '../../../api/privateAPI';
+import { View } from '../../../components/themed';
 
 const PayUScreen = ({ route, navigation }) => {
   const {
@@ -64,7 +62,7 @@ const PayUScreen = ({ route, navigation }) => {
     };
 
     loadHashAndBuildForm();
-  }, []);
+  });
 
   const failurePayment = () => {
     navigation.reset({
@@ -129,7 +127,7 @@ const PayUScreen = ({ route, navigation }) => {
 
   if (!htmlForm) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center' }}>
+      <View style={styles.activityIndicator}>
         <ActivityIndicator size="large" color="#000" />
       </View>
     );
@@ -145,3 +143,10 @@ const PayUScreen = ({ route, navigation }) => {
 };
 
 export default PayUScreen;
+
+const styles = StyleSheet.create({
+  activityIndicator: {
+    flex: 1,
+    justifyContent:'center'
+  }
+})
