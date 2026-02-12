@@ -1,6 +1,7 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   Alert,
   Modal,
@@ -35,6 +36,7 @@ const AuditionStatus = () => {
   const { id } = route.params;
   const [isLoading, setIsLoading] = useState(false);
   const { backgroundColor } = useContext(ThemeContext); 
+  const { backgroundColor } = useContext(ThemeContext); 
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -50,6 +52,7 @@ const AuditionStatus = () => {
       }
     };
     fetchPosts();
+  }, [id]);
   }, [id]);
 
   const toggleProject = projectId => {
@@ -329,6 +332,7 @@ const AuditionStatus = () => {
 
   return (
     <SafeAreaProvider style={[styles.container, { backgroundColor }]}>
+    <SafeAreaProvider style={[styles.container, { backgroundColor }]}>
       {/* Top Search + Filter */}
       <View style={styles.searchFilterRow}>
         <TextInput
@@ -339,6 +343,7 @@ const AuditionStatus = () => {
           onChangeText={setSearchText}
         />
         <TouchableOpacity style={styles.filterButton} onPress={() => setFilterVisible(true)}>
+          <MaterialIcons name="filter-list" size={28} color="#808080" />
           <MaterialIcons name="filter-list" size={28} color="#808080" />
         </TouchableOpacity>
       </View>
@@ -378,6 +383,8 @@ const AuditionStatus = () => {
                           project.paymentStatus === 'SUCCESS'
                             ? { color: 'green' }
                             : project.paymentStatus === 'FAILED'
+                              ? { color: 'red' }
+                              : { color: 'orange' },
                               ? { color: 'red' }
                               : { color: 'orange' },
                         ]}
@@ -716,6 +723,7 @@ const AuditionStatus = () => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, },
+  container: { flex: 1, },
   scrollView: { flex: 1, paddingHorizontal: 16 },
   searchFilterRow: {
     flexDirection: 'row',
@@ -734,6 +742,7 @@ const styles = StyleSheet.create({
   },
   filterButton: { marginLeft: 12, padding: 6 },
   headerCard: {
+    // backgroundColor: '#fff',
     // backgroundColor: '#fff',
     borderRadius: 12,
     padding: 16,
@@ -852,6 +861,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 70,
     right: 20,
+    // backgroundColor: '#fff',
     // backgroundColor: '#fff',
     borderRadius: 8,
     paddingVertical: 10,
