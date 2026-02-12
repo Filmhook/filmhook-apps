@@ -346,11 +346,7 @@ const AuditionStatus = () => {
           onChangeText={setSearchText}
         />
         <TouchableOpacity style={styles.filterButton} onPress={() => setFilterVisible(true)}>
-<<<<<<< Updated upstream
-          <MaterialIcons name="filter-list" size={28} color={color} />
-=======
           <MaterialIcons name="filter-list" size={28} color="#808080" />
->>>>>>> Stashed changes
         </TouchableOpacity>
       </View>
 
@@ -380,30 +376,6 @@ const AuditionStatus = () => {
                     onPress={() => toggleProject(project.id)}
                     activeOpacity={0.8}
                   >
-<<<<<<< Updated upstream
-                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                      <View style={{ flexDirection: 'column' }}>
-                        <Text style={styles.projectTitle}>{project.projectTitle}</Text>
-                        <Text style={styles.projectDescription}>{project.projectDescription}</Text>
-                        <Text
-                          style={[
-                            styles.paymentStatus,
-                            project.paymentStatus === 'SUCCESS'
-                              ? { color: 'green' }
-                              : project.paymentStatus === 'FAILED'
-                                ? { color: 'red' }
-                                : { color: 'orange' },
-                          ]}
-                        >
-                          Status: {project.paymentStatus}
-                        </Text>
-                      </View>
-                      <MaterialIcons
-                        name={isExpanded ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
-                        size={28}
-                        color={color}
-                      />
-=======
                     <View style={{ flex: 1 }}>
                       <Text style={styles.projectTitle}>{project.projectTitle}</Text>
                       <Text style={styles.projectDescription}>{project.projectDescription}</Text>
@@ -419,8 +391,12 @@ const AuditionStatus = () => {
                       >
                         Status: {project.paymentStatus}
                       </Text>
->>>>>>> Stashed changes
                     </View>
+                    <MaterialIcons
+                      name={isExpanded ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
+                      size={28}
+                      color="#444"
+                    />
                   </TouchableOpacity>
 
                   {/* Expanded Section */}
@@ -746,11 +722,7 @@ const AuditionStatus = () => {
 };
 
 const styles = StyleSheet.create({
-<<<<<<< Updated upstream
-  container: { flex: 1 },
-=======
   container: { flex: 1, },
->>>>>>> Stashed changes
   scrollView: { flex: 1, paddingHorizontal: 16 },
   searchFilterRow: {
     flexDirection: 'row',
@@ -790,7 +762,7 @@ const styles = StyleSheet.create({
   projectDescription: { fontSize: 15, color: '#666', fontWeight: '400' },
   expandedContent: { paddingBottom: 20 },
   professionCard: {
-    // backgroundColor: '#fff',
+    // // backgroundColor: '#fff',
     borderRadius: 12,
     padding: 20,
     marginBottom: 16,

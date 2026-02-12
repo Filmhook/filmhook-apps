@@ -47,18 +47,26 @@ const VideoVerificationScreen = ({ route }) => {
             }
         };
         loadForm();
-        let interval = null;
-        if (recording && !paused) {
-            interval = setInterval(() => {
-                setRecordSeconds(prev => prev + 1);
-            }, 1000);
-        } else if ((!recording || paused) && interval) {
-            clearInterval(interval);
-        }
-        return () => {
-            if (interval) clearInterval(interval);
-        };
-    }, [recording, paused]);
+    }, []);
+
+    // const { hasPermission: hasCameraPermission, requestPermission: requestCameraPermission } = useCameraPermission();
+    // const { hasPermission: hasMicPermission, requestPermission: requestMicPermission } = useMicrophonePermission();
+    // const device = useCameraDevice(position);
+
+    // useEffect(() => {
+    //     (async () => {
+    //         if (!hasCameraPermission) await requestCameraPermission();
+    //         if (!hasMicPermission) await requestMicPermission();
+    //     })();
+    // });
+
+    // if (!hasCameraPermission || !hasMicPermission || !device) {
+    //     return (
+    //         <View style={styles.mainContainer}>
+    //             <Text style={styles.noCamera}>Loading camera…</Text>
+    //         </View>
+    //     );
+    // }
 
     // if (device == null) {
     //     return (
@@ -68,9 +76,6 @@ const VideoVerificationScreen = ({ route }) => {
     //     );
     // }
 
-    const toggleCamera = () => {
-        setPosition(prev => (prev === 'back' ? 'front' : 'back'));
-    };
 
     const startVideoRecording = () => {
         if (!cameraRef.current) return;
