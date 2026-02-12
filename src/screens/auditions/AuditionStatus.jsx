@@ -11,16 +11,9 @@ import { SkeletonList } from '../../../src/components/SkeletonLoader';
 import { AuditionServices } from '../../../src/hooks/services';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
-<<<<<<< Updated upstream
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeContext } from '../../theme/ThemeProvider';
-=======
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
-import { ThemeContext } from '../../theme/ThemeProvider';
-// import { SafeAreaProvider } from '../../components/themed';
->>>>>>> Stashed changes
 
 const AuditionStatus = () => {
   const [projects, setProjects] = useState([]);
