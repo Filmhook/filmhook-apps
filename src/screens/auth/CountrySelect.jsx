@@ -1,6 +1,6 @@
 import { API_KEY, BASE_URL } from '@env';
 import { useEffect, useState } from 'react';
-import { Alert, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, StatusBar, StyleSheet } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
 import PublicAPI from '../../api/publicAPI';
 
@@ -102,7 +102,7 @@ const App = () => {
       <StatusBar barStyle="light-content" />
       <View style={styles.countryContainer}>
         <Dropdown
-          style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
+          style={[styles.dropdown, isFocus &&  styles.dropdownFocused]}
           placeholderStyle={styles.placeholderStyle}
           selectedTextStyle={styles.selectedTextStyle}
           inputSearchStyle={styles.inputSearchStyle}
@@ -125,7 +125,7 @@ const App = () => {
           }}
         />
         <Dropdown
-          style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
+          style={[styles.dropdown, isFocus && styles.dropdownFocused]}
           placeholderStyle={styles.placeholderStyle}
           selectedTextStyle={styles.selectedTextStyle}
           inputSearchStyle={styles.inputSearchStyle}
@@ -148,7 +148,7 @@ const App = () => {
           }}
         />
         <Dropdown
-          style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
+          style={[styles.dropdown, isFocus && styles.dropdownFocused,]}
           placeholderStyle={styles.placeholderStyle}
           selectedTextStyle={styles.selectedTextStyle}
           inputSearchStyle={styles.inputSearchStyle}
@@ -206,13 +206,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     marginBottom: 10,
   },
+  dropdownFocused: {
+    height: 50,
+    borderColor: 'blue',
+    borderWidth: 0.5,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    marginBottom: 10,
+  },
   countryContainer: {
     backgroundColor: '#fff',
     padding: 20,
     borderRadius: 15
-  },
-  icon: {
-    marginRight: 5,
   },
   submitBtn: {
     backgroundColor: '#0F3460',
@@ -224,15 +229,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     textTransform: 'uppercase',
     fontWeight: '600',
-  },
-  label: {
-    position: 'absolute',
-    backgroundColor: 'white',
-    left: 22,
-    top: 8,
-    zIndex: 999,
-    paddingHorizontal: 8,
-    fontSize: 14,
   },
   placeholderStyle: {
     fontSize: 16,

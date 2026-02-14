@@ -1,9 +1,5 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
   Modal,
   Alert,
   StyleSheet,
@@ -12,6 +8,7 @@ import {
 import { getUserId } from '../../../src/utils/utils';
 import { useNavigation } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const DeleteAccountScreen = () => {
   const [password, setPassword] = useState('');
@@ -129,7 +126,6 @@ const DeleteAccountScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
   },
   contentContainer: {
     flex: 1,
@@ -139,12 +135,10 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#000',
     marginBottom: 10,
   },
   warningText: {
     fontSize: 14,
-    color: '#666',
     marginBottom: 30,
     lineHeight: 20,
   },

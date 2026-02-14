@@ -1,4 +1,4 @@
-import React, { useContext, forwardRef } from 'react';
+import React, { forwardRef, useContext } from 'react';
 import { TextInput as RNTextInput } from 'react-native';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
@@ -19,7 +19,7 @@ export const TextInput = forwardRef((props, ref) => {
       ref={ref}
       style={[themedStyle, style]}
       placeholderTextColor={themedPlaceholder}
-      {...otherProps} 
+      {...otherProps}
     />
   );
 });

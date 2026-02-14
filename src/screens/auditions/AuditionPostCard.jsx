@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { Images } from '../../constants/assetsImports';
+import React, { useContext, useEffect, useState } from 'react';
+import { Image, ScrollView, StyleSheet } from 'react-native';
 import {
-  responsiveWidth,
-  responsiveHeight,
-  responsiveFontSize,
+  responsiveFontSize
 } from 'react-native-responsive-dimensions';
-import { useNavigation, useRoute } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
+import { Text, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
+import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const BORDER_COLOR = '#ddd';
 const PADDING = 10;
@@ -20,45 +20,36 @@ const SectionHeader = ({ title }) => (
 );
 
 const AuditionPostCard = ({ data }) => {
-  console.log('data====', data);
+
   const [countObject, setCountObject] = useState({});
+  const theme = useContext(ThemeContext);
 
   function formatExpiry(expiryTime) {
     if (!expiryTime) return '';
-
     const str = expiryTime.toString();
-
-    // Handle YYYY-MM-DD or YYYY/MM/DD
     if (str.includes('-') || str.includes('/')) {
       const sep = str.includes('-') ? '-' : '/';
       const parts = str.split(sep);
       return `${parts[2]}-${parts[1]}-${parts[0]}`;
     }
-
-    // Handle YYYYMMDD format
     if (str.length === 8) {
       return `${str.slice(6, 8)}-${str.slice(4, 6)}-${str.slice(0, 4)}`;
     }
-    return str; // fallback
+    return str;
   }
 
   useEffect(() => {
     const fetchCounts = async () => {
-      console.log(data[0].teamNeeds[0].professionId, '..........');
       const response = await privateAPI.get(
         `/audition/AuditionCompanyPostCounts?companyId=${data[0].companyId}&professionId=${data[0].teamNeeds[0].professionId}`,
       );
       setCountObject(response.data);
-      console.log(countObject, '++++++++++++++++++++++');
     };
 
     fetchCounts();
-  }, []);
-  const route = useNavigation();
-  console.log(route.params);
-
+  }, [data]);
   return (
-    <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
+    <ScrollView contentContainerStyle={styles.ScrollView}>
       <View style={styles.bannerContainer}>
         <Image
           source={
@@ -70,14 +61,13 @@ const AuditionPostCard = ({ data }) => {
           resizeMode="cover"
         />
 
-        {/* Overlay row */}
-        <View style={styles.topRow}>
+        <View style={styles.topRow} themed={false}>
           <View style={styles.sponsoredTag}>
             <Image source={Images.outlineTick} style={styles.sponsoredIcon} />
             <Text style={styles.sponsoredText}>Sponsored</Text>
           </View>
 
-          <View style={styles.topIcons}>
+          <View style={styles.topIcons} themed={false}>
             <TouchableOpacity>
               <Ionicons name="heart" size={25} color="red" />
             </TouchableOpacity>
@@ -104,7 +94,7 @@ const AuditionPostCard = ({ data }) => {
 
       <View style={styles.viewRow}>
         <View style={styles.inlineRow}>
-          <Ionicons name="eye-outline" size={18} color="#000" />
+          <Ionicons name="eye-outline" size={18} color={theme.color} />
           <Text style={styles.viewCount}>{data[0]?.teamNeeds?.[0]?.totalViews || 0}</Text>
         </View>
         <Text style={styles.gst}>GST No: {data[0]?.gstNumber || 'N.A'}</Text>
@@ -118,10 +108,10 @@ const AuditionPostCard = ({ data }) => {
       {data.map((item, index) => (
         <View style={styles.card} key={item.id || index}>
           <View style={styles.details}>
-            <Text style={{ fontSize: 18, color: '#007bff', marginBottom: 8 }}>
+            <Text style={styles.text1}>
               Project : {index + 1}
             </Text>
-            <Text style={{ marginBottom: 10 }}>
+            <Text style={globals.mb_8}>
               <Text style={styles.label}>Posted by </Text>
               <Text style={styles.fhId}>FH Id: </Text>
               <Text style={styles.link}>{item.logoFiles?.[0]?.filmHookCode || 'N.A'}</Text>
@@ -131,10 +121,10 @@ const AuditionPostCard = ({ data }) => {
               <Text style={styles.link}>{item.expiryDate}</Text>
               <Text style={styles.label}> {item.expiryTime}</Text>
             </View>
-            {/* Left-label right-box fields */}
+
             <View style={styles.row}>
               <Text style={styles.label}>No. of Roles Needed:</Text>
-              <View style={styles.innerShadowBox}>
+              <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                 <Text style={styles.text}>{item.totalTeamNeedCount || 0}</Text>
               </View>
             </View>
@@ -142,7 +132,7 @@ const AuditionPostCard = ({ data }) => {
             {item.nationalShootLocations?.length > 0 && (
               <View style={styles.row}>
                 <Text style={styles.label}>National Shoot Locations:</Text>
-                <View style={styles.innerShadowBox}>
+                <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                   <Text style={styles.text}>{item.nationalShootLocations.join(', ')}</Text>
                 </View>
               </View>
@@ -150,7 +140,7 @@ const AuditionPostCard = ({ data }) => {
             {item.interNationalShootLocations?.length > 0 && (
               <View style={styles.row}>
                 <Text style={styles.label}>International Shoot Locations:</Text>
-                <View style={styles.innerShadowBox}>
+                <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                   <Text style={styles.text}>{item.interNationalShootLocations.join(', ')}</Text>
                 </View>
               </View>
@@ -158,7 +148,7 @@ const AuditionPostCard = ({ data }) => {
 
             <View style={styles.row}>
               <Text style={styles.label}>Date of Shooting:</Text>
-              <View style={styles.innerShadowBox}>
+              <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                 <Text style={styles.text}>
                   {formatExpiry(item.shootStartDate)} – {formatExpiry(item.shootEndDate)}
                 </Text>
@@ -167,35 +157,35 @@ const AuditionPostCard = ({ data }) => {
 
             <View style={styles.row}>
               <Text style={styles.label}>Industry:</Text>
-              <View style={styles.innerShadowBox}>
+              <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                 <Text style={styles.text}>{item.industries?.join(', ')}</Text>
               </View>
             </View>
 
             <View style={styles.row}>
               <Text style={styles.label}>Movie Types:</Text>
-              <View style={styles.innerShadowBox}>
+              <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                 <Text style={styles.text}>{item.movieTypes?.join(', ')}</Text>
               </View>
             </View>
 
             <View style={styles.row}>
               <Text style={styles.label}>Platforms:</Text>
-              <View style={styles.innerShadowBox}>
+              <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                 <Text style={styles.text}>{item.platforms?.join(', ')}</Text>
               </View>
             </View>
 
             <View style={styles.row}>
               <Text style={styles.label}>Opportunity:</Text>
-              <View style={styles.innerShadowBox}>
+              <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                 <Text style={styles.text}>{item.teamNeeds?.[0]?.opportunity}</Text>
               </View>
             </View>
 
             <View style={styles.row}>
               <Text style={styles.label}>Description:</Text>
-              <View style={styles.innerShadowBox}>
+              <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                 <Text style={styles.text}>{item.projectDescription}</Text>
               </View>
             </View>
@@ -219,14 +209,14 @@ const AuditionPostCard = ({ data }) => {
                 <>
                   <View style={styles.row}>
                     <Text style={styles.label}>Character Name:</Text>
-                    <View style={styles.innerShadowBox}>
+                    <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                       <Text style={styles.text}>{role.characterName}</Text>
                     </View>
                   </View>
 
                   <View style={styles.row}>
                     <Text style={styles.label}>Age:</Text>
-                    <View style={styles.innerShadowBox}>
+                    <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                       <Text style={styles.text}>
                         {role.ageFrom} - {role.ageTo}
                       </Text>
@@ -235,14 +225,14 @@ const AuditionPostCard = ({ data }) => {
 
                   <View style={styles.row}>
                     <Text style={styles.label}>Ethnicity:</Text>
-                    <View style={styles.innerShadowBox}>
+                    <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                       <Text style={styles.text}>{role.ethnicity}</Text>
                     </View>
                   </View>
 
                   <View style={styles.row}>
                     <Text style={styles.label}>Height:</Text>
-                    <View style={styles.innerShadowBox}>
+                    <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                       <Text style={styles.text}>
                         {role.heightMin} - {role.heightMax} cm
                       </Text>
@@ -251,7 +241,7 @@ const AuditionPostCard = ({ data }) => {
 
                   <View style={styles.row}>
                     <Text style={styles.label}>Body Type:</Text>
-                    <View style={styles.innerShadowBox}>
+                    <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                       <Text style={styles.text}>{role.bodyType}</Text>
                     </View>
                   </View>
@@ -261,28 +251,28 @@ const AuditionPostCard = ({ data }) => {
               {/* Always show these fields */}
               <View style={styles.row}>
                 <Text style={styles.label}>Opportunity:</Text>
-                <View style={styles.innerShadowBox}>
+                <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                   <Text style={styles.text}>{role.opportunity}</Text>
                 </View>
               </View>
 
               <View style={styles.row}>
                 <Text style={styles.label}>Experience:</Text>
-                <View style={styles.innerShadowBox}>
+                <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                   <Text style={styles.text}>{role.experienceYears} yrs</Text>
                 </View>
               </View>
 
               <View style={styles.row}>
                 <Text style={styles.label}>Description:</Text>
-                <View style={styles.innerShadowBox}>
+                <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                   <Text style={styles.text}>{role.rolesResponsibilities?.join(', ')}</Text>
                 </View>
               </View>
 
               <View style={styles.row}>
                 <Text style={styles.label}>Pay:</Text>
-                <View style={styles.innerShadowBox}>
+                <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                   <Text style={styles.text}>
                     ₹{role.salary} ({role.salaryType})
                   </Text>
@@ -291,7 +281,7 @@ const AuditionPostCard = ({ data }) => {
 
               <View style={styles.row}>
                 <Text style={styles.label}>Days of shoot:</Text>
-                <View style={styles.innerShadowBox}>
+                <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                   <Text style={styles.text}>{role.workDays} days</Text>
                 </View>
               </View>
@@ -300,10 +290,10 @@ const AuditionPostCard = ({ data }) => {
 
           {/* Compensation Section */}
           <SectionHeader title="COMPENSATION" />
-          <View style={{ padding: 10 }}>
+          <View style={globals.p_12}>
             <View style={styles.row}>
               <Text style={styles.label}>Facilities Provided:</Text>
-              <View style={styles.innerShadowBox}>
+              <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
                 <Text style={styles.text}>
                   {item.teamNeeds?.[0]?.facilitiesProvided?.join(' + ') || 'N.A'}
                 </Text>
@@ -319,8 +309,9 @@ const AuditionPostCard = ({ data }) => {
 export default AuditionPostCard;
 
 const styles = StyleSheet.create({
+  text1: { fontSize: 18, color: '#007bff', marginBottom: 8 },
+  ScrollView: { paddingBottom: 100 },
   card: {
-    backgroundColor: '#fff',
     borderWidth: 1,
     borderColor: BORDER_COLOR,
     borderRadius: 6,
@@ -353,7 +344,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   sponsoredIcon: { width: 15, height: 15, marginRight: 2 },
-  sponsoredText: { fontSize: 9, color: '#fff' },
+  sponsoredText: { fontSize: 9, color: "white" },
   topIcons: { flexDirection: 'row', gap: 10 },
   icon: { width: 24, height: 24, resizeMode: 'contain' },
 
@@ -364,7 +355,7 @@ const styles = StyleSheet.create({
   },
   logo: { width: 80, height: 80, borderRadius: 10 },
   bottomLeft: { position: 'absolute', bottom: 8 },
-  companyTitle: { fontSize: 15, fontWeight: 'bold', color: '#333', marginLeft: 90 },
+  companyTitle: { fontSize: 15, fontWeight: 'bold', marginLeft: 90 },
 
   viewRow: {
     flexDirection: 'row',
@@ -374,8 +365,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   inlineRow: { flexDirection: 'row', alignItems: 'center' },
-  viewCount: { marginLeft: 4, fontSize: 13, color: '#000' },
-  gst: { fontSize: 14, color: 'black', fontWeight: '400' },
+  viewCount: { marginLeft: 4, fontSize: 13, },
+  gst: { fontSize: 14, fontWeight: '400' },
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
@@ -384,11 +375,10 @@ const styles = StyleSheet.create({
     borderColor: BORDER_COLOR,
     paddingVertical: 6,
   },
-  statsText: { fontSize: 15, fontWeight: 'bold', color: '#000' },
+  statsText: { fontSize: 15, fontWeight: 'bold', },
 
   details: { padding: PADDING },
   text: {
-    color: 'black',
     fontSize: responsiveFontSize(1.8),
     fontWeight: '500',
   },
@@ -399,14 +389,14 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingLeft: PADDING,
   },
-  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#000' },
+  sectionTitle: { fontSize: 16, fontWeight: 'bold', },
   titleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
   },
-  titleText: { color: 'black', fontSize: 16, fontWeight: 'bold' },
+  titleText: { fontSize: 16, fontWeight: 'bold' },
   artistBox: {
     borderWidth: 1,
     borderColor: '#008AC6',
@@ -415,7 +405,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 12,
   },
-  artistText: { color: '#fff', fontWeight: '600', fontSize: 12, textAlign: 'center' },
+  artistText: { fontWeight: '600', fontSize: 12, textAlign: 'center', color: "white" },
 
   row: {
     flexDirection: 'row',
@@ -424,19 +414,17 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    color: 'black',
     fontSize: responsiveFontSize(1.8),
     fontWeight: '500',
-    width: '30%', // label takes 30%
+    width: '30%',
   },
 
   innerShadowBox: {
-    width: '70%', // data box takes 70%
+    width: '70%',
     paddingHorizontal: 10,
     paddingVertical: 10,
     borderRadius: 8,
-    backgroundColor: '#fff',
-    shadowColor: '#000',
+    shadow: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 3,
@@ -445,6 +433,5 @@ const styles = StyleSheet.create({
   },
 
   link: { fontSize: responsiveFontSize(1.8), color: '#007bff' },
-  metaText: { fontSize: responsiveFontSize(1.8), color: '#333' },
   fhId: { fontSize: responsiveFontSize(1.8), color: 'green' },
 });

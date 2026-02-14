@@ -1,16 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import messaging from '@react-native-firebase/messaging';
 import { useNavigation } from '@react-navigation/native';
-import { useContext, useState } from 'react';
-import { Alert, Image, Platform, ScrollView, StyleSheet, Text, ToastAndroid, TouchableOpacity, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Image, Platform, StyleSheet, ToastAndroid } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import Feather from 'react-native-vector-icons/Feather';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { Images } from '../../../../src/constants/assetsImports';
-import PublicAPI from '../../../api/publicAPI';
-import loginCallInvitation from '../../../callInvitation/loginCallInvitation';
-import { ThemeContext } from '../../../theme/ThemeProvider';
+import { Feather } from '@react-native-vector-icons/feather';
+import { Images } from '../../constants/assetsImports';
+import PublicAPI from '../../api/publicAPI';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const RegisterProfilePic = ({ route }) => {
     const {
@@ -20,7 +19,6 @@ const RegisterProfilePic = ({ route }) => {
         userId: paramUserId
     } = route?.params || {};
     const label = userType === 'industry' ? 'Industry User' : 'Public User';
-    const { backgroundColor } = useContext(ThemeContext);
     const navigation = useNavigation();
     const [coverUri, setCoverUri] = useState(null);
     const [profileUri, setProfileUri] = useState(null);
@@ -135,7 +133,7 @@ const RegisterProfilePic = ({ route }) => {
 
             const response = await PublicAPI.post('/user/login', {
                 email: processedEmail,
-                password: password, 
+                password: password,
                 firebaseDeviceToken: token,
             });
 
@@ -159,7 +157,7 @@ const RegisterProfilePic = ({ route }) => {
 
             await AsyncStorage.multiSet(storageItems);
 
-            await loginCallInvitation(id.toString(), username, navigation, resProfilePic);
+            // await loginCallInvitation(id.toString(), username, navigation, resProfilePic);
             ToastAndroid.show('Login Successful', ToastAndroid.SHORT);
             navigation.navigate('Tabbar')
 
@@ -171,7 +169,7 @@ const RegisterProfilePic = ({ route }) => {
 
 
     return (
-        <ScrollView style={{ backgroundColor }}>
+        <ScrollView>
             <View style={styles.container}>
                 <View style={styles.formContainer}>
                     <View
@@ -190,7 +188,7 @@ const RegisterProfilePic = ({ route }) => {
 
                         <View style={styles.group}>
                             <View style={styles.group1}>
-                                <Icon
+                                <MaterialIcons
                                     name="account-circle"
                                     size={23}
                                     color="black"
@@ -226,7 +224,7 @@ const RegisterProfilePic = ({ route }) => {
 
                         <View style={styles.group}>
                             <View style={styles.group1}>
-                                <Icon
+                                <MaterialIcons
                                     name="account-circle"
                                     size={23}
                                     color="black"
@@ -280,7 +278,7 @@ const RegisterProfilePic = ({ route }) => {
                             activeOpacity={0.7}
                             style={styles.backBtn}
                         >
-                            <Feather name="arrow-left" size={28} color="#00a2e8" style={{ marginRight: 5 }} />
+                            <Feather name="arrow-left" size={28} color="#00a2e8" style={styles.arrowIcon} />
                             <Text style={styles.backText}>
                                 Back
                             </Text>
@@ -308,6 +306,9 @@ const styles = StyleSheet.create({
         width: '100%',
         justifyContent: 'center',
         paddingTop: 16
+    },
+    arrowIcon: {
+        marginRight: 5
     },
     backBtn: {
         flexDirection: 'row',

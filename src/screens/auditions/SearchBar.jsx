@@ -1,100 +1,79 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import axios from 'axios';
-import { useContext, useEffect, useRef, useState } from 'react';
-import { Animated, FlatList, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useContext, useEffect, useState } from 'react';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
+  FlatList,
+  StyleSheet
+} from 'react-native';
+import { View } from '../../components/themed';
+
+import SkeletonCard from '../../../src/components/CardSkeleton';
 import RNCard from '../../../src/components/RNCard';
-import { Images } from '../../constants/assetsImports';
-import { getCurrentAddress, getCurrentLocation } from '../../../src/utils/utils';
-import privateAPI from '../../api/privateAPI';
+import { AuditionServices } from '../../../src/hooks/services';
+import { getCurrentAddress } from '../../../src/utils/utils';
 import { ThemeContext } from './../../theme/ThemeProvider';
 import AuditionListHeader from './AuditionListHeader';
-import SkeletonCard from '../../../src/components/CardSkeleton';
-import { AuditionServices } from '../../../src/hooks/services';
 
 const SearchBar = () => {
   const navigation = useNavigation();
+  const theme = useContext(ThemeContext);
   const [searchText, setSearchText] = useState('');
   const [data, setData] = useState([]);
-  const [usertype, setusertype] = useState('');
-  const [loadingData, setLoadingData] = useState(true); // loader state
+  const [usertype, setUsertype] = useState('');
+  const [loadingData, setLoadingData] = useState(true);
   const [address, setAddress] = useState(null);
-
-  const latRef = useRef(null);
-  const lonRef = useRef(null);
-  const { color } = useContext(ThemeContext);
-
   useEffect(() => {
-    const fetchAddress = async () => {
-      const address = await getCurrentAddress();
-      setAddress(address);
+    const loadAddress = async () => {
+      try {
+        const addr = await getCurrentAddress();
+        if (addr) setAddress(addr);
+      } catch (error) {
+        console.log('getCurrentAddress error:', error);
+      }
     };
-    fetchAddress();
+
+    loadAddress();
   }, []);
 
   useEffect(() => {
-    const getusertype = async () => {
+    const loadUsertype = async () => {
       try {
         const value = await AsyncStorage.getItem('usertype');
-        if (value !== null) {
-          setusertype(value);
-        }
+        if (value) setUsertype(value);
       } catch (e) {
-        console.log(e, 'usertype not get from AsyncStorage');
+        console.log('AsyncStorage error:', e);
       }
     };
-    const fetchData = async () => {
+
+    const loadData = async () => {
       try {
         setLoadingData(true);
         const result = await AuditionServices.fetchProfessions();
-        setData(result);
+        setData(Array.isArray(result) ? result : []);
       } catch (error) {
-        console.log('Error fetching data:', error);
+        console.log('fetchProfessions error:', error);
       } finally {
         setLoadingData(false);
       }
     };
-    getCurrentLocation(
-      lat => {
-        latRef.current = lat;
-        if (lonRef.current !== null) {
-          fetchAddress(latRef.current, lonRef.current);
-        }
-      },
-      lon => {
-        lonRef.current = lon;
-        if (latRef.current !== null) {
-          fetchAddress(latRef.current, lonRef.current);
-        }
-      },
-    );
-    fetchData();
-    getusertype();
+
+    loadUsertype();
+    loadData();
   }, []);
 
+  /* ---------------- FILTER ---------------- */
   const filteredData = data.filter(item =>
-    item.professionName?.toLowerCase().includes(searchText.toLowerCase()),
+    item?.professionName
+      ?.toLowerCase()
+      .includes(searchText.toLowerCase()),
   );
 
-  const fetchAddress = async (latitude, longitude) => {
-    try {
-      const API_KEY = 'AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE';
-      const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${API_KEY}`;
-      const response = await axios.get(url);
-      const address = response.data.results[4].formatted_address;
-      setAddress(address);
-    } catch (error) {
-      console.log('Error fetching address:', error);
-    }
-  };
-
-  const handleCategorySelect = (categoryId, address) => {
-    navigation.navigate('Subcategory', { categoryId, address });
+  /* ---------------- HANDLERS ---------------- */
+  const handleCategorySelect = (categoryId) => {
+    navigation.navigate('Subcategory', {
+      categoryId,
+      address: address ?? '',
+    });
   };
 
   const renderItem = ({ item }) => (
@@ -102,124 +81,39 @@ const SearchBar = () => {
       data={item.professionName}
       imageSource={item.iconFilePath}
       secondaryText={item.count}
-      onPress={() => handleCategorySelect(item.id, address)}
+      onPress={() => handleCategorySelect(item.id)}
     />
   );
 
-  const renderFloatingButton = () => {
-    if (usertype === 'Industry User') {
-      return (
-        <TouchableOpacity
-          style={styles.floatingButton}
-          onPress={() => navigation.navigate('ScreenOne')}
-        >
-          <Image source={Images.write_icon_148501_removebg} style={styles.floatingButtonIcon} />
-        </TouchableOpacity>
-      );
-    }
-    return null;
-  };
-
+  /* ---------------- UI ---------------- */
   return (
-    <FlatList
-      data={loadingData ? Array.from({ length: 5 }) : filteredData}
-      keyExtractor={(item, index) => (loadingData ? index.toString() : item.id.toString())}
-      renderItem={loadingData ? () => <SkeletonCard /> : renderItem}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.flatListContent}
-      ListHeaderComponent={
-        <AuditionListHeader
-          searchText={searchText}
-          setSearchText={setSearchText}
-          address={address}
-          color={color}
-        />
-      }
-      ListFooterComponent={renderFloatingButton()}
-    />
+    <View style={styles.container}>
+      <FlatList
+        style={{ backgroundColor: theme.backgroundColor }}
+        data={loadingData ? Array.from({ length: 10 }) : filteredData}
+        keyExtractor={(item, index) =>
+          loadingData ? index.toString() : String(item.id)
+        }
+        renderItem={loadingData ? () => <SkeletonCard /> : renderItem}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.flatListContent}
+        ListHeaderComponent={
+          <AuditionListHeader
+            searchText={searchText}
+            setSearchText={setSearchText}
+            address={address}
+            color={theme.color}
+          />
+        }
+      />
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  flatListContent: {
-    padding: 12,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    gap: 2,
-  },
-  searchWrapper: { width: '60%', position: 'relative' },
-  searchBarContainer: {
-    borderRadius: responsiveWidth(2),
-    width: '100%',
-    textAlign: 'left',
-    backgroundColor: 'lightgray',
-    color: 'black',
-    fontWeight: '400',
-    padding: 8,
-  },
-  filterIconWrapper: {
-    width: 30,
-    height: 30,
-    position: 'absolute',
-    right: 4,
-    top: 6,
-  },
-  filterIcon: { width: '100%', height: '100%' },
-  auditionListBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '40%',
-    borderRadius: 15,
-    borderColor: '#000',
-    borderWidth: 2,
-  },
-  locationRow: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'flex-end',
-    marginVertical: 10,
-  },
-  floatingButton: {
-    position: 'absolute',
-    width: responsiveWidth(15),
-    height: responsiveHeight(7),
-    bottom: responsiveHeight(5),
-    right: responsiveWidth(5),
-    backgroundColor: '#00A2E8',
-    borderRadius: 50,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  floatingButtonIcon: {
-    width: '50%',
-    height: '50%',
-    tintColor: '#fff',
-  },
-
-  // skeleton styles
-  skeletonCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 10,
-    marginVertical: 6,
-    backgroundColor: '#fff',
-    borderRadius: 8,
-  },
-  skeletonImage: {
-    width: 50,
-    height: 50,
-    borderRadius: 8,
-  },
-  skeletonTextWrapper: { marginLeft: 10, flex: 1 },
-  skeletonLine: {
-    height: 12,
-    borderRadius: 6,
-    marginVertical: 4,
+  container: {
+    flex: 1,
+    padding: 12
   },
 });
 

@@ -1,32 +1,31 @@
+import FastImage from '@d11/react-native-fast-image';
+import { useNavigation } from '@react-navigation/native';
 import { useContext, useEffect, useState } from 'react';
 import {
   Alert,
   FlatList,
   Image,
-  SafeAreaView,
   StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
 } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-
-import FastImage from '@d11/react-native-fast-image';
-import { Images } from '../../constants/assetsImports';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import privateAPI from '../../api/privateAPI';
+import { Text, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { useNavigation } from '@react-navigation/native';
 
 const PinnedProfile = ({ onPress }) => {
   const [pinnedProfiles, setPinnedProfiles] = useState([]);
-  const { backgroundColor, color } = useContext(ThemeContext);
   const [size, setSize] = useState(0);
+  // eslint-disable-next-line no-unused-vars
+  const [error, setError] = useState('false')
 
   const navigation = useNavigation();
+   const { color } = useContext(ThemeContext);
 
   const fetchPinnedProfile = async () => {
     try {
@@ -52,7 +51,7 @@ const PinnedProfile = ({ onPress }) => {
         flag: 0,
         pinProfileId: postId,
       };
-      const response = await privateAPI.post('/pin/addPin', body);
+      await privateAPI.post('/pin/addPin', body);
       fetchPinnedProfile();
       Alert.alert('success', 'Post Unpinned successfully');
     } catch (error) {
@@ -62,7 +61,6 @@ const PinnedProfile = ({ onPress }) => {
 
   const renderProfile = ({ item }) => (
     <TouchableOpacity onPress={onPress} style={[styles.containernew, { borderColor: color }]}>
-      {/* <Text>{item.profilePicUrl}</Text> */}
       <View style={styles.profileContainer}>
         <Image
           source={item.profilePicUrl ? { uri: item.profilePicUrl } : Images.profile3d}
@@ -70,20 +68,11 @@ const PinnedProfile = ({ onPress }) => {
         />
       </View>
 
-      {item.userType == 'Industry User' && (
+      {item.userType === 'Industry User' && (
         <View
-          style={{
-            position: 'absolute',
-            backgroundColor: '#525254',
-            padding: responsiveWidth(0.5),
-            borderRadius: responsiveWidth(2),
-            flexDirection: 'row',
-            columnGap: responsiveWidth(2),
-            left: responsiveWidth(4.5),
-            top: responsiveHeight(6),
-          }}
+          style={styles.ratingSection}
         >
-          <Text style={{ color: 'white' }}>{parseFloat(item.review).toFixed(1)}</Text>
+          <Text style={styles.ratingText}>{parseFloat(item.review).toFixed(1)}</Text>
           <FastImage
             source={Images.star}
             style={{ width: responsiveWidth(3), height: responsiveHeight(2) }}
@@ -95,46 +84,40 @@ const PinnedProfile = ({ onPress }) => {
         <TouchableOpacity
           onPress={() => navigation.navigate('ProfileRoot', { userId: item.pinProfileId })}
         >
-          <Text style={[styles.profileName, { color: color }]}>{item.userName}</Text>
+          <Text style={[styles.profileName]}>{item.userName}</Text>
         </TouchableOpacity>
-        <Text style={{ color: color, width: responsiveWidth(60), fontWeight: '500' }}>
+        <Text style={[styles.userTypeText]}>
           {item.userType}
         </Text>
         <TouchableOpacity
-          style={{
-            position: 'absolute',
-            backgroundColor: 'black',
-            padding: responsiveWidth(1.5),
-            borderRadius: responsiveWidth(2),
-            left: responsiveWidth(63),
-            top: '65%',
-          }}
+          style={styles.unpinBox}
           onPress={() => Unpinprofile(item.pinProfileId)}
         >
-          <Text style={{ color: 'white' }}>Unpin</Text>
+          <Text style={styles.ratingText}>Unpin</Text>
         </TouchableOpacity>
       </View>
     </TouchableOpacity>
   );
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, padding: responsiveWidth(2), alignItems: 'center', backgroundColor }}
+    <SafeAreaProvider
     >
-      <View style={[styles.header, { backgroundColor, borderColor: color }]}>
-        <Text style={{ color: color, fontSize: responsiveFontSize(2.5), fontWeight: '800' }}>
-          Pinned Profile
-        </Text>
-        <Text style={{ fontSize: responsiveFontSize(2), color: color, fontWeight: '700' }}>
-          {size}
-        </Text>
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <Text style={styles.pinnedText}>
+            Pinned Profile
+          </Text>
+          <Text style={styles.sizeText} >
+            {size}
+          </Text>
+        </View>
+        <FlatList
+          data={pinnedProfiles}
+          renderItem={renderProfile}
+          keyExtractor={item => item.toString()}
+        />
       </View>
-      <FlatList
-        data={pinnedProfiles}
-        renderItem={renderProfile}
-        keyExtractor={item => item.toString()}
-      />
-    </SafeAreaView>
+    </SafeAreaProvider >
   );
 };
 
@@ -167,17 +150,9 @@ const styles = StyleSheet.create({
   },
   profileName: {
     fontSize: responsiveFontSize(2.5),
-    color: 'black',
     fontWeight: 'bold',
     width: responsiveWidth(60),
     textAlign: 'left',
-  },
-  container: {
-    paddingVertical: 24,
-    paddingHorizontal: 0,
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 0,
   },
   header: {
     marginBottom: responsiveHeight(1),
@@ -186,33 +161,46 @@ const styles = StyleSheet.create({
     padding: responsiveWidth(3),
     borderWidth: 1,
     borderRadius: responsiveWidth(2),
-    backgroundColor: 'white',
     width: responsiveWidth(98),
     flexDirection: 'row',
     columnGap: responsiveWidth(55),
   },
-  title: {
-    fontSize: 32,
-    fontWeight: '700',
-    color: '#1d1d1d',
-    marginBottom: 6,
+  ratingSection: {
+    position: 'absolute',
+    backgroundColor: '#525254',
+    padding: responsiveWidth(0.5),
+    borderRadius: responsiveWidth(2),
+    flexDirection: 'row',
+    columnGap: responsiveWidth(2),
+    left: responsiveWidth(4.5),
+    top: responsiveHeight(6),
   },
-  subtitle: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#929292',
+  ratingText: {
+    color: 'white'
   },
-  flatlistContent: {
-    flexGrow: 1,
+  userTypeText: {
+    width: responsiveWidth(60),
+    fontWeight: '500'
   },
-  errorText: {
-    fontSize: 16,
-    color: 'red',
-    alignSelf: 'center',
+  unpinBox: {
+    position: 'absolute',
+    padding: responsiveWidth(1.5),
+    borderRadius: responsiveWidth(2),
+    left: responsiveWidth(63),
+    top: '65%',
   },
-  profile: {
-    width: responsiveWidth(98),
+  container: {
+    flex: 1,
+    alignItems: 'center',
   },
+  pinnedText: {
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: 800
+  },
+  sizeText: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '700'
+  }
 });
 
 export default PinnedProfile;

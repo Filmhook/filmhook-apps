@@ -1,12 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import Modal from 'react-native-modal';
 // import ZegoUIKitPrebuiltCallService from '@zegocloud/zego-uikit-prebuilt-call-rn';
 
 import { useDispatch } from 'react-redux';
 import { resetAll } from '../../state/redux/store';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 
 export default function Logout() {
   const navigation = useNavigation();
@@ -17,13 +18,9 @@ export default function Logout() {
     try {
       setModalVisible(false);
 
-      // 1️⃣ Clear async storage
       await AsyncStorage.clear();
 
-      // 2️⃣ Clear redux state
       dispatch(resetAll());
-
-      // await ZegoUIKitPrebuiltCallService.uninit();
 
       navigation.replace('SignUpRoot');
       console.log('✅ Logout complete — Redux and AsyncStorage cleared');
@@ -57,7 +54,6 @@ export default function Logout() {
 
 const styles = StyleSheet.create({
   modalContainer: {
-    backgroundColor: 'white',
     padding: 20,
     borderRadius: 10,
   },
@@ -66,7 +62,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
     marginBottom: 20,
-    color: 'black',
   },
   modalButtonsContainer: {
     flexDirection: 'row',

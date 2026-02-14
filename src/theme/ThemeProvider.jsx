@@ -14,21 +14,25 @@ const ThemeProvider = ({ children }) => {
   const themes = {
     light: {
       backgroundColor: '#FFFFFF',
+      backgroundColorSecondary: "#ebebebff",
       color: '#1e1f25',
       borderColor: '#1e1f25',
-      buttonColor: '#ffffff',
+      buttonColor: '#333333',
       iconColor: '#00a2e8',
       borderBottomColor: "#f5f5f5",
       chat_bg: Images.chat_bglight,
       placeholderColor: '#8e8e93',
       inputBackgroundColor: '#fafafa',
+      placeholderTextColor: "rgb(63, 63, 63)"
     },
     dark: {
       backgroundColor: '#262729',
+      backgroundColorSecondary: "#494949ff",
       color: '#ffffff',
       borderColor: '#ffffff',
       buttonColor: '#433A3F',
       iconColor: 'white',
+      statusBar: "#414141ff",
       borderBottomColor: "#000000",
       chat_bg: Images.chat_bgdark,
       placeholderColor: '#ffffff',

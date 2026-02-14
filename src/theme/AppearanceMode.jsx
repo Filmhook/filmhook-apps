@@ -1,11 +1,11 @@
 import { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { RadioButton } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { setTheme } from '../state/redux/themeSlice';
 import { ThemeContext } from '../theme/ThemeProvider';
 import { Appearance } from 'react-native';
+import { SafeAreaProvider } from '../components/themed';
 
 
 const AppearanceMode = () => {
@@ -19,7 +19,7 @@ const AppearanceMode = () => {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor }]}>
+    <SafeAreaProvider style={[styles.container, { backgroundColor }]}>
       <RadioButton.Group onValueChange={handleThemeChange} value={currentTheme}>
         <View>
           <RadioButton.Item
@@ -42,7 +42,7 @@ const AppearanceMode = () => {
           </Text>
         </View>
       </RadioButton.Group>
-    </SafeAreaView>
+    </SafeAreaProvider>
   );
 };
 

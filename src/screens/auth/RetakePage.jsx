@@ -1,19 +1,16 @@
-import { StyleSheet, ScrollView, Text, View, Pressable, Image, Alert, Platform, TouchableOpacity } from 'react-native'
-import React, { useContext, useState } from 'react'
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import { Images } from '../../../../src/constants/assetsImports';
-import Entypo from 'react-native-vector-icons/Entypo';
-import Video from 'react-native-video';
+import { Entypo } from '@react-native-vector-icons/entypo';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useRoute } from '@react-navigation/native';
 import axios from 'axios';
+import React, { useState } from 'react';
+import { Alert, Image, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
+import Video from 'react-native-video';
+import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 
 
 const RetakePage = ({ navigation }) => {
-    const { backgroundColor } = useContext(ThemeContext)
     const [expanded, setExpanded] = useState(true);
     const route = useRoute();
 
@@ -49,7 +46,7 @@ const RetakePage = ({ navigation }) => {
         });
 
         try {
-             await axios.post(
+            await axios.post(
                 'https://filmhookapps.com/industryUser/saveOneMinuteVideo',
                 formData,
                 {
@@ -91,7 +88,7 @@ const RetakePage = ({ navigation }) => {
             style={styles.keyboardContainerStyle}
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
-            <ScrollView style={{ backgroundColor }}>
+            <ScrollView>
                 <View style={styles.retakeContainer}>
                     <Text style={styles.verifyText}>Verify</Text>
                     <Text style={styles.verifyText2}>You've almost finished</Text>
@@ -99,7 +96,7 @@ const RetakePage = ({ navigation }) => {
                     <View style={styles.header}>
                         <Pressable style={styles.header} onPress={toggleExpanded}>
                             <Text style={styles.headerText}>Capture all three requirements</Text>
-                            <Icon
+                            <MaterialIcons
                                 name="chevron-up"
                                 size={20}
                                 color="#000"
@@ -108,11 +105,10 @@ const RetakePage = ({ navigation }) => {
                         </Pressable>
                     </View>
 
-                    {/* OPTIONS UNDER HEADER */}
                     {expanded && (
                         <>
                             <View style={styles.item}>
-                                <Icon name="map-marker" size={20} color="#000" style={styles.icon} />
+                                <MaterialIcons name="map-marker" size={20} color="#000" style={styles.icon} />
                                 <View style={styles.textWrap}>
                                     <Text style={styles.title}>Show your studio environment</Text>
                                     <Text style={styles.desc}>
@@ -122,7 +118,7 @@ const RetakePage = ({ navigation }) => {
                             </View>
 
                             <View style={styles.item}>
-                                <Icon name="calendar-text" size={20} color="#000" style={styles.icon} />
+                                <MaterialIcons name="calendar-text" size={20} color="#000" style={styles.icon} />
                                 <View style={styles.textWrap}>
                                     <Text style={styles.title}>Mention the 4-digit code (OTP)</Text>
                                     <Text style={styles.desc}>
@@ -132,7 +128,7 @@ const RetakePage = ({ navigation }) => {
                             </View>
 
                             <View style={styles.item}>
-                                <Icon name="key-variant" size={20} color="#000" style={styles.icon} />
+                                <MaterialIcons name="key-variant" size={20} color="#000" style={styles.icon} />
                                 <View style={styles.textWrap}>
                                     <Text style={styles.title}>Access staff-only areas</Text>
                                     <Text style={styles.desc}>
@@ -146,11 +142,11 @@ const RetakePage = ({ navigation }) => {
                     <View style={styles.videoContainer}>
                         {videoSource ? (
                             <Video
-                                source={videoSource} 
-                                style={styles.videoPlayer} 
+                                source={videoSource}
+                                style={styles.videoPlayer}
                                 resizeMode="contain"
                                 controls={true}
-                                paused={false} 
+                                paused={false}
                             />
                         ) : (
                             <View style={styles.videoPlaceholder}>
@@ -169,8 +165,8 @@ const RetakePage = ({ navigation }) => {
                     </View>
 
                     <View style={styles.buttonContainer}>
-                        <TouchableOpacity style={styles.retakeBtn}>
-                            <Ionicons name='reload' color='#fff' size={20} />
+                        <TouchableOpacity style={styles.retakeBtn} onPress={()=>navigation.navigate("VideoVerificationPage")}>
+                            <MaterialIcons name='reload' color='#fff' size={20} />
                             <Text style={styles.retakeText}>Retake</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={styles.retakeBtn} onPress={uploadOneMinuteVideo}>
@@ -387,13 +383,6 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         marginTop: 5
     },
-    infoBox: {
-        flexDirection: 'row',
-        borderRadius: 10,
-        paddingVertical: 10,
-        textAlign: 'left',
-
-    },
     uploadPhotoContainer: {
         marginHorizontal: 40,
         justifyContent: 'center',
@@ -486,7 +475,7 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 16,
         fontWeight: 'bold',
-        textAlign: 'center', // ✅ Ensures full visibility
+        textAlign: 'center', 
     },
     uploadPhotoContainerWithImage: {
         justifyContent: 'center',

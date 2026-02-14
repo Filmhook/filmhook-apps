@@ -1,10 +1,9 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Modal,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,6 +16,7 @@ import { SkeletonList } from '../../../src/components/SkeletonLoader';
 import { AuditionServices } from '../../../src/hooks/services';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
+import { SafeAreaProvider } from '../../components/themed';
 
 const AuditionStatus = () => {
   const [projects, setProjects] = useState([]);
@@ -329,7 +329,7 @@ const AuditionStatus = () => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaProvider style={styles.container}>
       {/* Top Search + Filter */}
       <View style={styles.searchFilterRow}>
         <TextInput
@@ -340,7 +340,7 @@ const AuditionStatus = () => {
           onChangeText={setSearchText}
         />
         <TouchableOpacity style={styles.filterButton} onPress={() => setFilterVisible(true)}>
-          <MaterialDesignIcons name="filter-list" size={28} color="#333" />
+          <MaterialIcons name="filter-list" size={28} color="#333" />
         </TouchableOpacity>
       </View>
 
@@ -386,7 +386,7 @@ const AuditionStatus = () => {
                         Status: {project.paymentStatus}
                       </Text>
                     </View>
-                    <MaterialDesignIcons
+                    <MaterialIcons
                       name={isExpanded ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
                       size={28}
                       color="#444"
@@ -648,7 +648,7 @@ const AuditionStatus = () => {
                                 onPress={() => handleEdit(profession)}
                                 activeOpacity={0.7}
                               >
-                                <MaterialDesignIcons name="edit" size={16} color="#456e99ff" />
+                                <MaterialIcons name="edit" size={16} color="#456e99ff" />
                                 <Text style={styles.editText}>
                                   {currentEditingProfession?.id === profession.id
                                     ? 'Cancel Edit'
@@ -661,7 +661,7 @@ const AuditionStatus = () => {
                                 onPress={() => handleRemove(profession.id, project.companyId)}
                                 activeOpacity={0.7}
                               >
-                                <MaterialDesignIcons name="close" size={16} color="#FF3B30" />
+                                <MaterialIcons name="close" size={16} color="#FF3B30" />
                                 <Text style={styles.removeText}>Remove</Text>
                               </TouchableOpacity>
                             </View>
@@ -711,7 +711,7 @@ const AuditionStatus = () => {
           ))}
         </View>
       </Modal>
-    </SafeAreaView>
+    </SafeAreaProvider>
   );
 };
 
@@ -839,3 +839,4 @@ const styles = StyleSheet.create({
 });
 
 export default AuditionStatus;
+// removable?

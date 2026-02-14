@@ -1,4 +1,4 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import {
@@ -219,7 +219,7 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.modalContainerMain}>
         <View style={styles.billIcon}>
-          <MaterialDesignIcons name="receipt" size={24} color="#666" />
+          <MaterialIcons name="receipt" size={24} color="#666" />
         </View>
 
         <View>
@@ -452,3 +452,4 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 });
+// removable?

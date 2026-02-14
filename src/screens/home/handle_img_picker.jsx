@@ -1,8 +1,6 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -14,16 +12,13 @@ import {
   TouchableWithoutFeedback,
 } from 'react-native';
 import {
-  responsiveHeight,
-  responsiveWidth
+  responsiveHeight
 } from 'react-native-responsive-dimensions';
 import Swiper from 'react-native-swiper';
 import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
-import { Pressable, Text, TouchableOpacity, View } from '../../components/themed';
-import { Images } from '../../constants/assetsImports';
+import { Pressable, Text, View } from '../../components/themed';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import { hardcodedLocations } from '../../utils/data';
 
 export const MediaUploadModal = ({ visible, onClose, selectedMedia }) => {
@@ -172,61 +167,7 @@ export const MediaUploadModal = ({ visible, onClose, selectedMedia }) => {
   );
 };
 
-const Handle_img_picker = () => {
-  const [modalVisible, setModalVisible] = useState(false);
-  const [selectedMedia, setSelectedMedia] = useState([]);
-  const { backgroundColor, color } = useContext(ThemeContext);
-
-  const handleCloseModal = () => {
-    setModalVisible(false);
-  };
-  const navigation = useNavigation();
-  const { t } = useTranslation();
-  return (
-    <View style={styles.container}>
-      <TouchableOpacity
-        onPress={() => navigation.navigate('Postcontainer')}
-        style={styles.button}
-      >
-        <FastImage
-          source={Images.postlight}
-          style={styles.image}
-          resizeMode="stretch"
-        />
-      </TouchableOpacity>
-      <View style={{ width: responsiveWidth(20), right: responsiveWidth(4) }}>
-        <Text
-          style={styles.postNew}
-        >
-          {t('PostNew')}
-        </Text>
-      </View>
-      <MediaUploadModal
-        visible={modalVisible}
-        onClose={handleCloseModal}
-        selectedMedia={selectedMedia}
-      />
-    </View>
-  );
-};
-
-export default Handle_img_picker;
 const styles = StyleSheet.create({
-  postNew: {
-    textAlign: 'center',
-    fontSize: 12,
-    letterSpacing: 0.5,
-    fontWeight: 500,
-  },
-  image: { width: '100%', height: '100%', bottom: responsiveHeight(0.1) },
-  button: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: 50,
-    height: 50,
-    borderRadius: responsiveWidth(12),
-  },
-  container: { flex: 1, right: responsiveWidth(2) },
   buttonText: { color: 'white', textAlign: 'center' },
   button2: { marginTop: 20, backgroundColor: 'blue', padding: 10, borderRadius: 5 },
   textBlack: { color: 'black', padding: 10 },

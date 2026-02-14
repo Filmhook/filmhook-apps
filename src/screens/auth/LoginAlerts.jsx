@@ -39,14 +39,14 @@ const LoginAlerts = () => {
   const logoutDevice = async uniqueId => {
     try {
       await axios.post('http://localhost:8080/api/logout-device', { uniqueId });
-      fetchActiveLogins(1); // Replace with dynamic userId
+      fetchActiveLogins(1);
     } catch (error) {
       console.error('Error logging out device:', error);
     }
   };
 
   useEffect(() => {
-    fetchActiveLogins(1); // Replace with dynamic userId
+    fetchActiveLogins(1); 
   }, []);
 
   return (

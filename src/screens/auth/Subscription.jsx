@@ -1,15 +1,13 @@
 import React from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
+  Alert,
   StyleSheet,
-  ScrollView,
 } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const Subscription = () => {
   const handleSubscribe = plan => {
-    alert(`Subscribed to ${plan} plan!`);
+    Alert.alert(`Subscribed to ${plan} plan!`);
   };
 
   return (
@@ -81,11 +79,6 @@ const styles = StyleSheet.create({
     height: 600,
     top: 70,
     marginBottom: 50
-  },
-  logo: {
-    flex: 1,
-    justifyContent: 'center',
-    width: 410,
   },
   subscriptionText: {
     fontSize: 28,
@@ -194,11 +187,5 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     alignSelf: 'center',
     top: 13,
-  },
-  recommendedLabel: {
-    position: 'absolute',
-    bottom: 10,
-    right: 20,
-    color: 'green',
   },
 });

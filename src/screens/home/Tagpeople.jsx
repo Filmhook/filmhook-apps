@@ -1,5 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useRoute } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
@@ -23,13 +23,12 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 
 const TagPeople = ({ navigation }) => {
   const route = useRoute();
-  const fromScreen = route.params?.fromScreen;
   const [searchText, setSearchText] = useState('');
   const [users, setUsers] = useState([]);
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [selectedUserNames, setSelectedUserNames] = useState([]);
   const [allUsers, setAllUsers] = useState([]);
-  const [isLoading, setIsLoading] = useState(true); // 👈 Add loading state
+  const [isLoading, setIsLoading] = useState(true); 
   const { color } = useContext(ThemeContext);
 
   useEffect(() => {
@@ -40,18 +39,17 @@ const TagPeople = ({ navigation }) => {
 
   const getUsers = async () => {
     try {
-      setIsLoading(true); // 👈 Start loading
+      setIsLoading(true); 
       const data = await HomescreenServices.fetchUsers();
       setAllUsers(data);
       setUsers(data);
     } catch (error) {
       console.error('Error fetching users:', error);
     } finally {
-      setIsLoading(false); // 👈 Stop loading
+      setIsLoading(false); 
     }
   };
   const handleSearch = text => {
-    // 👇 Don't search if data isn't loaded yet
     if (!allUsers.length) {
       return;
     }
@@ -144,7 +142,7 @@ const TagPeople = ({ navigation }) => {
           editable={!isLoading} // 👈 Disable input while loading
 
         />
-        <MaterialDesignIcons name="magnify" size={30} color="gray" style={styles.icon1} />
+        <MaterialIcons name="magnify" size={30} color="gray" style={styles.icon1} />
       </View>
 
       <FlatList
@@ -172,7 +170,7 @@ const TagPeople = ({ navigation }) => {
             selectedMedia,
             description,
             isEditMode,
-            postIdUd, // ✅ received here
+            postIdUd, 
             onDone,
           } = route.params || {};
 
@@ -277,7 +275,7 @@ const styles = StyleSheet.create({
 
   selectedUserName: {
     fontSize: 14,
-    color: '#ffffff', // white text
+    color: '#ffffff', 
     fontWeight: '500',
   },
 

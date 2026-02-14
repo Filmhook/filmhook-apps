@@ -1,6 +1,5 @@
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import React, { useContext, useEffect, useState } from 'react';
-import { Image, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Modal, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -8,6 +7,8 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Pressable, Text, TouchableOpacity, View } from '../../components/themed';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 
 const MarketPlaceRequest = () => {
   const [selectedOption, setSelectedOption] = useState('buying');
@@ -16,12 +17,8 @@ const MarketPlaceRequest = () => {
   const [buyingData, setBuyingData] = useState([]);
   const [sellingData, setSellingData] = useState([]);
   const { backgroundColor, color } = useContext(ThemeContext);
-  const token =
-    'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyTmFtZSI6Im1kZGluZXNoMTA4QGdtYWlsLmNvbSIsInVzZXJUeXBlIjoiSW5kdXN0cnkgVXNlciIsImlhdCI6MTczMDgxMzE2NSwiZXhwIjoxNzMwODE0MzY1fQ.RB7mhStNDZojCLFt8MnBdppUHSRRAJ2GOH3u0zmWGPJ6uI-uQUGiLnTz4CK4LlKeAX1xwqPjZleBgFd8h2ggAw'; // Replace with your actual token
 
-  useEffect(() => {
-    fetchData();
-  }, [selectedOption]);
+
 
   const fetchData = async () => {
     try {
@@ -40,6 +37,10 @@ const MarketPlaceRequest = () => {
       console.error('Error fetching data:', error);
     }
   };
+
+  useEffect(() => {
+    fetchData();
+  });
 
   const handleItemPress = data => {
     setSelectedItem(data);
@@ -67,7 +68,7 @@ const MarketPlaceRequest = () => {
               style={[styles.statusContainer, selectedItem.accept && styles.activeStatusColor]}
             >
               {selectedItem.accept && (
-                <MaterialDesignIcons name="chat" size={20} color="white" style={styles.chatIcon} />
+                <MaterialIcons name="chat" size={20} color="white" style={styles.chatIcon} />
               )}
               <Text style={[styles.statusText, selectedItem.accept && styles.activecolor]}>
                 {selectedItem.accept ? 'Message' : 'Pending'}
@@ -127,7 +128,7 @@ const MarketPlaceRequest = () => {
                 style={[styles.statusContainer, data.accept && styles.activeStatusColor]}
               >
                 {data.accept && (
-                  <MaterialDesignIcons name="chat" size={20} color="white" style={styles.chatIcon} />
+                  <MaterialIcons name="chat" size={20} color="white" style={styles.chatIcon} />
                 )}
                 <Text style={[styles.statusText, data.accept && styles.activecolor]}>
                   {data.accept ? 'Message' : 'Pending'}

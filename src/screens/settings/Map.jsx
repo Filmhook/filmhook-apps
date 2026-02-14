@@ -1,513 +1,388 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Entypo } from '@react-native-vector-icons/entypo';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-  Alert,
   FlatList,
   Image,
   PermissionsAndroid,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+  Platform,
+  StyleSheet
 } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import privateAPI from '../../api/privateAPI';
-import Loader from '../../components/shared/Loader';
-
-import { Entypo } from '@react-native-vector-icons/entypo';
-import { TextInput } from 'react-native';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { getUserId } from '../../utils/utils';
+
+const DEFAULT_REGION = {
+  latitude: 20.5937,
+  longitude: 78.9629,
+  latitudeDelta: 5,
+  longitudeDelta: 5,
+};
+
 const Map = () => {
   const mapViewRef = useRef(null);
+  const navigation = useNavigation();
+  const { backgroundColor, color } = useContext(ThemeContext);
+  const [mapReady, setMapReady] = useState(false);
   const [currentLocation, setCurrentLocation] = useState(null);
   const [nearbyUsers, setNearbyUsers] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const navigation = useNavigation();
-  const [search, setSearch] = useState('');
   const [filteredSearch, setFilteredSearch] = useState([]);
-  const { backgroundColor, color } = useContext(ThemeContext);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [search, setSearch] = useState('');
   const [locationName, setLocationName] = useState('Fetching...');
+  const [showLocation, setShowLocation] = useState(true);
+  const [isReady, setIsReady] = useState(false);
+
+  /* ---------------- PERMISSION + LOCATION ---------------- */
 
   useEffect(() => {
-    requestLocationPermission();
-    console.log('entered map screen');
+    initLocation();
   }, []);
 
-  const requestLocationPermission = async () => {
+  const initLocation = async () => {
     try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-        {
-          title: 'Location Permission',
-          message: 'This app needs access to your location for some features.',
-          buttonNeutral: 'Ask Me Later',
-          buttonNegative: 'Cancel',
-          buttonPositive: 'OK',
-        },
-      );
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        Geolocation.getCurrentPosition(
-          async position => {
-            const { latitude, longitude } = position.coords;
-            setCurrentLocation({ latitude, longitude });
-            try {
-              const apiKey = 'AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE';
-              const response = await fetch(
-                `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`,
-              );
-              const data = await response.json();
-              if (data.status === 'OK' && data.results.length > 0) {
-                // Extract city + state from address components
-                let city = '';
-                let state = '';
-                const addressComponents = data.results[0].address_components;
-                addressComponents.forEach(comp => {
-                  if (comp.types.includes('locality')) {
-                    city = comp.long_name; // e.g. Parle
-                  }
-                  if (comp.types.includes('administrative_area_level_1')) {
-                    state = comp.long_name; // e.g. Maharashtra
-                  }
-                });
+      if (Platform.OS === 'android') {
+        const granted = await PermissionsAndroid.requestMultiple([
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+          PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+        ]);
 
-                if (city && state) {
-                  setLocationName(`${city}, ${state}`);
-                } else {
-                  // fallback to formatted address if city/state missing
-                  setLocationName(data.results[0].formatted_address);
-                }
-              } else {
-                setLocationName('Unknown location');
-              }
-            } catch (err) {
-              console.log('Geocoding error:', err);
-              setLocationName('Unknown location');
-            }
-          },
-          error => {
-            console.log(error.code, error.message);
-            setLocationName('Location unavailable');
-          },
-          { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
-        );
-        setIsLoading(false);
-      } else {
-        console.log('Location permission denied');
-        setIsLoading(false);
-      }
-    } catch (err) {
-      console.log(err);
-      setIsLoading(false);
-    }
-  };
+        const hasFinePermission = granted['android.permission.ACCESS_FINE_LOCATION'] === PermissionsAndroid.RESULTS.GRANTED;
+        const hasCoarsePermission = granted['android.permission.ACCESS_COARSE_LOCATION'] === PermissionsAndroid.RESULTS.GRANTED;
 
-  useEffect(() => {
-    console.log('isLoading - ', isLoading);
-    if (!isLoading) {
-      api();
-    }
-  }, [isLoading]);
-
-  useEffect(() => {
-    if (search?.length !== 0) {
-      const filtered = nearbyUsers.filter(
-        user =>
-          user.userName.toLowerCase().includes(search?.toLowerCase()) ||
-          user.professionNames.some(profession =>
-            profession.toLowerCase().includes(search?.toLowerCase()),
-          ),
-      );
-      setFilteredSearch(filtered);
-    }
-  }, [search]);
-
-  const api = async () => {
-    try {
-      const userId = await AsyncStorage.getItem('userId');
-      if (!userId) {
-        Alert.alert('Error', 'User ID not found');
-      }
-      const res = await privateAPI.get(`/user/getNearByUsers?userId=${userId}&range=5`);
-      if (res?.data?.data?.length) {
-        const users = res.data.data?.filter(u => u?.userId?.toString() !== userId);
-        setNearbyUsers(users);
-        setFilteredSearch(users);
-        if (users[0].latitude && users[0].longitude) {
-          setCurrentLocation({
-            latitude: users[0].latitude,
-            longitude: users[0].longitude,
-          });
-        } else {
-          console.log('API did not return valid coordinates');
+        if (!hasFinePermission && !hasCoarsePermission) {
+          console.log('Location permission denied');
+          setLocationName('Location Disabled');
+          setIsReady(true);
+          return;
         }
-      } else {
-        console.log('No users found in the response');
       }
-    } catch (err) {
-      console.log('API call error:', err);
+
+      Geolocation.getCurrentPosition(
+        position => {
+          console.log('✅ Location success:', position.coords);
+          const { latitude, longitude } = position.coords;
+          setCurrentLocation({ latitude, longitude });
+          setLocationName('Current Location');
+          setIsReady(true);
+        },
+        error => {
+          console.log('❌ Location error:', error.code, error.message);
+
+          if (Platform.OS === 'android') {
+            console.log('Using emulator fallback location');
+            setCurrentLocation({ latitude: 28.6139, longitude: 77.2090 }); // Delhi
+            setLocationName('Delhi, India (Emulator)');
+            setIsReady(true);
+            return;
+          }
+
+          setLocationName('Location Unavailable');
+          setIsReady(true);
+        },
+        {
+          enableHighAccuracy: Platform.OS === 'ios',  // false on Android = emulator safe
+          timeout: Platform.OS === 'ios' ? 15000 : 8000,
+          maximumAge: 30000,
+          // ✅ ANDROID-SPECIFIC FLAGS (required)
+          showLocationDialog: true,
+          forceRequestLocationUpdates: false,
+          forceLocationManager: true,
+        }
+      );
+    } catch (e) {
+      console.log('❌ Permission error:', e);
+      // ✅ CRASH-PROOF FALLBACK
+      setCurrentLocation({ latitude: 20.5937, longitude: 78.9629 });
+      setLocationName('Fallback Location');
+      setIsReady(true);
     }
   };
 
-  const handleMarkerDragEnd = event => {
-    const { coordinate } = event.nativeEvent;
-    setCurrentLocation(coordinate);
+  /* ---------------- API ---------------- */
+
+  useEffect(() => {
+    if (isReady) {
+      fetchNearbyUsers();
+    }
+  }, [isReady]);
+
+  const fetchNearbyUsers = async () => {
+    console.log('🚀 fetchNearbyUsers START');
+    try {
+      const userId = await getUserId();
+      console.log('👤 userId:', userId);
+
+      if (!userId) {
+        console.log('❌ NO USER ID - Check login');
+        setFilteredSearch([]);
+        return;
+      }
+
+      const res = await privateAPI.get(`/user/getNearByUsers?userId=${userId}&range=5`);
+      console.log('📡 API FULL RESPONSE:', res?.data);
+
+      const users = res?.data?.data || [];
+      console.log('✅ RAW users:', users.length);
+
+      const validUsers = users.filter(
+        u => u?.userId && typeof u.latitude === 'number' && typeof u.longitude === 'number'
+      );
+      console.log('✅ VALID users:', validUsers.length);
+
+      setNearbyUsers(validUsers);
+      setFilteredSearch(validUsers);
+    } catch (e) {
+      console.log('❌ API ERROR:', e.response?.status, e.message);
+      setFilteredSearch([]); // Show empty state
+    }
   };
+
+  /* ---------------- SEARCH ---------------- */
+
+  useEffect(() => {
+    if (!search) {
+      setFilteredSearch(nearbyUsers);
+      return;
+    }
+
+    const filtered = nearbyUsers.filter(
+      u =>
+        u.userName?.toLowerCase().includes(search.toLowerCase()) ||
+        u.professionNames?.some(p =>
+          p.toLowerCase().includes(search.toLowerCase())
+        )
+    );
+
+    setFilteredSearch(filtered);
+  }, [search, nearbyUsers]);
+
+  /* ---------------- MAP HELPERS ---------------- */
 
   const centerMapOnCurrentLocation = () => {
-    requestLocationPermission();
-    if (currentLocation && mapViewRef.current) {
-      mapViewRef.current.animateToRegion({
-        latitude: currentLocation.latitude,
-        longitude: currentLocation.longitude,
-        latitudeDelta: 0.0922,
-        longitudeDelta: 0.0421,
-      });
-    }
+    if (!currentLocation || !mapViewRef.current) return;
+
+    mapViewRef.current.animateToRegion({
+      latitude: currentLocation.latitude,
+      longitude: currentLocation.longitude,
+      latitudeDelta: 0.05,
+      longitudeDelta: 0.05,
+    });
   };
 
-  const renderItem = ({ item }) => {
-    const isIndustryUser = item.userType === 'Industry User';
-    const isPublicUser = item.userType === 'Public User';
+  /* ---------------- LIST ITEM ---------------- */
 
-    return (
-      <TouchableOpacity
-        style={[styles.itemContainer, { backgroundColor }]}
-        onPress={() =>
-          navigation.navigate('ProfileRoot', {
-            userId: item.userId,
-            userName: item.userName,
-            currentReview: item.review,
-            CurrentUserType: item.userType,
-            currentProfile: item.profilePic,
-          })
-        }
-      >
-        {/* Profile Image + Review (Industry only) */}
-        <View style={styles.imageOuterContainer}>
-          <View style={styles.imageWhiteWrapper}>
-            <Image
-              source={item?.profilePic ? { uri: item?.profilePic } : Images.profile3d}
-              style={styles.image}
-            />
-          </View>
+  const renderItem = ({ item }) => (
+    <TouchableOpacity
+      style={[styles.itemContainer, { backgroundColor }]}
+      onPress={() =>
+        navigation.navigate('ProfileRoot', {
+          userId: item.userId,
+        })
+      }
+    >
+      <Image
+        source={item.profilePic ? { uri: item.profilePic } : Images.profile3d}
+        style={styles.image}
+      />
 
-          {/* ⭐ Show review only for Industry Users */}
-          {isIndustryUser && item.review != null && (
-            <View style={styles.ratingContainer}>
-              <Text style={styles.rating}> {item.review?.toFixed(1)}⭐</Text>
-            </View>
-          )}
-        </View>
+      <View style={styles.container2}>
+        <Text style={[styles.name, { color }]}>{item.userName}</Text>
+        <Text style={styles.role}>
+          {item.userType === 'Public User'
+            ? 'Public User'
+            : item.professionNames?.[0]}
+        </Text>
+      </View>
 
-        {/* Text Info */}
-        <View style={styles.textContainer}>
-          <Text style={[styles.name, { color: color }]}>{item.userName}</Text>
+      <Text style={styles.distance}>
+        {item.distance} {item.distanceUnit}
+      </Text>
+    </TouchableOpacity>
+  );
 
-          {/* Industry → Show profession (if exists) */}
-          {isIndustryUser && item.professionNames[0] ? (
-            <Text style={[styles.role, { color: color }]}>{item.professionNames[0]}</Text>
-          ) : null}
-
-          {/* Public → Always show "Public User" */}
-          {isPublicUser && <Text style={[styles.role, { color: color }]}>Public User</Text>}
-        </View>
-
-        {/* Distance + Rate */}
-        <View style={styles.detailsContainer}>
-          <Text style={[styles.distance, { color: color }]}>
-            {item.distance} {item?.distanceUnit}
-          </Text>
-          <Text style={styles.rate}>{item.rate}---</Text>
-        </View>
-      </TouchableOpacity>
-    );
-  };
+  /* ---------------- RENDER ---------------- */
 
   return (
     <View style={styles.container}>
-      {isLoading ? (
-        <Loader loading={isLoading} />
-      ) : (
-        <>
-          <View style={styles.containertop}>
-            {/* Top row: Title + Location */}
-            <View style={styles.topRow}>
-              <Text style={styles.title}>
-                <Text style={styles.blue}>N</Text>ear to me
-              </Text>
-              <View style={styles.locationChip}>
-                <Entypo name="location-pin" size={16} color="#00A2E8" />
-                <Text style={styles.locationText}>{locationName}</Text>
-              </View>
-            </View>
+      <View style={styles.containertop}>
+        <View style={styles.topRow}>
+          <Text style={styles.title}>
+            <Text style={styles.blue}>N</Text>ear to me
+          </Text>
 
-            {/* Bottom row: Search */}
-            <View style={styles.searchparant}>
-              <View style={styles.searchContainer}>
-                <Entypo name="magnifying-glass" size={18} color="gray" style={styles.searchIcon} />
-                <TextInput
-                  style={styles.searchInput}
-                  placeholder="Search by username..."
-                  value={search}
-                  onChangeText={setSearch}
-                  placeholderTextColor={'black'}
-                />
-              </View>
-
-              <Image source={Images.filter_tickmark} style={{ width: 30, height: 30 }}></Image>
-            </View>
-          </View>
-
-          <MapView
-            ref={mapViewRef}
-            style={styles.map}
-            provider={PROVIDER_GOOGLE}
-            initialRegion={
-              currentLocation
-                ? {
-                  latitude: currentLocation.latitude,
-                  longitude: currentLocation.longitude,
-                  latitudeDelta: 0.0922,
-                  longitudeDelta: 0.0421,
-                }
-                : null
-            }
+          <TouchableOpacity
+            style={styles.locationChip}
+            onPress={() => setShowLocation(!showLocation)}
           >
-            {filteredSearch.map((user, index) => (
-              <Marker
-                key={index}
-                coordinate={{
-                  latitude: user.latitude,
-                  longitude: user.longitude,
-                }}
-                title={user.name}
-                draggable={true}
-                onDragEnd={handleMarkerDragEnd}
-              >
-                <View style={styles.customMarker}>
-                  <Text style={styles.markerText}>{user?.userName}</Text>
-                  {user?.profilePic ? (
-                    <Image source={{ uri: user?.profilePic }} style={styles.markerImage} />
-                  ) : (
-                    <Image
-                      source={Images.profile3d}
-                      style={{ width: 40, height: 40, borderRadius: 40 }}
-                    />
-                  )}
-                </View>
-              </Marker>
-            ))}
-          </MapView>
-        </>
-      )}
+            <Entypo name="location-pin" size={16} color="#00A2E8" />
+            {showLocation && (
+              <Text style={styles.locationText}>{locationName}</Text>
+            )}
+          </TouchableOpacity>
+        </View>
 
-      <TouchableOpacity
-        style={{ top: '20%', position: 'absolute', left: 5 }}
-        onPress={() => {
-          navigation.goBack();
-        }}
-      >
-        <Ionicons name="arrow-back" size={30} color="#000" />
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.centerButton} onPress={centerMapOnCurrentLocation}>
-        <MaterialCommunityIcons name="crosshairs-gps" size={30} color="#00A2E8" />
-      </TouchableOpacity>
-      <View style={{ backgroundColor: 'white', flex: 1 }}>
-        <View>
-          <FlatList data={filteredSearch} renderItem={renderItem} keyExtractor={item => item.id} />
+        <View style={styles.searchContainer}>
+          <Entypo name="magnifying-glass" size={18} color="gray" />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search..."
+            value={search}
+            onChangeText={setSearch}
+            placeholderTextColor="black"
+          />
         </View>
       </View>
+
+
+      <MapView
+        ref={mapViewRef}
+        provider={PROVIDER_GOOGLE}
+        style={styles.map}
+        initialRegion={currentLocation ? {
+          ...currentLocation,
+          latitudeDelta: 0.05,
+          longitudeDelta: 0.05
+        } : DEFAULT_REGION}
+        onMapReady={() => {
+          console.log('🗺️ Map loaded successfully - API 33');
+          setMapReady(true);
+        }}
+      >
+        {mapReady && filteredSearch
+          .filter(user => typeof user.latitude === 'number' && typeof user.longitude === 'number')
+          .map(user => (
+            <Marker
+              key={user.userId.toString()}
+              coordinate={{ latitude: user.latitude, longitude: user.longitude }}
+            />
+          ))}
+      </MapView>
+
+
+      <TouchableOpacity
+        style={styles.backButton}
+        onPress={() => navigation.goBack()}
+      >
+        <Ionicons name="arrow-back" size={30} color={color} />
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.centerButton}
+        onPress={centerMapOnCurrentLocation}
+      >
+        <MaterialIcons name="my-location" size={30} color="#00A2E8" />
+      </TouchableOpacity>
+
+      {filteredSearch?.length > 0 ? (
+        <FlatList
+          style={styles.list}
+          data={filteredSearch}
+          renderItem={renderItem}
+          keyExtractor={(item, index) => item.userId?.toString() || index.toString()}
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>No users nearby</Text>
+            </View>
+          }
+        />
+      ) : (
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyText}>Loading users...</Text>
+        </View>
+      )}
+
     </View>
   );
 };
 
 export default Map;
 
+/* ---------------- STYLES ---------------- */
+
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  containertop: { padding: 15, },
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  container2: {
+    flex: 1,
+    marginLeft: 10
+  },
   map: {
     width: '100%',
-    height: '55%',
+    height: '40%',
     borderBottomWidth: 1,
     borderBottomColor: '#000',
   },
-  customMarker: {
-    alignItems: 'center',
-  },
-  markerImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 25,
-  },
-  markerText: {
-    marginTop: 5,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    color: '#000',
-  },
-  centerButton: {
+  list: {
     position: 'absolute',
-    right: 10,
-    backgroundColor: 'white',
-    borderRadius: 30,
-    width: 50,
-    height: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'flex-end',
-    top: '16%',
     bottom: 0,
+    top: 500,
+    left: 0,
+    right: 0,
+    maxHeight: 380,
+    zIndex: 10,
   },
-  itemContainer: {
-    flexDirection: 'row',
-    padding: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
-  },
-
-  // Outer layer → glow shadow
-  imageOuterContainer: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-
-    // Light blue shadow
-    shadowColor: '#00A2E8',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.9,
-    shadowRadius: 6,
-    elevation: 6,
-  },
-
-  // Middle layer → white padding
-  imageWhiteWrapper: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  // Actual image
-  image: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-  },
-
-  // Rating badge
-  ratingContainer: {
-    position: 'absolute',
-    bottom: -3,
-    backgroundColor: '#000',
-    borderRadius: 10,
-    paddingHorizontal: 4,
-    paddingVertical: 1,
-  },
-  rating: {
-    fontSize: 9,
-    color: '#FFD700',
-    fontWeight: 'bold',
-  },
-
-  textContainer: {
-    marginLeft: 10,
-    flex: 1,
-  },
-  name: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#000',
-    textAlign: 'left',
-    writingDirection: 'ltr',
-  },
-  role: {
-    fontSize: 14,
-    fontWeight: '400',
-    color: 'gray',
-  },
-  detailsContainer: {
-    flexDirection: 'column',
-    justifyContent: 'center',
-  },
-  distance: {
-    color: 'gray',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  rate: {
-    color: 'green',
-  },
-  containertop: {
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-    backgroundColor: '#fff',
-  },
-
-  // Row for Near to me + Location chip
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-
-  title: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: 'black',
-  },
-
-  blue: {
-    color: '#00A2E8',
-  },
-
+  title: { fontSize: 28, fontWeight: 'bold' },
+  blue: { color: '#00A2E8' },
   locationChip: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'black',
     borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    top: 10,
+    padding: 6,
   },
-
-  locationText: {
-    fontSize: 12,
-    color: 'black',
-  },
-  searchparant: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
+  locationText: { marginLeft: 4 },
   searchContainer: {
+    marginTop: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    position: 'relative',
-    width: '90%',
-    backgroundColor: '#f0f0f0',
+    backgroundColor: '#eee',
     borderRadius: 20,
-    paddingHorizontal: 10,
-    color: 'black',
+    padding: 10,
   },
-
-  searchIcon: {
-    marginRight: 8,
+  searchInput: { flex: 1, marginLeft: 8, color: 'black' },
+  backButton: { position: 'absolute', top: 150, left: 15 },
+  centerButton: {
+    position: 'absolute',
+    right: 10,
+    top: '45%',
+    backgroundColor: '#fff',
+    padding: 10,
+    borderRadius: 30,
   },
-
-  searchInput: {
+  itemContainer: {
+    flexDirection: 'row',
+    padding: 12,
+    borderBottomWidth: 1,
+    borderColor: '#ddd',
+    alignItems: 'center',
+  },
+  image: { width: 44, height: 44, borderRadius: 22 },
+  name: { fontSize: 16, fontWeight: 'bold' },
+  role: { fontSize: 13, color: 'gray' },
+  distance: { fontWeight: 'bold', color: 'gray' },
+  emptyContainer: {
     flex: 1,
-    paddingVertical: 6,
-    fontSize: 14,
-    color: 'black',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    minHeight: 100,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: '#666',
+    textAlign: 'center',
   },
 });
+

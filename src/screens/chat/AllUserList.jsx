@@ -1,5 +1,4 @@
 import { Feather } from '@react-native-vector-icons/feather';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useContext, useEffect, useState } from 'react';
 import {
@@ -19,6 +18,7 @@ import { Text, TextInput, TouchableOpacity, View } from '../../components/themed
 import { Images } from '../../constants/assetsImports';
 import { ChatServices } from '../../hooks/services';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 
 const AllUserList = () => {
   const [users, setUsers] = useState([]);

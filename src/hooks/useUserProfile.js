@@ -1,9 +1,9 @@
 // ==================== hooks/useUserProfile.js ====================
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
-import { getUserId } from '../utils/utils';
 import privateAPI from '../api/privateAPI';
 import { UserServices } from '../hooks/services';
+import { getUserId } from '../utils/utils';
 
 export const useUserProfile = () => {
   const [userId, setUserId] = useState(null);
@@ -38,9 +38,8 @@ export const useUserProfile = () => {
         const data = response?.data?.data;
         setUserData(data);
         
-        // Set user type from profession
-        const professionName = data?.professionNames;
-        setUserType(professionName || '');
+        setUserType(data?.userType || '');
+
 
         // Store admin review
         const response2 = await UserServices.fetchUserDetails(userId);

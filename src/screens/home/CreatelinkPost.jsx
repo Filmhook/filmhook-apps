@@ -5,21 +5,21 @@ import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  ToastAndroid,
+    ActivityIndicator,
+    Alert,
+    Image,
+    KeyboardAvoidingView,
+    Platform,
+    StyleSheet,
+    ToastAndroid,
 } from 'react-native';
 import GetLocation from 'react-native-get-location';
 import { PERMISSIONS, request } from 'react-native-permissions';
 import privateAPI from '../../api/privateAPI';
 import { SkeletonLoader } from '../../components/SkeletonLoader';
 import {
-  ScrollView,
-  Text, TextInput, TouchableOpacity, View
+    ScrollView,
+    Text, TextInput, TouchableOpacity, View
 } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
@@ -263,7 +263,7 @@ const CreateLinkPost = ({ route }) => {
         <TextInput
           style={styles.input}
           placeholder="Paste YouTube link..."
-          placeholderTextColor={theme.color}
+           placeholderTextColor="rgb(145, 145, 145)"
           multiline
           onChangeText={handleTextChange}
           value={link}

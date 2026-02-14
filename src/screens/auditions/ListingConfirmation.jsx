@@ -1,9 +1,11 @@
-import { Image, StyleSheet, Text, Touchable, View } from 'react-native';
-import React from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import React, { useContext } from 'react';
+import { Image, StyleSheet } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-import { ScrollView } from 'react-native-gesture-handler';
-import { TouchableOpacity } from 'react-native';
+import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
+
 
 const ListingConfirmation = () => {
   const route = useRoute();
@@ -20,69 +22,17 @@ const ListingConfirmation = () => {
   } = route.params || {};
 
   const navigation = useNavigation();
-
-  // Add this configuration at the top of your component
-  const PROFESSION_FIELD_CONFIG = {
-    ACTOR: {
-      role: 'role',
-      count: 'count',
-      characterName: 'characterName',
-      gender: 'gender',
-      ageFrom: 'minAge',
-      ageTo: 'maxAge',
-      ethnicity: 'ethnicity',
-      heightMin: 'minHeight',
-      heightMax: 'maxHeight',
-      bodyType: 'bodyType',
-      regionalDemonyms: 'regionalDescription',
-      opportunity: 'opportunity',
-      experienceYears: 'experienceYears',
-      rolesResponsibilities: 'rolesDescription',
-      salary: 'salaryAmount',
-      salaryType: 'salaryPeriod',
-      paymentMode: 'paymentMode',
-      workDays: 'workingDays',
-      facilitiesProvided: 'facilities',
-      subProfessionId: 'subProfessionId',
-      professionId: 'professionId',
-    },
-    DIRECTOR: {
-      role: 'role',
-      count: 'count',
-      opportunity: 'opportunity',
-      rolesResponsibilities: 'rolesDescription',
-      salary: 'salaryAmount',
-      salaryType: 'salaryPeriod',
-      paymentMode: 'paymentMode',
-      workDays: 'workingDays',
-      facilitiesProvided: 'facilities',
-      subProfessionId: 'subProfessionId',
-      professionId: 'professionId',
-    },
-    // Add more professions as needed
-    CINEMATOGRAPHER: {
-      role: 'role',
-      count: 'count',
-      experienceYears: 'experienceYears',
-      rolesResponsibilities: 'rolesDescription',
-      salary: 'salaryAmount',
-      salaryType: 'salaryPeriod',
-      paymentMode: 'paymentMode',
-      workDays: 'workingDays',
-      facilitiesProvided: 'facilities',
-      subProfessionId: 'subProfessionId',
-      professionId: 'professionId',
-    },
-  };
+  const theme = useContext(ThemeContext);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View>
         <Text style={styles.title}>You're listing:</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
+        <View style={styles.imageContainer}>
           <Image
             source={Images.listingIcon}
-            style={{ width: 100, height: 100, resizeMode: 'contain' }}
+            style={globals.width_height_full}
+            resizeMode='contain'
           />
         </View>
         <Text style={styles.title2}>
@@ -90,17 +40,17 @@ const ListingConfirmation = () => {
         </Text>
 
         <View>
-          <View style={styles.boxContainer}>
-            <Text style={styles.label}>Primary Country</Text>
-            <Image source={{ uri: selectedCountry.filePath }} style={{ width: 40, height: 40 }} />
+          <View style={[styles.boxContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
+            <Text style={[styles.label, { backgroundColor: theme.backgroundColor }]}>Primary Country</Text>
+            <Image source={{ uri: selectedCountry.filePath }} style={styles.image} />
             <Text style={styles.boxTitle}>{selectedCountry ? selectedCountry.name : 'None'}</Text>
           </View>
           <View>
             {industries && industries.length > 0 ? (
               industries.map((ind, idx) => (
-                <View style={styles.boxContainer} key={idx}>
-                  <Text style={styles.label}>Primary Industry</Text>
-                  <Image source={{ uri: ind.iconFilePath }} style={{ width: 40, height: 40 }} />
+                <View style={[styles.boxContainer, { backgroundColor: theme.backgroundColorSecondary }]} key={idx}>
+                  <Text style={[styles.label, { backgroundColor: theme.backgroundColor }]}>Primary Industry</Text>
+                  <Image source={{ uri: ind.iconFilePath }} style={styles.image} />
                   <Text style={styles.boxTitle} key={idx}>
                     {ind.industryName}
                   </Text>
@@ -112,23 +62,21 @@ const ListingConfirmation = () => {
           </View>
           {isDubbed && (
             <>
-              <View style={styles.boxContainer}>
-                <Text style={styles.label}>Dubbed Country</Text>
+              <View style={[styles.boxContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
+                <Text style={[styles.label, { backgroundColor: theme.backgroundColor }]}>Dubbed Country</Text>
                 <Image
                   source={{ uri: selectedCountry2 ? selectedCountry2.filePath : null }}
-                  style={{ width: 40, height: 40 }}
-                />
+                  style={styles.image} />
                 <Text style={styles.boxTitle}>
-                  {' '}
                   {selectedCountry2 ? selectedCountry2.name : 'None'}
                 </Text>
               </View>
               <View>
                 {industries2 && industries2.length > 0 ? (
                   industries2.map((ind, idx) => (
-                    <View style={styles.boxContainer} key={idx}>
-                      <Text style={styles.label}>Dubbed Industry</Text>
-                      <Image source={{ uri: ind.iconFilePath }} style={{ width: 40, height: 40 }} />
+                    <View style={[styles.boxContainer, { backgroundColor: theme.backgroundColorSecondary }]} key={idx}>
+                       <Text style={[styles.label, { backgroundColor: theme.backgroundColor }]}>Dubbed Industry</Text>
+                      <Image source={{ uri: ind.iconFilePath }} style={styles.image} />
                       <Text style={styles.boxTitle} key={idx}>
                         {ind.industryName}
                       </Text>
@@ -141,12 +89,11 @@ const ListingConfirmation = () => {
             </>
           )}
 
-          <View style={styles.boxContainer}>
-            <Text style={styles.label}>Platform</Text>
+          <View style={[styles.boxContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
+            <Text style={[styles.label, { backgroundColor: theme.backgroundColor }]}>Platform</Text>
             <Image
               source={{ uri: selectedPlatform ? selectedPlatform.iconFilePath : null }}
-              style={{ width: 40, height: 40 }}
-            />
+              style={styles.image} />
             <Text style={styles.boxTitle}>
               {' '}
               {selectedPlatform ? selectedPlatform.platformName : 'None'}
@@ -156,13 +103,7 @@ const ListingConfirmation = () => {
       </View>
 
       <TouchableOpacity
-        style={{
-          backgroundColor: '#00a2e8',
-          padding: 16,
-          borderRadius: 8,
-          marginTop: 20,
-          width: '100%',
-        }}
+        style={styles.touchableOpacity}
         onPress={() => {
           navigation.navigate('ProjectDetailsForm', {
             roles,
@@ -175,10 +116,9 @@ const ListingConfirmation = () => {
             companyId,
             companyName,
           });
-          console.log(companyName, '0999999');
         }}
       >
-        <Text style={{ color: '#fff', fontSize: 16, fontWeight: 'bold', textAlign: 'center' }}>
+        <Text style={styles.buttonText}>
           Next
         </Text>
       </TouchableOpacity>
@@ -189,6 +129,16 @@ const ListingConfirmation = () => {
 export default ListingConfirmation;
 
 const styles = StyleSheet.create({
+  buttonText: { fontSize: 16, fontWeight: 'bold', textAlign: 'center', color: 'white' },
+  touchableOpacity: {
+    backgroundColor: '#00a2e8',
+    padding: 16,
+    borderRadius: 8,
+    marginTop: 20,
+    width: '100%',
+  },
+  image: { width: 40, height: 40 },
+  imageContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
   container: {
     flexGrow: 1,
     padding: 16,
@@ -201,14 +151,12 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 16,
     textAlign: 'center',
-    color: '#000',
   },
   title2: {
     fontSize: 18,
     fontWeight: 'bold',
     marginVertical: 16,
     textAlign: 'justify',
-    color: '#000',
   },
   boxContainer: {
     flexDirection: 'row',
@@ -220,14 +168,12 @@ const styles = StyleSheet.create({
     gap: 10,
     position: 'relative',
   },
-  boxTitle: { fontSize: 20, fontWeight: 'bold', color: 'black' },
+  boxTitle: { fontSize: 20, fontWeight: 'bold', },
   label: {
     position: 'absolute',
     top: -10,
     left: 10,
-    backgroundColor: 'white',
     paddingHorizontal: 6,
     fontSize: 12,
-    color: 'black',
   },
 });

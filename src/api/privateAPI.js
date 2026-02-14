@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { Alert } from 'react-native';
+import { getUserId } from '../utils/utils';
 
 const privateAPI = axios.create({
   baseURL: 'https://filmhookapps.com',
@@ -21,18 +21,21 @@ privateAPI.interceptors.request.use(async config => {
 });
 
 
-// USERID INTERCEPTOR
+// USERID INTERCEPTOR - BETTER VERSION
 privateAPI.interceptors.request.use(
   async config => {
-    const userId = await AsyncStorage.getItem('userId');
+    const loggedInUserId = await getUserId();
 
-    if (userId) {
-      // Option A: send as header
-      config.headers['X-USER-ID'] = userId;
+    if (loggedInUserId) {
+      // Always add logged-in user as header
+      config.headers['X-USER-ID'] = loggedInUserId;
 
-      // Option B: attach to body automatically (POST/PUT)
+      // Only add to body if explicitly needed AND not already present
       if (config.data && typeof config.data === 'object') {
-        config.data.userId = userId;
+        // Add as separate field so it doesn't conflict
+        if (!config.data.currentUserId && !config.data.userId) {
+          config.data.currentUserId = loggedInUserId;
+        }
       }
     }
 
@@ -43,20 +46,25 @@ privateAPI.interceptors.request.use(
 
 // REFRESH TOKEN FUNCTION
 const refreshToken = async () => {
-  const refresh = await AsyncStorage.getItem('token');
+  const sessionToken = await AsyncStorage.getItem('token');
 
-  // ✅ If refresh token missing → skip completely
-  if (!refresh) {
-    console.log('No refresh token → user logged out');
+  if (!sessionToken) {
+    console.log('No session token → user logged out');
     await AsyncStorage.removeItem('jwt');
     await AsyncStorage.removeItem('token');
     return null;
   }
 
   try {
-    const response = await privateAPI.post('user/refreshToken', {
-      token: refresh,
-    });
+    const response = await privateAPI.post(
+      '/user/refresh-jwt',
+      null, 
+      {
+        headers: {
+          sessionToken: sessionToken, 
+        },
+      }
+    );
 
     return response.data.jwt;
   } catch (err) {
@@ -64,6 +72,7 @@ const refreshToken = async () => {
     return null;
   }
 };
+
 
 // RESPONSE INTERCEPTOR
 privateAPI.interceptors.response.use(

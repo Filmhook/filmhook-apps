@@ -1,14 +1,12 @@
-import React, { useRef, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import {
   Dimensions,
   FlatList,
   Modal,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  StyleSheet
 } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from '../components/themed';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const { height: screenHeight } = Dimensions.get('window');
 
@@ -43,6 +41,7 @@ const RNPicker = ({
     width: 0,
     positionedAbove: false,
   });
+  const theme = useContext(ThemeContext);
 
   // Filter data based on search text
   const filteredData = data.filter(item =>
@@ -172,7 +171,7 @@ const RNPicker = ({
     <View style={[styles.container, containerStyle]}>
       <TouchableOpacity
         ref={buttonRef}
-        style={[styles.dropdownButton, disabled && styles.disabledButton]}
+        style={[styles.dropdownButton, { backgroundColor: theme.backgroundColorSecondary, borderColor: theme.color }, disabled && styles.disabledButton]}
         onPress={handleDropdownOpen}
         activeOpacity={0.7}
       >
@@ -252,10 +251,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 2,
-    borderColor: '#000',
-    borderRadius: 4,
+    borderRadius: 8,
     padding: 16,
-    backgroundColor: 'lightgray',
     textAlign: 'center',
   },
   disabledButton: {
@@ -265,11 +262,9 @@ const styles = StyleSheet.create({
   buttonText: {
     flex: 1,
     fontSize: 16,
-    color: '#333',
     marginRight: 8,
   },
   placeholder: {
-    color: '#999',
   },
   arrow: {
     fontSize: 12,
@@ -279,7 +274,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   dropdownContainer: {
-    backgroundColor: '#fff',
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#ddd',
@@ -305,7 +299,6 @@ const styles = StyleSheet.create({
     borderBottomColor: '#f0f0f0',
   },
   selectedItem: {
-    backgroundColor: '#f0f8ff',
   },
   itemContainer: {
     flexDirection: 'row',
@@ -315,7 +308,6 @@ const styles = StyleSheet.create({
   itemText: {
     flex: 1,
     fontSize: 16,
-    color: '#333',
   },
   selectedItemText: {
     fontWeight: '600',
@@ -352,7 +344,6 @@ const styles = StyleSheet.create({
   noDataText: {
     textAlign: 'center',
     padding: 20,
-    color: 'black',
     fontSize: 16,
   },
 });

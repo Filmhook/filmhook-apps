@@ -6,11 +6,7 @@ import {
   Alert,
   FlatList,
   Image,
-  ScrollView,
   StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
 } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import {
@@ -20,6 +16,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 export default function ProfilePictureIndustryUser({ route }) {
   const navigation = useNavigation();
@@ -46,11 +43,11 @@ export default function ProfilePictureIndustryUser({ route }) {
     ImagePicker.openPicker({
       multiple: true,
       mediaType: 'photo',
-      cropping: true, 
-      cropperToolbarTitle: 'Crop Your Cover Photo', 
-      cropperActiveWidgetColor: '#FF5722', 
-      width: 1200, 
-      height: 630, 
+      cropping: true,
+      cropperToolbarTitle: 'Crop Your Cover Photo',
+      cropperActiveWidgetColor: '#FF5722',
+      width: 1200,
+      height: 630,
     }).then(images => {
       const formattedImages = images.map(image => ({ path: image.path }));
       setCoverPics(formattedImages);
@@ -61,11 +58,11 @@ export default function ProfilePictureIndustryUser({ route }) {
     ImagePicker.openPicker({
       multiple: true,
       mediaType: 'photo',
-      cropping: true, 
-      cropperToolbarTitle: 'Crop Your Cover Photo', 
-      cropperActiveWidgetColor: '#FF5722', 
-      width: 1200, 
-      height: 630, 
+      cropping: true,
+      cropperToolbarTitle: 'Crop Your Cover Photo',
+      cropperActiveWidgetColor: '#FF5722',
+      width: 1200,
+      height: 630,
     }).then(images => {
       const additionalImages = images.map(image => ({ path: image.path }));
       setCoverPics([...coverPics, ...additionalImages]);
@@ -219,7 +216,10 @@ export default function ProfilePictureIndustryUser({ route }) {
           disabled={isLoading} // Prevent multiple presses while uploading
         >
           <View
-            style={[styles.nextBtn, {backgroundColor: isLoading ? '#7DCFE8' : '#00A2E8'} ]}
+            style={[
+              styles.nextBtn,
+              isLoading ? styles.nextBtnLoading : styles.nextBtnIdle,
+            ]}
           >
             {isLoading ? (
               <ActivityIndicator color="#fff" size="small" />
@@ -254,6 +254,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: responsiveWidth(2),
+  },
+  nextBtnLoading: {
+    padding: responsiveWidth(1),
+    width: responsiveWidth(18),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: responsiveWidth(2),
+    backgroundColor: '#7DCFE8',
+  },
+  nextBtnIdle: {
+    padding: responsiveWidth(1),
+    width: responsiveWidth(18),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: responsiveWidth(2),
+    backgroundColor: '#00A2E8',
   },
   userType: {
     color: '#00A2E8',

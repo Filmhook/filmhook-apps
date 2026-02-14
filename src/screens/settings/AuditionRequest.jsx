@@ -1,6 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
-import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Button,
   FlatList,
@@ -9,9 +8,6 @@ import {
   Linking,
   Modal,
   StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -20,31 +16,13 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TouchableOpacity, View } from '../../components/themed';
+
 
 const AuditionRequest = () => {
-  const navigation = useNavigation();
   const [userData, setUserData] = useState([]);
-  const [acceptanceDetails, setAcceptanceDetails] = useState([]);
+  const acceptanceDetails = [];
   const [modalVisible, setModalVisible] = useState(false);
-  const { backgroundColor, color } = useContext(ThemeContext);
-
-  const fetchAcceptanceDetails = async auditionId => {
-    try {
-      const response = await privateAPI.post('/audition/getAcceptanceDetailsByUserId', {
-        auditionRefId: auditionId,
-      });
-
-      // Set the response data in state
-      setAcceptanceDetails(response.data);
-    } catch (error) {
-      console.error('Error fetching acceptance details:', error);
-    }
-  };
-  const handleButtonPress = auditionId => {
-    fetchAcceptanceDetails(auditionId);
-    setModalVisible(true);
-  };
 
   const renderItemModal = ({ item }) => (
     <View style={styles.itemContainer}>
@@ -57,7 +35,6 @@ const AuditionRequest = () => {
     try {
       const response = await privateAPI.post('/audition/getAuditionAcceptanceListByUserId', {});
 
-      // Store the Accepted Audition List in state
       setUserData(response.data.data['Accepted Audition List']);
     } catch (error) {
       console.error('Error fetching audition list:', error);
@@ -69,11 +46,11 @@ const AuditionRequest = () => {
   }, []);
 
   const handlePress = () => {
-    Linking.openURL('https://www.youtube.com/'); // Replace with your desired URL
+    Linking.openURL('https://www.youtube.com/'); 
   };
 
   const renderItem = ({ item }) => (
-    <View style={{ flex: 1, backgroundColor }}>
+    <View style={styles.mainContainer}>
       <View style={styles.container}>
         <ImageBackground
           style={styles.imageBackground}
@@ -83,34 +60,19 @@ const AuditionRequest = () => {
           <View style={styles.titleContainer}>
             <Image
               source={Images.ra}
-              style={{
-                width: responsiveWidth(12),
-                height: responsiveHeight(5),
-                position: 'absolute',
-                top: responsiveHeight(4.5),
-                left: responsiveHeight(3),
-              }}
+              style={styles.titleImg}
             />
             <View
-              style={{ width: responsiveWidth(85), justifyContent: 'center', alignItems: 'center' }}
+              style={styles.auditionBox}
             >
               <Text
-                style={{
-                  fontSize: responsiveFontSize(2.5),
-                  fontWeight: '800',
-                  color: 'black',
-                  alignSelf: 'center',
-                }}
+                style={styles.auditionText}
               >
                 {item.auditionTitle}
               </Text>
             </View>
             <TouchableOpacity
-              style={{
-                width: responsiveWidth(7),
-                height: responsiveHeight(5),
-                justifyContent: 'center',
-              }}
+              style={styles.seeMoreDiv}
             >
               <FastImage
                 source={Images.see_morelight}
@@ -120,14 +82,9 @@ const AuditionRequest = () => {
             </TouchableOpacity>
           </View>
           <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'center',
-              alignItems: 'center',
-              right: responsiveWidth(6),
-            }}
+            style={styles.profilePicDiv}
           >
-            <View style={{ position: 'relative' }}>
+            <View style={styles.imgContainer2}>
               <Image
                 style={{
                   width: responsiveWidth(10),
@@ -137,87 +94,50 @@ const AuditionRequest = () => {
                 source={item?.profilePic ? { uri: item?.profilePic } : Images.userprofile}
               />
 
-              {/* Rating overlay */}
               <View
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  width: '80%',
-                  backgroundColor: 'black',
-                  borderRadius: responsiveHeight(1),
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginHorizontal: responsiveWidth(1.1),
-                  padding: responsiveWidth(0.3),
-                }}
+                style={styles.adminReviewBox}
               >
-                <Text style={{ color: 'white', fontSize: responsiveFontSize(1.5) }}>
+                <Text style={styles.adminReviewText}>
                   {parseFloat(item.adminReview).toFixed(1)}
                 </Text>
                 <Image
-                  source={Image.star} // Replace with the correct path to your star icon
-                  style={{
-                    width: responsiveWidth(3),
-                    height: responsiveHeight(1.5),
-                    marginRight: responsiveWidth(1),
-                  }}
+                  source={Image.star}
+                  style={styles.starIcon}
                 />
               </View>
             </View>
 
-            <View style={{ marginLeft: responsiveWidth(3), flexDirection: 'column' }}>
-              <Text style={{ fontSize: responsiveFontSize(2), fontWeight: 'bold', color: 'black' }}>
+            <View style={styles.itemBox}>
+              <Text style={styles.itemName} >
                 {item.name}
               </Text>
-              <Text style={{ fontSize: responsiveFontSize(1.8), color: 'gray' }}>
+              <Text style={styles.userType}>
                 {item.userType}
               </Text>
             </View>
           </View>
 
           <View
-            style={{
-              flexDirection: 'row',
-              marginLeft: responsiveWidth(7),
-              marginTop: responsiveHeight(1),
-              marginBottom: responsiveHeight(1),
-            }}
+            style={styles.companyStyle}
           >
             <Text
-              style={{
-                fontSize: responsiveFontSize(1.5),
-                fontSize: responsiveHeight(2),
-                color: 'black',
-              }}
+              style={styles.companyText}
             >
               CompanyName: {item.companyName}
             </Text>
           </View>
-          <View style={{ flexDirection: 'row', marginLeft: responsiveWidth(7) }}>
+          <View style={styles.auditionViewBox}>
             <Text
-              style={{
-                fontSize: responsiveFontSize(1.5),
-                fontSize: responsiveHeight(2),
-                color: 'black',
-              }}
+              style={styles.auditionTextTwo}
             >
               Audition on:{item.startDate}
             </Text>
           </View>
           <View
-            style={{
-              flexDirection: 'row',
-              marginLeft: responsiveWidth(7),
-              top: responsiveHeight(0.7),
-            }}
+            style={styles.endingBox}
           >
             <Text
-              style={{
-                fontSize: responsiveFontSize(1.5),
-                fontSize: responsiveHeight(2),
-                color: 'black',
-              }}
+              style={styles.endingText}
             >
               Ending on:{item.endDate}
             </Text>
@@ -228,44 +148,24 @@ const AuditionRequest = () => {
             ) : (
               <Image
                 style={styles.image}
-                source={{ uri: 'https://via.placeholder.com/150' }} // Placeholder image URL
+                source={{ uri: 'https://via.placeholder.com/150' }} 
               />
             )}
           </View>
           <View
-            style={{
-              flexDirection: 'row',
-              marginLeft: responsiveWidth(7),
-              bottom: responsiveHeight(6),
-            }}
+            style={styles.experienceBox}
           >
             <Text
-              style={{
-                fontSize: responsiveFontSize(2),
-                fontWeight: '600',
-                color: 'black',
-              }}
+              style={styles.experienceText}
             >
               Experience:{item.auditionExperience}
             </Text>
           </View>
           <View
-            style={{
-              flexDirection: 'row',
-              marginLeft: responsiveWidth(5),
-              width: '90%',
-              marginBottom: responsiveHeight(-3),
-              bottom: responsiveHeight(4),
-            }}
+            style={styles.rolesBox}
           >
             <Text
-              style={{
-                fontSize: responsiveHeight(2),
-                left: responsiveHeight(1),
-                color: 'black',
-                fontWeight: '500',
-                textDecorationLine: 'underline',
-              }}
+              style={styles.rolesText}
             >
               Roles:{' '}
               {item.auditionRolesWebModels && item.auditionRolesWebModels.length > 0
@@ -274,20 +174,10 @@ const AuditionRequest = () => {
             </Text>
           </View>
           <View
-            style={{
-              flexDirection: 'row',
-              marginLeft: responsiveWidth(5),
-              width: '90%',
-              marginBottom: responsiveHeight(-1),
-            }}
+            style={styles.addressBox}
           >
             <Text
-              style={{
-                fontSize: responsiveHeight(2),
-                left: responsiveHeight(1),
-                color: 'black',
-                fontWeight: '500',
-              }}
+              style={styles.addressText}
             >
               Address:{item.auditionAddress}
             </Text>
@@ -302,65 +192,28 @@ const AuditionRequest = () => {
             <TouchableOpacity onPress={handlePress}>
               <ImageBackground
                 source={Images.ma}
-                style={{
-                  width: responsiveHeight(40),
-                  height: responsiveHeight(7),
-                  marginRight: responsiveWidth(2),
-                  borderRadius: responsiveHeight(2),
-                  marginTop: responsiveHeight(1),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-                imageStyle={{ borderRadius: responsiveHeight(2) }} // To apply borderRadius directly to the image
+                style={styles.imgBackground}
+                imageStyle={{ borderRadius: responsiveHeight(2) }}
               >
                 <Text
-                  style={{ fontSize: responsiveFontSize(2.5), color: 'black', fontWeight: 'bold' }}
+                  style={styles.auditionAdd}
                 >
                   {item.auditionAddress}
                 </Text>
               </ImageBackground>
             </TouchableOpacity>
           </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
-              alignItems: 'flex-end',
-              right: responsiveWidth(5),
-            }}
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}></View>
-
-            {/* <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                            <MaterialDesignIcons name="times" size={responsiveFontSize(2)} color="red" style={{ marginRight: responsiveWidth(1) }} />
-                            <Text style={{ fontSize: responsiveFontSize(2), fontWeight: "500", color: "black" }}>Ignore</Text>
-                        </View> */}
-          </View>
 
           <View
-            style={{
-              flexDirection: 'row',
-              marginTop: responsiveHeight(0.5),
-              marginBottom: responsiveHeight(2),
-              justifyContent: 'space-around',
-              alignItems: 'center',
-            }}
+            style={styles.attenderBox}
           >
             <Text
-              style={{
-                fontSize: responsiveFontSize(2),
-                fontWeight: '900',
-                color: 'black',
-              }}
+              style={styles.attenderText}
             >
               Attenders Count: {item.auditionAttendedCount}
             </Text>
             <Text
-              style={{
-                fontSize: responsiveFontSize(2),
-                fontWeight: '900',
-                color: 'black',
-              }}
+              style={styles.postOnText}
             >
               Post on: {item.auditionCreatedOn}
             </Text>
@@ -404,6 +257,9 @@ const AuditionRequest = () => {
 export default AuditionRequest;
 
 const styles = StyleSheet.create({
+  mainContainer: {
+    flex: 1,
+  },
   container: {
     flexDirection: 'row',
     padding: responsiveHeight(0.3),
@@ -418,13 +274,6 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(2),
     backgroundColor: 'white',
   },
-
-  text: {
-    fontSize: responsiveFontSize(1.8),
-    fontWeight: '800',
-    color: '#333',
-    marginBottom: responsiveHeight(1),
-  },
   titleContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -432,13 +281,174 @@ const styles = StyleSheet.create({
     marginTop: responsiveHeight(1),
     columnGap: responsiveWidth(2),
   },
+  titleImg: {
+    width: responsiveWidth(12),
+    height: responsiveHeight(5),
+    position: 'absolute',
+    top: responsiveHeight(4.5),
+    left: responsiveHeight(3),
+  },
+  auditionBox: {
+    width: responsiveWidth(85),
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  auditionText: {
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '800',
+    color: 'black',
+    alignSelf: 'center',
+  },
+  seeMoreDiv: {
+    width: responsiveWidth(7),
+    height: responsiveHeight(5),
+    justifyContent: 'center',
+  },
+  profilePicDiv: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    right: responsiveWidth(6),
+  },
+  imgContainer2: {
+    position: 'relative'
+  },
+
   imageContainer: {
     left: responsiveWidth(65),
     bottom: responsiveHeight(4),
   },
+  adminReviewBox: {
+    position: 'absolute',
+    bottom: 0,
+    width: '80%',
+    backgroundColor: 'black',
+    borderRadius: responsiveHeight(1),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: responsiveWidth(1.1),
+    padding: responsiveWidth(0.3),
+  },
+  adminReviewText: {
+    color: 'white',
+    fontSize: responsiveFontSize(1.5)
+  },
+  starIcon: {
+    width: responsiveWidth(3),
+    height: responsiveHeight(1.5),
+    marginRight: responsiveWidth(1),
+  },
+  itemBox: {
+    marginLeft: responsiveWidth(3),
+    flexDirection: 'column'
+  },
+  itemName: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: 'bold',
+    color: 'black'
+  },
+  userType: {
+    fontSize: responsiveFontSize(1.8),
+    color: 'gray'
+  },
+  companyStyle: {
+    flexDirection: 'row',
+    marginLeft: responsiveWidth(7),
+    marginTop: responsiveHeight(1),
+    marginBottom: responsiveHeight(1),
+  },
+  companyText: {
+    fontSize: responsiveHeight(2),
+    color: 'black',
+  },
+  auditionViewBox: {
+    flexDirection: 'row',
+    marginLeft: responsiveWidth(7)
+  },
+  auditionTextTwo: {
+    fontSize: responsiveHeight(2),
+    color: 'black',
+  },
+  endingBox: {
+    flexDirection: 'row',
+    marginLeft: responsiveWidth(7),
+    top: responsiveHeight(0.7),
+  },
+  endingText: {
+    fontSize: responsiveHeight(2),
+    color: 'black',
+  },
   image: {
     width: responsiveWidth(25),
     height: responsiveHeight(10),
+  },
+  experienceBox: {
+    flexDirection: 'row',
+    marginLeft: responsiveWidth(7),
+    bottom: responsiveHeight(6),
+  },
+  experienceText: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '600',
+    color: 'black',
+  },
+  rolesBox: {
+    flexDirection: 'row',
+    marginLeft: responsiveWidth(5),
+    width: '90%',
+    marginBottom: responsiveHeight(-3),
+    bottom: responsiveHeight(4),
+  },
+  rolesText: {
+    fontSize: responsiveHeight(2),
+    left: responsiveHeight(1),
+    color: 'black',
+    fontWeight: '500',
+    textDecorationLine: 'underline',
+  },
+  addressBox: {
+    flexDirection: 'row',
+    marginLeft: responsiveWidth(5),
+    width: '90%',
+    marginBottom: responsiveHeight(-1),
+  },
+  addressText: {
+    fontSize: responsiveHeight(2),
+    left: responsiveHeight(1),
+    color: 'black',
+    fontWeight: '500',
+  },
+  imgBackground: {
+    width: responsiveHeight(40),
+    height: responsiveHeight(7),
+    marginRight: responsiveWidth(2),
+    borderRadius: responsiveHeight(2),
+    marginTop: responsiveHeight(1),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  auditionAdd: {
+    fontSize: responsiveFontSize(2.5),
+    color: 'black',
+    fontWeight: 'bold'
+  },
+  attenderBox: {
+    flexDirection: 'row',
+    marginTop: responsiveHeight(0.5),
+    marginBottom: responsiveHeight(2),
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  attenderText: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '900',
+    color: 'black',
+  },
+  postOnText: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '900',
+    color: 'black',
   },
   modalContainer: {
     flex: 1,
@@ -463,103 +473,3 @@ const styles = StyleSheet.create({
   },
 });
 
-//======================================
-
-// import React, { useEffect, useState } from 'react';
-// import { View, Text, FlatList, StyleSheet } from 'react-native';
-// import axios from 'axios';
-
-// const AuditionPostUserId = () => {
-//     const [auditionList, setAuditionList] = useState([]);
-
-//     const fetchAuditionData = async () => {
-//         try {
-//             const response = await axios.post(
-//                 'https://filmhook.annularprojects.com/filmhook-0.1/audition/getAuditionByUserId',
-//                 {},
-//                 {
-//                     headers: {
-//                         Authorization: `Bearer eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyTmFtZSI6Implc3VyYWozMDQwQGdtYWlsLmNvbSIsInVzZXJUeXBlIjoiSW5kdXN0cnkgVXNlciIsImlhdCI6MTczMDk4MDQ1NywiZXhwIjoxNzMwOTgxNjU3fQ.2qEyWvigzyOg3luOVS5Na8za0TWadoZGYb6tnh9-fbnWjT0qQygImUrKLkEn-nfLhtZW69bw1nL-NM8ad6djWw`, // Replace YOUR_BEARER_TOKEN with the actual token
-//                     },
-//                 }
-//             );
-
-//             const data = response.data.data['Audition List'];
-//             setAuditionList(data);
-//         } catch (error) {
-//             console.error("Error fetching audition data:", error);
-//         }
-//     };
-
-//     useEffect(() => {
-//         fetchAuditionData();
-//     }, []);
-
-//     const renderAuditionItem = ({ item }) => (
-//         <View style={styles.auditionContainer}>
-//             <Text style={styles.auditionTitle}>{item.auditionTitle}</Text>
-//             <Text style={styles.auditionExperience}>Experience: {item.auditionExperience}</Text>
-//             <Text style={styles.auditionLocation}>Location: {item.auditionAddress || 'N/A'}</Text>
-//             <Text style={styles.auditionMessage}>Message: {item.auditionMessage}</Text>
-
-//             <Text style={styles.rolesTitle}>Roles:</Text>
-//             <FlatList
-//                 data={item.auditionRolesWebModels}
-//                 keyExtractor={(role) => role.auditionRoleId.toString()}
-//                 renderItem={({ item: role }) => (
-//                     <Text style={styles.roleDescription}>- {role.auditionRoleDesc}</Text>
-//                 )}
-//             />
-//         </View>
-//     );
-
-//     return (
-//         <View style={styles.container}>
-//             <FlatList
-//                 data={auditionList}
-//                 keyExtractor={(item) => item.auditionId.toString()}
-//                 renderItem={renderAuditionItem}
-//             />
-//         </View>
-//     );
-// };
-
-// const styles = StyleSheet.create({
-//     container: {
-//         flex: 1,
-//         padding: 16,
-//         backgroundColor: '#fff',
-//     },
-//     auditionContainer: {
-//         padding: 16,
-//         borderBottomWidth: 1,
-//         borderBottomColor: '#ddd',
-//     },
-//     auditionTitle: {
-//         fontSize: 18,
-//         fontWeight: 'bold',
-//     },
-//     auditionExperience: {
-//         fontSize: 16,
-//         color: '#666',
-//     },
-//     auditionLocation: {
-//         fontSize: 14,
-//         color: '#666',
-//     },
-//     auditionMessage: {
-//         fontSize: 14,
-//         marginBottom: 8,
-//     },
-//     rolesTitle: {
-//         fontSize: 16,
-//         fontWeight: 'bold',
-//         marginTop: 10,
-//     },
-//     roleDescription: {
-//         fontSize: 14,
-//         color: '#333',
-//     },
-// });
-
-// export default AuditionPostUserId;

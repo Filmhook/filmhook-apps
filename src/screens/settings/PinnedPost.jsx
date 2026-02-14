@@ -1,15 +1,33 @@
-import { useCallback, useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native';
-import { ThemeContext } from '../../theme/ThemeProvider.jsx';
+import { memo, useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { Text, View } from '../../components/themed';
 import { PostManagementServices } from './../../../src/hooks/services.js';
 import PostContainer from './../home/PostContainer.jsx';
 
+const EmptyListComponent = memo(({ loading, error }) => {
+  if (loading) {
+    return <ActivityIndicator size="large" color="#0000ff" style={styles.loadingIndicator} />;
+  }
+  if (error) {
+    return (
+      <View style={styles.centerContainer}>
+        <Text>Error: {error}</Text>
+      </View>
+    );
+  }
+  return (
+    <View style={styles.centerContainer}>
+      <Text>No pinned posts found.</Text>
+    </View>
+  );
+});
+
 export default function Postfeedcontainer() {
-  const { backgroundColor } = useContext(ThemeContext);
   const [pinnedPosts, setPinnedPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(null);
+  // eslint-disable-next-line no-unused-vars
   const [pageNo, setPageNo] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState('');
@@ -60,7 +78,7 @@ export default function Postfeedcontainer() {
 
   const viewabilityConfig = { itemVisiblePercentThreshold: 50 };
   return (
-    <View style={{ flex: 1, backgroundColor }}>
+    <View style={[styles.container]}>
       <FlatList
         data={pinnedPosts}
         renderItem={({ item, index }) => (
@@ -77,20 +95,22 @@ export default function Postfeedcontainer() {
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
-        ListEmptyComponent={() => {
-          return loading ? (
-            <ActivityIndicator size="large" color="#0000ff" style={{ marginTop: 20 }} />
-          ) : error ? (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <Text>Error: {error}</Text>
-            </View>
-          ) : (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <Text>No pinned posts found.</Text>
-            </View>
-          );
-        }}
+        ListEmptyComponent={<EmptyListComponent loading={loading} error={error} />}
       />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  loadingIndicator: {
+    marginTop: 20,
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+})

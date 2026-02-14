@@ -1,48 +1,33 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native';
+import { useFocusEffect, useRoute } from '@react-navigation/native';
+import { useCallback, useContext, useState } from 'react';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { PostSkeletonList } from '../../components/PostSkeletonLoader';
+import { Text, View } from '../../components/themed';
 import { DEFAULT_PAGE_SIZE } from '../../constants/constants';
 import { HomescreenServices } from '../../hooks/services';
-import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
+import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { getCurrentLocation, getUserId } from '../../utils/utils';
 import PostContainer from '../home/PostContainer';
 
 export default function Postfeedcontainor() {
-  const navigation = useNavigation();
   const route = useRoute();
-
-  const { backgroundColor } = useContext(ThemeContext);
-
   const [userPost, setUserPost] = useState([]);
   const [pageNo, setPageNo] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [lat, setLat] = useState(0);
-  const [lon, setLon] = useState(0);
+
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(null);
   const [hasMoreData, setHasMoreData] = useState(true);
+  const theme = useContext(ThemeContext);
 
   const handlePostDeleted = deletedPostId => {
     setUserPost(prevPosts => prevPosts.filter(post => post.id !== deletedPostId));
   };
 
-  useEffect(() => {
-    const registerCallInvitation = async () => {
-      const callUserId = await getUserId();
-      const callUserName = await AsyncStorage.getItem('username');
-      const profilePic = await AsyncStorage.getItem('profilePic');
-      await loginCallInvitation(callUserId, callUserName, navigation, profilePic);
-    };
-    registerCallInvitation();
-  }, []);
-
-  const fetchPosts = async (page = 1, append = false) => {
-    const userId = route.params.userId;
-
+  const fetchPosts = useCallback(async (page = 1, append = false) => {
+    const userId = route.params?.userId;  // Add optional chaining for safety
     try {
       if (page === 1) {
         setLoading(true);
@@ -52,19 +37,14 @@ export default function Postfeedcontainor() {
       }
 
       const response = await HomescreenServices.getPostsByUserId(userId, page, DEFAULT_PAGE_SIZE);
-
       if (response?.status === 1) {
-        // Filter posts where user is creator OR is tagged
         const validPosts = response.data.filter(post => {
           if (!post || (!post.id && !post.postId)) return false;
-
-          // Check if user is the creator
-          const isCreator = post.userId === parseInt(userId);
-
-          // Check if user is tagged in the post
+          const parsedUserId = parseInt(userId, 10);
+          const isCreator = post.userId === parsedUserId;
           const isTagged =
             post.taggedUserss && Array.isArray(post.taggedUserss)
-              ? post.taggedUserss.some(taggedUser => taggedUser.userId === parseInt(userId))
+              ? post.taggedUserss.some(taggedUser => taggedUser.userId === parsedUserId)
               : false;
 
           return isCreator || isTagged;
@@ -92,28 +72,23 @@ export default function Postfeedcontainor() {
       setLoading(false);
       setIsFetchingMore(false);
     }
-  };
+  }, [route.params?.userId, setUserPost, setPageNo, setHasMoreData, setError, setLoading, setIsFetchingMore]);
 
-  const refreshOnFocus = () => {
+
+  const refreshOnFocus = useCallback(() => {
     setPageNo(1);
     setLoading(true);
     setError(null);
     setUserPost([]);
     fetchPosts(1, false);
-    getCurrentLocation(setLat, setLon);
-  };
+  }, [fetchPosts]);  // Depend on fetchPosts if it stabilizes; adjust deps as needed
 
-  useEffect(() => {
-    const unsubscribe = navigation.addListener('focus', () => {
+  useFocusEffect(
+    useCallback(() => {
       refreshOnFocus();
-    });
+    }, [refreshOnFocus])
+  );
 
-    return unsubscribe;
-  }, [navigation]);
-
-  useEffect(() => {
-    getCurrentLocation(setLat, setLon);
-  }, []);
 
   const handleLoadMore = () => {
     if (!isFetchingMore && hasMoreData) {
@@ -123,7 +98,7 @@ export default function Postfeedcontainor() {
 
   const renderFooter = () => {
     return isFetchingMore ? (
-      <ActivityIndicator size="large" color="#0000ff" style={{ marginVertical: 20 }} />
+      <ActivityIndicator size="large" color={theme.color} style={globals.mv_12} />
     ) : null;
   };
 
@@ -148,22 +123,20 @@ export default function Postfeedcontainor() {
 
   if (loading && pageNo === 1) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor }}>
-        <ActivityIndicator size="large" color="#0000ff" />
-      </View>
+      <PostSkeletonList />
     );
   }
 
   if (error) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor }}>
+      <View style={styles.loaderContainer}>
         <Text>Error: {error}</Text>
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
+    <View style={globals.flex_1}>
       <FlatList
         data={userPost}
         renderItem={({ item, index }) => (
@@ -186,3 +159,8 @@ export default function Postfeedcontainor() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  loaderContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+
+})

@@ -1,33 +1,30 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Picker } from '@react-native-picker/picker';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Image,
   Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
+  StyleSheet
 } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { ActivityIndicator, Checkbox, RadioButton, Switch } from 'react-native-paper';
 import RNPicker from '../../../src/components/RNPicker';
 import { AuditionServices } from '../../../src/hooks/services';
 import { options } from '../../../src/utils/data';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
+import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
-
-import { Picker } from '@react-native-picker/picker';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-
-const ProjectDetailsForm = () => {
+export default ProjectDetailsForm = () => {
   const [selectedItems, setSelectedItems] = useState([]);
   const [subMovieTypes, setSubMovieTypes] = useState([]);
   const [checkbox1, setCheckbox1] = useState(false);
@@ -37,7 +34,6 @@ const ProjectDetailsForm = () => {
   const [showCalendar, setShowCalendar] = useState(false);
   const [selectingStartDate, setSelectingStartDate] = useState(true);
   const [selectedImage, setSelectedImage] = useState(null);
-  const [rolesObj, setRolesObj] = useState([]);
   const [finalGroupedArray, setFinalGroupedArray] = useState([]);
   const [professionStates, setProfessionStates] = useState({});
   const [movies, setMovies] = useState();
@@ -46,19 +42,13 @@ const ProjectDetailsForm = () => {
   const [projectTitle, setProjectTitle] = useState('');
   const [projectDescription, setProjectDescription] = useState('');
   const [shootLocations, setShootLocations] = useState('');
-  const [datesInitialized, setDatesInitialized] = useState(false);
-  // Add these new useState for storing extracted string values
   const [actorGender, setActorGender] = useState('');
   const [actorEthnicity, setActorEthnicity] = useState('');
   const [actorBodyType, setActorBodyType] = useState('');
-  const [isButtonDisabled, setIsButtonDisabled] = useState(true);
   const [sameAsPreviousStates, setSameAsPreviousStates] = useState({});
-  const [succes, setSuccess] = useState(false);
-  // Add activeTab state for tab system
   const [activeTab, setActiveTab] = useState('PROJECT_DETAIL');
   const [liveDays, setLiveDays] = useState(1);
   const [savedProjectId, setSavedProjectId] = useState(null);
-  const [showBillSummary, setShowBillSummary] = useState(false);
   const [userId, setUserId] = useState();
   const [showSummaryModal, setShowSummaryModal] = useState(false);
   const [billData, setBillData] = useState(null);
@@ -67,24 +57,22 @@ const ProjectDetailsForm = () => {
   const [internationalLocations, setInternationalLocations] = useState('');
   const [fullAddress, setFullAddress] = useState('');
   const [googleMapsLink, setGoogleMapsLink] = useState('');
-  const [showSingleCalendar, setShowSingleCalendar] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [validationTriggered, setValidationTriggered] = useState(false);
   const [teamNeed, setTeamNeed] = useState();
-  // Add AuditionPayment states
+  // Add AuditionPayment 
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [paymentData, setPaymentData] = useState(null);
   const [completedTabs, setCompletedTabs] = useState(new Set(['PROJECT_DETAIL']));
   const [postPaymentLoading, setPostPaymentLoading] = useState(false);
   const [isProjectSaved, setIsProjectSaved] = useState(false);
-  const [debouncedDays, setDebouncedDays] = useState('');
-
+  const [debouncedDays, setDebouncedDays] = useState(1);
   const debounceTimeoutRef = useRef(null);
+  const theme = useContext(ThemeContext);
 
   const navigation = useNavigation();
   const route = useRoute();
-  console.log('routes params===============', route.params);
   useEffect(() => {
     setActiveTab('PROJECT_DETAIL');
   }, []);
@@ -94,38 +82,41 @@ const ProjectDetailsForm = () => {
       setDebouncedDays(liveDays);
     }, 1000);
 
-    return () => {
-      clearTimeout(handler);
-    };
+    return () => clearTimeout(handler);
   }, [liveDays]);
 
   useEffect(() => {
     const fetchBillData = async () => {
-      if (debouncedDays === '') {
+      if (!debouncedDays) {
         setBillData(null);
         return;
       }
-      if (/^[0-9\b]+$/.test(debouncedDays)) {
-        if (savedProjectId && userId) {
-          try {
-            setLoading(true);
-            const data = await AuditionServices.billPayment(savedProjectId, userId, debouncedDays);
-            setBillData(data);
-          } catch (error) {
-            console.error('Error updating bill', error);
-          } finally {
-            setLoading(false);
-          }
+
+      if (!/^[0-9]+$/.test(debouncedDays)) return;
+
+      if (savedProjectId && userId) {
+        try {
+          setLoading(true);
+          const data = await AuditionServices.billPayment(
+            savedProjectId,
+            userId,
+            debouncedDays
+          );
+          setBillData(data);
+        } catch (error) {
+          console.error('Error updating bill:', error);
+        } finally {
+          setLoading(false);
         }
       }
     };
-    fetchBillData();
-  }, [debouncedDays]);
 
+    fetchBillData();
+  }, [debouncedDays, savedProjectId, userId]);
   useEffect(() => {
     const getUid = async () => {
       const UID = await getUserId();
-      setUserId(parseInt(UID));
+      setUserId(parseInt(UID, 10));
     };
 
     getUid();
@@ -205,9 +196,9 @@ const ProjectDetailsForm = () => {
             // Working days validation with numeric check
             if (!state.workingDays?.trim()) {
               errors[errorKey + 'workingDays'] = 'Working days is required';
-            } else if (isNaN(parseInt(state.workingDays))) {
+            } else if (isNaN(parseInt(state.workingDays, 10))) {
               errors[errorKey + 'workingDays'] = 'Working days must be a valid number';
-            } else if (parseInt(state.workingDays) < 1) {
+            } else if (parseInt(state.workingDays, 10) < 1) {
               errors[errorKey + 'workingDays'] = 'Working days must be at least 1';
             }
 
@@ -229,21 +220,21 @@ const ProjectDetailsForm = () => {
               // Age validations with numeric check and range validation
               if (!state.minAge?.trim()) {
                 errors[errorKey + 'minAge'] = 'Minimum Age is required';
-              } else if (isNaN(parseInt(state.minAge))) {
+              } else if (isNaN(parseInt(state.minAge, 10))) {
                 errors[errorKey + 'minAge'] = 'Minimum Age must be a valid number';
-              } else if (parseInt(state.minAge) < 0) {
+              } else if (parseInt(state.minAge, 10) < 0) {
                 errors[errorKey + 'minAge'] = 'Minimum Age must be positive';
-              } else if (parseInt(state.minAge) > 120) {
+              } else if (parseInt(state.minAge, 10) > 120) {
                 errors[errorKey + 'minAge'] = 'Minimum Age must be realistic';
               }
 
               if (!state.maxAge?.trim()) {
                 errors[errorKey + 'maxAge'] = 'Maximum Age is required';
-              } else if (isNaN(parseInt(state.maxAge))) {
+              } else if (isNaN(parseInt(state.maxAge, 10))) {
                 errors[errorKey + 'maxAge'] = 'Maximum Age must be a valid number';
-              } else if (parseInt(state.maxAge) < parseInt(state.minAge)) {
+              } else if (parseInt(state.maxAge, 10) < parseInt(state.minAge, 10)) {
                 errors[errorKey + 'maxAge'] = 'Maximum Age must be greater than Minimum Age';
-              } else if (parseInt(state.maxAge) > 120) {
+              } else if (parseInt(state.maxAge, 10) > 120) {
                 errors[errorKey + 'maxAge'] = 'Maximum Age must be realistic';
               }
 
@@ -288,9 +279,9 @@ const ProjectDetailsForm = () => {
             if (currentGroup.professionName.toUpperCase() !== 'ACTOR') {
               if (!state.experienceYears?.trim()) {
                 errors[errorKey + 'experienceYears'] = 'Experience Years is required';
-              } else if (isNaN(parseInt(state.experienceYears))) {
+              } else if (isNaN(parseInt(state.experienceYears, 10))) {
                 errors[errorKey + 'experienceYears'] = 'Experience Years must be a valid number';
-              } else if (parseInt(state.experienceYears) < 0) {
+              } else if (parseInt(state.experienceYears, 10) < 0) {
                 errors[errorKey + 'experienceYears'] = 'Experience Years must be positive';
               }
             }
@@ -358,10 +349,9 @@ const ProjectDetailsForm = () => {
 
   const FORM_DATA_KEY = 'PROJECT_FORM_DATA';
 
-  const saveFormDataToStorage = async () => {
+  const saveFormDataToStorage = useCallback(async () => {
     try {
       const formData = {
-        // Project details
         projectTitle,
         projectDescription,
         shootLocations,
@@ -372,50 +362,75 @@ const ProjectDetailsForm = () => {
         checkbox1,
         checkbox2,
         selectedImage,
-        shootLocations,
         nationalLocations,
         internationalLocations,
         fullAddress,
         googleMapsLink,
-        // Actor specific fields
         actorGender,
         actorEthnicity,
         actorBodyType,
-
-        // Profession states
         professionStates,
-
-        // Current tab
         activeTab,
-
-        // Timestamp for data freshness
+        sameAsPreviousStates,
         savedAt: new Date().toISOString(),
-        professionStates,
-        sameAsPreviousStates, // NEW: Save switch states
-        activeTab,
       };
 
-      await AsyncStorage.setItem(FORM_DATA_KEY, JSON.stringify(formData));
+      await AsyncStorage.setItem(
+        FORM_DATA_KEY,
+        JSON.stringify(formData)
+      );
     } catch (error) {
       console.error('Error saving form data:', error);
     }
-  };
+  }, [
+    projectTitle,
+    projectDescription,
+    shootLocations,
+    startDate,
+    endDate,
+    selectedItems,
+    subMovieTypes,
+    checkbox1,
+    checkbox2,
+    selectedImage,
+    nationalLocations,
+    internationalLocations,
+    fullAddress,
+    googleMapsLink,
+    actorGender,
+    actorEthnicity,
+    actorBodyType,
+    professionStates,
+    activeTab,
+    sameAsPreviousStates,
+  ]);
 
-  const loadFormDataFromStorage = async () => {
-    try {
-      const savedData = await AsyncStorage.getItem(FORM_DATA_KEY);
-      if (savedData) {
+  useEffect(() => {
+    const loadAndCheckFormData = async () => {
+      try {
+        const savedData = await AsyncStorage.getItem(FORM_DATA_KEY);
+
+        console.log('📂 Checking saved form data:', savedData ? 'EXISTS' : 'EMPTY');
+
+        if (!savedData) {
+          console.log('✅ No saved data - starting fresh');
+          return;
+        }
+
         const parsedData = JSON.parse(savedData);
 
-        // Check if data is not too old (optional - 24 hours)
+        // Check if data is not too old (24 hours)
         const savedAt = new Date(parsedData.savedAt);
         const now = new Date();
         const hoursDiff = (now - savedAt) / (1000 * 60 * 60);
 
         if (hoursDiff > 24) {
-          console.log('Saved data is too old, not restoring');
+          console.log('⏰ Saved data is too old, clearing it');
+          await AsyncStorage.removeItem(FORM_DATA_KEY);
           return;
         }
+
+        console.log('📥 Restoring form data from storage');
 
         // Restore form data
         if (parsedData.projectTitle) setProjectTitle(parsedData.projectTitle);
@@ -432,47 +447,52 @@ const ProjectDetailsForm = () => {
         if (parsedData.actorEthnicity) setActorEthnicity(parsedData.actorEthnicity);
         if (parsedData.actorBodyType) setActorBodyType(parsedData.actorBodyType);
         if (parsedData.professionStates) setProfessionStates(parsedData.professionStates);
-        if (parsedData.sameAsPreviousStates)
-          setSameAsPreviousStates(parsedData.sameAsPreviousStates);
+        if (parsedData.sameAsPreviousStates) setSameAsPreviousStates(parsedData.sameAsPreviousStates);
         if (parsedData.activeTab) setActiveTab(parsedData.activeTab);
         if (parsedData.nationalLocations) setNationalLocations(parsedData.nationalLocations);
-        if (parsedData.internationalLocations)
-          setInternationalLocations(parsedData.internationalLocations);
+        if (parsedData.internationalLocations) setInternationalLocations(parsedData.internationalLocations);
         if (parsedData.fullAddress) setFullAddress(parsedData.fullAddress);
         if (parsedData.googleMapsLink) setGoogleMapsLink(parsedData.googleMapsLink);
+
+        console.log('✅ Form data restored successfully');
+      } catch (error) {
+        console.error('❌ Error loading form data:', error);
       }
-    } catch (error) {
-      console.error('Error loading form data:', error);
-    }
-  };
+    };
+
+    loadAndCheckFormData();
+  }, []); // Run only once on mount
+
+  // REMOVE the old useEffect for paymentStatus completely and replace with this:
+  useEffect(() => {
+    const handlePaymentFailure = async () => {
+      const { paymentStatus, errorMessage } = route.params || {};
+
+      if (paymentStatus === 'failed') {
+        console.log('❌ Payment failed - form data should be preserved');
+
+        Alert.alert(
+          'Payment Failed',
+          errorMessage || 'Your form data has been preserved. You can try payment again.',
+          [{ text: 'OK' }]
+        );
+
+        // Clear the params
+        navigation.setParams({
+          paymentStatus: undefined,
+          errorMessage: undefined
+        });
+      }
+    };
+
+    handlePaymentFailure();
+  }, [route.params?.paymentStatus]);
 
   useEffect(() => {
-    loadFormDataFromStorage();
-  }, []);
+    if (!projectTitle && !projectDescription) return;
 
-  useEffect(() => {
-    if (projectTitle || projectDescription) {
-      saveFormDataToStorage();
-    }
-    return;
-  }, [
-    projectTitle,
-    projectDescription,
-    shootLocations,
-    startDate,
-    endDate,
-    selectedItems,
-    subMovieTypes,
-    checkbox1,
-    checkbox2,
-    selectedImage,
-    actorGender,
-    actorEthnicity,
-    actorBodyType,
-    professionStates,
-    activeTab,
-    sameAsPreviousStates,
-  ]);
+    saveFormDataToStorage();
+  }, [projectTitle, projectDescription, saveFormDataToStorage]);
 
   // Add this after your imports
   const ethnicityData = [
@@ -510,23 +530,8 @@ const ProjectDetailsForm = () => {
 
   // Create a function to check form validity and update button state
   const checkFormValidity = useCallback(() => {
-    const errors = validateForm();
-    setIsButtonDisabled(errors.length > 0);
-  }, [
-    productionCompanyName,
-    projectTitle,
-    selectedItems,
-    subMovieTypes,
-    shootLocations,
-    startDate,
-    endDate,
-    projectDescription,
-    professionStates,
-    finalGroupedArray,
-    actorGender,
-    actorEthnicity,
-    actorBodyType,
-  ]);
+    const isValid = validateForm();
+  }, [validateForm]);
 
   // Add useEffect to validate form whenever relevant fields change
   useEffect(() => {
@@ -537,7 +542,6 @@ const ProjectDetailsForm = () => {
     const roles = route?.params?.roles || [];
     console.log('=== ROLES FROM PARAMS ===');
     console.log(JSON.stringify(roles, null, 2));
-    setRolesObj(roles);
 
     // Group using Map
     const groupedMap = new Map();
@@ -613,11 +617,10 @@ const ProjectDetailsForm = () => {
 
     setProfessionStates(initialStates);
     setSameAsPreviousStates(initialSameAsStates);
-  }, []);
+  }, [route?.params?.roles]);
 
   useEffect(() => {
     if (startDate && endDate) {
-      setDatesInitialized(true);
     }
   }, [startDate, endDate]);
 
@@ -657,14 +660,12 @@ const ProjectDetailsForm = () => {
     marked[startDate] = {
       startingDay: true,
       color: '#007AFF',
-      textColor: 'white',
       selected: true,
     };
     if (endDate && endDate !== startDate) {
       marked[endDate] = {
         endingDay: true,
         color: '#007AFF',
-        textColor: 'white',
         selected: true,
       };
       // Mark in-between dates
@@ -873,73 +874,81 @@ const ProjectDetailsForm = () => {
     return professionStates[key]?.[field] || '';
   };
 
-  const validateForm = () => {
+  const validateForm = useCallback(() => {
     const newErrors = {};
 
-    // Project Details validation
     if (!projectTitle.trim()) {
       newErrors.projectTitle = 'Project Title is required';
     }
+
     if (!selectedItems || selectedItems.length === 0) {
       newErrors.movieType = 'Movie Type selection is required';
     }
+
     if (!subMovieTypes || subMovieTypes.length === 0) {
       newErrors.subMovieType = 'Sub Movie Type selection is required';
     }
+
     if (!startDate) {
       newErrors.startDate = 'Start Date is required';
     }
+
     if (!endDate) {
       newErrors.endDate = 'End Date is required';
     }
+
     if (!projectDescription.trim()) {
       newErrors.projectDescription = 'Project Description is required';
     }
 
-    // ADDED: New field validations
     if (!nationalLocations.trim()) {
       newErrors.nationalLocations = 'National shoot locations are required';
     }
+
     if (!internationalLocations.trim()) {
       newErrors.internationalLocations = 'International shoot locations are required';
     }
+
     if (!fullAddress.trim()) {
       newErrors.fullAddress = 'Full audition address is required';
     }
+
     if (!googleMapsLink.trim()) {
       newErrors.googleMapsLink = 'Google Maps link is required';
     }
 
-    // Validate profession forms
     finalGroupedArray.forEach(group => {
       const professionName = group.professionName;
 
       group.subProfessions.forEach(subProf => {
         const count = subProf.count || 1;
 
-        for (let instanceIndex = 1; instanceIndex <= count; instanceIndex++) {
-          const key = `${professionName}_${subProf.subProfessionId}_${instanceIndex}`;
+        for (let i = 1; i <= count; i++) {
+          const key = `${professionName}_${subProf.subProfessionId}_${i}`;
           const state = professionStates[key] || {};
           const errorKey = `${key}_`;
 
           if (!state.opportunity) {
             newErrors[errorKey + 'opportunity'] = 'Opportunity selection is required';
           }
+
           if (!state.rolesDescription?.trim()) {
             newErrors[errorKey + 'rolesDescription'] =
               'Roles & Responsibilities description is required';
           }
+
           if (!state.salaryAmount?.trim()) {
             newErrors[errorKey + 'salaryAmount'] = 'Salary amount is required';
           }
+
           if (!state.workingDays?.trim()) {
             newErrors[errorKey + 'workingDays'] = 'Working days is required';
           }
+
           if (!state.facilities?.trim()) {
             newErrors[errorKey + 'facilities'] = 'Facilities description is required';
           }
 
-          // Actor-specific validations
           if (professionName.toUpperCase() === 'ACTOR') {
             if (!state.characterName?.trim()) {
               newErrors[errorKey + 'characterName'] = 'Character Name is required';
@@ -966,14 +975,13 @@ const ProjectDetailsForm = () => {
               newErrors[errorKey + 'bodyType'] = 'Body Type selection is required';
             }
             if (!state.regionalDescription?.trim()) {
-              newErrors[errorKey + 'regionalDescription'] = 'Regional Description is required';
+              newErrors[errorKey + 'regionalDescription'] =
+                'Regional Description is required';
             }
-          }
-
-          // Director and other profession validations
-          if (professionName.toUpperCase() !== 'ACTOR') {
+          } else {
             if (!state.experienceYears?.trim()) {
-              newErrors[errorKey + 'experienceYears'] = 'Experience Years is required';
+              newErrors[errorKey + 'experienceYears'] =
+                'Experience Years is required';
             }
           }
         }
@@ -982,7 +990,21 @@ const ProjectDetailsForm = () => {
 
     setFieldErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  };
+  }, [
+    projectTitle,
+    selectedItems,
+    subMovieTypes,
+    startDate,
+    endDate,
+    projectDescription,
+    nationalLocations,
+    internationalLocations,
+    fullAddress,
+    googleMapsLink,
+    finalGroupedArray,
+    professionStates,
+  ]);
+
 
   const clearError = fieldName => {
     setFieldErrors(prev => {
@@ -995,19 +1017,21 @@ const ProjectDetailsForm = () => {
   // Add this function to check if form is valid
 
   // Add this function to show validation errors
-
   const clearFormDataFromStorage = async () => {
     try {
       await AsyncStorage.removeItem(FORM_DATA_KEY);
-      console.log('Form data cleared from AsyncStorage');
+      await AsyncStorage.removeItem('PROJECTFORMDATA');
+      await AsyncStorage.removeItem('projectFormData');
+      console.log('🗑️ Form data cleared from AsyncStorage');
     } catch (error) {
-      console.error('Error clearing form data:', error);
+      console.error('❌ Error clearing form data:', error);
     }
   };
-
   // Clear all form fields and reset to initial state
-  const clearAllFormFields = () => {
-    // Reset project details
+  const clearAllFormFields = useCallback(async () => {
+    console.log('🧹 FORCE CLEARING all form fields...');
+
+    // Reset ALL project details
     setProjectTitle('');
     setProjectDescription('');
     setShootLocations('');
@@ -1022,10 +1046,11 @@ const ProjectDetailsForm = () => {
     setInternationalLocations('');
     setFullAddress('');
     setGoogleMapsLink('');
-
     setActorGender('');
     setActorEthnicity('');
     setActorBodyType('');
+
+    // Reset profession states
     const initialStates = {};
     const initialSameAsStates = {};
 
@@ -1067,23 +1092,39 @@ const ProjectDetailsForm = () => {
     setProfessionStates(initialStates);
     setSameAsPreviousStates(initialSameAsStates);
 
-    // Reset other states
-    setIsButtonDisabled(true);
+    // Reset tab and validation states
     setActiveTab('PROJECT_DETAIL');
-    setSuccess(false);
-
-    console.log('All form fields cleared');
-    // ADDED: Reset validation trigger when form is cleared
     setValidationTriggered(false);
-    setFieldErrors({}); // Clear validation errors
-    console.log('All form fields cleared including validation state');
-  };
+    setFieldErrors({});
+    setCompletedTabs(new Set(['PROJECT_DETAIL']));
+
+    // Reset payment-related states
+    setIsProjectSaved(false);
+    setSavedProjectId(null);
+    setBillData(null);
+    setLiveDays(1);
+    setShowSummaryModal(false);
+    setPaymentLoading(false);
+    setPostPaymentLoading(false);
+
+    // Clear AsyncStorage
+    try {
+      await AsyncStorage.removeItem(FORM_DATA_KEY);
+      await AsyncStorage.removeItem('PROJECTFORMDATA');
+      await AsyncStorage.removeItem('projectFormData');
+      console.log('✅ All form fields and storage cleared');
+    } catch (error) {
+      console.error('❌ Error clearing storage:', error);
+    }
+  }, [finalGroupedArray]);
+
+
 
   useEffect(() => {
     if (showSummaryModal && !liveDays) {
-      setLiveDays('1'); // Set default value when modal opens
+      setLiveDays(''); // Set default value when modal opens
     }
-  }, [showSummaryModal]);
+  }, [liveDays, showSummaryModal]);
 
   const saveAudition = async () => {
     if (isProjectSaved && savedProjectId && billData) {
@@ -1284,12 +1325,12 @@ const ProjectDetailsForm = () => {
 
             if (group.professionName.toUpperCase() === 'ACTOR') {
               // ADDED: Parse and validate before pushing
-              const ageFrom = parseInt(state.minAge);
-              const ageTo = parseInt(state.maxAge);
+              const ageFrom = parseInt(state.minAge, 10);
+              const ageTo = parseInt(state.maxAge, 10);
               const heightMin = parseFloat(state.minHeight);
               const heightMax = parseFloat(state.maxHeight);
               const salary = parseFloat(state.salaryAmount);
-              const workDays = parseInt(state.workingDays);
+              const workDays = parseInt(state.workingDays, 10);
 
               // ADDED: Validation check
               if (isNaN(ageFrom) || isNaN(ageTo) || isNaN(heightMin) || isNaN(heightMax)) {
@@ -1359,9 +1400,9 @@ const ProjectDetailsForm = () => {
               teamNeeds.push(actorEntry);
             } else {
               // Non-Actor professions
-              const experienceYears = parseInt(state.experienceYears);
+              const experienceYears = parseInt(state.experienceYears, 10);
               const salary = parseFloat(state.salaryAmount);
-              const workDays = parseInt(state.workingDays);
+              const workDays = parseInt(state.workingDays, 10);
 
               const nonActorEntry = {
                 opportunity: state.opportunity || null,
@@ -1423,7 +1464,7 @@ const ProjectDetailsForm = () => {
         interNationalShootLocations: [internationalLocations],
         auditionFullAddress: fullAddress,
         locationWebsite: googleMapsLink,
-        noOfDays: parseInt(liveDays),
+        noOfDays: parseInt(liveDays, 10),
         daysOfShoot: '2025-09-02',
         teamNeeds: teamNeeds,
       };
@@ -1467,13 +1508,11 @@ const ProjectDetailsForm = () => {
 
       if (response?.data?.data?.id) {
         setSavedProjectId(response?.data?.data?.id);
-        setShowBillSummary(true);
         setTeamNeed(response?.data?.data?.totalTeamNeedCount);
         setIsProjectSaved(true); // Mark as saved
         setValidationTriggered(false);
         setShowSummaryModal(true);
       }
-      setSuccess(true);
       setLoading(false);
       return response.data;
     } catch (error) {
@@ -1522,20 +1561,20 @@ const ProjectDetailsForm = () => {
   const renderProjectDetailForm = () => (
     <KeyboardAwareScrollView enableOnAndroid={true} keyboardShouldPersistTaps="handled">
       <View style={styles.sectionContainer}>
-        <Text style={styles.title1}>PROJECT DETAIL INFORMATION FORM</Text>
+        <Text style={styles.hyphen_seperator}>PROJECT DETAIL INFORMATION FORM</Text>
         <Text style={styles.subtitle}>
           Welcome! Let us know more information about your Project needs.
         </Text>
 
-        <Text style={styles.title2}>Production Company Name</Text>
+        <Text style={styles.titleHead}>Production Company Name</Text>
         <Text style={styles.subtitle}>
           This information cant be changed once registered & verified successfully with us!
         </Text>
 
         <TextInput
-          style={[styles.input, { backgroundColor: '#e8e8e8', opacity: 0.7 }]}
+          style={[styles.input, { backgroundColor: theme.backgroundColorSecondary }]}
           placeholder="Enter Production Company Name"
-          placeholderTextColor="black"
+          placeholderTextColor="rgb(145, 145, 145)"
           value={route.params.companyName}
           editable={false}
         />
@@ -1543,16 +1582,17 @@ const ProjectDetailsForm = () => {
           <Text style={styles.errorText}>{fieldErrors.productionCompanyName}</Text>
         )}
 
-        <Text style={styles.title2}>Project Title Name</Text>
+        <Text style={styles.titleHead}>Project Title Name</Text>
         <Text style={styles.subtitle}>What title have you decided on for your project?</Text>
 
         <TextInput
           style={[
             styles.input,
             validationTriggered && fieldErrors.projectTitle && styles.inputError,
+            { backgroundColor: theme.backgroundColorSecondary }
           ]}
           placeholder="Suggest a title name to your project"
-          placeholderTextColor="black"
+          placeholderTextColor="rgb(145, 145, 145)"
           value={projectTitle}
           onChangeText={text => {
             setProjectTitle(text);
@@ -1563,7 +1603,7 @@ const ProjectDetailsForm = () => {
           <Text style={styles.errorText}>{fieldErrors.projectTitle}</Text>
         )}
 
-        <Text style={styles.title2}>List of Movie Types</Text>
+        <Text style={styles.titleHead}>List of Movie Types</Text>
         <Text style={styles.subtitle}>What is your Movie type and how does it refers to?</Text>
 
         <View style={[validationTriggered && fieldErrors.movieType && styles.pickerError]}>
@@ -1578,7 +1618,7 @@ const ProjectDetailsForm = () => {
             displayKey="name"
             valueKey="id"
             placeholder="Select the list of Movie types"
-            placeholderStyle={{ textAlign: 'center', color: 'black' }}
+            placeholderStyle={styles.textCenter}
             searchable={true}
             showSelectedCount={true}
             maxHeight={250}
@@ -1593,7 +1633,7 @@ const ProjectDetailsForm = () => {
 
         {selectedItems.length > 0 && (
           <View style={[validationTriggered && fieldErrors.subMovieType && styles.pickerError]}>
-            <Text style={styles.title2}>List of {selectedItems[0]?.name || ''} Types</Text>
+            <Text style={styles.titleHead}>List of {selectedItems[0]?.name || ''} Types</Text>
             <Text style={styles.subtitle}>
               What types of {selectedItems[0]?.name || 'Theme'} Movie is it?
             </Text>
@@ -1609,7 +1649,7 @@ const ProjectDetailsForm = () => {
               displayKey="name"
               valueKey="id"
               placeholder={`Select the list of ${selectedItems[0]?.name || 'Movie'} types`}
-              placeholderStyle={{ textAlign: 'center' }}
+              placeholderStyle={styles.textCenter}
               searchable={true}
               showSelectedCount={true}
               maxHeight={250}
@@ -1625,18 +1665,14 @@ const ProjectDetailsForm = () => {
           </View>
         )}
 
-        <Text style={styles.title2}>List your Project Shoot Locations</Text>
-        <View
-          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
-        >
-          {/* Checkbox components removed as per your code */}
-        </View>
+        <Text style={styles.titleHead}>List your Project Shoot Locations</Text>
 
         {/* UPDATED: National Locations with validation triggered condition */}
         <TextInput
           placeholder="List city names for National locations..."
           style={[
             styles.input,
+            { backgroundColor: theme.backgroundColorSecondary },
             validationTriggered && fieldErrors.nationalLocations && styles.inputError,
           ]}
           value={nationalLocations}
@@ -1644,7 +1680,7 @@ const ProjectDetailsForm = () => {
             setNationalLocations(text);
             clearError('nationalLocations');
           }}
-          placeholderTextColor="gray"
+          placeholderTextColor="rgb(145, 145, 145)"
           multiline={true}
         />
         {validationTriggered && fieldErrors.nationalLocations && (
@@ -1656,6 +1692,7 @@ const ProjectDetailsForm = () => {
           placeholder="List city names for International locations..."
           style={[
             styles.input,
+            { backgroundColor: theme.backgroundColorSecondary },
             validationTriggered && fieldErrors.internationalLocations && styles.inputError,
           ]}
           value={internationalLocations}
@@ -1663,7 +1700,7 @@ const ProjectDetailsForm = () => {
             setInternationalLocations(text);
             clearError('internationalLocations');
           }}
-          placeholderTextColor="gray"
+          placeholderTextColor="rgb(145, 145, 145)"
           multiline={true}
         />
         {validationTriggered && fieldErrors.internationalLocations && (
@@ -1671,17 +1708,17 @@ const ProjectDetailsForm = () => {
         )}
 
         <View>
-          <Text style={styles.title2}>Where will the audition be held?</Text>
+          <Text style={styles.titleHead}>Where will the audition be held?</Text>
 
           <View>
-            {/* UPDATED: Full Address with validation triggered condition */}
             <TextInput
               style={[
                 styles.input,
+                { backgroundColor: theme.backgroundColorSecondary },
                 validationTriggered && fieldErrors.fullAddress && styles.inputError,
               ]}
               placeholder="Enter the Full Address"
-              placeholderTextColor="black"
+              placeholderTextColor="rgb(145, 145, 145)"
               value={fullAddress}
               onChangeText={text => {
                 setFullAddress(text);
@@ -1696,21 +1733,18 @@ const ProjectDetailsForm = () => {
             </Text>
 
             <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
+              style={styles.view28}
             >
               {/* UPDATED: Google Maps Link with validation triggered condition */}
               <TextInput
                 style={[
                   styles.input,
-                  { width: '80%' },
+                  { backgroundColor: theme.backgroundColorSecondary },
+                  styles.w80,
                   validationTriggered && fieldErrors.googleMapsLink && styles.inputError,
                 ]}
                 placeholder="Paste the Google Maps Link here!"
-                placeholderTextColor="black"
+                placeholderTextColor="rgb(145, 145, 145)"
                 value={googleMapsLink}
                 onChangeText={text => {
                   setGoogleMapsLink(text);
@@ -1720,7 +1754,9 @@ const ProjectDetailsForm = () => {
               <TouchableOpacity
                 style={[
                   styles.input,
-                  { width: '15%', padding: 0, justifyContent: 'center', alignItems: 'center' },
+                  { backgroundColor: theme.backgroundColorSecondary },
+                  styles.addressContainer,
+                  { borderColor: theme.color }
                 ]}
               >
                 <Image source={Images.linklight} style={{ width: 30, height: 30 }} />
@@ -1733,23 +1769,20 @@ const ProjectDetailsForm = () => {
         </View>
 
         <View>
-          <Text style={styles.title2}>When does Shooting Starts?(Appx. Date)</Text>
+          <Text style={styles.titleHead}>When does Shooting Starts?(Appx. Date)</Text>
 
           <TouchableOpacity
             style={[
+              { backgroundColor: theme.backgroundColorSecondary, borderColor: theme.color },
               styles.datePickerContainer,
               validationTriggered &&
-                (fieldErrors.startDate || fieldErrors.endDate) && {
-                  borderColor: '#ff0000',
-                  borderWidth: 2,
-                },
+              (fieldErrors.startDate || fieldErrors.endDate) && styles.errorBorder
             ]}
             onPress={() => {
               openCalendar();
               clearError('startDate');
               clearError('endDate');
             }}
-            activeOpacity={0.7}
           >
             <View style={styles.calendarIconContainer}>
               <Text style={styles.calendarIcon}>📅</Text>
@@ -1799,9 +1832,21 @@ const ProjectDetailsForm = () => {
                   </TouchableOpacity>
                 </View>
                 <Calendar
+                  style={{ backgroundColor: theme.backgroundColor }}
                   markedDates={markedDates()}
                   markingType={'period'}
                   onDayPress={onDayPress}
+                  theme={{
+                    backgroundColor: theme.backgroundColor,
+                    calendarBackground: theme.backgroundColor,
+                    textSectionTitleColor: theme.color,
+                    selectedDayTextColor: theme.color,
+                    todayTextColor: theme.color,
+                    dayTextColor: theme.color,
+                    textDisabledColor: "gray",
+                    monthTextColor: theme.color,
+                    todayBackgroundColor: "#00a2e8",
+                  }}
                 />
               </View>
             </View>
@@ -1809,11 +1854,12 @@ const ProjectDetailsForm = () => {
         </View>
 
         <View>
-          <Text style={[styles.title2, { marginTop: 0 }]}>Describe details about the Project</Text>
+          <Text style={[styles.titleHead, globals.m_0]}>Describe details about the Project</Text>
           <TextInput
             placeholder="Tell about the project needs..."
             style={[
               styles.input,
+              { backgroundColor: theme.backgroundColorSecondary },
               validationTriggered && fieldErrors.projectDescription && styles.inputError,
             ]}
             value={projectDescription}
@@ -1821,7 +1867,7 @@ const ProjectDetailsForm = () => {
               setProjectDescription(text);
               clearError('projectDescription');
             }}
-            placeholderTextColor="gray"
+            placeholderTextColor="rgb(145, 145, 145)"
           />
           {validationTriggered && fieldErrors.projectDescription && (
             <Text style={styles.errorText}>{fieldErrors.projectDescription}</Text>
@@ -1829,27 +1875,18 @@ const ProjectDetailsForm = () => {
         </View>
 
         <View>
-          <Text style={styles.title2}>Set the Audition Profile Picture</Text>
+          <Text style={styles.titleHead}>Set the Audition Profile Picture</Text>
           <TouchableOpacity
             onPress={handleImagePicker}
             onLongPress={handleLongPress}
             delayLongPress={500}
           >
-            <Text style={[styles.input, { width: '100%', padding: 16, borderRadius: 4 }]}>
+            <Text style={[styles.input, { backgroundColor: theme.backgroundColorSecondary, borderColor: theme.color },
+            styles.choosePicture]}>
               Choose any one Picture
             </Text>
-            <View
-              style={{
-                backgroundColor: 'lightgray',
-                padding: 10,
-                borderRadius: 8,
-                width: '33%',
-                marginTop: 20,
-                borderWidth: 2,
-                borderColor: 'black',
-              }}
-            >
-              <Image source={Images.image_picker_icon} style={{ width: 80, height: 80 }} />
+            <View style={[styles.imagePicker, { backgroundColor: theme.backgroundColorSecondary, borderColor: theme.color }]}>
+              <Image source={Images.image_picker_icon} style={styles.image} />
             </View>
           </TouchableOpacity>
 
@@ -1878,14 +1915,14 @@ const ProjectDetailsForm = () => {
 
           return (
             <View key={subRole.subProfessionId}>
-              <Text style={styles.title2}>List of Selected Team Needs</Text>
+              <Text style={styles.titleHead}>List of Selected Team Needs</Text>
               <View style={styles.row}>
-                <View style={[styles.subProfessionItem, { width: '75%' }]}>
-                  <Image source={{ uri: subRole.iconFilePath }} style={{ width: 30, height: 30 }} />
+                <View style={[styles.subProfessionItem, styles.w75, { borderColor: theme.color, backgroundColor: theme.backgroundColorSecondary }]}>
+                  <Image source={{ uri: subRole.iconFilePath }} style={styles.image1} />
                   <Text style={styles.subProfessionName}>{subRole.subProfessionName}</Text>
                 </View>
-                <View style={[styles.subProfessionItem, { width: '20%' }]}>
-                  <Text style={styles.subProfessionNumber}>{subRole.count}</Text>
+                <View style={[styles.subProfessionItem, styles.w20, { borderColor: theme.color, backgroundColor: theme.backgroundColorSecondary }]}>
+                  <Text style={[styles.subProfessionNumber, { borderColor: theme.color }]}>{subRole.count}</Text>
                 </View>
               </View>
 
@@ -1899,30 +1936,18 @@ const ProjectDetailsForm = () => {
                 return (
                   <View
                     key={actualInstanceIndex}
-                    style={{
-                      marginTop: 20,
-                      padding: 2,
-                    }}
+                    style={styles.view26}
                   >
-                    <Text style={[styles.title1, { fontSize: 16, marginBottom: 10 }]}>
+                    <Text style={[styles.hyphen_seperator,]}>
                       {subRole.subProfessionName} {actualInstanceIndex} Details
                     </Text>
 
                     {/* Same as Previous Switch */}
                     {showSameAsPrevious && (
                       <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          marginBottom: 15,
-                          paddingVertical: 10,
-                          paddingHorizontal: 15,
-                          backgroundColor: '#e3f2fd',
-                          borderRadius: 8,
-                        }}
+                        style={styles.view25}
                       >
-                        <Text style={{ fontSize: 16, fontWeight: '600', color: '#007AFF' }}>
+                        <Text style={styles.text6}>
                           Same as Previous
                         </Text>
                         <Switch
@@ -1943,20 +1968,21 @@ const ProjectDetailsForm = () => {
                       <View>
                         {/* Character Name Field */}
                         <View>
-                          <Text style={styles.title2}>Character Name</Text>
+                          <Text style={styles.titleHead}>Character Name</Text>
                           <Text style={styles.subtitle}>
                             What is the character name for this role?
                           </Text>
                           <TextInput
                             style={[
                               styles.input,
-                              sameAsPreviousStates[key] && { opacity: 0.6 },
+                              { backgroundColor: theme.backgroundColorSecondary },
+                              sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
                                 fieldErrors[errorKey + 'characterName'] &&
                                 styles.inputError,
                             ]}
                             placeholder="Enter character name..."
-                            placeholderTextColor="black"
+                            placeholderTextColor="rgb(145, 145, 145)"
                             value={getFieldValue(
                               group.professionName,
                               subRole.subProfessionId,
@@ -1986,7 +2012,7 @@ const ProjectDetailsForm = () => {
 
                         {/* Gender Selection */}
                         <View>
-                          <Text style={styles.title2}>Gender Requirement</Text>
+                          <Text style={styles.titleHead}>Gender Requirement</Text>
                           <Text style={styles.subtitle}>
                             Set the gender requirement for your project?
                           </Text>
@@ -2032,7 +2058,7 @@ const ProjectDetailsForm = () => {
                               displayKey="role"
                               valueKey="id"
                               placeholder="Select Gender"
-                              placeholderStyle={{ textAlign: 'center' }}
+                              placeholderTextColor="rgb(145, 145, 145)"
                               searchable={false}
                               showSelectedCount={true}
                               maxHeight={250}
@@ -2049,26 +2075,20 @@ const ProjectDetailsForm = () => {
 
                         {/* Age Range */}
                         <View>
-                          <Text style={styles.title2}>Age Requirement</Text>
+                          <Text style={styles.titleHead}>Age Requirement</Text>
                           <Text style={styles.subtitle}>
                             Customize the age requirement for your project?
                           </Text>
-                          <View
-                            style={{
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                            }}
-                          >
-                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                          <View style={styles.view23} >
+                            <View style={styles.view24}>
                               <TextInput
                                 style={[
                                   styles.inputSmall2,
-                                  sameAsPreviousStates[key] && { opacity: 0.6 },
+                                  { backgroundColor: theme.backgroundColorSecondary },
+                                  sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
-                                    fieldErrors[errorKey + 'minAge'] && { borderColor: '#ff0000' },
+                                  fieldErrors[errorKey + 'minAge'] && styles.errorBorder,
                                 ]}
-                                placeholder=""
                                 keyboardType="numeric"
                                 value={getFieldValue(
                                   group.professionName,
@@ -2092,14 +2112,14 @@ const ProjectDetailsForm = () => {
                               />
                               <Text style={styles.currency}>Yrs</Text>
                             </View>
-                            <Text style={styles.title1}>-</Text>
-                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            <View style={styles.view24}>
                               <TextInput
                                 style={[
                                   styles.inputSmall2,
-                                  sameAsPreviousStates[key] && { opacity: 0.6 },
+                                  { backgroundColor: theme.backgroundColorSecondary },
+                                  sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
-                                    fieldErrors[errorKey + 'maxAge'] && { borderColor: '#ff0000' },
+                                  fieldErrors[errorKey + 'maxAge'] && styles.errorBorder,
                                 ]}
                                 keyboardType="numeric"
                                 value={getFieldValue(
@@ -2137,7 +2157,7 @@ const ProjectDetailsForm = () => {
 
                         {/* Ethnicity Selection */}
                         <View>
-                          <Text style={styles.title2}>Ethnicity Requirement</Text>
+                          <Text style={styles.titleHead}>Ethnicity Requirement</Text>
                           <Text style={styles.subtitle}>
                             Choose Ethnicity type requirement for your project?
                           </Text>
@@ -2176,7 +2196,7 @@ const ProjectDetailsForm = () => {
                               displayKey="role"
                               valueKey="id"
                               placeholder="Select Ethnicity"
-                              placeholderStyle={{ textAlign: 'center' }}
+                              placeholderStyle={styles.textCenter}
                               searchable={true}
                               showSelectedCount={true}
                               maxHeight={250}
@@ -2195,28 +2215,22 @@ const ProjectDetailsForm = () => {
 
                         {/* Height Range */}
                         <View>
-                          <Text style={styles.title2}>Height Requirement</Text>
+                          <Text style={styles.titleHead}>Height Requirement</Text>
                           <Text style={styles.subtitle}>
                             Customize the height requirement for your project?
                           </Text>
                           <View
-                            style={{
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                            }}
+                            style={styles.view20}
                           >
-                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            <View style={styles.view21}>
                               <TextInput
                                 style={[
                                   styles.inputSmall2,
-                                  sameAsPreviousStates[key] && { opacity: 0.6 },
+                                  { backgroundColor: theme.backgroundColorSecondary },
+                                  sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
-                                    fieldErrors[errorKey + 'minHeight'] && {
-                                      borderColor: '#ff0000',
-                                    },
+                                  fieldErrors[errorKey + 'minHeight'] && styles.errorBorder
                                 ]}
-                                placeholder=""
                                 keyboardType="numeric"
                                 value={getFieldValue(
                                   group.professionName,
@@ -2240,16 +2254,15 @@ const ProjectDetailsForm = () => {
                               />
                               <Text style={styles.currency}>ft</Text>
                             </View>
-                            <Text style={styles.title1}>-</Text>
-                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            <View style={styles.view19}>
                               <TextInput
                                 style={[
                                   styles.inputSmall2,
-                                  sameAsPreviousStates[key] && { opacity: 0.6 },
+                                  { backgroundColor: theme.backgroundColorSecondary },
+                                  sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
-                                    fieldErrors[errorKey + 'maxHeight'] && {
-                                      borderColor: '#ff0000',
-                                    },
+                                  fieldErrors[errorKey + 'maxHeight'] &&
+                                  styles.errorBorder
                                 ]}
                                 keyboardType="numeric"
                                 value={getFieldValue(
@@ -2287,7 +2300,7 @@ const ProjectDetailsForm = () => {
 
                         {/* Body Type Selection */}
                         <View>
-                          <Text style={styles.title2}>Body Type Requirement</Text>
+                          <Text style={styles.titleHead}>Body Type Requirement</Text>
                           <Text style={styles.subtitle}>
                             Select Body shape type as needed to the project?
                           </Text>
@@ -2326,7 +2339,7 @@ const ProjectDetailsForm = () => {
                               displayKey="role"
                               valueKey="id"
                               placeholder="Choose Body type"
-                              placeholderStyle={{ textAlign: 'center' }}
+                              placeholderStyle={styles.textCenter}
                               searchable={true}
                               showSelectedCount={true}
                               maxHeight={250}
@@ -2345,14 +2358,15 @@ const ProjectDetailsForm = () => {
 
                         {/* Regional Description */}
                         <View>
-                          <Text style={styles.title2}>Regional Description</Text>
+                          <Text style={styles.titleHead}>Regional Description</Text>
                           <Text style={styles.subtitle}>
                             Describe the regional demonyms according to project?
                           </Text>
                           <TextInput
                             style={[
                               styles.input,
-                              sameAsPreviousStates[key] && { opacity: 0.6 },
+                              { backgroundColor: theme.backgroundColorSecondary },
+                              sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
                                 fieldErrors[errorKey + 'regionalDescription'] &&
                                 styles.inputError,
@@ -2376,7 +2390,7 @@ const ProjectDetailsForm = () => {
                                 clearError(errorKey + 'regionalDescription');
                               }
                             }}
-                            placeholderTextColor="black"
+                            placeholderTextColor="rgb(145, 145, 145)"
                             editable={!sameAsPreviousStates[key]}
                           />
                           <Text style={styles.subtitle}>For example: "Malayali"</Text>
@@ -2389,23 +2403,14 @@ const ProjectDetailsForm = () => {
 
                         {/* Opportunity */}
                         <View>
-                          <Text style={styles.title2}>Opportunity</Text>
+                          <Text style={styles.titleHead}>Opportunity</Text>
                           <View
-                            style={{
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                              marginVertical: 5,
-                              justifyContent: 'space-between',
-                            }}
+                            style={styles.view18}
                           >
                             {options.map((option, index) => (
                               <View
                                 key={index}
-                                style={{
-                                  flexDirection: 'row',
-                                  alignItems: 'center',
-                                  marginVertical: 5,
-                                }}
+                                style={styles.opportunityContainer}
                               >
                                 <Checkbox
                                   color="#00a2e8"
@@ -2446,14 +2451,14 @@ const ProjectDetailsForm = () => {
 
                         {/* Describe on Roles & Responsibilities */}
                         <View>
-                          <Text style={styles.title2}>Describe on Roles & Responsibilities</Text>
+                          <Text style={styles.titleHead}>Describe on Roles & Responsibilities</Text>
                           <TextInput
                             placeholder="Describe about your needs of employment..."
                             style={[
                               styles.input,
-                              { height: 100 },
-                              sameAsPreviousStates[key] && { opacity: 0.6 },
-                              // validationTriggered &&
+                              { backgroundColor: theme.backgroundColorSecondary },
+                              styles.h100,
+                              sameAsPreviousStates[key] && globals.opacity50,
                               fieldErrors[errorKey + 'rolesDescription'] && styles.inputError,
                             ]}
                             value={getFieldValue(
@@ -2474,7 +2479,7 @@ const ProjectDetailsForm = () => {
                                 clearError(errorKey + 'rolesDescription');
                               }
                             }}
-                            placeholderTextColor="black"
+                            placeholderTextColor="rgb(145, 145, 145)"
                             editable={!sameAsPreviousStates[key]}
                           />
                           {validationTriggered && fieldErrors[errorKey + 'rolesDescription'] && (
@@ -2484,30 +2489,24 @@ const ProjectDetailsForm = () => {
                           )}
                         </View>
 
-                        <Text style={styles.title2}>Salary</Text>
+                        <Text style={styles.titleHead}>Salary</Text>
                         <View
-                          style={{
-                            width: '100%',
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: 20,
-                          }}
+                          style={styles.SalaryContainerMain}
                         >
-                          <Text style={[styles.subtitle, { width: '30%' }]}>
+                          <Text style={[styles.subtitle, styles.w30]}>
                             How much pay of salary can expect?
                           </Text>
-                          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                          <View style={styles.SalaryPickerMainContainer}>
+                            <Text style={styles.currency}>Rs.</Text>
                             <TextInput
                               style={[
                                 styles.inputSmall,
-                                sameAsPreviousStates[key] && { opacity: 0.6 },
+                                { backgroundColor: theme.backgroundColorSecondary },
+
+                                sameAsPreviousStates[key] && globals.opacity50,
                                 validationTriggered &&
-                                  fieldErrors[errorKey + 'salaryAmount'] && {
-                                    borderColor: '#ff0000',
-                                  },
+                                fieldErrors[errorKey + 'salaryAmount'] && styles.errorBorder
                               ]}
-                              placeholder=""
-                              placeholderTextColor="gray"
                               keyboardType="numeric"
                               value={getFieldValue(
                                 group.professionName,
@@ -2530,8 +2529,7 @@ const ProjectDetailsForm = () => {
                               editable={!sameAsPreviousStates[key]}
                             />
 
-                            <Text style={styles.currency}>Rs.</Text>
-                            <View style={styles.salaryPeriodPickerContainer}>
+                            <View style={[styles.salaryPeriodPickerContainer, { borderColor: theme.color }]}>
                               <Picker
                                 selectedValue={getFieldValue(
                                   group.professionName,
@@ -2550,26 +2548,26 @@ const ProjectDetailsForm = () => {
                                     );
                                   }
                                 }}
-                                style={styles.salaryPeriodPicker}
+                                style={[styles.salaryPeriodPicker, { backgroundColor: theme.backgroundColorSecondary }]}
                                 enabled={!sameAsPreviousStates[key]}
                               >
                                 <Picker.Item
                                   label="Daily"
                                   value="daily"
-                                  color="white"
-                                  style={styles.pickerText}
+                                  color={theme.color}
+                                  style={[styles.pickerText, { backgroundColor: theme.backgroundColorSecondary }]}
                                 />
                                 <Picker.Item
                                   label="Monthly"
                                   value="monthly"
-                                  color="white"
-                                  style={styles.pickerText}
+                                  color={theme.color}
+                                  style={[styles.pickerText, { backgroundColor: theme.backgroundColorSecondary }]}
                                 />
                                 <Picker.Item
                                   label="Yearly"
                                   value="yearly"
-                                  color="white"
-                                  style={styles.pickerText}
+                                  color={theme.color}
+                                  style={[styles.pickerText, { backgroundColor: theme.backgroundColorSecondary }]}
                                 />
                               </Picker>
                             </View>
@@ -2582,15 +2580,9 @@ const ProjectDetailsForm = () => {
                         )}
 
                         <Text style={styles.subtitle}>What type of payment mode can be done?</Text>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                          }}
-                        >
+                        <View style={styles.view14} >
                           {['cash', 'online', 'bank'].map(mode => (
-                            <View key={mode} style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            <View key={mode} style={styles.view15}>
                               <RadioButton
                                 value={mode}
                                 status={
@@ -2623,30 +2615,24 @@ const ProjectDetailsForm = () => {
                           ))}
                         </View>
 
-                        <Text style={styles.title2}>How many days do Staff need to work?</Text>
+                        <Text style={styles.titleHead}>How many days do Staff need to work?</Text>
                         <View
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                          }}
+                          style={styles.view33}
                         >
                           <View>
                             <Text style={styles.subtitle}>How many days?</Text>
                           </View>
-                          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                          <View style={styles.view34}>
                             <TextInput
                               style={[
                                 styles.inputSmall,
-
-                                sameAsPreviousStates[key] && { opacity: 0.6 },
+                                { backgroundColor: theme.backgroundColorSecondary },
+                                sameAsPreviousStates[key] && globals.opacity50,
                                 validationTriggered &&
-                                  fieldErrors[errorKey + 'workingDays'] && {
-                                    borderColor: '#ff0000',
-                                  },
+                                fieldErrors[errorKey + 'workingDays'] && styles.errorBorder
                               ]}
                               placeholder=""
-                              placeholderTextColor="gray"
+                              placeholderTextColor="rgb(145, 145, 145)"
                               keyboardType="numeric"
                               value={getFieldValue(
                                 group.professionName,
@@ -2668,7 +2654,7 @@ const ProjectDetailsForm = () => {
                               }}
                               editable={!sameAsPreviousStates[key]}
                             />
-                            <Text style={[styles.currency, { width: 60 }]}>days</Text>
+                            <Text style={[styles.currency, styles.w60p]}>days</Text>
                           </View>
                         </View>
                         {validationTriggered && fieldErrors[errorKey + 'workingDays'] && (
@@ -2678,17 +2664,18 @@ const ProjectDetailsForm = () => {
                         )}
 
                         <View className="headerView">
-                          <Text style={styles.title1}>Compensation</Text>
+                          <Text style={styles.hyphen_seperator}>Compensation</Text>
                         </View>
 
                         <View>
-                          <Text style={styles.title2}>Facilities Provided?</Text>
+                          <Text style={styles.titleHead}>Facilities Provided?</Text>
                           <TextInput
                             placeholder="Describe given facilities..."
                             style={[
                               styles.input,
-                              { height: 100 },
-                              sameAsPreviousStates[key] && { opacity: 0.6 },
+                              { backgroundColor: theme.backgroundColorSecondary },
+                              styles.h100,
+                              sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
                                 fieldErrors[errorKey + 'facilities'] &&
                                 styles.inputError,
@@ -2711,7 +2698,7 @@ const ProjectDetailsForm = () => {
                                 clearError(errorKey + 'facilities');
                               }
                             }}
-                            placeholderTextColor="black"
+                            placeholderTextColor="rgb(145, 145, 145)"
                             editable={!sameAsPreviousStates[key]}
                           />
                           {validationTriggered && fieldErrors[errorKey + 'facilities'] && (
@@ -2724,23 +2711,14 @@ const ProjectDetailsForm = () => {
                     ) : (
                       // Non-Actor Profession Fields
                       <View>
-                        <Text style={styles.title2}>Opportunity</Text>
+                        <Text style={styles.titleHead}>Opportunity</Text>
                         <View
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            marginVertical: 5,
-                            justifyContent: 'space-between',
-                          }}
+                          style={styles.view32}
                         >
                           {options.map((option, index) => (
                             <View
                               key={index}
-                              style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                marginVertical: 5,
-                              }}
+                              style={styles.view31}
                             >
                               <Checkbox
                                 color="#00a2e8"
@@ -2768,7 +2746,7 @@ const ProjectDetailsForm = () => {
                                 }}
                                 disabled={sameAsPreviousStates[key]}
                               />
-                              <Text style={{ color: 'black' }}>{option}</Text>
+                              <Text >{option}</Text>
                             </View>
                           ))}
                         </View>
@@ -2779,37 +2757,28 @@ const ProjectDetailsForm = () => {
                         )}
 
                         <View>
-                          <Text style={{ color: 'black' }}>
+                          <Text >
                             Specify the work experience as required.
                           </Text>
                           <View
-                            style={{
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                            }}
+                            style={styles.view12}
                           >
                             <View>
                               <Text style={styles.subtitle}>For example: "5yrs - 8yrs"</Text>
                             </View>
                             <View
-                              style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                position: 'relative',
-                              }}
+                              style={styles.ageContainer}
                             >
                               <TextInput
                                 style={[
                                   styles.inputSmall,
-                                  sameAsPreviousStates[key] && { opacity: 0.6 },
+                                  { backgroundColor: theme.backgroundColorSecondary },
+                                  sameAsPreviousStates[key] && globals.opacity50,
                                   validationTriggered &&
-                                    fieldErrors[errorKey + 'experienceYears'] && {
-                                      borderColor: '#ff0000',
-                                    },
+                                  fieldErrors[errorKey + 'experienceYears'] && styles.errorBorder
                                 ]}
                                 placeholder=""
-                                placeholderTextColor="gray"
+                                placeholderTextColor="rgb(145, 145, 145)"
                                 keyboardType="numeric"
                                 value={getFieldValue(
                                   group.professionName,
@@ -2842,13 +2811,14 @@ const ProjectDetailsForm = () => {
                         </View>
 
                         <View>
-                          <Text style={styles.title2}>Describe on Roles & Responsibilities</Text>
+                          <Text style={styles.titleHead}>Describe on Roles & Responsibilities</Text>
                           <TextInput
                             placeholder="Describe about your needs of employment..."
                             style={[
                               styles.input,
-                              { height: 100 },
-                              sameAsPreviousStates[key] && { opacity: 0.6 },
+                              { backgroundColor: theme.backgroundColorSecondary },
+                              styles.h100,
+                              sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
                                 fieldErrors[errorKey + 'rolesDescription'] &&
                                 styles.inputError,
@@ -2871,7 +2841,7 @@ const ProjectDetailsForm = () => {
                                 clearError(errorKey + 'rolesDescription');
                               }
                             }}
-                            placeholderTextColor="black"
+                            placeholderTextColor="rgb(145, 145, 145)"
                             editable={!sameAsPreviousStates[key]}
                           />
                           {validationTriggered && fieldErrors[errorKey + 'rolesDescription'] && (
@@ -2881,30 +2851,23 @@ const ProjectDetailsForm = () => {
                           )}
                         </View>
 
-                        <Text style={styles.title2}>Salary</Text>
+                        <Text style={styles.titleHead}>Salary</Text>
                         <View
-                          style={{
-                            width: '100%',
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: 20,
-                          }}
+                          style={styles.view10}
                         >
-                          <Text style={[styles.subtitle, { width: '30%' }]}>
+                          <Text style={[styles.subtitle, styles.w30]}>
                             How much pay of salary can expect?
                           </Text>
-                          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                          <View style={styles.view13}>
+                            <Text style={styles.currency}>Rs.</Text>
                             <TextInput
                               style={[
                                 styles.inputSmall,
-                                sameAsPreviousStates[key] && { opacity: 0.6 },
+                                { backgroundColor: theme.backgroundColorSecondary },
+                                sameAsPreviousStates[key] && globals.opacity50,
                                 validationTriggered &&
-                                  fieldErrors[errorKey + 'salaryAmount'] && {
-                                    borderColor: '#ff0000',
-                                  },
+                                fieldErrors[errorKey + 'salaryAmount'] && styles.errorBorder
                               ]}
-                              placeholder=""
-                              placeholderTextColor="gray"
                               keyboardType="numeric"
                               value={getFieldValue(
                                 group.professionName,
@@ -2926,9 +2889,7 @@ const ProjectDetailsForm = () => {
                               }}
                               editable={!sameAsPreviousStates[key]}
                             />
-
-                            <Text style={styles.currency}>Rs.</Text>
-                            <View style={styles.salaryPeriodPickerContainer}>
+                            <View style={[styles.salaryPeriodPickerContainer, { borderColor: theme.color }]}>
                               <Picker
                                 selectedValue={getFieldValue(
                                   group.professionName,
@@ -2947,26 +2908,26 @@ const ProjectDetailsForm = () => {
                                     );
                                   }
                                 }}
-                                style={styles.salaryPeriodPicker}
+                                style={[styles.salaryPeriodPicker, { backgroundColor: theme.backgroundColorSecondary }]}
                                 enabled={!sameAsPreviousStates[key]}
                               >
                                 <Picker.Item
                                   label="Daily"
                                   value="daily"
-                                  color="white"
-                                  style={styles.pickerText}
+                                  color={theme.color}
+                                  style={[styles.pickerText, { backgroundColor: theme.backgroundColorSecondary }]}
                                 />
                                 <Picker.Item
                                   label="Monthly"
                                   value="monthly"
-                                  color="white"
-                                  style={styles.pickerText}
+                                  color={theme.color}
+                                  style={[styles.pickerText, { backgroundColor: theme.backgroundColorSecondary }]}
                                 />
                                 <Picker.Item
                                   label="Yearly"
                                   value="yearly"
-                                  color="white"
-                                  style={styles.pickerText}
+                                  color={theme.color}
+                                  style={[styles.pickerText, { backgroundColor: theme.backgroundColorSecondary }]}
                                 />
                               </Picker>
                             </View>
@@ -2980,14 +2941,10 @@ const ProjectDetailsForm = () => {
 
                         <Text style={styles.subtitle}>What type of payment mode can be done?</Text>
                         <View
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                          }}
+                          style={styles.view8}
                         >
                           {['cash', 'online', 'bank'].map(mode => (
-                            <View key={mode} style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            <View key={mode} style={styles.view9}>
                               <RadioButton
                                 value={mode}
                                 status={
@@ -3020,30 +2977,20 @@ const ProjectDetailsForm = () => {
                           ))}
                         </View>
 
-                        <Text style={styles.title2}>How many days do Staff need to work?</Text>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                          }}
-                        >
+                        <Text style={styles.titleHead}>How many days do Staff need to work?</Text>
+                        <View style={styles.view7} >
                           <View>
                             <Text style={styles.subtitle}>How many days?</Text>
                           </View>
-                          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                          <View style={styles.view30}>
                             <TextInput
                               style={[
                                 styles.inputSmall,
-
-                                sameAsPreviousStates[key] && { opacity: 0.6 },
+                                { backgroundColor: theme.backgroundColorSecondary },
+                                sameAsPreviousStates[key] && globals.opacity50,
                                 validationTriggered &&
-                                  fieldErrors[errorKey + 'workingDays'] && {
-                                    borderColor: '#ff0000',
-                                  },
+                                fieldErrors[errorKey + 'workingDays'] && styles.errorBorder
                               ]}
-                              placeholder=""
-                              placeholderTextColor="gray"
                               keyboardType="numeric"
                               value={getFieldValue(
                                 group.professionName,
@@ -3065,7 +3012,7 @@ const ProjectDetailsForm = () => {
                               }}
                               editable={!sameAsPreviousStates[key]}
                             />
-                            <Text style={[styles.currency, { width: 60 }]}>days</Text>
+                            <Text style={[styles.currency, styles.w60p]}>days</Text>
                           </View>
                         </View>
                         {validationTriggered && fieldErrors[errorKey + 'workingDays'] && (
@@ -3075,17 +3022,19 @@ const ProjectDetailsForm = () => {
                         )}
 
                         <View className="headerView">
-                          <Text style={styles.title1}>Compensation</Text>
+                          <Text style={styles.hyphen_seperator}>Compensation</Text>
                         </View>
 
                         <View>
-                          <Text style={styles.title2}>Facilities Provided?</Text>
+                          <Text style={styles.titleHead}>Facilities Provided?</Text>
                           <TextInput
                             placeholder="Describe given facilities..."
+                            placeholderTextColor="rgb(145, 145, 145)"
                             style={[
                               styles.input,
-                              { height: 100 },
-                              sameAsPreviousStates[key] && { opacity: 0.6 },
+                              { backgroundColor: theme.backgroundColorSecondary },
+                              styles.h100,
+                              sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
                                 fieldErrors[errorKey + 'facilities'] &&
                                 styles.inputError,
@@ -3108,7 +3057,6 @@ const ProjectDetailsForm = () => {
                                 clearError(errorKey + 'facilities');
                               }
                             }}
-                            placeholderTextColor="black"
                             editable={!sameAsPreviousStates[key]}
                           />
                           {validationTriggered && fieldErrors[errorKey + 'facilities'] && (
@@ -3129,56 +3077,139 @@ const ProjectDetailsForm = () => {
     </KeyboardAwareScrollView>
   );
 
-  const handleDaysChange = text => {
-    setLiveDays(text); // update input immediately
+  const handleDaysChange = (text) => {
+    setLiveDays(text); // Just update the input value
 
-    if (debounceTimeoutRef.current) {
-      clearTimeout(debounceTimeoutRef.current);
+    if (!text) {
+      setBillData(null);
     }
+  }
 
-    debounceTimeoutRef.current = setTimeout(async () => {
-      if (text === '') {
-        setBillData(null);
-        return;
-      }
-      if (/^[0-9\b]+$/.test(text)) {
-        if (savedProjectId && userId) {
-          try {
-            setLoading(true);
-            const data = await AuditionServices.billPayment(savedProjectId, userId, text);
-            setBillData(data);
-          } catch (error) {
-            console.error('Error updating bill', error);
-          } finally {
-            setLoading(false);
-          }
+  useEffect(() => {
+    const handlePaymentStatus = async () => {
+      console.log('🔍 Payment Status Check:', route.params?.paymentStatus);
+
+      const { paymentStatus } = route.params || {};
+      if (!paymentStatus) return;
+
+      if (paymentStatus === 'success') {
+        console.log('✅ SUCCESS - Clearing form');
+        try {
+          // Clear AsyncStorage
+          await clearFormDataFromStorage();
+
+          // Clear all form fields
+          clearAllFormFields();
+
+          // Reset project saved state
+          setIsProjectSaved(false);
+          setSavedProjectId(null);
+          setBillData(null);
+          setLiveDays(1);
+
+          Alert.alert('Success', 'Payment completed successfully!');
+        } catch (error) {
+          console.error('❌ Clear error:', error);
         }
-      }
-    }, 1000); // debounce delay 1000ms
-  };
+      } else if (paymentStatus === 'failed' || paymentStatus === 'cancelled') {
+        console.log('❌ FAIL/CANCEL - Preserving form');
 
-  const fetchBillSummary = async () => {
-    console.log('fetchBillSummary called');
+        // Don't clear the form, but reset payment-related states
+        setShowSummaryModal(false);
+        setPaymentLoading(false);
+        setPostPaymentLoading(false);
+
+        Alert.alert(
+          'Payment Failed',
+          'Your form data has been preserved. You can try payment again.',
+          [{ text: 'OK' }]
+        );
+      }
+
+      // Clear the payment status parameter
+      navigation.setParams({ paymentStatus: undefined });
+    };
+
+    handlePaymentStatus();
+  }, [route.params?.paymentStatus, navigation]);
+
+  const fetchBillSummary = useCallback(async () => {
+    console.log('fetchBillSummary clled');
     setLoading(true);
     try {
-      const data = await AuditionServices.billPayment(savedProjectId, userId, liveDays);
-      // console.log(savedProjectId, userId, liveDays, "=========")
-      // console.log('API response:', data);
+      const data = await AuditionServices.billPayment(
+        savedProjectId,
+        userId,
+        liveDays
+      );
       setBillData(data);
-      console.log('Bill data===========================', data);
     } catch (error) {
       console.error('API error:', error);
       setBillData(null);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-  };
+  }, [savedProjectId, userId, liveDays]);
 
   useEffect(() => {
     console.log('showSummaryModal changed:', showSummaryModal);
+
     if (showSummaryModal) {
       fetchBillSummary();
     }
-  }, [showSummaryModal]);
+  }, [showSummaryModal, fetchBillSummary]);
+
+  // ✅ Remove useFocusEffect import if added
+  // Add this useEffect instead
+  // ✅ ADD THIS useEffect for paymentStatus handling
+  useEffect(() => {
+    const handlePaymentStatus = async () => {
+      console.log('🔍 Payment Status Check:', route.params?.paymentStatus);
+
+      const { paymentStatus } = route.params || {};
+      if (!paymentStatus) return;
+
+      if (paymentStatus === 'success') {
+        console.log('✅ SUCCESS - Clearing form');
+        try {
+          // Clear AsyncStorage
+          await clearFormDataFromStorage();
+
+          // Clear all form fields
+          clearAllFormFields();
+
+          // Reset project saved state
+          setIsProjectSaved(false);
+          setSavedProjectId(null);
+          setBillData(null);
+          setLiveDays(1);
+
+          Alert.alert('Success', 'Payment completed successfully!');
+        } catch (error) {
+          console.error('❌ Clear error:', error);
+        }
+      } else if (paymentStatus === 'failed' || paymentStatus === 'cancelled') {
+        console.log('❌ FAIL/CANCEL - Preserving form');
+
+        // Don't clear the form, but reset payment-related states
+        setShowSummaryModal(false);
+        setPaymentLoading(false);
+        setPostPaymentLoading(false);
+
+        Alert.alert(
+          'Payment Failed',
+          'Your form data has been preserved. You can try payment again.',
+          [{ text: 'OK' }]
+        );
+      }
+
+      // Clear the payment status parameter
+      navigation.setParams({ paymentStatus: undefined });
+    };
+
+    handlePaymentStatus();
+  }, [route.params?.paymentStatus, navigation]);
+  // 🔥 CLEAR FORM ON SUCCESS
 
   // Add AuditionPayment functions
   const generateTransactionId = () => {
@@ -3193,7 +3224,6 @@ const ProjectDetailsForm = () => {
 
       // Case 1: We already have payment data
       if (paymentData) {
-        console.log('++++++++++++++++++++++', savedProjectId, userId, liveDays);
         navigation.navigate('PayUScreen', {
           txnid: paymentData.txnid,
           amount: paymentData.totalAmount,
@@ -3255,30 +3285,32 @@ const ProjectDetailsForm = () => {
     }
   };
 
-  // Update handleMakePayment to use new payment flow
+
   const handleMakePayment = async () => {
     setShowSummaryModal(false);
     setPostPaymentLoading(true);
 
     try {
-      await handlePayment();
+      // Save current form state before payment
+      await saveFormDataToStorage();
+      console.log('💾 Form data saved before payment');
 
-      // Reset after successful payment
-      setIsProjectSaved(false);
-      setSavedProjectId(null);
-      setBillData(null);
-      await clearFormDataFromStorage();
-      clearAllFormFields();
+      await handlePayment();
     } catch (error) {
-      console.error('Payment failed:', error);
-      Alert.alert('Error', 'Payment processing failed');
+      console.error('Payment initiation error:', error);
+      Alert.alert('Error', 'Failed to start payment');
     } finally {
       setPostPaymentLoading(false);
     }
   };
 
+  const saveButtonStyle = [
+    styles.saveButton,
+    loading ? styles.saveButtonDisabled : styles.saveButtonEnabled,
+  ];
+
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 16 }}>
+    <ScrollView contentContainerStyle={styles.scrollview}>
       {/* Dynamic Tabs Header */}
       <ScrollView
         contentContainerStyle={styles.stepsRow}
@@ -3316,7 +3348,7 @@ const ProjectDetailsForm = () => {
               style={[
                 styles.stepContainer,
                 isActive && styles.activeStepContainer,
-                !isAccessible && { opacity: 0.4 }, // Locked tabs are faded
+                !isAccessible && globals.opacity50, // Locked tabs are faded
               ]}
               onPress={() => handleTabClick(group.professionName)} // Use handleTabClick
             >
@@ -3324,7 +3356,7 @@ const ProjectDetailsForm = () => {
                 style={[
                   styles.stepNumber,
                   isActive && styles.activeStepNumber,
-                  !isAccessible && { backgroundColor: '#e0e0e0', color: '#999' },
+                  !isAccessible && styles.disabledText2,
                 ]}
               >
                 {index + 1}
@@ -3333,7 +3365,7 @@ const ProjectDetailsForm = () => {
                 style={[
                   styles.stepLabel,
                   isActive && styles.activeStepLabel,
-                  !isAccessible && { color: '#999' },
+                  !isAccessible && styles.disabledText,
                 ]}
               >
                 {group.professionName}
@@ -3350,7 +3382,7 @@ const ProjectDetailsForm = () => {
       {renderTabContent()}
       <TouchableOpacity
         onPress={moveToNextTab}
-        style={{ ...styles.saveButton, backgroundColor: loading ? '#cccccc' : '#007AFF' }}
+        style={saveButtonStyle}
         disabled={loading}
       >
         {loading ? (
@@ -3374,35 +3406,27 @@ const ProjectDetailsForm = () => {
         transparent
         animationType="slide"
         onRequestClose={() => {
-          setShowSummaryModal(false); // Just close, don't reset saved state
+          setShowSummaryModal(false);
         }}
       >
         <View
-          style={{
-            flex: 1,
-            justifyContent: 'flex-end',
-            alignItems: 'center',
-            backgroundColor: 'rgba(0,0,0,0.5)',
-          }}
+          style={styles.view6}
         >
           <View
-            style={{
-              backgroundColor: 'white',
-              padding: 24,
-              borderRadius: 12,
-              width: '100%',
-            }}
+            style={styles.view5}
           >
             <View style={styles.billIcon}>
-              <MaterialDesignIcons name="receipt" size={24} color="#666" />
+              <Ionicons name="receipt" size={24} color={theme.color} />
             </View>
-            <View>
-              <Text style={styles.headerTitle}>Bill summary</Text>
-              <Text style={styles.headerSubtitle}>Incl. all taxes & charges</Text>
+            <View style={styles.view33}>
+              <View>
+                <Text style={styles.headerTitle}>Bill summary</Text>
+                <Text style={styles.headerSubtitle}>Incl. all taxes & charges</Text>
+              </View>
+              <TouchableOpacity onPress={() => setShowSummaryModal(false)} style={styles.closeButton}>
+                <MaterialDesignIcons name="chevron-down" size={24} color={theme.color} />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity onPress={() => setShowSummaryModal(false)} style={styles.closeButton}>
-              <MaterialDesignIcons name="keyboard-arrow-up" size={24} color="#666" />
-            </TouchableOpacity>
             {loading ? (
               <ActivityIndicator size="large" color="#007AFF" />
             ) : (
@@ -3410,28 +3434,25 @@ const ProjectDetailsForm = () => {
                 <View style={styles.modalContainer}>
                   {/* Loader */}
                   {loading ? (
-                    <View style={{ alignItems: 'center', padding: 30 }}>
+                    <View style={styles.view4}>
                       <ActivityIndicator size="large" color="#007AFF" />
                     </View>
                   ) : (
                     <>
                       {/* Post per amount */}
                       <Text style={styles.finalPayAmount}>
-                        Post Per Amount ={' '}
+                        Post Per Amount =
                         {billData?.discountPercentage ? (
                           <>
                             <Text
-                              style={{
-                                textDecorationLine: 'line-through',
-                                color: 'gray',
-                              }}
+                              style={styles.text5}
                             >
                               Rs. {billData?.amountPerPost}
-                            </Text>{' '}
-                            <Text style={{ color: 'black' }}>Rs. {billData?.finalRatePerPost}</Text>
+                            </Text>
+                            <Text >Rs. {billData?.finalRatePerPost}</Text>
                           </>
                         ) : (
-                          <Text style={{ color: 'black' }}>Rs. {billData?.amountPerPost}</Text>
+                          <Text >Rs. {billData?.amountPerPost}</Text>
                         )}
                       </Text>
 
@@ -3448,8 +3469,8 @@ const ProjectDetailsForm = () => {
                             defaultValue="1"
                             value={liveDays}
                             onChangeText={handleDaysChange}
-                            style={[styles.inputSmall2, { minWidth: 60, textAlign: 'center' }]}
-                            placeholderTextColor="gray"
+                            style={[styles.inputSmall2, styles.daysStyle]}
+                            placeholderTextColor="rgb(145, 145, 145)"
                           />
                         </View>
                       </View>
@@ -3459,38 +3480,25 @@ const ProjectDetailsForm = () => {
                         {finalGroupedArray.map(group =>
                           group.subProfessions.map(subProf => (
                             <View
-                              style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                              }}
+                              style={styles.view3}
                               key={`${group.professionName}_${subProf.subProfessionId}_bill`}
                             >
-                              <Text style={{ color: 'black', marginTop: 10 }}>
+                              <Text style={styles.text4}>
                                 {subProf.subProfessionName} : {subProf.count} x{' '}
                                 {billData?.finalRatePerPost || billData?.amountPerPost || 20}
                               </Text>
 
                               <View
-                                style={{
-                                  flexDirection: 'row',
-                                  alignItems: 'center',
-                                  marginTop: 10,
-                                }}
+                                style={styles.view2}
                               >
                                 {billData?.discountPercentage && (
                                   <Text
-                                    style={{
-                                      fontWeight: 'bold',
-                                      textDecorationLine: 'line-through',
-                                      color: 'gray',
-                                      marginRight: 10,
-                                    }}
+                                    style={styles.text3}
                                   >
                                     ₹ {subProf.count * billData?.amountPerPost}
                                   </Text>
                                 )}
-                                <Text style={{ color: 'black', fontWeight: 'bold' }}>
+                                <Text style={styles.text7}>
                                   ₹{' '}
                                   {subProf.count *
                                     (billData?.finalRatePerPost || billData?.amountPerPost || 20)}
@@ -3510,19 +3518,14 @@ const ProjectDetailsForm = () => {
                               <Text
                                 style={[
                                   styles.finalPayAmount,
-                                  {
-                                    fontSize: 16,
-                                    textDecorationLine: 'line-through',
-                                    color: 'gray',
-                                    marginRight: 10,
-                                  },
+                                  styles.scratched
                                 ]}
                               >
                                 ₹ {billData?.baseAmount * (18 / 100) + billData?.baseAmount}
                               </Text>
                             )}
                             <Text style={styles.finalPayAmount}>₹ {billData?.totalAmount}</Text>
-                            <Text style={{ color: 'gray' }}> (Incl. all taxes)</Text>
+                            <Text style={styles.text2}> (Incl. all taxes)</Text>
                           </View>
                         </View>
                       </View>
@@ -3534,46 +3537,25 @@ const ProjectDetailsForm = () => {
 
             <TouchableOpacity
               onPress={handleMakePayment}
-              style={{
-                marginTop: 24,
-                paddingVertical: 10,
-                backgroundColor: '#00a2e8',
-                borderRadius: 6,
-                alignItems: 'center',
-              }}
+              style={styles.touchableOpacity}
               disabled={paymentLoading}
             >
               {paymentLoading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text style={{ color: 'white', fontWeight: 'bold' }}>Make Payment</Text>
+                <Text style={styles.text1}>Make Payment</Text>
               )}
             </TouchableOpacity>
             {/* Loading overlay after modal closes */}
             {postPaymentLoading && (
               <View
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  backgroundColor: 'rgba(0,0,0,0.5)',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  zIndex: 9999,
-                }}
+                style={styles.view1}
               >
                 <View
-                  style={{
-                    backgroundColor: 'white',
-                    padding: 30,
-                    borderRadius: 12,
-                    alignItems: 'center',
-                  }}
+                  style={styles.view}
                 >
                   <ActivityIndicator size="large" color="#007AFF" />
-                  <Text style={{ marginTop: 15, fontSize: 16, color: '#333' }}>
+                  <Text style={styles.text}>
                     Processing Payment...
                   </Text>
                 </View>
@@ -3586,33 +3568,234 @@ const ProjectDetailsForm = () => {
   );
 };
 
-export default ProjectDetailsForm;
-
 const styles = StyleSheet.create({
-  title1: {
-    fontSize: 20,
+  image: { width: 80, height: 80 },
+  image1: { width: 30, height: 30 },
+  scrollview: { flexGrow: 1, padding: 16 },
+  SalaryPickerMainContainer: { flexDirection: 'row', alignItems: 'center', width: "70%" },
+  view34: { flexDirection: 'row', alignItems: 'center' },
+  view33: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  view32: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 5,
+    justifyContent: 'space-between',
+  },
+  view31: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 5,
+  },
+  view30: { flexDirection: 'row', alignItems: 'center' },
+  text7: { fontWeight: 'bold' },
+  view28: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  imagePicker: {
+    padding: 10,
+    borderRadius: 8,
+    width: '33%',
+    marginTop: 20,
+    borderWidth: 2,
+  },
+  view26: {
+    marginTop: 20,
+    padding: 2,
+  },
+  text6: { fontSize: 16, fontWeight: '600', color: '#007AFF' },
+  view25: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 15,
+    paddingVertical: 10,
+    paddingHorizontal: 15,
+    borderRadius: 8,
+  },
+  view24: { flexDirection: 'row', alignItems: 'center', marginTop: 10 },
+  view23: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  view21: { flexDirection: 'row', alignItems: 'center' },
+  view20: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  view19: { flexDirection: 'row', alignItems: 'center' },
+  view18: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 5,
+    justifyContent: 'space-between',
+  },
+  opportunityContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 5,
+  },
+  SalaryContainerMain: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 20,
+  },
+  view15: { flexDirection: 'row', alignItems: 'center' },
+  view14: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  view13: { flexDirection: 'row', alignItems: 'center' },
+  view12: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  ageContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  view10: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 20,
+  },
+  view9: { flexDirection: 'row', alignItems: 'center' },
+  view8: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  view7: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  view6: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  view5: {
+    padding: 24,
+    borderRadius: 12,
+    width: '100%',
+  },
+  view4: { alignItems: 'center', padding: 30 },
+  text5: {
+    textDecorationLine: 'line-through',
+
+  },
+  view3: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  text4: { marginTop: 10 },
+  view2: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  text3: {
     fontWeight: 'bold',
-    color: '#000',
-    textTransform: 'uppercase',
+    textDecorationLine: 'line-through',
+
+    marginRight: 10,
+  },
+  text2: {},
+  touchableOpacity: {
+    marginTop: 24,
+    paddingVertical: 10,
+    backgroundColor: '#00a2e8',
+    borderRadius: 6,
+    alignItems: 'center',
+  },
+  text1: { fontWeight: 'bold' },
+  view1: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 9999,
+  },
+  view: {
+
+    padding: 30,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  text: { marginTop: 15, fontSize: 16, },
+  hyphen_seperator: {
+    fontWeight: 'bold',
+    fontWeight: 'bold',
+    textDecorationLine: 'line-through',
+
+    marginRight: 10,
+  },
+  text2: {},
+  touchableOpacity: {
+    marginTop: 24,
+    paddingVertical: 10,
+    backgroundColor: '#00a2e8',
+    borderRadius: 6,
+    alignItems: 'center',
+  },
+  text1: { fontWeight: 'bold', color: "white" },
+  view1: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 9999,
+  },
+  view: {
+
+    padding: 30,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  text: { marginTop: 15, fontSize: 16, },
+  hyphen_seperator: {
+    fontWeight: 'bold',
+    fontSize: 16,
   },
   subtitle: {
     fontSize: 12,
     fontWeight: '400',
-    color: '#000',
+
     marginTop: 8,
   },
-  title2: {
+  titleHead: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#000',
+
     marginTop: 20,
   },
   input: {
-    backgroundColor: 'lightgray',
     borderWidth: 2,
     textAlign: 'center',
     marginTop: 10,
-    color: '#000',
     fontWeight: '500',
     fontSize: 16,
     borderRadius: 8,
@@ -3620,17 +3803,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     width: '100%',
   },
-  checkboxContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 10,
-  },
-  checkbox: {
-    alignSelf: 'center',
-  },
+
   label: {
     fontSize: 14,
-    color: '#000',
+
     marginLeft: 8,
   },
   // Updated Steps Header Styles for Tab System
@@ -3649,16 +3825,11 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: 'transparent',
   },
-  activeStepContainer: {
-    // backgroundColor: '#e3f2fd',
-    // borderWidth: 2,
-    // borderColor: '#007AFF',
-  },
+
   stepNumber: {
     fontSize: 18,
     fontWeight: 'bold',
     color: '#666',
-    // backgroundColor: '#f0f0f0',
     width: 50,
     height: 50,
     borderRadius: 99,
@@ -3668,7 +3839,6 @@ const styles = StyleSheet.create({
   },
   activeStepNumber: {
     color: '#00a2e8',
-    // backgroundColor: '#e3f2fd',
     borderColor: '#00a2e8',
     borderWidth: 5,
   },
@@ -3699,16 +3869,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 18,
-    backgroundColor: 'lightgray',
     marginVertical: 4,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: 'black',
   },
   subProfessionNumber: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: 'black',
     marginRight: 8,
     textAlign: 'center',
     flex: 1,
@@ -3717,7 +3884,6 @@ const styles = StyleSheet.create({
   },
   subProfessionName: {
     fontSize: 14,
-    color: '#333',
     flex: 1,
     marginLeft: 15,
   },
@@ -3726,11 +3892,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: 'black',
     borderRadius: 8,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: 'lightgray',
+
     marginVertical: 20,
   },
   calendarIconContainer: {
@@ -3741,18 +3906,11 @@ const styles = StyleSheet.create({
   },
   dateRangeText: {
     fontSize: 16,
-    color: 'black',
+
     flex: 1,
-  },
-  // Modal Styles
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   modalContent: {
-    backgroundColor: '#fff',
+
     borderRadius: 20,
     margin: 20,
     shadowColor: '#000',
@@ -3787,7 +3945,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
     alignItems: 'center',
     padding: 16,
-    backgroundColor: '#f8f9fa',
+
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#ddd',
@@ -3795,7 +3953,6 @@ const styles = StyleSheet.create({
   imageLabel: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
     marginBottom: 12,
   },
   selectedImage: {
@@ -3809,149 +3966,63 @@ const styles = StyleSheet.create({
   inputSmall: {
     width: 60,
     borderWidth: 2,
-    borderColor: '#000',
     borderRadius: 6,
     paddingHorizontal: 8,
-    paddingVertical: 5,
-    color: '#000',
+    paddingVertical: 8,
     fontWeight: 'bold',
     fontSize: 16,
-    backgroundColor: 'white',
   },
   currency: {
-    borderColor: '#000',
-    width: 50,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    borderWidth: 2,
-    borderLeftWidth: 0,
-    borderRightWidth: 2,
-    backgroundColor: '#dbdced',
-    borderRadius: 4,
-    textAlign: 'center',
-    color: 'black',
-    marginLeft: -5,
-    position: 'relative',
-    zIndex: -1,
+    fontSize: 18,
+    fontWeight: "700",
+    marginLeft: 10
   },
-  days: {
-    borderWidth: 2,
-    borderLeftWidth: 0,
-    borderRightWidth: 2,
-    backgroundColor: '#dbdced',
-    width: 80,
-    padding: 16,
-    borderRadius: 4,
-    textAlign: 'center',
-    color: 'black',
-  },
+
   inputSmall2: {
-    width: 80,
-    height: 40,
     borderWidth: 2,
-    borderColor: '#000',
     borderRadius: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 12,
-    color: '#000',
     fontWeight: 'bold',
-    fontSize: 16,
+    fontSize: 14,
+    width: "50%"
   },
-  headerView: {
-    borderTopWidth: 3,
-    borderBottomWidth: 3,
-    paddingVertical: 10,
-    marginTop: 20,
-  },
+
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  validationHint: {
-    textAlign: 'center',
-    color: '#ff0000',
-    fontSize: 12,
-    marginTop: 8,
-    fontStyle: 'italic',
-  },
-  primaryButton: {
-    backgroundColor: '#007AFF',
-    paddingVertical: 15,
-    paddingHorizontal: 30,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-  },
-  primaryButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
+
   saveButton: {
     backgroundColor: '#007AFF',
     padding: 15,
     borderRadius: 8,
     alignItems: 'center',
   },
-  disabledButton: {
-    backgroundColor: '#ccc',
-    opacity: 0.6,
-  },
+
   saveButtonText: {
-    color: 'white',
+    color: "white",
     fontSize: 16,
     fontWeight: 'bold',
   },
-  disabledButtonText: {
-    color: '#999',
-  },
-  showButton: {
-    backgroundColor: '#007AFF',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 8,
-  },
-  showButtonText: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: '600',
-  },
+
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'flex-end',
   },
   modalContainer: {
-    backgroundColor: 'white',
+
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingTop: 10,
     paddingHorizontal: 10,
     maxHeight: '80%',
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 30,
-    position: 'relative',
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
   billIcon: {
     width: 50,
     height: 50,
     borderRadius: 12,
-    backgroundColor: '#f8f9fa',
+
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 15,
@@ -3959,41 +4030,15 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#000',
+
     marginBottom: 2,
   },
   headerSubtitle: {
     fontSize: 14,
-    color: '#666',
   },
-  headerRight: {
-    alignItems: 'flex-end',
-  },
-  originalPrice: {
-    fontSize: 18,
-    color: '#999',
-    textDecorationLine: 'line-through',
-    marginBottom: 2,
-  },
-  finalPrice: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#000',
-    marginBottom: 4,
-  },
-  savedAmount: {
-    fontSize: 14,
-    color: '#28a745',
-    fontWeight: '600',
-  },
+
   closeButton: {
-    // position: 'absolute',
-    // right: -10,
-    // top: -10,
     padding: 10,
-  },
-  billDetails: {
-    marginBottom: 20,
   },
   billRow: {
     flexDirection: 'row',
@@ -4005,50 +4050,12 @@ const styles = StyleSheet.create({
   },
   billLabel: {
     fontSize: 16,
-    color: '#333',
     flex: 1,
   },
   priceContainer: {
     alignItems: 'flex-end',
   },
-  originalItemPrice: {
-    fontSize: 16,
-    color: '#999',
-    textDecorationLine: 'line-through',
-    marginBottom: 2,
-  },
-  finalItemPrice: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#000',
-  },
-  chargeAmount: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#000',
-  },
-  deliveryContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  dailyBadge: {
-    backgroundColor: '#28a745',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    marginRight: 10,
-  },
-  dailyText: {
-    color: 'white',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  freePrice: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#000',
-  },
+
   toPaySection: {
     borderTopWidth: 2,
     borderTopColor: '#f0f0f0',
@@ -4058,41 +4065,14 @@ const styles = StyleSheet.create({
   toPayLabel: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#000',
+
   },
   finalPayAmount: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#000',
+
   },
-  savingsSection: {
-    backgroundColor: '#e8f5e8',
-    padding: 15,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  savingsTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#28a745',
-    marginBottom: 5,
-  },
-  savingsAmount: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#28a745',
-    marginBottom: 5,
-  },
-  savingsSubtitle: {
-    fontSize: 14,
-    color: '#28a745',
-  },
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f5f5f5',
-  },
+
   errorText: {
     color: '#ff0000',
     fontSize: 12,
@@ -4104,61 +4084,46 @@ const styles = StyleSheet.create({
     borderColor: '#ff0000',
     borderWidth: 2,
   },
-
-  pickerError: {
-    // borderColor: '#ff0000',
-    // borderWidth: 2,
-    // borderRadius: 8,
-  },
-  // Add to existing styles
   salaryPeriodPickerContainer: {
-    width: 110,
+    width: "50%",
     height: 42,
-    backgroundColor: '#dbdced',
     borderWidth: 2,
-    borderColor: 'black',
     borderRadius: 4,
     overflow: 'hidden',
     marginLeft: -3,
   },
   salaryPeriodPicker: {
-    width: '100%',
-    height: '100%',
-    color: 'black',
-    backgroundColor: 'transparent',
+    alignItems: "center",
+    marginTop: -7
   },
   pickerText: {
-    color: 'white',
-    fontSize: 12,
+    fontSize: 14,
     textAlign: 'center',
   },
-  // Add AuditionPayment styles
-  paymentContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16,
+  saveButtonEnabled: {
+    backgroundColor: '#007AFF',
   },
-  paymentTitle: {
-    fontSize: 20,
-    marginBottom: 20,
-    fontWeight: 'bold',
+  saveButtonDisabled: {
+    backgroundColor: '#cccccc',
   },
-  paymentButton: {
-    backgroundColor: '#007bff',
-    padding: 15,
-    borderRadius: 10,
-  },
-  paymentButtonText: {
-    color: '#fff',
+  textCenter: { textAlign: 'center' },
+  errorBorder: { color: "red" },
+  scratched: {
     fontSize: 16,
+    textDecorationLine: 'line-through',
+    marginRight: 10,
   },
-  discountPercentText: {
-    fontSize: 14,
-    color: 'white',
-    backgroundColor: '#00a2e8',
-    paddingVertical: 2,
-    paddingHorizontal: 6,
-    borderRadius: 6,
-  },
+
+  daysStyle: { minWidth: 60, textAlign: 'center' },
+  disabledText: { color: '#999' },
+  disabledText2: { backgroundColor: '#e0e0e0', color: '#999' },
+  h100: { height: 100 },
+  w30: { width: "30%" },
+  w75: { width: "75%" },
+  w20: { width: "20%" },
+  choosePicture: { width: '100%', padding: 16, borderRadius: 8 },
+  w60p: { width: 60 },
+  w80: { width: "80%" },
+  addressContainer: { width: '15%', padding: 0, justifyContent: 'center', alignItems: 'center' },
+
 });

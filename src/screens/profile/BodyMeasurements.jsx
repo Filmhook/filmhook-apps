@@ -1,51 +1,33 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Picker } from '@react-native-picker/picker';
+import { Feather } from '@react-native-vector-icons/feather';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import {
   Alert,
-  Appearance,
-  Image,
   StyleSheet,
-  Text,
-  TextInput,
-  ToastAndroid,
-  TouchableOpacity,
-  View
+  ToastAndroid
 } from 'react-native';
-import RNPickerSelect from 'react-native-picker-select';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
+import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { hairColorOptions, skinToneOptions } from '../../utils/data';
 import { getUserId } from '../../utils/utils';
-import FontAwesome5 from '@react-native-vector-icons/fontawesome5';
-import FontAwesome from '@react-native-vector-icons/fontawesome';
+
 const InfoRow = ({ label, children }) => (
-  <View
-    style={{
-      flexDirection: 'row',
-      alignItems: 'center',
-      alignSelf: 'center',
-    }}
-  >
-    {/* Label */}
-    <Text
-      style={{
-        width: responsiveWidth(30),
-        fontSize: responsiveFontSize(1.8),
-        color: 'black',
-        fontWeight: 'bold',
-        textAlign: 'center',
-      }}
-    >
+  <View style={[styles.infoRowContainer]}>
+    <Text style={styles.label}>
       {label}
     </Text>
-    <View>{children}</View>
+    <View style={styles.infoRowChildContainer}>{children}</View>
   </View>
 );
 
@@ -56,7 +38,6 @@ const BodyMeasurement = ({ userId }) => {
   const [weight, setWeight] = useState('');
   const [skinTone, setSkinTone] = useState('');
   const [hairColor, setHairColor] = useState('');
-  const [theme, setTheme] = useState(Appearance.getColorScheme());
   const [heightUnit, setHeightUnit] = useState('');
   const [weightUnit, setWeightUnit] = useState('');
   const [bust, setBust] = useState('');
@@ -65,9 +46,8 @@ const BodyMeasurement = ({ userId }) => {
   const [chest, setChest] = useState('');
   const [waist, setWaist] = useState('');
   const [biceps, setBiceps] = useState('');
-  const [chestLabel, setChestLabel] = useState('CHEST');
-  const [hipLabel, setHipLabel] = useState('BICEPS');
   const [ownerId, setOwnerId] = useState();
+  const theme = useContext(ThemeContext);
 
   const routedId = userId;
   useEffect(() => {
@@ -79,25 +59,6 @@ const BodyMeasurement = ({ userId }) => {
     fetchOwnerId();
   }, []);
 
-  // console.log(userId, "=====routedid====")
-  // console.log(ownerId, "=====ownerId====");
-
-  const isOthers = gender === 'Others';
-  const toggleChestLabel = () => {
-    setChestLabel(prev => (prev === 'CHEST' ? 'BUST' : 'CHEST'));
-  };
-  const toggleHipLabel = () => {
-    setHipLabel(prev => (prev === 'HIP' ? 'BICEPS' : 'HIP'));
-  };
-
-  useEffect(() => {
-    const subscription = Appearance.addChangeListener(({ colorScheme }) => {
-      setTheme(colorScheme);
-    });
-    return () => {
-      subscription.remove();
-    };
-  }, []);
   const toggleExpanded = () => {
     setExpanded(!expanded);
   };
@@ -109,7 +70,6 @@ const BodyMeasurement = ({ userId }) => {
         }
         const response = await privateAPI.get(`user/getUserByUserId?userId=${userId}`);
         const userData = response.data?.data;
-        // console.log(userData, `for userId ${routedId}`)
         if (!userData) {
           throw new Error('User data is missing in the response');
         }
@@ -142,7 +102,7 @@ const BodyMeasurement = ({ userId }) => {
       }
     };
     fetchData();
-  }, []);
+  }, [userId]);
 
   const handleUpdatePersonalInfo = async () => {
     const userId = await AsyncStorage.getItem('userId');
@@ -161,8 +121,7 @@ const BodyMeasurement = ({ userId }) => {
       hip: hip,
     };
     try {
-      const response = await privateAPI.put(`user/updateBiologicalDetails`, requestBody, {});
-
+      await privateAPI.put(`user/updateBiologicalDetails`, requestBody, {});
       setIsEditing(false);
       ToastAndroid.show('Personal info updated successfully', ToastAndroid.SHORT);
     } catch (error) {
@@ -170,50 +129,30 @@ const BodyMeasurement = ({ userId }) => {
     }
   };
 
-  const skinToneOptions = [
-    'Asian Skin Color',
-    'Arab Skin Color',
-    'Black Skin Color',
-    'Latine Skin Color',
-    'Indian Skin Color',
-    'White Skin Color',
-    'Other Mixed Skin Color',
-  ];
-  const hairColorOptions = [
-    'Blonde',
-    'Black',
-    'Brunette',
-    'Red',
-    'White',
-    'Gold',
-    'Silver',
-    'Brown',
-    'Purple',
-    'Blue',
-    'Other',
-  ];
-
   return (
     <>
       <View style={styles.container}>
-        <View style={styles.bio_title}>
+        <View style={[styles.bio_title, { backgroundColor: theme.backgroundColorSecondary }]}>
           <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleExpanded}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <FontAwesome name="male" size={20} color="black" style={styles.sectionIcon} />
+            <View style={[globals.fdRow, globals.align_center]} themed={false}>
+              <MaterialDesignIcons name="human-male" size={30} color={theme.color} />
               <Text style={styles.bio_title_text}>BODY MEASUREMENT</Text>
             </View>
-            <View style={styles.downArrowContainer}>
-              <Image
-                source={Images.down_arrow}
-                style={[styles.downArrow, expanded ? null : { transform: [{ rotate: '-90deg' }] }]}
-              />
-            </View>
+            <Feather
+              name="chevron-down"
+              size={22}
+              color={theme.color}
+              style={[
+                styles.downArrow,
+                !expanded && { transform: [{ rotate: '-90deg' }] },
+              ]}
+            />
           </TouchableOpacity>
         </View>
         {expanded && (
           <View style={styles.bio_content}>
-            {ownerId == routedId && (
-              <View style={{ alignSelf: 'flex-end' }}>
+            {ownerId === routedId && (
+              <View style={globals.align_flex_end}>
                 {isEditing ? null : (
                   <TouchableOpacity onPress={() => setIsEditing(true)}>
                     <Text style={styles.editButton}>Edit</Text>
@@ -228,132 +167,83 @@ const BodyMeasurement = ({ userId }) => {
               </View>
             )}
 
-            <View
-              style={{
-                flex: 1,
-                flexDirection: 'column',
-                alignItems: 'flex-end',
-                marginTop: 3,
-              }}
-            >
+            <View style={styles.contaner}>
               {/* HEIGHT */}
               <InfoRow label="Height">
-                <View style={[styles.innerShadowBox, styles.boxCommon]}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={[styles.innerShadowBox, styles.boxCommon, { backgroundColor: theme?.backgroundColorSecondary }]}>
+                  <View style={[globals.fdRow, globals.align_center]} themed={false}>
                     <FastImage
                       source={Images.Height_iconNew}
-                      style={{ width: responsiveWidth(8), height: responsiveHeight(4) }}
+                      style={styles.icons}
                       resizeMode={FastImage.resizeMode.contain}
                     />
                     {isEditing ? (
-                      <View
-                        style={{
-                          height: responsiveHeight(5),
-                          flexDirection: 'row',
-                          marginLeft: responsiveWidth(3),
-                          alignItems: 'center',
-                        }}
-                      >
+                      <View style={[styles.editContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
                         <TextInput
-                          style={{
-                            color: 'black',
-                            fontSize: responsiveFontSize(1.8),
-                            fontWeight: '500',
-                            width: responsiveWidth(25),
-                          }}
-                          placeholderTextColor={'black'}
+                          style={styles.editingTextInput}
+                          placeholderTextColor={'gray'}
                           value={height}
                           onChangeText={setHeight}
+                          placeholder="Height"
                           keyboardType="numeric"
-                          placeholder={`Height?`}
                         />
-                        <Text style={{ color: 'black' }}>{heightUnit}</Text>
-                        {/* Unit Picker */}
                         <Picker
+                          placeholderTextColor={'gray'}
+                          style={styles.picker1}
+                          dropdownIconColor={theme.color}
+                          mode='dropdown'
                           selectedValue={heightUnit}
-                          style={{
-                            width: responsiveWidth(15),
-                            marginLeft: responsiveWidth(2),
-                            height: '100%',
-                          }}
-                          dropdownIconColor={'black'}
-                          onValueChange={setHeightUnit}
+                          onValueChange={itemValue => setHeightUnit(itemValue)}
                         >
-                          <Picker.Item label="Cms" value="Cms" />
-                          <Picker.Item label="inch" value="Inch" />
-                          <Picker.Item label="feet" value="Feet" />
+                          <Picker.Item label="Cms" value="Cms" style={{ color: theme.color, backgroundColor: theme.backgroundColorSecondary }} />
+                          <Picker.Item label="Inch" value="Inch" style={{ color: theme.color, backgroundColor: theme.backgroundColorSecondary }} />
+                          <Picker.Item label="Feet" value="Feet" style={{ color: theme.color, backgroundColor: theme.backgroundColorSecondary }} />
                         </Picker>
                       </View>
                     ) : (
                       <Text
-                        style={{
-                          marginLeft: responsiveWidth(3),
-                          color: 'black',
-                          fontSize: 14,
-                          fontWeight: '500',
-                        }}
-                      >
+                        style={styles.text} >
                         {height} {heightUnit}
                       </Text>
                     )}
                   </View>
                 </View>
               </InfoRow>
+
               {/* WEIGHT */}
               <InfoRow label="Weight">
-                <View style={[styles.innerShadowBox, styles.boxCommon]}>
-                  <View
-                    style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 2, flex: 1 }}
-                  >
+                <View style={[styles.innerShadowBox, styles.boxCommon, { backgroundColor: theme?.backgroundColorSecondary }]}>
+                  <View style={[globals.fdRow, globals.align_center]} themed={false}>
                     <FastImage
                       source={Images.Weight_iconNew}
-                      style={{ width: 40, height: 40 }} // fixed size for icon
+                      style={styles.icons}
                       resizeMode={FastImage.resizeMode.contain}
                     />
                     {isEditing ? (
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          flex: 1,
-                          marginLeft: 10,
-                        }}
-                      >
+                      <View style={[styles.editContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
                         <TextInput
-                          style={{
-                            color: 'black',
-                            fontSize: 16,
-                            fontWeight: '500',
-                            flex: 1,
-                            height: 40,
-                            paddingHorizontal: 8,
-                          }}
-                          placeholderTextColor={'black'}
+                          style={styles.editingTextInput}
+                          placeholderTextColor={'gray'}
                           value={weight}
                           onChangeText={setWeight}
-                          placeholder="Weight?"
+                          placeholder="Weight"
                           keyboardType="numeric"
                         />
                         <Picker
+                          placeholderTextColor={'gray'}
+                          style={styles.picker1}
+                          dropdownIconColor={theme.color}
+                          mode='dropdown'
                           selectedValue={weightUnit}
-                          dropdownIconColor={'black'}
-                          style={{ width: 100, color: 'black' }}
                           onValueChange={itemValue => setWeightUnit(itemValue)}
                         >
-                          <Picker.Item label="kgs" value="kgs" />
-                          <Picker.Item label="lb" value="lb" />
+                          <Picker.Item label="kgs" value="kgs" style={{ color: theme.color, backgroundColor: theme.backgroundColorSecondary }} />
+                          <Picker.Item label="lb" value="lb" style={{ color: theme.color, backgroundColor: theme.backgroundColorSecondary }} />
                         </Picker>
                       </View>
                     ) : (
                       <Text
-                        style={{
-                          marginLeft: 12,
-                          color: 'black',
-                          fontSize: 14,
-                          fontWeight: '500',
-                          flex: 1,
-                        }}
-                      >
+                        style={styles.text} >
                         {weight} {weightUnit}
                       </Text>
                     )}
@@ -363,168 +253,81 @@ const BodyMeasurement = ({ userId }) => {
 
               {/* SKIN TONE */}
               <InfoRow label="Skin Tone">
-                <View style={[styles.innerShadowBox, styles.boxCommon]}>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      marginLeft: responsiveWidth(1),
-                    }}
-                  >
+                <View style={[styles.innerShadowBox, styles.boxCommon, { backgroundColor: theme?.backgroundColorSecondary }]}>
+                  <View style={[globals.fdRow, globals.align_center]} themed={false}>
                     <FastImage
                       source={Images.skin_tone_iconNew}
-                      style={{ width: responsiveWidth(8), height: responsiveHeight(4) }}
+                      style={styles.icons}
                       resizeMode={FastImage.resizeMode.contain}
                     />
                     {isEditing ? (
-                      <RNPickerSelect
-                        placeholder={{
-                          label: 'Select *',
-                          value: '',
-                        }}
-                        value={skinTone}
-                        onValueChange={setSkinTone}
-                        items={skinToneOptions.map(tone => ({
-                          label: tone,
-                          value: tone,
-                        }))}
-                        style={{
-                          inputAndroid: {
-                            color: 'black',
-                            fontSize: responsiveFontSize(1.8),
-                            fontWeight: '500',
-                            marginLeft: responsiveWidth(2),
-                            width: responsiveWidth(50),
-                          },
-                          inputIOS: {
-                            color: 'black',
-                            fontSize: responsiveFontSize(1.8),
-                            fontWeight: '500',
-                            marginLeft: responsiveWidth(2),
-                            width: responsiveWidth(50),
-                          },
-                          placeholder: {
-                            color: 'gray',
-                          },
-                        }}
-                      />
+                      <View style={[styles.editContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
+                        <Picker
+                          selectedValue={skinTone}
+                          style={styles.dropdownPicker}
+                          mode="dropdown"
+                          onValueChange={setSkinTone}
+                          dropdownIconColor={theme.color}
+                          itemStyle={styles.pickerItem}
+                        >
+                          <Picker.Item label="Select Skin Tone" value="" style={{ color: theme.color, backgroundColor: theme.backgroundColorSecondary }} />
+                          {skinToneOptions.map(tone => (
+                            <Picker.Item key={tone} label={tone} value={tone} style={{ color: theme.color, backgroundColor: theme.backgroundColorSecondary }} />
+                          ))}
+                        </Picker>
+                      </View>
                     ) : (
-                      <Text
-                        style={{
-                          marginLeft: responsiveWidth(3),
-                          color: 'black',
-                          fontSize: responsiveFontSize(1.8),
-                          fontWeight: '500',
-                        }}
-                      >
-                        {skinTone}
-                      </Text>
+                      <Text style={styles.text}>{skinTone || 'Not set'}</Text>
                     )}
                   </View>
                 </View>
               </InfoRow>
+
               {/* HAIR COLOR */}
               <InfoRow label="Hair Color">
-                <View style={[styles.innerShadowBox, styles.boxCommon]}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={[styles.innerShadowBox, styles.boxCommon, { backgroundColor: theme?.backgroundColorSecondary }]}>
+                  <View style={[globals.fdRow, globals.align_center]} themed={false}>
                     <FastImage
                       source={Images.Hair_ColourNew}
-                      style={{ width: responsiveWidth(8), height: responsiveHeight(4) }}
+                      style={styles.icons}
                       resizeMode={FastImage.resizeMode.contain}
                     />
                     {isEditing ? (
-                      <RNPickerSelect
-                        placeholder={{
-                          label: 'Select *',
-                          value: '',
-                        }}
-                        value={hairColor}
-                        onValueChange={setHairColor}
-                        items={hairColorOptions.map(color => ({
-                          label: color,
-                          value: color,
-                        }))}
-                        style={{
-                          inputAndroid: {
-                            color: 'black',
-                            fontSize: responsiveFontSize(1.8),
-                            fontWeight: '500',
-                            marginLeft: responsiveWidth(3),
-                            width: responsiveWidth(50),
-                          },
-                          inputIOS: {
-                            color: 'black',
-                            fontSize: responsiveFontSize(1.8),
-                            fontWeight: '500',
-                            marginLeft: responsiveWidth(3),
-                            width: responsiveWidth(50),
-                          },
-                          placeholder: {
-                            color: 'gray',
-                          },
-                          iconContainer: {
-                            top: 12,
-                            right: 10,
-                          },
-                        }}
-                        useNativeAndroidPickerStyle={false}
-                        MaterialDesignIcons={() => (
-                          <View
-                            style={{
-                              backgroundColor: 'transparent',
-                              borderTopWidth: 6,
-                              borderTopColor: 'black',
-                              borderRightWidth: 6,
-                              borderRightColor: 'transparent',
-                              borderLeftWidth: 6,
-                              borderLeftColor: 'transparent',
-                              width: 0,
-                              height: 0,
-                            }}
-                          />
-                        )}
-                      />
+                      <View style={[styles.editContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
+                        <Picker
+                          selectedValue={hairColor}
+                          style={styles.dropdownPicker}
+                          mode="dropdown"
+                          onValueChange={setHairColor}
+                          dropdownIconColor={theme.color}
+                          itemStyle={styles.pickerItem}
+                        >
+                          <Picker.Item label="Select Hair Color" value="" style={{ color: theme.color, backgroundColor: theme.backgroundColorSecondary }} />
+                          {hairColorOptions.map(color => (
+                            <Picker.Item key={color} label={color} value={color} style={{ color: theme.color, backgroundColor: theme.backgroundColorSecondary }} />
+                          ))}
+                        </Picker>
+                      </View>
                     ) : (
-                      <Text
-                        style={{
-                          marginLeft: responsiveWidth(3),
-                          color: 'black',
-                          fontSize: responsiveFontSize(1.8),
-                          fontWeight: '500',
-                        }}
-                      >
-                        {hairColor}
-                      </Text>
+                      <Text style={styles.text}>{hairColor || 'Not set'}</Text>
                     )}
                   </View>
                 </View>
               </InfoRow>
+
               <InfoRow label="BMI">
                 <View style={styles.boxCommonsmallconatiner}>
                   {/* CHEST/BUST */}
-                  <View style={[styles.innerShadowBoxsmall, styles.boxCommonsmall]}>
+                  <View style={[styles.innerShadowBoxsmall, styles.boxCommonsmall, { backgroundColor: theme.backgroundColorSecondary }]}>
                     <Text
-                      style={{
-                        color: 'black',
-                        fontWeight: '700',
-                        fontSize: responsiveFontSize(1.6),
-                        marginBottom: responsiveHeight(0.3),
-                      }}
+                      style={styles.smallTextContainer}
                     >
                       {gender === 'Female' ? 'BUST' : 'CHEST'}
                     </Text>
 
                     {isEditing ? (
                       <TextInput
-                        style={{
-                          color: 'black',
-                          fontSize: responsiveFontSize(1.4),
-                          fontWeight: '700',
-                          textAlign: 'center',
-                          width: '100%',
-                          padding: 0,
-                          height: responsiveHeight(2.5),
-                        }}
+                        style={styles.smallEditTextInput}
                         placeholder={`Enter ${gender === 'Female' ? 'Bust' : 'Chest'}`}
                         value={gender === 'Female' ? bust : chest}
                         onChangeText={gender === 'Female' ? setBust : setChest}
@@ -532,44 +335,24 @@ const BodyMeasurement = ({ userId }) => {
                         placeholderTextColor="gray"
                       />
                     ) : (
-                      <Text
-                        style={{
-                          color: 'black',
-                          fontSize: responsiveFontSize(1.8),
-                          fontWeight: '800',
-                        }}
-                      >
-                        {gender === 'Female' ? bust : chest}{' '}
+                      <Text style={styles.smallBoldText} >
+                        {gender === 'Female' ? bust ? bust : '-' : chest ? chest : "-"}
                         {gender === 'Female' && bust ? 'in' : chest ? 'in' : ''}
                       </Text>
                     )}
                   </View>
 
                   {/* WAIST */}
-                  <View style={[styles.innerShadowBoxsmall, styles.boxCommonsmall]}>
+                  <View style={[styles.innerShadowBoxsmall, styles.boxCommonsmall, { backgroundColor: theme.backgroundColorSecondary }]}>
                     <Text
-                      style={{
-                        color: 'black',
-                        fontWeight: '700',
-                        fontSize: responsiveFontSize(1.6),
-                        marginBottom: responsiveHeight(0.3),
-                      }}
+                      style={styles.smallTextContainer}
                     >
                       WAIST
                     </Text>
 
                     {isEditing ? (
                       <TextInput
-                        style={{
-                          color: 'black',
-                          fontSize: responsiveFontSize(1.4),
-                          fontWeight: '500',
-                          textAlign: 'center',
-                          padding: 0,
-                          margin: 0,
-                          height: responsiveHeight(2.5),
-                          width: '100%',
-                        }}
+                        style={styles.smallEditTextInput}
                         placeholderTextColor="gray"
                         value={waist}
                         onChangeText={setWaist}
@@ -577,42 +360,23 @@ const BodyMeasurement = ({ userId }) => {
                         keyboardType="numeric"
                       />
                     ) : (
-                      <Text
-                        style={{
-                          color: 'black',
-                          fontSize: responsiveFontSize(1.8),
-                          fontWeight: '800',
-                        }}
-                      >
+                      <Text style={styles.smallBoldText} >
                         {waist} {waist ? 'in' : ''}
                       </Text>
                     )}
                   </View>
 
                   {/* HIP/BICEPS */}
-                  <View style={[styles.innerShadowBoxsmall, styles.boxCommonsmall]}>
+                  <View style={[styles.innerShadowBoxsmall, styles.boxCommonsmall, { backgroundColor: theme.backgroundColorSecondary }]}>
                     <Text
-                      style={{
-                        color: 'black',
-                        fontWeight: '700',
-                        fontSize: responsiveFontSize(1.6),
-                        marginBottom: responsiveHeight(0.3),
-                      }}
+                      style={styles.smallTextContainer}
                     >
                       {gender === 'Female' ? 'HIP' : 'BICEPS'}
                     </Text>
 
                     {isEditing ? (
                       <TextInput
-                        style={{
-                          color: 'black',
-                          fontSize: responsiveFontSize(1.4),
-                          fontWeight: '700',
-                          textAlign: 'center',
-                          width: '100%',
-                          padding: 0,
-                          height: responsiveHeight(2.5),
-                        }}
+                        style={styles.smallEditTextInput}
                         placeholder={`Enter ${gender === 'Female' ? 'Hip' : 'Biceps'}`}
                         value={gender === 'Female' ? hip : biceps}
                         onChangeText={gender === 'Female' ? setHip : setBiceps}
@@ -620,14 +384,8 @@ const BodyMeasurement = ({ userId }) => {
                         placeholderTextColor="gray"
                       />
                     ) : (
-                      <Text
-                        style={{
-                          color: 'black',
-                          fontSize: responsiveFontSize(1.8),
-                          fontWeight: '800',
-                        }}
-                      >
-                        {gender === 'Female' ? hip : biceps}{' '}
+                      <Text style={styles.smallBoldText} >
+                        {gender === 'Female' ? hip : biceps}
                         {gender === 'Female' && hip ? 'in' : biceps ? 'in' : ''}
                       </Text>
                     )}
@@ -635,27 +393,71 @@ const BodyMeasurement = ({ userId }) => {
                 </View>
               </InfoRow>
             </View>
-          </View>
+          </View >
         )}
-      </View>
+      </View >
     </>
   );
 };
 
 const styles = StyleSheet.create({
+    infoRowChildContainer: { width: "70%" },
+  smallBoldText: {
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '800',
+  },
+  smallEditTextInput: {
+    fontSize: responsiveFontSize(1.4),
+    fontWeight: '700',
+    textAlign: 'center',
+    width: '100%',
+    padding: 0,
+    height: responsiveHeight(2.5),
+  },
+  smallTextContainer: {
+    fontWeight: '700',
+    fontSize: responsiveFontSize(1.6),
+    marginBottom: responsiveHeight(0.3),
+  },
+
+  picker1: { width: "100%" },
+  icons: { width: 40, height: 40 },
+  text: {
+    marginLeft: responsiveWidth(3),
+    fontSize: 14,
+    fontWeight: '500',
+  },
+
+  editingTextInput: {
+    fontSize: 14,
+    fontWeight: '500',
+    width: "100%",
+  },
+  editContainer: {
+    height: "100%",
+    width: "60%",
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  contaner: {
+    flex: 1,
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    marginTop: 3,
+  },
+  label: {
+    width: "30%",
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  infoRowContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   container: {
     flex: 1,
   },
-  picker: {},
-  Skinpicker: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: responsiveWidth(55),
-    right: responsiveWidth(3),
-    height: responsiveHeight(5),
-    bottom: responsiveHeight(1),
-  },
-
   bio_content: {
     flex: 1,
     padding: responsiveWidth(2.5),
@@ -667,13 +469,12 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
     alignSelf: 'flex-end',
     paddingRight: responsiveWidth(3),
-    color: 'black',
+
   },
 
   bio_title: {
     width: '100%',
     flexDirection: 'row',
-    backgroundColor: '#d3d3d3',
     padding: responsiveWidth(2),
     borderRadius: 8,
     marginTop: responsiveHeight(1),
@@ -684,28 +485,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     width: '100%',
   },
-  leftIconAndText: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  sectionIcon: {
-    marginRight: responsiveWidth(5),
-  },
+
   bio_title_text: {
     fontWeight: 'bold',
-    fontSize: 18,
-    color: 'black',
+    fontSize: 14,
     fontFamily: 'Cochin',
-    width: responsiveWidth(70),
     textAlign: 'left',
     right: 2,
   },
-  downArrowContainer: {
-    width: responsiveWidth(6),
-    height: responsiveHeight(4),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+
   downArrow: {
     width: 20,
     height: 20,
@@ -717,7 +505,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: responsiveWidth(2),
     paddingVertical: responsiveHeight(0.3),
     borderRadius: 10,
-    backgroundColor: '#fff',
     columnGap: responsiveWidth(5),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -726,20 +513,22 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   boxCommon: {
-    width: responsiveWidth(63),
-    height: responsiveHeight(5),
+    width: "100%",
     marginBottom: responsiveHeight(1),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 4,
   },
   boxCommonsmall: {
     width: responsiveWidth(20),
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: responsiveHeight(0.7),
     height: responsiveHeight(5),
   },
   innerShadowBoxsmall: {
-    backgroundColor: '#fff',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
@@ -750,8 +539,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: responsiveWidth(63),
-    height: responsiveHeight(5),
   },
+  dropdownPicker: {
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '500',
+    width: responsiveWidth(50),
+    marginLeft: responsiveWidth(2),
+    // color: theme.color,
+    // backgroundColor: theme.backgroundColorSecondary,
+    borderRadius: 5,
+  },
+  pickerItem: {
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '500',
+    // color: theme.color,
+    backgroundColor: 'white',
+  },
+
 });
 
 export default BodyMeasurement;

@@ -1,27 +1,21 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useContext, useState } from 'react';
 import {
-  Dimensions,
   Image,
   ImageBackground,
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
+  StyleSheet
 } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
-const { height: windowHeight } = Dimensions.get('window');
 
 export default function SignUpCountry() {
   const navigation = useNavigation();
@@ -102,9 +96,6 @@ export default function SignUpCountry() {
               />
             </View>
             <View style={styles.boxContainer}>
-              {/* <View style={{ width: responsiveWidth(83) }}>
-            <Text style={{ fontSize: responsiveFontSize(2.5), fontWeight: '600', color: 'black' }}>Your Country Name?</Text>
-          </View> */}
               <View style={styles.boxContent2}>
                 <ImageBackground
                   style={styles.inputContainer}
@@ -128,9 +119,7 @@ export default function SignUpCountry() {
                 </Text>
               ) : null}
 
-              {/* <View style={{ width: responsiveWidth(83) }}>
-            <Text style={{ fontSize: responsiveFontSize(2.5), fontWeight: '600', color: 'black' }}>Your birth place?</Text>
-          </View> */}
+            
               <View style={styles.boxContent2}>
                 <ImageBackground
                   style={styles.inputContainer}
@@ -148,22 +137,6 @@ export default function SignUpCountry() {
               </View>
 
               {birthPlaceError ? <Text style={styles.errorMessage}>{birthPlaceError}</Text> : null}
-
-              {/* {!selectedAddress1 && searchQuery1.length > 0 && (
-            <FlatList
-              data={addresses1}
-              keyExtractor={(item) => item.id.toString()}
-              renderItem={({ item }) => (
-                <TouchableOpacity onPress={() => handleSelectAddress1(item)}>
-                  <Text style={styles.item}>{item.address}</Text>
-                </TouchableOpacity>
-              )}
-            />
-          )} */}
-
-              {/* <View style={{ width: responsiveWidth(83) }}>
-            <Text style={{ fontSize: responsiveFontSize(2.5), fontWeight: '600', color: 'black' }}>Your living place?</Text>
-          </View> */}
               <View style={styles.boxContent2}>
                 <ImageBackground
                   style={styles.inputContainer}
@@ -182,18 +155,6 @@ export default function SignUpCountry() {
               {livingPlaceError ? (
                 <Text style={styles.errorMessage}>{livingPlaceError}</Text>
               ) : null}
-
-              {/*{!selectedAddress2 && searchQuery2.length > 0 && (
-            <FlatList
-              data={addresses2}
-              keyExtractor={(item) => item.id.toString()}
-              renderItem={({ item }) => (
-                <TouchableOpacity onPress={() => handleSelectAddress2(item)}>
-                  <Text style={styles.item}>{item.address}</Text>
-                </TouchableOpacity>
-              )}
-            />
-          )} */}
 
               <View
                 style={styles.backButton2}
@@ -273,13 +234,6 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
     zIndex: -1,
   },
-  item: {
-    padding: 10,
-    color: 'black',
-    borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
-    // borderWidth: 1,
-  },
   formContainer: {
     width: '100%',
 
@@ -347,24 +301,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: responsiveHeight(6),
     width: responsiveWidth(30),
-  },
-  buttonText: {
-    color: 'white',
-    fontWeight: '500',
-    fontSize: responsiveFontSize(2),
-  },
-  suggestionContainer: {
-    borderRadius: 5,
-    marginVertical: 5,
-    maxHeight: windowHeight * 0.4,
-  },
-  suggestionContentContainer: {
-    paddingBottom: 8,
-  },
-  suggestion: {
-    padding: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
-    color: 'black',
   },
 });

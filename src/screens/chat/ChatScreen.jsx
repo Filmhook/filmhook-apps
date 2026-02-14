@@ -39,10 +39,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import MediaViewer from '../../../src/legacy/Screens/MediaViewer';
+import privateAPI from '../../api/privateAPI';
+import { CALL_STATUS } from '../../call/CallState';
 import { Pressable, Text, TextInput, TouchableOpacity, } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
+import { useCall } from '../../context/CallContext';
 import { ThemeContext } from '../../theme/ThemeProvider';
-
+const getTestChannelName = (id1, id2) => {
+  const min = Math.min(id1, id2);
+  const max = Math.max(id1, id2);
+  return `test_call_${min}_${max}`;
+};
 const ChatScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
@@ -68,7 +75,6 @@ const ChatScreen = () => {
   const [processingAction, setProcessingAction] = useState(false);
   const [scrollDisabled, setScrollDisabled] = useState(false);
   const [userActionActive, setUserActionActive] = useState(false);
-  const lastMessageIdRef = React.useRef(null);
 
   const { data } = route?.params || {};
   const username = data?.userId || '';
@@ -76,25 +82,129 @@ const ChatScreen = () => {
   const userType = data?.userType || '';
   const adminReview = data?.adminReview || '';
 
-  const getAsyncStorage = async () => {
-    const UID = await getUserId();
-    setUid(parseInt(UID));
-  };
+  useEffect(() => {
+    (async () => {
+      try {
+        const UID = await getUserId();
+        const parsedUID = Number(UID);
+
+        if (!parsedUID) {
+          console.warn('⚠️ UID not found in storage');
+          return;
+        }
+
+        setUid(parsedUID);
+        console.log('✅ LOGGED IN UID READY:', parsedUID);
+      } catch (err) {
+        console.error('❌ Failed to load UID', err);
+      }
+    })();
+  }, []);
   const theme = useContext(ThemeContext);
 
+  const { setCallState } = useCall();
+
+  const startVoiceCall = async () => {
+  if (!uid) {
+    Alert.alert('Please wait');
+    return;
+  }
+
+  try {
+    const startRes = await privateAPI.post('/api/call/start', {
+      callerId: uid,
+      receiverId: Number(username),
+      callType: 'voice',
+    });
+
+    console.log("🔥 FULL BACKEND RESPONSE:", JSON.stringify(startRes.data, null, 2));
+
+    if (!startRes?.data) {
+      Alert.alert("Server Error", "No response from server");
+      return;
+    }
+
+    if (startRes.data.status !== 1) {
+      Alert.alert(
+        "Call Failed",
+        startRes.data.message || "Backend returned error"
+      );
+      return;
+    }
+
+    if (!startRes.data.data) {
+      Alert.alert("Call Failed", "Backend returned empty data");
+      return;
+    }
+
+    const { channelName, receiverName, receiverPic, rtcToken } =
+      startRes.data.data;
+
+    setCallState({
+      status: CALL_STATUS.OUTGOING,
+      type: 'audio',
+      channel: channelName,
+      token: rtcToken,
+      localUid: uid,
+      remoteUid: Number(username),
+      name: receiverName,
+      avatar: receiverPic,
+      isCaller: true,
+    });
+
+  } catch (error) {
+    console.log("❌ API ERROR:", error.response?.data || error.message);
+
+    Alert.alert(
+      "API Error",
+      JSON.stringify(error.response?.data || error.message)
+    );
+  }
+};
+
+  const startVideoCall = async () => {
+    if (!uid) {
+      Alert.alert('Please wait');
+      return;
+    }
+
+    const startRes = await privateAPI.post('/api/call/start', {
+      callerId: uid,
+      receiverId: Number(username),
+      callType: 'video',
+    });
+
+    const { channelName, receiverName, receiverPic, rtcToken } =
+      startRes.data.data;
+
+    setCallState({
+      status: CALL_STATUS.OUTGOING,
+      type: 'video',
+      channel: channelName,
+      token: rtcToken,
+      localUid: uid,
+      remoteUid: Number(username),
+      name: receiverName,
+      avatar: receiverPic,
+      isCaller: true,
+    });
+  };
+
   useEffect(() => {
+    if (!uid || !username) return;
+
     const getUserDetails = async () => {
       try {
         const response = await UserServices.getUsersById(username);
         setUserDetails(response.data);
-        console.log(response.data, "=====================")
+        console.log('👤 USER DETAILS:', response.data);
       } catch (error) {
-        throw new error;
+        console.error('❌ getUserDetails error', error);
       }
-    }
+    };
+
     getUserDetails();
-    getAsyncStorage();
-  }, [username])
+  }, [uid, username]);
 
   const handleUrlPress = (url) => {
     Linking.openURL(url).catch(err => console.error('Failed to open URL:', err));
@@ -102,51 +212,10 @@ const ChatScreen = () => {
   useEffect(() => {
     setPageNo(1);
   }, [username]);
-  const isPaginatingRef = React.useRef(false);
-  const handleLoadMore = () => {
+  const handleLoadMore = useCallback(() => {
     if (loadingMore || refreshing) return;
-
-    isPaginatingRef.current = true;
-    isAtBottomRef.current = false;
-
     setPageNo(prev => prev + 1);
-  };
-
-  useEffect(() => {
-    if (!loadingMore) {
-      isPaginatingRef.current = false;
-    }
-  }, [loadingMore]);
-
-  const canRefreshRef = React.useRef(true);
-
-  const handleScroll = (e) => {
-    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-
-    const isAtBottom =
-      contentOffset.y + layoutMeasurement.height >= contentSize.height - 10;
-
-    isAtBottomRef.current = isAtBottom;
-  };
-
-  useEffect(() => {
-    if (!chatMessageStatus.length) return;
-
-    const lastMsg = chatMessageStatus[chatMessageStatus.length - 1];
-    const lastMsgId = lastMsg.chatId;
-
-    // 🚫 Same message → don't scroll
-    if (lastMessageIdRef.current === lastMsgId) return;
-
-    lastMessageIdRef.current = lastMsgId;
-
-    // ✅ SCROLL ONLY HERE
-    if (isAtBottomRef.current && !isPaginatingRef.current) {
-      requestAnimationFrame(() => {
-        listRef.current?.scrollToEnd({ animated: true });
-      });
-    }
-  }, [chatMessageStatus]);
+  }, [loadingMore, refreshing]);
 
   const getAllMessages = useCallback(async (isLoadMore = false) => {
     try {
@@ -158,22 +227,22 @@ const ChatScreen = () => {
       });
 
       setChatMessageStatus(prev => {
-        if (isLoadMore) {
-          // pagination → append older messages at END
-          return [...prev, ...newMessages];
-        }
+        const combined = isLoadMore
+          ? [...prev, ...newMessages]
+          : newMessages;
+        const unique = Array.from(
+          new Map(combined.map(item => [item.chatId, item])).values()
+        );
 
-        // refresh / initial load → replace
-        return newMessages;
+        return unique;
+
       });
-
 
     } catch (error) {
       console.log("getAllMessages error:", error);
     } finally {
       setRefreshing(false);
       setLoadingMore(false);
-      canRefreshRef.current = true;
     }
   }, [username, pageNo, pageSize]);
 
@@ -181,14 +250,14 @@ const ChatScreen = () => {
     try {
       const latestMessages = await ChatServices.getMessagesByUserId({
         chatReceiverId: username,
-        pageNo: 1,        // 🔑 ALWAYS page 1
+        pageNo: 1,
         pageSize,
       });
 
       setChatMessageStatus(prev => {
         const filteredPrev = prev.filter(msg => !msg.isSending);
 
-        const merged = [...filteredPrev, ...latestMessages];
+        const merged = [...latestMessages, ...filteredPrev];
 
         const unique = Array.from(
           new Map(merged.map(item => [
@@ -251,15 +320,15 @@ const ChatScreen = () => {
         chatReceiverId: username,
         message: content,
         chatCreatedOn: new Date().toISOString(),
-        userAccountName: "You",
 
         chatFiles: selectedMedia
-          ? [{
-            filePath: selectedMedia.uri,
-            fileType: selectedMedia.type.startsWith('video')
-              ? '.mp4'
-              : '.jpg',
-          }]
+          ? [
+            {
+              filePath: selectedMedia.uri,
+              fileType: selectedMedia.type.includes('video') ? '.mp4' : '.jpg',
+              fileName: selectedMedia.name,
+            },
+          ]
           : [],
 
         replyToMessage: replyingTo || null,
@@ -269,7 +338,7 @@ const ChatScreen = () => {
       };
 
       // 🔹 IMMEDIATE UI UPDATE (FAST)
-      setChatMessageStatus(prev => [...prev, newMessage]);
+      setChatMessageStatus(prev => [newMessage, ...prev]);
 
       // 🔹 RESET UI INPUTS
       setContent('');
@@ -467,7 +536,7 @@ const ChatScreen = () => {
     }
 
     if (status === RESULTS.GRANTED || status === RESULTS.LIMITED) {
-      openGallery(); // ✅ your existing function
+      openGallery();
       return;
     }
 
@@ -501,8 +570,6 @@ const ChatScreen = () => {
   const [actionModalVisible, setActionModalVisible] = useState(false);
   const [longPressedMessage, setLongPressedMessage] = useState(null);
   const [modalType, setModalType] = useState(null);
-  const listRef = React.useRef(null);
-  const isAtBottomRef = React.useRef(true);
   const toggleMessageSelection = (item) => {
     setSelectedMessages((prev) => {
       const isSelected = prev.some((msg) => msg.chatId === item.chatId);
@@ -1100,17 +1167,12 @@ const ChatScreen = () => {
     setSelectedMessages([]);
   };
 
-  const groupedMessages = useMemo(() => {
-    return chatMessageStatus.reduce((acc, item) => {
-      // REAL date key (sortable)
-      const dateKey = moment(item.chatCreatedOn).format('YYYY-MM-DD');
-
-      if (!acc[dateKey]) acc[dateKey] = [];
-      acc[dateKey].push(item);
-
-      return acc;
-    }, {});
-  }, [chatMessageStatus]);
+  const groupedMessages = chatMessageStatus.reduce((acc, item) => {
+    const date = formatDate(item.chatCreatedOn);
+    if (!acc[date]) acc[date] = [];
+    acc[date].push(item);
+    return acc;
+  }, {});
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -1124,39 +1186,29 @@ const ChatScreen = () => {
   const flatListData = useMemo(() => {
     const items = [];
 
-    const sortedDates = Object.keys(groupedMessages).sort(
-      (a, b) => new Date(a) - new Date(b)
-    );
+    const sortedDates = Object.keys(groupedMessages)
+      .sort((a, b) => new Date(b) - new Date(a));
 
-    sortedDates.forEach(dateKey => {
-      // ✅ DATE FIRST
-      items.push({
-        type: 'date',
-        id: `date-${dateKey}`,
-        date: formatDate(dateKey),
-      });
-
-      // ✅ THEN messages
-      const sortedMessages = [...groupedMessages[dateKey]].sort(
-        (a, b) => new Date(a.chatCreatedOn) - new Date(b.chatCreatedOn)
+    sortedDates.forEach(date => {
+      const msgs = [...groupedMessages[date]].sort(
+        (a, b) => new Date(b.chatCreatedOn) - new Date(a.chatCreatedOn)
       );
 
-      sortedMessages.forEach(msg => {
+      msgs.forEach(msg => {
         items.push({
           type: 'message',
           ...msg,
         });
       });
+      items.push({
+        type: 'date',
+        id: `date-${date}`,
+        date,
+      });
     });
 
     return items;
   }, [groupedMessages]);
-
-  useEffect(() => {
-    console.log(
-      flatListData.map(i => (i.type === 'date' ? i.date : i.chatId))
-    );
-  }, [flatListData]);
 
   const renderStoryReply = (item) => {
     if (item.replyType !== "story") return null;
@@ -1190,18 +1242,6 @@ const ChatScreen = () => {
 
     const isSelected = isMessageSelected(item);
     const isSender = item.chatSenderId?.toString() === uid?.toString();
-    const file = item.chatFiles?.[0];
-
-    const filePath = file?.filePath?.toLowerCase() || '';
-    const fileType = file?.fileType?.toLowerCase() || '';
-
-    const isVideo =
-      fileType.includes('mp4') ||
-      fileType.includes('webm') ||
-      fileType.includes('mov') ||
-      filePath.endsWith('.mp4') ||
-      filePath.endsWith('.webm') ||
-      filePath.endsWith('.mov');
 
     return (
       <View
@@ -1263,7 +1303,7 @@ const ChatScreen = () => {
               </View>
             )}
             {item?.chatFiles?.length > 0 ? (
-              isVideo ? (
+              item.chatFiles[0].fileType === '.webm' ? (
                 <TouchableOpacity
                   onPress={() => {
                     if (selectedMessages.length > 0) {
@@ -1276,20 +1316,12 @@ const ChatScreen = () => {
                   delayLongPress={300}
                 >
                   <View style={styles.videoContainer}>
-                    {isVideo ? (
-                      <RenderVideo
-                        style={styles.media}
-                        resizeMode="cover"
-                        itemFile={file}
-                        showMuteIcon={false}
-                      />
-                    ) : (
-                      <Image
-                        source={{ uri: file.filePath }}
-                        style={styles.media}
-                        resizeMode="cover"
-                      />
-                    )}
+                    <RenderVideo
+                      style={styles.media}
+                      resizeMode="cover"
+                      itemFile={item.chatFiles[0]}
+                      showMuteIcon={false}
+                    />
                   </View>
                 </TouchableOpacity>
               ) : (
@@ -1505,6 +1537,16 @@ const ChatScreen = () => {
           {renderRatingBadge()}
         </TouchableOpacity>
       </View>
+      {/* RIGHT SIDE (CALL BUTTONS) */}
+      <View style={styles.topBarRight}>
+        <TouchableOpacity onPress={startVoiceCall} style={styles.callIconBtn}>
+          <Ionicons name="call-outline" size={22} color={theme.color} />
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={startVideoCall} style={styles.callIconBtn}>
+          <Ionicons name="videocam-outline" size={24} color={theme.color} />
+        </TouchableOpacity>
+      </View>
     </View>
   );
 
@@ -1528,21 +1570,24 @@ const ChatScreen = () => {
               ? `date-${item.date}`
               : `msg-${item.chatId}`
           }
-          ref={listRef}
-          onScroll={handleScroll}
-          scrollEventThrottle={16}
           renderItem={renderItem}
+          inverted
+          maintainVisibleContentPosition={{
+            minIndexForVisible: 1,
+            autoscrollToTopThreshold: 20,
+          }}
           initialNumToRender={20}
           maxToRenderPerBatch={20}
           windowSize={7}
           removeClippedSubviews
           updateCellsBatchingPeriod={50}
           keyboardShouldPersistTaps="handled"
+          refreshing={refreshing}
+          onRefresh={onRefresh}
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.15}
           contentContainerStyle={styles.scrollContent}
         />
-
         {replyingTo && (
           <View style={styles.replyPreview}>
             <Text style={styles.replyingToText}>
@@ -1785,6 +1830,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  topBarRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  callIconBtn: {
+    marginLeft: 16,
+    padding: 6,
   },
   backButton: {
     right: 10,

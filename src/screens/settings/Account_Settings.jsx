@@ -1,19 +1,16 @@
-import { StyleSheet, Text, TouchableOpacity, View, Modal, Alert } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Picker } from '@react-native-picker/picker';
+import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
+import { Alert, Modal, Pressable, StyleSheet } from 'react-native';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
-import { useNavigation } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import privateAPI from '../../api/privateAPI';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import { TextInput } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
-import { Pressable } from 'react-native';
-import { Icon } from 'react-native-paper';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 const Account_Settings = () => {
@@ -97,10 +94,10 @@ const Account_Settings = () => {
 
   const today = new Date();
   const minimumDate = new Date(1800, 0, 1);
-  const handleConfirm = date => {
+  const handleConfirm = (date) => {
     const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
       2,
-      '0',
+      '0'
     )}-${String(date.getDate()).padStart(2, '0')}`;
     setSelectedDate(formattedDate);
     console.log('datecheck', formattedDate);
@@ -125,7 +122,7 @@ const Account_Settings = () => {
         const response = await privateAPI.post('user/getUserId', {
           userId: userId,
         });
-        data = response.data.data;
+        const data = response.data.data;
         const firstname = data.firstName;
         const lastname = data.lastName;
         const username = data.userName;
@@ -250,6 +247,8 @@ const Account_Settings = () => {
           )}
         </View>
 
+
+
         {/* Name */}
         <View
           style={{
@@ -353,7 +352,7 @@ const Account_Settings = () => {
           {isEditing ? (
             <Picker
               selectedValue={gender}
-              onValueChange={itemValue => setGender(itemValue)}
+              onValueChange={(itemValue) => setGender(itemValue)}
               style={{
                 flex: 1,
                 backgroundColor: '#3B3B3C',
@@ -430,14 +429,12 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: responsiveFontSize(2.3),
     width: '40%',
-    color: 'black',
   },
   infoValue: {
     fontSize: responsiveFontSize(2),
     fontWeight: '400',
     flex: 1,
     textAlign: 'left',
-    color: 'black',
   },
   infoInput: {
     color: 'white',

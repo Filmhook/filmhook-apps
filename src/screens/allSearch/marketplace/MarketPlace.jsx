@@ -1,0 +1,318 @@
+import { useNavigation } from '@react-navigation/native';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import {
+  Easing,
+  ImageBackground,
+  StyleSheet
+} from 'react-native';
+import {
+  responsiveFontSize,
+  responsiveHeight,
+  responsiveWidth,
+} from 'react-native-responsive-dimensions';
+import privateApi from '../../../api/privateAPI';
+
+
+import { AntDesign } from '@react-native-vector-icons/ant-design';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { Animated } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from '../../../components/themed';
+import { Images } from '../../../constants/assetsImports';
+import { ThemeContext } from '../../../theme/ThemeProvider';
+import RentalProducts from './RentalProducts';
+import BuyProducts from './BuyProducts';
+
+const MarketPlace = () => {
+  const navigation = useNavigation();
+  const [showRentalProducts, setShowRentalProducts] = useState(false);
+  const [showBuyProducts, setShowBuyProducts] = useState(true);
+  const [selectedProducts, setSelectedProducts] = useState([]);
+  const [responseData, setResponseData] = useState([]);
+  const [buyData, setBuyData] = useState([]);
+  const [searchText, setSearchText] = useState('');
+  const [isUpdate, setIsUpdate] = useState(false);
+
+  const handleFloatingButtonPress = () => {
+    navigation.navigate('AgreeToMarket');
+    console.log('Navigating to MarketPost');
+  };
+
+  const handleRentalPress = () => {
+    setShowRentalProducts(true);
+    setShowBuyProducts(false);
+  };
+
+  const handleBuyPress = () => {
+    setShowRentalProducts(false);
+    setShowBuyProducts(true);
+  };
+
+  const handleUpdateLikeStatus = () => {
+    setIsUpdate(prev => !prev); // toggle the `isUpdate` state to re-trigger `useEffect`
+  };
+
+  const colorAnimation = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const startAnimation = () => {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(colorAnimation, {
+            toValue: 1,
+            duration: 1000,
+            easing: Easing.linear,
+            useNativeDriver: false,
+          }),
+          Animated.timing(colorAnimation, {
+            toValue: 0,
+            duration: 1000,
+            easing: Easing.linear,
+            useNativeDriver: false,
+          }),
+        ]),
+      ).start();
+    };
+
+    startAnimation();
+  });
+
+  const color = colorAnimation.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#FF0000', '#0000FF'],
+  });
+
+  useEffect(() => {
+    const fetchMarketplaceData = async () => {
+      try {
+        let url = '';
+        if (showBuyProducts) {
+          url = 'marketPlace/getSearchMarketPlace?flag=0&rentalOrSale=true';
+          const response = await privateApi.get(url);
+          console.log('Fetched buy data:', response.data.data);
+          setBuyData(response.data.data.reverse());
+        } else {
+          url = 'marketPlace/getSearchMarketPlace?flag=0&rentalOrSale=false';
+          const response = await privateApi.get(url);
+          console.log('Fetched rental data:', response.data.data);
+          setResponseData(response.data.data.reverse());
+        }
+      } catch (error) {
+        console.log('Fetching marketplace data failed:', error);
+      }
+    };
+
+    fetchMarketplaceData();
+  }, [showBuyProducts, isUpdate]);
+
+  const handleProductSelect = product => {
+    const existingProduct = selectedProducts.find(item => item.productId === product.productId);
+
+    if (existingProduct) {
+      setSelectedProducts(prevProducts =>
+        prevProducts.map(item =>
+          item.productId === product.productId ? { ...item, quantity: item.quantity + 1 } : item,
+        ),
+      );
+    } else if (product.productId && product.productName && product.price) {
+      setSelectedProducts([...selectedProducts, { ...product, quantity: 1 }]);
+    }
+  };
+
+  const handleSearch = text => {
+    setSearchText(text);
+  };
+  const handleSearchApi = async searchText => {
+    try {
+      const searchApiresponse = await privateApi.get(
+        `marketPlace/getSearchMarketPlace?flag=1&searchKey=${searchText}`,
+      );
+      const data = searchApiresponse.data.data;
+      setBuyData(data);
+      setResponseData(data);
+      console.log('85', data);
+    } catch (error) {
+      console.log('error from search api', error);
+    }
+  };
+  const { backgroundColor } = useContext(ThemeContext);
+
+  return (
+    <View style={[style.container, { backgroundColor }]}>
+      <View
+        style={style.container2}
+      >
+        <View
+          style={style.containerHeader}
+        >
+          <TouchableOpacity onPress={() => handleSearchApi(searchText)}>
+            <MaterialIcons
+              name="search"
+              size={20}
+              color="gray"
+              style={{ marginRight: responsiveWidth(2) }}
+            />
+          </TouchableOpacity>
+          <TextInput
+            style={style.chatText}
+            placeholder="Search"
+            placeholderTextColor="gray"
+            onChangeText={handleSearch}
+            value={searchText}
+          />
+        </View>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('ChatScreenListBuySell')}
+          style={[style.chatIconContainer, { backgroundColor }]}
+        >
+          <AntDesign name="message1" size={30} color="#00A2E8" />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={handleFloatingButtonPress}
+          style={[style.floatingBtn, { backgroundColor }]}
+        >
+          <Animated.Text
+            style={[style.listText, { color: color }]}
+          >
+            List New Property here!
+          </Animated.Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={style.buttonContainer}>
+        <ImageBackground
+          style={style.btnImg}
+          source={Images.Medium_B_User_Profile}
+          resizeMode="stretch"
+        >
+          <TouchableOpacity style={[style.button, showBuyProducts]} onPress={handleBuyPress}>
+            <Text style={[style.buttonText, showBuyProducts ? style.activeButtonText : null]}>
+              Buy
+            </Text>
+          </TouchableOpacity>
+        </ImageBackground>
+        <ImageBackground
+          style={style.rentalImg}
+          source={Images.Medium_B_User_Profile}
+          resizeMode="stretch"
+        >
+          <TouchableOpacity style={[style.button, showRentalProducts]} onPress={handleRentalPress}>
+            <Text style={[style.buttonText, showRentalProducts ? style.activeButtonText : null]}>
+              Rental
+            </Text>
+          </TouchableOpacity>
+        </ImageBackground>
+
+      </View>
+      {/* Chat icon */}
+
+      <View style={style.rentalView}>
+        {showRentalProducts ? (
+          <RentalProducts
+            onProductSelect={handleProductSelect}
+            responseData={responseData}
+            onLikeUpdate={handleUpdateLikeStatus}
+          />
+        ) : (
+          <BuyProducts
+            onProductSelect={handleProductSelect}
+            responseData={buyData}
+            onLikeUpdate={handleUpdateLikeStatus}
+          />
+        )}
+      </View>
+    </View>
+  );
+};
+
+const style = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    position: 'relative',
+  },
+  container2: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    columnGap: responsiveWidth(1),
+    marginTop: responsiveHeight(1),
+  },
+  containerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    height: responsiveHeight(5.5),
+    width: '53%',
+    backgroundColor: 'lightgray',
+    borderRadius: responsiveWidth(2),
+    paddingHorizontal: 10,
+  },
+  chatText: {
+    color: 'black',
+    fontSize: 18
+  },
+  buttonContainer: {
+    flexDirection: 'row',
+    columnGap: responsiveWidth(15),
+    alignSelf: 'center',
+    padding: responsiveWidth(2),
+  },
+  rentalView: {
+    margin: 5,
+    width: responsiveWidth(95)
+  },
+  btnImg: {
+    width: responsiveWidth(35),
+    height: responsiveHeight(6),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  button: {
+    borderRadius: responsiveWidth(3),
+    width: responsiveWidth(35),
+    height: responsiveHeight(6),
+    justifyContent: 'center',
+    margin: 5,
+  },
+
+  buttonText: {
+    color: 'black',
+    alignSelf: 'center',
+    fontWeight: '800',
+    fontSize: responsiveFontSize(2.8),
+  },
+  rentalImg: {
+    width: responsiveWidth(35),
+    height: responsiveHeight(6),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  activeButtonText: {
+    color: '#00A2E8',
+  },
+  chatIconContainer: {
+    backgroundColor: 'white',
+    borderRadius: responsiveWidth(2),
+    padding: 8,
+    elevation: 5,
+    shadowColor: '#000',
+  },
+  floatingBtn: {
+    borderRadius: responsiveWidth(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '99%',
+    flexDirection: 'row',
+    width: '30%',
+  },
+  listText: {
+    fontSize: responsiveFontSize(1.7),
+    fontWeight: 'bold',
+    width: responsiveWidth(20),
+    textAlign: 'center',
+  },
+});
+
+export default MarketPlace;
+

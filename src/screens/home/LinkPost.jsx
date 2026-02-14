@@ -1,4 +1,3 @@
-import FastImage from '@d11/react-native-fast-image';
 import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
@@ -19,6 +18,7 @@ import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI.js';
 import { Images } from '../../constants/assetsImports';
 import PostContainer from '../home/PostContainer';
+import FastImage from '@d11/react-native-fast-image';
 
 export default function LinkPost() {
   const { width } = useWindowDimensions();
@@ -177,14 +177,7 @@ export default function LinkPost() {
         style={styles.containerInner}
       >
         <View style={styles.imageContainer}>
-          <FastImage
-            source={Images.linklight}
-            resizeMode={FastImage.resizeMode.contain}
-            style={{
-              width: width * 0.08,
-              height: width * 0.08,
-            }}
-          />
+          {Images.linklight}
           <Text
             style={styles.linkText}
           >
@@ -291,11 +284,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
-    elevation: 3,
   },
   buttonGroup: {
     flexDirection: 'row',

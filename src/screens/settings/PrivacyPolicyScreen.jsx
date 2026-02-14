@@ -1,5 +1,6 @@
 import React from 'react';
-import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { ScrollView, Text } from '../../components/themed';
 
 const TermsAndConditions = `
 Last Updated: [Date]
