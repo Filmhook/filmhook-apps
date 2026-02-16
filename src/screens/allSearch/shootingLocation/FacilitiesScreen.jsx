@@ -494,8 +494,9 @@ const FacilitiesScreen = ({ navigation }) => {
             <Text style={styles.descriptionText}>{`(${item.description})`}</Text>
           </>
         ))}
+
         <Text style={[
-          styles.label,
+          styles.label3,
           { color },
           errors.selectedWaterSupply && styles.red
         ]}>
@@ -727,6 +728,13 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 5,
     color: "black"
+  },
+  label3: {
+    fontSize: 16,
+    fontWeight: "bold",
+    marginBottom: 5,
+    color: "black",
+    marginTop: 10
   },
   flexBox: {
     flexDirection: 'row',

@@ -65,7 +65,6 @@ const DescribeServiceScreen = ({ navigation }) => {
   const [ceiling, setCeiling] = useState('');
   const [selectedUnit, setSelectedUnit] = useState('');
   const [selectedFeatures, setSelectedFeatures] = useState([]);
-  // const [selectedNumber, setSelectedNumber] = useState();
   const [showModal, setShowModal] = useState(false);
   const [selectedValue, setSelectedValue] = useState(null);
   const [customValueInput, setCustomValueInput] = useState('');

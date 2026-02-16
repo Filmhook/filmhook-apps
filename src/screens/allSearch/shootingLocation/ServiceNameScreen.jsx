@@ -51,7 +51,6 @@ const screenWidth = Dimensions.get('window').width;
 const STEP_WIDTH = 100;
 
 
-
 const idProofs = [
   { label: 'Driving License', value: 'Driving License' },
   { label: 'Passport', value: 'Passport' },

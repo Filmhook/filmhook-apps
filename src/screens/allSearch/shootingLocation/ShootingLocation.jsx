@@ -1,27 +1,22 @@
-import FastImage from "@d11/react-native-fast-image";
-import { MasonryFlashList } from '@shopify/flash-list';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Easing,
   Modal,
+  SafeAreaView,
+  StyleSheet,
   TouchableWithoutFeedback,
 } from "react-native";
 import { Calendar } from 'react-native-calendars';
-import styles from "./ShootingLocationStyles";
+import { shootingLocationServices } from "../../../src/hooks/services";
+import { getUserId } from "../../../src/utils/utils";
 import { Text, TextInput, TouchableOpacity, View } from "../../../components/themed";
+import MasonryList from "react-native-masonry-list";
+import FastImage from "@d11/react-native-fast-image";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import FontAwesome from "@react-native-vector-icons/fontawesome";
 import { Images } from "../../../constants/assetsImports";
-import { getUserId } from "../../../utils/utils";
-import { shootingLocationServices } from "../../../hooks/services";
-import { SafeAreaView } from "react-native-safe-area-context";
-
-// const { width } = Dimensions.get("window");
-// const CARD_WIDTH = (width - 36) / 2;
-
-// const [showFilterModal, setShowFilterModal] = useState(false);
 
 const PriceRow = ({ label, hrs, discount, price, isLast }) => {
   if (!price || Number(price.replace?.(/[^\d]/g, "")) === 0) {
@@ -45,15 +40,160 @@ const PriceRow = ({ label, hrs, discount, price, isLast }) => {
   );
 };
 
-// const EmptyState = () => (
-//   <View style={styles.emptyWrapper}>
-//     <Ionicons name="home-outline" size={48} color="#ccc" />
-//     <Text style={styles.emptyTitle}>No property post found</Text>
-//     <Text style={styles.emptySub}>
-//       Try selecting a different industry or check back later
-//     </Text>
-//   </View>
-// );
+const EmptyState = () => (
+  <View style={styles.emptyWrapper}>
+    <Ionicons name="home-outline" size={48} color="#ccc" />
+    <Text style={styles.emptyTitle}>No property post found</Text>
+    <Text style={styles.emptySub}>
+      Try selecting a different industry or check back later
+    </Text>
+  </View>
+);
+
+const FilterOption = ({ label, active, onPress }) => (
+  <TouchableOpacity
+    style={[styles.optionBtn, active && styles.optionActive]}
+    onPress={onPress}
+  >
+    <Text style={[styles.optionText, active && styles.optionTextActive]}>
+      {label}
+    </Text>
+  </TouchableOpacity>
+);
+
+const FilterModal = ({ visible, filters, setFilters, onCancel, onApply, isApplyDisabled, selectSortBy, selectPropertyType, selectPriceType }) => (
+  <Modal visible={visible} transparent animationType="slide">
+    <View style={styles.modalOverlay}>
+      <View style={styles.modalContainer}>
+
+        <Text style={styles.modalTitle}>Filter & Sort</Text>
+
+        <Text style={styles.sectionLabel}>Sort By</Text>
+        <View style={styles.row}>
+          <FilterOption
+            label="Price"
+            active={filters.sortBy === "price"}
+            onPress={() => selectSortBy("price")}
+          />
+          <FilterOption
+            label="Rating"
+            active={filters.sortBy === "rating"}
+            onPress={() => selectSortBy("rating")}
+          />
+        </View>
+
+        {filters.sortBy === "rating" && (
+          <>
+            <Text style={styles.sectionLabel}>Rating Order</Text>
+            <View style={styles.row}>
+              <FilterOption
+                label="Low → High"
+                active={filters.order === "asc"}
+                onPress={() =>
+                  setFilters(p => ({ ...p, order: "asc" }))
+                }
+              />
+              <FilterOption
+                label="High → Low"
+                active={filters.order === "desc"}
+                onPress={() =>
+                  setFilters(p => ({ ...p, order: "desc" }))
+                }
+              />
+            </View>
+          </>
+        )}
+
+        {filters.sortBy === "price" && (
+          <>
+            <Text style={styles.sectionLabel}>Property Type</Text>
+            <View style={styles.row}>
+              <FilterOption
+                label="Entire Property"
+                active={filters.propertyType === "entire"}
+                onPress={() => selectPropertyType("entire")}
+              />
+              <FilterOption
+                label="Single Property"
+                active={filters.propertyType === "single"}
+                onPress={() => selectPropertyType("single")}
+              />
+            </View>
+          </>
+        )}
+
+        {filters.sortBy === "price" && filters.propertyType && (
+          <>
+            <Text style={styles.sectionLabel}>Price Type</Text>
+            <View style={styles.row}>
+              <FilterOption
+                label="Day"
+                active={filters.priceType === "day"}
+                onPress={() => selectPriceType("day")}
+              />
+
+              <FilterOption
+                label="Night"
+                active={filters.priceType === "night"}
+                onPress={() => selectPriceType("night")}
+              />
+
+              <FilterOption
+                label="Full Day"
+                active={filters.priceType === "full"}
+                onPress={() => selectPriceType("full")}
+              />
+            </View>
+          </>
+        )}
+
+
+        {filters.sortBy === "price" && filters.priceType && (
+          <>
+            <Text style={styles.sectionLabel}>Price Order</Text>
+            <View style={styles.row}>
+              <FilterOption
+                label="Low → High"
+                active={filters.order === "asc"}
+                onPress={() =>
+                  setFilters(p => ({ ...p, order: "asc" }))
+                }
+              />
+              <FilterOption
+                label="High → Low"
+                active={filters.order === "desc"}
+                onPress={() =>
+                  setFilters(p => ({ ...p, order: "desc" }))
+                }
+              />
+            </View>
+          </>
+        )}
+
+
+        {/* ACTIONS */}
+        <View style={styles.actionRow}>
+          <TouchableOpacity onPress={onCancel}>
+            <Text style={styles.cancelBtn}>Cancel</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.applyBtn,
+              isApplyDisabled && styles.applyBtnDisabled
+            ]}
+            disabled={isApplyDisabled}
+            onPress={onApply}
+          >
+            <Text style={styles.applyText}>Apply</Text>
+          </TouchableOpacity>
+
+        </View>
+
+      </View>
+    </View>
+  </Modal>
+);
 
 const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId, }) => {
   const navigation = useNavigation();
@@ -75,7 +215,7 @@ const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId, }) =
         </View>
         <TouchableOpacity
           disabled={likingId === item.id}
-          style={[styles.favBtn, likingId === item.id && styles.favIcon2]}
+          style={[styles.favBtn, likingId === item.id && styles.likeIcon]}
           onPress={() => onToggleFav(item.id)}
         >
           <Ionicons
@@ -224,90 +364,18 @@ const mapApiPropertyToCard = (property) => {
   };
 };
 
-const FilterOption = ({ label, active, onPress }) => (
-  <TouchableOpacity
-    style={[styles.optionBtn, active && styles.optionActive]}
-    onPress={onPress}
-  >
-    <Text style={[styles.optionText, active && styles.optionTextActive]}>
-      {label}
-    </Text>
-  </TouchableOpacity>
-);
-
-// Define outside ShootingLocationPage (separate file recommended)
-const FilterModal = ({
-  showFilterModal,
-  filters,
-  selectSortBy,
-  selectPropertyType,
-  selectPriceType,
-  setFilters,
-  applyFilters,
-  isApplyDisabled
-}) => (
-  <Modal visible={showFilterModal} transparent animationType="slide">
-    <View style={styles.modalOverlay}>
-      <View style={styles.modalContainer}>
-        {/* All existing JSX content remains identical */}
-        <Text style={styles.modalTitle}>Filter & Sort</Text>
-
-        {/* Sort By section */}
-        <Text style={styles.sectionLabel}>Sort By</Text>
-        <View style={styles.row}>
-          <FilterOption
-            label="Price"
-            active={filters.sortBy === "price"}
-            onPress={() => selectSortBy("price")}
-          />
-          <FilterOption
-            label="Rating"
-            active={filters.sortBy === "rating"}
-            onPress={() => selectSortBy("rating")}
-          />
-        </View>
-
-        {/* Rest of the JSX unchanged... */}
-
-        {/* Actions */}
-        <View style={styles.actionRow}>
-          <TouchableOpacity
-          // onPress={() => setShowFilterModal(false)}
-          >
-            <Text style={styles.cancelBtn}>Cancel</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.applyBtn, isApplyDisabled && styles.applyDisable]}
-            disabled={isApplyDisabled}
-            onPress={() => {
-              applyFilters();
-              // setShowFilterModal(false);
-            }}
-          >
-            <Text style={styles.applyText}>Apply</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </View>
-  </Modal>
-);
-
-
 const ShootingLocationPage = ({ route }) => {
-
-  // const filter = "BOLLYWOOD";
   const [query, setQuery] = useState("");
   const colorAnimation = useRef(new Animated.Value(0)).current;
   const navigation = useNavigation();
   const [properties, setProperties] = useState([]);
-  const [, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const { selectedIndIds } = route.params || {};
+  const [showFilterModal, setShowFilterModal] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const [markedDates, setMarkedDates] = useState({});
   const [startDate, setStartDate] = useState(null);
-
   const [endDate, setEndDate] = useState(null)
-  // const selected = 'Day';
   const [locationTypeFilter, setLocationTypeFilter] = useState('');
   const [selectedDates, setSelectedDates] = useState('Select dates');
   const [filters, setFilters] = useState({
@@ -351,10 +419,21 @@ const ShootingLocationPage = ({ route }) => {
     }));
   };
 
+  const isApplyDisabled =
+    filters.sortBy === "rating"
+      ? !filters.order
+      : !filters.sortBy ||
+      !filters.propertyType ||
+      !filters.priceType ||
+      !filters.order;
+
   const fetchProperties = useCallback(async () => {
+    if (!selectedIndIds) return;
     try {
       setLoading(true);
+
       const userId = await getUserId();
+
       const data = await shootingLocationServices.getPropertiesByIndustry({
         industryId: selectedIndIds,
         userId,
@@ -367,32 +446,18 @@ const ShootingLocationPage = ({ route }) => {
     } finally {
       setLoading(false);
     }
-  }, [selectedIndIds, startDate, endDate]);
-
-  const isApplyDisabled =
-    filters.sortBy === "rating"
-      ? !filters.order
-      : !filters.sortBy ||
-      !filters.propertyType ||
-      !filters.priceType ||
-      !filters.order;
-
-  useEffect(() => {
-    if (!selectedIndIds) return;
-    fetchProperties();
-  }, [selectedIndIds, fetchProperties]);
+  }, [selectedIndIds, endDate, startDate]);
 
   useFocusEffect(
     useCallback(() => {
-      if (!selectedIndIds) return;
       fetchProperties();
-    }, [selectedIndIds, fetchProperties])
+    }, [fetchProperties])
   );
-
 
   const applyFilters = async () => {
     try {
       setLoading(true);
+
       const params = {
         sortBy: filters.sortBy,
         order: filters.order,
@@ -432,7 +497,7 @@ const ShootingLocationPage = ({ route }) => {
     };
 
     startAnimation();
-  });
+  }, [colorAnimation]);
 
   const color = colorAnimation.interpolate({
     inputRange: [0, 1],
@@ -456,13 +521,12 @@ const ShootingLocationPage = ({ route }) => {
     } finally {
       setLikingId(null);
     }
-  }, [likingId, fetchProperties]); // ✅ Add dependencies
-
-  const handleSearch = () => {
+  }, [likingId, fetchProperties]);
+  const handleSearch = useCallback(() => {
     fetchProperties();
-  };
+  }, [fetchProperties]);
 
-  const onDayPress = (day) => {
+  const onDayPress = useCallback((day) => {
     const dateString = day.dateString;
 
     // First date selection
@@ -497,7 +561,7 @@ const ShootingLocationPage = ({ route }) => {
 
     setMarkedDates(range);
     setEndDate(dateString);
-  };
+  }, [startDate, endDate]);
 
   const formatDate = (date) => {
     const d = new Date(date);
@@ -506,22 +570,6 @@ const ShootingLocationPage = ({ route }) => {
       .padStart(2, '0')}/${d.getFullYear()}`;
   };
 
-
-
-  // const renderItem = useCallback(
-  //   ({ item }) => (
-  //     <LocationCard
-  //       item={item}
-  //       onToggleFav={handleToggleFav}  
-  //       likingId={likingId}
-  //       industryId={selectedIndIds}
-  //     />
-  //   ),
-  //   [handleToggleFav, likingId, selectedIndIds] 
-  // );
-
-
-  // const keyExtractor = useCallback((item) => item.id.toString(), []);
 
   const headerComponent = useMemo(
     () => (
@@ -558,7 +606,7 @@ const ShootingLocationPage = ({ route }) => {
         </View>
       </View>
     ),
-    [navigation, color]
+    [color, navigation]
   );
 
   const mappedProperties = useMemo(
@@ -580,11 +628,11 @@ const ShootingLocationPage = ({ route }) => {
     });
   }, [mappedProperties, query, locationTypeFilter]);
 
-  const searchSection = () => {
-    return (
+  const searchSection = useMemo(
+    () => (
       <>
         <View style={styles.searchBox}>
-          <MaterialIcons name="search" size={20} color="#0077c8" />
+          <FontAwesome name="search" size={20} color="#0077c8" />
           <TextInput
             placeholder="Search by Property Name"
             placeholderTextColor="#9b9b9b"
@@ -592,9 +640,7 @@ const ShootingLocationPage = ({ route }) => {
             value={query}
             onChangeText={setQuery}
           />
-          <TouchableOpacity
-          // onPress={() => setShowFilterModal(true)}
-          >
+          <TouchableOpacity onPress={() => setShowFilterModal(true)}>
             <Ionicons name="funnel-outline" size={20} color="#00a2e8" />
           </TouchableOpacity>
         </View>
@@ -609,10 +655,10 @@ const ShootingLocationPage = ({ route }) => {
             activeOpacity={0.7}
           >
             <View pointerEvents="none">
-              {/* <FastImage
-                source={require('../../Assets/Userprofile_And_Fonts/update/BookingNew.png')}
+              <FastImage
+                source={Images.BookingNew}
                 style={styles.icon}
-              /> */}
+              />
             </View>
 
             <Text style={styles.dateText}>{selectedDates}</Text>
@@ -628,7 +674,7 @@ const ShootingLocationPage = ({ route }) => {
           transparent
           animationType="slide"
           onRequestClose={() => setShowCalendar(false)}
-          style={styles.modalShow}
+          style={styles.modal}
         >
           {/* Backdrop */}
           <TouchableWithoutFeedback onPress={() => setShowCalendar(false)}>
@@ -720,10 +766,9 @@ const ShootingLocationPage = ({ route }) => {
 
         </View>
       </>
-    )
-
-  }
-
+    ),
+    [query, selectedDates, industryName, showCalendar, startDate, endDate, handleSearch, onDayPress, markedDates, locationTypeFilter]
+  );
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -731,29 +776,25 @@ const ShootingLocationPage = ({ route }) => {
         {headerComponent}
         {searchSection}
         <FilterModal
-          // showFilterModal={showFilterModal}
+          visible={showFilterModal}
           filters={filters}
+          setFilters={setFilters}
+          onCancel={() => setShowFilterModal(false)}
+          onApply={() => {
+            applyFilters();
+            setShowFilterModal(false);
+          }}
+          isApplyDisabled={isApplyDisabled}
           selectSortBy={selectSortBy}
           selectPropertyType={selectPropertyType}
           selectPriceType={selectPriceType}
-          setFilters={setFilters}
-          applyFilters={applyFilters}
-          isApplyDisabled={isApplyDisabled}
         />
 
 
-        {filteredProperties.length === 0 ? (
-          <View style={styles.shootingLocationDiv}>
-            <Text style={styles.shootingLocationText}>
-              No shooting locations found
-            </Text>
-            <Text style={styles.shootingLocationText2}>
-              Try adjusting your search or filters
-            </Text>
-          </View>
+        {!loading && filteredProperties.length === 0 ? (
+          <EmptyState />
         ) : (
-          // Your existing MasonryFlashList stays exactly the same
-          <MasonryFlashList
+          <MasonryList
             data={filteredProperties}
             keyExtractor={(item) => item.id.toString()}
             numColumns={2}
@@ -767,7 +808,6 @@ const ShootingLocationPage = ({ route }) => {
             )}
           />
         )}
-
       </View>
     </SafeAreaView>
   );
@@ -775,4 +815,11 @@ const ShootingLocationPage = ({ route }) => {
 
 export default ShootingLocationPage;
 
-
+const styles = StyleSheet.create({
+  modal: {
+    position: 'absolute'
+  },
+  likeIcon: {
+    opacity: 0.5
+  }
+})

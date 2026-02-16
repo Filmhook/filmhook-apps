@@ -46,6 +46,7 @@ const SingleSelectList_outdoor = () => {
               onPress={() => setSelectedOption(option)}
               style={[
                 styles.optionCard,
+                { backgroundColor },
                 selectedOption?.id === option.id && styles.optionCardVisible
               ]}
             >
@@ -89,7 +90,6 @@ const styles = StyleSheet.create({
     fontStyle: "normal",
     fontWeight: "bold",
     fontSize: 18,
-    color: 'black'
   },
   optionName2: {
     fontStyle: "normal",

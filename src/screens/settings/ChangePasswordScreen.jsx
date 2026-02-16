@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Alert, Image, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
@@ -8,9 +8,9 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import { Text, TouchableOpacity, View } from '../../components/themed';
+import { Text, TouchableOpacity, View, TextInput } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-import { TextInput } from 'react-native-paper';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 
 const ChangePasswordScreen = () => {
@@ -18,6 +18,7 @@ const ChangePasswordScreen = () => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const { backgroundColor, color } = useContext(ThemeContext);
 
   const handleChangePassword = async () => {
     try {
@@ -67,14 +68,13 @@ const ChangePasswordScreen = () => {
 
             <TextInput
               mode="outlined"
-              label="Current Password"
+              placeholder="Current Password"
               activeOutlineColor="gray"
               placeholderTextColor="gray"
               value={currentPassword}
               onChangeText={text => setCurrentPassword(text)}
-              style={styles.input}
               autoCapitalize="none"
-              theme={{ colors: { outline: 'transparent' } }}
+              style={[styles.input, { backgroundColor }]}
             />
           </View>
 
@@ -89,35 +89,35 @@ const ChangePasswordScreen = () => {
 
             <TextInput
               mode="outlined"
-              label="New Password"
+              placeholder="New Password"
               activeOutlineColor="gray"
               placeholderTextColor="gray"
               value={newPassword}
               onChangeText={text => setNewPassword(text)}
-              style={styles.input}
+              style={[styles.input, { backgroundColor }]}
               autoCapitalize="none"
               theme={{ colors: { outline: 'transparent' } }}
             />
           </View>
           <View style={styles.boxContent}>
-            {/* <TextInput
-              style={styles.input}
-              placeholder="Confirm Password"
-              placeholderTextColor="black"
-              value={confirmPassword}
-              onChangeText={text => setConfirmPassword(text)}
-            /> */}
 
             <TextInput
               mode="outlined"
-              label="Confirm Password"
+              placeholder="Confirm Password"
               activeOutlineColor="gray"
               placeholderTextColor="gray"
               value={confirmPassword}
               onChangeText={text => setConfirmPassword(text)}
-              style={styles.input}
+              style={[styles.input, { backgroundColor }]}
               autoCapitalize="none"
-              theme={{ colors: { outline: 'transparent' } }}
+              theme={{
+                colors: {
+                  outline: 'transparent',
+                  onSurfaceVariant: 'white',
+                  placeholder: color,
+                  primary: 'gray',
+                }
+              }}
             />
           </View>
 
@@ -162,11 +162,10 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(1.7),
     fontWeight: '500',
     fontFamily: 'Quicksand-Medium',
-    color: 'black',
     paddingHorizontal: 12,
     borderRadius: 20,
     justifyContent: 'center',
-    outlineStyle: { borderRadius: 8 },
+    // outlineStyle: { borderRadius: 8 },
   },
   formContainer: {
     width: '100%',

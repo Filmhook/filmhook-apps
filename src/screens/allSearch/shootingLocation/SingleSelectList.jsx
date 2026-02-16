@@ -57,10 +57,6 @@ const SingleSelectList = () => {
   }, [currentStep]);
 
 
-  // const handleStepPress = (index) => {
-  //   dispatch(setStep(index));
-  // };
-
 
   return (
     <View style={[styles.wrapper, backgroundColor]}>
@@ -76,6 +72,7 @@ const SingleSelectList = () => {
               onPress={() => setSelectedOption(option)}
               style={[
                 styles.optionCard,
+                { backgroundColor },
                 selectedOption?.id === option.id && styles.optionCardVisible
               ]}
             >
@@ -131,8 +128,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 3,
-    elevation: 3,
-    backgroundColor: '#fff',
+    elevation: 2,
   },
   optionCardVisible: {
     flexDirection: 'row',
@@ -152,7 +148,7 @@ const styles = StyleSheet.create({
     fontStyle: "normal",
     fontWeight: "bold",
     fontSize: 18,
-    color: 'black'
+    // color: 'black'
   },
   optionName2: {
     fontStyle: "normal",

@@ -94,8 +94,6 @@ const ShootingLocationPostNew = () => {
 };
 
 
-
-
   return (
     <View style={[styles.container, { backgroundColor }]}>
 

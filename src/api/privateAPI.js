@@ -1,10 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { Alert } from 'react-native';
 
 const privateAPI = axios.create({
   baseURL: 'https://filmhookapps.com',
 });
+
 
 // REQUEST INTERCEPTOR
 privateAPI.interceptors.request.use(async config => {

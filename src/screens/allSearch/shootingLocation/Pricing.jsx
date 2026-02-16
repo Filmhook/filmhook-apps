@@ -757,7 +757,7 @@ const Pricing = ({ navigation }) => {
                   { label: "45%", value: 45 },
                   { label: "50%", value: 50 },
                 ]}
-                style={pickerSelectStylesfordiscount}
+                style={[pickerSelectStylesfordiscount, { color: 'white' }]}
                 useNativeAndroidPickerStyle={false}
               />
             </View>
@@ -1463,7 +1463,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 12,
     width: '100%',
-    // backgroundColor: '#eee',
+    backgroundColor: 'transparent',
     textAlignVertical: 'top',
   },
   removeBtn: {
@@ -1474,7 +1474,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 12,
     width: '85%',
-    // backgroundColor: '#eee',
+    backgroundColor: 'transparent',
     textAlignVertical: 'top',
   },
 
@@ -1482,7 +1482,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 12,
     width: '50%',
-    // backgroundColor: '#eee',
+    backgroundColor: 'transparent',
     textAlignVertical: 'top',
   },
 
@@ -1632,9 +1632,7 @@ const pickerSelectStylesfordiscount = {
     borderWidth: 1,
     borderColor: "#555",
     borderRadius: 6,
-    // color: "#000",
     fontWeight: "700",
-    // backgroundColor: "#fff",
     width: 80,
   },
   inputAndroid: {
@@ -1644,9 +1642,7 @@ const pickerSelectStylesfordiscount = {
     borderWidth: 1.5,
     borderColor: "#00A2E8",
     borderRadius: 6,
-    // color: "#000",
     fontWeight: "700",
-    // backgroundColor: "#fff",
     width: 80,
   },
 

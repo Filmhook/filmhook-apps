@@ -116,7 +116,13 @@ const ShootingLocationUserId = () => {
           id: item.id,
           propertyName: item.propertyName,
           location: item.location,
-          imageUrl: item.imageUrls?.[0] || null,
+          imageUrl: item.imageUrls?.[0]?.filePath ||
+            item.images?.[0]?.filePath ||
+            item.imageUrl ||
+            item.image ||
+            item.propertyImage ||
+            item.highQualityPhotos?.[0] ||
+            '',
           rating: item.averageRating || 0,
           priceCustomerPay: item.priceCustomerPay || 0,
           type: item.type?.name || 'N/A',
@@ -254,25 +260,40 @@ const ShootingLocationUserId = () => {
       ]
     );
   };
-  const renderCard = (item) => {
 
+
+  const renderCard = (item) => {
     const isOutdoor = item.type === 'Outdoor Shooting Location';
+
+    console.log('Image URL:', item.imageUrl);
+
+    // ✅ Add safety checks
+    if (!item || !item.id) {
+      console.warn('Invalid item data:', item);
+      return null;
+    }
 
     return (
       <TouchableOpacity
         activeOpacity={0.6}
         style={[styles.card, { backgroundColor }]}
-        onPress={() =>
-          navigation.navigate('ShootingLocationUseridCardFullView', { locationDetails: item })
-        }
+        onPress={() => {
+          try {
+            navigation.navigate('ShootingLocationUseridCardFullView', {
+              locationDetails: item
+            });
+          } catch (error) {
+            console.error('Navigation error:', error);
+            Alert.alert('Error', 'Unable to open location details');
+          }
+        }}
       >
         <FastImage
-          source={{ uri: item.imageUrl }}
+          source={{ uri: item.imageUrl || '' }}
           style={styles.image}
           resizeMode={FastImage.resizeMode.cover}
         />
 
-        {/* ❤️ Like Icon */}
         <TouchableOpacity onPress={() => handleLike(item.id)} style={styles.heartIcon}>
           <Ionicons
             name={likedItems[item.id] ? 'heart' : 'heart-outline'}
@@ -298,22 +319,25 @@ const ShootingLocationUserId = () => {
         </View>
 
         <View style={styles.cardBody}>
-          <Text style={styles.type}>{item.type}</Text>
+          <Text style={styles.type}>{item.type || 'N/A'}</Text>
           <View style={styles.ratingContainer}>
             <FontAwesome name="star" size={14} color="#FFC107" />
-            <Text style={[styles.rating, { color: textColor }]}>/10</Text>
+            <Text style={[styles.rating, { color: textColor }]}>
+              {item.rating || 0}/10
+            </Text>
           </View>
         </View>
 
-        <Text style={[styles.name, { color: textColor }]}>
-          {isOutdoor ? item.typeLocation : item.propertyName}
+        {/* ✅ Fix: Use propertyName for both types */}
+        <Text style={[styles.name, { color: textColor }]} numberOfLines={1}>
+          {item.propertyName || 'Unknown Location'}
         </Text>
 
-        <Text style={[styles.location, { color: textColor }]}>
-          📍 {item.location.charAt(0).toUpperCase() + item.location.slice(1)}
+        <Text style={[styles.location, { color: textColor }]} numberOfLines={1}>
+          📍 {item.location ? item.location.charAt(0).toUpperCase() + item.location.slice(1) : 'Unknown'}
         </Text>
 
-        {!isOutdoor && (
+        {!isOutdoor && item.priceCustomerPay > 0 && (
           <Text style={styles.price}>
             ₹{item.priceCustomerPay}
           </Text>
@@ -345,9 +369,6 @@ const ShootingLocationUserId = () => {
                 {/* Industry Header */}
                 <View style={styles.headerRow}>
                   <Text style={[styles.sectionTitle, { color: textColor }]}>{industryName}</Text>
-                  <TouchableOpacity>
-                    <Text style={styles.seeAll}>See All</Text>
-                  </TouchableOpacity>
                 </View>
 
                 {/* Indoor Section */}
@@ -392,14 +413,6 @@ const ShootingLocationUserId = () => {
   );
 };
 
-
-// const ShootingLocationUserId = ({ }) => {
-//   return (
-//     <>
-//       <Text style={{ color: 'black' }}>Hello</Text>
-//     </>
-//   );
-// };
 
 const ShootingLocationUserIdFullView = ({ route }) => {
   const { industryName, props = [] } = route.params;
@@ -529,11 +542,6 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     paddingLeft: responsiveWidth(2),
     color: '#333',
-  },
-  seeAll: {
-    fontSize: responsiveFontSize(2),
-    color: '#4A80F0',
-    paddingRight: responsiveWidth(2),
   },
   propertyBox: {
     alignItems: 'center',

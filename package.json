@@ -79,6 +79,7 @@
     "react-native-linear-gradient": "^2.8.3",
     "react-native-localize": "^3.6.0",
     "react-native-maps": "^1.26.18",
+    "react-native-masonry-list": "^2.16.2",
     "react-native-material-menu": "^2.0.0",
     "react-native-modal": "^14.0.0-rc.1",
     "react-native-modal-datetime-picker": "^18.0.0",

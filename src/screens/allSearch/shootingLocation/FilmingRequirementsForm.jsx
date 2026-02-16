@@ -503,7 +503,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
 
     if (insuranceError) {
       newErrors.insurance = true;
-    }   
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -1383,9 +1383,11 @@ const FilmingRequirementsForm = ({ navigation }) => {
             markedDates={markedDates}
             markingType={"period"}
             minDate={new Date().toISOString().split("T")[0]}
-            style={styles.calendar}
+            style={[styles.calendar, { backgroundColor, color }]}
             theme={{
               textMonthFontSize: 20,
+              backgroundColor: 'transparent',
+              calendarBackground: backgroundColor,
               arrowColor: "#00a2e8",
               textDisabledColor: "#d3d3d3",
             }}
