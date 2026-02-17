@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: '64%',
+    width: '65%',
     height: responsiveHeight(5),
     borderRadius: responsiveWidth(3),
     paddingHorizontal: responsiveWidth(1),

@@ -58,8 +58,7 @@ const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId }) =>
       style={styles.card}
       onPress={() =>
         navigation.navigate("ShootingLocationDetail", {
-          property: item.id,
-          industryId,
+          property: item.__raw,
         })
       }
       activeOpacity={0.8}
@@ -74,7 +73,7 @@ const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId }) =>
         </View>
         <TouchableOpacity
           disabled={likingId === item.id}
-          style={[styles.favBtn, likingId === item.id && { opacity: 0.5 }]}
+          style={[styles.favBtn, likingId === item.id && styles.favBtn2]}
           onPress={() => onToggleFav(item.id)}
         >
           <Ionicons
@@ -784,7 +783,7 @@ const ShootingLocationPage = ({ route }) => {
                 <TouchableOpacity
                   style={[
                     styles.applyBtn,
-                    isApplyDisabled && { opacity: 0.5 }
+                    isApplyDisabled && styles.favBtn2
                   ]}
                   disabled={isApplyDisabled}
                   onPress={() => {

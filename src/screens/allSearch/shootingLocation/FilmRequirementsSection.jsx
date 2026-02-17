@@ -82,7 +82,7 @@ export default function FilmRequirementsSection({ property }) {
   return (
     <CardSection title="Film Requirements">
       {requirements.map((item, index) => (
-        <View key={item.label}>
+        <View key={item.label} style={styles.mainContainer}>
           <View style={styles.requirementRow}>
             <View style={styles.requirementTextWrap}>
               <Text style={styles.requirementTitle}>{item.label}</Text>

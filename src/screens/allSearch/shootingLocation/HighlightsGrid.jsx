@@ -3,6 +3,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import CardSection from "./CardSection";
 import styles from "./ShootingLocationStyles";
 import { Text, View } from "../../../components/themed";
+import MaterialIcons from "@react-native-vector-icons/material-icons";
 
 
 const hasValue = (value) => {

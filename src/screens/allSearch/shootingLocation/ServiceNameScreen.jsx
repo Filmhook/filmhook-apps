@@ -4,7 +4,6 @@ import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Alert, Dimensions, FlatList, Image, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet } from 'react-native';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import RNFS from "react-native-fs";
-import { PERMISSIONS } from 'react-native-permissions';
 import RNPickerSelect from 'react-native-picker-select';
 import { responsiveHeight } from 'react-native-responsive-dimensions';
 import Toast from 'react-native-toast-message';
@@ -385,16 +384,18 @@ const ServiceNameScreen = () => {
   const flatListRef = useRef();
   const currentStep = useSelector((state) => state.step.currentStep);
 
-  const onChangeCitizenship = (val) => {
-    setCitizenship(val);
-    setValidationErrors(prev => ({ ...prev, citizenship: undefined }));
-  };
-  useFocusEffect(
-    useCallback(() => {
-      dispatch(setStep(0));
+  // const onChangeCitizenship = (val) => {
+  //   setCitizenship(val);
+  //   setValidationErrors(prev => ({ ...prev, citizenship: undefined }));
+  // };
 
-    }, [dispatch])
-  );
+
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     dispatch(setStep(0));
+
+  //   }, [dispatch])
+  // );
 
 
   useEffect(() => {
@@ -611,20 +612,18 @@ const ServiceNameScreen = () => {
     return patterns.some(pattern => pattern.test(trimmedUrl));
   };
 
-  const MAX_IMAGE_SIZE_BYTES = 20 * 1024 * 1024;
-  const MAX_VIDEO_SIZE_BYTES = 100 * 1024 * 1024;
   const [media, setMedia] = useState([]);
 
-  const getPhotoPermission = () => {
-    if (Platform.OS === 'ios') {
-      return PERMISSIONS.IOS.PHOTO_LIBRARY;
-    }
-    if (Platform.Version >= 33) {
-      return PERMISSIONS.ANDROID.READ_MEDIA_IMAGES;
-    }
+  // const getPhotoPermission = () => {
+  //   if (Platform.OS === 'ios') {
+  //     return PERMISSIONS.IOS.PHOTO_LIBRARY;
+  //   }
+  //   if (Platform.Version >= 33) {
+  //     return PERMISSIONS.ANDROID.READ_MEDIA_IMAGES;
+  //   }
 
-    return PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
-  };
+  //   return PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
+  // };
 
   const selectFromGallery = useCallback(async () => {
     const hasPermission = await requestGalleryPermissions();
@@ -789,7 +788,7 @@ const ServiceNameScreen = () => {
             outlineColor={validationErrors.propertyName ? "red" : "gray"}
             style={styles.textinputstyle}
           />
-          <Text style={{ fontSize: 12, bottom: responsiveHeight(1) }}>For Example: "XYZ Shooting House"</Text>
+          <Text style={styles.exampleText}>For Example: "XYZ Shooting House"</Text>
           <Text style={[styles.label, { color }]}>List the full address of your property? *</Text>
           <TextInput
             mode="outlined"
@@ -803,7 +802,7 @@ const ServiceNameScreen = () => {
             outlineColor={validationErrors.propertyAddress ? "red" : "gray"}
             style={styles.textinputstyle}
           />
-          <Text style={{ fontSize: 12, bottom: responsiveHeight(1) }}>For Example: "Chennai, Tamil Nadu, India"</Text>
+          <Text style={styles.exampleText}>For Example: "Chennai, Tamil Nadu, India"</Text>
           <Text style={[styles.label, { color }]}>Google Map link *</Text>
           <TextInput
             mode="outlined"
@@ -825,7 +824,7 @@ const ServiceNameScreen = () => {
             style={styles.textinputstyle}
           />
           {validationErrors.map && (
-            <Text style={{ color: "red", fontSize: 12, marginTop: 5 }}>
+            <Text style={styles.maptext}>
               Please enter a valid Google Maps link (e.g., https://maps.app.goo.gl/abc123 or maps.google.com/...)
             </Text>
           )}
@@ -842,7 +841,7 @@ const ServiceNameScreen = () => {
               styles.textinputstyle,
             ]}
           />
-          <Text style={{ fontSize: 12, bottom: responsiveHeight(1) }}>For Example: "Kollywood"</Text>
+          <Text style={styles.exampleText} >For Example: "Kollywood"</Text>
           {filteredList.length > 0 && (
             <FlatList
               data={filteredList}
@@ -875,7 +874,7 @@ const ServiceNameScreen = () => {
             <View
               style={[
                 styles.uploadContainer,
-                validationErrors.frontDoc && { borderColor: 'red' },
+                validationErrors.frontDoc && styles.redBoder,
               ]}
             >
               {frontDoc ? (
@@ -923,7 +922,7 @@ const ServiceNameScreen = () => {
             <View
               style={[
                 styles.uploadContainer,
-                validationErrors.backDoc && { borderColor: 'red' },
+                validationErrors.backDoc && styles.redBoder,
               ]}
             >
               {backDoc ? (
@@ -989,7 +988,7 @@ const ServiceNameScreen = () => {
           <View style={[
             styles.input,
             { borderColor },
-            validationErrors.citizenship && { borderColor: 'red', borderWidth: 1 },
+            validationErrors.citizenship && styles.redBoder,
           ]}>
             <RNPickerSelect
               style={[pickerSelectStyles, { borderColor }]}
@@ -1022,7 +1021,7 @@ const ServiceNameScreen = () => {
               {dob ? dob.toLocaleDateString() : "Select Date"}
             </Text>
 
-            <Image source={Images.BookingNew} style={{ width: 22, height: 22, resizeMode: "contain" }} />
+            <Image source={Images.BookingNew} style={styles.bookingImg} />
 
           </Pressable>
 
@@ -1036,11 +1035,11 @@ const ServiceNameScreen = () => {
               maximumDate={new Date()}
             />
           )}
-          <Text style={{ fontSize: 12, bottom: responsiveHeight(1) }}>For Example: "MM/DD/YYYY"</Text>
+          <Text style={styles.exampleText} >For Example: "MM/DD/YYYY"</Text>
 
 
 
-          <Text style={[styles.label1, validationErrors.media && { color: "red" }]}>Photo & Video References</Text>
+          <Text style={[styles.label1, validationErrors.media && styles.redText]}>Photo & Video References</Text>
           <Text type="info" style={[styles.subtext, { color }]}>
             High-quality photo and videos help showcase the property's best feature. Capture clear day and night views,indoor and ooutdoor shots, and  use degree tours or drone footage for a better experience
           </Text>
@@ -1067,13 +1066,13 @@ const ServiceNameScreen = () => {
 
             {media.length > 0 && media.length < 5 && (
               <TouchableOpacity style={styles.addMoreBox} onPress={selectFromGallery}>
-                <Image source={Images.gallary_new_icon} style={{ width: 40, height: 40 }} />
+                <Image source={Images.gallary_new_icon} style={styles.galleryImg} />
               </TouchableOpacity>
             )}
 
           </View>
           {validationErrors.media && (
-            <Text style={{ color: "red", marginTop: 5 }}>
+            <Text style={styles.redText}>
               At least 5 images and 2 videos are required.
             </Text>
           )}
@@ -1180,6 +1179,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     borderWidth: 1,
   },
+
+  bookingImg: {
+    width: 22, height: 22, resizeMode: "contain"
+  },
   errorCalender: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1223,6 +1226,9 @@ const styles = StyleSheet.create({
   label: {
     marginTop: 12,
     fontWeight: 'bold',
+  },
+  exampleText: {
+    fontSize: 12, bottom: responsiveHeight(1)
   },
   label1: {
     marginTop: 12,
@@ -1328,6 +1334,11 @@ const styles = StyleSheet.create({
     padding: 10,
     position: "relative",
     backgroundColor: "white",  // optional: makes preview look clean
+  },
+
+  redBoder: {
+    borderColor: 'red',
+    borderWidth: 1
   },
 
   // vertical layout (centered)
@@ -1468,6 +1479,14 @@ const styles = StyleSheet.create({
     alignSelf: "center"
   },
 
+  galleryImg: {
+    width: 40, height: 40
+  },
+
+  redText: {
+    color: "red", marginTop: 5
+  },
+
   infoBox: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -1517,6 +1536,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     width: '100%',
     backgroundColor: 'transparent'
+  },
+  maptext: {
+    color: "red", fontSize: 12, marginTop: 5
   }
 
 });

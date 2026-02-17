@@ -166,7 +166,6 @@ export default StyleSheet.create({
 
     addressText: {
         flex: 1,
-        color: "#444",
         fontSize: 13,
     },
 
@@ -244,12 +243,13 @@ export default StyleSheet.create({
         padding: 14,
         borderBottomLeftRadius: 12,
         borderBottomRightRadius: 12,
-        backgroundColor: 'transparent',
+        backgroundColor: 'white',
     },
 
     highlightGrid: {
         flexDirection: "row",
         flexWrap: "wrap",
+        backgroundColor: 'white',
         justifyContent: "space-between",
     },
 
@@ -258,27 +258,32 @@ export default StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         paddingVertical: 6,
+        backgroundColor: 'white'
     },
 
     highlightText: {
         marginLeft: 8,
         fontSize: 13,
-        fontWeight: "600"
+        fontWeight: "600",
+        color: 'black'
     },
     serviceRow: {
         paddingVertical: 4,
         justifyContent: "flex-start",
+        backgroundColor: 'white'
     },
 
     serviceLabel: {
         fontSize: 14,
         fontWeight: "700",
+        color: 'black'
     },
 
     serviceValue: {
         fontSize: 13,
         marginTop: 4,
         lineHeight: 18,
+        color: 'black'
     },
 
     serviceDivider: {
@@ -286,14 +291,19 @@ export default StyleSheet.create({
         backgroundColor: "#e9e9e9",
         marginTop: 12,
     },
+    mainContainer: {
+        backgroundColor: 'white'
+    },
     requirementRow: {
         flexDirection: "row",
         alignItems: "center",
         paddingVertical: 8,
+        backgroundColor: 'white'
     },
 
     requirementTextWrap: {
         flex: 1,
+        backgroundColor: 'white'
     },
 
     requirementDocIcon: {
@@ -302,12 +312,14 @@ export default StyleSheet.create({
 
     requirementTitle: {
         fontSize: 14,
+        color: 'black',
         fontWeight: "700",
     },
 
     requirementDescription: {
         fontSize: 13,
         marginTop: 4,
+        color: 'black',
         lineHeight: 18,
     },
 
@@ -354,7 +366,7 @@ export default StyleSheet.create({
     /* 🔵 PRICING SECTION  */
     pricingToggleWrapper: {
         flexDirection: "row",
-
+        backgroundColor: 'white',
         justifyContent: "space-between",
         marginBottom: 16,
     },
@@ -380,7 +392,7 @@ export default StyleSheet.create({
         flexDirection: "row",
         justifyContent: "space-between",
         paddingVertical: 10,
-         backgroundColor: 'transparent',
+        backgroundColor: 'transparent',
         borderBottomWidth: 1,
         borderColor: "#ccc",
     },
@@ -842,7 +854,7 @@ export default StyleSheet.create({
         shadowOffset: { width: 0, height: 4 },
         shadowRadius: 6,
         elevation: 6,
-        marginBottom: 80
+        position: 'relative'
     },
     reviewHeader: {
         backgroundColor: "#00A8FF",
@@ -874,6 +886,7 @@ export default StyleSheet.create({
     /* REVIEW ROW */
     reviewRow: {
         padding: 10,
+        backgroundColor: 'white',
     },
 
     reviewAvatar: {
@@ -885,11 +898,13 @@ export default StyleSheet.create({
     reviewRight: {
         flex: 1,
         position: "relative",
+        backgroundColor: 'white'
     },
 
     reviewImagesRow: {
         flexDirection: "row",
         gap: 6,
+        backgroundColor: 'white'
     },
 
     reviewImage: {
@@ -908,31 +923,31 @@ export default StyleSheet.create({
     },
 
     extraImagesText: {
-        color: "#fff",
         fontSize: 18,
         fontWeight: "700",
+        color: 'black'
     },
 
     reviewName: {
         fontSize: 12,
         fontWeight: "700",
-        color: "#000",
         marginBottom: 6,
         textAlign: "center",
+        color: 'black'
     },
 
 
     starRow: {
         flexDirection: "row",
         alignItems: "center",
-
+        backgroundColor: 'white'
     },
 
     reviewText: {
         marginLeft: 6,
         fontSize: 13,
-        color: "#444",
         flex: 1,
+        color: 'black',
         lineHeight: 18,
     },
 
@@ -941,6 +956,7 @@ export default StyleSheet.create({
         alignItems: "center",
         marginTop: 8,
         overflow: "visible",
+        backgroundColor: 'white'
     },
 
     replyText: {
@@ -981,7 +997,13 @@ export default StyleSheet.create({
         paddingVertical: 8,
         paddingHorizontal: 12,
         fontSize: 14,
-        color: "#333",
+        color: 'black'
+    },
+    popupItem1: {
+        paddingVertical: 8,
+        paddingHorizontal: 12,
+        fontSize: 14,
+        color: "red"
     },
     replyInputContainer: {
         marginTop: 10,
@@ -1026,6 +1048,9 @@ export default StyleSheet.create({
         alignItems: "center",
         marginBottom: 4,
     },
+    ownerSection: {
+        flexDirection: "row", alignItems: "center", gap: 6
+    },
     ownerReplyName: {
         fontSize: 13,
         fontWeight: "700",
@@ -1056,13 +1081,12 @@ export default StyleSheet.create({
     reviewTitleRow: {
         flexDirection: "row",
         justifyContent: "flex-end",
-        alignItems: "center"
-
+        alignItems: "center",
+        backgroundColor: 'white'
     },
 
     reviewTime: {
         fontSize: 12,
-        color: "#777",
     },
     likeBtn: {
         flexDirection: "row",
@@ -1073,33 +1097,36 @@ export default StyleSheet.create({
 
     likeCount: {
         fontSize: 13,
-        color: "#555",
         fontWeight: "600",
         marginBottom: 2,
-        paddingLeft: 3
+        paddingLeft: 3,
+        color: 'black'
     },
     profileContainer: {
         flexDirection: "row",
         alignItems: "flex-start",
         marginBottom: 8,
+        backgroundColor: 'white',
     },
     profileLeft: {
         width: 70,
         alignItems: "center",
         marginRight: 10,
+        backgroundColor: 'white'
     },
     profileRight: {
         flex: 1,
         flexDirection: "row",
         alignItems: "center",
+        backgroundColor: 'white'
     },
     modalOverlay: {
-        position: "absolute",
+        // position: "absolute",
         top: 0,
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: "rgba(0,0,0,0.6)",
+        backgroundColor: "transparent",
         justifyContent: "center",
         alignItems: "center",
         zIndex: 9999,
@@ -1107,9 +1134,10 @@ export default StyleSheet.create({
 
     reviewModal: {
         width: "90%",
-        backgroundColor: "#1c1c1c",
+        // backgroundColor: "#1c1c1c",
         borderRadius: 16,
         padding: 16,
+
     },
 
     modalClose: {
@@ -1120,7 +1148,7 @@ export default StyleSheet.create({
     },
 
     modalTitle: {
-        color: "#fff",
+        // color: "#fff",
         fontSize: 18,
         fontWeight: "700",
         marginBottom: 12,
@@ -1133,7 +1161,7 @@ export default StyleSheet.create({
     },
 
     modalInput: {
-        backgroundColor: "#000",
+        // backgroundColor: "#000",
         borderRadius: 10,
         height: 100,
         padding: 12,
@@ -1166,6 +1194,14 @@ export default StyleSheet.create({
         alignItems: "center",
     },
 
+    submitBtnVisible: {
+        backgroundColor: "#00A8FF",
+        paddingVertical: 14,
+        borderRadius: 10,
+        alignItems: "center",
+        opacity: 0.7
+    },
+
     submitReviewText: {
         color: "#fff",
         fontSize: 16,
@@ -1180,7 +1216,7 @@ export default StyleSheet.create({
     previewWrapper: {
         position: "relative",
         marginRight: 10,
-        marginBottom: 6
+        marginVertical: 10
     },
 
     previewImage: {

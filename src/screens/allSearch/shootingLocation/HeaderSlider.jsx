@@ -23,7 +23,7 @@ export default function HeaderSlider({
             horizontal
             pagingEnabled
             showsHorizontalScrollIndicator={false}
-        // style={sliderStyle}
+            style={sliderStyle}
         >
             {images.map((item, index) => (
                 <View key={index} style={{ width }}>

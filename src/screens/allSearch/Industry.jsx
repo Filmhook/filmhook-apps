@@ -4,11 +4,7 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
+  StyleSheet
 } from 'react-native';
 
 import {
@@ -16,9 +12,11 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import Icon from 'react-native-vector-icons/FontAwesome';
-import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import privateAPI from '../../api/privateAPI';
+import { Images } from '../../constants/assetsImports';
 
 const India = ({ route }) => {
   const navigation = useNavigation();
@@ -81,7 +79,7 @@ const India = ({ route }) => {
             value={search}
             onChangeText={text => setSearch(text)}
           />
-          <Icon name="search" size={20} color="gray" style={styles.icon} />
+          <MaterialIcons name="search" size={20} color="gray" style={styles.icon} />
         </View>
         <View style={styles.buttonOverlay}>
           <TouchableOpacity
@@ -161,7 +159,7 @@ const IndustryList = ({ industryName, iconFilePath, stateCode, isSelected }) => 
       {isSelected && (
         <View style={styles.imageBox}>
           <Image
-            source={require('../../Assets/Login_page/greenTickmark-FilmHook.png')}
+            source={Images.greenTickmark_FilmHook}
             style={styles.checkmark}
           />
         </View>
@@ -219,7 +217,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: responsiveFontSize(2.3),
     fontWeight: 'bold',
-    color: 'black',
     left: responsiveWidth(6),
     width: responsiveWidth(55)
   },
@@ -240,7 +237,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 10,
     borderColor: '#ddd',
-    backgroundColor: '#fff',
     // iOS shadow
     shadowColor: '#aaa',
     shadowOpacity: 0.3,

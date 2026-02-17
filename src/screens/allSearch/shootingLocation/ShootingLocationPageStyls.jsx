@@ -146,7 +146,6 @@ export default StyleSheet.create({
   /* Card */
   card: {
     width: (width - 30) / 2 - 6,
-    backgroundColor: "#fff",
     borderRadius: 10,
     overflow: "hidden",
     marginBottom: 12,
@@ -185,6 +184,9 @@ export default StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     elevation: 3,
+  },
+  favBtn2: {
+    opacity: 0.5
   },
   cardBody: {
     paddingHorizontal: 10,

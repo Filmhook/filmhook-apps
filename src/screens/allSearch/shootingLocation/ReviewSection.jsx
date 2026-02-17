@@ -1,17 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import {
-    Image
+    Image,
+    TouchableWithoutFeedback
 } from "react-native";
 import { launchImageLibrary } from "react-native-image-picker";
 import Toast from "react-native-toast-message";
-import Ionicons from "@react-native-vector-icons/ionicons";
 import { Octicons } from '@react-native-vector-icons/octicons';
 import styles from "./ShootingLocationStyles";
-import FastImage from "@d11/react-native-fast-image";
-import { getUserId } from "../../../utils/utils";
-import { shootingLocationServices } from "../../../hooks/services";
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from "../../../components/themed";
-
+import FastImage from "@d11/react-native-fast-image";
+import { shootingLocationServices } from "../../../hooks/services";
+import { getUserId } from "../../../utils/utils";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import { ThemeContext } from "@react-navigation/native";
 const getTimeAgo = (dateString) => {
     if (!dateString) return "";
 
@@ -29,7 +30,6 @@ const getTimeAgo = (dateString) => {
 
     return past.toLocaleDateString();
 };
-
 export default function ReviewSection({ property }) {
     const [loggedInUserId, setLoggedInUserId] = useState(null);
     const [activeMenu, setActiveMenu] = useState(null);
@@ -42,12 +42,12 @@ export default function ReviewSection({ property }) {
     const [selectedImages, setSelectedImages] = useState([]);
     const [submitting, setSubmitting] = useState(false);
     const [reviewList, setReviewList] = useState([]);
-    const [reviewSummary, setReviewSummary] = useState(null);
+    const [, setReviewSummary] = useState(null);
     const [editingReview, setEditingReview] = useState(null);
     const [existingImages, setExistingImages] = useState([]);
     const [deletedFileIds, setDeletedFileIds] = useState([]);
+    const { color } = useContext(ThemeContext);
     const [editingReplyReviewId, setEditingReplyReviewId] = useState(null);
-
     useEffect(() => {
         const loadUser = async () => {
             const id = await getUserId();
@@ -65,6 +65,7 @@ export default function ReviewSection({ property }) {
                 loggedInUserId
             );
 
+            // FULL RESPONSE
             setReviewSummary({
                 averageRating: data.averageRating,
                 totalReviews: data.totalReviews,
@@ -75,6 +76,7 @@ export default function ReviewSection({ property }) {
                 oneStarPercentage: data.oneStarPercentage,
             });
 
+            // REVIEWS ARRAY
             setReviewList(data.reviews || []);
         } catch (error) {
             Toast.show({
@@ -82,9 +84,8 @@ export default function ReviewSection({ property }) {
                 text1: "Failed to load reviews",
             });
         }
-    }, [property?.id, loggedInUserId]); // Dependencies that fetchReviews relies on
+    }, [property?.id, loggedInUserId]); // Dependencies used inside the function
 
-    // ✅ Now you can safely include fetchReviews in the dependency array
     useEffect(() => {
         fetchReviews();
     }, [fetchReviews]);
@@ -93,10 +94,9 @@ export default function ReviewSection({ property }) {
         setActiveMenu(activeMenu === id ? null : id);
     };
 
-    const handleReplyMenu = (id) => {
-        setActiveReplyMenu(activeReplyMenu === id ? null : id);
-    };
-
+    // const handleReplyMenu = (id) => {
+    //     setActiveReplyMenu(activeReplyMenu === id ? null : id);
+    // };
     const pickImages = () => {
         if (totalImagesCount >= 5) return;
 
@@ -112,16 +112,13 @@ export default function ReviewSection({ property }) {
             }
         );
     };
-
     const removeExistingImage = (img) => {
         setExistingImages(prev => prev.filter(i => i.id !== img.id));
         setDeletedFileIds(prev => [...prev, img.id]);
     };
-
     const removeNewImage = (index) => {
         setSelectedImages(prev => prev.filter((_, i) => i !== index));
     };
-
     const submitReviewHandler = async () => {
         try {
             setSubmitting(true);
@@ -170,7 +167,6 @@ export default function ReviewSection({ property }) {
             setSubmitting(false);
         }
     };
-
     const submitOwnerReply = async (reviewId) => {
         try {
             if (!replyText.trim()) {
@@ -204,9 +200,9 @@ export default function ReviewSection({ property }) {
             });
         }
     };
-
     const handleDeleteOwnerReply = async (reviewId) => {
         try {
+
             await shootingLocationServices.deleteReviewReply({
                 reviewId,
                 ownerUserId: loggedInUserId,
@@ -218,6 +214,8 @@ export default function ReviewSection({ property }) {
             });
 
             setActiveReplyMenu(null);
+
+            // 🔥 Refresh reviews
             await fetchReviews();
 
         } catch (err) {
@@ -251,7 +249,6 @@ export default function ReviewSection({ property }) {
             });
         }
     };
-
     const handleToggleLike = async (item) => {
         try {
             await shootingLocationServices.addReviewLike({
@@ -276,34 +273,29 @@ export default function ReviewSection({ property }) {
         setRating(0);
         setReviewInput("");
         setSelectedImages([]);
-        setExistingImages([]);
-        setDeletedFileIds([]);
         setShowReviewModal(true);
     };
-
     const openEditReview = (item) => {
         setEditingReview(item);
         setRating(item.rating);
         setReviewInput(item.reviewText || "");
+
+        // IMPORTANT
         setExistingImages(item.files || []);
         setSelectedImages([]);
         setDeletedFileIds([]);
+
+        // OPEN MODAL HERE
         setShowReviewModal(true);
-        setActiveMenu(null);
     };
+
 
     const closeModal = () => {
         setShowReviewModal(false);
         setEditingReview(null);
-        setRating(0);
-        setReviewInput("");
-        setSelectedImages([]);
-        setExistingImages([]);
-        setDeletedFileIds([]);
     };
-
-    const totalImagesCount = existingImages.length + selectedImages.length;
-
+    const totalImagesCount =
+        existingImages.length + selectedImages.length;
     return (
         <View style={styles.reviewCard}>
             <View style={styles.reviewHeader}>
@@ -314,14 +306,15 @@ export default function ReviewSection({ property }) {
                     <Ionicons name="create-outline" size={16} color="#fff" />
                 </TouchableOpacity>
             </View>
-
             {reviewList.length === 0 && (
                 <Text style={styles.noReviewText}>No reviews yet</Text>
             )}
 
             {reviewList.map((item, index) => {
                 const images = item?.files?.map((f) => f.filePath) || [];
-                const isOwner = loggedInUserId !== null && loggedInUserId === property.createdBy;
+                const isOwner =
+                    loggedInUserId !== null &&
+                    loggedInUserId === property.createdBy;
                 const hasOwnerReplied = !!item.ownerReplyText;
                 const canReply = isOwner;
                 const isMyReview = loggedInUserId === item.userId;
@@ -365,48 +358,64 @@ export default function ReviewSection({ property }) {
                                                 style={styles.moreBtn}
                                                 onPress={() => handleReviewMenu(item.id)}
                                             >
-                                                <Ionicons name="ellipsis-vertical" size={18} color="#000" />
+                                                <Ionicons name="ellipsis-vertical" size={18} color={color} />
                                             </TouchableOpacity>
 
                                             {activeMenu === item.id && (
-                                                <View style={styles.popupMenu}>
-                                                    <TouchableOpacity
-                                                        onPress={() => {
-                                                            setActiveMenu(null);
-                                                            openEditReview(item);
-                                                        }}
-                                                    >
-                                                        <Text style={styles.popupItem}>Edit</Text>
-                                                    </TouchableOpacity>
 
-                                                    <TouchableOpacity
-                                                        onPress={async () => {
-                                                            setActiveMenu(null);
-                                                            await handleDeleteReview(item.id);
-                                                        }}
-                                                    >
-                                                        <Text style={[styles.popupItem, { color: "red" }]}>Delete</Text>
-                                                    </TouchableOpacity>
-                                                </View>
+                                                <>
+
+                                                    <TouchableWithoutFeedback onPress={() => setActiveMenu(null)}>
+                                                        <View style={styles.menuOverlay} />
+                                                    </TouchableWithoutFeedback>
+
+                                                    <View style={styles.popupMenu}>
+                                                        <TouchableOpacity
+                                                            onPress={() => {
+                                                                setActiveMenu(null);
+                                                                openEditReview(item);
+                                                            }}
+                                                        >
+                                                            <Text style={styles.popupItem}>Edit</Text>
+                                                        </TouchableOpacity>
+
+                                                        <TouchableOpacity
+                                                            onPress={async () => {
+                                                                setActiveMenu(null);
+                                                                await handleDeleteReview(item.id);
+                                                            }}
+                                                        >
+                                                            <Text style={styles.popupItem}>Delete</Text>
+                                                        </TouchableOpacity>
+                                                    </View>
+                                                </>
+
+
                                             )}
                                         </>
                                     )}
                                 </View>
                             </View>
 
+                            {/* RIGHT SIDE */}
                             <View style={styles.reviewRight}>
+
+
+                                {/* NAME */}
+                                {/* NAME + TIME */}
                                 <View style={styles.reviewTitleRow}>
                                     <Text style={styles.reviewTime}>
                                         {getTimeAgo(item.createdOn)}
                                     </Text>
                                 </View>
 
+                                {/* RATING + TEXT */}
                                 <View style={styles.starRow}>
                                     <Ionicons name="star" size={14} color="#f4a100" />
                                     <Text style={styles.reviewText}>{item.reviewText}</Text>
                                 </View>
-
                                 <View style={styles.likeReplyRow}>
+                                    {/* LIKE */}
                                     <TouchableOpacity
                                         style={styles.likeBtn}
                                         onPress={() => handleToggleLike(item)}
@@ -421,6 +430,7 @@ export default function ReviewSection({ property }) {
                                         </Text>
                                     </TouchableOpacity>
 
+                                    {/* REPLIED INDICATOR */}
                                     {!hasOwnerReplied && canReply && (
                                         <TouchableOpacity
                                             onPress={() =>
@@ -432,18 +442,19 @@ export default function ReviewSection({ property }) {
                                             <Text style={styles.replyText}>Reply</Text>
                                         </TouchableOpacity>
                                     )}
+
                                 </View>
 
                                 {hasOwnerReplied && (
                                     <View style={styles.ownerReplyWrapper}>
                                         <View style={styles.ownerReplyCard}>
                                             <View style={styles.ownerReplyHeader}>
-                                                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                                                <View style={styles.ownerSection}>
                                                     <Octicons name="reply" size={14} color="#000" />
                                                     <Text style={styles.ownerReplyName}>{item.ownerReplyByName}</Text>
                                                 </View>
 
-                                                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                                                <View style={styles.ownerSection}>
                                                     <Text style={styles.ownerReplyTime}>
                                                         {getTimeAgo(item.ownerReplyOn)}
                                                     </Text>
@@ -461,11 +472,10 @@ export default function ReviewSection({ property }) {
                                                     )}
                                                 </View>
                                             </View>
-
+                                            {/* TEXT */}
                                             <Text style={styles.ownerReplyText}>
                                                 {item.ownerReplyText}
                                             </Text>
-
                                             {isOwner && activeReplyMenu === item.id && (
                                                 <View style={styles.ownerReplyMenu}>
                                                     <TouchableOpacity
@@ -479,7 +489,7 @@ export default function ReviewSection({ property }) {
                                                         <Text style={styles.popupItem}>Edit Reply</Text>
                                                     </TouchableOpacity>
                                                     <TouchableOpacity onPress={() => handleDeleteOwnerReply(item.id)}>
-                                                        <Text style={[styles.popupItem, { color: "red" }]}>
+                                                        <Text style={styles.popupItem1}>
                                                             Delete Reply
                                                         </Text>
                                                     </TouchableOpacity>
@@ -488,7 +498,6 @@ export default function ReviewSection({ property }) {
                                         </View>
                                     </View>
                                 )}
-
                                 {canReply && replyBoxFor === item.id && (
                                     <View style={styles.replyInputContainer}>
                                         <TextInput
@@ -511,6 +520,11 @@ export default function ReviewSection({ property }) {
                                         </TouchableOpacity>
                                     </View>
                                 )}
+
+                                {/* TIME */}
+                                <Text style={styles.reviewLocation}>
+                                    {item.elapsedTime}
+                                </Text>
                             </View>
                         </View>
 
@@ -520,10 +534,11 @@ export default function ReviewSection({ property }) {
                     </View>
                 );
             })}
-
             {showReviewModal && (
                 <View style={styles.modalOverlay}>
                     <View style={styles.reviewModal}>
+
+                        {/* CLOSE */}
                         <TouchableOpacity
                             style={styles.modalClose}
                             onPress={closeModal}
@@ -531,10 +546,10 @@ export default function ReviewSection({ property }) {
                             <Ionicons name="close" size={22} color="#fff" />
                         </TouchableOpacity>
 
-                        <Text style={styles.modalTitle}>
-                            {editingReview ? "Edit Review" : "Write a Review"}
-                        </Text>
+                        {/* TITLE */}
+                        <Text style={styles.modalTitle}>{editingReview ? "Edit Review" : "Write a Review"}</Text>
 
+                        {/* STAR RATING */}
                         <View style={styles.ratingRow}>
                             {[1, 2, 3, 4, 5].map(num => (
                                 <TouchableOpacity key={num} onPress={() => setRating(num)}>
@@ -547,6 +562,7 @@ export default function ReviewSection({ property }) {
                             ))}
                         </View>
 
+                        {/* TEXT INPUT */}
                         <TextInput
                             multiline
                             placeholder="Write your review..."
@@ -556,6 +572,7 @@ export default function ReviewSection({ property }) {
                             style={styles.modalInput}
                         />
 
+                        {/* ADD PHOTOS */}
                         <TouchableOpacity
                             style={styles.addPhotosBtn}
                             onPress={pickImages}
@@ -566,7 +583,6 @@ export default function ReviewSection({ property }) {
                                 Add Photos ({totalImagesCount}/5)
                             </Text>
                         </TouchableOpacity>
-
                         {existingImages.length > 0 && (
                             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                                 {existingImages.map((img) => (
@@ -585,7 +601,7 @@ export default function ReviewSection({ property }) {
                                 ))}
                             </ScrollView>
                         )}
-
+                        {/* NEWLY ADDED IMAGES */}
                         {selectedImages.length > 0 && (
                             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                                 {selectedImages.map((img, index) => (
@@ -608,7 +624,7 @@ export default function ReviewSection({ property }) {
                         <TouchableOpacity
                             style={[
                                 styles.submitReviewBtn,
-                                submitting && { opacity: 0.7 }
+                                submitting && styles.submitBtnVisible
                             ]}
                             onPress={submitReviewHandler}
                             disabled={submitting}
@@ -616,14 +632,14 @@ export default function ReviewSection({ property }) {
                             {submitting ? (
                                 <Ionicons name="hourglass-outline" size={20} color="#fff" />
                             ) : (
-                                <Text style={styles.submitReviewText}>
-                                    {editingReview ? "Update Review" : "Submit Review"}
-                                </Text>
+                                <Text style={styles.submitReviewText}>{editingReview ? "Update Review" : "Submit Review"}</Text>
                             )}
                         </TouchableOpacity>
+
                     </View>
                 </View>
             )}
+
         </View>
     );
 }
