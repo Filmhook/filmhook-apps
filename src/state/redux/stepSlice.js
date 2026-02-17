@@ -18,7 +18,7 @@ const stepSlice = createSlice({
     resetStep: state => {
       state.currentStep = 0;
     },
-  },
+  }
 });
 
 export const { setStep, nextStep, resetStep } = stepSlice.actions;

@@ -1,17 +1,18 @@
 import React, { useEffect, useState, useRef, useContext } from "react";
-import { StyleSheet, Alert, FlatList, Modal } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Alert, FlatList, Modal } from "react-native";
 import { TextInput } from 'react-native-paper';
 import RNPickerSelect from "react-native-picker-select";
 import { Dimensions } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../../state/redux/stepSlice';
-import { setStep } from '../../../state/redux/stepSlice';
 import { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { ThemeContext } from "../../../theme/ThemeProvider";
-import { setEntireStepData } from '../../../state/redux/formSlice';
 import Toast from 'react-native-toast-message';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons'; import { ScrollView, Text, TouchableOpacity, View } from "../../../components/themed";
+import MaterialIcons from "@react-native-vector-icons/material-icons";
+import { nextStep, setStep } from "../../../state/redux/stepSlice";
+import { ThemeContext } from "../../../theme/ThemeProvider";
+import { setEntireStepData } from "../../../state/redux/formSlice";
+
+
 const labels = [
   "Property Information",
   "Property Overview Tab",
@@ -226,7 +227,10 @@ const DescribeServiceScreen = ({ navigation }) => {
     navigation.navigate(screens[index]);
   };
 
-  const { backgroundColor, color } = useContext(ThemeContext)
+
+
+
+  const { backgroundColor, color, borderColor } = useContext(ThemeContext)
 
   // test.js
   console.log('This should print');
@@ -345,8 +349,8 @@ const DescribeServiceScreen = ({ navigation }) => {
 
 
         {/* Crew Size */}
-        <Text style={[styles.label, { color }]}>Number of People Allowed *</Text>
-        <View style={[styles.pickerContainer, { borderColor: color }, validationErrors.crewSize && styles.error,]}>
+        <Text style={[styles.label, { color, borderColor }]}>Number of People Allowed *</Text>
+        <View style={[styles.pickerContainer, validationErrors.crewSize && styles.error,]}>
           <RNPickerSelect
             onValueChange={(value) => setCrewSize(value)}
             value={crewSize}
@@ -375,6 +379,7 @@ const DescribeServiceScreen = ({ navigation }) => {
             label="Enter total area *"
             value={totalArea}
             activeOutlineColor='#00A2E8'
+            styles={{ color: "black" }}     // border color when focused
             onChangeText={(text) => {
               const filteredText = text.replace(/[^0-9]/g, "");
               if (text !== filteredText) {
@@ -388,7 +393,7 @@ const DescribeServiceScreen = ({ navigation }) => {
 
           <View style={[
             styles.pickerWrapper,
-            { borderColor: color },
+            { borderColor },
             validationErrors.selectedUnit && styles.error,
           ]}>
             <RNPickerSelect
@@ -414,8 +419,7 @@ const DescribeServiceScreen = ({ navigation }) => {
 
         <View style={[
           styles.pickerContainer,
-          { borderColor: color },
-          validationErrors.selectedNumber && styles.validContainer,
+          validationErrors.selectedNumber && { borderColor: "red", borderWidth: 1 },
         ]}>
           <RNPickerSelect
             onValueChange={handleSelect}
@@ -443,7 +447,7 @@ const DescribeServiceScreen = ({ navigation }) => {
                 <Text style={styles.closeButtonText}>X</Text>
               </TouchableOpacity>
 
-              <Text style={styles.numberText}>
+              <Text style={{ fontSize: 16, fontWeight: "600", marginBottom: 10 }}>
                 Enter Number of Rooms
               </Text>
 
@@ -465,7 +469,7 @@ const DescribeServiceScreen = ({ navigation }) => {
                     style={styles.saveBtn}
                     onPress={handleSaveCustomValue}
                   >
-                    <Text style={styles.saveText}>Save</Text>
+                    <Text style={{ color: "white" }}>Save</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -480,7 +484,7 @@ const DescribeServiceScreen = ({ navigation }) => {
 
         {/* Pet Size */}
         <Text style={[styles.label, { color }]}>Number of Floors *</Text>
-        <View style={[styles.pickerContainer, { borderColor: color }, validationErrors.numberOfFloor && styles.error,]}>
+        <View style={[styles.pickerContainer, validationErrors.numberOfFloor && styles.error,]}>
           <RNPickerSelect
             onValueChange={(value) => setNumberOfFloor(value)}
             value={numberOfFloor}
@@ -498,7 +502,7 @@ const DescribeServiceScreen = ({ navigation }) => {
         </View>
 
         <Text style={[styles.label, { color }]}>Ceiling Height *</Text>
-        <View style={[styles.pickerContainer, { borderColor: color }, validationErrors.ceiling && styles.error,]}>
+        <View style={[styles.pickerContainer, validationErrors.ceiling && styles.error,]}>
           <RNPickerSelect
             onValueChange={(value) => setCeiling(value)}
             value={ceiling}
@@ -549,8 +553,8 @@ const DescribeServiceScreen = ({ navigation }) => {
                 validationErrors[getErrorKey(group.category)] && styles.borderColor
               ]}
             >
-              <Text style={styles.archTitle}>{group.category}</Text>
-              <View style={styles.groupBox}>
+              <Text style={[styles.archTitle, { color }]}>{group.category}</Text>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' }}>
                 {group.styles.map((style) => {
                   let isSelected = false;
                   switch (group.category) {
@@ -592,7 +596,7 @@ const DescribeServiceScreen = ({ navigation }) => {
         </View>
 
         {/* Next Button */}
-        <View style={styles.nextBtn}>
+        <View style={{ display: 'flex', width: '100%', alignItems: 'flex-end' }}>
           <TouchableOpacity
             style={styles.nextButton}
             onPress={() => {
@@ -644,6 +648,7 @@ const styles = StyleSheet.create({
   headerTitlefor: {
     fontSize: 20,
     fontWeight: "700",
+    color: "#555",
   },
   headerLink: {
     fontSize: 13,
@@ -690,11 +695,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#333',
   },
-  numberText: {
-    fontSize: 16,
-    fontWeight: "600",
-    marginBottom: 10
-  },
   saveBtn: {
     backgroundColor: "#007bff",
     paddingHorizontal: 20,
@@ -734,13 +734,11 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     width: '100%',
     borderRadius: 3,
+    backgroundColor: 'transparent',
     placeholderColor: 'black',
     marginTop: 5,
     marginBottom: 15,
-  },
-  validContainer: {
-    borderColor: "red",
-    borderWidth: 1
+    borderColor: 'white'
   },
   nextButton: {
     backgroundColor: "#00A2E8",
@@ -766,22 +764,27 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginVertical: 10,
+    borderColor: 'white'
   },
+
   areaInput: {
     width: '50%',
     height: 50,
+    backgroundColor: 'transparent',
     borderRadius: 8,
-    backgroundColor: 'transparent'
   },
+
   pickerWrapper: {
     width: '48%',
     height: 52,
     borderWidth: 0.5,
-    borderColor: 'black',
+    // borderColor: 'black',
     borderRadius: 5,
     justifyContent: 'center',
+    backgroundColor: 'transparent',
     top: 3,
   },
+
   optionContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -839,8 +842,7 @@ const styles = StyleSheet.create({
     borderColor: "red"
   },
   error: {
-    borderColor: 'red',
-    borderWidth: 1
+    borderColor: 'red', borderWidth: 1
   },
   checkboxGroup: {
     borderWidth: 1,
@@ -876,19 +878,6 @@ const styles = StyleSheet.create({
     color: "red",
     marginTop: 5,
   },
-  nextBtn: {
-    display: 'flex',
-    width: '100%',
-    alignItems: 'flex-end'
-  },
-  saveText: {
-    color: "white"
-  },
-  groupBox: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap'
-  },
 });
 
 
@@ -900,6 +889,9 @@ const pickerSelectStyles = {
   inputAndroid: {
     fontSize: 16,
     padding: 10,
+  },
+  placeholder: {
+    color: "black", // Ensures placeholder text is also black
   },
 };
 

@@ -6,6 +6,7 @@ import { Calendar } from 'react-native-calendars';
 // import DocumentPicker from 'react-native-document-picker';
 // import FileViewer from 'react-native-file-viewer';
 import { pick, types } from '@react-native-documents/picker';
+import RNFS from 'react-native-fs';
 import RNPickerSelect from "react-native-picker-select";
 import { responsiveWidth } from "react-native-responsive-dimensions";
 import Toast from "react-native-toast-message";
@@ -15,7 +16,6 @@ import { Images } from '../../../constants/assetsImports';
 import { setEntireStepData } from '../../../state/redux/formSlice';
 import { nextStep, setStep } from '../../../state/redux/stepSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
-import RNFS from 'react-native-fs';
 
 const labels = [
   "Property Information",
@@ -165,20 +165,6 @@ const FilmingRequirementsForm = ({ navigation }) => {
     }
   };
 
-
-  // const handleSave = () => {
-  //   if (!range.start || !range.end) {
-  //     Alert.alert("Select Available Dates", "Please select a date range first.");
-  //     return;
-  //   }
-  //   const allDates = Object.keys(markedDates);
-  //   const finalDates = allDates.filter(date => !selectedPauseDates.includes(date));
-
-  //   setFinalAvailableDates(finalDates);
-
-
-  //   // navigation.navigate("NextScreen");
-  // };
 
 
   const handleAvailablePress = (date) => {
@@ -1383,13 +1369,16 @@ const FilmingRequirementsForm = ({ navigation }) => {
             markedDates={markedDates}
             markingType={"period"}
             minDate={new Date().toISOString().split("T")[0]}
-            style={[styles.calendar, { backgroundColor, color }]}
+            style={[styles.calendar, {backgroundColor}]}
             theme={{
-              textMonthFontSize: 20,
-              backgroundColor: 'transparent',
-              calendarBackground: backgroundColor,
-              arrowColor: "#00a2e8",
-              textDisabledColor: "#d3d3d3",
+              backgroundColor: {backgroundColor},
+              calendarBackground: {backgroundColor},
+              textSectionTitleColor: '#b6c1cd',
+              selectedDayBackgroundColor: '#00adf5',
+              selectedDayTextColor: '#ffffff',
+              todayTextColor: '#00adf5',
+              dayTextColor: '#2d4150',
+              textDisabledColor: '#dd99ee'
             }}
           />
 
@@ -1778,6 +1767,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     elevation: 3,
     marginBottom: 20,
+    backgroundColor: '#fff'
   },
 
   legendWrapper: {

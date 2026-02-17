@@ -207,9 +207,11 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
 
         {/* RIGHT SIDE */}
         <View style={styles.rolePriceRight}>
-          <Text style={styles.oldPrice}>₹ {originalRate}</Text>
+          {billData?.discountPercentage && (
+            <Text style={styles.oldPrice}>₹ {originalRate * count}</Text>
+          )}
 
-          <Text style={styles.newPrice}>₹ {(finalRate * count).toFixed(1)}</Text>
+          <Text style={styles.newPrice}>₹ {(originalRate * count).toFixed(1)}</Text>
         </View>
       </View>
     ));
@@ -273,14 +275,16 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
                 <View style={styles.billRow}>
                   <Text style={styles.toPayLabel}>To Pay</Text>
                   <View style={styles.priceContainer}>
-                    <Text
-                      style={[
-                        styles.finalPayAmount2,
-                      ]}
-                    >
-                      ₹ {billData?.baseAmount ? (billData.baseAmount * 1.18).toFixed(2) : '0.00'}
-                    </Text>
-                    <Text style={styles.finalPayAmount}>₹ {billData?.totalAmount ?? '0.00'}</Text>
+                    {billData?.discountPercentage && (
+                      <Text
+                        style={[
+                          styles.finalPayAmount2,
+                        ]}
+                      >
+                        ₹ {billData?.baseAmount ? (billData.baseAmount * 1.18).toFixed(2) : '0.00'}
+                      </Text>
+                    )}
+                    < Text style={styles.finalPayAmount}>₹ {billData?.totalAmount ?? '0.00'}</Text>
                     <Text style={styles.taxText} > (Incl. all taxes)</Text>
                   </View>
                 </View>
@@ -301,7 +305,7 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
           )}
         </TouchableOpacity>
       </View>
-    </ScrollView>
+    </ScrollView >
   );
 };
 

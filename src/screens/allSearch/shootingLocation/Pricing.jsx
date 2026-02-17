@@ -282,7 +282,7 @@ const stateItems = [
 
 
 const Pricing = ({ navigation }) => {
-  const { backgroundColor, color } = useContext(ThemeContext)
+  const { backgroundColor, color, borderColor } = useContext(ThemeContext)
   const [overtime, setOvertime] = useState(false);
   const [hourRate, setHourRate] = useState("");
 
@@ -740,7 +740,10 @@ const Pricing = ({ navigation }) => {
 
             <Text style={styles.discountText}>Get guests' attention with a</Text>
 
-            <View style={styles.pickerContainer}>
+            <View style={[
+              styles.flexItem1,
+              errors.state && styles.redBorder
+            ]}>
               <RNPickerSelect
                 onValueChange={(v) => setDiscountValue(v)}
                 value={discountValue}
@@ -757,7 +760,7 @@ const Pricing = ({ navigation }) => {
                   { label: "45%", value: 45 },
                   { label: "50%", value: 50 },
                 ]}
-                style={[pickerSelectStylesfordiscount, { color: 'white' }]}
+                style={pickerSelectStyles}
                 useNativeAndroidPickerStyle={false}
               />
             </View>
@@ -1012,6 +1015,7 @@ const Pricing = ({ navigation }) => {
               <Text style={[styles.label, { color: color }]}>Business Location *</Text>
               <View style={[
                 styles.dropdownContainer,
+                { borderColor },
                 errors.location && styles.errormessage
               ]}>
                 <RNPickerSelect
@@ -1033,6 +1037,7 @@ const Pricing = ({ navigation }) => {
                   <TouchableOpacity
                     style={[
                       styles.optionContainer,
+                      { borderColor },
                       selectedType === type.key && styles.selectedOption
                     ]}
                     onPress={() => setSelectedType(type.key)}
@@ -1123,7 +1128,7 @@ const Pricing = ({ navigation }) => {
                       label="Address Line 1*"
                       value={address1}
                       onChangeText={setAddress1}
-                      editable={!sameAddress}   // disable editing
+                      // editable={!sameAddress} 
                       multiline={true}
                       activeOutlineColor="#00A2E8"
                       outlineColor={errors.address1 ? "red" : "gray"}
@@ -1208,6 +1213,7 @@ const Pricing = ({ navigation }) => {
                       label="Postal Code *"
                       keyboardType="numeric"
                       value={postalCode}
+                      maxLength={7}
                       onChangeText={(text) => {
                         setPostalCode(text);
                         setErrors(prev => ({ ...prev, postalCode: false }));
@@ -1275,7 +1281,6 @@ const styles = StyleSheet.create({
     color: "black"
   },
   textBox: {
-    padding: 10,
     borderRadius: 8,
     marginBottom: 20,
   },
@@ -1285,7 +1290,7 @@ const styles = StyleSheet.create({
   },
   priceInput: {
     width: "100%",
-    // backgroundColor: "#eee"
+    backgroundColor: "transparent"
   },
   disabledButton: {
     display: 'flex',
@@ -1409,9 +1414,7 @@ const styles = StyleSheet.create({
   discountText: {
     fontSize: 15,
   },
-  pickerContainer: {
-    marginHorizontal: 6,
-  },
+
   commissionTitle: {
     fontSize: 16,
     fontWeight: "700",
@@ -1494,7 +1497,8 @@ const styles = StyleSheet.create({
 
   hourInput: {
     height: 45,
-    maxWidth: 150
+    maxWidth: 150,
+    backgroundColor: 'transparent'
   },
   subtitle: {
     fontSize: 16,
@@ -1611,58 +1615,37 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'gray',
     borderRadius: 3,
-    // backgroundColor: '#eee',
     paddingHorizontal: 10,
-    // height: 50,
     maxHeight: 50,
+    justifyContent: 'center'
+  },
+  flexItem1: {
+    borderWidth: 1,
+    borderColor: 'gray',
+    borderRadius: 3,
+    paddingHorizontal: 10,
+    maxHeight: 45,
+    marginHorizontal: 5,
     justifyContent: 'center'
   },
   bold: {
     fontSize: 16,
     fontWeight: "bold",
-    // color: "black"
   }
 });
 
-const pickerSelectStylesfordiscount = {
-  inputIOS: {
-    fontSize: 14,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    borderColor: "#555",
-    borderRadius: 6,
-    fontWeight: "700",
-    width: 80,
-  },
-  inputAndroid: {
-    fontSize: 14,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderWidth: 1.5,
-    borderColor: "#00A2E8",
-    borderRadius: 6,
-    fontWeight: "700",
-    width: 80,
-  },
-
-};
 
 const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
     padding: 10,
-    backgroundColor: 'transparent'
-    // color: "black",
+    backgroundColor: 'transparent',
   },
   inputAndroid: {
     fontSize: 16,
     padding: 10,
-    backgroundColor: 'transparent'
-    // color: "black",
+    backgroundColor: 'transparent',
   },
-
 };
-
 
 export default Pricing;

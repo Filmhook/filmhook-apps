@@ -70,7 +70,7 @@ import BlockedProfiles from './../legacy/Screens/BlockedProfiles.jsx';
 import BuyRental from './../legacy/Screens/BuyRental.jsx';
 import ChatScreen from './../legacy/Screens/ChatScreen.jsx';
 import AppearanceMode from './../theme/AppearanceMode.jsx';
-
+import ShootingLocationDetail from '../screens/allSearch/shootingLocation/ShootingLocationDetail.jsx';
 import ActionButton from '../screens/home/Actionbutton.jsx';
 import CreateLinkPost from '../screens/home/CreatelinkPost';
 import GoLive from '../screens/home/GoLive';
@@ -288,6 +288,7 @@ export default function Appnavigator() {
         <Stack.Screen component={SearchScreen} name="SearchScreen" />
         <Stack.Screen component={ProfileDetails} name="ProfileDetails" />
         <Stack.Screen component={ReportMail} name="ReportMail" />
+        <Stack.Screen component={ShootingLocationDetail} name="ShootingLocationDetail" />
         <Stack.Screen name="IndustryUpdateOne" component={IndustryUpdateOne} />
         <Stack.Screen name="IndustryUpdateTwo" component={IndustryUpdateTwo} />
         <Stack.Screen name="AuditionCompanyDetail" component={AuditionCompanyDetail} />

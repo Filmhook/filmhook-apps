@@ -2,19 +2,20 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, FlatList, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
+import FastImage from '@d11/react-native-fast-image';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { ThemeContext } from '../../../theme/ThemeProvider';
+import TruncateText from '../../../components/TruncateText';
 import privateAPI from '../../../api/privateAPI';
 import { Images } from '../../../constants/assetsImports';
-import TruncateText from '../../../components/TruncateText';
-import { ThemeContext } from '../../../theme/ThemeProvider';
 
 const ShootingLocationList = ({ route }) => {
   const { selectedIndIds } = route.params;
@@ -23,7 +24,6 @@ const ShootingLocationList = ({ route }) => {
   const navigation = useNavigation();
   const colorAnimation = useRef(new Animated.Value(0)).current;
   const { backgroundColor, color: textColor } = useContext(ThemeContext);
-
   // const getFilteredLocations = () => {
   //   if (!searchText.trim()) return shootingLocations;
   //   let filteredResults = {};
@@ -102,8 +102,7 @@ const ShootingLocationList = ({ route }) => {
 
   const [loading, setLoading] = useState('');
 
-  // ✅ Wrap fetchProperties in useCallback with proper dependencies
-  const fetchProperties = useCallback(async () => {
+  const fetchProperties = async () => {
     try {
       setLoading(true);
       const storedUserId = await AsyncStorage.getItem('userId');
@@ -123,15 +122,13 @@ const ShootingLocationList = ({ route }) => {
         industryIds: Array.isArray(selectedIndIds) ? selectedIndIds : [selectedIndIds],
         userId,
       });
-
       const grouped = {};
       const likedMap = {};
-
       response.data.forEach((item) => {
+        console.log('categoryName', item.category);
         const industry = item.industryName || 'Others';
         if (!grouped[industry]) grouped[industry] = [];
         likedMap[item.id] = item.likedByUser || false;
-
         grouped[industry].push({
           id: item.id,
           propertyName: item.propertyName,
@@ -140,10 +137,90 @@ const ShootingLocationList = ({ route }) => {
           rating: item.averageRating || 0,
           priceCustomerPay: item.priceCustomerPay || 0,
           type: item.type?.name || 'N/A',
-          // ... rest of your fields
+          likedByUser: item.likedByUser || false,
+          typeLocation: item.typeLocation || '',
+          locationLink: item.locationLink || '',
+          likeCount: item.likeCount || 0,
+          govtLicenseAndPermissions: item.govtLicenseAndPermissions || '',
+          firstName: item.firstName,
+          middleName: item.middleName,
+          lastName: item.lastName,
+          numberOfPeopleAllowed: item.numberOfPeopleAllowed,
+          totalArea: item.totalArea,
+          selectedUnit: item.selectedUnit,
+          numberOfRooms: item.numberOfRooms,
+          ceilingHeight: item.ceilingHeight,
+          numberOfFloor: item.numberOfFloor,
+          outdoorFeatures: item.outdoorFeatures || [],
+          architecturalStyle: item.architecturalStyle || [],
+          vintage: item.vintage || [],
+          industrial: item.industrial || [],
+          traditional: item.traditional || [],
+          powerSupply: item.powerSupply,
+          bakupGeneratorsAndVoltage: item.bakupGeneratorsAndVoltage || [],
+          wifi: item.wifi,
+          airConditionAndHeating: item.airConditionAndHeating,
+          numberOfWashrooms: item.numberOfWashrooms,
+          restrooms: item.restrooms || [],
+          waterSupply: item.waterSupply || [],
+          changingRooms: item.changingRooms || [],
+          kitchen: item.kitchen || [],
+          furnitureAndProps: item.furnitureAndProps || [],
+          neutralLightingConditions: item.neutralLightingConditions || [],
+          artificialLightingAvailability: item.artificialLightingAvailability || [],
+          parkingCapacity: item.parkingCapacity || [],
+          droneUsage: item.droneUsage,
+          firearms: item.firearms,
+          actionScenes: item.actionScenes,
+          security: item.security,
+          structuralModification: item.structuralModification || [],
+          temporary: item.temporary,
+          dressing: item.dressing,
+          permissions: item.permissions || [],
+          noiseRestrictions: item.noiseRestrictions || [],
+          shootingTiming: item.shootingTiming || [],
+          insuranceRequired: item.insuranceRequired || [],
+          legalAgreements: item.legalAgreements || [],
+          roadAccessAndCondition: item.roadAccessAndCondition || [],
+          publicTransport: item.publicTransport || [],
+          nearestAirportOrRailway: item.nearestAirportOrRailway || [],
+          accommodationNearby: item.accommodationNearby || [],
+          foodAndCatering: item.foodAndCatering || [],
+          emergencyServicesNearby: item.emergencyServicesNearby || [],
+          rentalCost: item.rentalCost || [],
+          securityDeposit: item.securityDeposit || [],
+          additionalCharges: item.additionalCharges || [],
+          paymentModelsAccepted: item.paymentModelsAccepted || [],
+          cancellationPolicy: item.cancellationPolicy || [],
+          description: item.description,
+          highQualityPhotos: item.highQualityPhotos || [],
+          videoWalkthrough: item.videoWalkthrough || [],
+          imageUrls: item.imageUrls || [],
+          videoUrls: item.videoUrls || [],
+          categoryName: item.category?.name || '',
+          subCategoryName: item.subCategory?.name || '',
+          subCategoryImageUrl: item.subCategory?.imageUrl ?? null,
+          entireProperty: item.subcategorySelectionDTO?.entireProperty || false,
+          singleProperty: item.subcategorySelectionDTO?.singleProperty || false,
+          businessInformation: item.businessInformation || {},
+          bankDetails: item.bankDetailsDTO || {},
+          discount20Percent: item.discount20Percent,
+          businessOwner: item.businessOwner,
+          availabilityDates: item.availabilityDates || [],
+          availabilityStartDate: item.availabilityDates?.[0]?.startDate || null,
+          availabilityEndDate: item.availabilityDates?.[0]?.endDate || null,
+          averageRating: item.averageRating || 0,
+          reviews: Array.isArray(item.reviews)
+            ? item.reviews.map((review) => ({
+              propertyId: review.propertyId,
+              userId: review.userId,
+              userName: review.userName || 'Unknown',
+              rating: review.rating || 0,
+              reviewText: review.reviewText || '',
+            }))
+            : [],
         });
       });
-
       setLocations(grouped);
       setLikedItems(likedMap);
       console.log('API response:', response.data);
@@ -152,25 +229,15 @@ const ShootingLocationList = ({ route }) => {
     } finally {
       setLoading(false);
     }
-  }, [selectedIndIds]); // ✅ Only depends on selectedIndIds
+  };
 
-  // ✅ Now use it in useFocusEffect
-  useFocusEffect(
-    useCallback(() => {
-      if (selectedIndIds) {
-        fetchProperties();
-      }
-    }, [selectedIndIds, fetchProperties]) // ✅ No more warning!
-  );
-
-
-  useFocusEffect(
-    useCallback(() => {
-      if (selectedIndIds) {
-        fetchProperties();
-      }
-    }, [selectedIndIds, fetchProperties])
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     if (selectedIndIds) {
+  //       fetchProperties();
+  //     }
+  //   }, [selectedIndIds])
+  // );
   const renderCard = (item) => {
     const isOutdoor = item.type === 'Outdoor Shooting Location';
 
@@ -216,6 +283,11 @@ const ShootingLocationList = ({ route }) => {
             </Text>
           )}
         </View>
+
+
+
+
+
       </TouchableOpacity>
     );
   };
@@ -234,7 +306,7 @@ const ShootingLocationList = ({ route }) => {
         >
           {/* 🔍 Search Bar */}
           <View style={styles.searchBar}>
-            <FontAwesome name="search" size={20} color="gray" style={styles.icon} />
+            <MaterialIcons name="search" size={20} color="gray" style={styles.icon} />
             <TextInput
               style={[styles.input, { fontSize: 16 }]}
               placeholder="Search Locations"
@@ -354,7 +426,7 @@ const ShootingLocationList = ({ route }) => {
         // onPress={()=> navigation.navigate('ShootingLocationDetail')}
         style={styles.globalChatIcon}
       >
-        <AntDesign name="message" size={28} color="#00A2E8" />
+        <AntDesign name="message1" size={28} color="#00A2E8" />
       </TouchableOpacity>
     </View>
   );
@@ -416,15 +488,10 @@ const ShootingLocationsFullView = ({ route }) => {
   return (
     <ScrollView style={{ backgroundColor }}>
       <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'center',
-          alignItems: 'center',
-          marginTop: responsiveHeight(1),
-        }}
+        style={styles.container}
       >
         <View style={styles.searchBarfull}>
-          <FontAwesome name="search" size={20} color="gray" style={styles.icon} />
+          <MaterialIcons name="search" size={20} color="gray" style={styles.icon} />
           <TextInput
             style={styles.input}
             placeholder="Search Locations"
@@ -482,6 +549,12 @@ const ShootingLocationsFullView = ({ route }) => {
 export { ShootingLocationList, ShootingLocationsFullView };
 
 const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: responsiveHeight(1),
+  },
   sectionTitle: {
     fontSize: responsiveFontSize(2.2),
     fontWeight: 'bold',
@@ -490,11 +563,6 @@ const styles = StyleSheet.create({
     paddingLeft: responsiveWidth(2),
     color: '#333',
   },
-  seeAll: {
-    fontSize: responsiveFontSize(2),
-    color: '#4A80F0',
-    paddingRight: responsiveWidth(2),
-  },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -502,7 +570,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: responsiveWidth(2),
   },
   listContainer: {
-    // paddingHorizontal: responsiveWidth(2),
     alignItems: 'center',
   },
   card: {
@@ -567,40 +634,6 @@ const styles = StyleSheet.create({
     fontWeight: 'normal',
     color: '#666',
   },
-  modalContainer: {
-    flex: 1,
-    backgroundColor: '#fff',
-    paddingTop: responsiveHeight(5),
-    paddingHorizontal: responsiveWidth(5),
-  },
-  modalTitle: {
-    fontSize: responsiveFontSize(3),
-    fontWeight: 'bold',
-    marginBottom: responsiveHeight(2),
-    textAlign: 'center',
-  },
-  fullCard: {
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    marginBottom: responsiveHeight(2),
-  },
-
-  closeButton: {
-    backgroundColor: '#00A2E8',
-    padding: responsiveHeight(2),
-    alignItems: 'center',
-  },
-  closeButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-  },
-  title: {
-    fontSize: responsiveFontSize(2),
-    fontWeight: 'bold',
-    color: '#333',
-    padding: responsiveWidth(2),
-    textAlign: 'center',
-  },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -627,7 +660,6 @@ const styles = StyleSheet.create({
     elevation: 3,
     alignItems: 'center',
   },
-  fullImage: { width: '100%', height: 200, borderRadius: 10 },
   floatingButton: {
     borderRadius: responsiveWidth(2),
     backgroundColor: 'white',

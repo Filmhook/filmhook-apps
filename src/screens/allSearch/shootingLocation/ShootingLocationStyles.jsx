@@ -3,7 +3,6 @@ import { StyleSheet } from "react-native";
 export default StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#fff",
     },
     videoContainer: {
         position: 'relative',
@@ -124,12 +123,10 @@ export default StyleSheet.create({
     propertyTitle: {
         fontSize: 16,
         fontWeight: "700",
-        color: "black"
     },
 
     subInfo: {
         fontSize: 13,
-        color: "black",
         marginTop: 2,
         fontWeight: "600"
     },
@@ -154,14 +151,12 @@ export default StyleSheet.create({
         marginLeft: 4,
         fontSize: 14,
         fontWeight: "600",
-        color: "black"
     },
 
     locationTitle: {
         fontSize: 20,
         fontWeight: "700",
         marginTop: 12,
-        color: "black"
     },
 
     addressRow: {
@@ -182,7 +177,6 @@ export default StyleSheet.create({
 
     directionText: {
         fontSize: 10,
-        color: "black",
         fontWeight: "600"
     },
     galleryImageicon: { width: 30, height: 25, resizeMode: "cover" },
@@ -197,7 +191,6 @@ export default StyleSheet.create({
 
     tabText: {
         fontSize: 15,
-        color: "black",
         paddingBottom: 6,
     },
 
@@ -215,12 +208,10 @@ export default StyleSheet.create({
     sectionTitle: {
         fontSize: 16,
         fontWeight: "700",
-        color: "black"
     },
 
     descriptionText: {
         fontSize: 14,
-        color: "#444",
         marginTop: 4,
         lineHeight: 18,
     },
@@ -253,7 +244,7 @@ export default StyleSheet.create({
         padding: 14,
         borderBottomLeftRadius: 12,
         borderBottomRightRadius: 12,
-        backgroundColor: "#fff",
+        backgroundColor: 'transparent',
     },
 
     highlightGrid: {
@@ -272,7 +263,6 @@ export default StyleSheet.create({
     highlightText: {
         marginLeft: 8,
         fontSize: 13,
-        color: "#000",
         fontWeight: "600"
     },
     serviceRow: {
@@ -283,12 +273,10 @@ export default StyleSheet.create({
     serviceLabel: {
         fontSize: 14,
         fontWeight: "700",
-        color: "#000",
     },
 
     serviceValue: {
         fontSize: 13,
-        color: "black",
         marginTop: 4,
         lineHeight: 18,
     },
@@ -315,12 +303,10 @@ export default StyleSheet.create({
     requirementTitle: {
         fontSize: 14,
         fontWeight: "700",
-        color: "#000",
     },
 
     requirementDescription: {
         fontSize: 13,
-        color: "black",
         marginTop: 4,
         lineHeight: 18,
     },
@@ -333,7 +319,6 @@ export default StyleSheet.create({
     requirementPrice: {
         fontSize: 13,
         fontWeight: "700",
-        color: "#000",
     },
     bottomSpace: {
         height: 120,
@@ -369,6 +354,7 @@ export default StyleSheet.create({
     /* 🔵 PRICING SECTION  */
     pricingToggleWrapper: {
         flexDirection: "row",
+
         justifyContent: "space-between",
         marginBottom: 16,
     },
@@ -394,6 +380,7 @@ export default StyleSheet.create({
         flexDirection: "row",
         justifyContent: "space-between",
         paddingVertical: 10,
+         backgroundColor: 'transparent',
         borderBottomWidth: 1,
         borderColor: "#ccc",
     },
@@ -458,6 +445,7 @@ export default StyleSheet.create({
 
     legendRow: {
         flexDirection: "row",
+        backgroundColor: 'transparent',
         justifyContent: "space-between",
         marginTop: 12,
         width: "95%",
@@ -466,6 +454,7 @@ export default StyleSheet.create({
     },
     legendItem: {
         flexDirection: "row",
+        backgroundColor: 'transparent',
         alignItems: "center",
     },
     legendText: {

@@ -1,21 +1,25 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Alert, Dimensions, FlatList, Image, KeyboardAvoidingView, Linking, Platform, StyleSheet } from 'react-native';
-import { TextInput } from 'react-native-paper';
+import { Alert, Dimensions, FlatList, Image, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet } from 'react-native';
+import { createThumbnail } from 'react-native-create-thumbnail';
+import RNFS from "react-native-fs";
+import { PERMISSIONS } from 'react-native-permissions';
 import RNPickerSelect from 'react-native-picker-select';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import { responsiveHeight } from 'react-native-responsive-dimensions';
 import Toast from 'react-native-toast-message';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
-import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
-import privateAPI from '../../../api/privateAPI';
+import { useDispatch, useSelector } from 'react-redux';
 import { Images } from '../../../constants/assetsImports';
 import { ThemeContext } from '../../../theme/ThemeProvider';
-import { pick, types } from '@react-native-documents/picker';
-import { createThumbnail } from 'react-native-video-processing';
-import { PermissionsAndroid } from 'react-native';
-import { useDispatch } from 'react-redux';
+import { setStep } from '../../../state/redux/stepSlice';
 import { setEntireStepData } from '../../../state/redux/formSlice';
+import privateAPI from '../../../api/privateAPI';
+import { pick, types } from '@react-native-documents/picker';
+import { PermissionsAndroid } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
+import { TextInput } from 'react-native-paper';
+
 
 const labels = [
   "Property Information",
@@ -49,7 +53,6 @@ const StepItem = ({ label, index, isCurrent, isFinished, isLast, onPress }) => {
 };
 const screenWidth = Dimensions.get('window').width;
 const STEP_WIDTH = 100;
-
 
 const idProofs = [
   { label: 'Driving License', value: 'Driving License' },
@@ -252,43 +255,30 @@ const countryAdjectives = [
 ];
 
 const ServiceNameScreen = () => {
+  const [middleName, setMiddleName] = useState('');
   const [firstName, setFirstName] = useState('');
   const navigation = useNavigation();
   const [citizenship, setCitizenship] = useState('Indian');
+  const [countryOfIssued, setCountryOfIssued] = useState('India');
   const [number, setNumber] = useState('');
+  const [placeOfBirth, setPlaceOfBirth] = useState('');
   const [proofOfIdentity, setProofOfIdentity] = useState('');
   const [propertyName, setPropertyName] = useState('');
   const [propertyAddress, setPropertyAddress] = useState('');
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor, color, borderColor } = useContext(ThemeContext);
   const [map, setMap] = useState('');
-  const [, setIsLoading] = useState(false);
   const [description, setDescription] = useState('')
   const [dob, setDob] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
-  const [, setDobSelected] = useState(false);
+  const [dobSelected, setDobSelected] = useState(false);
   const [frontDoc, setFrontDoc] = useState(null);
   const [backDoc, setBackDoc] = useState(null);
-  const [currentStep, setCurrentStep] = useState(0);
-  const [maxCompleted, setMaxCompleted] = useState(0);
-
-  const dispatch = useDispatch();
-
-
+  const [, setIsLoading] = useState(false);
   const handleFrontUpload = async () => {
-    const hasPermission = await requestGalleryPermissions();
-    if (!hasPermission) {
-      Alert.alert(
-        'Permission required',
-        'Please allow gallery access to upload documents.'
-      );
-      return;
-    }
-
     const result = await handleSelectDocument();
     if (result) setFrontDoc(result);
   };
-
 
   const handleBackUpload = async () => {
     const result = await handleSelectDocument();
@@ -301,6 +291,20 @@ const ServiceNameScreen = () => {
 
   const removeBackDoc = () => {
     setBackDoc(null);
+  };
+
+
+  const onChangeDate = (event, selectedDate) => {
+    setShowDatePicker(false);
+
+    if (event.type === "dismissed") {
+      return; // user closed without choosing
+    }
+
+    if (selectedDate && selectedDate <= new Date()) {
+      setDob(selectedDate);
+      setDobSelected(true);
+    }
   };
 
   const requestGalleryPermissions = async () => {
@@ -348,26 +352,50 @@ const ServiceNameScreen = () => {
     }
   };
 
-
-  const onChangeDate = (event, selectedDate) => {
-    setShowDatePicker(false);
-
-    if (event.type === "dismissed") {
-      return;
-    }
-
-    if (selectedDate && selectedDate <= new Date()) {
-      setDob(selectedDate);
-      setDobSelected(true);
-    }
-  };
-
   const validateFields = () => {
-    setValidationErrors({});
-    return true; // ✅ always valid
-  };
+    const errors = {};
+    const isEmpty = val => val === null || val === undefined || String(val).trim() === '';
 
+    if (!firstName.trim()) errors.firstName = true;
+    // if (!placeOfBirth.trim()) errors.placeOfBirth = true;
+    if (!proofOfIdentity.trim()) errors.proofOfIdentity = true;
+    if (!propertyName.trim()) errors.propertyName = true;
+    if (!propertyAddress.trim()) errors.propertyAddress = true;
+    if (isEmpty(citizenship)) errors.citizenship = true;
+    if (!searchText.trim()) errors.searchText = true;
+    if (!dobSelected) errors.dob = true;
+    // 👇 new: both ID photos required
+    if (!frontDoc) errors.frontDoc = true;
+    if (!backDoc) errors.backDoc = true;
+    if (!map.trim() || !isValidGoogleMapLink(map)) {
+      errors.map = true;
+    }
+    if (!number.trim()) errors.number = true;
+    if (!description.trim()) errors.description = true;
+    const imageCount = media.filter(item => item.type.includes("image")).length;
+    const videoCount = media.filter(item => item.type.includes("video")).length;
+    if (imageCount < 5 || videoCount < 2) {
+      errors.media = true;
+    }
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+  const dispatch = useDispatch();
   const flatListRef = useRef();
+  const currentStep = useSelector((state) => state.step.currentStep);
+
+  const onChangeCitizenship = (val) => {
+    setCitizenship(val);
+    setValidationErrors(prev => ({ ...prev, citizenship: undefined }));
+  };
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(setStep(0));
+
+    }, [dispatch])
+  );
+
 
   useEffect(() => {
     if (flatListRef.current) {
@@ -388,8 +416,11 @@ const ServiceNameScreen = () => {
     'PropertyDetails',
   ];
 
+  const maxCompleted = useSelector((state) => state.step.maxCompletedStep);
 
   const handleStepPress = (index) => {
+    saveStepData();
+
     if (index > maxCompleted) {
       Toast.show({
         type: 'info',
@@ -399,17 +430,109 @@ const ServiceNameScreen = () => {
       return;
     }
 
-    setCurrentStep(index);
+    dispatch(setStep(index));
     navigation.navigate(screens[index]);
   };
 
 
+  const propertyInfo = useSelector((state) => state.form.propertyInfo);
+
+  useEffect(() => {
+    console.log('Redux form data:', propertyInfo);
+  }, [propertyInfo]);
+
+  useFocusEffect(
+    useCallback(() => {
+      setFirstName(propertyInfo.firstName || '');
+      setMiddleName(propertyInfo.middleName || '');
+      setCitizenship(propertyInfo.citizenship || 'Indian');
+      setPlaceOfBirth(propertyInfo.placeOfBirth || '');
+      if (propertyInfo.dob) {
+        setDob(parseDob(propertyInfo.dob));
+        setDobSelected(true);
+      } else {
+        setDob(new Date());
+        setDobSelected(false);
+      }
+      const docs = propertyInfo.idCardDocs || {};
+      setFrontDoc(docs.front || null);
+      setBackDoc(docs.back || null);
+      setProofOfIdentity(propertyInfo.proofOfIdentity || '');
+      setCountryOfIssued(propertyInfo.countryOfIssued || 'India');
+      setPropertyName(propertyInfo.propertyName || '');
+      setPropertyAddress(propertyInfo.propertyAddress || '');
+      setSearchText(propertyInfo.searchText || '');
+      setNumber(propertyInfo.number || '');
+      setDescription(propertyInfo.description || '');
+      setMedia(propertyInfo.media || []);
+      setMap(propertyInfo.map || '');
+      if (propertyInfo.industryId && industryList.length > 0) {
+        const found = industryList.find(i => i.id === propertyInfo.industryId);
+        if (found) {
+          setSelectedIndustry(found);
+          setSearchText(found.industryName);
+        }
+      }
+    }, [propertyInfo, industryList])
+  );
+  const formatDate = (date) => {
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}-${month}-${year}`;
+  };
+  const parseDob = (dobString) => {
+    if (!dobString) return new Date();
+
+    const [day, month, year] = dobString.split('-');
+    return new Date(Number(year), Number(month) - 1, Number(day));
+  };
+  const saveStepData = () => {
+    dispatch(setEntireStepData({
+      step: 'propertyInfo',
+      data: {
+        firstName,
+        middleName,
+        citizenship,
+        placeOfBirth,
+        proofOfIdentity,
+        countryOfIssued,
+        propertyName,
+        propertyAddress,
+        searchText,
+        industryId: selectedIndustry?.id ?? propertyInfo.industryId,
+        map,
+        number,
+        description,
+        media,
+        dob: formatDate(dob),
+        idCardDocs: {
+          front: frontDoc,
+          back: backDoc,
+        },
+      }
+    }));
+  };
+
+  const normalizePickerItem = (item) => {
+    const safeUri = item.fileCopyUri ?? item.uri;
+
+    return {
+      ...item,
+      uri: safeUri,
+      name:
+        item.name ??
+        item.fileName ??
+        safeUri?.split('/').pop() ??
+        `media_${Date.now()}`,
+      type: item.type ?? '',
+    };
+  };
+
   const handleNext = () => {
-    if (currentStep >= screens.length - 1) return;
-    const nextStep = currentStep + 1;
-    setMaxCompleted(prev => Math.max(prev, nextStep));
-    setCurrentStep(nextStep);
-    navigation.navigate(screens[nextStep]);
+    saveStepData();
+    // dispatch(setMaxCompletedStep(currentStep + 1));
+    navigation.navigate('DescribeServiceScreen');
   };
 
   const handleSelectDocument = async () => {
@@ -435,34 +558,11 @@ const ServiceNameScreen = () => {
   };
 
 
-  const saveStepData = () => {
-    dispatch(setEntireStepData({
-      step: 'propertyInfo',
-      data: {
-        propertyName,
-        propertyAddress,
-        map,
-        industryId: filteredList.find(item => item.industryName === searchText)?.id || null,
-        description,
-        media, // Your photos/videos array
-        idCardDocs: {
-          front: frontDoc,
-          back: backDoc
-        },
-        // Identity fields
-        fullName: firstName,
-        citizenship,
-        proofOfIdentity,
-        number,
-        dob: dob.toISOString(), // Convert date to string
-      }
-    }));
-  };
-
   const [industryList, setIndustryList] = useState([]);
   const [searchText, setSearchText] = useState('');
+  // console.log("searchText", searchText)
   const [filteredList, setFilteredList] = useState([]);
-  const [, setSelectedIndustry] = useState(null);
+  const [selectedIndustry, setSelectedIndustry] = useState(null);
   useEffect(() => {
     fetchIndustries();
   }, []);
@@ -494,6 +594,7 @@ const ServiceNameScreen = () => {
 
   const handleSelect = (item) => {
     setSelectedIndustry(item);
+    setSelectedIndustry(item);
     setSearchText(item.industryName);
     setFilteredList([]);
     setFilteredList([]);
@@ -510,23 +611,20 @@ const ServiceNameScreen = () => {
     return patterns.some(pattern => pattern.test(trimmedUrl));
   };
 
+  const MAX_IMAGE_SIZE_BYTES = 20 * 1024 * 1024;
+  const MAX_VIDEO_SIZE_BYTES = 100 * 1024 * 1024;
   const [media, setMedia] = useState([]);
 
-  const normalizePickerItem = (item) => {
-    const safeUri = item.fileCopyUri ?? item.uri;
+  const getPhotoPermission = () => {
+    if (Platform.OS === 'ios') {
+      return PERMISSIONS.IOS.PHOTO_LIBRARY;
+    }
+    if (Platform.Version >= 33) {
+      return PERMISSIONS.ANDROID.READ_MEDIA_IMAGES;
+    }
 
-    return {
-      ...item,
-      uri: safeUri,
-      name:
-        item.name ??
-        item.fileName ??
-        safeUri?.split('/').pop() ??
-        `media_${Date.now()}`,
-      type: item.type ?? '',
-    };
+    return PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
   };
-
 
   const selectFromGallery = useCallback(async () => {
     const hasPermission = await requestGalleryPermissions();
@@ -579,6 +677,27 @@ const ServiceNameScreen = () => {
     }
   }, []);
 
+  const normalizeMediaFile = async (item) => {
+    if (!item?.uri) return item;
+
+    // If already file:// skip
+    if (item.uri.startsWith("file://")) return item;
+
+    try {
+      const fileName = `${Date.now()}_${item.name || 'media'}`;
+      const newPath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+
+      await RNFS.copyFile(item.uri, newPath);
+
+      return {
+        ...item,
+        uri: "file://" + newPath,
+      };
+    } catch (e) {
+      console.log("normalizeMediaFile error:", e);
+      return item;
+    }
+  };
 
   const removeMedia = (i) => {
     setMedia((prev) => prev.filter((_, index) => index !== i));
@@ -641,24 +760,24 @@ const ServiceNameScreen = () => {
             offset: STEP_WIDTH * index,
             index,
           })}
-          initialScrollIndex={Math.min(currentStep, labels.length - 1)}
+          initialScrollIndex={currentStep}
           snapToInterval={STEP_WIDTH}
           decelerationRate="fast"
           contentContainerStyle={styles.stepperContent}
         />
       </View>
       <KeyboardAvoidingView
-        style={styles.mainContainer}
+        style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 50}
       >
         <ScrollView contentContainerStyle={[styles.container, { backgroundColor }]} keyboardShouldPersistTaps="handled">
 
-          <Text style={styles.header}>Property Information</Text>
-          <Text style={styles.subtext}>
+          <Text style={[styles.header, { color }]}>Property Information</Text>
+          <Text style={[styles.subtext, { color }]}>
             This information will be used to verify your identity and confirm your eligibility as a seller.
           </Text>
-          <Text style={styles.label}>Suggest a name to your Property *</Text>
+          <Text style={[styles.label, { color }]}>Suggest a name to your Property *</Text>
           <TextInput
             mode="outlined"
             label="Your property name..."
@@ -670,8 +789,8 @@ const ServiceNameScreen = () => {
             outlineColor={validationErrors.propertyName ? "red" : "gray"}
             style={styles.textinputstyle}
           />
-          <Text style={styles.exampleText} >For Example: "XYZ Shooting House"</Text>
-          <Text style={styles.label}>List the full address of your property? *</Text>
+          <Text style={{ fontSize: 12, bottom: responsiveHeight(1) }}>For Example: "XYZ Shooting House"</Text>
+          <Text style={[styles.label, { color }]}>List the full address of your property? *</Text>
           <TextInput
             mode="outlined"
             label="Enter the full address of your property"
@@ -684,8 +803,8 @@ const ServiceNameScreen = () => {
             outlineColor={validationErrors.propertyAddress ? "red" : "gray"}
             style={styles.textinputstyle}
           />
-          <Text style={styles.exampleText}>For Example: "Chennai, Tamil Nadu, India"</Text>
-          <Text style={styles.label}>Google Map link *</Text>
+          <Text style={{ fontSize: 12, bottom: responsiveHeight(1) }}>For Example: "Chennai, Tamil Nadu, India"</Text>
+          <Text style={[styles.label, { color }]}>Google Map link *</Text>
           <TextInput
             mode="outlined"
             label="Paste the google map link here *"
@@ -706,7 +825,7 @@ const ServiceNameScreen = () => {
             style={styles.textinputstyle}
           />
           {validationErrors.map && (
-            <Text style={styles.errorText} >
+            <Text style={{ color: "red", fontSize: 12, marginTop: 5 }}>
               Please enter a valid Google Maps link (e.g., https://maps.app.goo.gl/abc123 or maps.google.com/...)
             </Text>
           )}
@@ -723,7 +842,7 @@ const ServiceNameScreen = () => {
               styles.textinputstyle,
             ]}
           />
-          <Text style={styles.exampleText}>For Example: "Kollywood"</Text>
+          <Text style={{ fontSize: 12, bottom: responsiveHeight(1) }}>For Example: "Kollywood"</Text>
           {filteredList.length > 0 && (
             <FlatList
               data={filteredList}
@@ -741,10 +860,10 @@ const ServiceNameScreen = () => {
 
           <Text style={[styles.section, { color }]}>Identity Proof</Text>
 
-          <Text style={styles.label}>Proof of Identity *</Text>
-          <View style={[styles.input, { borderColor: color }, validationErrors.proofOfIdentity && styles.redBorder]} >
+          <Text style={[styles.label, { color }]}>Proof of Identity *</Text>
+          <View style={[styles.input, { borderColor }, validationErrors.proofOfIdentity && { borderColor: 'red', borderWidth: 1 }]}>
             <RNPickerSelect
-              style={[pickerSelectStyles, { color: color }]}
+              style={pickerSelectStyles}
               onValueChange={setProofOfIdentity}
               items={idProofs}
               value={proofOfIdentity}
@@ -756,7 +875,7 @@ const ServiceNameScreen = () => {
             <View
               style={[
                 styles.uploadContainer,
-                validationErrors.frontDoc && styles.redBorder,
+                validationErrors.frontDoc && { borderColor: 'red' },
               ]}
             >
               {frontDoc ? (
@@ -771,42 +890,40 @@ const ServiceNameScreen = () => {
                   </TouchableOpacity>
                 </>
               ) : (
-                <View style={styles.imageContainer}>
-                  <TouchableOpacity
-                    onPress={handleFrontUpload}
-                    style={styles.uploadInnerColumn}
-                    activeOpacity={0.8}
-                  >
+                <TouchableOpacity
+                  onPress={handleFrontUpload}
+                  style={styles.uploadInnerColumn}
+                  activeOpacity={0.8}
+                >
+                  <Image
+                    source={Images.id_front}
+                    style={styles.previewImageLarge}
+                    resizeMode="contain"
+                  />
+                  <View style={styles.uploaddemo}>
                     <Image
-                      source={Images.id_front}
-                      style={styles.previewImageLarge}
+                      source={Images.frontside}
+                      style={styles.uploadIcondemo}
                       resizeMode="contain"
                     />
-                    <View style={styles.uploaddemo}>
-                      <Image
-                        source={Images.frontside}
-                        style={styles.uploadIcondemo}
-                        resizeMode="contain"
-                      />
-                    </View>
-                    <Text style={styles.labelText}>Front Side ID Card</Text>
+                  </View>
+                  <Text style={styles.labelText}>Front Side ID Card</Text>
 
-                    <View style={styles.uploadButton}>
-                      <Image
-                        source={Images.pixelcut_export}
-                        style={styles.uploadIcon}
-                        resizeMode="contain"
-                      />
-                      <Text style={{ color: color }}>Upload</Text>
-                    </View>
-                  </TouchableOpacity>
-                </View>
+                  <View style={styles.uploadButton}>
+                    <Image
+                      source={Images.pixelcut_export}
+                      style={styles.uploadIcon}
+                      resizeMode="contain"
+                    />
+                    {/* <Text style={styles.uploadText}>Upload</Text> */}
+                  </View>
+                </TouchableOpacity>
               )}
             </View>
             <View
               style={[
                 styles.uploadContainer,
-                validationErrors.backDoc && styles.redBorder,
+                validationErrors.backDoc && { borderColor: 'red' },
               ]}
             >
               {backDoc ? (
@@ -820,39 +937,35 @@ const ServiceNameScreen = () => {
                     <Text style={styles.closeText}>✕</Text>
                   </TouchableOpacity>
                 </>
-
               ) : (
-                <View style={styles.imageContainer}>
-
-                  <TouchableOpacity
-                    onPress={handleBackUpload}
-                    style={styles.uploadInnerColumn}
-                    activeOpacity={0.8}
-                  >
+                <TouchableOpacity
+                  onPress={handleBackUpload}
+                  style={styles.uploadInnerColumn}
+                  activeOpacity={0.8}
+                >
+                  <Image
+                    source={Images.id_back}
+                    style={styles.previewImageLarge}
+                    resizeMode="contain"
+                  />
+                  <View style={styles.uploaddemo}>
                     <Image
-                      source={Images.id_back}
-                      style={styles.previewImageLarge}
+                      source={Images.backside}
+                      style={styles.uploadIcondemo}
                       resizeMode="contain"
                     />
-                    <View style={styles.uploaddemo}>
-                      <Image
-                        source={Images.backside}
-                        style={styles.uploadIcondemo}
-                        resizeMode="contain"
-                      />
-                    </View>
-                    <Text style={styles.labelText}>Back Side ID Card</Text>
+                  </View>
+                  <Text style={styles.labelText}>Back Side ID Card</Text>
 
-                    <View style={styles.uploadButton}>
-                      <Image
-                        source={Images.pixelcut_export}
-                        style={styles.uploadIcon}
-                        resizeMode="contain"
-                      />
-                      <Text style={styles.uploadText}>Upload</Text>
-                    </View>
-                  </TouchableOpacity>
-                </View>
+                  <View style={styles.uploadButton}>
+                    <Image
+                      source={Images.pixelcut_export}
+                      style={styles.uploadIcon}
+                      resizeMode="contain"
+                    />
+                    {/* <Text style={styles.uploadText}>Upload</Text> */}
+                  </View>
+                </TouchableOpacity>
               )}
             </View>
           </View>
@@ -875,11 +988,11 @@ const ServiceNameScreen = () => {
           <Text style={[styles.label, { color }]}>Citizen *</Text>
           <View style={[
             styles.input,
-            { borderColor: color },
-            validationErrors.citizenship && styles.redBorder,
+            { borderColor },
+            validationErrors.citizenship && { borderColor: 'red', borderWidth: 1 },
           ]}>
             <RNPickerSelect
-              style={[pickerSelectStyles, { color: color }]}
+              style={[pickerSelectStyles, { borderColor }]}
               onValueChange={setCitizenship}
               items={countryAdjectives}
               value={citizenship}
@@ -903,13 +1016,13 @@ const ServiceNameScreen = () => {
 
           <Pressable
             onPress={() => setShowDatePicker(true)}
-            style={[styles.dobContainer, { borderColor: color }, validationErrors.dob && styles.dobContainer2]}
+            style={[styles.calendar, validationErrors.dob && styles.errorCalender]}
           >
-            <Text style={styles.dobText}>
+            <Text style={{ fontSize: 16 }}>
               {dob ? dob.toLocaleDateString() : "Select Date"}
             </Text>
 
-            <Image source={Images.BookingNew} style={styles.bookingImg} />
+            <Image source={Images.BookingNew} style={{ width: 22, height: 22, resizeMode: "contain" }} />
 
           </Pressable>
 
@@ -923,11 +1036,11 @@ const ServiceNameScreen = () => {
               maximumDate={new Date()}
             />
           )}
-          <Text style={styles.exampleText}>For Example: "MM/DD/YYYY"</Text>
+          <Text style={{ fontSize: 12, bottom: responsiveHeight(1) }}>For Example: "MM/DD/YYYY"</Text>
 
 
 
-          <Text style={[styles.label1, validationErrors.media && styles.label2]}>Photo & Video References</Text>
+          <Text style={[styles.label1, validationErrors.media && { color: "red" }]}>Photo & Video References</Text>
           <Text type="info" style={[styles.subtext, { color }]}>
             High-quality photo and videos help showcase the property's best feature. Capture clear day and night views,indoor and ooutdoor shots, and  use degree tours or drone footage for a better experience
           </Text>
@@ -954,19 +1067,19 @@ const ServiceNameScreen = () => {
 
             {media.length > 0 && media.length < 5 && (
               <TouchableOpacity style={styles.addMoreBox} onPress={selectFromGallery}>
-                <Image source={Images.gallary_new_icon} style={styles.galleryImg} />
+                <Image source={Images.gallary_new_icon} style={{ width: 40, height: 40 }} />
               </TouchableOpacity>
             )}
 
           </View>
           {validationErrors.media && (
-            <Text style={styles.errorText} >
+            <Text style={{ color: "red", marginTop: 5 }}>
               At least 5 images and 2 videos are required.
             </Text>
           )}
 
           {showInfoBox && (
-            <View style={[styles.infoBox, { borderColor: color }]}>
+            <View style={[styles.infoBox, { backgroundColor }]}>
               <MaterialIcons
                 name="lightbulb-outline"
                 size={22}
@@ -984,7 +1097,7 @@ const ServiceNameScreen = () => {
                 style={styles.infoClose}
                 onPress={() => setShowInfoBox(false)}
               >
-                <MaterialIcons name="close" size={20} color="#666" />
+                <MaterialIcons name="close" size={20} color={color} />
               </TouchableOpacity>
             </View>
           )}
@@ -1022,7 +1135,6 @@ const ServiceNameScreen = () => {
                 if (!validateMedia()) {
                   return;
                 }
-                saveStepData();
                 handleNext();
               }}
             >
@@ -1041,15 +1153,6 @@ const styles = StyleSheet.create({
   mainContainer: {
     flex: 1,
   },
-  errorText: {
-    color: 'red',
-    fontSize: 12,
-    marginTop: 5
-  },
-  galleryImg: {
-    width: 40,
-    height: 40
-  },
   headerRow: {
     width: "100%",
     flexDirection: "row",
@@ -1058,13 +1161,38 @@ const styles = StyleSheet.create({
     padding: 5,
     paddingHorizontal: 20,
   },
-  redBorder: {
-    borderColor: 'red',
-    borderWidth: 1
-  },
   headerTitle: {
     fontSize: 20,
     fontWeight: "700",
+    color: "#555",
+  },
+  calendar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    marginTop: 8,
+    borderColor: '#999',
+    marginBottom: 10,
+    width: '100%',
+    borderRadius: 3,
+    height: responsiveHeight(6),
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+  },
+  errorCalender: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    marginTop: 8,
+    borderColor: 'red',
+    marginBottom: 10,
+    width: '100%',
+    borderRadius: 3,
+    height: responsiveHeight(6),
+    backgroundColor: 'transparent',
+    borderWidth: 1,
   },
   headerLink: {
     fontSize: 13,
@@ -1072,19 +1200,12 @@ const styles = StyleSheet.create({
     color: "#00A2E8",
     paddingHorizontal: 10
   },
-  imageContainer: {
-    width: '100%',
-    height: '100%'
-  },
   stepperWrapper: {
     paddingVertical: 10,
   },
 
   stepperContent: {
     paddingHorizontal: screenWidth / 2 - STEP_WIDTH / 2,
-  },
-  dobText: {
-    fontSize: 16
   },
   container: {
     padding: 16,
@@ -1094,13 +1215,9 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 4,
   },
-  bookingImg: {
-    width: 22,
-    height: 22,
-    resizeMode: "contain"
-  },
   subtext: {
     fontSize: 12,
+    color: '#666',
     marginBottom: 8,
   },
   label: {
@@ -1112,43 +1229,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 16,
   },
-  label2: {
-    marginTop: 12,
-    fontWeight: 'bold',
-    fontSize: 16,
-    color: 'red'
-  },
   input: {
     marginTop: 8,
     marginBottom: 12,
     borderWidth: 0.5,
-    width: responsiveWidth(92),
+    width: '100%',
     borderRadius: 3,
-  },
-  dobContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    marginTop: 8,
-    marginBottom: 10,
-    width: responsiveWidth(92),
-    borderRadius: 3,
-    height: responsiveHeight(6),
-    borderWidth: 0.5,
-  },
-  dobContainer2: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    marginTop: 8,
-    marginBottom: 10,
-    width: responsiveWidth(80),
-    borderRadius: 3,
-    height: responsiveHeight(6),
-    backgroundColor: 'red',
-    borderWidth: 1,
+    backgroundColor: 'transparent'
   },
   section: {
     marginTop: 20,
@@ -1203,6 +1290,13 @@ const styles = StyleSheet.create({
     color: '#000',
     fontWeight: 'bold',
   },
+  label2: {
+    fontSize: 12,
+    color: '#999',
+    textAlign: 'center',
+    marginTop: 4,
+    width: "95%",
+  },
   currentLabel: {
     color: '#00A2E8',
     fontWeight: 'bold',
@@ -1211,7 +1305,6 @@ const styles = StyleSheet.create({
   suggestionItem: {
     padding: 10,
     borderBottomWidth: 1,
-    borderColor: '#eee',
   },
   suggestionText: {
     fontSize: 16,
@@ -1220,7 +1313,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     width: "100%",
-    // paddingHorizontal: 10,
+    paddingHorizontal: 10,
   },
 
   uploadContainer: {
@@ -1234,7 +1327,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 10,
     position: "relative",
-    // backgroundColor: "transparent",
+    backgroundColor: "white",  // optional: makes preview look clean
   },
 
   // vertical layout (centered)
@@ -1243,8 +1336,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     width: "100%",
-    height: '100%',
-    backgroundColor: 'transparent'
+    paddingVertical: 6,
   },
 
   // larger id preview (icon at top)
@@ -1257,7 +1349,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     position: "absolute",
     top: 0,
-    backgroundColor: 'transparent'
   },
   // small upload icon + text (below label)
   uploadButton: {
@@ -1273,14 +1364,15 @@ const styles = StyleSheet.create({
     height: 22,
     marginBottom: 4,
   },
+
   labelText: {
     fontSize: 11,
     fontWeight: "600",
     marginTop: 15,
     textAlign: "center",
+    color: "black"
   },
 
-  // when image selected, show full cover
   selectedImage: {
     width: "100%",
     height: "100%",
@@ -1320,6 +1412,7 @@ const styles = StyleSheet.create({
 
   formatText: {
     textAlign: "center",
+    color: "gray",
     marginTop: 6,
     fontSize: 12,
   },
@@ -1422,12 +1515,8 @@ const styles = StyleSheet.create({
   textinputstyle: {
     marginTop: 8,
     marginBottom: 12,
-    width: responsiveWidth(92),
+    width: '100%',
     backgroundColor: 'transparent'
-  },
-  exampleText: {
-    fontSize: 12,
-    bottom: responsiveHeight(1)
   }
 
 });
@@ -1436,11 +1525,12 @@ const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
     padding: 10,
-    backgroundColor: 'transparent'
+    width: '100%'
   },
   inputAndroid: {
     fontSize: 16,
     padding: 10,
-    backgroundColor: 'transparent'
+    width: '100%'
   },
+
 };

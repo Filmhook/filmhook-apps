@@ -19,7 +19,7 @@ const IndustryScreen = ({ route }) => {
   const navigation = useNavigation();
   const handleNavigation = platfornId => {
     if (platfornId === 8) {
-      navigation.navigate('ShootingLocationList', { selectedIndIds });
+      navigation.navigate('ShootingLocationPage', { selectedIndIds });
     } else if (platfornId === 9) {
       navigation.navigate('MarketPlace');
     } else if (platfornId === 7) {

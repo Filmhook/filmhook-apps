@@ -64,13 +64,13 @@ const PropertyDetails = () => {
   const navigation = useNavigation()
 
   const propertyInfo = useSelector(state => state.form.propertyInfo || {});
-  console.log("Property Info: ",propertyInfo)
+  console.log("Property Info: ", propertyInfo)
   const describeService = useSelector(state => state.form.describeService);
   const facilities = useSelector(state => state.form.facilities);
   const filmingRequirements = useSelector(state => state.form.filmingRequirements);
   // const accessibilityRequirements = useSelector(state => state.form.accessibilityRequirements);
   const pricingRequirements = useSelector(state => state.form.pricingRequirements);
-  const [selectedMedia, setSelectedMedia] = useState([]);
+  // const [selectedMedia, setSelectedMedia] = useState([]);
   console.log("facilities.selectedNetural", propertyInfo.description)
   const extractPdfFile = (fileObj) => {
     if (!fileObj) return null;
@@ -140,16 +140,15 @@ const PropertyDetails = () => {
         });
       }
 
-      setSelectedMedia(media);
+      // setSelectedMedia(media);
     }, [mediaFromRedux])
   );
 
 
 
-  // Use local state for image zoom or preview
-  const images = selectedMedia.map(item => ({
-    url: item.uri || item.url,
-  }));
+  // const images = selectedMedia.map(item => ({
+  //   url: item.uri || item.url,
+  // }));
 
   // console.log("images", images)
 
@@ -1085,12 +1084,12 @@ const styles = StyleSheet.create({
   },
   priceHeaderLabel: {
     flex: 1,
+    textAlign: 'left',
     fontWeight: "700",
     fontSize: 12,
   },
   priceHeaderLabelhr: {
     fontWeight: "700",
-    color: "#000",
     fontSize: 12,
     paddingRight: 23
   },
@@ -1116,7 +1115,6 @@ const styles = StyleSheet.create({
   priceLabel: {
     flex: 1,
     fontSize: 10,
-    color: "#000",
     fontWeight: "700"
   },
 
@@ -1132,7 +1130,6 @@ const styles = StyleSheet.create({
     textAlign: "right",
     fontWeight: "600",
     fontSize: 12,
-    color: "#000",
   },
 
 });

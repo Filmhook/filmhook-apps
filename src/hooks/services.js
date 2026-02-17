@@ -541,7 +541,7 @@ export const AuditionServices = {
   auditionLogin: async () => {
     try {
       const response = await privateAPI.post(`/api/companies/AuditionLogin`);
-      return response.data; 
+      return response.data;
     } catch (error) {
       console.error('Error in auditionLogin:', error.response?.data || error.message);
       throw error;
@@ -846,6 +846,262 @@ export const shootingLocationServices = {
       console.error('Error fetching review:', error);
       throw new Error('Failed to fetch review');
     }
+  },
+
+  getPropertiesByIndustry: async ({ industryId, userId, startDate, endDate }) => {
+    try {
+      const payload = {
+        industryId,
+        userId,
+        ...(startDate && { startDate }),
+        ...(endDate && { endDate }),
+      };
+
+      const response = await privateAPI.post(
+        "/api/shooting-location/properties/byIndustry",
+        payload
+      );
+
+      return response.data?.data || [];
+    } catch (error) {
+      console.error("Error fetching properties by industry:", error);
+      throw new Error("Failed to fetch shooting locations");
+    }
+  },
+  getAvailableDates: async ({ propertyId, slotType }) => {
+    console.log("propertyId, slotType", propertyId, slotType)
+    const response = await privateAPI.get(
+      `/api/shooting-location/availableDates`,
+      {
+        params: {
+          propertyId,
+          slotType,
+        },
+      }
+    );
+    return Array.isArray(response.data) ? response.data : [];
+  },
+
+  postReview: async ({
+    propertyId,
+    userId,
+    rating,
+    reviewText,
+    files = [],
+  }) => {
+    try {
+      const formData = new FormData();
+
+      formData.append("propertyId", propertyId);
+      formData.append("userId", userId);
+      formData.append("rating", rating);
+      formData.append("reviewText", reviewText);
+
+      files.forEach((file, index) => {
+        formData.append("files", {
+          uri: file.uri,
+          name: file.fileName || `review_${index}.jpg`,
+          type: file.type || "image/jpeg",
+        });
+      });
+
+      const response = await privateAPI.post(
+        "/api/shooting-location/review",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error posting review:", error);
+      throw new Error("Failed to submit review");
+    }
+  },
+  deleteReview: async ({ reviewId, userId }) => {
+    try {
+      const response = await privateAPI.delete(
+        `/api/shooting-location/deleteReview`,
+        {
+          params: {
+            reviewId,
+            userId,
+          },
+        }
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error deleting review:", error);
+      throw new Error("Failed to delete review");
+    }
+  },
+  updateReview: async ({
+    reviewId,
+    propertyId,
+    userId,
+    rating,
+    reviewText,
+    files = [],
+    deletedFileIds = [],
+  }) => {
+    try {
+      const formData = new FormData();
+
+      formData.append("reviewId", reviewId);
+      formData.append("propertyId", propertyId);
+      formData.append("userId", userId);
+      formData.append("rating", rating);
+      formData.append("reviewText", reviewText);
+
+      // NEW FILES
+      files.forEach((file) => {
+        formData.append("files", {
+          uri: file.uri,
+          name: file.fileName || file.name || "image.jpg",
+          type: file.type || "image/jpeg",
+        });
+      });
+
+      if (deletedFileIds.length > 0) {
+        formData.append("deletedFileIds", deletedFileIds.join(","));
+      }
+
+      const response = await privateAPI.put(
+        "/api/shooting-location/updateReview",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Update review error:", error);
+      throw error;
+    }
+  },
+  replyToReview: async ({ reviewId, ownerUserId, replyText }) => {
+    try {
+      const response = await privateAPI.post(
+        "/api/shooting-location/review/reply",
+        {
+          reviewId,
+          ownerUserId,
+          replyText,
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error replying to review:", error);
+      throw new Error("Failed to reply to review");
+    }
+  },
+  deleteReviewReply: async ({ reviewId, ownerUserId }) => {
+    try {
+      const response = await privateAPI.delete(
+        `/api/shooting-location/review/reply`,
+        {
+          params: {
+            reviewId,
+            ownerUserId,
+          },
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error deleting review reply:", error);
+      throw new Error("Failed to delete review reply");
+    }
+  },
+  addReviewLike: async ({
+    reviewId,
+    userId,
+    reactionType,
+    likeId = null,
+  }) => {
+    try {
+      const response = await privateAPI.post(
+        "/user/post/addLike",
+        {
+          category: "REVIEW",
+          likeId,
+          userId,
+          reviewId,
+          reactionType,
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error liking review:", error);
+      throw new Error("Failed to like review");
+    }
+  },
+  togglePropertyLike: async ({ propertyId, userId }) => {
+    try {
+      const response = await privateAPI.post(
+        `/api/shooting-location/addLike?propertyId=${propertyId}&userId=${userId}`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error toggling property like:", error);
+      throw error;
+    }
+  },
+  createBooking: async (payload) => {
+    const response = await privateAPI.post(
+      "/api/shooting-location/createBooking",
+      payload
+    );
+    return response.data;
+  },
+  createPayment: async (payload) => {
+    const response = await privateAPI.post(
+      "/api/shooting-location/createPayment",
+      payload
+    );
+    return response.data;
+  },
+
+  getSortedProperties: async ({
+    sortBy,
+    order,
+    propertyType,
+    priceType,
+    industryId,
+  }) => {
+    const response = await privateAPI.get(
+      "/api/shooting-location/properties/sort",
+      {
+        params: { sortBy, order, propertyType, priceType, industryId },
+      }
+    );
+
+    return response.data?.data ?? [];
+  },
+  getShootingLocationsByUser: (userId) => {
+    return privateAPI.get(`/api/shooting-location/user/${userId}`);
+  },
+  deleteShootingLocation: async (propertyId) => {
+    const response = await privateAPI.delete(
+      `/api/shooting-location/deleteProperty/${propertyId}`
+    );
+    return response.data;
+  },
+  getShootingLocationsFavorite: (userId) => {
+    return privateAPI.get(
+      "/api/shooting-location/getPropertiesByliked",
+      {
+        params: { userId }
+      }
+    );
   },
 };
 
