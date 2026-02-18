@@ -2,9 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Feather } from '@react-native-vector-icons/feather';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { useEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
+import { useFocusEffect, useRoute } from '@react-navigation/native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, BackHandler, FlatList, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
@@ -12,10 +12,10 @@ import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 
-const IndustryVerification = () => {
+const IndustryVerification = ({ navigation }) => {
     const route = useRoute();
     console.log('Route:', route);
-    const navigation = useNavigation();
+    // const navigation = useNavigation();
     const [docType, setDocType] = useState(null);
     const [open, setOpen] = useState(false);
     const [value, setValue] = useState(null);
@@ -42,12 +42,12 @@ const IndustryVerification = () => {
     const [country, setCountry] = useState(null);
     const [countryItems, setCountryItems] = useState([]);
     const [countryData, setCountryData] = useState([]);
-    const isLoading = false;
     const [countryModalVisible, setCountryModalVisible] = useState(false);
     const [industryModalVisible, setIndustryModalVisible] = useState(false);
     const [platformModalVisible, setPlatformModalVisible] = useState(false);
     const [professionModalVisible, setProfessionModalVisible] = useState(false);
     const [subProfessionModalVisible, setSubProfessionModalVisible] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
 
     const isStep1Valid = useMemo(() => {
@@ -68,6 +68,24 @@ const IndustryVerification = () => {
         { label: 'Driving License', value: 'dl' },
         { label: 'Voter ID', value: 'voter' },
     ]);
+
+
+    useFocusEffect(
+        useCallback(() => {
+            const onBackPress = () => {
+                navigation.goBack();
+                return true;
+            };
+
+            const subscription = BackHandler.addEventListener(
+                'hardwareBackPress',
+                onBackPress
+            );
+
+            return () => subscription.remove();
+        }, [navigation])
+    );
+
 
 
     const isStep2Valid = useMemo(() => {
@@ -246,7 +264,7 @@ const IndustryVerification = () => {
         }
 
         const options = {
-            mediaType: 'photo',  
+            mediaType: 'photo',
             selectionLimit: 1,
             includeBase64: false,
         };
@@ -288,26 +306,6 @@ const IndustryVerification = () => {
         });
     };
 
-    // const pickVideosOneByOne = async () => {
-    //     const videos = [];
-
-    //     for (let i = 0; i < 2; i++) {
-    //         const res = await launchImageLibrary({
-    //             mediaType: 'video',
-    //             selectionLimit: 1,
-    //             videoQuality: 'medium',
-    //             durationLimit: 60,
-    //         });
-
-    //         if (!res || !res.assets || res.assets.length === 0) {
-    //             return null;
-    //         }
-
-    //         videos.push(res.assets[0]);
-    //     }
-
-    //     return videos;
-    // };
 
     const pickMedia = async () => {
         try {
@@ -390,7 +388,11 @@ const IndustryVerification = () => {
             const json = await res.json();
 
             if (res.ok && json.status === 1) {
-                Alert.alert('Success', 'Images & videos uploaded successfully');
+                if (value === 'unionCard') {
+                    Alert.alert('Success', 'Successful Union card upload');
+                } else {
+                    Alert.alert('Success', 'Images & videos uploaded successfully');
+                }
             } else {
                 Alert.alert('Error', json.message || 'Upload failed');
             }
@@ -401,6 +403,7 @@ const IndustryVerification = () => {
     };
 
     const uploadGovernmentDocument = async () => {
+        setIsLoading(true);
         if (!paramUserId || !selectedDocument) {
             Alert.alert('Error', 'User ID or document missing');
             return;
@@ -460,7 +463,6 @@ const IndustryVerification = () => {
 
         await pickMedia();
     };
-
 
 
     const handleSubmit = async () => {
@@ -581,7 +583,7 @@ const IndustryVerification = () => {
                                 </View>
                             </View>
                             <View>
-                            <Text style={styles.text2} >complete and released at least one real project on any online platform. This proves you have practical experience and understand how to deploy film-related projects in the real world. This information is used only by Film-hook and will remain secure. Your details will not be shared with anyone</Text>
+                                <Text style={styles.text2} >complete and released at least one real project on any online platform. This proves you have practical experience and understand how to deploy film-related projects in the real world. This information is used only by Film-hook and will remain secure. Your details will not be shared with anyone</Text>
                             </View>
                         </View>
 
@@ -640,14 +642,17 @@ const IndustryVerification = () => {
                                                 : uploadMedia
                                         }
                                     >
-                                        <Text style={styles.uploadText}>
-                                            {isLoading
-                                                ? 'Uploading...'
-                                                : selectedMedia.length === 0
+                                        {isLoading ? (
+                                            <ActivityIndicator size="small" color="#fff" />
+                                        ) : (
+                                            <Text style={styles.uploadText}>
+                                                {selectedMedia.length === 0
                                                     ? 'Upload File'
                                                     : `Save (${selectedMedia.length}/${value === 'skills' ? 5 : 1})`}
-                                        </Text>
+                                            </Text>
+                                        )}
                                     </TouchableOpacity>
+
                                 </View>
 
                                 {Array.isArray(selectedMedia) && selectedMedia.length > 0 && (
@@ -695,8 +700,8 @@ const IndustryVerification = () => {
                         )}
 
                         <View
-                        // style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
-                        // pointerEvents={isStep1Valid ? 'auto' : 'none'}
+                            style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
+                            pointerEvents={isStep1Valid ? 'auto' : 'none'}
                         >
                             <Text style={styles.stepText}>Step 2: Confirming your Secure Identity</Text>
                             <Text style={styles.stepSubTitle} >We require official government identification to confirm your identity and ensure the security of your account</Text>
@@ -769,8 +774,16 @@ const IndustryVerification = () => {
                             </View>
 
                             <View style={styles.saveContainer}>
-                                <TouchableOpacity style={styles.uploadButton} onPress={uploadGovernmentDocument}>
-                                    <Text style={styles.uploadText}>Save </Text>
+                                <TouchableOpacity
+                                    style={styles.uploadButton}
+                                    onPress={uploadGovernmentDocument}
+                                    disabled={isLoading}
+                                >
+                                    {isLoading ? (
+                                        <ActivityIndicator size="small" color="#fff" />
+                                    ) : (
+                                        <Text style={styles.uploadText}>Save</Text>
+                                    )}
                                 </TouchableOpacity>
                             </View>
 
@@ -810,8 +823,8 @@ const IndustryVerification = () => {
                         </View>
 
                         <View
-                        // style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
-                        // pointerEvents={isStep2Valid ? 'auto' : 'none'}
+                            style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
+                            pointerEvents={isStep2Valid ? 'auto' : 'none'}
                         >
 
                             <Text style={styles.step3Text}>Step 3: Final Video Confirmation</Text>
@@ -1453,7 +1466,7 @@ const styles = StyleSheet.create({
         textAlign: 'justify'
     },
     noteBold: {
-        fontWeight: 700,
+        fontWeight: '700',
         color: 'black'
     },
     textContainer: {

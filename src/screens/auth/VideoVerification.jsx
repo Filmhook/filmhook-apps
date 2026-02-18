@@ -2,22 +2,38 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { useNavigation } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
-import { Dimensions, Image, StyleSheet } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { BackHandler, Dimensions, Image, StyleSheet } from 'react-native';
 import { launchCamera } from 'react-native-image-picker';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 
 const { width, height } = Dimensions.get('window');
 
-const VideoVerificationScreen = ({ route }) => {
-    const navigation = useNavigation();
+const VideoVerificationScreen = ({ route, navigation }) => {
+    // const navigation = useNavigation();
     const [formData, setFormData] = useState(null);
     const [position, setPosition] = useState('front');
     const [showGuide, setShowGuide] = useState(false);
 
     const { email, password, userId } = route?.params || {};
+
+    useFocusEffect(
+        useCallback(() => {
+            const onBackPress = () => {
+                navigation.goBack();
+                return true;
+            };
+
+            const subscription = BackHandler.addEventListener(
+                'hardwareBackPress',
+                onBackPress
+            );
+
+            return () => subscription.remove();
+        }, [navigation])
+    );
 
     useEffect(() => {
         const loadForm = async () => {
@@ -218,7 +234,7 @@ const styles = StyleSheet.create({
     },
 
     heading: {
-           color: '#ddd',
+        color: '#ddd',
         fontSize: 18,
         textAlign: 'center',
         marginVertical: 16,
@@ -237,18 +253,18 @@ const styles = StyleSheet.create({
     },
 
     textOne: {
-       color: '#ddd',
+        color: '#ddd',
         fontSize: 16,
         fontWeight: 'bold',
         textAlign: 'center',
     },
 
     textTwo: {
-           color: '#ddd',
+        color: '#ddd',
         fontSize: 14,
         textAlign: 'center',
         marginTop: 6,
-        fontWeight:"800"
+        fontWeight: "800"
     },
 
     bottomBar: {
@@ -326,7 +342,7 @@ const styles = StyleSheet.create({
         color: '#333',
         flex: 1,
     },
-    bg:{
-        backgroundColor:"transparent"
+    bg: {
+        backgroundColor: "transparent"
     }
 });

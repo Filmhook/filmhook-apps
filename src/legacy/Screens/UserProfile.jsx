@@ -42,7 +42,7 @@ import eventEmitter from './EventEmitter';
 // import Sound from 'react-native-sound';
 import ImageViewer from 'react-native-image-zoom-viewer';
 import RenderVideo from './RenderVideo';
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { Images } from './../../constants/assetsImports';

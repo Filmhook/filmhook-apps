@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import messaging from '@react-native-firebase/messaging';
-import { useNavigation } from '@react-navigation/native';
-import { useState } from 'react';
-import { Alert, Image, Platform, StyleSheet, ToastAndroid } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useCallback, useState } from 'react';
+import { Alert, BackHandler, Image, Platform, StyleSheet, ToastAndroid } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import { Feather } from '@react-native-vector-icons/feather';
@@ -44,6 +44,22 @@ const RegisterProfilePic = ({ route }) => {
                 console.log('Cover picker error:', error);
             });
     };
+
+    useFocusEffect(
+        useCallback(() => {
+            const onBackPress = () => {
+                navigation.goBack();
+                return true;
+            };
+
+            const subscription = BackHandler.addEventListener(
+                'hardwareBackPress',
+                onBackPress
+            );
+
+            return () => subscription.remove();
+        }, [navigation])
+    );
 
 
     const pickProfileImage = () => {
