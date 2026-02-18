@@ -3,7 +3,6 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Alert, Dimensions, FlatList, Image, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet } from 'react-native';
 import { createThumbnail } from 'react-native-create-thumbnail';
-import RNFS from "react-native-fs";
 import RNPickerSelect from 'react-native-picker-select';
 import { responsiveHeight } from 'react-native-responsive-dimensions';
 import Toast from 'react-native-toast-message';
@@ -14,7 +13,6 @@ import { ThemeContext } from '../../../theme/ThemeProvider';
 import { setStep } from '../../../state/redux/stepSlice';
 import { setEntireStepData } from '../../../state/redux/formSlice';
 import privateAPI from '../../../api/privateAPI';
-import { pick, types } from '@react-native-documents/picker';
 import { PermissionsAndroid } from 'react-native';
 import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
 import { TextInput } from 'react-native-paper';
@@ -517,20 +515,6 @@ const ServiceNameScreen = () => {
     }));
   };
 
-  const normalizePickerItem = (item) => {
-    const safeUri = item.fileCopyUri ?? item.uri;
-
-    return {
-      ...item,
-      uri: safeUri,
-      name:
-        item.name ??
-        item.fileName ??
-        safeUri?.split('/').pop() ??
-        `media_${Date.now()}`,
-      type: item.type ?? '',
-    };
-  };
 
   const handleNext = () => {
     saveStepData();
@@ -702,27 +686,6 @@ const ServiceNameScreen = () => {
     }
   }, []);
 
-  const normalizeMediaFile = async (item) => {
-    if (!item?.uri) return item;
-
-    // If already file:// skip
-    if (item.uri.startsWith("file://")) return item;
-
-    try {
-      const fileName = `${Date.now()}_${item.name || 'media'}`;
-      const newPath = `${RNFS.CachesDirectoryPath}/${fileName}`;
-
-      await RNFS.copyFile(item.uri, newPath);
-
-      return {
-        ...item,
-        uri: "file://" + newPath,
-      };
-    } catch (e) {
-      console.log("normalizeMediaFile error:", e);
-      return item;
-    }
-  };
 
   const removeMedia = (i) => {
     setMedia((prev) => prev.filter((_, index) => index !== i));
@@ -792,7 +755,7 @@ const ServiceNameScreen = () => {
         />
       </View>
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={styles.flexContainer}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 50}
       >
@@ -887,7 +850,7 @@ const ServiceNameScreen = () => {
           <Text style={[styles.section, { color }]}>Identity Proof</Text>
 
           <Text style={[styles.label, { color }]}>Proof of Identity *</Text>
-          <View style={[styles.input, { borderColor }, { backgroundColor: theme.backgroundColorSecondary }, validationErrors.proofOfIdentity && { borderColor: 'red', borderWidth: 1 }]}>
+          <View style={[styles.input, { borderColor }, { backgroundColor: theme.backgroundColorSecondary }, validationErrors.proofOfIdentity && styles.redBorder]}>
             <RNPickerSelect
               style={pickerSelectStyles}
               onValueChange={setProofOfIdentity}
@@ -1045,7 +1008,7 @@ const ServiceNameScreen = () => {
             onPress={() => setShowDatePicker(true)}
             style={[styles.calendar, validationErrors.dob && styles.errorCalender, { backgroundColor: theme.backgroundColorSecondary }]}
           >
-            <Text style={{ fontSize: 16 }}>
+            <Text style={styles.dobText}>
               {dob ? dob.toLocaleDateString() : "Select Date"}
             </Text>
 
@@ -1192,6 +1155,9 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "700",
   },
+  dobText: {
+    fontSize: 16
+  },
   calendar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1233,6 +1199,9 @@ const styles = StyleSheet.create({
   stepperWrapper: {
     paddingVertical: 10,
   },
+  flexContainer: {
+    flex: 1
+  },
 
   stepperContent: {
     paddingHorizontal: screenWidth / 2 - STEP_WIDTH / 2,
@@ -1269,6 +1238,10 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 3,
     backgroundColor: 'transparent'
+  },
+  redBorder: {
+    borderColor: 'red',
+    borderWidth: 1
   },
   section: {
     marginTop: 20,

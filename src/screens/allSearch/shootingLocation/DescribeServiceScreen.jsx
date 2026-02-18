@@ -420,7 +420,7 @@ const DescribeServiceScreen = ({ navigation }) => {
         <View style={[
           styles.pickerContainer,
           { backgroundColor: theme.backgroundColorSecondary },
-          validationErrors.selectedNumber && { borderColor: "red", borderWidth: 1 },
+          validationErrors.selectedNumber && styles.borderRed,
         ]}>
           <RNPickerSelect
             onValueChange={handleSelect}
@@ -448,7 +448,7 @@ const DescribeServiceScreen = ({ navigation }) => {
                 <Text style={styles.closeButtonText}>X</Text>
               </TouchableOpacity>
 
-              <Text style={{ fontSize: 16, fontWeight: "600", marginBottom: 10 }}>
+              <Text style={styles.enterText}>
                 Enter Number of Rooms
               </Text>
 
@@ -470,7 +470,7 @@ const DescribeServiceScreen = ({ navigation }) => {
                     style={styles.saveBtn}
                     onPress={handleSaveCustomValue}
                   >
-                    <Text style={{ color: "white" }}>Save</Text>
+                    <Text style={styles.saveText}>Save</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -555,7 +555,7 @@ const DescribeServiceScreen = ({ navigation }) => {
               ]}
             >
               <Text style={[styles.archTitle, { color }]}>{group.category}</Text>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+              <View style={styles.rowbox}>
                 {group.styles.map((style) => {
                   let isSelected = false;
                   switch (group.category) {
@@ -597,7 +597,7 @@ const DescribeServiceScreen = ({ navigation }) => {
         </View>
 
         {/* Next Button */}
-        <View style={{ display: 'flex', width: '100%', alignItems: 'flex-end' }}>
+        <View style={styles.nextBtn}>
           <TouchableOpacity
             style={styles.nextButton}
             onPress={() => {
@@ -695,6 +695,9 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#333',
   },
+  enterText: {
+    fontSize: 16, fontWeight: "600", marginBottom: 10
+  },
   saveBtn: {
     backgroundColor: "#007bff",
     paddingHorizontal: 20,
@@ -703,6 +706,9 @@ const styles = StyleSheet.create({
     width: 80,
     // marginTop: 10,
     textAlign: 'center'
+  },
+  saveText: {
+    color: "white"
   },
   inputAndButtonRow: {
     flexDirection: 'row',
@@ -739,6 +745,9 @@ const styles = StyleSheet.create({
     marginTop: 5,
     marginBottom: 15,
     borderColor: 'white'
+  },
+  borderRed: {
+    borderColor: "red", borderWidth: 1
   },
   nextButton: {
     backgroundColor: "#00A2E8",
@@ -869,6 +878,9 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 4,
   },
+  rowbox: {
+    flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap'
+  },
   styleOption: {
     flexDirection: "row",
     alignItems: "center",
@@ -878,6 +890,9 @@ const styles = StyleSheet.create({
     color: "red",
     marginTop: 5,
   },
+  nextBtn: {
+    display: 'flex', width: '100%', alignItems: 'flex-end'
+  }
 });
 
 
