@@ -29,7 +29,7 @@ const FORM_STORAGE_KEY = 'companyFormData';
 export default function CompanyRegisterFormOne({ navigation }) {
   const [companyName, setCompanyName] = useState('');
   const [gst, setGst] = useState('');
-  const [location, setLocation] = useState(null);
+  const [location, setLocation] = useState("India");
   const [companyType, setCompanyType] = useState('');
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [haveGst, setHaveGst] = useState(false);
@@ -54,7 +54,7 @@ export default function CompanyRegisterFormOne({ navigation }) {
   useEffect(() => {
     saveFormData();
   }, [companyName, gst, businessCertificate, location, companyType, selectedMedia, haveGst, haveBusinessCertificate, houseNumber, state, pinCode, landMark, saveFormData]);
-
+  console.log(companyType, "=======================================")
   const loadFormData = async () => {
     try {
       const savedData = await AsyncStorage.getItem(FORM_STORAGE_KEY);
@@ -75,7 +75,6 @@ export default function CompanyRegisterFormOne({ navigation }) {
         setCompanyDoc(parsedData.companyDoc || null);
         setGstCertificate(parsedData.gstCertificate || null);
         setBusinessCertificate(parsedData.businessCertificate || null);
-
       }
     } catch (error) {
       console.error('Error loading form data:', error);
@@ -146,7 +145,7 @@ export default function CompanyRegisterFormOne({ navigation }) {
       }
 
       // New: require company certificate upload
-      if (!companyDoc) {
+      if (companyType !== 'Solo Proprietorship' && !companyDoc) {
         newErrors.companyDoc = 'Please upload your company certificate';
       }
     }
@@ -159,9 +158,26 @@ export default function CompanyRegisterFormOne({ navigation }) {
       }
     }
 
-    // Business certificate
+    // GST (only for non Individual)
+    if (companyType !== 'Individual' && haveGst) {
+      if (!gst.trim() && !gstCertificate) {
+        newErrors.gst = 'GST number or GST certificate is required';
+      }
+    }
+
     if (haveBusinessCertificate) {
-      if (!businessCertificate && !businessCertificate?.name) {
+      if (!businessCertificate || !businessCertificate.name) {
+        newErrors.businessCertificate = 'Please upload your business certificate';
+      }
+    }
+    // Business certificate (only for appropriate types)
+    if (
+      companyType !== 'Individual' &&
+      companyType !== 'Partnership' &&
+      companyType !== 'Solo Proprietorship' &&
+      haveBusinessCertificate
+    ) {
+      if (!businessCertificate || !businessCertificate?.name) {
         newErrors.businessCertificate = 'Please upload your business certificate';
       }
     }
@@ -178,7 +194,7 @@ export default function CompanyRegisterFormOne({ navigation }) {
     if (!pinCode.trim()) {
       newErrors.pinCode = 'PIN code is required';
     }
-
+    console.log('validateForm errors:', newErrors, { companyType, haveGst, haveBusinessCertificate });
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -415,8 +431,8 @@ export default function CompanyRegisterFormOne({ navigation }) {
           >
             {/* Placeholder */}
             <Picker.Item
-              label="Select country..."
-              value={null}
+              label="India"
+              value={"India"}
               color={theme.color}
             />
 
@@ -469,28 +485,40 @@ export default function CompanyRegisterFormOne({ navigation }) {
               Please enter the Production company name to be displayed as on (MSME / UDYAM Certificate), & ensure the correct use of suffixes,
               spaces, and punctuation.
             </Text>
-            <TouchableOpacity
-              style={[
-                styles.input,
-                { backgroundColor: theme.backgroundColorSecondary },
-                styles.uploadBox,
-                errors.companyDoc && styles.inputError,
-              ]}
-              onPress={pickCompanyCertificate}
-            >
-              <View themed={false} style={styles.center_row}>
-                <Text style={companyDoc?.name ? theme.color : styles.placeholderColor}>
-                  {companyDoc ? companyDoc.name : 'Upload Company Certificates'}
-                </Text>
 
-                {companyDoc && (
-                  <TouchableOpacity onPress={removeCompanyDoc}>
-                    <Text style={globals.textRed}>Remove</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-            </TouchableOpacity>
-            {errors.companyDoc && <Text style={styles.errorText}>{errors.companyDoc}</Text>}
+            {companyType !== "Solo Proprietorship" &&
+              <>
+                <TouchableOpacity
+                  style={[
+                    styles.input,
+                    { backgroundColor: theme.backgroundColorSecondary },
+                    styles.uploadBox,
+                    errors.companyDoc && styles.inputError,
+                  ]}
+                  onPress={pickCompanyCertificate}
+                >
+                  <View themed={false} style={styles.center_row}>
+                    <Text style={companyDoc?.name ? theme.color : styles.placeholderColor}>
+                      {
+                        companyDoc
+                          ? companyDoc.name
+                          : companyType === "Partnership"
+                            ? "Upload Partnership Agreement"
+                            : "Upload Company Certificates"
+                      }
+                    </Text>
+
+                    {companyDoc && (
+                      <TouchableOpacity onPress={removeCompanyDoc}>
+                        <Text style={globals.textRed}>Remove</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                </TouchableOpacity>
+                {errors.companyDoc && <Text style={styles.errorText}>{errors.companyDoc}</Text>}
+              </>
+            }
+
 
             <TextInput
               style={[styles.input, { backgroundColor: theme.backgroundColorSecondary },
@@ -570,98 +598,101 @@ export default function CompanyRegisterFormOne({ navigation }) {
                   value={gst}
                 />
 
-                <Text style={[{ textAlign: 'center' }, globals.mb_8]}>
-                  --------------------OR-------------------
-                </Text>
-
-                <TouchableOpacity
-                  style={[
-                    styles.input,
-                    { backgroundColor: theme.backgroundColorSecondary },
-                    styles.uploadBox,
-                    errors.gst && styles.inputError,
-                  ]}
-                  onPress={pickGstCertificate}
-                >
-                  <View themed={false} style={styles.center_row}>
-                    <Text style={gstCertificate?.name ? theme.color : styles.placeholderColor}>
-                      {gstCertificate ? gstCertificate.name : 'Upload GST Certificate'}
+                {companyType !== "Partnership" &&
+                  <>
+                    <Text style={[{ textAlign: 'center' }, globals.mb_8]}>
+                      --------------------OR-------------------
                     </Text>
 
-                    {gstCertificate && (
-                      <TouchableOpacity onPress={removeGstCertificate}>
-                        <FontAwesome name='trash' size={20} color="red" />
-                      </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={[
+                        styles.input,
+                        { backgroundColor: theme.backgroundColorSecondary },
+                        styles.uploadBox,
+                        errors.gst && styles.inputError,
+                      ]}
+                      onPress={pickGstCertificate}
+                    >
+                      <View themed={false} style={styles.center_row}>
+                        <Text style={gstCertificate?.name ? theme.color : styles.placeholderColor}>
+                          {gstCertificate ? gstCertificate.name : 'Upload GST Certificate'}
+                        </Text>
+
+                        {gstCertificate && (
+                          <TouchableOpacity onPress={removeGstCertificate}>
+                            <FontAwesome name='trash' size={20} color="red" />
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    </TouchableOpacity>
+
+                    {errors.gst && (
+                      <Text style={styles.errorText}>{errors.gst}</Text>
                     )}
-                  </View>
-                </TouchableOpacity>
-
-
-                {errors.gst && (
-                  <Text style={styles.errorText}>{errors.gst}</Text>
-                )}
-
-                <TouchableOpacity>
-                  <Text style={[styles.subLabel, globals.m_0]}>
-                    See More example
-                  </Text>
-                </TouchableOpacity>
+                  </>
+                }
               </View>
             )}
 
-            <View style={styles.row}>
-              <Text style={[styles.label, styles.w75]}>
-                Do you have Business Certificate?
-              </Text>
-              <Switch
-                value={haveBusinessCertificate}
-                onValueChange={toggleBusinessCertificate}
-              />
-            </View>
-
-            {haveBusinessCertificate && (
+            {companyType !== "Partnership" && companyType !== "Solo Proprietorship" &&
               <>
-                <Text style={styles.subLabel}>
-                  Please upload the Business Certificate
-                </Text>
+                <View style={styles.row}>
+                  <Text style={[styles.label, styles.w75]}>
+                    Do you have Business Certificate?
+                  </Text>
+                  <Switch
+                    value={haveBusinessCertificate}
+                    onValueChange={toggleBusinessCertificate}
+                  />
+                </View>
 
-                <TouchableOpacity
-                  style={[
-                    styles.input,
-                    { backgroundColor: theme.backgroundColorSecondary },
-                    styles.uploadBox,
-                    errors.businessCertificate && styles.inputError,
-                  ]}
-                  onPress={pickBusinessCertificate}
-                >
-                  <View themed={false} style={styles.center_row}>
-                    <Text style={businessCertificate?.name ? theme.color : styles.placeholderColor}>
-                      {businessCertificate
-                        ? businessCertificate.name
-                        : 'Upload Business Certificate'}
+                {haveBusinessCertificate && (
+                  <>
+                    <Text style={styles.subLabel}>
+                      Please upload the Business Certificate
                     </Text>
 
-                    {businessCertificate && (
-                      <TouchableOpacity onPress={removeBusinessCertificateFile}>
-                        <FontAwesome name='trash' size={20} color="red" />
-                      </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[
+                        styles.input,
+                        { backgroundColor: theme.backgroundColorSecondary },
+                        styles.uploadBox,
+                        errors.businessCertificate && styles.inputError,
+                      ]}
+                      onPress={pickBusinessCertificate}
+                    >
+                      <View themed={false} style={styles.center_row}>
+                        <Text style={businessCertificate?.name ? theme.color : styles.placeholderColor}>
+                          {businessCertificate
+                            ? businessCertificate.name
+                            : 'Upload Business Certificate'}
+                        </Text>
+
+                        {businessCertificate && (
+                          <TouchableOpacity onPress={removeBusinessCertificateFile}>
+                            <FontAwesome name='trash' size={20} color="red" />
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    </TouchableOpacity>
+
+                    {errors.businessCertificate && (
+                      <Text style={styles.errorText}>
+                        {errors.businessCertificate}
+                      </Text>
                     )}
-                  </View>
-                </TouchableOpacity>
 
-                {errors.businessCertificate && (
-                  <Text style={styles.errorText}>
-                    {errors.businessCertificate}
-                  </Text>
+                    <TouchableOpacity>
+                      <Text style={[styles.subLabel, globals.m_0]}>
+                        See more examples
+                      </Text>
+                    </TouchableOpacity>
+                  </>
                 )}
-
-                <TouchableOpacity>
-                  <Text style={[styles.subLabel, globals.m_0]}>
-                    See more examples
-                  </Text>
-                </TouchableOpacity>
               </>
-            )}
+            }
+
           </>
         )}
 
@@ -686,12 +717,12 @@ export default function CompanyRegisterFormOne({ navigation }) {
             <View style={styles.row}>
               {/* Landmark */}
               <View style={[styles.inputContainerSmall, { backgroundColor: theme.backgroundColorSecondary }]}>
-                <Text style={[styles.formLabel, { backgroundColor: theme.backgroundColor }]}>State</Text>
+                <Text style={[styles.formLabel, { backgroundColor: theme.backgroundColor }]}>Landmark</Text>
                 <TextInput style={styles.inputSmall} onChangeText={setLandmark} value={landMark} />
               </View>
               {/* State */}
               <View style={[styles.inputContainerSmall, { backgroundColor: theme.backgroundColorSecondary }]}>
-                <Text style={[styles.formLabel, { backgroundColor: theme.backgroundColor }]}>Country</Text>
+                <Text style={[styles.formLabel, { backgroundColor: theme.backgroundColor }]}>State</Text>
                 <TextInput
                   style={[styles.inputSmall, errors.state && styles.inputError]}
                   onChangeText={setState}
