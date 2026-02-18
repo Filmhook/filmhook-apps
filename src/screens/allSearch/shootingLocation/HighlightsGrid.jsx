@@ -1,9 +1,9 @@
-import { useMemo } from "react";
+import { useContext, useMemo } from "react";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import CardSection from "./CardSection";
 import styles from "./ShootingLocationStyles";
 import { Text, View } from "../../../components/themed";
-import MaterialIcons from "@react-native-vector-icons/material-icons";
+import { ThemeContext } from "../../../theme/ThemeProvider";
 
 
 const hasValue = (value) => {
@@ -11,6 +11,8 @@ const hasValue = (value) => {
     return value !== null && value !== undefined && value !== "";
 };
 export default function HighlightsGrid({ property }) {
+    const theme = useContext(ThemeContext);
+
     const highlights = useMemo(() => {
         if (!property) return [];
 
@@ -144,10 +146,10 @@ export default function HighlightsGrid({ property }) {
     return (
         <>
             <CardSection title="Top Highlights">
-                <View style={styles.highlightGrid}>
+                <View style={[styles.highlightGrid, { backgroundColor: theme.backgroundColorSecondary }]}>
                     {highlights.map(item => (
-                        <View key={item.key} style={styles.highlightItem}>
-                            <Ionicons name={item.icon} size={18} color="#000" />
+                        <View key={item.key} style={[styles.highlightItem, { backgroundColor: theme.backgroundColorSecondary }]}>
+                            <Ionicons name={item.icon} size={18} color={theme.color} />
                             <Text style={styles.highlightText}>{item.label}</Text>
                         </View>
                     ))}
@@ -156,7 +158,7 @@ export default function HighlightsGrid({ property }) {
             {serviceData.length > 0 && (
                 <CardSection title="Describe Services">
                     {serviceData.map((row, index) => (
-                        <View key={row.label} style={styles.serviceRow}>
+                        <View key={row.label} style={[styles.serviceRow, { backgroundColor: theme.backgroundColorSecondary }]}>
                             <Text style={styles.serviceLabel}>{row.label}</Text>
                             <Text style={styles.serviceValue}>{row.value}</Text>
 

@@ -3,7 +3,7 @@ import { responsiveFontSize, responsiveHeight, responsiveWidth } from "react-nat
 const { width } = Dimensions.get("window");
 export default StyleSheet.create({
   screen: { flex: 1, },
-  container: { paddingHorizontal: 12,  flex: 1 },
+  container: { paddingHorizontal: 12, flex: 1 },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -50,12 +50,12 @@ export default StyleSheet.create({
   },
   floatingButton: {
     borderRadius: responsiveWidth(2),
-    backgroundColor: 'white',
     justifyContent: 'center',
     alignItems: 'center',
     height: '80%',
     flexDirection: 'row',
-    width: 140,
+    width: 155,
+    backgroundColor: 'white',
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.08,
@@ -65,19 +65,19 @@ export default StyleSheet.create({
   floatingButtonIcon: {
     height: responsiveHeight(4),
     width: responsiveWidth(9),
+    backgroundColor: 'white'
   },
   /* Search box */
   searchBox: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fff",
     height: 44,
     borderRadius: 8,
     paddingHorizontal: 12,
     marginBottom: 8,
     elevation: 2,
   },
-  searchInput: { flex: 1, color: 'black', marginHorizontal: 8, fontSize: 14, paddingLeft: 60, },
+  searchInput: { flex: 1, marginHorizontal: 8, fontSize: 14, paddingLeft: 60, },
   /* Date row */
   dateRow: {
     flexDirection: "row",
@@ -134,7 +134,7 @@ export default StyleSheet.create({
     backgroundColor: "#00a2e8",
     elevation: 2,
   },
-  tabText: { color: "#333", fontWeight: "700", fontSize: 12 },
+  tabText: { fontWeight: "700", fontSize: 12 },
   tabTextActive: { color: "#fff" },
   textbollywood: { paddingHorizontal: 5, },
   tabTextbolly: { fontWeight: "600" },
@@ -206,7 +206,7 @@ export default StyleSheet.create({
     paddingTop: 10,
     paddingBottom: 10,
   },
-  cardTitle: { fontWeight: "700", fontSize: 13, color: "#222" },
+  cardTitle: { fontWeight: "700", fontSize: 13 },
   cardSubTitle: { color: "#0077c8", fontSize: 11, marginTop: 2, },
   sectionTitle: {
     fontWeight: "700",
@@ -274,9 +274,9 @@ export default StyleSheet.create({
   writeIconWrapper: {
     height: responsiveHeight(4.5),
     width: responsiveWidth(8),
-    backgroundColor: 'white',
     justifyContent: "center",
     alignItems: "center",
+    backgroundColor: 'white'
   },
   emptyWrapper: {
     flex: 1,
@@ -307,7 +307,6 @@ export default StyleSheet.create({
     alignItems: 'center'
   },
   calendarContainer: {
-    backgroundColor: 'white',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
@@ -328,14 +327,12 @@ export default StyleSheet.create({
     fontSize: 18,
     fontWeight: "700",
     marginBottom: 12,
-    color: 'black'
   },
   sectionLabel: {
     fontSize: 14,
     fontWeight: "600",
     marginTop: 16,
     marginBottom: 6,
-    color: 'black'
   },
   row: {
     flexDirection: "row",
@@ -356,7 +353,6 @@ export default StyleSheet.create({
   },
   optionText: {
     fontSize: 13,
-    color: "#555",
   },
   optionTextActive: {
     color: "#fff",
@@ -369,7 +365,6 @@ export default StyleSheet.create({
   },
   cancelBtn: {
     fontSize: 15,
-    color: "#777",
   },
   applyBtn: {
     backgroundColor: "#0077c8",

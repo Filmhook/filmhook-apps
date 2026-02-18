@@ -26,7 +26,6 @@ const ShootingLocationDetail = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const { property, industryId } = route.params;
-  console.log("Property...........", property)
   const [showMediaModal, setShowMediaModal] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [muted, setMuted] = useState(true);

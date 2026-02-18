@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import {
     ActivityIndicator
 } from "react-native";
@@ -7,6 +7,7 @@ import { shootingLocationServices } from "../../../src/hooks/services";
 import CalendarSection from "./CalendarSection";
 import styles from "./ShootingLocationStyles";
 import { Text, TouchableOpacity, View } from "../../../components/themed";
+import { ThemeContext } from "../../../theme/ThemeProvider";
 
 export default function PricingSection({
     pricing,
@@ -18,6 +19,7 @@ export default function PricingSection({
     const [selectedShift, setSelectedShift] = useState(null);
     const [availableDates, setAvailableDates] = useState([]);
     const [loadingDates, setLoadingDates] = useState(false);
+    const theme = useContext(ThemeContext);
     useEffect(() => {
         if (!propertyId || !selectedShift) return;
 
@@ -130,9 +132,9 @@ export default function PricingSection({
                     <Text style={styles.cardHeaderText}>Pricing Details</Text>
                 </View>
 
-                <View style={styles.cardBody}>
+                <View style={[styles.cardBody, { backgroundColor: theme.backgroundColorSecondary }]}>
                     {/* TOGGLE */}
-                    <View style={styles.pricingToggleWrapper}>
+                    <View style={[styles.pricingToggleWrapper, { backgroundColor: theme.backgroundColorSecondary }]}>
                         {pricing?.entireProperty && (
                             <TouchableOpacity
                                 onPress={() => {
@@ -206,7 +208,7 @@ export default function PricingSection({
                             <Text style={styles.discountLabel}>
                                 {item.discount}%
                             </Text>
-                            <Text style={styles.rateLabel}>
+                            <Text style={[styles.rateLabel, { color: theme.color }]}>
                                 ₹ {item.rate}
                             </Text>
                         </TouchableOpacity>

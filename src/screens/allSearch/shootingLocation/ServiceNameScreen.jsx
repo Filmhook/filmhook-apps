@@ -18,6 +18,7 @@ import { pick, types } from '@react-native-documents/picker';
 import { PermissionsAndroid } from 'react-native';
 import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
 import { TextInput } from 'react-native-paper';
+import { launchImageLibrary } from 'react-native-image-picker';
 
 
 const labels = [
@@ -256,6 +257,7 @@ const countryAdjectives = [
 const ServiceNameScreen = () => {
   const [middleName, setMiddleName] = useState('');
   const [firstName, setFirstName] = useState('');
+  const theme = useContext(ThemeContext);
   const navigation = useNavigation();
   const [citizenship, setCitizenship] = useState('Indian');
   const [countryOfIssued, setCountryOfIssued] = useState('India');
@@ -275,12 +277,12 @@ const ServiceNameScreen = () => {
   const [backDoc, setBackDoc] = useState(null);
   const [, setIsLoading] = useState(false);
   const handleFrontUpload = async () => {
-    const result = await handleSelectDocument();
+    const result = await handleSelectImage();
     if (result) setFrontDoc(result);
   };
 
   const handleBackUpload = async () => {
-    const result = await handleSelectDocument();
+    const result = await handleSelectImage();
     if (result) setBackDoc(result);
   };
 
@@ -536,26 +538,33 @@ const ServiceNameScreen = () => {
     navigation.navigate('DescribeServiceScreen');
   };
 
-  const handleSelectDocument = async () => {
-    try {
-      const res = await pick({
-        type: [types.images],
-        copyTo: 'cachesDirectory',
-      });
+  const handleSelectImage = async () => {
+    return new Promise((resolve) => {
+      launchImageLibrary(
+        {
+          mediaType: 'photo',
+          quality: 0.8,
+          selectionLimit: 1,
+        },
+        (response) => {
+          if (response.didCancel) {
+            resolve(null);
+          } else if (response.errorCode) {
+            console.log('ImagePicker Error: ', response.errorMessage);
+            resolve(null);
+          } else {
+            const asset = response.assets?.[0];
+            if (!asset?.uri) return resolve(null);
 
-      const file = Array.isArray(res) ? res[0] : res;
-      if (!file?.uri) return null;
-
-      return {
-        ...file,
-        uri: file.fileCopyUri ?? file.uri,
-      };
-    } catch (err) {
-      if (err.code !== 'cancelled') {
-        console.log('Picker error:', err);
-      }
-      return null;
-    }
+            resolve({
+              uri: asset.uri,
+              name: asset.fileName,
+              type: asset.type,
+            });
+          }
+        }
+      );
+    });
   };
 
 
@@ -632,46 +641,63 @@ const ServiceNameScreen = () => {
     try {
       setIsLoading(true);
 
-      // 🔹 CHANGED: allowMultiSelection: true (was false)
-      const res = await pick({
-        type: [types.images, types.video],
-        allowMultiSelection: true,  // ✅ Now selects multiple!
-        copyTo: 'cachesDirectory',
-      });
-
-      // ✅ res is ALWAYS array for multi-selection (no need for Array.isArray check)
-      const safeFiles = res.map(normalizePickerItem);
-
-      const mediaWithThumbnails = await Promise.all(
-        safeFiles.map(async (item) => {
-          const isVideo =
-            item.type?.startsWith('video') ||
-            item.uri?.includes('/video/') ||
-            item.name?.match(/\.(mp4|mov|mkv|webm)$/i);
-
-          if (isVideo && item.uri) {
-            try {
-              const { path } = await createThumbnail({
-                url: item.uri,
-                time: 0,
-                quality: 0.8,
-              });
-              return { ...item, thumbnail: path };
-            } catch {
-              return { ...item, thumbnail: null };
-            }
+      launchImageLibrary(
+        {
+          mediaType: 'mixed',        // ✅ images + videos
+          selectionLimit: 0,        // ✅ unlimited selection
+          quality: 0.8,
+          videoQuality: 'medium',
+        },
+        async (response) => {
+          if (response.didCancel) {
+            setIsLoading(false);
+            return;
           }
 
-          return item;
-        })
-      );
+          if (response.errorCode) {
+            console.error('ImagePicker Error:', response.errorMessage);
+            setIsLoading(false);
+            return;
+          }
 
-      setMedia(prev => [...prev, ...mediaWithThumbnails]);
+          const assets = response.assets || [];
+
+          const mediaWithThumbnails = await Promise.all(
+            assets.map(async (asset) => {
+              const isVideo = asset.type?.startsWith('video');
+
+              let thumbnail = null;
+
+              if (isVideo && asset.uri) {
+                try {
+                  const result = await createThumbnail({
+                    url: asset.uri,
+                    timeStamp: 0,
+                    quality: 0.8,
+                  });
+
+                  thumbnail = result.path;
+                } catch (e) {
+                  console.log('Thumbnail error:', e);
+                }
+              }
+
+              return {
+                uri: asset.uri,
+                name: asset.fileName,
+                type: asset.type,
+                size: asset.fileSize,
+                thumbnail,
+              };
+            })
+          );
+
+          setMedia(prev => [...prev, ...mediaWithThumbnails]);
+          setIsLoading(false);
+        }
+      );
     } catch (err) {
-      if (err?.code !== 'cancelled') {
-        console.error('Picker error:', err);
-      }
-    } finally {
+      console.error('Picker error:', err);
       setIsLoading(false);
     }
   }, []);
@@ -730,7 +756,7 @@ const ServiceNameScreen = () => {
 
     <View style={[styles.mainContainer, { backgroundColor }]}>
       <View style={styles.headerRow}>
-        <Text style={styles.headerTitle}>Shoot Locations</Text>
+        <Text style={styles.headerTitle}>Shooting Locations</Text>
 
         <TouchableOpacity>
           <Text style={styles.headerLink}>All Search</Text>
@@ -786,7 +812,7 @@ const ServiceNameScreen = () => {
             }}
             activeOutlineColor="#00A2E8"
             outlineColor={validationErrors.propertyName ? "red" : "gray"}
-            style={styles.textinputstyle}
+            style={[styles.textinputstyle, { color: theme.color, backgroundColor: theme.backgroundColorSecondary }]}
           />
           <Text style={styles.exampleText}>For Example: "XYZ Shooting House"</Text>
           <Text style={[styles.label, { color }]}>List the full address of your property? *</Text>
@@ -800,7 +826,7 @@ const ServiceNameScreen = () => {
             }}
             activeOutlineColor='#00A2E8'
             outlineColor={validationErrors.propertyAddress ? "red" : "gray"}
-            style={styles.textinputstyle}
+            style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
           />
           <Text style={styles.exampleText}>For Example: "Chennai, Tamil Nadu, India"</Text>
           <Text style={[styles.label, { color }]}>Google Map link *</Text>
@@ -821,7 +847,7 @@ const ServiceNameScreen = () => {
             multiline={true}
             activeOutlineColor="#00A2E8"
             outlineColor={validationErrors.map ? "red" : "gray"}
-            style={styles.textinputstyle}
+            style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
           />
           {validationErrors.map && (
             <Text style={styles.maptext}>
@@ -839,6 +865,7 @@ const ServiceNameScreen = () => {
             outlineColor={validationErrors.searchText ? "red" : "gray"}
             style={[
               styles.textinputstyle,
+              { backgroundColor: theme.backgroundColorSecondary }
             ]}
           />
           <Text style={styles.exampleText} >For Example: "Kollywood"</Text>
@@ -860,7 +887,7 @@ const ServiceNameScreen = () => {
           <Text style={[styles.section, { color }]}>Identity Proof</Text>
 
           <Text style={[styles.label, { color }]}>Proof of Identity *</Text>
-          <View style={[styles.input, { borderColor }, validationErrors.proofOfIdentity && { borderColor: 'red', borderWidth: 1 }]}>
+          <View style={[styles.input, { borderColor }, { backgroundColor: theme.backgroundColorSecondary }, validationErrors.proofOfIdentity && { borderColor: 'red', borderWidth: 1 }]}>
             <RNPickerSelect
               style={pickerSelectStyles}
               onValueChange={setProofOfIdentity}
@@ -981,13 +1008,14 @@ const ServiceNameScreen = () => {
             }}
             activeOutlineColor="#00A2E8"
             outlineColor={validationErrors.firstName ? "red" : "gray"}
-            style={styles.textinputstyle}
+            style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
           />
 
           <Text style={[styles.label, { color }]}>Citizen *</Text>
           <View style={[
             styles.input,
             { borderColor },
+            { backgroundColor: theme.backgroundColorSecondary },
             validationErrors.citizenship && styles.redBoder,
           ]}>
             <RNPickerSelect
@@ -1009,13 +1037,13 @@ const ServiceNameScreen = () => {
             value={number}
             activeOutlineColor="#00A2E8"
             outlineColor={validationErrors.number ? "red" : "gray"}
-            style={styles.textinputstyle}
+            style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
           />
           <Text style={[styles.label, { color }]}>Date of Birth *</Text>
 
           <Pressable
             onPress={() => setShowDatePicker(true)}
-            style={[styles.calendar, validationErrors.dob && styles.errorCalender]}
+            style={[styles.calendar, validationErrors.dob && styles.errorCalender, { backgroundColor: theme.backgroundColorSecondary }]}
           >
             <Text style={{ fontSize: 16 }}>
               {dob ? dob.toLocaleDateString() : "Select Date"}
@@ -1104,7 +1132,7 @@ const ServiceNameScreen = () => {
 
           <View style={styles.textAreaWrapper}>
             <TextInput
-              style={styles.textArea}
+              style={[styles.textArea, { backgroundColor: theme.backgroundColorSecondary }]}
               mode="outlined"
               label="Describe about the property"
               multiline
@@ -1163,7 +1191,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#555",
   },
   calendar: {
     flexDirection: 'row',
@@ -1535,7 +1562,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 12,
     width: '100%',
-    backgroundColor: 'transparent'
   },
   maptext: {
     color: "red", fontSize: 12, marginTop: 5

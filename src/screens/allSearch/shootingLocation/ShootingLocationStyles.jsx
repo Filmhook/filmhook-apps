@@ -243,13 +243,11 @@ export default StyleSheet.create({
         padding: 14,
         borderBottomLeftRadius: 12,
         borderBottomRightRadius: 12,
-        backgroundColor: 'white',
     },
 
     highlightGrid: {
         flexDirection: "row",
         flexWrap: "wrap",
-        backgroundColor: 'white',
         justifyContent: "space-between",
     },
 
@@ -258,32 +256,27 @@ export default StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         paddingVertical: 6,
-        backgroundColor: 'white'
     },
 
     highlightText: {
         marginLeft: 8,
         fontSize: 13,
         fontWeight: "600",
-        color: 'black'
     },
     serviceRow: {
         paddingVertical: 4,
         justifyContent: "flex-start",
-        backgroundColor: 'white'
     },
 
     serviceLabel: {
         fontSize: 14,
         fontWeight: "700",
-        color: 'black'
     },
 
     serviceValue: {
         fontSize: 13,
         marginTop: 4,
         lineHeight: 18,
-        color: 'black'
     },
 
     serviceDivider: {
@@ -291,19 +284,14 @@ export default StyleSheet.create({
         backgroundColor: "#e9e9e9",
         marginTop: 12,
     },
-    mainContainer: {
-        backgroundColor: 'white'
-    },
     requirementRow: {
         flexDirection: "row",
         alignItems: "center",
         paddingVertical: 8,
-        backgroundColor: 'white'
     },
 
     requirementTextWrap: {
         flex: 1,
-        backgroundColor: 'white'
     },
 
     requirementDocIcon: {
@@ -312,14 +300,12 @@ export default StyleSheet.create({
 
     requirementTitle: {
         fontSize: 14,
-        color: 'black',
         fontWeight: "700",
     },
 
     requirementDescription: {
         fontSize: 13,
         marginTop: 4,
-        color: 'black',
         lineHeight: 18,
     },
 
@@ -410,10 +396,10 @@ export default StyleSheet.create({
         borderColor: "#eee",
     },
 
-    shiftLabel: { width: "40%", marginLeft: 8, fontSize: 13, color: "black" },
-    hrsLabel: { width: "12%", textAlign: "center", fontSize: 13, color: "black", fontWeight: "800" },
-    discountLabel: { width: "20%", textAlign: "center", fontSize: 13, fontWeight: "800", color: "black" },
-    rateLabel: { width: "18%", textAlign: "right", fontSize: 13, fontWeight: "800", color: "black" },
+    shiftLabel: { width: "40%", marginLeft: 8, fontSize: 13,  },
+    hrsLabel: { width: "12%", textAlign: "center", fontSize: 13,  fontWeight: "800" },
+    discountLabel: { width: "20%", textAlign: "center", fontSize: 13, fontWeight: "800", },
+    rateLabel: { width: "18%", textAlign: "right", fontSize: 13, fontWeight: "800",  },
 
     calendarWrapper: {
         marginTop: 20,
@@ -845,7 +831,6 @@ export default StyleSheet.create({
    REVIEW CARD
 --------------------------- */
     reviewCard: {
-        backgroundColor: "#fff",
         borderRadius: 14,
         marginTop: 20,
         paddingBottom: 10,

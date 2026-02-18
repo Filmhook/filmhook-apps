@@ -1,10 +1,11 @@
-import { useMemo } from "react";
+import { useContext, useMemo } from "react";
 import { viewDocument } from "@react-native-documents/viewer";
 import RNFS from "react-native-fs";
 import CardSection from "./CardSection";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import styles from "./ShootingLocationStyles";
 import { Text, TouchableOpacity, View } from "../../../components/themed";
+import { ThemeContext } from "../../../theme/ThemeProvider";
 
 const hasValue = (value) => {
   if (Array.isArray(value)) return value.length > 0;
@@ -24,7 +25,7 @@ const openDocument = async (url) => {
     }).promise;
 
     // Use viewDocument instead of FileViewer.open
-    await viewDocument({ 
+    await viewDocument({
       uri: `file://${localPath}`,
       mimeType: getMimeType(fileName) // Optional but recommended
     });
@@ -50,6 +51,7 @@ const getMimeType = (filename) => {
 };
 
 export default function FilmRequirementsSection({ property }) {
+  const theme = useContext(ThemeContext);
   const requirements = useMemo(() => {
     if (!property) return [];
 
@@ -82,9 +84,9 @@ export default function FilmRequirementsSection({ property }) {
   return (
     <CardSection title="Film Requirements">
       {requirements.map((item, index) => (
-        <View key={item.label} style={styles.mainContainer}>
-          <View style={styles.requirementRow}>
-            <View style={styles.requirementTextWrap}>
+        <View key={item.label} style={[styles.mainContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
+          <View style={[styles.requirementRow, { backgroundColor: theme.backgroundColorSecondary }]}>
+            <View style={[styles.requirementTextWrap , { backgroundColor: theme.backgroundColorSecondary }]}>
               <Text style={styles.requirementTitle}>{item.label}</Text>
               <Text style={styles.requirementDescription}>{item.value}</Text>
             </View>

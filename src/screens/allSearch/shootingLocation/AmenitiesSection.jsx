@@ -1,7 +1,8 @@
-import React, { useMemo } from "react";
+import React, { useContext, useMemo } from "react";
 import CardSection from "./CardSection";
 import styles from "./ShootingLocationStyles";
 import { Text, View } from "../../../components/themed";
+import { ThemeContext } from "../../../theme/ThemeProvider";
 
 const hasValue = (value) => {
   if (Array.isArray(value)) return value.length > 0;
@@ -14,6 +15,7 @@ const formatValue = (value) => {
 };
 
 export default function AmenitiesSection({ property }) {
+  const theme = useContext(ThemeContext);
   const amenities = useMemo(() => {
     if (!property) return [];
 
@@ -80,7 +82,7 @@ export default function AmenitiesSection({ property }) {
   return (
     <CardSection title="Amenities">
       {amenities.map((item, index) => (
-        <View key={item.label} style={styles.serviceRow}>
+        <View key={item.label} style={[styles.serviceRow,{ backgroundColor: theme.backgroundColorSecondary } ]}>
           <Text style={styles.serviceLabel}>{item.label}</Text>
           <Text style={styles.serviceValue}>
             {formatValue(item.value)}

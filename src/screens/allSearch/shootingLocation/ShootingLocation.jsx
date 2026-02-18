@@ -1,8 +1,9 @@
 // ShootingLocationPage.js
 import MasonryList from "@react-native-seoul/masonry-list";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Animated,
   Easing,
   Modal,
@@ -18,8 +19,10 @@ import { Images } from "../../../constants/assetsImports";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { getUserId } from "../../../utils/utils";
 import { shootingLocationServices } from "../../../hooks/services";
+import { ThemeContext } from "../../../theme/ThemeProvider";
 
 const PriceRow = ({ label, hrs, discount, price, isLast }) => {
+  const theme = useContext(ThemeContext);
   if (!price || Number(price.replace?.(/[^\d]/g, "")) === 0) {
     return null;
   }
@@ -28,6 +31,7 @@ const PriceRow = ({ label, hrs, discount, price, isLast }) => {
     <View
       style={[
         styles.priceRow,
+        { backgroundColor: theme.backgroundColorSecondary },
         isLast && styles.priceRowLast,
       ]}
     >
@@ -52,11 +56,13 @@ const EmptyState = () => (
 );
 
 const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId }) => {
+  const theme = useContext(ThemeContext);
+
   const navigation = useNavigation();
   const placeholderUri = 'https://example.com/placeholder.png';
   return (
     <TouchableOpacity
-      style={styles.card}
+      style={[styles.card, { backgroundColor: theme.backgroundColorSecondary }]}
       onPress={() =>
         navigation.navigate("ShootingLocationDetail", {
           property: item.__raw,
@@ -64,7 +70,7 @@ const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId }) =>
       }
       activeOpacity={0.8}
     >
-      <View style={styles.imageWrapper}>
+      <View style={[styles.imageWrapper, { backgroundColor: theme.backgroundColorSecondary }]}>
         <FastImage
           source={{
             uri: item.image || placeholderUri,
@@ -79,15 +85,19 @@ const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId }) =>
           style={[styles.favBtn, likingId === item.id && styles.favBtn2]}
           onPress={() => onToggleFav(item.id)}
         >
-          <Ionicons
-            name={item.fav ? "heart" : "heart-outline"}
-            size={16}
-            color="#ff2d55"
-          />
+          {likingId === item.id ? (
+            <ActivityIndicator size="small" color="#ff2d55" />
+          ) : (
+            <Ionicons
+              name={item.fav ? "heart" : "heart-outline"}
+              size={16}
+              color="#ff2d55"
+            />
+          )}
         </TouchableOpacity>
       </View>
 
-      <View style={styles.cardBody}>
+      <View style={[styles.cardBody, { backgroundColor: theme.backgroundColorSecondary }]}>
         <Text style={styles.cardTitle} numberOfLines={1}>
           {item.name}
         </Text>
@@ -237,6 +247,7 @@ const mapApiPropertyToCard = (property) => {
 };
 
 const ShootingLocation = ({ route }) => {
+  const theme = useContext(ThemeContext);
   const [query, setQuery] = useState("");
   const colorAnimation = useRef(new Animated.Value(0)).current;
   const navigation = useNavigation();
@@ -248,9 +259,10 @@ const ShootingLocation = ({ route }) => {
   const [markedDates, setMarkedDates] = useState({});
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
-  const [locationTypeFilter, setLocationTypeFilter] = useState('');
+  const [locationTypeFilter, setLocationTypeFilter] = useState(null);
   const [selectedDates, setSelectedDates] = useState('Select dates');
   const [likingId, setLikingId] = useState(null);
+
   const [filters, setFilters] = useState({
     sortBy: null,
     propertyType: null,
@@ -504,6 +516,28 @@ const ShootingLocation = ({ route }) => {
   );
 
   const industryName = mappedProperties?.[0]?.industryName ?? "";
+  useEffect(() => {
+    if (!mappedProperties || mappedProperties.length === 0) return;
+
+    // If already selected, don't override user selection
+    if (locationTypeFilter) return;
+
+    const hasIndoor = mappedProperties.some(
+      item => item.locationType === 'INDOOR'
+    );
+
+    const hasOutdoor = mappedProperties.some(
+      item => item.locationType === 'OUTDOOR'
+    );
+
+    if (hasIndoor) {
+      setLocationTypeFilter('INDOOR');
+    } else if (hasOutdoor) {
+      setLocationTypeFilter('OUTDOOR');
+    }
+  }, [mappedProperties, locationTypeFilter]);
+
+
 
   const filteredProperties = useMemo(() => {
     return mappedProperties.filter(item => {
@@ -521,7 +555,7 @@ const ShootingLocation = ({ route }) => {
   const searchSection = useMemo(
     () => (
       <>
-        <View style={styles.searchBox}>
+        <View style={[styles.searchBox, { backgroundColor: theme.backgroundColorSecondary }]}>
           <MaterialIcons name="search" size={20} color="#0077c8" />
           <TextInput
             placeholder="Search by Property Name"
@@ -535,7 +569,7 @@ const ShootingLocation = ({ route }) => {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.dateRow}>
+        <View style={[styles.dateRow, { backgroundColor: theme.backgroundColorSecondary }]}>
           <TouchableOpacity
             style={styles.dateLeft}
             onPress={() => {
@@ -567,7 +601,7 @@ const ShootingLocation = ({ route }) => {
           <TouchableWithoutFeedback onPress={() => setShowCalendar(false)}>
             <View style={styles.modalOverlay}>
               <TouchableWithoutFeedback>
-                <View style={styles.calendarContainer}>
+                <View style={[styles.calendarContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
                   <Calendar
                     markedDates={markedDates}
                     onDayPress={onDayPress}
@@ -629,6 +663,7 @@ const ShootingLocation = ({ route }) => {
           <TouchableOpacity
             style={[
               styles.tabBtnOutline,
+              { backgroundColor: theme.backgroundColorSecondary },
               locationTypeFilter === 'OUTDOOR' && styles.tabActive,
             ]}
             onPress={() => setLocationTypeFilter('OUTDOOR')}
@@ -656,7 +691,7 @@ const ShootingLocation = ({ route }) => {
       locationTypeFilter,
       startDate,
       endDate,
-      formatDate
+      formatDate, theme
     ]
   );
 
@@ -666,9 +701,9 @@ const ShootingLocation = ({ route }) => {
         {headerComponent}
         {searchSection}
 
-        <Modal visible={showFilterModal} transparent animationType="slide">
+        <Modal visible={showFilterModal} onRequestClose={() => setShowFilterModal(false)} transparent animationType="slide">
           <View style={styles.modalOverlay}>
-            <View style={styles.modalContainer}>
+            <View style={[styles.modalContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
               <Text style={styles.modalTitle}>Filter & Sort</Text>
 
               <Text style={styles.sectionLabel}>Sort By</Text>

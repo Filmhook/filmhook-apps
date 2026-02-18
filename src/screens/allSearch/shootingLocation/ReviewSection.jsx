@@ -46,6 +46,7 @@ export default function ReviewSection({ property }) {
     const [editingReview, setEditingReview] = useState(null);
     const [existingImages, setExistingImages] = useState([]);
     const [deletedFileIds, setDeletedFileIds] = useState([]);
+    const theme = useContext(ThemeContext);
     const { color } = useContext(ThemeContext);
     const [editingReplyReviewId, setEditingReplyReviewId] = useState(null);
     useEffect(() => {
@@ -297,7 +298,7 @@ export default function ReviewSection({ property }) {
     const totalImagesCount =
         existingImages.length + selectedImages.length;
     return (
-        <View style={styles.reviewCard}>
+        <View style={[styles.reviewCard, { backgroundColor: theme.backgroundColorSecondary }]}>
             <View style={styles.reviewHeader}>
                 <Text style={styles.reviewHeaderTitle}>Review</Text>
 
@@ -320,9 +321,9 @@ export default function ReviewSection({ property }) {
                 const isMyReview = loggedInUserId === item.userId;
 
                 return (
-                    <View key={item.id}>
-                        <View style={styles.reviewRow}>
-                            <View style={styles.profileContainer}>
+                    <View key={item.id} style={{ backgroundColor: theme.backgroundColorSecondary }}>
+                        <View style={[styles.reviewRow, { backgroundColor: theme.backgroundColorSecondary }]}>
+                            <View style={[styles.profileContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
                                 <View style={styles.profileLeft}>
                                     <FastImage
                                         source={{ uri: item.profilePicUrl }}

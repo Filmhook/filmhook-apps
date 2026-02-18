@@ -32,9 +32,9 @@ export default function GallerySection({ property }) {
   const [activeMedia, setActiveMedia] = useState(null);
 
   const ownerMedia = useMemo(() => {
-    return (property?.imageUrls || []).filter(
-      item => typeof item === "string" && item.length > 0
-    );
+    return (property?.imageUrls || [])
+      .map(item => item?.filePath)
+      .filter(item => typeof item === "string" && item.length > 0);
   }, [property]);
 
   const customerMedia = useMemo(() => {

@@ -69,6 +69,7 @@ const DescribeServiceScreen = ({ navigation }) => {
   const [showModal, setShowModal] = useState(false);
   const [selectedValue, setSelectedValue] = useState(null);
   const [customValueInput, setCustomValueInput] = useState('');
+  const theme = useContext(ThemeContext);
 
 
   // Toggle feature
@@ -309,7 +310,7 @@ const DescribeServiceScreen = ({ navigation }) => {
   return (
     <View style={[styles.mainContainer, { backgroundColor }]}>
       <View style={styles.headerRow}>
-        <Text style={styles.headerTitlefor}>Shoot Locations</Text>
+        <Text style={[styles.headerTitlefor, { color }]}>Shooting Locations</Text>
 
         <TouchableOpacity>
           <Text style={styles.headerLink}>All Search</Text>
@@ -350,7 +351,7 @@ const DescribeServiceScreen = ({ navigation }) => {
 
         {/* Crew Size */}
         <Text style={[styles.label, { color, borderColor }]}>Number of People Allowed *</Text>
-        <View style={[styles.pickerContainer, validationErrors.crewSize && styles.error,]}>
+        <View style={[styles.pickerContainer, validationErrors.crewSize && styles.error, { backgroundColor: theme.backgroundColorSecondary }]}>
           <RNPickerSelect
             onValueChange={(value) => setCrewSize(value)}
             value={crewSize}
@@ -373,13 +374,12 @@ const DescribeServiceScreen = ({ navigation }) => {
 
         <View style={styles.areaContainer}>
           <TextInput
-            style={styles.areaInput}
+            style={[styles.areaInput, { color, backgroundColor: theme.backgroundColorSecondary }]}
             outlineColor={validationErrors.totalArea ? "red" : "gray"}
             mode="outlined"
             label="Enter total area *"
             value={totalArea}
             activeOutlineColor='#00A2E8'
-            styles={{ color: "black" }}     // border color when focused
             onChangeText={(text) => {
               const filteredText = text.replace(/[^0-9]/g, "");
               if (text !== filteredText) {
@@ -393,7 +393,7 @@ const DescribeServiceScreen = ({ navigation }) => {
 
           <View style={[
             styles.pickerWrapper,
-            { borderColor },
+            { backgroundColor: theme.backgroundColorSecondary },
             validationErrors.selectedUnit && styles.error,
           ]}>
             <RNPickerSelect
@@ -419,6 +419,7 @@ const DescribeServiceScreen = ({ navigation }) => {
 
         <View style={[
           styles.pickerContainer,
+          { backgroundColor: theme.backgroundColorSecondary },
           validationErrors.selectedNumber && { borderColor: "red", borderWidth: 1 },
         ]}>
           <RNPickerSelect
@@ -484,7 +485,7 @@ const DescribeServiceScreen = ({ navigation }) => {
 
         {/* Pet Size */}
         <Text style={[styles.label, { color }]}>Number of Floors *</Text>
-        <View style={[styles.pickerContainer, validationErrors.numberOfFloor && styles.error,]}>
+        <View style={[styles.pickerContainer, validationErrors.numberOfFloor && styles.error, { backgroundColor: theme.backgroundColorSecondary }]}>
           <RNPickerSelect
             onValueChange={(value) => setNumberOfFloor(value)}
             value={numberOfFloor}
@@ -502,7 +503,7 @@ const DescribeServiceScreen = ({ navigation }) => {
         </View>
 
         <Text style={[styles.label, { color }]}>Ceiling Height *</Text>
-        <View style={[styles.pickerContainer, validationErrors.ceiling && styles.error,]}>
+        <View style={[styles.pickerContainer, validationErrors.ceiling && styles.error, { backgroundColor: theme.backgroundColorSecondary }]}>
           <RNPickerSelect
             onValueChange={(value) => setCeiling(value)}
             value={ceiling}
@@ -648,7 +649,6 @@ const styles = StyleSheet.create({
   headerTitlefor: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#555",
   },
   headerLink: {
     fontSize: 13,

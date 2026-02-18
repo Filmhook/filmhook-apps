@@ -1,13 +1,15 @@
 
 import { Text, View } from "../../../components/themed";
+import { ThemeContext } from "../../../theme/ThemeProvider";
 import CardSection from "./CardSection";
 import styles from "./ShootingLocationStyles";
-import { useMemo } from "react";
+import { useContext, useMemo } from "react";
 
 const hasValue = (value) =>
   value !== null && value !== undefined && value !== "";
 
 export default function PriceRequirementsSection({ property }) {
+  const theme = useContext(ThemeContext);
   const prices = useMemo(() => {
     if (!property) return [];
 
@@ -29,9 +31,9 @@ export default function PriceRequirementsSection({ property }) {
   return (
     <CardSection title="Price Requirements">
       {prices.map((item, index) => (
-        <View key={item.label}>
-          <View style={styles.requirementRow}>
-            <View style={styles.requirementTextWrap}>
+        <View key={[item.label]} style={{ backgroundColor: theme.backgroundColorSecondary }}>
+          <View style={[styles.requirementRow, { backgroundColor: theme.backgroundColorSecondary }]}>
+            <View style={[styles.requirementTextWrap, { backgroundColor: theme.backgroundColorSecondary }]}>
               <Text style={styles.requirementTitle}>{item.label}</Text>
               <Text style={styles.requirementDescription}>
                 {item.description}
