@@ -19,7 +19,6 @@ import Video from 'react-native-video';
 import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -102,12 +101,6 @@ export default function Login() {
       await AsyncStorage.setItem('livingPlace', livingPlace);
       const userType = response.data.userType;
       await AsyncStorage.setItem('userType', userType);
-      await loginCallInvitation(
-        response.data.id.toString(),
-        response.data.username,
-        navigation,
-        response.data.profilePic,
-      );
       const review = response.data.review;
       await AsyncStorage.setItem('review', review.toFixed(1));
       setIsLoading(false);

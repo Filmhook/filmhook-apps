@@ -38,6 +38,34 @@ export const UserServices = {
       throw new Error(error.response?.data?.message || 'Failed to fetch followers list');
     }
   },
+  // 🔒 Get Blocked Users
+  getBlockedUsers: async blockedBy => {
+    try {
+      const response = await privateAPI.post('/block/getAllBlock', {
+        blockedBy,
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(
+        error.response?.data?.message || 'Failed to fetch blocked users'
+      );
+    }
+  },
+
+  // 🔓 Unblock User
+  unblockUser: async (blockedBy, blockedUser) => {
+    try {
+      const response = await privateAPI.post('/block/unBlock', {
+        blockedBy,
+        blockedUser,
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(
+        error.response?.data?.message || 'Failed to unblock user'
+      );
+    }
+  },
 };
 
 // ======================
@@ -472,14 +500,12 @@ export const AuditionServices = {
     }
   },
 
-  // AuditionServices.js
   fetchAuditionRoles: async () => {
     try {
       const response = await privateAPI.get('/audition/professions/sub-professions');
-      // Map each item: add id field
       const dataWithId = response.data.map(obj => ({
         ...obj,
-        id: obj.subProfessionId, // Assign id from subProfessionId
+        id: obj.subProfessionId,
       }));
       return dataWithId;
     } catch (error) {
@@ -912,3 +938,116 @@ export const allCountries = {
     }
   },
 };
+
+// ======================
+// Booking Service
+// ======================
+
+export const BookingService = {
+  // 📥 Get bookings by userId
+  getBookingsByUserId: async userId => {
+    try {
+      const response = await privateAPI.get(
+        'user/booking/getBookingsByUserId',
+        {
+          params: { userId },
+        }
+      );
+      return response.data.data;
+    } catch (error) {
+      throw new Error(
+        error.response?.data?.message || 'Failed to fetch bookings'
+      );
+    }
+  },
+
+  // ✅ Confirm / ❌ Reject booking
+  updateBookingStatus: async ({
+    bookingId,
+    currentUserId,
+    bookingUserId,
+    bookingStatus,
+  }) => {
+    try {
+      const response = await privateAPI.post(
+        'user/booking/updateBookingRequest',
+        {
+          bookingId,
+          currentUserId,
+          bookingUserId,
+          bookingStatus,
+        }
+      );
+      return response.data;
+    } catch (error) {
+      throw new Error(
+        error.response?.data?.message || 'Failed to update booking status'
+      );
+    }
+  },
+  getRetryPaymentDetails: async txnid => {
+    try {
+      const response = await privateAPI.get(
+        '/api/booking/payment/retry-details',
+        {
+          params: { txnid },
+        }
+      );
+
+      if (response.data?.status === 1) {
+        return response.data.data;
+      }
+
+      return null;
+    } catch (error) {
+      throw new Error(
+        error.response?.data?.message ||
+        'Failed to fetch retry payment details'
+      );
+    }
+  },
+};
+
+
+// ======================
+// Notification Service
+// ======================
+export const Notificationservices = {
+  // 📣 Promotion post
+  getPostDetails: async postId => {
+    try {
+      const response = await privateAPI.get(`/user/post/${postId}`);
+      if (response?.data?.status === 1) {
+        return response.data.data;
+      }
+      return null;
+    } catch (error) {
+      throw new Error('Failed to fetch post details');
+    }
+  },
+  getLiveDetails: async liveChannelId => {
+    try {
+      const response = await privateAPI.get(`/live/${liveChannelId}`);
+      if (response?.data?.status === 1) {
+        return response.data.data;
+      }
+      return null;
+    } catch (error) {
+      throw new Error('Failed to fetch live details');
+    }
+  },
+
+  // 🎬 Shooting location
+  getShootingLocationDetails: async refId => {
+    try {
+      const response = await privateAPI.get(
+        `/api/shooting-location/${refId}/property`
+      );
+      return response?.data && Object.keys(response.data).length > 0
+        ? response.data
+        : null;
+    } catch (error) {
+      throw new Error('Failed to fetch shooting location details');
+    }
+  },
+}

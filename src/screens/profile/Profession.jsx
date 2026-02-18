@@ -192,7 +192,6 @@ export default function Profession({
     setDescription('');
     setModalVisible(false);
   };
-
   const fetchData = useCallback(async () => {
     const ownId = await getUserId();
     setOwnerId(ownId);
@@ -449,7 +448,7 @@ export default function Profession({
                                   {subProfession.subProfessionName}
                                 </Text>
                               </View>
-                              <View style={{ width: responsiveWidth(20) }}>
+                              <View style={styles.editContainer}>
                                 {editingPlatformId === platform.platformPermanentId ? (
                                   <View style={styles.view9} >
                                     {/* Starting Year Dropdown */}
@@ -960,12 +959,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     marginTop: 12
   },
-
   platformName: {
     fontWeight: '700',
     fontSize: responsiveFontSize(1.6),
     flexWrap: 'wrap',
     textAlign: 'center',
+    flexWrap: 'wrap',
   },
 
   industry: {
@@ -995,7 +994,6 @@ const styles = StyleSheet.create({
     height: responsiveHeight(5),
     marginBottom: responsiveHeight(1),
   },
-
   iconBox: {
     width: 40,
     height: 40,

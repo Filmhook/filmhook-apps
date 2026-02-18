@@ -1,8 +1,8 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Button, StyleSheet } from 'react-native';
-import privateAPI from '../../api/privateAPI';
 import { Text, View } from '../../components/themed';
+import { BookingService } from '../../hooks/services';
 
 const RetryPaymentScreen = () => {
   const route = useRoute();
@@ -15,26 +15,24 @@ const RetryPaymentScreen = () => {
 
   useEffect(() => {
     const fetchPaymentDetails = async () => {
-      try {
-        const response = await privateAPI.get(`/api/booking/payment/retry-details`, {
-          params: { txnid },
-        });
+      if (!txnid) return;
 
-        if (response.data.status === 1) {
-          setPaymentData(response.data.data);
+      try {
+        const data = await BookingService.getRetryPaymentDetails(txnid);
+
+        if (data) {
+          setPaymentData(data);
         } else {
           console.warn('Invalid or expired transaction.');
         }
       } catch (error) {
-        console.error('Error fetching payment data:', error);
+        console.error('Error fetching payment data:', error.message);
       } finally {
         setLoading(false);
       }
     };
 
-    if (txnid) {
-      fetchPaymentDetails();
-    }
+    fetchPaymentDetails();
   }, [txnid]);
 
   const handleRetry = async () => {

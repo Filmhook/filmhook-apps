@@ -21,7 +21,6 @@ import PromoteObjective from './PromoteObjective';
 import Selectyourgoal from './Selectyourgoal';
 import SocialMediaOptions from './SocialMediaOptions';
 import WatchLater from './WatchLater';
-
 export default function HomeRoot() {
   const Stack = createNativeStackNavigator();
 
@@ -38,7 +37,6 @@ export default function HomeRoot() {
         <Stack.Screen component={Postinputnew} name="postinputnew" />
         <Stack.Screen component={HomePost} name="HomePost" />
         <Stack.Screen component={ImageViewScreen} name="ImageViewScreen" />
-        <Stack.Screen component={BuyRental} name="BuyRental" />
         <Stack.Screen component={ProjectByUserHomePage} name="ProjectByUserHomePage" />
         <Stack.Screen component={Selectyourgoal} name="Selectyourgoal" />
         <Stack.Screen component={ActionButton} name="Actionbutton" />

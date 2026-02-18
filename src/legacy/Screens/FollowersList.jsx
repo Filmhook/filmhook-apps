@@ -30,6 +30,15 @@ export default function FollowersList({ route }) {
   }, [userId]);
 
   useEffect(() => {
+    const fetchFollowList = async () => {
+      try {
+        const response = await UserServices.getFollowersList(userId);
+        console.log(response);
+        setFollowersList(response.filter(e => e.followersRequestStatus === 'Followed') || []);
+      } catch (error) {
+        setFollowersList([]);
+      }
+    };
     fetchFollowList();
   }, [fetchFollowList]);
   const getProfileImage = url => {

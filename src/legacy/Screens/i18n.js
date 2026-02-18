@@ -12,11 +12,11 @@ const resources = {
 
 i18n.use(initReactI18next).init({
   resources,
-  lng: Localization.getLocales()[0]?.languageCode || 'en', // Detect language
-  fallbackLng: 'en', // Fallback language
+  lng: Localization.getLocales()[0]?.languageCode || 'en', 
+  fallbackLng: 'en', 
   compatibilityJSON: 'v3',
   interpolation: {
-    escapeValue: false, // React already escapes values
+    escapeValue: false, 
   },
 });
 
