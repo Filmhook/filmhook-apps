@@ -53,8 +53,41 @@ import PostActions from './../home/PostActions';
 const { width, } = Dimensions.get('window');
 
 LogBox.ignoreLogs(["Failed to get size for image"]);
+Sound.setCategory('Playback');
+
+const useLikeSound = () => {
+  const likeSoundRef = useRef(null);
+  useEffect(() => {
+    likeSoundRef.current = new Sound(
+      'like_sound.wav',   // just filename, no path, no subdirectory
+      Sound.MAIN_BUNDLE,
+      (error) => {
+        if (error) {
+          console.log('Failed to load the like sound', error);
+          return;
+        }
+        console.log('Sound loaded successfully');
+      }
+    );
+    return () => {
+      likeSoundRef.current?.release();
+    };
+  }, []);
+
+  const playLikeSound = () => {
+    if (!likeSoundRef.current) return;
+    likeSoundRef.current.stop(() => {
+      likeSoundRef.current.play();
+    });
+  };
+  return playLikeSound;
+};
+
+
 const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, }) => {
   const { isUploading } = item;
+  const playLikeSound = useLikeSound();
+
   const navigation = useNavigation();
   const [likeCount, setLikeCount] = useState(item.likeCount);
   const [likeStatus, setLikeStatus] = useState(item.likeStatus);
@@ -143,36 +176,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     fetchInitialData();
   }, [item.id, item.postFiles, item.postId, item.userId]);
 
-  Sound.setCategory('Playback');
-
-  const useLikeSound = () => {
-    const likeSoundRef = useRef(null);
-    useEffect(() => {
-      likeSoundRef.current = new Sound(
-        './../../assets/like_sound.mp3',
-        Sound.MAIN_BUNDLE,
-        error => {
-          if (error) {
-            console.log('Failed to load the like sound', error);
-            return;
-          }
-        }
-      );
-      return () => {
-        likeSoundRef.current?.release();
-      };
-    }, []);
-
-    const playLikeSound = () => {
-      if (!likeSoundRef.current) return;
-      likeSoundRef.current.stop(() => {
-        likeSoundRef.current.play();
-      });
-    };
-    return playLikeSound;
-  };
-
-  const playLikeSound = useLikeSound();
 
   const handleLikePress = async (id, likeIds, reactionType = 'like') => {
     try {

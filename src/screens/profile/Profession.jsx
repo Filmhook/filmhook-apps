@@ -362,7 +362,6 @@ export default function Profession({
             <Text style={styles.loader}>Loading...</Text>
           ) : (
             platformData.map((platform, index) => {
-              console.log('platform:', platform.platformName, 'projects:', platform.outputWebModelList);
               const hasProducer = platform.professions.some(
                 profession => profession.professionName === 'PRODUCER',
               );

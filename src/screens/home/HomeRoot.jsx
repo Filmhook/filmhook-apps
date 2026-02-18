@@ -1,5 +1,4 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import BuyRental from '../../legacy/Screens/BuyRental';
 import PayUScreen from '../allSearch/shootingLocation/PaymentScreen';
 import ProfileRoot from '../profile/ProfileRoot';
 import ImageViewScreen from './../../components/shared/ImageViewScreen';
