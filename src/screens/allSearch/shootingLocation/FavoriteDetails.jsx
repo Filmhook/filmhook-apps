@@ -6,15 +6,15 @@ import {
   Animated,
   Easing
 } from "react-native";
-import { shootingLocationServices } from "../../../src/hooks/services";
-import { getUserId } from "../../../src/utils/utils";
 import styles from "./ShootingLocationPageStyls";
 import { Text, TextInput, TouchableOpacity, View } from "../../../components/themed";
-import { SafeAreaView } from "react-native-safe-area-context";
-import FastImage from "@d11/react-native-fast-image";
-import MaterialIcons from "@react-native-vector-icons/material-icons";
 import Ionicons from "@react-native-vector-icons/ionicons";
+import FastImage from "@d11/react-native-fast-image";
 import { Images } from "../../../constants/assetsImports";
+import { getUserId } from "../../../utils/utils";
+import { shootingLocationServices } from "../../../hooks/services";
+import MaterialIcons from "@react-native-vector-icons/material-icons";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 const PriceRow = ({ label, hrs, discount, price, isLast }) => {
   if (!price || Number(price.replace?.(/[^\d]/g, "")) === 0) {
@@ -68,7 +68,7 @@ const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId, }) =
         </View>
         <TouchableOpacity
           disabled={likingId === item.id}
-          style={[styles.favBtn, likingId === item.id && { opacity: 0.5 }]}
+          style={[styles.favBtn, likingId === item.id && styles.favOpacity]}
           onPress={() => onToggleFav(item.id)}
         >
           <Ionicons
@@ -84,8 +84,7 @@ const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId, }) =
           {item.name}
         </Text>
         <Text style={styles.cardSubTitle}>{item.location}</Text>
-        <View style={styles.locationDivider}>
-        </View>
+        <View style={styles.locationDivider} />
         {item.entire && (
           <>
             <Text style={styles.sectionTitle}>Entire Property</Text>
@@ -173,7 +172,7 @@ const mapApiPropertyToCard = (property) => {
     location: property.location,
     rating: property.adminRating?.toFixed(1) || "0.0",
     fav: property.likedByUser,
-    image: property.imageUrls?.[0] || "",
+    image: property.imageUrls?.[0]?.filePath || "",
     industryName: property.industryName,
 
     entire: pricing.entireProperty
@@ -222,9 +221,9 @@ const FavoriteDetails = ({ route }) => {
 
   useEffect(() => {
     fetchProperties();
-  }, [fetchProperties]);
+  }, []);
 
-  const fetchProperties = useCallback(async () => {
+  const fetchProperties = async () => {
     try {
       setLoading(true);
 
@@ -243,8 +242,7 @@ const FavoriteDetails = ({ route }) => {
     } finally {
       setLoading(false);
     }
-  }, []);
-
+  };
 
 
   useEffect(() => {
@@ -289,12 +287,18 @@ const FavoriteDetails = ({ route }) => {
       });
 
       await fetchProperties();
-    } catch (error) {
-      console.log('❌ Toggle Fav Error:', error.response?.data || error.message);
     } finally {
       setLikingId(null);
     }
-  }, [likingId, fetchProperties]);
+  }, [likingId]);
+
+
+
+
+  // const renderItem = useCallback(
+  //   ({ item }) => <LocationCard item={item} onToggleFav={handleToggleFav} />,
+  //   [handleToggleFav]
+  // );
 
 
   const headerComponent = useMemo(
@@ -336,10 +340,13 @@ const FavoriteDetails = ({ route }) => {
   );
 
   const mappedProperties = useMemo(
-    () => properties.map(mapApiPropertyToCard),
+    () =>
+      properties.map(item =>
+        mapApiPropertyToCard(item.property ?? item)
+      ),
     [properties]
   );
-
+  // const industryName = mappedProperties?.[0]?.industryName ?? "";
   const filteredProperties = useMemo(() => {
     return mappedProperties.filter(item =>
       item.name?.toLowerCase().includes(query.trim().toLowerCase())
@@ -359,9 +366,6 @@ const FavoriteDetails = ({ route }) => {
             value={query}
             onChangeText={setQuery}
           />
-          {/* <TouchableOpacity onPress={() => setShowFilterModal(true)}>
-                        <Ionicons name="funnel-outline" size={20} color="#00a2e8" />
-                    </TouchableOpacity> */}
         </View>
       </>
     ),
@@ -369,7 +373,7 @@ const FavoriteDetails = ({ route }) => {
   );
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <SafeAreaProvider style={styles.screen}>
       <View style={styles.container}>
         {headerComponent}
         {searchSection}
@@ -394,7 +398,7 @@ const FavoriteDetails = ({ route }) => {
           />
         )}
       </View>
-    </SafeAreaView>
+    </SafeAreaProvider>
   );
 };
 

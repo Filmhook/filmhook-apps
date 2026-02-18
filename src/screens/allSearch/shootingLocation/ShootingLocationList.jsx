@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, FlatList, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import {
   responsiveFontSize,

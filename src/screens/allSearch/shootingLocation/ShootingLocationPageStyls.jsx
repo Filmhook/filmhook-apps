@@ -2,8 +2,8 @@ import { Dimensions, StyleSheet, } from "react-native";
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from "react-native-responsive-dimensions";
 const { width } = Dimensions.get("window");
 export default StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f7f8fb" },
-  container: { paddingHorizontal: 12, paddingTop: 12, flex: 1 },
+  screen: { flex: 1, },
+  container: { paddingHorizontal: 12,  flex: 1 },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -185,6 +185,19 @@ export default StyleSheet.create({
     alignItems: "center",
     elevation: 3,
   },
+  favOpacity: {
+    position: "absolute",
+    top: 8,
+    right: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 16,
+    backgroundColor: "#fff",
+    justifyContent: "center",
+    alignItems: "center",
+    elevation: 3,
+    opacity: 0.5
+  },
   favBtn2: {
     opacity: 0.5
   },
@@ -315,17 +328,20 @@ export default StyleSheet.create({
     fontSize: 18,
     fontWeight: "700",
     marginBottom: 12,
+    color: 'black'
   },
   sectionLabel: {
     fontSize: 14,
     fontWeight: "600",
     marginTop: 16,
     marginBottom: 6,
+    color: 'black'
   },
   row: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 10,
+    backgroundColor: 'transparent'
   },
   optionBtn: {
     paddingVertical: 8,
@@ -349,6 +365,7 @@ export default StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     marginTop: 20,
+    backgroundColor: 'transparent'
   },
   cancelBtn: {
     fontSize: 15,

@@ -56,7 +56,7 @@ import { default as PaymentScreen, default as PayUScreen } from '../screens/allS
 import Pricing from '../screens/allSearch/shootingLocation/Pricing.jsx';
 import PropertyDetails from '../screens/allSearch/shootingLocation/PropertyDetails.jsx';
 import ServiceNameScreen from '../screens/allSearch/shootingLocation/ServiceNameScreen.jsx';
-import ShootingLocationPage from '../screens/allSearch/shootingLocation/ShootingLocation.jsx';
+import ShootingLocation from '../screens/allSearch/shootingLocation/ShootingLocation.jsx';
 import LocationInfoForm from '../screens/allSearch/shootingLocation/shootinglocationoutdoorpost.jsx';
 import ShootingLocationScreen from '../screens/allSearch/shootingLocation/ShootingLocationScreen.jsx';
 import ShootingLocationScreen_outdoor from '../screens/allSearch/shootingLocation/ShootingLocationScreen_outdoor.jsx';
@@ -369,7 +369,7 @@ export default function Appnavigator() {
         <Stack.Screen name="CartRental" component={CartRental} />
         <Stack.Screen name="CheckOutBuy" component={CheckOutBuy} />
         <Stack.Screen name="CartBuy" component={CartBuy} />
-        <Stack.Screen name="ShootingLocationPage" component={ShootingLocationPage} />
+        <Stack.Screen name="ShootingLocation" component={ShootingLocation} />
         <Stack.Screen component={UserProfileDetials} name="UserProfileDetials" />
         <Stack.Screen component={ProjectByUser} name="ProjectByuser" />
         <Stack.Screen component={BlockedProfiles} name="BlockedProfiles" />

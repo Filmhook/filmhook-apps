@@ -39,10 +39,15 @@ const ShootingLocationDetail = () => {
       setMuted(true);
     }
   }, [selectedMedia]);
-  const isVideo = (url = "") =>
-    url.endsWith(".mp4") ||
-    url.endsWith(".webm") ||
-    url.endsWith(".mov");
+  const isVideo = (url) => {
+    if (typeof url !== "string") return false;
+    return (
+      url.endsWith(".mp4") ||
+      url.endsWith(".webm") ||
+      url.endsWith(".mov")
+    );
+  };
+
   const [loggedInUserId, setLoggedInUserId] = useState(null);
 
   useEffect(() => {
@@ -121,7 +126,9 @@ const ShootingLocationDetail = () => {
         </View>
         {property?.imageUrls?.length > 0 && (
           <HeaderSlider
-            images={property.imageUrls}
+            images={property.imageUrls?.map(item =>
+              typeof item === "string" ? item : item.filePath
+            ) || []}
             muted={muted}
             setMuted={setMuted}
             onPressItem={openMediaModal}

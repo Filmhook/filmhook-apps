@@ -869,12 +869,20 @@ export const shootingLocationServices = {
       throw new Error("Failed to fetch shooting locations");
     }
   },
-  getAvailableDates: async (propertyId) => {
+  getAvailableDates: async ({ propertyId, slotType }) => {
+    console.log("propertyId, slotType", propertyId, slotType)
     const response = await privateAPI.get(
-      `/api/shooting-location/availableDates/${propertyId}`
+      `/api/shooting-location/availableDates`,
+      {
+        params: {
+          propertyId,
+          slotType,
+        },
+      }
     );
-    return response.data;
+    return Array.isArray(response.data) ? response.data : [];
   },
+
   postReview: async ({
     propertyId,
     userId,
@@ -1047,6 +1055,54 @@ export const shootingLocationServices = {
       console.error("Error toggling property like:", error);
       throw error;
     }
+  },
+  createBooking: async (payload) => {
+    const response = await privateAPI.post(
+      "/api/shooting-location/createBooking",
+      payload
+    );
+    return response.data;
+  },
+  createPayment: async (payload) => {
+    const response = await privateAPI.post(
+      "/api/shooting-location/createPayment",
+      payload
+    );
+    return response.data;
+  },
+
+  getSortedProperties: async ({
+    sortBy,
+    order,
+    propertyType,
+    priceType,
+    industryId,
+  }) => {
+    const response = await privateAPI.get(
+      "/api/shooting-location/properties/sort",
+      {
+        params: { sortBy, order, propertyType, priceType, industryId },
+      }
+    );
+
+    return response.data?.data ?? [];
+  },
+  getShootingLocationsByUser: (userId) => {
+    return privateAPI.get(`/api/shooting-location/user/${userId}`);
+  },
+  deleteShootingLocation: async (propertyId) => {
+    const response = await privateAPI.delete(
+      `/api/shooting-location/deleteProperty/${propertyId}`
+    );
+    return response.data;
+  },
+  getShootingLocationsFavorite: (userId) => {
+    return privateAPI.get(
+      "/api/shooting-location/getPropertiesByliked",
+      {
+        params: { userId }
+      }
+    );
   },
 
 }

@@ -45,7 +45,6 @@ const ShootingLocationScreen = () => {
   };
 
 
-
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
 

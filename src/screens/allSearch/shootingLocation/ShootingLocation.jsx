@@ -53,6 +53,7 @@ const EmptyState = () => (
 
 const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId }) => {
   const navigation = useNavigation();
+  const placeholderUri = 'https://example.com/placeholder.png';
   return (
     <TouchableOpacity
       style={styles.card}
@@ -65,7 +66,9 @@ const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId }) =>
     >
       <View style={styles.imageWrapper}>
         <FastImage
-          source={item.image ? { uri: item.image } : Images.placeholder}
+          source={{
+            uri: item.image || placeholderUri,
+          }}
           style={styles.cardImage}
         />
         <View style={styles.leftBadge}>
@@ -191,7 +194,7 @@ const mapApiPropertyToCard = (property) => {
     location: property.location,
     rating: property.adminRating?.toFixed(1) || "0.0",
     fav: property.likedByUser,
-    image: property.imageUrls?.[0] || "",
+    image: property.imageUrls?.[0]?.filePath || "",
     industryName: property.industryName,
     locationType:
       property.type?.name?.toLowerCase().includes("outdoor")
@@ -233,7 +236,7 @@ const mapApiPropertyToCard = (property) => {
   };
 };
 
-const ShootingLocationPage = ({ route }) => {
+const ShootingLocation = ({ route }) => {
   const [query, setQuery] = useState("");
   const colorAnimation = useRef(new Animated.Value(0)).current;
   const navigation = useNavigation();
@@ -303,14 +306,6 @@ const ShootingLocationPage = ({ route }) => {
     try {
       setLoading(true);
       const userId = await getUserId();
-
-      console.log("📤 Sending params:", {
-        industryId: selectedIndIds,
-        userId,
-        startDate,
-        endDate,
-      });
-
 
       const data = await shootingLocationServices.getPropertiesByIndustry({
         industryId: Array.isArray(selectedIndIds)
@@ -486,7 +481,7 @@ const ShootingLocationPage = ({ route }) => {
               <FastImage
                 source={Images.write_icon_148501_removebg}
                 style={styles.floatingButtonIcon}
-                resizeMode={FastImage.resizeMode.contain}
+                resizeMode='contain'
               />
             </View>
           </TouchableOpacity>
@@ -820,4 +815,4 @@ const ShootingLocationPage = ({ route }) => {
   );
 };
 
-export default ShootingLocationPage;
+export default ShootingLocation;
