@@ -89,62 +89,6 @@ const CreatAccount = () => {
         }
     };
 
-    // const handlePressNav = () => {
-    //     let isError = false;
-
-    //     if (name.trim() === '') {
-    //         setNameError('Full Name cannot be empty.');
-    //         isError = true;
-    //     } else {
-    //         setNameError('');
-    //     }
-
-    //     if (!date) {
-    //         setDobError('Date of birth cannot be empty.');
-    //         isError = true;
-    //     } else {
-    //         setDobError('');
-    //     }
-
-    //     if (!selectedGender) {
-    //         setGenderError('Gender must be selected.');
-    //         isError = true;
-    //     } else {
-    //         setGenderError('');
-    //     }
-
-    //     if (searchQuery1.trim() === '') {
-    //         setBirthPlaceError('Birth place cannot be empty.');
-    //         isError = true;
-    //     } else {
-    //         setBirthPlaceError('');
-    //     }
-
-    //     if (searchQuery2.trim() === '') {
-    //         setLivingPlaceError('Living place cannot be empty.');
-    //         isError = true;
-    //     } else {
-    //         setLivingPlaceError('');
-    //     }
-
-    //     if (!watchedCountry) {
-    //         setCountryError('Country must be selected.');
-    //     } else {
-    //         setCountryError('');
-    //     }
-
-
-    //     if (!isError) {
-    //         navigation.navigate('SignUpTwo', {
-    //             name,
-    //             date,
-    //             selectedGender,
-    //             birthPlace: searchQuery1,
-    //             livingPlace: searchQuery2,
-    //             country: watchedCountry,
-    //         });
-    //     }
-    // };
 
     const handlePressNav = () => {
         let isError = false;

@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Feather } from '@react-native-vector-icons/feather';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Image, KeyboardAvoidingView, Linking, Platform, StyleSheet, useColorScheme } from 'react-native';
+import { useFocusEffect, useRoute } from '@react-navigation/native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, BackHandler, Image, KeyboardAvoidingView, Linking, Platform, StyleSheet, useColorScheme } from 'react-native';
 import { CountryPicker } from "react-native-country-codes-picker";
 import { TextInput } from 'react-native-paper';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
@@ -11,8 +11,7 @@ import { ScrollView, Text, TouchableOpacity, View } from '../../components/theme
 import { Images } from '../../constants/assetsImports';
 
 
-const Signup_Credentials = () => {
-    const navigation = useNavigation();
+const Signup_Credentials = ({ navigation }) => {
     const route = useRoute();
     const [name, setName] = useState('');
     const [dob, setDob] = useState('');
@@ -24,7 +23,7 @@ const Signup_Credentials = () => {
     const [otp, setOtp] = useState('');
     const [isOtpSending, setIsOtpSending] = useState(false);
     const isVerifying = false;
-    const [validationErrors,  ] = useState({});
+    const [validationErrors,] = useState({});
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false)
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -59,6 +58,22 @@ const Signup_Credentials = () => {
         livingPlace: paramLivingPlace,
         country: paramCountry,
     } = route.params || {};
+
+    useFocusEffect(
+        useCallback(() => {
+            const onBackPress = () => {
+                navigation.goBack();
+                return true;
+            };
+
+            const subscription = BackHandler.addEventListener(
+                'hardwareBackPress',
+                onBackPress
+            );
+
+            return () => subscription.remove();
+        }, [navigation])
+    );
 
     useEffect(() => {
         if (route.params) {
@@ -177,14 +192,6 @@ const Signup_Credentials = () => {
         try {
             setIsLoading(true);
 
-            const payload = {
-                userId: parseInt(storedUserId, 10),
-                email: email.trim(),
-                phone: phone.trim(),
-                countryCode: countryCode?.trim() || '',
-                password: '***HIDDEN***'
-            };
-
             const fullPhone = `${countryCode?.trim() || ''}${phone.trim()}`;
 
             await PublicAPI.post('/user/register', {
@@ -284,7 +291,8 @@ const Signup_Credentials = () => {
     //             userType: 'Industry',
     //             userId: parseInt(storedUserId, 10),
     //             email: email,
-    //             password: password
+    //             password: password,
+    //             phone: `${countryCode}${phone}`,
     //         });
 
     //     } catch (error) {
@@ -806,8 +814,8 @@ const styles = StyleSheet.create({
         color: '#00a2e8'
     },
     mainContainer: {
-       height: '100%',
-       backgroundColor: 'red'
+        height: '100%',
+        backgroundColor: 'red'
     },
     agreeText: {
         fontSize: 14,
