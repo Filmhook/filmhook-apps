@@ -63,7 +63,15 @@ const Map = () => {
   useFocusEffect(
     useCallback(() => {
       setInitialLoading(true);
-      initLocation(); // only call location here
+
+      const loadData = async () => {
+        await initLocation();
+        await fetchNearbyUsers();
+        setInitialLoading(false);
+      };
+
+      loadData();
+
     }, [])
   );
 
@@ -118,47 +126,70 @@ const Map = () => {
 
   /* ---------------- PERMISSION + LOCATION ---------------- */
 
+  useEffect(() => {
+    initLocation();
+  }, []);
+
 
   const initLocation = async () => {
     try {
       if (Platform.OS === 'android') {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
-        );
+        const granted = await PermissionsAndroid.requestMultiple([
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+          PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+        ]);
 
-        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-          setInitialLoading(false);
+        const hasFinePermission = granted['android.permission.ACCESS_FINE_LOCATION'] === PermissionsAndroid.RESULTS.GRANTED;
+        const hasCoarsePermission = granted['android.permission.ACCESS_COARSE_LOCATION'] === PermissionsAndroid.RESULTS.GRANTED;
+
+        if (!hasFinePermission && !hasCoarsePermission) {
+          console.log('Location permission denied');
+          setLocationName('Location Disabled');
+          setIsReady(true);
           return;
         }
       }
 
       Geolocation.getCurrentPosition(
-        (position) => {
+        position => {
+          console.log('✅ Location success:', position.coords);
           const { latitude, longitude } = position.coords;
-
           setCurrentLocation({ latitude, longitude });
           setLocationName('Current Location');
+          setIsReady(true);
         },
-        (error) => {
-          console.log('Location error:', error);
+        error => {
+          console.log('❌ Location error:', error.code, error.message);
 
-          // Fallback safe location
-          setCurrentLocation({ latitude: 28.6139, longitude: 77.2090 });
+          if (Platform.OS === 'android') {
+            console.log('Using emulator fallback location');
+            setCurrentLocation({ latitude: 28.6139, longitude: 77.2090 });
+            setLocationName('Delhi, India (Emulator)');
+            setIsReady(true);
+            return;
+          }
+
+          setLocationName('Location Unavailable');
+          setIsReady(true);
         },
         {
           enableHighAccuracy: true,
           timeout: 15000,
           maximumAge: 10000,
+          // ✅ ANDROID-SPECIFIC FLAGS (required)
+          showLocationDialog: true,
+          forceRequestLocationUpdates: false,
+          forceLocationManager: true,
         }
       );
-
-    } catch (error) {
-      console.log('Permission error:', error);
-      setInitialLoading(false);
+    } catch (e) {
+      console.log('❌ Permission error:', e);
+      // ✅ CRASH-PROOF FALLBACK
+      setCurrentLocation({ latitude: 20.5937, longitude: 78.9629 });
+      setLocationName('Fallback Location');
       setIsReady(true);
     }
   };
-
 
   /* ---------------- API ---------------- */
 
@@ -280,7 +311,7 @@ const Map = () => {
         <View style={styles.containertop}>
           <View style={styles.topRow}>
             <View style={styles.nearToMeBox}>
-              <Image source={Images.nearToMe} style={styles.nearToMeIcon} />
+              <Image source={Images.nearToMeTwo} style={styles.nearToMeIcon} />
 
               <Text style={styles.title}>
                 <Text style={styles.blue}>N</Text>ear to me
@@ -520,6 +551,7 @@ const Map = () => {
 
 export default Map;
 
+
 /* ---------------- STYLES ---------------- */
 
 const styles = StyleSheet.create({
@@ -560,7 +592,8 @@ const styles = StyleSheet.create({
   },
   nearToMeIcon: {
     width: 30,
-    height: 30
+    height: 30,
+    marginBottom: 8
   },
   title: { fontSize: 28, fontWeight: 'bold', color: '#7e8387' },
   blue: { color: '#00A2E8' },

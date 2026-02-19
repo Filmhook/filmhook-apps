@@ -152,5 +152,6 @@ export const Images = {
   handshake: require('./../assets/handshake.png'),
   loginvideoanimation: require('./../assets/loginvideoanimation.mp4'),
   nearToMe: require('./../assets/Fh_NeartoMe_Icon_2026.png'),
-  privacySecurity: require('./../assets/Fh_LocationPrivacy_Icon_2026.png')
+  privacySecurity: require('./../assets/Fh_LocationPrivacy_Icon_2026.png'),
+  nearToMeTwo: require('./../assets/Fh_NeartoMe_Icon_2026 (6).png')
 };
