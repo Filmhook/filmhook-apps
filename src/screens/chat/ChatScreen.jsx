@@ -45,11 +45,6 @@ import { Pressable, Text, TextInput, TouchableOpacity, } from '../../components/
 import { Images } from '../../constants/assetsImports';
 import { useCall } from '../../context/CallContext';
 import { ThemeContext } from '../../theme/ThemeProvider';
-const getTestChannelName = (id1, id2) => {
-  const min = Math.min(id1, id2);
-  const max = Math.max(id1, id2);
-  return `test_call_${min}_${max}`;
-};
 const ChatScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
@@ -105,64 +100,74 @@ const ChatScreen = () => {
   const { setCallState } = useCall();
 
   const startVoiceCall = async () => {
-  if (!uid) {
-    Alert.alert('Please wait');
-    return;
-  }
-
-  try {
-    const startRes = await privateAPI.post('/api/call/start', {
-      callerId: uid,
-      receiverId: Number(username),
-      callType: 'voice',
-    });
-
-    console.log("🔥 FULL BACKEND RESPONSE:", JSON.stringify(startRes.data, null, 2));
-
-    if (!startRes?.data) {
-      Alert.alert("Server Error", "No response from server");
+    const localName = await AsyncStorage.getItem('username');
+    const localAvatar = await AsyncStorage.getItem('profilePic');
+    if (!uid) {
+      Alert.alert('Please wait');
       return;
     }
 
-    if (startRes.data.status !== 1) {
+    try {
+      const startRes = await privateAPI.post('/api/call/start', {
+        callerId: uid,
+        receiverId: Number(username),
+        callType: 'voice',
+      });
+
+      console.log("🔥 FULL BACKEND RESPONSE:", JSON.stringify(startRes.data, null, 2));
+
+      if (!startRes?.data) {
+        Alert.alert("Server Error", "No response from server");
+        return;
+      }
+
+      if (startRes.data.status !== 1) {
+        Alert.alert(
+          "Call Failed",
+          startRes.data.message || "Backend returned error"
+        );
+        return;
+      }
+
+      if (!startRes.data.data) {
+        Alert.alert("Call Failed", "Backend returned empty data");
+        return;
+      }
+
+      const { channelName, receiverName, receiverPic, rtcToken } =
+        startRes.data.data;
+
+      setCallState({
+        status: CALL_STATUS.OUTGOING,
+        type: 'audio',
+        channel: channelName,
+        token: rtcToken,
+        localUid: uid,
+        remoteUid: Number(username),
+        // 🔵 Remote
+        remoteName: receiverName,
+        remoteAvatar: receiverPic,
+
+        // 🟢 Local
+        localName: localName,
+        localAvatar: localAvatar,
+
+        isCaller: true,
+      });
+
+    } catch (error) {
+      console.log("❌ API ERROR:", error.response?.data || error.message);
+
       Alert.alert(
-        "Call Failed",
-        startRes.data.message || "Backend returned error"
+        "API Error",
+        JSON.stringify(error.response?.data || error.message)
       );
-      return;
     }
-
-    if (!startRes.data.data) {
-      Alert.alert("Call Failed", "Backend returned empty data");
-      return;
-    }
-
-    const { channelName, receiverName, receiverPic, rtcToken } =
-      startRes.data.data;
-
-    setCallState({
-      status: CALL_STATUS.OUTGOING,
-      type: 'audio',
-      channel: channelName,
-      token: rtcToken,
-      localUid: uid,
-      remoteUid: Number(username),
-      name: receiverName,
-      avatar: receiverPic,
-      isCaller: true,
-    });
-
-  } catch (error) {
-    console.log("❌ API ERROR:", error.response?.data || error.message);
-
-    Alert.alert(
-      "API Error",
-      JSON.stringify(error.response?.data || error.message)
-    );
-  }
-};
+  };
 
   const startVideoCall = async () => {
+    const localName = await AsyncStorage.getItem('username');
+    const localAvatar = await AsyncStorage.getItem('profilePic');
     if (!uid) {
       Alert.alert('Please wait');
       return;
@@ -184,8 +189,13 @@ const ChatScreen = () => {
       token: rtcToken,
       localUid: uid,
       remoteUid: Number(username),
-      name: receiverName,
-      avatar: receiverPic,
+      // 🔵 Remote
+      remoteName: receiverName,
+      remoteAvatar: receiverPic,
+
+      // 🟢 Local
+      localName: localName,
+      localAvatar: localAvatar,
       isCaller: true,
     });
   };

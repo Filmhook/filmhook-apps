@@ -1,22 +1,23 @@
 import { useNavigation } from '@react-navigation/native';
 import { useEffect } from 'react';
 import { useCall } from '../context/CallContext';
-import { CALL_STATUS } from './CallState';
 
 export default function CallRouter() {
   const { callState } = useCall();
   const navigation = useNavigation();
 
   useEffect(() => {
-    if (
-      callState.status === CALL_STATUS.OUTGOING ||
-      callState.status === CALL_STATUS.CONNECTED
-    ) {
-      navigation.navigate(
-        callState.type === 'video' ? 'VideoCall' : 'AudioCall'
-      );
+    if (!callState.channel) return;
+
+    const routeName =
+      callState.type === 'video' ? 'VideoCall' : 'AudioCall';
+
+    const currentRoute = navigation.getCurrentRoute()?.name;
+
+    if (currentRoute !== routeName) {
+      navigation.navigate(routeName);
     }
-  }, [callState.status, callState.type,navigation]);
+  }, [callState.channel, callState.type, navigation]);
 
   return null;
 }

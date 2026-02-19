@@ -48,11 +48,13 @@
     "@reduxjs/toolkit": "^2.10.1",
     "@shopify/flash-list": "^2.2.0",
     "@sindresorhus/transliterate": "^2.2.0",
+    "@stomp/stompjs": "^7.3.0",
     "@zegocloud/zego-uikit-prebuilt-live-streaming-rn": "^2.7.1",
     "axios": "^1.13.2",
     "country-state-city": "^3.2.1",
     "eventemitter3": "^5.0.1",
     "expo-video-metadata": "^1.5.0",
+    "fast-text-encoding": "^1.0.6",
     "franc-all": "^7.2.0",
     "hepburn": "^1.2.2",
     "js-sha512": "^0.9.0",
@@ -115,6 +117,7 @@
     "react-redux": "^9.2.0",
     "rn-emoji-keyboard": "^1.7.0",
     "rn-swipe-button": "^3.0.1",
+    "sockjs-client": "^1.6.1",
     "zustand": "^5.0.8"
   },
   "devDependencies": {

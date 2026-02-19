@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState, PermissionsAndroid, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -8,6 +8,7 @@ import Appnavigator from './src/navigation/appnavigator';
 import { store } from './src/state/redux/store';
 import ThemeProvider from './src/theme/ThemeProvider';
 // import { app, db, auth } from './FirebaseConfig';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp } from '@react-native-firebase/app';
 import messaging, {
   getMessaging,
@@ -21,6 +22,7 @@ import IncomingCallModal from "./src/agora/IncomingCallModal";
 import SocketService from "./src/agora/SocketService";
 import { CALL_STATUS } from './src/call/CallState';
 import { CallProvider, useCall } from './src/context/CallContext';
+import { getUserId } from './src/utils/utils';
 const app = getApp();
 const messagingInstance = getMessaging(app);
 export default function App() {
@@ -109,80 +111,81 @@ export default function App() {
 }
 
 const MainApp = () => {
-  // const navigationRef = useNavigationContainerRef();
-
   const insets = useSafeAreaInsets();
-  // useEffect(() => {
-  //   const { ShareIntent } = NativeModules;
-
-  //   if (ShareIntent?.getSharedData) {
-  //     ShareIntent.getSharedData()
-  //       .then(data => {
-  //         console.log('📨 Shared Data:', data);
-  //       })
-  //       .catch(err => console.warn('❌ Error in ShareIntent:', err));
-  //   } else {
-  //     console.warn('❌ ShareIntent native module not found.');
-  //   }
-  // }, []);
-
-  // useEffect(() => {
-  //   const checkForIncomingCall = async () => {
-  //     const data = await AsyncStorage.getItem('incomingCallData');
-  //     if (data) {
-  //       const callData = JSON.parse(data);
-  //       await AsyncStorage.removeItem('incomingCallData');
-  //       navigationRef.navigate('VideoCallingScreen', {
-  //         loginedUsername: callData.userName,
-  //         remoteUserId: callData.userId,
-  //         userName: callData.userName,
-  //         loggedUserId: callData.userId,
-  //         channelToken: callData.channelToken,
-  //       });
-  //     }
-  //   };
-
-  //   checkForIncomingCall();
-  // }, [navigationRef]);
-
-
   const { setCallState, resetCall } = useCall();
+  const handleSocketMessage = useCallback((data) => {
+    console.log("📩 WS EVENT:", data);
+
+    switch (data.event) {
+      case "CALL_REJECTED":
+      case "CALL_CANCELLED":
+      case "CALL_ENDED":
+        resetCall();
+        break;
+
+      case "INCOMING_CALL":
+        setCallState({
+          status: CALL_STATUS.INCOMING,
+          type: data.callType,
+          channel: data.channelName,
+          localUid: data.receiverId,
+          remoteUid: data.callerId,
+          remoteName: data.callerName,
+          remoteAvatar: data.callerPic,
+          isCaller: false,
+        });
+        break;
+
+      default:
+        console.log("Unhandled WS event");
+    }
+  }, [resetCall, setCallState]);
   useEffect(() => {
-    SocketService.connect("ws://www.filmhookapps.com/ws");
+    const initSocket = async () => {
+      const token = await AsyncStorage.getItem('token');
+      const userId = await getUserId();
+      console.log("TOKEN:", token);
+      console.log("USER ID:", userId);
+      if (!token || !userId) return;
 
-    const handleSocketMessage = (data) => {
-      console.log("📩 WS EVENT:", data);
-
-      const event = data?.event;
-
-      if (event === "CALL_REJECTED") {
-        resetCall();
-      }
-
-      if (event === "CALL_ENDED") {
-        resetCall();
-      }
-
-      if (event === "CALL_CANCELLED") {
-        resetCall();
-      }
+      SocketService.connect(token, userId, handleSocketMessage);
     };
 
-    SocketService.addListener(handleSocketMessage);
+    initSocket();
 
     return () => {
-      SocketService.removeListener(handleSocketMessage);
+      SocketService.disconnect();
     };
-  }, [resetCall]);
+  }, [handleSocketMessage]);
+
 
   useEffect(() => {
-    const subscription = AppState.addEventListener("change", (nextState) => {
+    const subscription = AppState.addEventListener("change", async (nextState) => {
       if (nextState === "active") {
-        SocketService.connect("ws://www.filmhookapps.com/ws");
+        const token = await AsyncStorage.getItem('token');
+        const userId = await getUserId();
+        console.log("TOKEN:", token);
+        console.log("USER ID:", userId);
+        if (!token || !userId) return;
+
+        SocketService.connect(token, userId, handleSocketMessage);
       }
     });
 
     return () => subscription.remove();
+  }, [handleSocketMessage]);
+
+  const [localUser, setLocalUser] = useState(null);
+
+  useEffect(() => {
+    const loadUser = async () => {
+      const name = await AsyncStorage.getItem('username');
+      const avatar = await AsyncStorage.getItem('profilePic');
+      const id = await getUserId();
+      setLocalUser({ name, avatar, id });
+    };
+
+    loadUser();
   }, []);
 
   useEffect(() => {
@@ -191,14 +194,24 @@ const MainApp = () => {
       console.log('🔥 FCM MESSAGE RECEIVED 👉', remoteMessage);
 
       if (data?.type === 'incoming_call') {
+
+        if (!localUser?.id) return;
+
+        if (Number(data.receiverId) !== Number(localUser.id)) {
+          console.log("🚫 Not my call, ignoring...");
+          return;
+        }
+
         setCallState({
           status: CALL_STATUS.INCOMING,
           type: data.callType,
           channel: data.channelName,
           localUid: Number(data.receiverId),
           remoteUid: Number(data.callerId),
-          name: data.callerName,
-          avatar: data.callerPic,
+          remoteName: data.callerName,
+          remoteAvatar: data.callerPic,
+          localName: localUser?.name,
+          localAvatar: localUser?.avatar,
           isCaller: false,
         });
       }
@@ -224,9 +237,7 @@ const MainApp = () => {
     });
 
     return unsubscribe;
-  }, [setCallState, resetCall]);
-
-
+  }, [setCallState, resetCall, localUser]);
 
   return (
     <View
@@ -237,8 +248,8 @@ const MainApp = () => {
           paddingBottom: insets.bottom,
         },
       ]}
-    > 
-    <IncomingCallModal />
+    >
+      <IncomingCallModal />
       <NetworkBanner />
       <Appnavigator />
       <Toast />

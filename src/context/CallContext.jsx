@@ -3,31 +3,28 @@ import { CALL_STATUS } from '../call/CallState';
 
 const CallContext = createContext(null);
 
+const initialCallState = {
+  status: CALL_STATUS.IDLE,
+  type: null,
+  channel: null,
+  token: null,
+  localUid: null,
+  remoteUid: null,
+
+  remoteName: null,
+  remoteAvatar: null,
+
+  localName: null,
+  localAvatar: null,
+
+  isCaller: false,
+};
+
 export const CallProvider = ({ children }) => {
-  const [callState, setCallState] = useState({
-    status: CALL_STATUS.IDLE,
-    type: null,       // audio | video
-    channel: null,
-    token: null,
-    localUid: null,
-    remoteUid: null,
-    name: null,
-    avatar: null,
-    isCaller: false,
-  });
+  const [callState, setCallState] = useState(initialCallState);
 
   const resetCall = () => {
-    setCallState({
-      status: CALL_STATUS.IDLE,
-      type: null,
-      channel: null,
-      token: null,
-      localUid: null,
-      remoteUid: null,
-      name: null,
-      avatar: null,
-      isCaller: false,
-    });
+    setCallState(initialCallState);
   };
 
   return (

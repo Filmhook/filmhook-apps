@@ -2,17 +2,17 @@ import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Alert,
+  Animated,
   Image,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 import {
   ChannelProfileType,
   ClientRoleType,
-  RtcSurfaceView,
+  RtcSurfaceView, RtcTextureView,
 } from 'react-native-agora';
 import InCallManager from 'react-native-incall-manager';
 import privateAPI from '../api/privateAPI';
@@ -22,17 +22,87 @@ import { initAgoraEngine } from './AgoraEngine';
 import { requestAgoraPermissions } from './requestPermissions';
 export default function VideoCall({ route }) {
   const { callState, resetCall } = useCall();
-  const { channel, token, isCaller, localUid, name, avatar } = callState;
+  const {
+    channel,
+    token,
+    isCaller,
+    localUid,
+    remoteName,
+    remoteAvatar,
+    localName,
+    localAvatar,
+  } = callState;
 
   const navigation = useNavigation();
   const engineRef = useRef(null);
-
+  const [remoteVideoOn, setRemoteVideoOn] = useState(true);
   const [remoteUid, setRemoteUid] = useState(null);
   const [isMuted, setIsMuted] = useState(false);
   const [cameraOn, setCameraOn] = useState(true);
   const [speakerOn, setSpeakerOn] = useState(true);
   const [callTime, setCallTime] = useState(0);
+  const [isLocalFullScreen, setIsLocalFullScreen] = useState(false);
+  const [remoteMuted, setRemoteMuted] = useState(false);
+  const [networkQuality, setNetworkQuality] = useState(null);
+  const [isRemoteSpeaking, setIsRemoteSpeaking] = useState(false);
+  const [isLocalSpeaking, setIsLocalSpeaking] = useState(false);
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const remoteSpeakAnim = useRef(new Animated.Value(0)).current;
+  const localSpeakAnim = useRef(new Animated.Value(0)).current;
+  Animated.sequence([
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 800,
+      useNativeDriver: true,
+    }),
+    Animated.timing(fadeAnim, {
+      toValue: 0.3,
+      duration: 800,
+      useNativeDriver: true,
+    }),
+  ])
 
+  useEffect(() => {
+    if (isRemoteSpeaking) {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(remoteSpeakAnim, {
+            toValue: 1,
+            duration: 500,
+            useNativeDriver: true,
+          }),
+          Animated.timing(remoteSpeakAnim, {
+            toValue: 0,
+            duration: 500,
+            useNativeDriver: true,
+          }),
+        ])
+      ).start();
+    } else {
+      remoteSpeakAnim.setValue(0);
+    }
+  }, [isRemoteSpeaking, remoteSpeakAnim]);
+
+  useEffect(() => {
+    if (isLocalSpeaking) {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(localSpeakAnim, {
+            toValue: 1,
+            duration: 500,
+            useNativeDriver: true,
+          }),
+          Animated.timing(localSpeakAnim, {
+            toValue: 0,
+            duration: 500,
+            useNativeDriver: true,
+          }),
+        ])
+      ).start();
+    } else {
+      localSpeakAnim.setValue(0);
+    }
+  }, [isLocalSpeaking, localSpeakAnim]);
   /* ==============================
      ⏱ CALL TIMER
   ============================== */
@@ -70,52 +140,72 @@ export default function VideoCall({ route }) {
     };
   }, [isCaller, remoteUid]);
 
-  /* ==============================
-     🎥 AGORA SETUP
-  ============================== */
   useEffect(() => {
+    let mounted = true;
+
     const startVideo = async () => {
       await requestAgoraPermissions();
 
       const engine = initAgoraEngine();
       engineRef.current = engine;
 
+      engine.enableVideo();
+      engine.enableAudioVolumeIndication(200, 3, false);
+      engine.setCameraCapturerConfiguration({
+        cameraDirection: 1,
+      });
+      engine.startPreview();
+
       engine.registerEventHandler({
         onJoinChannelSuccess: () => {
-          console.log("✅ Joined channel");
-
-          // 🔥 START PREVIEW HERE (IMPORTANT)
-          engine.enableLocalVideo(true);
-          engine.startPreview();
+          console.log('Joined channel');
         },
+        onAudioVolumeIndication: (connection, speakers) => {
+          if (!speakers || speakers.length === 0) return;
 
-        onUserJoined: (_, remoteUid) => {
-          setRemoteUid(remoteUid);
+          speakers.forEach(speaker => {
+            if (speaker.uid === 0) {
+              setIsLocalSpeaking(speaker.volume > 50);
+            } else {
+              setIsRemoteSpeaking(speaker.volume > 50);
+            }
+          });
+        },
+        onNetworkQuality: (_connection, localQuality, remoteQuality) => {
+          setNetworkQuality(remoteQuality);
+        },
+        onUserMuteAudio: (_connection, uid, muted) => {
+          console.log("Remote muted:", muted);
+          setRemoteMuted(muted);
+        },
+        onUserJoined: (_, uid) => {
+          setRemoteUid(uid);
+          setRemoteVideoOn(true);
           InCallManager.stopRingback();
         },
 
+        onRemoteVideoStateChanged: (_connection, uid, state) => {
+          if (state === 2) {
+            setRemoteVideoOn(true);
+          } else if (state === 0 || state === 3) {
+            setRemoteVideoOn(false);
+          }
+        },
+
         onUserOffline: () => {
-          Alert.alert("Call Ended");
+          setRemoteUid(null);
+          resetCall();
           navigation.goBack();
         },
       });
 
-      engine.setChannelProfile(
-        ChannelProfileType.ChannelProfileCommunication
-      );
-
-      engine.enableVideo();
-      engine.enableAudio();
-
-      engine.joinChannel(
+      await engine.joinChannel(
         token,
         channel,
         Number(localUid),
         {
-          channelProfile:
-            ChannelProfileType.ChannelProfileCommunication,
-          clientRoleType:
-            ClientRoleType.ClientRoleBroadcaster,
+          channelProfile: ChannelProfileType.ChannelProfileCommunication,
+          clientRoleType: ClientRoleType.ClientRoleBroadcaster,
           publishCameraTrack: true,
           publishMicrophoneTrack: true,
           autoSubscribeVideo: true,
@@ -123,14 +213,16 @@ export default function VideoCall({ route }) {
         }
       );
     };
-
     startVideo();
 
     return () => {
-      engineRef.current?.leaveChannel();
+      mounted = false;
+
       engineRef.current?.stopPreview();
+      engineRef.current?.leaveChannel();
+      engineRef.current?.removeAllListeners();
     };
-  }, [channel, token, localUid, navigation]);
+  }, [channel, token, localUid, navigation, resetCall]);
 
   /* ==============================
      🎛 CONTROLS
@@ -140,12 +232,13 @@ export default function VideoCall({ route }) {
     setIsMuted(!isMuted);
   };
 
-  const toggleCamera = () => {
+  const toggleCamera = async () => {
     if (cameraOn) {
-      engineRef.current?.enableLocalVideo(false);
+      await engineRef.current?.muteLocalVideoStream(true);
     } else {
-      engineRef.current?.enableLocalVideo(true);
+      await engineRef.current?.muteLocalVideoStream(false);
     }
+
     setCameraOn(!cameraOn);
   };
 
@@ -158,17 +251,35 @@ export default function VideoCall({ route }) {
     setSpeakerOn(!speakerOn);
   };
 
-  const endCall = async () => {
-    try {
-      await privateAPI.post('/api/call/end', {
-        userId: localUid,
-        channelName: channel,
-        status: 'ended',
-      });
-    } catch (e) { }
+  const endCall = () => {
+    const callStatus = remoteUid ? 'ended' : 'cancelled';
 
+    engineRef.current?.stopPreview();
     engineRef.current?.leaveChannel();
+    engineRef.current?.removeAllListeners();
+
+    resetCall();
     navigation.goBack();
+
+    privateAPI.post('/api/call/end', {
+      userId: localUid,
+      channelName: channel,
+      status: callStatus,
+    }).catch(err => console.log(err));
+  };
+
+  const getRemoteAvatar = () => {
+    if (typeof remoteAvatar === 'string' && remoteAvatar.trim() !== '') {
+      return { uri: remoteAvatar };
+    }
+    return Images.profile3d;
+  };
+
+  const getLocalAvatar = () => {
+    if (typeof localAvatar === 'string' && localAvatar.trim() !== '') {
+      return { uri: localAvatar };
+    }
+    return Images.profile3d;
   };
 
   /* ==============================
@@ -177,25 +288,87 @@ export default function VideoCall({ route }) {
   return (
     <View style={styles.container}>
 
-      {/* Remote Video */}
-      {/* ================= CALL STATE UI ================= */}
-
-      {/* 1️⃣ CONNECTED — show remote full screen */}
+      {/* FULLSCREEN AREA */}
       {remoteUid && (
-        <RtcSurfaceView
-          style={StyleSheet.absoluteFill}
-          canvas={{ uid: remoteUid }}
-        />
+        <>
+          {isLocalFullScreen ? (
+            // 🔵 LOCAL FULLSCREEN
+            cameraOn ? (
+              <RtcTextureView
+                style={StyleSheet.absoluteFill}
+                canvas={{ uid: 0, renderMode: 1 }}
+              />
+            ) : (
+              <View style={styles.waitingContainer}>
+                <Animated.View
+                  style={[
+                    styles.speakingCircle,
+                    {
+                      opacity: remoteSpeakAnim,
+                      transform: [
+                        {
+                          scale: remoteSpeakAnim.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [1, 1.15],
+                          }),
+                        },
+                      ],
+                    },
+                  ]}
+                />
+                <Image source={getLocalAvatar()} style={styles.avatarLarge} />
+                {/* <Text style={styles.name}>{localName}</Text> */}
+              </View>
+            )
+          ) : (
+            // 🟢 REMOTE FULLSCREEN
+            remoteVideoOn ? (
+              <RtcSurfaceView
+                style={StyleSheet.absoluteFill}
+                canvas={{ uid: remoteUid, renderMode: 1 }}
+              />
+            ) : (
+              <View style={styles.waitingContainer}>
+                <Animated.View
+                  style={[
+                    styles.speakingCircle,
+                    {
+                      opacity: remoteSpeakAnim,
+                      transform: [
+                        {
+                          scale: remoteSpeakAnim.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [1, 1.15],
+                          }),
+                        },
+                      ],
+                    },
+                  ]}
+                />
+
+                <Image source={getRemoteAvatar()}
+                  style={styles.avatarLarge}
+                />
+                {/* <Text style={styles.name}>{remoteName}</Text> */}
+              </View>
+            )
+          )}
+        </>
+      )}
+
+      {networkQuality && (
+        <View style={styles.networkBadge}>
+          <Text style={styles.networkText}>
+            {networkQuality <= 2 ? "Good" : "Weak"}
+          </Text>
+        </View>
       )}
 
       {/* 2️⃣ CALLER DIALING — show my preview */}
       {isCaller && !remoteUid && (
-        <RtcSurfaceView
+        <RtcTextureView
           style={StyleSheet.absoluteFill}
-          canvas={{
-            uid: 0,
-            renderMode: 1, // fit
-          }}
+          canvas={{ uid: 0 }}
         />
       )}
 
@@ -203,49 +376,99 @@ export default function VideoCall({ route }) {
       {!isCaller && !remoteUid && (
         <View style={styles.waitingContainer}>
           <Image
-            source={{ uri: avatar || Images.profile3d }}
+            source={getRemoteAvatar()}
             style={styles.avatarLarge}
           />
-          <Text style={styles.callingName}>{name}</Text>
+          <Text style={styles.name}>{remoteName}</Text>
           <Text style={styles.callingText}>Connecting…</Text>
         </View>
       )}
 
-
       {/* Top Info */}
       <View style={styles.topContainer}>
-        <Text style={styles.name}>{name}</Text>
+        <Text style={styles.name}>{remoteName}</Text>
+
         <Text style={styles.timer}>
-          {remoteUid ? formatTime(callTime) : 'Ringing...'}
-        </Text>
-      </View>
-      {remoteUid && (
-        <View style={styles.localWrapper}>
-          {cameraOn ? (
-            <RtcSurfaceView
-              style={styles.localVideo}
-              canvas={{
-                uid: 0,
-                renderMode: 1,
-              }}
-            />
+          {remoteUid ? (
+            <Text style={styles.timer}>
+              {formatTime(callTime)}
+            </Text>
           ) : (
-            <View style={styles.cameraOffContainer}>
-              <Image
-                source={{
-                  uri:
-                    avatar ||
-                    Images.profile3d,
-                }}
-                style={styles.avatarSmall}
-              />
-              <Text style={styles.cameraOffText}>You</Text>
-            </View>
-
+            <Animated.Text
+              style={[
+                styles.timer,
+                { opacity: fadeAnim }
+              ]}
+            >
+              Ringing...
+            </Animated.Text>
           )}
-        </View>
+        </Text>
+        {isMuted && (
+          <View style={styles.mutedContainer}>
+            <Ionicons name="mic-off" size={14} color="#fff" />
+            <Text style={styles.mutedText}>you are Muted</Text>
+          </View>
+        )}
+        {remoteMuted && (
+          <View style={styles.mutedContainer}>
+            <Ionicons name="mic-off" size={14} color="#fff" />
+            <Text style={styles.mutedText}>Muted</Text>
+          </View>
+        )}
+      </View>
+      {/* FLOATING PREVIEW */}
+      {remoteUid && (
+        <TouchableOpacity
+          activeOpacity={0.9}
+          style={styles.localWrapper}
+          onPress={() => setIsLocalFullScreen(prev => !prev)}
+        >
+          {isLocalFullScreen ? (
+            // REMOTE SMALL
+            remoteVideoOn ? (
+              <RtcSurfaceView
+                style={styles.localVideo}
+                canvas={{ uid: remoteUid, renderMode: 1 }}
+              />
+            ) : (
+              <View style={styles.cameraOffContainer}>
+                <Image source={{ uri: remoteAvatar }} style={styles.avatarSmall} />
+              </View>
+            )
+          ) : (
+            // LOCAL SMALL
+            cameraOn ? (
+              <RtcTextureView
+                style={styles.localVideo}
+                canvas={{ uid: 0, renderMode: 1 }}
+              />
+            ) : (
+              <View style={styles.cameraOffContainer}>
+                <View style={styles.centerContainer}>
+                  <Animated.View
+                    style={[
+                      styles.speakingSmallCircle,
+                      {
+                        opacity: localSpeakAnim,
+                        transform: [
+                          {
+                            scale: localSpeakAnim.interpolate({
+                              inputRange: [0, 1],
+                              outputRange: [1, 1.2],
+                            }),
+                          },
+                        ],
+                      },
+                    ]}
+                  />
+                 <Image source={getLocalAvatar()} style={styles.avatarSmall} />
+                </View>
+              </View>
+            )
+          )}
+        </TouchableOpacity>
       )}
-
 
       {/* Bottom Controls */}
       <View style={styles.controls}>
@@ -325,6 +548,21 @@ const styles = StyleSheet.create({
     marginTop: 5,
     fontSize: 14,
   },
+  mutedContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 6,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+
+  mutedText: {
+    color: '#fff',
+    fontSize: 12,
+    marginLeft: 5,
+  },
   localWrapper: {
     position: 'absolute',
     bottom: 180,
@@ -346,13 +584,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-
-  cameraOffText: {
-    color: '#fff',
-    marginTop: 8,
-    fontSize: 14,
+  centerContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-
   controls: {
     position: 'absolute',
     bottom: 50,
@@ -390,15 +625,37 @@ const styles = StyleSheet.create({
     height: 70,
     borderRadius: 35,
   },
-  callingName: {
-    color: '#fff',
-    fontSize: 22,
-    fontWeight: '600',
-    marginTop: 10,
-  },
   callingText: {
     color: '#aaa',
     fontSize: 16,
     marginTop: 6,
+  },
+  networkBadge: {
+    position: 'absolute',
+    top: 70,
+    right: 20,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  networkText: {
+    color: '#fff',
+    fontSize: 12,
+  },
+  speakingCircle: {
+    position: 'absolute',
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    backgroundColor: 'rgba(0,255,106,0.3)',
+  },
+
+  speakingSmallCircle: {
+    position: 'absolute',
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    backgroundColor: 'rgba(0,255,106,0.4)',
   },
 });

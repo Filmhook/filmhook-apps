@@ -1,94 +1,58 @@
-class SocketService {
-  constructor() {
-    this.socket = null;
-    this.url = null;
-    this.reconnectTimer = null;
-    this.reconnectAttempts = 0;
-    this.maxReconnectAttempts = 10;
-    this.listeners = [];
-    this.isManuallyClosed = false;
-  }
+import { Client } from '@stomp/stompjs';
 
-  connect(url) {
-    if (this.socket) {
+let stompClient = null;
+
+const SocketService = {
+  connect: (sessionToken, userId, onMessage) => {
+
+    if (!sessionToken || !userId) {
+      console.log("❌ Missing token or userId");
       return;
     }
 
-    this.url = url;
-    this.isManuallyClosed = false;
-
-    console.log("🔌 Connecting WebSocket...");
-
-    this.socket = new WebSocket(url);
-
-    this.socket.onopen = () => {
-      console.log("✅ WebSocket connected");
-      this.reconnectAttempts = 0;
-    };
-
-    this.socket.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        this.listeners.forEach(cb => cb(data));
-      } catch (err) {
-        console.log("WS parse error:", err);
-      }
-    };
-
-    this.socket.onerror = (error) => {
-      console.log("❌ WebSocket error:", error.message);
-    };
-
-    this.socket.onclose = () => {
-      console.log("⚠️ WebSocket closed");
-      this.socket = null;
-
-      if (!this.isManuallyClosed) {
-        this.scheduleReconnect();
-      }
-    };
-  }
-
-  scheduleReconnect() {
-    if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-      console.log("🚫 Max reconnect attempts reached");
+    if (stompClient?.active) {
+      console.log("✅ WebSocket already active");
       return;
     }
+    const socketUrl =
+      `wss://www.filmhookapps.com/ws?sessionToken=${sessionToken}`;
+    stompClient = new Client({
+      brokerURL: socketUrl,
+      reconnectDelay: 5000,
+      debug: str => console.log("STOMP:", str),
 
-    const delay = Math.min(1000 * 2 ** this.reconnectAttempts, 15000);
+      onConnect: () => {
+        console.log("✅ WebSocket Connected");
 
-    console.log(`🔁 Reconnecting in ${delay / 1000}s`);
+        stompClient.subscribe(
+          `/user/${userId}/queue/call`,
+          message => {
+            const body = JSON.parse(message.body);
+            console.log("📩 WS MESSAGE:", body);
+            onMessage(body);
+          }
+        );
+      },
 
-    this.reconnectTimer = setTimeout(() => {
-      this.reconnectAttempts += 1;
-      this.connect(this.url);
-    }, delay);
-  }
+      onStompError: frame => {
+        console.log("❌ STOMP ERROR:", frame);
+      },
 
-  send(data) {
-    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(JSON.stringify(data));
+      onWebSocketClose: event => {
+        console.log("🔌 WebSocket closed", event.reason);
+      },
+    });
+
+    stompClient.activate();
+  },
+
+  disconnect: () => {
+    if (stompClient) {
+      stompClient.deactivate();
+      stompClient = null;
+      console.log("🔌 WebSocket Disconnected");
     }
-  }
+  },
+};
 
-  addListener(callback) {
-    this.listeners.push(callback);
-  }
-
-  removeListener(callback) {
-    this.listeners = this.listeners.filter(cb => cb !== callback);
-  }
-
-  disconnect() {
-    this.isManuallyClosed = true;
-    if (this.reconnectTimer) {
-      clearTimeout(this.reconnectTimer);
-    }
-    if (this.socket) {
-      this.socket.close();
-      this.socket = null;
-    }
-  }
-}
-
-export default new SocketService();
+export default SocketService;
