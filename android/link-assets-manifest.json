@@ -1,0 +1,93 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Black-Italic-trial.otf",
+      "sha1": "9a9b4139b46d1848efae6f45b049e041b822fbbd"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Black-trial.otf",
+      "sha1": "eff47f929a9abf4d460ba8e803bea2a6d40dbe19"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Bold-Italic-trial.otf",
+      "sha1": "1d821241a78e27be2167e352616de0ada8322039"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Bold-trial.otf",
+      "sha1": "1a653c746d2a1450bad3ec07a4f1ef4b57cffc6e"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Demi-Bold-Italic-trial.otf",
+      "sha1": "af97b011bd58db9c68155b119aa2193953d5cd43"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Demi-Bold-trial.otf",
+      "sha1": "b673d6d1bfc2128b5af827e8d5e5bba22c4ac2c6"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Extrabold-Italic-trial.otf",
+      "sha1": "b43b0c5de229559a77e216e61482f2d010a6446b"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Extrabold-trial.otf",
+      "sha1": "b112b3c202431e86ef4e6cee67bbf1af4ab1141f"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Extralight-Italic-trial.otf",
+      "sha1": "2fbb6424a085c2f215a280dc8150833a40dbddec"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Extralight-trial.otf",
+      "sha1": "0db85cf2f5a7e22928d1ccd3c3a5937fbd8a5f1d"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Heavy-Italic-trial.otf",
+      "sha1": "3aede2b1e67ba2d16738696d8e51307171b80995"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Heavy-trial.otf",
+      "sha1": "389fa98eeaeadbdd8ae1c2b66094e0950c298deb"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Italic-trial.otf",
+      "sha1": "8eb6bed9199f91634fd6838a54993e5968b0a65d"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Light-Italic-trial.otf",
+      "sha1": "f417b5d22a7a3cabc9f3509bf65f390babfbcc5c"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Light-trial.otf",
+      "sha1": "63787eb83b76c7d9e41dc0b3507b0c924c5d3cf3"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Medium-Italic-trial.otf",
+      "sha1": "917c8b692ec509654d035871bd300c99a3535b6f"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Medium-trial.otf",
+      "sha1": "c2cab52d11a79be7e77b93fab989667b8e1d7948"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Regular-Offset-Italic-trial.otf",
+      "sha1": "7b4e81ed2915099b80b523fcb77414f30f6895de"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Regular-Offset-trial.otf",
+      "sha1": "b4b49f98f7520a52f1f8604be84e172e9e575570"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Regular-trial.otf",
+      "sha1": "8dbd3ddee814ab949fd54b786d0434d67ca70203"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Thin-Italic-trial.otf",
+      "sha1": "0593d2e43cfcd048742407848088710cbe5cccae"
+    },
+    {
+      "path": "src/assets/fonts/Eastman-Grotesque-Alt-Thin-trial.otf",
+      "sha1": "5baf46f744bdcdaece97d9fd630b7abe49f1730d"
+    }
+  ]
+}
