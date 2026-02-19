@@ -150,5 +150,7 @@ export const Images = {
   calander_new: require('./../assets/calender-new.png'),
   setting_new: require('./../assets/setting-new.png'),
   handshake: require('./../assets/handshake.png'),
-  loginvideoanimation: require('./../assets/loginvideoanimation.mp4')
+  loginvideoanimation: require('./../assets/loginvideoanimation.mp4'),
+  nearToMe: require('./../assets/Fh_NeartoMe_Icon_2026.png'),
+  privacySecurity: require('./../assets/Fh_LocationPrivacy_Icon_2026.png')
 };

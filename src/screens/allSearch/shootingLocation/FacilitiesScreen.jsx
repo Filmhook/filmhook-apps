@@ -8,7 +8,7 @@ import Toast from "react-native-toast-message";
 import { useDispatch, useSelector } from 'react-redux';
 import { setEntireStepData } from '../../../state/redux/formSlice';
 import { nextStep, setStep } from '../../../state/redux/stepSlice';
-import { ThemeContext } from "../../../theme/ThemeProvider";
+import ThemeProvider, { ThemeContext } from "../../../theme/ThemeProvider";
 import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
 const labels = [
   "Property Information",
@@ -109,7 +109,7 @@ const FacilitiesScreen = ({ navigation }) => {
   const [GenderSpecific, setGenderSpecific] = useState([]);
   const [HygieneStatus, setHygieneStatus] = useState([]);
   const [Generators, setGenerators] = useState('');
-
+  const theme = useContext(ThemeContext);
 
   const dispatch = useDispatch();
   const flatListRef = useRef();
@@ -338,6 +338,7 @@ const FacilitiesScreen = ({ navigation }) => {
         <Text style={[styles.label, { color }]}>Power Supply *</Text>
         <View style={[
           styles.pickerContainer,
+          { backgroundColor: theme.backgroundColorSecondary },
           { borderColor: color },
           errors.powerSupply && styles.errorStyle
         ]}>
@@ -358,6 +359,7 @@ const FacilitiesScreen = ({ navigation }) => {
         <Text style={[styles.label, { color }]}>Backup Generators *</Text>
         <View style={[
           styles.pickerContainer,
+          { backgroundColor: theme.backgroundColorSecondary },
           { borderColor: color },
           errors.Generators && styles.errorStyle
         ]}>
@@ -379,6 +381,7 @@ const FacilitiesScreen = ({ navigation }) => {
         <Text style={[styles.label, { color }]}>Wifi & Internet Access *</Text>
         <View style={[
           styles.pickerContainer,
+          { backgroundColor: theme.backgroundColorSecondary },
           { borderColor: color },
           errors.Internet && styles.errorStyle
         ]}>
@@ -399,6 +402,7 @@ const FacilitiesScreen = ({ navigation }) => {
         <Text style={[styles.label, { color }]}>Air Conditioning & Heating *</Text>
         <View style={[
           styles.pickerContainer,
+          { backgroundColor: theme.backgroundColorSecondary },
           { borderColor: color },
           errors.Conditioning && styles.errorStyle
         ]}>
@@ -419,7 +423,7 @@ const FacilitiesScreen = ({ navigation }) => {
         <Text style={[styles.label, { color }]}>Restrooms *</Text>
         {/* TextInput for Number of Washrooms */}
         <TextInput
-          style={styles.input}
+          style={[styles.input, { backgroundColor: theme.backgroundColorSecondary },]}
           mode="outlined"
           label="Enter number of washrooms *"
           placeholderTextColor="gray"
