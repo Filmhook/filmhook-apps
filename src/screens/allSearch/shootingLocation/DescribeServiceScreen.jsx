@@ -619,7 +619,6 @@ const DescribeServiceScreen = ({ navigation }) => {
                 return;
               }
               saveStepData();
-              // dispatch(setMaxCompletedStep(currentStep + 1));
               dispatch(nextStep());
               navigation.navigate("FacilitiesScreen");
             }}

@@ -398,13 +398,6 @@ const FilmingRequirementsForm = ({ navigation }) => {
 
 
 
-  useFocusEffect(
-    useCallback(() => {
-      dispatch(setStep(3));
-
-    }, [dispatch])
-  );
-
   useEffect(() => {
     if (flatListRef.current) {
       flatListRef.current.scrollToIndex({
@@ -564,7 +557,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
       });
       return;
     }
-    // dispatch(setStep(index));
+    dispatch(setStep(index));
     navigation.navigate(screens[index]);
   };
 
@@ -573,6 +566,9 @@ const FilmingRequirementsForm = ({ navigation }) => {
   );
   useFocusEffect(
     useCallback(() => {
+      dispatch(setStep(3));
+
+
       if (!filmingRequirements) return;
 
       // Basic fields
@@ -663,7 +659,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
       });
 
       setMarkedDates(marks);
-    }, [filmingRequirements, INSURANCE_OPTIONS])
+    }, [filmingRequirements, INSURANCE_OPTIONS, dispatch])
   );
 
 
@@ -1369,10 +1365,10 @@ const FilmingRequirementsForm = ({ navigation }) => {
             markedDates={markedDates}
             markingType={"period"}
             minDate={new Date().toISOString().split("T")[0]}
-            style={[styles.calendar, {backgroundColor}]}
+            style={[styles.calendar, { backgroundColor }]}
             theme={{
-              backgroundColor: {backgroundColor},
-              calendarBackground: {backgroundColor},
+              backgroundColor: { backgroundColor },
+              calendarBackground: { backgroundColor },
               textSectionTitleColor: '#b6c1cd',
               selectedDayBackgroundColor: '#00adf5',
               selectedDayTextColor: '#ffffff',
@@ -1417,7 +1413,6 @@ const FilmingRequirementsForm = ({ navigation }) => {
               }
 
               saveToRedux();
-              // dispatch(setMaxCompletedStep(3));
               dispatch(nextStep());
               navigation.navigate("Pricing");
 

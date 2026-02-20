@@ -37,7 +37,7 @@ const Map = () => {
   const [initialLoading, setInitialLoading] = useState(true);
   const [selectedVisibility, setSelectedVisibility] = useState('Followers');
   const [selectedUserId, setSelectedUserId] = useState(null);
-
+  const [showMyLocationMarker, setShowMyLocationMarker] = useState(false);
 
 
   const PANEL_COLLAPSED_HEIGHT = 60;
@@ -176,7 +176,6 @@ const Map = () => {
           enableHighAccuracy: true,
           timeout: 15000,
           maximumAge: 10000,
-          // ✅ ANDROID-SPECIFIC FLAGS (required)
           showLocationDialog: true,
           forceRequestLocationUpdates: false,
           forceLocationManager: true,
@@ -184,7 +183,6 @@ const Map = () => {
       );
     } catch (e) {
       console.log('❌ Permission error:', e);
-      // ✅ CRASH-PROOF FALLBACK
       setCurrentLocation({ latitude: 20.5937, longitude: 78.9629 });
       setLocationName('Fallback Location');
       setIsReady(true);
@@ -253,7 +251,7 @@ const Map = () => {
 
   const centerMapOnCurrentLocation = () => {
     if (!currentLocation || !mapViewRef.current) return;
-
+    setShowMyLocationMarker(true);
     mapViewRef.current.animateToRegion({
       latitude: currentLocation.latitude,
       longitude: currentLocation.longitude,
@@ -345,7 +343,7 @@ const Map = () => {
         </View>
 
 
-        {currentLocation && (
+        {/* {currentLocation && (
           <MapView
             ref={mapViewRef}
             style={[styles.map]}
@@ -367,14 +365,14 @@ const Map = () => {
                 <Marker
                   key={user.userId?.toString() || index.toString()}
                   coordinate={{ latitude, longitude }}
-                  tracksViewChanges={false} // 🔥 IMPORTANT
+                  tracksViewChanges={false} 
                   onPress={() => setSelectedUserId(user.userId)}
                 >
                   <View style={styles.pinContainer}>
-                    {/* Pin Icon Background */}
+                   
                     <MaterialIcons name="location-pin" size={60} color="#00A2E8" />
 
-                    {/* Profile Image Positioned Inside */}
+                
                     <Image
                       source={
                         user?.profilePic
@@ -388,6 +386,63 @@ const Map = () => {
               );
             })}
 
+          </MapView>
+        )} */}
+
+
+        {currentLocation && (
+          <MapView
+            ref={mapViewRef}
+            style={[styles.map]}
+            provider={PROVIDER_GOOGLE}
+            initialRegion={{
+              latitude: currentLocation.latitude,
+              longitude: currentLocation.longitude,
+              latitudeDelta: 0.0922,
+              longitudeDelta: 0.0421,
+            }}
+          >
+            {/* ✅ Current User Location Marker */}
+            <Marker
+              coordinate={{
+                latitude: currentLocation.latitude,
+                longitude: currentLocation.longitude,
+              }}
+              tracksViewChanges={false}
+            >
+              <View style={styles.currentLocationMarker}>
+                <View style={styles.currentLocationDot} />
+              </View>
+            </Marker>
+
+            {/* Nearby Users Markers */}
+            {filteredSearch.slice(0, 25).map((user, index) => {
+              const latitude = Number(user.latitude);
+              const longitude = Number(user.longitude);
+
+              if (isNaN(latitude) || isNaN(longitude)) return null;
+
+              return (
+                <Marker
+                  key={user.userId?.toString() || index.toString()}
+                  coordinate={{ latitude, longitude }}
+                  tracksViewChanges={false}
+                  onPress={() => setSelectedUserId(user.userId)}
+                >
+                  <View style={styles.pinContainer}>
+                    <MaterialIcons name="location-pin" size={60} color="#00A2E8" />
+                    <Image
+                      source={
+                        user?.profilePic
+                          ? { uri: user.profilePic }
+                          : Images.profile3d
+                      }
+                      style={styles.pinProfileImage}
+                    />
+                  </View>
+                </Marker>
+              );
+            })}
           </MapView>
         )}
 
@@ -406,12 +461,13 @@ const Map = () => {
               <Text style={[styles.panelTitle, { color }]} />
             ) : (
               <>
-                <Text style={[styles.panelTitle, { color }]}>
-                  Who can see me
+
+                <Text style={styles.title1}>
+                  Your Location, Your Choice
                 </Text>
 
                 <Text style={styles.paraText}>
-                  Only the people you choose can see your location
+                  Your Privacy Comes First — Choose Your Viewers
                 </Text>
               </>
             )}
@@ -658,11 +714,6 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
 
-  temperatureText: {
-    fontSize: 12,
-    marginTop: 2,
-  },
-
   locationBtnContainer: {
     position: 'absolute',
     right: 10,
@@ -684,21 +735,16 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
 
-  toggleBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 4,
-  },
-
-  toggleLabel: {
-    fontSize: 18,
-    fontWeight: '600',
+  title1: {
+    marginTop: 5,
+    fontSize: 17,
+    fontWeight: 700
   },
 
   paraText: {
-    marginTop: 5,
-    fontSize: 15
+    marginTop: 2,
+    fontSize: 15,
+
   },
 
   emptyContainer: {
@@ -754,9 +800,23 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
 
-  optionText: {
-
+  currentLocationMarker: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: 'rgba(0, 162, 232, 0.25)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#00A2E8',
   },
+  currentLocationDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#00A2E8',
+  },
+
 
   radioOuter: {
     width: 22,

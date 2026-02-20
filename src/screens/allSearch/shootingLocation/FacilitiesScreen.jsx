@@ -1,4 +1,4 @@
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Dimensions, FlatList, StyleSheet } from "react-native";
@@ -267,6 +267,8 @@ const FacilitiesScreen = ({ navigation }) => {
   const facilities = useSelector((state) => state.form.facilities);
   useFocusEffect(
     useCallback(() => {
+      dispatch(setStep(2));
+
       if (facilities) {
         setpowerSupply(facilities.powerSupply || '');
         setConditioning(facilities.Conditioning || '');
@@ -284,12 +286,12 @@ const FacilitiesScreen = ({ navigation }) => {
         setGenderSpecific(facilities.GenderSpecific || []);
         setHygieneStatus(facilities.HygieneStatus || []);
       }
-    }, [facilities])
+    }, [facilities, dispatch])
   );
 
 
   return (
-    <View style={[styles.wrapper, backgroundColor]}>
+    <View style={[styles.wrapper, { backgroundColor }]}>
       <View style={styles.headerRow}>
         <Text style={styles.headerTitlerow}>Shoot Locations</Text>
 

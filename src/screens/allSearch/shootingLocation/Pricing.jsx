@@ -6,7 +6,7 @@ import RNPickerSelect from "react-native-picker-select";
 import Toast from "react-native-toast-message";
 import { useDispatch, useSelector } from 'react-redux';
 import { setEntireStepData } from "../../../state/redux/formSlice";
-import { setStep } from "../../../state/redux/stepSlice";
+import { nextStep, setStep } from "../../../state/redux/stepSlice";
 import { ThemeContext } from "../../../theme/ThemeProvider";
 import CheckBox from '@react-native-community/checkbox';
 import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
@@ -417,13 +417,6 @@ const Pricing = ({ navigation }) => {
   const currentStep = useSelector((state) => state.step.currentStep);
 
 
-  useFocusEffect(
-    useCallback(() => {
-      dispatch(setStep(4));
-
-    }, [dispatch])
-  );
-
 
   useEffect(() => {
     if (flatListRef.current) {
@@ -461,16 +454,7 @@ const Pricing = ({ navigation }) => {
   };
 
 
-  // const pricingData = useSelector(
-  //   (state) => state.form.pricingRequirements
-  // );
 
-  useFocusEffect(
-    useCallback(() => {
-
-      dispatch(setStep(4));
-    }, [dispatch])
-  );
   const savePricingData = () => {
     const formData = {
       overtime,
@@ -587,11 +571,6 @@ const Pricing = ({ navigation }) => {
     return !Object.values(newErrors).includes(true);
   };
 
-  // const validatePricing = () => {
-  //   setErrors({});
-  //   return true;
-  // };
-
 
   const onNext = () => {
     if (!validatePricing()) {
@@ -603,12 +582,13 @@ const Pricing = ({ navigation }) => {
       return;
     }
     savePricingData();
-    // dispatch(setMaxCompletedStep(4));
+    dispatch(nextStep());           // ✅ advances currentStep + maxCompletedStep
     navigation.navigate("VerifyBankDetailsScreen");
   };
   const pricingRequirements = useSelector((state) => state.form.pricingRequirements);
   useFocusEffect(
     useCallback(() => {
+      dispatch(setStep(4));
       // Basic pricing
       setOvertime(pricingRequirements.overtime || false);
       setHourRate(pricingRequirements.hourRate || "");
@@ -666,7 +646,7 @@ const Pricing = ({ navigation }) => {
       setState(pricingRequirements.businessAddress?.state || "");
       setPostalCode(pricingRequirements.businessAddress?.postalCode || "");
 
-    }, [pricingRequirements])
+    }, [pricingRequirements, dispatch])
   );
 
 

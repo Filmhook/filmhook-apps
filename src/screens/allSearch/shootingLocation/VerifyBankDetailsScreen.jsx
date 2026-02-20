@@ -44,7 +44,7 @@ const screenWidth = Dimensions.get('window').width;
 const STEP_WIDTH = 100;
 const VerifyBankDetailsScreen = () => {
   const navigation = useNavigation();
-  const mobileNumber = '';
+  const [mobileNumber, setMobileNumber] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [confirmAccountNumber, setConfirmAccountNumber] = useState('');
@@ -170,13 +170,6 @@ const VerifyBankDetailsScreen = () => {
   const currentStep = useSelector((state) => state.step.currentStep);
 
 
-  useFocusEffect(
-    useCallback(() => {
-      dispatch(setStep(5));
-
-    }, [dispatch])
-  );
-
 
   useEffect(() => {
     if (flatListRef.current) {
@@ -266,21 +259,22 @@ const VerifyBankDetailsScreen = () => {
     navigation.navigate(screens[index]);
   };
 
-  // const bankRedux = useSelector((state) => state.form.verifyBankDetails);
+  const bankRedux = useSelector((state) => state.form.verifyBankDetails);
 
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     if (bankRedux) {
-  //       setBeneficiaryName(bankRedux.beneficiaryName || "");
-  //       setMobileNumber(bankRedux.mobileNumber || "");
-  //       setAccountNumber(bankRedux.accountNumber || "");
-  //       setConfirmAccountNumber(bankRedux.confirmAccountNumber || "");
-  //       setIfscCode(bankRedux.ifscCode || "");
-  //       setBankDetails({ BRANCH: bankRedux.branch || "" });
-  //     }
-  //     dispatch(setStep(8));
-  //   }, [bankRedux])
-  // );
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(setStep(5));
+      if (bankRedux) {
+        setBeneficiaryName(bankRedux.beneficiaryName || "");
+        setMobileNumber(bankRedux.mobileNumber || "");
+        setAccountNumber(bankRedux.accountNumber || "");
+        setConfirmAccountNumber(bankRedux.confirmAccountNumber || "");
+        setIfscCode(bankRedux.ifscCode || "");
+        setBankDetails({ BRANCH: bankRedux.branch || "" });
+      }
+      dispatch(setStep(8));
+    }, [bankRedux, dispatch])
+  );
 
 
   const { backgroundColor, color } = useContext(ThemeContext);

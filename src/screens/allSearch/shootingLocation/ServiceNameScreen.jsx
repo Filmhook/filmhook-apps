@@ -10,7 +10,7 @@ import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { Images } from '../../../constants/assetsImports';
 import { ThemeContext } from '../../../theme/ThemeProvider';
-import { setStep } from '../../../state/redux/stepSlice';
+import { setStep, nextStep  } from '../../../state/redux/stepSlice';
 import { setEntireStepData } from '../../../state/redux/formSlice';
 import privateAPI from '../../../api/privateAPI';
 import { PermissionsAndroid } from 'react-native';
@@ -384,18 +384,6 @@ const ServiceNameScreen = () => {
   const flatListRef = useRef();
   const currentStep = useSelector((state) => state.step.currentStep);
 
-  // const onChangeCitizenship = (val) => {
-  //   setCitizenship(val);
-  //   setValidationErrors(prev => ({ ...prev, citizenship: undefined }));
-  // };
-
-
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     dispatch(setStep(0));
-
-  //   }, [dispatch])
-  // );
 
 
   useEffect(() => {
@@ -518,7 +506,7 @@ const ServiceNameScreen = () => {
 
   const handleNext = () => {
     saveStepData();
-    // dispatch(setMaxCompletedStep(currentStep + 1));
+    dispatch(nextStep());                
     navigation.navigate('DescribeServiceScreen');
   };
 
@@ -607,16 +595,6 @@ const ServiceNameScreen = () => {
 
   const [media, setMedia] = useState([]);
 
-  // const getPhotoPermission = () => {
-  //   if (Platform.OS === 'ios') {
-  //     return PERMISSIONS.IOS.PHOTO_LIBRARY;
-  //   }
-  //   if (Platform.Version >= 33) {
-  //     return PERMISSIONS.ANDROID.READ_MEDIA_IMAGES;
-  //   }
-
-  //   return PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
-  // };
 
   const selectFromGallery = useCallback(async () => {
     const hasPermission = await requestGalleryPermissions();

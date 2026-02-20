@@ -12,6 +12,7 @@ import { resetForm } from '../../../state/redux/formSlice';
 import { resetStep, setStep } from '../../../state/redux/stepSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
 import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
+import Toast from 'react-native-toast-message';
 
 const labels = [
 
@@ -126,31 +127,26 @@ const PropertyDetails = () => {
     }
   }
 
-
+  // ✅ Merge into one
   useFocusEffect(
-    useCallback(async () => {
-      let media = [];
+    useCallback(() => {
+      dispatch(setStep(6)); // ✅ highlight step 6
 
-      for (let file of mediaFromRedux || []) {
-        const fixedUri = await convertContentUri(file.uri || file.url);
+      const convertMedia = async () => {
+        let media = [];
+        for (let file of mediaFromRedux || []) {
+          const fixedUri = await convertContentUri(file.uri || file.url);
+          media.push({ ...file, uri: fixedUri });
+        }
+        // setSelectedMedia(media);
+      };
 
-        media.push({
-          ...file,
-          uri: fixedUri,
-        });
-      }
-
-      // setSelectedMedia(media);
-    }, [mediaFromRedux])
+      convertMedia();
+    }, [dispatch, mediaFromRedux])
   );
 
 
 
-  // const images = selectedMedia.map(item => ({
-  //   url: item.uri || item.url,
-  // }));
-
-  // console.log("images", images)
 
   const [, setModalVisible] = useState(false);
   const dispatch = useDispatch();
@@ -185,7 +181,17 @@ const PropertyDetails = () => {
     'PropertyDetails',
   ];
 
+  const maxCompleted = useSelector((state) => state.step.maxCompletedStep);
+
   const handleStepPress = (index) => {
+    if (index > maxCompleted) {
+      Toast.show({
+        type: "info",
+        text1: `You can only access steps 0 to ${maxCompleted}.`,
+        position: "bottom",
+      });
+      return;
+    }
     dispatch(setStep(index));
     navigation.navigate(screens[index]);
   };
