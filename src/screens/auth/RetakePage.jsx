@@ -104,31 +104,34 @@ const RetakePage = ({ navigation }) => {
 
     const saveMoviePosters = async (userId) => {
         try {
-            if (!posterImages || posterImages.length === 0) {
+            if (!posterImages?.length) {
                 Alert.alert('Please select posters');
                 return false;
             }
 
             const formData = new FormData();
-
             formData.append('userId', String(userId));
 
             posterImages.forEach((image, index) => {
                 formData.append('moviePoster', {
                     uri: image.uri,
-                    type: image.type || 'image/jpeg',
-                    name: image.fileName || `poster_${index}.jpg`,
+                    type: image.type ?? 'image/jpeg',
+                    name: image.fileName ?? `poster_${index}.jpg`,
                 });
             });
 
             const response = await PublicAPI.post(
                 '/industryUser/saveMoviePosts',
-                formData
+                formData,
+                {
+                    headers: {
+                        'Content-Type': 'multipart/form-data',
+                    },
+                }
             );
 
             console.log('Upload Success:', response.data);
             return true;
-
         } catch (error) {
             console.log('Upload Error:', error.response?.data || error.message);
             return false;
