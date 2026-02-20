@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import messaging from '@react-native-firebase/messaging';
 import { useNavigation } from '@react-navigation/native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -9,6 +9,8 @@ import {
   StyleSheet,
   ToastAndroid
 } from 'react-native';
+import DeviceInfo from 'react-native-device-info';
+import { NetworkInfo } from 'react-native-network-info';
 import { TextInput } from 'react-native-paper';
 import {
   responsiveFontSize,
@@ -19,8 +21,6 @@ import Video from 'react-native-video';
 import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-// import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
-
 export default function Login() {
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
@@ -28,15 +28,38 @@ export default function Login() {
   const [passwordError, setPasswordError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
+  const [firebaseToken, setFirebaseToken] = useState('');
+  const [ipAddress, setIpAddress] = useState('');
+  const [deviceName, setDeviceName] = useState('');
   const navigation = useNavigation();
-
   const handle_forgotpass = async () => {
     navigation.navigate('Forgetpass');
   };
   const toggleShowPassword = () => {
     setShowPassword(!showPassword);
   };
+
+  useEffect(() => {
+    const fetchDeviceInfo = async () => {
+      try {
+        await messaging().requestPermission();
+        const token = await messaging().getToken();
+        setFirebaseToken(token);
+        const ip = await NetworkInfo.getIPV4Address();
+        setIpAddress(ip || 'Unknown');
+        const device = await DeviceInfo.getDeviceName();
+        setDeviceName(device);
+        console.log('📱 Device Name:', device);  
+      } catch (error) {
+        console.error('❌ Error fetching device info:', error);
+        setIpAddress('Unknown');
+        setDeviceName('Unknown');
+      }
+    };
+
+    fetchDeviceInfo();
+  }, []);
+
 
   const handlePasswordChange = text => {
     setPassword(text);
@@ -51,9 +74,7 @@ export default function Login() {
   const getFirebaseDeviceToken = async () => {
     try {
       await messaging().requestPermission();
-
       const token = await messaging().getToken();
-      console.log('🔥 Firebase Device Token:------------------', token);
 
       return token;
     } catch (error) {
@@ -82,6 +103,8 @@ export default function Login() {
         email: processedEmail,
         password: password,
         firebaseDeviceToken: token,
+        ipAddress: ipAddress,
+        deviceName: deviceName,
       });
 
       const emailId = response.data.email;
@@ -102,12 +125,6 @@ export default function Login() {
       await AsyncStorage.setItem('livingPlace', livingPlace);
       const userType = response.data.userType;
       await AsyncStorage.setItem('userType', userType);
-      // await loginCallInvitation(
-      //   response.data.id.toString(),
-      //   response.data.username,
-      //   navigation,
-      //   response.data.profilePic,
-      // );
       const review = response.data.review;
       await AsyncStorage.setItem('review', review.toFixed(1));
       setIsLoading(false);
@@ -139,12 +156,14 @@ export default function Login() {
     } else {
       setEmailError('');
     }
+
     if (password.length === 0 || !password.trim()) {
       setPasswordError('Please enter password');
       valid = false;
     } else {
       setPasswordError('');
     }
+
     if (valid) {
       loginUser();
     }
@@ -257,7 +276,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginVertical: 7,
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4, elevation: 4,
-
   },
 
   passwordBox: {
@@ -277,11 +295,9 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
 
   },
-
   errorInput: {
     borderColor: 'red',
   },
-
   eyeIcon: {
     position: 'absolute',
     right: responsiveWidth(4),
@@ -289,13 +305,11 @@ const styles = StyleSheet.create({
     width: responsiveWidth(6),
     height: responsiveHeight(3),
   },
-
   eyeImage: {
     width: '100%',
     height: '100%',
     tintColor: '#00A2E8',
   },
-
   errorText: {
     color: 'red',
     fontSize: responsiveFontSize(1.5),
@@ -309,7 +323,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: responsiveHeight(2),
   },
-
   linkText: {
     color: '#00A2E8',
     fontSize: responsiveFontSize(1.8),
@@ -322,7 +335,6 @@ const styles = StyleSheet.create({
     marginHorizontal: responsiveWidth(5),
     backgroundColor: '#c4c4c4',
   },
-
   loginButton: {
     marginTop: responsiveHeight(4),
     width: responsiveWidth(50),
@@ -333,20 +345,17 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(2),
     elevation: 5,
   },
-
   loginButtonText: {
     color: '#fff',
     fontSize: responsiveFontSize(2.3),
     fontWeight: 'bold',
     fontFamily: 'Oswald-Bold',
   },
-
   footer: {
     marginTop: responsiveHeight(26),
     width: responsiveWidth(100),
     alignItems: 'center',
   },
-
   footerText: {
     textAlign: 'center',
     fontSize: responsiveFontSize(1.2),
@@ -355,3 +364,4 @@ const styles = StyleSheet.create({
     fontWeight: "600"
   },
 });
+

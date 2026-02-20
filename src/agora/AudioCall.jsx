@@ -203,7 +203,7 @@ export default function AudioCall({ route }) {
   };
 
   const endCall = () => {
-    const callStatus = remoteJoined ? 'ended' : 'cancelled';
+    const callStatus = remoteJoined ? 'ended' : 'rejected';
     InCallManager.stopRingback();
     InCallManager.stop();
     engineRef.current?.leaveChannel();

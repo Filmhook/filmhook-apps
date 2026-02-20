@@ -1,58 +1,69 @@
 import { Client } from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
 
-let stompClient = null;
+class SocketService {
+  constructor() {
+    this.stompClient = null;
+  }
 
-const SocketService = {
-  connect: (sessionToken, userId, onMessage) => {
-
-    if (!sessionToken || !userId) {
-      console.log("❌ Missing token or userId");
+  connect(sessionToken, userId, onMessageCallback) {
+    if (this.stompClient && this.stompClient.active) {
+      console.log("⚠️ WebSocket already connected");
       return;
     }
 
-    if (stompClient?.active) {
-      console.log("✅ WebSocket already active");
-      return;
-    }
-    const socketUrl =
-      `wss://www.filmhookapps.com/ws?sessionToken=${sessionToken}`;
-    stompClient = new Client({
-      brokerURL: socketUrl,
+    this.stompClient = new Client({
+      webSocketFactory: () =>
+        new SockJS('https://www.filmhookapps.com/ws'),
+
+      connectHeaders: {
+        sessionToken: sessionToken, 
+        userId: userId
+      },
+
+      debug: (str) => {
+        console.log("STOMP:", str);
+      },
+
       reconnectDelay: 5000,
-      debug: str => console.log("STOMP:", str),
-
-      onConnect: () => {
-        console.log("✅ WebSocket Connected");
-
-        stompClient.subscribe(
-          `/user/${userId}/queue/call`,
-          message => {
-            const body = JSON.parse(message.body);
-            console.log("📩 WS MESSAGE:", body);
-            onMessage(body);
-          }
-        );
-      },
-
-      onStompError: frame => {
-        console.log("❌ STOMP ERROR:", frame);
-      },
-
-      onWebSocketClose: event => {
-        console.log("🔌 WebSocket closed", event.reason);
-      },
     });
 
-    stompClient.activate();
-  },
+    this.stompClient.onConnect = () => {
+      console.log("✅ WebSocket Connected");
 
-  disconnect: () => {
-    if (stompClient) {
-      stompClient.deactivate();
-      stompClient = null;
+      // Subscribe to user queue
+      this.stompClient.subscribe('/user/queue/call', (message) => {
+        try {
+          const parsedData = JSON.parse(message.body);
+          console.log("📩 WS MESSAGE:", parsedData);
+
+          if (onMessageCallback) {
+            onMessageCallback(parsedData);
+          }
+        } catch (error) {
+          console.log("❌ Message parse error:", error);
+        }
+      });
+    };
+
+    this.stompClient.onStompError = (frame) => {
+      console.log("❌ Broker error:", frame.headers['message']);
+    };
+
+    this.stompClient.onWebSocketError = (error) => {
+      console.log("❌ WebSocket error:", error);
+    };
+
+    this.stompClient.activate();
+  }
+
+  disconnect() {
+    if (this.stompClient) {
+      this.stompClient.deactivate();
+      this.stompClient = null;
       console.log("🔌 WebSocket Disconnected");
     }
-  },
-};
+  }
+}
 
-export default SocketService;
+export default new SocketService();

@@ -252,7 +252,7 @@ export default function VideoCall({ route }) {
   };
 
   const endCall = () => {
-    const callStatus = remoteUid ? 'ended' : 'cancelled';
+    const callStatus = remoteUid ? 'ended' : 'rejected';
 
     engineRef.current?.stopPreview();
     engineRef.current?.leaveChannel();

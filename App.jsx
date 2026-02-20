@@ -195,13 +195,6 @@ const MainApp = () => {
 
       if (data?.type === 'incoming_call') {
 
-        if (!localUser?.id) return;
-
-        if (Number(data.receiverId) !== Number(localUser.id)) {
-          console.log("🚫 Not my call, ignoring...");
-          return;
-        }
-
         setCallState({
           status: CALL_STATUS.INCOMING,
           type: data.callType,
@@ -266,3 +259,6 @@ const styles = StyleSheet.create({
     flex: 1,
   }
 });
+
+
+

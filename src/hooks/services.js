@@ -914,3 +914,36 @@ export const allCountries = {
     }
   },
 };
+
+export const logoutService = {
+  getDeviceList: async (userId) => {
+    try {
+      const response = await privateAPI.get(`/user/devices?userId=${userId}`)
+      const devices = response.data.data || response.data || [];
+
+      console.log('✅ Devices array:', devices);
+      console.log('✅ Total devices:', devices.length);
+
+      return devices;
+    } catch (error) {
+      console.log(error);
+      throw new Error('Failed to fetch devices');
+    }
+  },
+
+  logoutFromDevice: async (sessionToken) => {
+    try {
+      const response = await privateAPI.post('/user/logout', {}, {
+        headers: {
+          sessionToken: sessionToken
+        }
+      });
+
+      return response.data;
+    } catch (error) {
+      console.error('❌ Failed to logout device:', error);
+      console.error('❌ Error response:', error.response?.data);
+      throw error;
+    }
+  }
+}
