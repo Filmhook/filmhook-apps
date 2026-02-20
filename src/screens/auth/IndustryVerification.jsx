@@ -48,6 +48,12 @@ const IndustryVerification = ({ navigation }) => {
     const [professionModalVisible, setProfessionModalVisible] = useState(false);
     const [subProfessionModalVisible, setSubProfessionModalVisible] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [isMediaUploading, setIsMediaUploading] = useState(false);
+    const [isMediaSaving, setIsMediaSaving] = useState(false);
+
+    const [isDocumentSaving, setIsDocumentSaving] = useState(false);
+
+    const [isFinalSubmitting, setIsFinalSubmitting] = useState(false);
 
 
     const isStep1Valid = useMemo(() => {
@@ -309,39 +315,23 @@ const IndustryVerification = ({ navigation }) => {
 
     const pickMedia = async () => {
         try {
-            if (value !== 'skills') {
-                // Union Card: single photo
-                const res = await launchImageLibrary({
-                    mediaType: 'photo',
-                    selectionLimit: 1,
-                });
-                if (res?.assets?.length > 0) {
-                    setSelectedMedia(res.assets);
-                }
+            const maxLimit = value === 'skills' ? 5 : 1;
+            const remaining = maxLimit - selectedMedia.length;
+
+            if (remaining <= 0) {
+                Alert.alert('Limit Reached', `You can only upload ${maxLimit} file(s).`);
                 return;
             }
 
-            // Skills: 3 images + 2 videos (allow incremental)
-            const imgRes = await launchImageLibrary({
-                mediaType: 'photo',
-                selectionLimit: 3,
-            });
-
-            if (imgRes?.assets?.length > 0) {
-                // Add images (don't require exactly 3)
-                setSelectedMedia(imgRes.assets);
-            }
-
-            // Videos: use single picker for up to 2 (much better UX)
-            const videoRes = await launchImageLibrary({
-                mediaType: 'video',
-                selectionLimit: 2,
+            const res = await launchImageLibrary({
+                mediaType: value === 'unionCard' ? 'photo' : 'mixed',
+                selectionLimit: remaining,
                 videoQuality: 'medium',
                 durationLimit: 60,
             });
 
-            if (videoRes?.assets?.length > 0) {
-                setSelectedMedia(prev => [...prev, ...videoRes.assets]);
+            if (res?.assets?.length > 0) {
+                setSelectedMedia(prev => [...prev, ...res.assets]);
             }
 
         } catch (e) {
@@ -351,11 +341,6 @@ const IndustryVerification = ({ navigation }) => {
     };
 
     const uploadMedia = async () => {
-        if (!paramUserId) {
-            Alert.alert('Error', 'User ID missing');
-            return;
-        }
-
         if (!selectedMedia.length) {
             Alert.alert('Error', 'No files selected');
             return;
@@ -365,7 +350,7 @@ const IndustryVerification = ({ navigation }) => {
         formData.append('userId', paramUserId);
 
         selectedMedia.forEach((file, index) => {
-            const isVideo = file.type && file.type.startsWith('video');
+            const isVideo = file.type?.startsWith('video');
 
             formData.append(isVideo ? 'videos' : 'images', {
                 uri: file.uri,
@@ -377,6 +362,8 @@ const IndustryVerification = ({ navigation }) => {
         });
 
         try {
+            setIsMediaSaving(true);
+
             const res = await fetch(
                 'https://filmhookapps.com/industryUser/saveIndustryUserFiles',
                 {
@@ -388,17 +375,22 @@ const IndustryVerification = ({ navigation }) => {
             const json = await res.json();
 
             if (res.ok && json.status === 1) {
-                if (value === 'unionCard') {
-                    Alert.alert('Success', 'Successful Union card upload');
-                } else {
-                    Alert.alert('Success', 'Images & videos uploaded successfully');
-                }
+                Alert.alert(
+                    'Success',
+                    value === 'unionCard'
+                        ? 'Union Card uploaded successfully'
+                        : 'Images & videos uploaded successfully'
+                );
+
+                setSelectedMedia([]); // optional reset
             } else {
                 Alert.alert('Error', json.message || 'Upload failed');
             }
         } catch (e) {
             console.error('💥 Upload error:', e);
             Alert.alert('Error', 'Upload failed');
+        } finally {
+            setIsMediaSaving(false);
         }
     };
 
@@ -463,7 +455,6 @@ const IndustryVerification = ({ navigation }) => {
 
         await pickMedia();
     };
-
 
     const handleSubmit = async () => {
         try {
@@ -635,24 +626,23 @@ const IndustryVerification = ({ navigation }) => {
                                 <View style={styles.uploadContainer}>
                                     <TouchableOpacity
                                         style={styles.uploadButton}
-                                        disabled={isLoading}
+                                        disabled={isMediaUploading || isMediaSaving}
                                         onPress={
-                                            selectedMedia.length === 0
+                                            selectedMedia.length < 5
                                                 ? handleUploadPress
                                                 : uploadMedia
                                         }
                                     >
-                                        {isLoading ? (
+                                        {(isMediaUploading || isMediaSaving) ? (
                                             <ActivityIndicator size="small" color="#fff" />
                                         ) : (
                                             <Text style={styles.uploadText}>
-                                                {selectedMedia.length === 0
-                                                    ? 'Upload File'
-                                                    : `Save (${selectedMedia.length}/${value === 'skills' ? 5 : 1})`}
+                                                {selectedMedia.length < 5
+                                                    ? `Upload File (${selectedMedia.length}/5)`
+                                                    : 'Save'}
                                             </Text>
                                         )}
                                     </TouchableOpacity>
-
                                 </View>
 
                                 {Array.isArray(selectedMedia) && selectedMedia.length > 0 && (
@@ -777,9 +767,9 @@ const IndustryVerification = ({ navigation }) => {
                                 <TouchableOpacity
                                     style={styles.uploadButton}
                                     onPress={uploadGovernmentDocument}
-                                    disabled={isLoading}
+                                    disabled={isDocumentSaving}
                                 >
-                                    {isLoading ? (
+                                    {isDocumentSaving ? (
                                         <ActivityIndicator size="small" color="#fff" />
                                     ) : (
                                         <Text style={styles.uploadText}>Save</Text>

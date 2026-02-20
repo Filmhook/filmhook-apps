@@ -96,7 +96,7 @@ const RetakePage = ({ navigation }) => {
             } else if (response.errorCode) {
                 console.log('Error:', response.errorMessage);
             } else if (response.assets) {
-                setPosterImages(response.assets); // store all selected images
+                setPosterImages(response.assets);
                 console.log('Selected Images:', response.assets);
             }
         });

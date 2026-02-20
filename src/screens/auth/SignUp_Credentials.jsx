@@ -306,6 +306,10 @@ const Signup_Credentials = ({ navigation }) => {
         }
     }
 
+    // const handlePressVerifyIndustry = () => {
+    //     navigation.navigate('SignUpFour');
+    // };
+
 
     const passwordRules = useMemo(() => ({
         length: pwd => pwd.length >= 8 && pwd.length <= 15,
