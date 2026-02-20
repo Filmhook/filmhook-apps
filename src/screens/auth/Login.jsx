@@ -15,11 +15,11 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import Video from 'react-native-video';
 import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
+import FilmHookanimation from './../../components/FilmHookanimation';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -156,12 +156,13 @@ export default function Login() {
     <ScrollView>
       <View style={styles.container}>
         <View style={styles.logoWrapper}>
-          <Video
+          {/* <Video
             source={Images.loginvideoanimation}
             style={styles.video}
             resizeMode="contain"
             repeat={false}
-          />
+          /> */}
+          <FilmHookanimation />
         </View>
 
         {/* Email */}

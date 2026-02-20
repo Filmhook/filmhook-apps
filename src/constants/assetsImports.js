@@ -27,6 +27,7 @@ export const Images = {
   Filmhook_UserProfile: require('./../assets/Filmhook_UserProfile.png'),
   pngwing: require('./../assets/pngwing.png'),
   FH_logos: require('./../assets/FH_logos.png'),
+  FH_logos_cropped: require('./../assets/FH_logos_cropped.png'),
   Film_hook_name: require('./../assets/Film_hook_name.png'),
   FH_Upload: require('./../assets/FH_Upload.png'),
   video_shooting: require('./../assets/video_shooting.gif'),

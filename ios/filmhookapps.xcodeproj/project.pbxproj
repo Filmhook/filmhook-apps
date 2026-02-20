@@ -11,6 +11,28 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		44845554ABAE43089976DBCC /* Eastman-Grotesque-Alt-Black-Italic-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = BC8FF9A89A824C65BE0B6DEA /* Eastman-Grotesque-Alt-Black-Italic-trial.otf */; };
+		A3653018304547F6A2F95EB4 /* Eastman-Grotesque-Alt-Black-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 338D00F9E4384D948EDA17BD /* Eastman-Grotesque-Alt-Black-trial.otf */; };
+		9251277F366F417EA90AD350 /* Eastman-Grotesque-Alt-Bold-Italic-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 1DDC95A5063841A38EBF4725 /* Eastman-Grotesque-Alt-Bold-Italic-trial.otf */; };
+		C7781AC1237B4D3693E6CDE6 /* Eastman-Grotesque-Alt-Bold-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = C911A97CD22F42DEB349D2EB /* Eastman-Grotesque-Alt-Bold-trial.otf */; };
+		F84D04A599E2466388711499 /* Eastman-Grotesque-Alt-Demi-Bold-Italic-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 2A1EEA0F59804B268A409907 /* Eastman-Grotesque-Alt-Demi-Bold-Italic-trial.otf */; };
+		40B40265BA33497E8C2547F0 /* Eastman-Grotesque-Alt-Demi-Bold-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 997C1E24678B4E3E89B1921A /* Eastman-Grotesque-Alt-Demi-Bold-trial.otf */; };
+		294B4F219F08416AB71BC51C /* Eastman-Grotesque-Alt-Extrabold-Italic-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 579D593958804AB1AB3CDAD5 /* Eastman-Grotesque-Alt-Extrabold-Italic-trial.otf */; };
+		320CEFAE0D1945038F5AD3D6 /* Eastman-Grotesque-Alt-Extrabold-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = C44636608E6F48EAAAC81279 /* Eastman-Grotesque-Alt-Extrabold-trial.otf */; };
+		0F1E73E0E383482E8F6935BE /* Eastman-Grotesque-Alt-Extralight-Italic-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 740D9538C7444425A7005DAB /* Eastman-Grotesque-Alt-Extralight-Italic-trial.otf */; };
+		F655EB16B110419CB51ECC20 /* Eastman-Grotesque-Alt-Extralight-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = D77CA137A394488AA693B273 /* Eastman-Grotesque-Alt-Extralight-trial.otf */; };
+		D4C9BBB9E77148439281746D /* Eastman-Grotesque-Alt-Heavy-Italic-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 4F5FCB4D3C664369978D6842 /* Eastman-Grotesque-Alt-Heavy-Italic-trial.otf */; };
+		027FECE0723C479791A628EC /* Eastman-Grotesque-Alt-Heavy-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 2EE428BAAC174AC08141B89D /* Eastman-Grotesque-Alt-Heavy-trial.otf */; };
+		EA7886EB8D9E470AA3835095 /* Eastman-Grotesque-Alt-Italic-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 1313F2578DAA4AA690A7613B /* Eastman-Grotesque-Alt-Italic-trial.otf */; };
+		F4C803444309470897B69323 /* Eastman-Grotesque-Alt-Light-Italic-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 24BCB9C943734B10AFBB2AD4 /* Eastman-Grotesque-Alt-Light-Italic-trial.otf */; };
+		FD1695F5CD3E4383BF75A4AF /* Eastman-Grotesque-Alt-Light-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = A91A0C95AB3A4CEFA3C8F222 /* Eastman-Grotesque-Alt-Light-trial.otf */; };
+		66704D8427F5455FA5F2622F /* Eastman-Grotesque-Alt-Medium-Italic-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 8AC2B51A07184AED807C32B7 /* Eastman-Grotesque-Alt-Medium-Italic-trial.otf */; };
+		49615E71BC3A42F5AB736153 /* Eastman-Grotesque-Alt-Medium-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 688C800BF6F441009AA6658D /* Eastman-Grotesque-Alt-Medium-trial.otf */; };
+		F44E62894E2A4F938A9BC54D /* Eastman-Grotesque-Alt-Regular-Offset-Italic-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 822EE8E0DD8945B9AD917457 /* Eastman-Grotesque-Alt-Regular-Offset-Italic-trial.otf */; };
+		6BF1FCFAF8B14FA2AE2806A5 /* Eastman-Grotesque-Alt-Regular-Offset-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = D14608159EE441EDB033DF75 /* Eastman-Grotesque-Alt-Regular-Offset-trial.otf */; };
+		4F866C7C08EC485A89A9B466 /* Eastman-Grotesque-Alt-Regular-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 89FAA372C2E84D0492B7E224 /* Eastman-Grotesque-Alt-Regular-trial.otf */; };
+		8A847F3AF4F54847B6304344 /* Eastman-Grotesque-Alt-Thin-Italic-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = 286A599081854C0EB1466642 /* Eastman-Grotesque-Alt-Thin-Italic-trial.otf */; };
+		96997DB9CEF94225BFD314C6 /* Eastman-Grotesque-Alt-Thin-trial.otf in Resources */ = {isa = PBXBuildFile; fileRef = C25E60C384DC47C2938112F9 /* Eastman-Grotesque-Alt-Thin-trial.otf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,6 +46,28 @@
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = filmhookapps/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = filmhookapps/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		BC8FF9A89A824C65BE0B6DEA /* Eastman-Grotesque-Alt-Black-Italic-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Black-Italic-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Black-Italic-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		338D00F9E4384D948EDA17BD /* Eastman-Grotesque-Alt-Black-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Black-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Black-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		1DDC95A5063841A38EBF4725 /* Eastman-Grotesque-Alt-Bold-Italic-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Bold-Italic-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Bold-Italic-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		C911A97CD22F42DEB349D2EB /* Eastman-Grotesque-Alt-Bold-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Bold-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Bold-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		2A1EEA0F59804B268A409907 /* Eastman-Grotesque-Alt-Demi-Bold-Italic-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Demi-Bold-Italic-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Demi-Bold-Italic-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		997C1E24678B4E3E89B1921A /* Eastman-Grotesque-Alt-Demi-Bold-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Demi-Bold-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Demi-Bold-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		579D593958804AB1AB3CDAD5 /* Eastman-Grotesque-Alt-Extrabold-Italic-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Extrabold-Italic-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Extrabold-Italic-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		C44636608E6F48EAAAC81279 /* Eastman-Grotesque-Alt-Extrabold-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Extrabold-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Extrabold-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		740D9538C7444425A7005DAB /* Eastman-Grotesque-Alt-Extralight-Italic-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Extralight-Italic-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Extralight-Italic-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		D77CA137A394488AA693B273 /* Eastman-Grotesque-Alt-Extralight-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Extralight-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Extralight-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		4F5FCB4D3C664369978D6842 /* Eastman-Grotesque-Alt-Heavy-Italic-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Heavy-Italic-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Heavy-Italic-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		2EE428BAAC174AC08141B89D /* Eastman-Grotesque-Alt-Heavy-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Heavy-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Heavy-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		1313F2578DAA4AA690A7613B /* Eastman-Grotesque-Alt-Italic-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Italic-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Italic-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		24BCB9C943734B10AFBB2AD4 /* Eastman-Grotesque-Alt-Light-Italic-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Light-Italic-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Light-Italic-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		A91A0C95AB3A4CEFA3C8F222 /* Eastman-Grotesque-Alt-Light-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Light-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Light-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		8AC2B51A07184AED807C32B7 /* Eastman-Grotesque-Alt-Medium-Italic-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Medium-Italic-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Medium-Italic-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		688C800BF6F441009AA6658D /* Eastman-Grotesque-Alt-Medium-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Medium-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Medium-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		822EE8E0DD8945B9AD917457 /* Eastman-Grotesque-Alt-Regular-Offset-Italic-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Regular-Offset-Italic-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Regular-Offset-Italic-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		D14608159EE441EDB033DF75 /* Eastman-Grotesque-Alt-Regular-Offset-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Regular-Offset-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Regular-Offset-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		89FAA372C2E84D0492B7E224 /* Eastman-Grotesque-Alt-Regular-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Regular-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Regular-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		286A599081854C0EB1466642 /* Eastman-Grotesque-Alt-Thin-Italic-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Thin-Italic-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Thin-Italic-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		C25E60C384DC47C2938112F9 /* Eastman-Grotesque-Alt-Thin-trial.otf */ = {isa = PBXFileReference; name = "Eastman-Grotesque-Alt-Thin-trial.otf"; path = "../src/assets/fonts/Eastman-Grotesque-Alt-Thin-trial.otf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,6 +118,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				BDC96CBF1889436188AFC1FF /* Resources */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -96,6 +141,36 @@
 			);
 			path = Pods;
 			sourceTree = "<group>";
+		};
+		BDC96CBF1889436188AFC1FF /* Resources */ = {
+			isa = "PBXGroup";
+			children = (
+				BC8FF9A89A824C65BE0B6DEA /* Eastman-Grotesque-Alt-Black-Italic-trial.otf */,
+				338D00F9E4384D948EDA17BD /* Eastman-Grotesque-Alt-Black-trial.otf */,
+				1DDC95A5063841A38EBF4725 /* Eastman-Grotesque-Alt-Bold-Italic-trial.otf */,
+				C911A97CD22F42DEB349D2EB /* Eastman-Grotesque-Alt-Bold-trial.otf */,
+				2A1EEA0F59804B268A409907 /* Eastman-Grotesque-Alt-Demi-Bold-Italic-trial.otf */,
+				997C1E24678B4E3E89B1921A /* Eastman-Grotesque-Alt-Demi-Bold-trial.otf */,
+				579D593958804AB1AB3CDAD5 /* Eastman-Grotesque-Alt-Extrabold-Italic-trial.otf */,
+				C44636608E6F48EAAAC81279 /* Eastman-Grotesque-Alt-Extrabold-trial.otf */,
+				740D9538C7444425A7005DAB /* Eastman-Grotesque-Alt-Extralight-Italic-trial.otf */,
+				D77CA137A394488AA693B273 /* Eastman-Grotesque-Alt-Extralight-trial.otf */,
+				4F5FCB4D3C664369978D6842 /* Eastman-Grotesque-Alt-Heavy-Italic-trial.otf */,
+				2EE428BAAC174AC08141B89D /* Eastman-Grotesque-Alt-Heavy-trial.otf */,
+				1313F2578DAA4AA690A7613B /* Eastman-Grotesque-Alt-Italic-trial.otf */,
+				24BCB9C943734B10AFBB2AD4 /* Eastman-Grotesque-Alt-Light-Italic-trial.otf */,
+				A91A0C95AB3A4CEFA3C8F222 /* Eastman-Grotesque-Alt-Light-trial.otf */,
+				8AC2B51A07184AED807C32B7 /* Eastman-Grotesque-Alt-Medium-Italic-trial.otf */,
+				688C800BF6F441009AA6658D /* Eastman-Grotesque-Alt-Medium-trial.otf */,
+				822EE8E0DD8945B9AD917457 /* Eastman-Grotesque-Alt-Regular-Offset-Italic-trial.otf */,
+				D14608159EE441EDB033DF75 /* Eastman-Grotesque-Alt-Regular-Offset-trial.otf */,
+				89FAA372C2E84D0492B7E224 /* Eastman-Grotesque-Alt-Regular-trial.otf */,
+				286A599081854C0EB1466642 /* Eastman-Grotesque-Alt-Thin-Italic-trial.otf */,
+				C25E60C384DC47C2938112F9 /* Eastman-Grotesque-Alt-Thin-trial.otf */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+			path = "";
 		};
 /* End PBXGroup section */
 
@@ -159,6 +234,28 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
+				44845554ABAE43089976DBCC /* Eastman-Grotesque-Alt-Black-Italic-trial.otf in Resources */,
+				A3653018304547F6A2F95EB4 /* Eastman-Grotesque-Alt-Black-trial.otf in Resources */,
+				9251277F366F417EA90AD350 /* Eastman-Grotesque-Alt-Bold-Italic-trial.otf in Resources */,
+				C7781AC1237B4D3693E6CDE6 /* Eastman-Grotesque-Alt-Bold-trial.otf in Resources */,
+				F84D04A599E2466388711499 /* Eastman-Grotesque-Alt-Demi-Bold-Italic-trial.otf in Resources */,
+				40B40265BA33497E8C2547F0 /* Eastman-Grotesque-Alt-Demi-Bold-trial.otf in Resources */,
+				294B4F219F08416AB71BC51C /* Eastman-Grotesque-Alt-Extrabold-Italic-trial.otf in Resources */,
+				320CEFAE0D1945038F5AD3D6 /* Eastman-Grotesque-Alt-Extrabold-trial.otf in Resources */,
+				0F1E73E0E383482E8F6935BE /* Eastman-Grotesque-Alt-Extralight-Italic-trial.otf in Resources */,
+				F655EB16B110419CB51ECC20 /* Eastman-Grotesque-Alt-Extralight-trial.otf in Resources */,
+				D4C9BBB9E77148439281746D /* Eastman-Grotesque-Alt-Heavy-Italic-trial.otf in Resources */,
+				027FECE0723C479791A628EC /* Eastman-Grotesque-Alt-Heavy-trial.otf in Resources */,
+				EA7886EB8D9E470AA3835095 /* Eastman-Grotesque-Alt-Italic-trial.otf in Resources */,
+				F4C803444309470897B69323 /* Eastman-Grotesque-Alt-Light-Italic-trial.otf in Resources */,
+				FD1695F5CD3E4383BF75A4AF /* Eastman-Grotesque-Alt-Light-trial.otf in Resources */,
+				66704D8427F5455FA5F2622F /* Eastman-Grotesque-Alt-Medium-Italic-trial.otf in Resources */,
+				49615E71BC3A42F5AB736153 /* Eastman-Grotesque-Alt-Medium-trial.otf in Resources */,
+				F44E62894E2A4F938A9BC54D /* Eastman-Grotesque-Alt-Regular-Offset-Italic-trial.otf in Resources */,
+				6BF1FCFAF8B14FA2AE2806A5 /* Eastman-Grotesque-Alt-Regular-Offset-trial.otf in Resources */,
+				4F866C7C08EC485A89A9B466 /* Eastman-Grotesque-Alt-Regular-trial.otf in Resources */,
+				8A847F3AF4F54847B6304344 /* Eastman-Grotesque-Alt-Thin-Italic-trial.otf in Resources */,
+				96997DB9CEF94225BFD314C6 /* Eastman-Grotesque-Alt-Thin-trial.otf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
