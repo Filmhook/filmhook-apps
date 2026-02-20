@@ -13,8 +13,8 @@ import { View } from './themed';
 
 const WORD = 'ilmhook'; // ✅ 'F' removed — logo takes its place
 const SUBWORD = 'Connects Anyone to Anywhere';
-const STAGGER_DELAY = 1200;
-const ANIMATION_DURATION = 1000;
+const STAGGER_DELAY = 80;
+const ANIMATION_DURATION = 60;
 
 const SUBWORD_START_DELAY = (WORD.length + 1) * STAGGER_DELAY + ANIMATION_DURATION; // +1 accounts for logo
 

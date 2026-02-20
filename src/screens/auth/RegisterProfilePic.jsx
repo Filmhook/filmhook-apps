@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import messaging from '@react-native-firebase/messaging';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { useCallback, useState } from 'react';
+import { useCallback, useContext, useState } from 'react';
 import { Alert, BackHandler, Image, Platform, StyleSheet, ToastAndroid } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
@@ -10,6 +10,7 @@ import { Images } from '../../constants/assetsImports';
 import PublicAPI from '../../api/publicAPI';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const RegisterProfilePic = ({ route }) => {
     const {
@@ -26,6 +27,7 @@ const RegisterProfilePic = ({ route }) => {
     const [coverPics, setCoverPics] = useState([]);
     const [showCover, setShowCover] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
+    const { color } = useContext(ThemeContext)
 
     const pickCoverImage = () => {
         ImagePicker.openPicker({
@@ -207,7 +209,7 @@ const RegisterProfilePic = ({ route }) => {
                                 <MaterialIcons
                                     name="account-circle"
                                     size={23}
-                                    color="black"
+                                    color={color}
                                 />
                                 <Text style={styles.coverPicText}>Cover Pic</Text>
                             </View>
@@ -243,7 +245,7 @@ const RegisterProfilePic = ({ route }) => {
                                 <MaterialIcons
                                     name="account-circle"
                                     size={23}
-                                    color="black"
+                                    color={color}
                                 />
                                 <Text style={styles.profilePicText}>
                                     Profile Pic
@@ -313,7 +315,6 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     header: {
-        backgroundColor: '#fff',
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.22,
@@ -344,12 +345,12 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     headerImg: {
-        height: responsiveHeight(12),
+        height: responsiveHeight(18),
         width: responsiveWidth(87)
     },
     userTypeContainer: {
         position: 'absolute',
-        top: '91%',
+        top: '76%',
         right: '10%',
         width: '100%',
         justifyContent: 'flex-end',
@@ -409,7 +410,6 @@ const styles = StyleSheet.create({
     },
     profilePicText: {
         fontSize: 18,
-        color: 'black',
         fontWeight: 'bold'
     },
     skipText2: {
@@ -420,7 +420,6 @@ const styles = StyleSheet.create({
     },
     coverPicText: {
         fontSize: 18,
-        color: 'black',
         fontWeight: 'bold'
     },
     skipText: {
