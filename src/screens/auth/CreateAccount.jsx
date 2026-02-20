@@ -165,10 +165,13 @@ const CreatAccount = () => {
     return (
         <KeyboardAvoidingView
             style={styles.mainContainer}
-            // behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
-            <ScrollView>
+            <ScrollView
+                contentContainerStyle={styles.flex}
+                keyboardShouldPersistTaps="handled"
+            >
                 <View style={styles.container}>
                     <View style={styles.formContainer}>
                         <View
@@ -406,7 +409,11 @@ export default CreatAccount
 
 const styles = StyleSheet.create({
     mainContainer: {
-        height: '100%'
+        height: '100%',
+        flex: 1
+    },
+    flex: {
+        flexGrow: 1
     },
     registerContainer: { justifyContent: 'center', alignItems: 'center', marginTop: 0 },
     fullName: {

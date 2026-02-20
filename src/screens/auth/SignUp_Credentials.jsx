@@ -230,84 +230,80 @@ const Signup_Credentials = ({ navigation }) => {
         }
     };
 
-    // const handlePressVerifyIndustry = async () => {
-    //     const newValidationErrors = {};
-    //     if (!email?.trim()) newValidationErrors.email = 'Email is required';
-    //     if (!password?.trim()) newValidationErrors.password = 'Password is required';
-    //     if (!confirmPassword?.trim()) newValidationErrors.confirmPassword = 'Confirm password is required';
-    //     if (!phone?.trim()) newValidationErrors.phone = 'Phone number is required';
-    //     if (!gender?.trim()) newValidationErrors.gender = 'Gender is required';
-    //     if (!agree) newValidationErrors.agree = 'Please accept terms & conditions';
+    const handlePressVerifyIndustry = async () => {
+        const newValidationErrors = {};
+        if (!email?.trim()) newValidationErrors.email = 'Email is required';
+        if (!password?.trim()) newValidationErrors.password = 'Password is required';
+        if (!confirmPassword?.trim()) newValidationErrors.confirmPassword = 'Confirm password is required';
+        if (!phone?.trim()) newValidationErrors.phone = 'Phone number is required';
+        if (!gender?.trim()) newValidationErrors.gender = 'Gender is required';
+        if (!agree) newValidationErrors.agree = 'Please accept terms & conditions';
 
-    //     if (Object.keys(newValidationErrors).length > 0) {
-    //         setErrors(newValidationErrors);
-    //         return;
-    //     }
+        if (Object.keys(newValidationErrors).length > 0) {
+            setErrors(newValidationErrors);
+            return;
+        }
 
 
-    //     if (!passwordsMatch) {
-    //         setErrors({ ...newValidationErrors, password: 'Passwords do not match' });
-    //         return;
-    //     }
+        if (!passwordsMatch) {
+            setErrors({ ...newValidationErrors, password: 'Passwords do not match' });
+            return;
+        }
 
-    //     const passwordValid = Object.values(passwordRules).every(rule => rule(password));
+        const passwordValid = Object.values(passwordRules).every(rule => rule(password));
 
-    //     if (!passwordValid) {
-    //         setErrors({ ...newValidationErrors, password: 'Password must meet all requirements' });
-    //         return;
-    //     }
+        if (!passwordValid) {
+            setErrors({ ...newValidationErrors, password: 'Password must meet all requirements' });
+            return;
+        }
 
-    //     const storedUserId = await AsyncStorage.getItem('userId');
+        const storedUserId = await AsyncStorage.getItem('userId');
 
-    //     if (!storedUserId) {
-    //         Alert.alert('Error', 'Please verify OTP first');
-    //         return;
-    //     }
+        if (!storedUserId) {
+            Alert.alert('Error', 'Please verify OTP first');
+            return;
+        }
 
-    //     try {
-    //         setIsLoading(true);
+        try {
+            setIsLoading(true);
 
-    //         const fullPhone = `${countryCode?.trim() || ''}${phone.trim()}`;
+            const fullPhone = `${countryCode?.trim() || ''}${phone.trim()}`;
 
-    //         await PublicAPI.post('/user/register', {
-    //             userId: parseInt(storedUserId, 10),
-    //             email: email.trim(),
-    //             phoneNumber: fullPhone,
-    //             mobileNumber: fullPhone,
-    //             countryCode: countryCode?.trim() || '',
-    //             password: password.trim()
-    //         });
+            await PublicAPI.post('/user/register', {
+                userId: parseInt(storedUserId, 10),
+                email: email.trim(),
+                phoneNumber: fullPhone,
+                mobileNumber: fullPhone,
+                countryCode: countryCode?.trim() || '',
+                password: password.trim()
+            });
 
-    //         await AsyncStorage.removeItem('userId');
+            await AsyncStorage.removeItem('userId');
 
-    //         navigation.navigate('SignUpFour', {
-    //             userType: 'Industry',
-    //             userId: parseInt(storedUserId, 10),
-    //             email: email,
-    //             password: password,
-    //             phone: `${countryCode}${phone}`,
-    //         });
+            navigation.navigate('SignUpFour', {
+                userType: 'Industry',
+                userId: parseInt(storedUserId, 10),
+                email: email,
+                password: password,
+                phone: `${countryCode}${phone}`,
+            });
 
-    //     } catch (error) {
-    //         console.error('❌ REGISTRATION ERROR FULL:', {
-    //             status: error.response?.status,
-    //             statusText: error.response?.statusText,
-    //             data: error.response?.data,
-    //             message: error.message,
-    //             url: error.config?.url,
-    //             method: error.config?.method
-    //         });
-    //         console.error('❌ RAW ERROR:', error);
+        } catch (error) {
+            console.error('❌ REGISTRATION ERROR FULL:', {
+                status: error.response?.status,
+                statusText: error.response?.statusText,
+                data: error.response?.data,
+                message: error.message,
+                url: error.config?.url,
+                method: error.config?.method
+            });
+            console.error('❌ RAW ERROR:', error);
 
-    //         Alert.alert('Error', error.response?.data?.message || 'Registration failed');
-    //     } finally {
-    //         setIsLoading(false);
-    //     }
-    // }
-
-    const handlePressVerifyIndustry = () => {
-        navigation.navigate('SignUpThree');
-    };
+            Alert.alert('Error', error.response?.data?.message || 'Registration failed');
+        } finally {
+            setIsLoading(false);
+        }
+    }
 
 
     const passwordRules = useMemo(() => ({
@@ -335,10 +331,13 @@ const Signup_Credentials = ({ navigation }) => {
     return (
         <KeyboardAvoidingView
             style={styles.mainContainer}
-            // behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
-            <ScrollView>
+            <ScrollView
+                contentContainerStyle={styles.flex}
+                keyboardShouldPersistTaps="handled"
+            >
                 <View style={styles.container}>
                     <View style={styles.formContainer}>
                         <View style={styles.header}>
@@ -802,7 +801,10 @@ const styles = StyleSheet.create({
     },
     mainContainer: {
         height: '100%',
-        backgroundColor: 'red'
+        flex: 1
+    },
+    flex: {
+        flexGrow: 1
     },
     agreeText: {
         fontSize: 14,
