@@ -12,11 +12,18 @@ import GoLiveHost from './GoLiveHost';
 import HomePost from './HomePost';
 import LinkPost from './LinkPost';
 import PaymentHome from './PaymentHome';
+// import Postcontainer from './PostContainer';
+import CreatePromotePost from '../promote/CreatePromotePost';
+import PromoteAgreement from '../promote/PromoteAgreement';
+import PromoteBudgetPage from '../promote/PromoteBudgetPage';
+import PromoteBusinessAddress from '../promote/PromoteBusinessAddress';
+import PromoteChatLinkPage from '../promote/PromoteChatLinkPage';
+import PromoteDetails from '../promote/PromoteDetails';
+import PromoteObjective from '../promote/PromoteObjective';
+import PromoteRecentPosts from '../promote/PromoteRecentPosts';
 import Postfeedcontainor from './postfeedcontainor';
 import Postinputnew from './postinputnew';
 import PromatePhoto from './PromatePhoto';
-import PromoteAgreement from './PromoteAgreement';
-import PromoteObjective from './PromoteObjective';
 import Selectyourgoal from './Selectyourgoal';
 import SocialMediaOptions from './SocialMediaOptions';
 import WatchLater from './WatchLater';
@@ -38,15 +45,22 @@ export default function HomeRoot() {
         <Stack.Screen component={ImageViewScreen} name="ImageViewScreen" />
         <Stack.Screen component={ProjectByUserHomePage} name="ProjectByUserHomePage" />
         <Stack.Screen component={Selectyourgoal} name="Selectyourgoal" />
+        <Stack.Screen component={PromoteRecentPosts} name="PromoteRecentPosts" />
         <Stack.Screen component={ActionButton} name="Actionbutton" />
         <Stack.Screen component={SocialMediaOptions} name="SocialMediaOptions" />
         <Stack.Screen component={DemoPromote} name="DemoPromote" />
         <Stack.Screen component={PromatePhoto} name="PromatePhoto" />
         <Stack.Screen name="PaymentHome" component={PaymentHome} options={{ title: 'PayU Integration' }} />
-        <Stack.Screen name="PayUScreen" component={PayUScreen} options={{ title: 'PayU Payment' }}/>
+        <Stack.Screen name="PayUScreen" component={PayUScreen} options={{ title: 'PayU Payment' }} />
         <Stack.Screen name="PromoteAgreement" component={PromoteAgreement} />
         <Stack.Screen name="PromoteObjective" component={PromoteObjective} />
         <Stack.Screen name="CreateLinkPost" component={CreateLinkPost} />
+        <Stack.Screen name="CreatePromotePost" component={CreatePromotePost} />
+        <Stack.Screen name="PromoteChatLinkPage" component={PromoteChatLinkPage} />
+        <Stack.Screen name="PromoteBusinessAddress" component={PromoteBusinessAddress} />
+        <Stack.Screen name="PromoteBudgetPage" component={PromoteBudgetPage} />
+        <Stack.Screen name="PromoteDetails" component={PromoteDetails} />
+        {/* <Stack.Screen name="PostHander" component={Postcontainer} /> */}
       </Stack.Navigator>
     </>
   );

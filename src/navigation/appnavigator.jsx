@@ -36,32 +36,6 @@ import Subcategory from '../screens/auditions/Subcategory';
 import ViewCart from '../screens/auditions/ViewCart';
 import ChatScreen from '../screens/chat/ChatScreen.jsx';
 import ChatuserRoot from '../screens/chat/ChatUserRoot.jsx';
-
-import AllUserList from './../screens/chat/AllUserList';
-
-import BlockedProfiles from './../legacy/Screens/BlockedProfiles';
-
-import Tabbar from './../navigation/tabbar.jsx';
-
-import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
-import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
-import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
-import SignUpCountry from './../../src/screens/auth/G_S_Country.jsx';
-import LoadingScreen from './../../src/screens/auth/LoadinScreen.jsx';
-import Logout from './../../src/screens/auth/Logout.jsx';
-import Otp from './../../src/screens/auth/otp.jsx';
-import Otp_GS from './../../src/screens/auth/otp_gs.jsx';
-import ProfilePicture from './../../src/screens/auth/ProfilePicture.jsx';
-import ProfilePictureIndustryUser from './../../src/screens/auth/ProfilePictureIU.jsx';
-import SignUpThree from './../../src/screens/auth/RegisterProfilePic.jsx';
-import ReportMailSignIn from './../../src/screens/auth/ReportMailSignIn.jsx';
-import SignOut_Login from './../../src/screens/auth/signout_login.jsx';
-import SignUp_Login from './../../src/screens/auth/signup_login.jsx';
-import SignUpRoot from './../../src/screens/auth/signUpRoot.jsx';
-import Subscription from './../../src/screens/auth/Subscription.jsx';
-import Terms_Conditions_Industry from './../../src/screens/auth/Term_Condition_Industry.jsx';
-import Terms_Conditions from './../../src/screens/auth/TermsAndConditions.jsx';
-
 import ActionButton from '../screens/home/Actionbutton.jsx';
 import CreateLinkPost from '../screens/home/CreatelinkPost';
 import GoLive from '../screens/home/GoLive';
@@ -74,18 +48,22 @@ import Postcontainer from '../screens/home/Postcontainer.js';
 import Postfeedcontainor from '../screens/home/postfeedcontainor';
 import Postinputnew from '../screens/home/postinputnew';
 import PromatePhoto from '../screens/home/PromatePhoto';
-import PromoteObjective from '../screens/home/PromoteObjective';
 import Selectyourgoal from '../screens/home/Selectyourgoal';
 import SocialMediaOptions from '../screens/home/SocialMediaOptions';
 import TagPeople from '../screens/home/Tagpeople';
 import WatchLater from '../screens/home/WatchLater';
-import PostDetails from './../screens/home/PostDetails';
-
 import CoverPicFullView from '../screens/profile/coverpicfullview';
 import Myactive from '../screens/profile/Myactive';
 import ProfilePicFullView from '../screens/profile/profilepicfullview.jsx';
 import ProfileRoot from '../screens/profile/ProfileRoot.jsx';
-
+import CreatePromotePost from '../screens/promote/CreatePromotePost.jsx';
+import PromoteBudgetPage from '../screens/promote/PromoteBudgetPage.jsx';
+import PromoteBusinessAddress from '../screens/promote/PromoteBusinessAddress.jsx';
+import PromoteChatLinkPage from '../screens/promote/PromoteChatLinkPage.jsx';
+import PromoteDetails from '../screens/promote/PromoteDetails.jsx';
+import PromoteObjective from '../screens/promote/PromoteObjective.jsx';
+import PromotePayment from '../screens/promote/PromotePayment.jsx';
+import PromoteRecentPosts from '../screens/promote/PromoteRecentPosts.jsx';
 import AboutContent from '../screens/settings/AboutContent';
 import Account_Settings from '../screens/settings/Account_Settings';
 import Addmail from '../screens/settings/addMail';
@@ -128,8 +106,31 @@ import TermsAndLegalPolicies from '../screens/settings/TermsAndLegalPolicies';
 import Termsofservice from '../screens/settings/Termsofservice';
 import TermsofUse from '../screens/settings/TermsofUse';
 import MyCompanies from "./../../src/screens/auditions/MyCompanies";
+import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
+import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
+import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
+import SignUpCountry from './../../src/screens/auth/G_S_Country.jsx';
+import LoadingScreen from './../../src/screens/auth/LoadinScreen.jsx';
+import Logout from './../../src/screens/auth/Logout.jsx';
+import Otp from './../../src/screens/auth/otp.jsx';
+import Otp_GS from './../../src/screens/auth/otp_gs.jsx';
+import ProfilePicture from './../../src/screens/auth/ProfilePicture.jsx';
+import ProfilePictureIndustryUser from './../../src/screens/auth/ProfilePictureIU.jsx';
+import SignUpThree from './../../src/screens/auth/RegisterProfilePic.jsx';
+import ReportMailSignIn from './../../src/screens/auth/ReportMailSignIn.jsx';
+import SignOut_Login from './../../src/screens/auth/signout_login.jsx';
+import SignUp_Login from './../../src/screens/auth/signup_login.jsx';
+import SignUpRoot from './../../src/screens/auth/signUpRoot.jsx';
+import Subscription from './../../src/screens/auth/Subscription.jsx';
+import Terms_Conditions_Industry from './../../src/screens/auth/Term_Condition_Industry.jsx';
+import Terms_Conditions from './../../src/screens/auth/TermsAndConditions.jsx';
+import BlockedProfiles from './../legacy/Screens/BlockedProfiles.jsx';
 import RetryPaymentScreen from './../legacy/Screens/RetryPaymentScreen.jsx';
+import Tabbar from './../navigation/tabbar.jsx';
+import AllUserList from './../screens/chat/AllUserList';
+import PostDetails from './../screens/home/PostDetails';
 import NotificationScreen from './../screens/notifications/NotificationScreen.jsx';
+import PaymentStatus from './../screens/promote/PaymentStatus.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
 import AppearanceMode from './../theme/AppearanceMode.jsx';
 
@@ -189,7 +190,6 @@ export default function Appnavigator() {
         <Stack.Screen name="AuditionRoot" component={AuditionRoot} />
         <Stack.Screen name="ShootingLocationCardFullView" component={ShootingLocationUseridCardFullView} />
         <Stack.Screen component={SignUpRoot} name="SignUpRoot" />
-        {/* <Stack.Screen component={Login} name="Login" /> */}
         <Stack.Screen component={Tabbar} name="Tabbar" />
         <Stack.Screen component={Logout} name="Logout" />
         <Stack.Screen component={PinnedProfile} name="Pinned Profiles" />
@@ -216,10 +216,10 @@ export default function Appnavigator() {
         <Stack.Screen component={SearchScreen} name="SearchScreen" />
         <Stack.Screen component={ProfileDetails} name="ProfileDetails" />
         <Stack.Screen component={ReportMail} name="ReportMail" />
-
         <Stack.Screen name="AuditionCompanyDetail" component={AuditionCompanyDetail} />
         <Stack.Screen name="TaggedPost" component={TaggedPost} />
         <Stack.Screen name="MarketPlace" component={MarketPlace} />
+        <Stack.Screen name="CreatePromotePost" component={CreatePromotePost} />
         <Stack.Screen name="MarketPlaceRequest" component={MarketPlaceRequest} />
         <Stack.Screen name="ShootingLocationSetting" component={ShootingLocationSetting} />
         <Stack.Screen name="ShootingLocationRequest" component={ShootingLocationRequest} />
@@ -264,8 +264,14 @@ export default function Appnavigator() {
         <Stack.Screen component={ActionButton} name="Actionbutton" />
         <Stack.Screen component={SocialMediaOptions} name="SocialMediaOptions" />
         <Stack.Screen component={PromatePhoto} name="PromatePhoto" />
+        <Stack.Screen component={PromoteDetails} name="PromoteDetails" />
+        <Stack.Screen component={PromoteRecentPosts} name="PromoteRecentPosts" />
         <Stack.Screen name="PaymentHome" component={PaymentHome} options={{ title: 'PayU Integration' }} />
+        <Stack.Screen name="PromotePayment" component={PromotePayment} />
         <Stack.Screen name="PromoteObjective" component={PromoteObjective} />
+        <Stack.Screen name="PromoterChatLinkPage" component={PromoteChatLinkPage} />
+        <Stack.Screen name="PromoteBusinessAddress" component={PromoteBusinessAddress} />
+        <Stack.Screen name="PromoteBudgetPage" component={PromoteBudgetPage} />
         <Stack.Screen name="CreateLinkPost" component={CreateLinkPost} />
         <Stack.Screen component={BlockedProfiles} name="BlockedProfiles" />
         <Stack.Screen component={SignUpThree} name="SignUpThree" />
@@ -305,6 +311,7 @@ export default function Appnavigator() {
         <Stack.Screen name="AuditionPostCard" component={AuditionPostCard} />
         <Stack.Screen name="AuditionPayment" component={AuditionPayment} />
         <Stack.Screen name="BillSummary" component={BillSummary} />
+        <Stack.Screen name="PaymentStatus" component={PaymentStatus} />
       </Stack.Navigator>
     </NavigationContainer>
   );

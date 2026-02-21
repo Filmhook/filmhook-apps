@@ -1,15 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Feather } from '@react-native-vector-icons/feather';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import Feather from '@react-native-vector-icons/feather';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
+import { Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 
 const IndustryVerification = () => {
@@ -239,54 +238,42 @@ const IndustryVerification = () => {
     }, []);
 
 
-    const pickDocument = async () => {
-        if (!docType) {
-            Alert.alert('Document Type Required', 'Please select a document type first.');
-            return;
-        }
+    // const pickDocument = async () => {
+    //     if (!docType) {
+    //         Alert.alert('Document Type Required', 'Please select a document type first.');
+    //         return;
+    //     }
 
-        const options = {
-            mediaType: 'photo',  
-            selectionLimit: 1,
-            includeBase64: false,
-        };
+    //     try {
+    //         const result = await DocumentPicker.pick({
+    //             type: [DocumentPicker.types.images],
+    //             copyTo: 'documentDirectory',
+    //         });
 
-        launchImageLibrary(options, (response) => {
-            if (response.didCancel) {
-                console.log('Image picker cancelled');
-                return;
-            }
+    //         if (result && result[0]) {
+    //             setSelectedDocument(result[0]);
 
-            if (response.errorCode) {
-                console.log('ImagePicker Error:', response.errorMessage);
-                return;
-            }
+    //             const code = Math.floor(1000 + Math.random() * 9000);
+    //             setVerificationCode(code);
 
-            if (response.assets && response.assets[0]) {
-                const file = response.assets[0];
-
-                setSelectedDocument({
-                    uri: file.uri,
-                    name: file.fileName || 'image.jpg',
-                    type: file.type || 'image/jpeg',
-                    size: file.fileSize || 0,
-                });
-
-                const code = Math.floor(1000 + Math.random() * 9000);
-                setVerificationCode(code);
-
-                console.log(
-                    'Selected image:',
-                    file.fileName,
-                    file.type,
-                    'Type:',
-                    docType,
-                    'Code:',
-                    code,
-                );
-            }
-        });
-    };
+    //             console.log(
+    //                 'Selected file:',
+    //                 result[0].name,
+    //                 result[0].type,
+    //                 'Type:',
+    //                 docType,
+    //                 'Code:',
+    //                 code,
+    //             );
+    //         }
+    //     } catch (err) {
+    //         if (DocumentPicker.isCancel(err)) {
+    //             console.log('Document picker cancelled');
+    //         } else {
+    //             console.log('Document picker error:', err);
+    //         }
+    //     }
+    // };
 
     // const pickVideosOneByOne = async () => {
     //     const videos = [];
@@ -737,7 +724,7 @@ const IndustryVerification = () => {
                                         styles.primaryButton,
                                         !docType ? styles.disabledButton : styles.enabledButton,
                                     ]}
-                                        onPress={pickDocument}
+                                        // onPress={pickDocument}
                                         disabled={!docType}
                                     >
                                         <Text style={styles.primaryButtonText}>

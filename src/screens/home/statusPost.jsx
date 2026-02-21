@@ -86,7 +86,7 @@ export default function StatusPost() {
   };
 
   const handlePromote = () => {
-    navigation.navigate('PromoteAgreement');
+    navigation.navigate('PromoteRecentPosts');
   };
 
   useEffect(() => {

@@ -15,7 +15,7 @@ const globals = StyleSheet.create({
 
     m_0: { margin: 0 },
 
-    mb_8: { marginBottom: 8 },
+    mb_8: { marginBottom: 8, marginTop: 5 },
 
     mv_12: { marginVertical: 12 },
     mv_8: { marginVertical: 8 },

@@ -144,10 +144,5 @@ export const Images = {
   Film_hook_old: require('./../assets/Film_hook_old.png'),
   testImage: require('./../assets/testCompanyImage.jpeg'),
   directorImage: require('./../assets/directorImage.png'),
-  calander_new: require('./../assets/calender-new.png'),
-  setting_new: require('./../assets/setting-new.png'),
-  handshake: require('./../assets/handshake.png'),
-  loginvideoanimation: require('./../assets/loginvideoanimation.mp4'),
-  introduce_yourself: require("./../assets/introduce_yourself.jpg"),
-  self: require("./../assets/self.jpg")
+  addPhotoIcon: require('./../assets/Fh_Album_Icon_2026.png')
 };

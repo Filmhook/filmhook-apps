@@ -72,7 +72,7 @@ export const UserServices = {
 // POST SERVICES
 // ======================
 export const HomescreenServices = {
-  getAllUsersPosts: async (pageNo, pageSize, userId, userCountry = "India") => {
+  getAllUsersPosts: async (pageNo, pageSize, userId, userCountry) => {
     try {
       const response = await privateAPI.get(
         `/user/post/getAllUsersPosts?pageNo=${pageNo}&pageSize=${pageSize}&userId=${userId}&userCountry=${userCountry}`,
@@ -939,115 +939,115 @@ export const allCountries = {
   },
 };
 
-// ======================
-// Booking Service
-// ======================
 
-export const BookingService = {
-  // 📥 Get bookings by userId
-  getBookingsByUserId: async userId => {
+// ==================
+// PROMOTE SERVICES
+// ==================
+
+export const PromoteServices = {
+
+  getRecentPromote: async () => {
     try {
-      const response = await privateAPI.get(
-        'user/booking/getBookingsByUserId',
-        {
-          params: { userId },
-        }
-      );
-      return response.data.data;
+      const response = await privateAPI.get(`/api/promote/recent`);
+      return response.data.data || [];
     } catch (error) {
+      console.error('Error fetching promote post:', error);
+      throw new Error('Failed to promote posts');
+    }
+  },
+
+  getObjectiveTypes: async () => {
+    try {
+      const response = await privateAPI.get('/api/promote/getObjectiveTypes');
+      return response?.data ?? [];
+    } catch (error) {
+      console.error('Error fetching promote objective types:', error);
       throw new Error(
-        error.response?.data?.message || 'Failed to fetch bookings'
+        error?.response?.data?.message || 'Failed to promote objective types'
       );
     }
   },
 
-  // ✅ Confirm / ❌ Reject booking
-  updateBookingStatus: async ({
-    bookingId,
-    currentUserId,
-    bookingUserId,
-    bookingStatus,
-  }) => {
+  getValueByObject: async (categoryId) => {
     try {
+      const response = await privateAPI.get(`/api/promote/category/${categoryId}`);
+      return response?.data ?? [];
+    } catch (error) {
+      throw new Error(
+        error?.response?.data?.message ||
+        `API failed: ${error.response?.status} ${error.message}`
+      );
+    }
+  },
+
+  getFinalObjectValue: async (pageId) => {
+    try {
+      const response = await privateAPI.get(
+        `/api/promote/page/${pageId}/details`
+      );
+      return response?.data ?? [];
+
+    } catch (error) {
+
+      throw new Error(
+        error?.response?.data?.message ||
+        'Failed to fetch page details'
+      );
+    }
+  },
+
+
+  uploadWithFetch: async (formData, userId) => {
+    try {
+      const response = await privateAPI.post(`/api/promote/save?userId=${userId}`, {
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Fetch error:', error);
+      throw error;
+    }
+  },
+
+  savePromote: async (formData, userId) => {
+    try {
+      // 🔍 Debug form-data
+      for (let pair of formData.entries()) {
+        console.log(`🧾 ${pair[0]}:`, pair[1]);
+      }
+
       const response = await privateAPI.post(
-        'user/booking/updateBookingRequest',
-        {
-          bookingId,
-          currentUserId,
-          bookingUserId,
-          bookingStatus,
-        }
+        `/api/promote/save?userId=${userId}`,
+        formData
       );
+
       return response.data;
+
+    } catch (error) {
+      console.error(
+        '❌ Error saving promote:',
+        error?.response?.data || error.message
+      );
+      throw error;
+    }
+  },
+
+  saveTransaction: async (userId, promoteId, txnId) => {
+    try {
+      const response = await privateAPI.post(`/api/promote/pay/${userId}/${promoteId}/${txnId}`);
+      return response?.data ?? [];
     } catch (error) {
       throw new Error(
-        error.response?.data?.message || 'Failed to update booking status'
+        error?.response?.data?.message ||
+        `API failed: ${error.response?.status} ${error.message}`
       );
     }
   },
-  getRetryPaymentDetails: async txnid => {
-    try {
-      const response = await privateAPI.get(
-        '/api/booking/payment/retry-details',
-        {
-          params: { txnid },
-        }
-      );
 
-      if (response.data?.status === 1) {
-        return response.data.data;
-      }
-
-      return null;
-    } catch (error) {
-      throw new Error(
-        error.response?.data?.message ||
-        'Failed to fetch retry payment details'
-      );
-    }
-  },
-};
-
-
-// ======================
-// Notification Service
-// ======================
-export const Notificationservices = {
-  // 📣 Promotion post
-  getPostDetails: async postId => {
-    try {
-      const response = await privateAPI.get(`/user/post/${postId}`);
-      if (response?.data?.status === 1) {
-        return response.data.data;
-      }
-      return null;
-    } catch (error) {
-      throw new Error('Failed to fetch post details');
-    }
-  },
-  getLiveDetails: async liveChannelId => {
-    try {
-      const response = await privateAPI.get(`/live/${liveChannelId}`);
-      if (response?.data?.status === 1) {
-        return response.data.data;
-      }
-      return null;
-    } catch (error) {
-      throw new Error('Failed to fetch live details');
-    }
-  },
-
-  // 🎬 Shooting location
-  getShootingLocationDetails: async refId => {
-    try {
-      const response = await privateAPI.get(
-        `/api/shooting-location/${refId}/property`
-      );
-      return response?.data && Object.keys(response.data).length > 0
-        ? response.data
-        : null;
-    } catch (error) {
-      throw new Error('Failed to fetch shooting location details');
-    }
-  },
 }
