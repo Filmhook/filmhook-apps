@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Feather } from '@react-native-vector-icons/feather';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, BackHandler, Image, KeyboardAvoidingView, Linking, Platform, StyleSheet, useColorScheme } from 'react-native';
 import { CountryPicker } from "react-native-country-codes-picker";
 import { TextInput } from 'react-native-paper';
@@ -9,7 +9,6 @@ import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-nat
 import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-import { ThemeContext } from '../../theme/ThemeProvider';
 
 
 const Signup_Credentials = ({ navigation }) => {
@@ -42,7 +41,6 @@ const Signup_Credentials = ({ navigation }) => {
     const handleEmailChange = text => setEmail(text);
     const handleOtpChange = text => setOtp(text);
     const [userId, setuserid] = useState("")
-    const { backgroundColor } = useContext(ThemeContext)
 
     const toggleShowPassword = () => {
         setShowPassword(!showPassword);
