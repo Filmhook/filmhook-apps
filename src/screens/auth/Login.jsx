@@ -248,19 +248,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  video: {
-    width: '100%',
-    height: '100%',
-    position: 'absolute',
-  },
-
   inputGroup: {
     width: responsiveWidth(85),
     marginTop: responsiveHeight(2),
     borderRadius: 10,
     marginVertical: 7,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4, elevation: 4,
-
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
   },
 
   passwordBox: {
@@ -272,7 +269,6 @@ const styles = StyleSheet.create({
     height: responsiveHeight(5),
     fontSize: responsiveFontSize(2),
     fontFamily: 'Quicksand-Medium',
-    backgroundColor: 'white',
   },
 
   inputOutline: {

@@ -4,7 +4,6 @@ import React, { useContext, useState } from 'react';
 import {
   Alert,
   Image,
-  ImageBackground,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -60,7 +59,7 @@ export default function Forgetpass() {
     setEmail(text);
   };
   const getHelpReport = async () => {
-    navigation.navigate(' ReportMailSignIn');
+    navigation.navigate('ReportMailSignIn');
   };
 
   const sendOTP = async () => {
@@ -93,43 +92,30 @@ export default function Forgetpass() {
             {/* MAIN CONTAINER */}
             <View style={styles.formContainer}>
               {/* Logo */}
-              <View style={styles.headerContainer}>
-                <Image
-                  style={styles.headerImg}
-                  source={Images.FH_logos}
-                  resizeMode="stretch"
-                />
-              </View>
-
               {/* Film Hook Banner */}
               <View
                 style={styles.imageContainer}
               >
                 <Image
                   style={{
-                    height: responsiveHeight(7),
+                    height: responsiveHeight(16),
                     width: responsiveWidth(87),
                   }}
-                  source={Images.Film_hook}
+                  source={Images.filmhook}
                   resizeMode="stretch"
                 />
               </View>
 
               {/* EMAIL INPUT */}
+
               <View style={styles.boxContent}>
-                <ImageBackground
-                  style={styles.inputContainer}
-                  source={Images.Medium_B_User_Profile}
-                  resizeMode="stretch"
-                >
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Email_id"
-                    placeholderTextColor="gray"
-                    value={email}
-                    onChangeText={validateEmail}
-                  />
-                </ImageBackground>
+                <TextInput
+                  placeholder="Enter the Email id"
+                  placeholderTextColor="gray"
+                  value={email}
+                  onChangeText={validateEmail}
+                  style={styles.input}
+                />
               </View>
 
               {/* GET HELP */}
@@ -154,20 +140,15 @@ export default function Forgetpass() {
               {/* OTP SECTION */}
               {isSendClicked && (
                 <>
+
                   <View style={styles.boxContent}>
-                    <ImageBackground
-                      style={styles.inputContainer}
-                      source={Images.Medium_B_User_Profile}
-                      resizeMode="stretch"
-                    >
-                      <TextInput
-                        style={styles.input}
-                        placeholder="Enter OTP"
-                        placeholderTextColor="black"
-                        value={otp}
-                        onChangeText={text => setOTP(text)}
-                      />
-                    </ImageBackground>
+                    <TextInput
+                      placeholder="Enter OTP"
+                      placeholderTextColor="gray"
+                      value={otp}
+                      onChangeText={text => setOTP(text)}
+                      style={styles.input}
+                    />
                   </View>
 
                   <TouchableOpacity style={styles.loginButton} onPress={handleVerify}>
@@ -192,10 +173,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: responsiveHeight(5),
   },
-  headerContainer: {
-    height: responsiveHeight(25),
-    width: responsiveWidth(35),
-  },
   imageContainer: {
     height: responsiveHeight(8),
     width: responsiveWidth(89),
@@ -203,20 +180,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  headerImg: {
-    height: responsiveHeight(25),
-    width: responsiveWidth(46),
-    alignSelf: 'center',
-  },
   boxContent: {
-    height: responsiveHeight(8),
-    width: responsiveWidth(85.1),
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: responsiveHeight(1),
-    borderRadius: responsiveWidth(3.2),
-    borderWidth: responsiveWidth(0.3),
-    color: 'black',
+    borderRadius: 10,
+    marginVertical: 7,
+    width: 350,
+    height: 43,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
+    alignSelf: 'center',
+    justifyContent: 'center'
   },
   getHelpButton: {
     alignItems: 'flex-end',
@@ -228,27 +203,18 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     fontFamily: 'Quicksand-Medium',
   },
-  inputContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: responsiveHeight(8.4),
-    width: responsiveWidth(86.7),
-    margin: responsiveWidth(1),
-    color: 'black',
-    resizeMode: 'cover',
-  },
   input: {
-    height: responsiveHeight(6),
-    // borderColor: 'black',
-    width: '90%',
+    height: responsiveHeight(5.0),
+    borderColor: 'white',
+    width: '100%',
     fontSize: responsiveFontSize(2),
-    color: 'black',
     fontWeight: '500',
+    fontFamily: 'Quicksand-Medium',
+    paddingHorizontal: 12,
+    borderRadius: 10,
   },
   formContainer: {
     width: '100%',
-    // backgroundColor: '#f5f5f5',
     borderRadius: responsiveWidth(5),
     justifyContent: 'center',
     alignItems: 'center',
@@ -259,7 +225,6 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(2),
     justifyContent: 'center',
     alignItems: 'center',
-    // top: responsiveHeight(8),
     marginTop: responsiveHeight(2),
     width: responsiveWidth(27),
     height: responsiveHeight(5),

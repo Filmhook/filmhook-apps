@@ -417,7 +417,7 @@ export default function Appnavigator() {
         <Stack.Screen name="SignUpCountry" component={SignUpCountry} />
         <Stack.Screen component={ProfilePicture} name="ProfilePicture" />
         <Stack.Screen component={ProfilePictureIndustryUser} name="ProfilePictureIndustryUser" />
-        <Stack.Screen component={ReportMailSignIn} name=" ReportMailSignIn" />
+        <Stack.Screen component={ReportMailSignIn} name="ReportMailSignIn" />
         <Stack.Screen name="CreateAccessCode" component={CreateAccessCode} />
         <Stack.Screen name="AssignedUsers" component={AssignedUsers} />
         <Stack.Screen name="FloatingButton" component={FloatingButton} />

@@ -67,21 +67,16 @@ const ReportMailSignIn = () => {
     <ScrollView style={{ backgroundColor }}>
       <View style={styles.container}>
         <View style={styles.formContainer}>
-          <View style={styles.headerContainer}>
-            <Image
-              style={styles.image}
-              source={Images.FH_logos}
-            />
-          </View>
+
           <View
             style={styles.imgContainer}
           >
             <Image
               style={{
-                height: responsiveHeight(7),
-                width: responsiveWidth(85),
+                height: responsiveHeight(16),
+                width: responsiveWidth(87),
               }}
-              source={Images.Film_hook}
+              source={Images.filmhook}
               resizeMode="stretch"
             />
           </View>
@@ -99,9 +94,11 @@ const ReportMailSignIn = () => {
               >
                 Subject:
               </Text>
-              <View style={styles.inputContainer}>
+
+              <View style={styles.boxContent}>
                 <TextInput
                   placeholder="Title"
+                  placeholderTextColor="gray"
                   value={subject}
                   onChangeText={text => setSubject(text)}
                   style={styles.input}
@@ -120,6 +117,8 @@ const ReportMailSignIn = () => {
                 />
               </View>
             </View>
+          </View>
+          <View style={styles.submitBtn}>
             <TouchableOpacity style={styles.submitButton} onPress={openEmailClient}>
               <Text style={styles.submitButtonText}>Submit</Text>
             </TouchableOpacity>
@@ -153,16 +152,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: responsiveHeight(3),
   },
-  headerContainer: {
-    height: responsiveHeight(25),
-    width: responsiveWidth(35),
-    bottom: responsiveHeight(1),
-  },
-  image: {
-    height: responsiveHeight(25),
-    width: responsiveWidth(41),
-    alignSelf: 'center',
-  },
   imgContainer: {
     height: responsiveHeight(8),
     width: responsiveWidth(85),
@@ -177,41 +166,51 @@ const styles = StyleSheet.create({
   },
   subjectText: {
     flexDirection: 'row',
-    marginLeft: responsiveWidth(5),
     fontWeight: '500',
     fontSize: responsiveHeight(3),
     marginBottom: responsiveHeight(2),
   },
-  inputContainer: {
-    // borderWidth: 1.5,
-    height: responsiveHeight(5),
-    width: responsiveWidth(70),
-    marginLeft: responsiveWidth(22),
-    borderColor: 'black',
-    borderRadius: responsiveHeight(1),
-    backgroundColor: 'lightgray',
+  boxContent: {
+    borderRadius: 10,
+    marginVertical: 7,
+    width: 350,
+    height: 43,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
+    alignSelf: 'center',
+    justifyContent: 'center'
   },
   input: {
-    color: 'black',
+    height: responsiveHeight(5.0),
+    borderColor: 'white',
+    width: '100%',
     fontSize: responsiveFontSize(2),
     fontWeight: '500',
+    fontFamily: 'Quicksand-Medium',
+    paddingHorizontal: 12,
+    borderRadius: 10,
   },
   messageText: {
     flexDirection: 'row',
-    marginLeft: responsiveWidth(5),
     color: 'black',
     fontWeight: '500',
     fontSize: responsiveFontSize(3),
     marginBottom: responsiveWidth(2),
   },
   multilineInputContainer: {
-    // borderWidth: 1.5,
     height: responsiveHeight(15),
-    width: responsiveWidth(70),
-    marginLeft: responsiveWidth(22),
+    width: '100%',
+    // marginLeft: responsiveWidth(22),
     borderColor: 'black',
     borderRadius: responsiveHeight(1),
-    backgroundColor: 'lightgray',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
   },
   multilineInput: {
     color: 'black',
@@ -220,14 +219,19 @@ const styles = StyleSheet.create({
     padding: responsiveWidth(2),
     textAlignVertical: 'top',
   },
+  submitBtn: {
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: responsiveHeight(5),
+  },
   submitButton: {
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1.2,
     height: responsiveHeight(5),
     width: responsiveWidth(23),
-    marginLeft: responsiveWidth(50),
-    marginTop: responsiveHeight(5),
+
     borderRadius: responsiveHeight(1),
     backgroundColor: '#00A2E8',
   },
