@@ -32,7 +32,7 @@ const Settings = () => {
       title: 'Shooting Location Info',
       onPress: () => navigation.navigate('ShootingLocationSetting'),
     },
-    { title: 'Add Mail', onPress: () => navigation.navigate('Addmail') },
+    { title: 'Add Login Backup Mail', onPress: () => navigation.navigate('Addmail') },
     { title: 'Change Password', onPress: () => navigation.navigate('ChangePasswordScreen') },
     { title: 'Change Mobile Number', onPress: () => navigation.navigate('AddSecondMobileNumber') },
     { title: 'Delete Account', onPress: () => navigation.navigate('DeleteAccount') },
