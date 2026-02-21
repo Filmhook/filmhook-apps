@@ -263,35 +263,39 @@ const Map = () => {
   /* ---------------- LIST ITEM ---------------- */
 
   const renderItem = ({ item }) => (
-    <TouchableOpacity
+    <View
       style={[styles.itemContainer, { backgroundColor }]}
-      onPress={() =>
-        navigation.navigate('ProfileRoot', {
-          userId: item.userId,
-        })
-      }
     >
-      <Image
-        source={item.profilePic ? { uri: item.profilePic } : Images.profile3d}
-        style={styles.image}
-      />
+      <TouchableOpacity
+        style={styles.profileBox}
+        onPress={() =>
+          navigation.navigate('ProfileRoot', {
+            userId: item.userId,
+          })
+        }
+      >
+        <Image
+          source={item.profilePic ? { uri: item.profilePic } : Images.profile3d}
+          style={styles.image}
+        />
 
-      <View style={styles.container2}>
-        <Text style={[styles.name, { color }]}>{item.userName}</Text>
-        <Text style={styles.role}>
-          {item.userType === 'Public User'
-            ? 'Public User'
-            : item.professionNames?.[0]}
-        </Text>
-      </View>
+        <View style={styles.container2}>
+          <Text style={[styles.name, { color }]}>{item.userName}</Text>
+          <Text style={styles.role}>
+            {item.userType === 'Public User'
+              ? 'Public User'
+              : item.professionNames?.[0]}
+          </Text>
+        </View>
+      </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => focusOnUser(item)}>
+      <TouchableOpacity style={{ width: '50%', alignItems:'flex-end' }} onPress={() => focusOnUser(item)}>
         <Text style={[styles.distance, { color: '#00A2E8' }]}>
           {item.distance} {item.distanceUnit}
         </Text>
       </TouchableOpacity>
 
-    </TouchableOpacity>
+    </View>
   );
 
   /* ---------------- RENDER ---------------- */
@@ -341,53 +345,6 @@ const Map = () => {
             />
           </View>
         </View>
-
-
-        {/* {currentLocation && (
-          <MapView
-            ref={mapViewRef}
-            style={[styles.map]}
-            provider={PROVIDER_GOOGLE}
-            initialRegion={{
-              latitude: currentLocation.latitude,
-              longitude: currentLocation.longitude,
-              latitudeDelta: 0.0922,
-              longitudeDelta: 0.0421,
-            }}
-          >
-            {filteredSearch.slice(0, 25).map((user, index) => {
-              const latitude = Number(user.latitude);
-              const longitude = Number(user.longitude);
-
-              if (isNaN(latitude) || isNaN(longitude)) return null;
-
-              return (
-                <Marker
-                  key={user.userId?.toString() || index.toString()}
-                  coordinate={{ latitude, longitude }}
-                  tracksViewChanges={false} 
-                  onPress={() => setSelectedUserId(user.userId)}
-                >
-                  <View style={styles.pinContainer}>
-                   
-                    <MaterialIcons name="location-pin" size={60} color="#00A2E8" />
-
-                
-                    <Image
-                      source={
-                        user?.profilePic
-                          ? { uri: user.profilePic }
-                          : Images.profile3d
-                      }
-                      style={styles.pinProfileImage}
-                    />
-                  </View>
-                </Marker>
-              );
-            })}
-
-          </MapView>
-        )} */}
 
 
         {currentLocation && (
@@ -689,10 +646,17 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, marginLeft: 8, color: 'black' },
   itemContainer: {
     flexDirection: 'row',
+    width: '100%',
+    justifyContent: 'space-between',
     padding: 12,
     borderBottomWidth: 1,
     borderColor: '#ddd',
     alignItems: 'center',
+  },
+  profileBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '50%'
   },
   image: { width: 44, height: 44, borderRadius: 22 },
   name: { fontSize: 16, fontWeight: 'bold' },
