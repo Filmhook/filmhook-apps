@@ -10,11 +10,9 @@ import {
   Image,
   Modal,
   PanResponder,
-  PermissionsAndroid,
   Platform,
   StyleSheet
 } from 'react-native';
-import Geolocation from 'react-native-geolocation-service';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import privateAPI from '../../api/privateAPI';
@@ -22,8 +20,141 @@ import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../compo
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
+import axios from 'axios';
+import GetLocation from 'react-native-get-location';
+import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
 
+// ─────────────────────────────────────────────
+// Privacy Policy Modal Content
+// ─────────────────────────────────────────────
+const PrivacyPolicyModal = ({ visible, onClose }) => (
+  <Modal
+    visible={visible}
+    animationType="slide"
+    transparent={true}
+    onRequestClose={onClose}
+  >
+    <View style={styles.overlay}>
+      <SafeAreaView style={styles.modalContainer}>
+        <View style={styles.modalHeader}>
+          <Text style={styles.modalHeaderTitle}>📍 Location Sharing Privacy Policy</Text>
+          <TouchableOpacity onPress={onClose}>
+            <Entypo name="cross" size={24} color="#333" />
+          </TouchableOpacity>
+        </View>
+        <ScrollView showsVerticalScrollIndicator={false} style={{ paddingHorizontal: 16 }}>
 
+          <Text style={styles.sectionTitle}>1. Overview</Text>
+          <Text style={styles.sectionBody}>
+            We respect your privacy and are committed to protecting your personal information.
+            Our platform provides flexible location-sharing controls so you can decide who can view your location.
+          </Text>
+
+          <Text style={styles.sectionTitle}>2. Location Visibility Options</Text>
+          <Text style={styles.sectionSubTitle}>🌐 Everyone & Public Users</Text>
+          <Text style={styles.sectionBody}>
+            Your location may be visible to all users, including public visitors on the platform.
+          </Text>
+          <Text style={styles.sectionSubTitle}>🏢 Industry Users Only</Text>
+          <Text style={styles.sectionBody}>
+            Your location is visible only to verified industry professionals or business accounts.
+          </Text>
+          <Text style={styles.sectionSubTitle}>👥 Followers Only</Text>
+          <Text style={styles.sectionBody}>
+            Only users who follow you, or whom you approve, can view your location.
+          </Text>
+          <Text style={styles.sectionSubTitle}>🚫 Location Sharing Disabled</Text>
+          <Text style={styles.sectionBody}>
+            Your location is not visible to anyone on the platform.
+          </Text>
+
+          <Text style={styles.sectionTitle}>3. How We Use Location Data</Text>
+          <Text style={styles.sectionBody}>We may use location data to:</Text>
+          <Text style={styles.bullet}>• Provide location-based features</Text>
+          <Text style={styles.bullet}>• Improve services and user experience</Text>
+          <Text style={styles.bullet}>• Enhance safety and platform functionality</Text>
+          <Text style={styles.sectionBody}>We do not sell or rent your location information.</Text>
+
+          <Text style={styles.sectionTitle}>4. User Control</Text>
+          <Text style={styles.sectionBody}>
+            You can change your location visibility at any time in your account settings. Changes apply immediately.
+          </Text>
+
+          <Text style={styles.sectionTitle}>5. Data Security</Text>
+          <Text style={styles.sectionBody}>
+            We implement reasonable administrative and technical safeguards to protect your location data from unauthorized access or misuse.
+          </Text>
+
+          <View style={{ height: 30 }} />
+        </ScrollView>
+      </SafeAreaView>
+    </View>
+  </Modal>
+);
+
+// ─────────────────────────────────────────────
+// Terms & Conditions Modal Content
+// ─────────────────────────────────────────────
+const TermsModal = ({ visible, onClose }) => (
+  <Modal
+    visible={visible}
+    animationType="slide"
+    transparent={true}
+    onRequestClose={onClose}
+  >
+    <View style={styles.overlay}>
+      <SafeAreaView style={styles.modalContainer}>
+        <View style={styles.modalHeader}>
+          <Text style={styles.modalHeaderTitle}>📄 Location Sharing Terms & Conditions</Text>
+          <TouchableOpacity onPress={onClose}>
+            <Entypo name="cross" size={24} color="#333" />
+          </TouchableOpacity>
+        </View>
+        <ScrollView showsVerticalScrollIndicator={false} style={{ paddingHorizontal: 16 }}>
+
+          <Text style={styles.sectionTitle}>1. Acceptance of Terms</Text>
+          <Text style={styles.sectionBody}>
+            By enabling location sharing, you agree to these terms and acknowledge that your location
+            will be displayed according to your selected visibility option.
+          </Text>
+
+          <Text style={styles.sectionTitle}>2. User Responsibility</Text>
+          <Text style={styles.sectionBody}>
+            You are responsible for choosing the appropriate visibility setting. We are not liable
+            for any consequences resulting from your chosen sharing level.
+          </Text>
+
+          <Text style={styles.sectionTitle}>3. Accuracy of Information</Text>
+          <Text style={styles.sectionBody}>
+            Location data is provided based on device permissions and may not always be accurate or real-time.
+          </Text>
+
+          <Text style={styles.sectionTitle}>4. Changes to Settings</Text>
+          <Text style={styles.sectionBody}>
+            You may disable or modify location sharing at any time through your account settings.
+          </Text>
+
+          <Text style={styles.sectionTitle}>5. Service Limitations</Text>
+          <Text style={styles.sectionBody}>
+            We do not guarantee uninterrupted availability or accuracy of location-based features.
+          </Text>
+
+          <Text style={styles.sectionTitle}>6. Updates to Policy</Text>
+          <Text style={styles.sectionBody}>
+            We may update this policy from time to time. Continued use of location features after
+            updates constitutes acceptance of the revised terms.
+          </Text>
+
+          <View style={{ height: 30 }} />
+        </ScrollView>
+      </SafeAreaView>
+    </View>
+  </Modal>
+);
+
+// ─────────────────────────────────────────────
+// Main Map Component
+// ─────────────────────────────────────────────
 const Map = () => {
   const mapViewRef = useRef(null);
   const navigation = useNavigation();
@@ -32,83 +163,62 @@ const Map = () => {
   const [nearbyUsers, setNearbyUsers] = useState([]);
   const [filteredSearch, setFilteredSearch] = useState([]);
   const [search, setSearch] = useState('');
-  const [locationName, setLocationName] = useState('Fetching...');
+  const [locationName, setLocationName] = useState('');
   const [showLocation, setShowLocation] = useState(true);
   const [isReady, setIsReady] = useState(false);
   const [panelMode, setPanelMode] = useState('users');
   const [initialLoading, setInitialLoading] = useState(true);
-  const [selectedVisibility, setSelectedVisibility] = useState('Followers');
+  const [selectedVisibility, setSelectedVisibility] = useState('Followers Only');
   const [selectedUserId, setSelectedUserId] = useState(null);
   const [showMyLocationMarker, setShowMyLocationMarker] = useState(false);
-  const [showModal, setShowModal] = useState(false)
   const [visibilityStep, setVisibilityStep] = useState('terms');
   const [isChecked, setIsChecked] = useState(false);
+  const [address, setAddress] = useState(null);
+  const [pageNo, setPageNo] = useState(0);
+  const [pageSize] = useState(10);
 
+  // ✅ Two separate modal states
+  const [showPrivacyModal, setShowPrivacyModal] = useState(false);
+  const [showTermsModal, setShowTermsModal] = useState(false);
 
+  const visibilityMap = {
+    'Everyone': 'EVERYONE',
+    'Public User Only': 'PUBLIC_USER_ONLY',
+    'Industry User Only': 'INDUSTRY_USER_ONLY',
+    'Followers Only': 'FOLLOWERS_ONLY',
+    'Location Sharing Disable': 'LOCATION_SHARING_DISABLE',
+  };
 
   const PANEL_COLLAPSED_HEIGHT = 60;
   const PANEL_EXPANDED_HEIGHT = 420;
-
   const [isPanelOpen, setIsPanelOpen] = useState(true);
   const panelHeight = useRef(new Animated.Value(PANEL_EXPANDED_HEIGHT)).current;
-
-  // const togglePanel = () => {
-  //   const nextState = !isPanelOpen;
-
-  //   Animated.spring(panelHeight, {
-  //     toValue: nextState
-  //       ? PANEL_EXPANDED_HEIGHT
-  //       : PANEL_COLLAPSED_HEIGHT,
-  //     useNativeDriver: false,
-  //   }).start();
-
-  //   setIsPanelOpen(nextState);
-  // };
 
   useFocusEffect(
     useCallback(() => {
       setInitialLoading(true);
-
       const loadData = async () => {
-        await initLocation();
+        await requestLocationPermission();
         setInitialLoading(false);
       };
-
       loadData();
-
-    }, [])
+    }, [requestLocationPermission])
   );
-
 
   const focusOnUser = (user) => {
     if (!mapViewRef.current) return;
-
     const latitude = Number(user.latitude);
     const longitude = Number(user.longitude);
-
     if (isNaN(latitude) || isNaN(longitude)) return;
-
-    mapViewRef.current.animateToRegion({
-      latitude,
-      longitude,
-      latitudeDelta: 0.02,
-      longitudeDelta: 0.02,
-    }, 500);
-
+    mapViewRef.current.animateToRegion({ latitude, longitude, latitudeDelta: 0.02, longitudeDelta: 0.02 }, 500);
     setIsPanelOpen(false);
     setSelectedUserId(user.userId);
-    Animated.spring(panelHeight, {
-      toValue: PANEL_COLLAPSED_HEIGHT,
-      useNativeDriver: false,
-    }).start();
+    Animated.spring(panelHeight, { toValue: PANEL_COLLAPSED_HEIGHT, useNativeDriver: false }).start();
   };
 
-
-  // Optional: drag to resize panel
   const panResponder = useRef(
     PanResponder.create({
-      onMoveShouldSetPanResponder: (_, gestureState) =>
-        Math.abs(gestureState.dy) > 5,
+      onMoveShouldSetPanResponder: (_, gestureState) => Math.abs(gestureState.dy) > 5,
       onPanResponderMove: (_, gestureState) => {
         const newHeight = PANEL_EXPANDED_HEIGHT - gestureState.dy;
         if (newHeight >= PANEL_COLLAPSED_HEIGHT && newHeight <= PANEL_EXPANDED_HEIGHT) {
@@ -117,135 +227,128 @@ const Map = () => {
       },
       onPanResponderRelease: (_, gestureState) => {
         const shouldClose = gestureState.vy > 0.5 || gestureState.dy > 80;
-
         Animated.spring(panelHeight, {
-          toValue: shouldClose
-            ? PANEL_COLLAPSED_HEIGHT
-            : PANEL_EXPANDED_HEIGHT,
+          toValue: shouldClose ? PANEL_COLLAPSED_HEIGHT : PANEL_EXPANDED_HEIGHT,
           useNativeDriver: false,
         }).start(() => setIsPanelOpen(!shouldClose));
       },
     })
   ).current;
 
-
-  const initLocation = async () => {
+  const fetchAddress = useCallback(async (latitude, longitude) => {
+    const API_KEY = 'AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE';
+    const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${API_KEY}`;
     try {
-      if (Platform.OS === 'android') {
-        const granted = await PermissionsAndroid.requestMultiple([
-          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-          PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
-        ]);
-
-        const hasFinePermission = granted['android.permission.ACCESS_FINE_LOCATION'] === PermissionsAndroid.RESULTS.GRANTED;
-        const hasCoarsePermission = granted['android.permission.ACCESS_COARSE_LOCATION'] === PermissionsAndroid.RESULTS.GRANTED;
-
-        if (!hasFinePermission && !hasCoarsePermission) {
-          console.log('Location permission denied');
-          setLocationName('Location Disabled');
-          setIsReady(true);
-          return;
-        }
+      const response = await axios.get(url);
+      const results = response.data.results;
+      if (results && results.length > 0) {
+        const fullAddress = results[0].formatted_address;
+        setAddress(fullAddress);
+        const locality =
+          results[0].address_components?.find(c => c.types.includes('locality'))?.long_name ||
+          results[0].address_components?.find(c => c.types.includes('administrative_area_level_2'))?.long_name ||
+          results[0].address_components?.find(c => c.types.includes('administrative_area_level_1'))?.long_name ||
+          fullAddress;
+        setLocationName(locality);
       }
-
-      Geolocation.getCurrentPosition(
-        position => {
-          console.log('✅ Location success:', position.coords);
-          const { latitude, longitude } = position.coords;
-          setCurrentLocation({ latitude, longitude });
-          setLocationName('Current Location');
-          setIsReady(true);
-        },
-        error => {
-          console.log('❌ Location error:', error.code, error.message);
-
-          if (Platform.OS === 'android') {
-            console.log('Using emulator fallback location');
-            setCurrentLocation({ latitude: 28.6139, longitude: 77.2090 });
-            setLocationName('Delhi, India (Emulator)');
-            setIsReady(true);
-            return;
-          }
-
-          setLocationName('Location Unavailable');
-          setIsReady(true);
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 15000,
-          maximumAge: 10000,
-          showLocationDialog: true,
-          forceRequestLocationUpdates: false,
-          forceLocationManager: true,
-        }
-      );
-    } catch (e) {
-      console.log('❌ Permission error:', e);
-      setCurrentLocation({ latitude: 20.5937, longitude: 78.9629 });
-      setLocationName('Fallback Location');
-      setIsReady(true);
+    } catch (err) {
+      console.log('Error fetching address:', err);
+      setLocationName('Unknown Location');
     }
-  };
+  }, []);
 
-  /* ---------------- API ---------------- */
+  const getLocation = useCallback(() => {
+    return new Promise((resolve, reject) => {
+      GetLocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 60000 })
+        .then(location => {
+          setCurrentLocation(location);
+          setIsReady(true);
+          fetchAddress(location.latitude, location.longitude);
+          resolve(location);
+        })
+        .catch(reject);
+    });
+  }, [fetchAddress]);
 
-  useEffect(() => {
-    if (isReady) {
-      fetchNearbyUsers();
+  const requestLocationPermission = useCallback(async () => {
+    try {
+      const permission = Platform.OS === 'ios'
+        ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
+        : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+      const result = await request(permission);
+      if (result === RESULTS.GRANTED) {
+        await getLocation().catch(err => console.log('❌ getLocation error:', err));
+      } else {
+        console.log('❌ Location permission denied:', result);
+      }
+    } catch (err) {
+      console.log('Error requesting location permission', err);
     }
-  }, [isReady]);
+  }, [getLocation]);
 
-  const fetchNearbyUsers = async () => {
-    console.log('🚀 fetchNearbyUsers START');
+  const saveLocation = async () => {
     try {
       const userId = await getUserId();
-      console.log('👤 userId:', userId);
-
-      if (!userId) {
-        console.log('❌ NO USER ID - Check login');
-        setFilteredSearch([]);
-        return;
-      }
-
-      const res = await privateAPI.get(`/user/getNearByUsers?userId=${userId}&range=5`);
-      console.log('📡 API FULL RESPONSE:', res?.data);
-
-      const users = res?.data?.data || [];
-      console.log('✅ RAW users:', users.length);
-
-      const validUsers = users.filter(
-        u => u?.userId && typeof u.latitude === 'number' && typeof u.longitude === 'number'
-      );
-      console.log('✅ VALID users:', validUsers.length);
-
-      setNearbyUsers(validUsers);
-      setFilteredSearch(validUsers);
+      if (!userId) return;
+      if (!currentLocation) return;
+      const payload = {
+        userId,
+        latitude: String(currentLocation.latitude),
+        longitude: String(currentLocation.longitude),
+        address: address || '',
+        locationName: locationName || '',
+        landMark: '',
+        visibility: visibilityMap[selectedVisibility] || 'FOLLOWERS_ONLY',
+      };
+      const res = await privateAPI.post('/user/saveLocation', payload);
+      console.log('✅ Saved:', res?.data);
     } catch (e) {
-      console.log('❌ API ERROR:', e.response?.status, e.message);
-      setFilteredSearch([]); // Show empty state
+      console.log('❌ saveLocation error:', e.response?.status, e.message);
     }
   };
 
-  /* ---------------- SEARCH ---------------- */
+  const handleDone = async () => {
+    if (!isChecked) return;
+    await saveLocation();
+    setPanelMode('users');
+    setVisibilityStep('terms');
+    setIsChecked(false);
+    setIsPanelOpen(true);
+    Animated.spring(panelHeight, { toValue: PANEL_EXPANDED_HEIGHT, useNativeDriver: false }).start();
+    setPageNo(0);
+    await fetchNearbyUsers(0, pageSize);
+  };
 
   useEffect(() => {
-    if (!search) {
-      setFilteredSearch(nearbyUsers);
-      return;
+    if (isReady) fetchNearbyUsers();
+  }, [isReady]);
+
+  const fetchNearbyUsers = async (page = 0, size = 10) => {
+    try {
+      const userId = await getUserId();
+      if (!userId) return;
+      const res = await privateAPI.get(`/user/nearby?userId=${userId}&pageNo=${page}&pageSize=${size}`);
+      const users = res?.data || [];
+      const validUsers = users.filter(
+        u => u?.userId && u.latitude !== null && u.longitude !== null &&
+          !isNaN(Number(u.latitude)) && !isNaN(Number(u.longitude))
+      );
+      setNearbyUsers(validUsers);
+      setFilteredSearch(validUsers); // ✅ fixed: use validUsers not raw users
+    } catch (e) {
+      console.log('❌ API ERROR:', e.response?.status, e.message);
+      setFilteredSearch([]);
     }
+  };
 
+  useEffect(() => {
+    if (!search) { setFilteredSearch(nearbyUsers); return; }
     const filtered = nearbyUsers.filter(
-      u =>
-        u.userName?.toLowerCase().includes(search.toLowerCase()) ||
-        u.professionNames?.some(p =>
-          p.toLowerCase().includes(search.toLowerCase())
-        )
+      u => u.userName?.toLowerCase().includes(search.toLowerCase()) ||
+        (Array.isArray(u.professionNames) && u.professionNames.some(p => p.toLowerCase().includes(search.toLowerCase())))
     );
-
     setFilteredSearch(filtered);
   }, [search, nearbyUsers]);
-
-  /* ---------------- MAP HELPERS ---------------- */
 
   const centerMapOnCurrentLocation = () => {
     if (!currentLocation || !mapViewRef.current) return;
@@ -258,49 +361,45 @@ const Map = () => {
     });
   };
 
-  /* ---------------- LIST ITEM ---------------- */
-
   const renderItem = ({ item }) => (
-    <View
-      style={[styles.itemContainer, { backgroundColor }]}
-    >
+    <View style={[styles.itemContainer, { backgroundColor }]}>
       <TouchableOpacity
         style={styles.profileBox}
-        onPress={() =>
-          navigation.navigate('ProfileRoot', {
-            userId: item.userId,
-          })
-        }
+        onPress={() => navigation.navigate('ProfileRoot', { userId: item.userId })}
       >
         <Image
           source={item.profilePic ? { uri: item.profilePic } : Images.profile3d}
           style={styles.image}
         />
-
         <View style={styles.container2}>
           <Text style={[styles.name, { color }]}>{item.userName}</Text>
           <Text style={styles.role}>
-            {item.userType === 'Public User'
-              ? 'Public User'
-              : item.professionNames?.[0]}
+            {item.userType === 'Public User' ? 'Public User' : item.professionNames?.[0]}
           </Text>
         </View>
       </TouchableOpacity>
-
       <TouchableOpacity style={{ width: '50%', alignItems: 'flex-end' }} onPress={() => focusOnUser(item)}>
-        <Text style={[styles.distance, { color: '#00A2E8' }]}>
-          {item.distance} {item.distanceUnit}
-        </Text>
+        <Text style={styles.distance}>{item.distance === '0 m' || item.distance === '0km' || item.distance === '0 km'
+          ? 'Nearby'
+          : item.distance ?? ''}</Text>
       </TouchableOpacity>
-
     </View>
   );
 
-  /* ---------------- RENDER ---------------- */
-
   return (
-
     <>
+      {/* ✅ Privacy Policy Modal */}
+      <PrivacyPolicyModal
+        visible={showPrivacyModal}
+        onClose={() => setShowPrivacyModal(false)}
+      />
+
+      {/* ✅ Terms & Conditions Modal */}
+      <TermsModal
+        visible={showTermsModal}
+        onClose={() => setShowTermsModal(false)}
+      />
+
       {initialLoading && (
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color="#00A2E8" />
@@ -312,7 +411,6 @@ const Map = () => {
           <View style={styles.topRow}>
             <View style={styles.nearToMeBox}>
               <Image source={Images.nearToMeTwo} style={styles.nearToMeIcon} />
-
               <Text style={styles.title}>
                 <Text style={styles.blue}>N</Text>ear to me
               </Text>
@@ -324,111 +422,12 @@ const Map = () => {
             >
               <Entypo name="location-pin" size={16} color="#00A2E8" />
               {showLocation && (
-                <Text style={styles.locationText}>{locationName}</Text>
+                locationName
+                  ? <Text style={styles.locationText}>{locationName}</Text>
+                  : <ActivityIndicator size="small" color="#00A2E8" />
               )}
             </TouchableOpacity>
-
-            <Modal
-              visible={showModal}
-              animationType="slide"
-              transparent={true}
-              onRequestClose={() => setShowModal(false)}
-            >
-
-              <View style={styles.overlay}>
-                <SafeAreaView style={styles.modalContainer}>
-                  <ScrollView
-                    style={styles.scrollView}
-                    showsVerticalScrollIndicator={false}
-                  >
-                    {/* Header */}
-                    <View style={styles.header}>
-                      <Text style={styles.headerTitle}>📍Location Sharing Film-hook Apps</Text>
-                      <TouchableOpacity onPress={() => setShowModal(false)}>
-                        <Entypo name="cross" style={styles.closeIcon} />
-                      </TouchableOpacity>
-                    </View>
-
-                    <Text style={styles.effectiveDate}>
-                      1. Overview
-                    </Text>
-
-                    <Text style={styles.effectiveDate}>
-                      We respect your privacy and are committed to protecting your personal information.
-                      Our platform provides flexible location-sharing controls so you can decide who can view your location.
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      2. Location Visibility Options
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      🌐 Everyone & Public Users
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      Your location may be visible to all users, including public visitors on the platform.
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      🏢 Industry Users Only
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      Your location is visible only to verified industry professionals or business accounts.
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      👥 Followers Only
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      Only users who follow you, or whom you approve, can view your location.
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      🚫 Location Sharing Disabled
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      Your location is not visible to anyone on the platform.
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      3. How We Use Location Data
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      We may use location data to:
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      Provide location-based features
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      Improve services and user experience
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      Enhance safety and platform functionality
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      We do not sell or rent your location information.
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      4. User Control
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      You can change your location visibility at any time in your account settings. Changes apply immediately.
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      5. Data Security
-                    </Text>
-                    <Text style={styles.effectiveDate}>
-                      We implement reasonable administrative and technical safeguards to protect your location data from unauthorized access or misuse.
-                    </Text>
-
-
-                    {/* Footer Button */}
-                    {/* <TouchableOpacity
-                      style={styles.acceptButton}
-                      onPress={() => setShowModal(false)}
-                    >
-                      <Text style={styles.acceptButtonText}>I Agree</Text>
-                    </TouchableOpacity> */}
-                  </ScrollView>
-                </SafeAreaView>
-              </View>
-            </Modal>
           </View>
-
 
           <View style={styles.searchContainer}>
             <Entypo name="magnifying-glass" size={18} color="gray" />
@@ -440,13 +439,12 @@ const Map = () => {
               placeholderTextColor="black"
             />
           </View>
-        </View >
-
+        </View>
 
         {currentLocation && (
           <MapView
             ref={mapViewRef}
-            style={[styles.map]}
+            style={styles.map}
             provider={PROVIDER_GOOGLE}
             initialRegion={{
               latitude: currentLocation.latitude,
@@ -455,12 +453,8 @@ const Map = () => {
               longitudeDelta: 0.0421,
             }}
           >
-            {/* ✅ Current User Location Marker */}
             <Marker
-              coordinate={{
-                latitude: currentLocation.latitude,
-                longitude: currentLocation.longitude,
-              }}
+              coordinate={{ latitude: currentLocation.latitude, longitude: currentLocation.longitude }}
               tracksViewChanges={false}
             >
               <View style={styles.currentLocationMarker}>
@@ -468,13 +462,10 @@ const Map = () => {
               </View>
             </Marker>
 
-            {/* Nearby Users Markers */}
             {filteredSearch.slice(0, 25).map((user, index) => {
               const latitude = Number(user.latitude);
               const longitude = Number(user.longitude);
-
               if (isNaN(latitude) || isNaN(longitude)) return null;
-
               return (
                 <Marker
                   key={user.userId?.toString() || index.toString()}
@@ -485,59 +476,40 @@ const Map = () => {
                   <View style={styles.pinContainer}>
                     <MaterialIcons name="location-pin" size={60} color="#00A2E8" />
                     <Image
-                      source={
-                        user?.profilePic
-                          ? { uri: user.profilePic }
-                          : Images.profile3d
-                      }
+                      source={user?.profilePic ? { uri: user.profilePic } : Images.profile3d}
                       style={styles.pinProfileImage}
+                      onLoad={() => { }}
                     />
                   </View>
                 </Marker>
               );
             })}
           </MapView>
-        )
-        }
+        )}
 
-
-        <Animated.View
-          style={[
-            styles.bottomPanel,
-            { height: panelHeight, backgroundColor }
-          ]}
-        >
-          {/* ── Drag Handle ── */}
+        <Animated.View style={[styles.bottomPanel, { height: panelHeight, backgroundColor }]}>
           <View style={styles.dragHandleRow} {...panResponder.panHandlers}>
             <View style={styles.dragBar} />
-
             {panelMode === 'users' ? (
               <Text style={[styles.panelTitle, { color }]} />
             ) : (
               <>
-                <Text style={styles.title1}>
-                  Your Location, Your Choice
-                </Text>
-                <Text style={styles.paraText}>
-                  Your Privacy Comes First — Choose Your Viewers
-                </Text>
+                <Text style={styles.title1}>Your Location, Your Choice</Text>
+                <Text style={styles.paraText}>Your Privacy Comes First — Choose Your Viewers</Text>
               </>
             )}
           </View>
 
-          {/* ── USERS MODE ── */}
           {panelMode === 'users' && isPanelOpen && (
             filteredSearch?.length > 0 ? (
               <FlatList
                 data={filteredSearch}
                 renderItem={renderItem}
-                initialNumToRender
-                maxToRenderPerBatch
-                windowSize
+                initialNumToRender={10}
+                maxToRenderPerBatch={10}
+                windowSize={5}
                 scrollEnabled={isPanelOpen}
-                keyExtractor={(item, index) =>
-                  item.userId?.toString() || index.toString()
-                }
+                keyExtractor={(item, index) => item.userId?.toString() || index.toString()}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 20 }}
               />
@@ -548,107 +520,90 @@ const Map = () => {
             )
           )}
 
-          {/* ── VISIBILITY MODE ── */}
           {panelMode === 'visibility' && (
-            <>
-              <View style={{ paddingHorizontal: 20 }}>
-                {[
-                  { label: 'Everyone', des: 'Your location may be visible to all users, including public visitors on the platform.', icon: 'globe-outline', type: 'ion' },
-                  { label: 'Public User Only', des: 'Your location may be visible to all users, including public visitors on the platform.', icon: 'people-outline', type: 'ion' },
-                  { label: 'Industry User Only', des: 'Your location is visible only to verified industry professionals or business accounts.', icon: 'briefcase-outline', type: 'ion' },
-                  { label: 'Followers Only', des: '', icon: 'heart-outline', type: 'ion' },
-                  { label: 'Location Sharing Disable', icon: 'location-off', type: 'material' },
-                ].map((option) => (
-                  <TouchableOpacity
-                    key={option.label}
-                    style={[styles.optionRow]}
-                    onPress={() => setSelectedVisibility(option.label)}
-                    activeOpacity={0.8}
-                  >
-                    {/* Left Icon + Text */}
-                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                      {option.type === 'ion' ? (
-                        <Ionicons
-                          name={option.icon}
-                          size={20}
-                          color={selectedVisibility === option.label ? '#0077c8' : '#777'}
-                          style={{ marginRight: 12 }}
-                        />
-                      ) : (
-                        <MaterialIcons
-                          name={option.icon}
-                          size={20}
-                          color={selectedVisibility === option.label ? '#0077c8' : '#777'}
-                          style={{ marginRight: 12 }}
-                        />
-                      )}
-                      <Text
-                        style={{
-                          fontSize: 16,
-                          color: selectedVisibility === option.label ? '#0077c8' : color,
-                          fontWeight: selectedVisibility === option.label ? '600' : '400',
-                        }}
-                      >
-                        {option.label}
-                      </Text>
-                    </View>
-
-                    {/* Radio */}
-                    <View style={styles.radioOuter}>
-                      {selectedVisibility === option.label && (
-                        <View style={styles.radioInner} />
-                      )}
-                    </View>
-                  </TouchableOpacity>
-                ))}
-
-
-                <View>
-                  <TouchableOpacity
-                    style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 12 }}
-                    onPress={() => setIsChecked(prev => !prev)}
-                    activeOpacity={0.8}
-                  >
-                    <View
-                      style={{
-                        width: 20,
-                        height: 20,
-                        borderRadius: 4,
-                        borderWidth: 2,
-                        borderColor: '#00A2E8',
-                        backgroundColor: isChecked ? '#00A2E8' : 'transparent',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginRight: 10,
-                      }}
-                    >
-                      {isChecked && (
-                        <Ionicons name="checkmark" size={14} color="#fff" />
-                      )}
-                    </View>
-
-                    <Text style={{ fontSize: 17 }}>I agree to Location Sharing
-                      <Text style={{ color: '#00a2e8' }}> privacy policy </Text>
-                      and
-                      {'\n'}
-                      <Text style={{ color: '#00a2e8' }}> terms & Condition</Text>
-                    </Text>
-                  </TouchableOpacity>
-                </View>
+            <View style={{ paddingHorizontal: 20 }}>
+              {[
+                { label: 'Everyone', icon: 'globe-outline', type: 'ion' },
+                { label: 'Public User Only', icon: 'people-outline', type: 'ion' },
+                { label: 'Industry User Only', icon: 'briefcase-outline', type: 'ion' },
+                { label: 'Followers Only', icon: 'heart-outline', type: 'ion' },
+                { label: 'Location Sharing Disable', icon: 'location-off', type: 'material' },
+              ].map((option) => (
                 <TouchableOpacity
-                  style={styles.doneButton}
-                  onPress={() => setPanelMode('users')}
+                  key={option.label}
+                  style={styles.optionRow}
+                  onPress={() => setSelectedVisibility(option.label)}
+                  activeOpacity={0.8}
                 >
-                  <Text style={styles.doneText}>Done</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                    {option.type === 'ion' ? (
+                      <Ionicons
+                        name={option.icon} size={20}
+                        color={selectedVisibility === option.label ? '#0077c8' : '#777'}
+                        style={{ marginRight: 12 }}
+                      />
+                    ) : (
+                      <MaterialIcons
+                        name={option.icon} size={20}
+                        color={selectedVisibility === option.label ? '#0077c8' : '#777'}
+                        style={{ marginRight: 12 }}
+                      />
+                    )}
+                    <Text style={{
+                      fontSize: 16,
+                      color: selectedVisibility === option.label ? '#0077c8' : color,
+                      fontWeight: selectedVisibility === option.label ? '600' : '400',
+                    }}>
+                      {option.label}
+                    </Text>
+                  </View>
+                  <View style={styles.radioOuter}>
+                    {selectedVisibility === option.label && <View style={styles.radioInner} />}
+                  </View>
                 </TouchableOpacity>
+              ))}
 
-              </View>
+              {/* ✅ Checkbox with tappable Privacy Policy & Terms links */}
+              <TouchableOpacity
+                style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 12 }}
+                onPress={() => setIsChecked(prev => !prev)}
+                activeOpacity={0.8}
+              >
+                <View style={{
+                  width: 20, height: 20, borderRadius: 4, borderWidth: 2,
+                  borderColor: '#00A2E8',
+                  backgroundColor: isChecked ? '#00A2E8' : 'transparent',
+                  alignItems: 'center', justifyContent: 'center', marginRight: 10,
+                }}>
+                  {isChecked && <Ionicons name="checkmark" size={14} color="#fff" />}
+                </View>
 
-            </>
+                <Text style={{ fontSize: 15, flex: 1, flexWrap: 'wrap' }}>
+                  {'I agree to Location Sharing '}
+                  {/* ✅ Tapping "Privacy Policy" opens Privacy Modal */}
+                  <Text
+                    style={{ color: '#00a2e8' }}
+                    onPress={() => setShowPrivacyModal(true)}
+                  >
+                    Privacy Policy
+                  </Text>
+                  {' and '}
+                  {/* ✅ Tapping "Terms & Condition" opens Terms Modal */}
+                  <Text
+                    style={{ color: '#00a2e8' }}
+                    onPress={() => setShowTermsModal(true)}
+                  >
+                    Terms & Conditions
+                  </Text>
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity style={styles.doneButton} onPress={handleDone}>
+                <Text style={styles.doneText}>Done</Text>
+              </TouchableOpacity>
+            </View>
           )}
-
         </Animated.View>
-
 
         <TouchableOpacity
           style={[styles.backButton, { backgroundColor }]}
@@ -658,37 +613,26 @@ const Map = () => {
         </TouchableOpacity>
 
         <View style={styles.locationBtnContainer}>
-
           <TouchableOpacity
             style={[styles.centerButton1, { backgroundColor }]}
             onPress={() => {
               if (isPanelOpen && panelMode === 'visibility') {
-                // ── Already open → CLOSE ──
                 setPanelMode('users');
                 setVisibilityStep('terms');
                 setIsChecked(false);
                 setIsPanelOpen(false);
-                Animated.spring(panelHeight, {
-                  toValue: PANEL_COLLAPSED_HEIGHT,
-                  useNativeDriver: false,
-                }).start();
+                Animated.spring(panelHeight, { toValue: PANEL_COLLAPSED_HEIGHT, useNativeDriver: false }).start();
               } else {
-                // ── Closed → OPEN ──
                 setPanelMode('visibility');
                 setVisibilityStep('terms');
                 setIsChecked(false);
                 setIsPanelOpen(true);
-                Animated.spring(panelHeight, {
-                  toValue: PANEL_EXPANDED_HEIGHT,
-                  useNativeDriver: false,
-                }).start();
+                Animated.spring(panelHeight, { toValue: PANEL_EXPANDED_HEIGHT, useNativeDriver: false }).start();
               }
             }}
           >
-            {/* <Feather name="settings" size={26} color="#00A2E8" /> */}
             <Image source={Images.privacySecurity} style={styles.privacyIcon} />
           </TouchableOpacity>
-
 
           <TouchableOpacity
             style={[styles.centerButton, { backgroundColor }]}
@@ -697,7 +641,7 @@ const Map = () => {
             <MaterialIcons name="my-location" size={30} color="#00a2e8" />
           </TouchableOpacity>
         </View>
-      </View >
+      </View>
     </>
   );
 };
@@ -767,42 +711,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 2
   },
-
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
-  },
-  modalContainer: {
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    maxHeight: '92%',
-    paddingHorizontal: 20,
-    paddingBottom: 10,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1A1A1A',
-  },
-  closeIcon: {
-    fontSize: 24,
-    color: '#555',
-  },
   pinContainer: {
     width: 60,
     height: 60,
+
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: 'transparent'
   },
 
   pinProfileImage: {
@@ -827,12 +742,12 @@ const styles = StyleSheet.create({
   profileBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: '50%'
+    width: '70%'
   },
-  image: { width: 44, height: 44, borderRadius: 22 },
+  image: { width: 60, height: 60, borderRadius: 22 },
   name: { fontSize: 16, fontWeight: 'bold' },
   role: { fontSize: 13, color: 'gray' },
-  distance: { fontWeight: 'bold', color: 'gray' },
+  distance: { fontWeight: 'bold', color: '#00a2e8' },
   // ── Bottom Panel ──
   bottomPanel: {
     position: 'absolute',
@@ -847,36 +762,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 8,
     elevation: 12,
-  },
-
-  termsContainer: {
-    backgroundColor: '#F8F9FB',
-    borderRadius: 12,
-    padding: 14,
-    marginTop: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-  },
-  termsMainTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#1A1A1A',
-    marginBottom: 14,
-  },
-  termsSection: {
-    marginBottom: 12,
-  },
-  termsSectionTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#00A2E8',
-    marginBottom: 4,
-  },
-  termsSectionBody: {
-    fontSize: 12,
-    color: '#555',
-    lineHeight: 18,
   },
 
 
@@ -905,20 +790,6 @@ const styles = StyleSheet.create({
     marginTop: 5,
     fontSize: 17,
     fontWeight: 700
-  },
-
-  acceptButton: {
-    backgroundColor: '#00A2E8',
-    borderRadius: 10,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginTop: 10,
-    marginBottom: 6,
-  },
-  acceptButtonText: {
-    color: '#fff',
-    fontSize: 15,
-    fontWeight: '700',
   },
 
   paraText: {
@@ -984,7 +855,8 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: 'rgba(0, 162, 232, 0.25)',
+    // backgroundColor: 'rgba(0, 162, 232, 0.25)',
+    backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
@@ -1026,6 +898,55 @@ const styles = StyleSheet.create({
   doneText: {
     color: 'white',
     fontWeight: '600',
+  },
+
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalContainer: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: '85%',
+    paddingBottom: 20,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  modalHeaderTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    flex: 1,
+    marginRight: 10,
+  },
+  sectionTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    marginTop: 16,
+    marginBottom: 4,
+  },
+  sectionSubTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 10,
+    marginBottom: 2,
+  },
+  sectionBody: {
+    fontSize: 14,
+    lineHeight: 21,
+    marginBottom: 4,
+  },
+  bullet: {
+    fontSize: 14,
+    lineHeight: 21,
+    paddingLeft: 10,
   },
 
 });
