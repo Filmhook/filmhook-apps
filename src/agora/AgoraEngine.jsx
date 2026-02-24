@@ -1,25 +1,37 @@
-import {
-  createAgoraRtcEngine,
-} from 'react-native-agora';
+import { createAgoraRtcEngine } from 'react-native-agora';
 import { AGORA_APP_ID } from '../config/agoraConfig';
 
-let engine;
+let engine = null;
 
 export function initAgoraEngine() {
-  if (engine) return engine;
+  // ✅ Always destroy previous instance before creating new
+  if (engine) {
+    try {
+      engine.release();
+    } catch (e) {
+      console.log('⚠️ Engine release error:', e);
+    }
+    engine = null;
+  }
 
+  // ✅ Always create fresh
   engine = createAgoraRtcEngine();
   engine.initialize({
     appId: AGORA_APP_ID,
   });
-  engine.enableVideo();
-  engine.enableAudio();
+
+  // ✅ DO NOT call enableVideo/enableAudio here
+  // AudioCall controls these itself with specific timing
   return engine;
 }
 
 export function destroyAgoraEngine() {
   if (engine) {
-    engine.release();
+    try {
+      engine.release();
+    } catch (e) {
+      console.log('⚠️ Engine destroy error:', e);
+    }
     engine = null;
   }
 }

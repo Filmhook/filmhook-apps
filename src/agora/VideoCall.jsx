@@ -35,17 +35,19 @@ export default function VideoCall({ route }) {
 
   const navigation = useNavigation();
   const engineRef = useRef(null);
-  const [remoteVideoOn, setRemoteVideoOn] = useState(true);
-  const [remoteUid, setRemoteUid] = useState(null);
+  const [remoteUids, setRemoteUids] = useState([]);
+  const remoteUidsRef = useRef([]);
   const [isMuted, setIsMuted] = useState(false);
   const [cameraOn, setCameraOn] = useState(true);
   const [speakerOn, setSpeakerOn] = useState(true);
   const [callTime, setCallTime] = useState(0);
   const [isLocalFullScreen, setIsLocalFullScreen] = useState(false);
-  const [remoteMuted, setRemoteMuted] = useState(false);
   const [networkQuality, setNetworkQuality] = useState(null);
+  const [remoteMutedMap, setRemoteMutedMap] = useState({});
   const [isRemoteSpeaking, setIsRemoteSpeaking] = useState(false);
   const [isLocalSpeaking, setIsLocalSpeaking] = useState(false);
+  const [remoteVideoStateMap, setRemoteVideoStateMap] = useState({});
+
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const remoteSpeakAnim = useRef(new Animated.Value(0)).current;
   const localSpeakAnim = useRef(new Animated.Value(0)).current;
@@ -106,15 +108,14 @@ export default function VideoCall({ route }) {
   /* ==============================
      ⏱ CALL TIMER
   ============================== */
+  // ✅ Fix — declare it with let
   useEffect(() => {
     let interval;
-    if (remoteUid) {
-      interval = setInterval(() => {
-        setCallTime(prev => prev + 1);
-      }, 1000);
+    if (remoteUids.length > 0) {
+      interval = setInterval(() => setCallTime(prev => prev + 1), 1000);
     }
     return () => clearInterval(interval);
-  }, [remoteUid]);
+  }, [remoteUids.length]);
 
   const formatTime = seconds => {
     const mins = Math.floor(seconds / 60);
@@ -126,11 +127,11 @@ export default function VideoCall({ route }) {
      🔔 RINGING + SPEAKER
   ============================== */
   useEffect(() => {
-    if (isCaller && !remoteUid) {
+    if (isCaller && remoteUids.length === 0) {
       InCallManager.start({ media: 'video' });
       InCallManager.startRingback();
     }
-    if (remoteUid) {
+    if (remoteUids.length > 0) {
       InCallManager.stopRingback();
       InCallManager.setSpeakerphoneOn(true);
     }
@@ -138,7 +139,7 @@ export default function VideoCall({ route }) {
       InCallManager.stopRingback();
       InCallManager.stop();
     };
-  }, [isCaller, remoteUid]);
+  }, [isCaller, remoteUids.length]);
 
   useEffect(() => {
     let mounted = true;
@@ -151,57 +152,71 @@ export default function VideoCall({ route }) {
 
       engine.enableVideo();
       engine.enableAudioVolumeIndication(200, 3, false);
-      engine.setCameraCapturerConfiguration({
-        cameraDirection: 1,
-      });
+      engine.setCameraCapturerConfiguration({ cameraDirection: 1 });
       engine.startPreview();
 
       engine.registerEventHandler({
         onJoinChannelSuccess: () => {
           console.log('Joined channel');
+          engineRef.current?.muteLocalVideoStream(false);
+          engineRef.current?.muteLocalAudioStream(false);
         },
         onAudioVolumeIndication: (connection, speakers) => {
           if (!speakers || speakers.length === 0) return;
-
           speakers.forEach(speaker => {
-            if (speaker.uid === 0) {
-              setIsLocalSpeaking(speaker.volume > 50);
-            } else {
-              setIsRemoteSpeaking(speaker.volume > 50);
-            }
+            if (speaker.uid === 0) setIsLocalSpeaking(speaker.volume > 50);
+            else setIsRemoteSpeaking(speaker.volume > 50);
           });
         },
-        onNetworkQuality: (_connection, localQuality, remoteQuality) => {
+        onNetworkQuality: (_connection, _localQ, remoteQuality) => {
           setNetworkQuality(remoteQuality);
         },
         onUserMuteAudio: (_connection, uid, muted) => {
-          console.log("Remote muted:", muted);
-          setRemoteMuted(muted);
+          setRemoteMutedMap(prev => ({ ...prev, [uid]: muted }));
+        },
+        // ✅ Fix — update the map per uid
+        onRemoteVideoStateChanged: (_connection, uid, state) => {
+          setRemoteVideoStateMap(prev => ({
+            ...prev,
+            [uid]: state === 2,
+          }));
         },
         onUserJoined: (_, uid) => {
-          setRemoteUid(uid);
-          setRemoteVideoOn(true);
+          remoteUidsRef.current = [...new Set([...remoteUidsRef.current, uid])];
+          setRemoteUids([...remoteUidsRef.current]);
           InCallManager.stopRingback();
         },
 
-        onRemoteVideoStateChanged: (_connection, uid, state) => {
-          if (state === 2) {
-            setRemoteVideoOn(true);
-          } else if (state === 0 || state === 3) {
-            setRemoteVideoOn(false);
-          }
-        },
+        onUserOffline: (_, uid) => {
+          remoteUidsRef.current = remoteUidsRef.current.filter(id => id !== uid);
+          setRemoteUids([...remoteUidsRef.current]);
 
-        onUserOffline: () => {
-          setRemoteUid(null);
-          resetCall();
-          navigation.goBack();
+          if (remoteUidsRef.current.length === 0) {
+            resetCall();
+            navigation.goBack();
+          }
         },
       });
 
+      // ✅ TEMP TEST — fetch token for hardcoded test channel
+      const TEST_CHANNEL = 'test_group_video_channel_123';
+      let testToken = token;
+      try {
+        const tokenRes = await privateAPI.post('/agora/rtc-token', {
+          userId: String(localUid),
+          channelName: TEST_CHANNEL,
+          expirationTimeInSeconds: 3600,
+        });
+        testToken = tokenRes.data?.data;
+        console.log('🔑 Test video token:', testToken);
+      } catch (e) {
+        console.log('Token fetch error:', e);
+        testToken = token; // fallback to existing token
+      }
+
       await engine.joinChannel(
-        token,
-        channel,
+        testToken,
+        TEST_CHANNEL,          // ✅ hardcoded test channel
         Number(localUid),
         {
           channelProfile: ChannelProfileType.ChannelProfileCommunication,
@@ -213,16 +228,16 @@ export default function VideoCall({ route }) {
         }
       );
     };
+
     startVideo();
 
     return () => {
       mounted = false;
-
       engineRef.current?.stopPreview();
       engineRef.current?.leaveChannel();
       engineRef.current?.removeAllListeners();
     };
-  }, [channel, token, localUid, navigation, resetCall]);
+  }, []); // ✅ empty deps for test
 
   /* ==============================
      🎛 CONTROLS
@@ -252,15 +267,12 @@ export default function VideoCall({ route }) {
   };
 
   const endCall = () => {
-    const callStatus = remoteUid ? 'ended' : 'rejected';
-
+    const callStatus = remoteUids.length > 0 ? 'ended' : 'rejected';
     engineRef.current?.stopPreview();
     engineRef.current?.leaveChannel();
     engineRef.current?.removeAllListeners();
-
     resetCall();
     navigation.goBack();
-
     privateAPI.post('/api/call/end', {
       userId: localUid,
       channelName: channel,
@@ -282,17 +294,17 @@ export default function VideoCall({ route }) {
     return Images.profile3d;
   };
 
+
   /* ==============================
      🎨 UI
   ============================== */
   return (
     <View style={styles.container}>
 
-      {/* FULLSCREEN AREA */}
-      {remoteUid && (
+      {/* ✅ 1 remote — fullscreen like before */}
+      {remoteUids.length === 1 && (
         <>
           {isLocalFullScreen ? (
-            // 🔵 LOCAL FULLSCREEN
             cameraOn ? (
               <RtcTextureView
                 style={StyleSheet.absoluteFill}
@@ -300,224 +312,120 @@ export default function VideoCall({ route }) {
               />
             ) : (
               <View style={styles.waitingContainer}>
-                <Animated.View
-                  style={[
-                    styles.speakingCircle,
-                    {
-                      opacity: remoteSpeakAnim,
-                      transform: [
-                        {
-                          scale: remoteSpeakAnim.interpolate({
-                            inputRange: [0, 1],
-                            outputRange: [1, 1.15],
-                          }),
-                        },
-                      ],
-                    },
-                  ]}
-                />
                 <Image source={getLocalAvatar()} style={styles.avatarLarge} />
-                {/* <Text style={styles.name}>{localName}</Text> */}
               </View>
             )
           ) : (
-            // 🟢 REMOTE FULLSCREEN
-            remoteVideoOn ? (
+            remoteVideoStateMap[remoteUids[0]] !== false ? (
               <RtcSurfaceView
                 style={StyleSheet.absoluteFill}
-                canvas={{ uid: remoteUid, renderMode: 1 }}
+                canvas={{ uid: remoteUids[0], renderMode: 1 }}
               />
             ) : (
               <View style={styles.waitingContainer}>
-                <Animated.View
-                  style={[
-                    styles.speakingCircle,
-                    {
-                      opacity: remoteSpeakAnim,
-                      transform: [
-                        {
-                          scale: remoteSpeakAnim.interpolate({
-                            inputRange: [0, 1],
-                            outputRange: [1, 1.15],
-                          }),
-                        },
-                      ],
-                    },
-                  ]}
-                />
-
-                <Image source={getRemoteAvatar()}
-                  style={styles.avatarLarge}
-                />
-                {/* <Text style={styles.name}>{remoteName}</Text> */}
+                <Image source={getRemoteAvatar()} style={styles.avatarLarge} />
               </View>
             )
           )}
         </>
       )}
 
-      {networkQuality && (
-        <View style={styles.networkBadge}>
-          <Text style={styles.networkText}>
-            {networkQuality <= 2 ? "Good" : "Weak"}
-          </Text>
+      {/* ✅ 2+ remotes — grid layout */}
+      {remoteUids.length > 1 && (
+        <View style={styles.gridContainer}>
+          {/* Local tile */}
+          <View style={styles.gridTile}>
+            {cameraOn ? (
+              <RtcTextureView
+                style={StyleSheet.absoluteFill}
+                canvas={{ uid: 0, renderMode: 1 }}
+              />
+            ) : (
+              <View style={styles.gridAvatarContainer}>
+                <Image source={getLocalAvatar()} style={styles.gridAvatar} />
+              </View>
+            )}
+            <Text style={styles.gridLabel}>You</Text>
+          </View>
+
+          {/* Remote tiles */}
+          {remoteUids.map((uid, index) => (
+            <View key={uid} style={styles.gridTile}>
+              {remoteVideoStateMap[uid] !== false ? (
+                <RtcSurfaceView
+                  style={StyleSheet.absoluteFill}
+                  canvas={{ uid, renderMode: 1 }}
+                />
+              ) : (
+                <View style={styles.gridAvatarContainer}>
+                  <Image source={getRemoteAvatar()} style={styles.gridAvatar} />
+                </View>
+              )}
+              <Text style={styles.gridLabel}>User {index + 1}</Text>
+            </View>
+          ))}
         </View>
       )}
 
-      {/* 2️⃣ CALLER DIALING — show my preview */}
-      {isCaller && !remoteUid && (
-        <RtcTextureView
-          style={StyleSheet.absoluteFill}
-          canvas={{ uid: 0 }}
-        />
+      {/* No one joined yet */}
+      {remoteUids.length === 0 && (
+        <RtcTextureView style={StyleSheet.absoluteFill} canvas={{ uid: 0 }} />
       )}
 
-      {/* 3️⃣ RECEIVER WAITING — show avatar */}
-      {!isCaller && !remoteUid && (
-        <View style={styles.waitingContainer}>
-          <Image
-            source={getRemoteAvatar()}
-            style={styles.avatarLarge}
-          />
-          <Text style={styles.name}>{remoteName}</Text>
-          <Text style={styles.callingText}>Connecting…</Text>
-        </View>
-      )}
-
-      {/* Top Info */}
+      {/* Top info */}
       <View style={styles.topContainer}>
-        <Text style={styles.name}>{remoteName}</Text>
-
-        <Text style={styles.timer}>
-          {remoteUid ? (
-            <Text style={styles.timer}>
-              {formatTime(callTime)}
-            </Text>
-          ) : (
-            <Animated.Text
-              style={[
-                styles.timer,
-                { opacity: fadeAnim }
-              ]}
-            >
-              Ringing...
-            </Animated.Text>
-          )}
+        <Text style={styles.name}>
+          {remoteUids.length > 1
+            ? `${remoteUids.length + 1} participants`
+            : remoteName}
         </Text>
-        {isMuted && (
-          <View style={styles.mutedContainer}>
-            <Ionicons name="mic-off" size={14} color="#fff" />
-            <Text style={styles.mutedText}>you are Muted</Text>
-          </View>
-        )}
-        {remoteMuted && (
-          <View style={styles.mutedContainer}>
-            <Ionicons name="mic-off" size={14} color="#fff" />
-            <Text style={styles.mutedText}>Muted</Text>
-          </View>
-        )}
+        <Text style={styles.timer}>
+          {remoteUids.length > 0 ? formatTime(callTime) : 'Ringing...'}
+        </Text>
       </View>
-      {/* FLOATING PREVIEW */}
-      {remoteUid && (
+
+      {/* Floating local preview — only for 1v1 */}
+      {remoteUids.length === 1 && (
         <TouchableOpacity
           activeOpacity={0.9}
           style={styles.localWrapper}
           onPress={() => setIsLocalFullScreen(prev => !prev)}
         >
-          {isLocalFullScreen ? (
-            // REMOTE SMALL
-            remoteVideoOn ? (
-              <RtcSurfaceView
-                style={styles.localVideo}
-                canvas={{ uid: remoteUid, renderMode: 1 }}
-              />
-            ) : (
-              <View style={styles.cameraOffContainer}>
-                <Image source={{ uri: remoteAvatar }} style={styles.avatarSmall} />
-              </View>
-            )
+          {cameraOn ? (
+            <RtcTextureView
+              style={styles.localVideo}
+              canvas={{ uid: 0, renderMode: 1 }}
+            />
           ) : (
-            // LOCAL SMALL
-            cameraOn ? (
-              <RtcTextureView
-                style={styles.localVideo}
-                canvas={{ uid: 0, renderMode: 1 }}
-              />
-            ) : (
-              <View style={styles.cameraOffContainer}>
-                <View style={styles.centerContainer}>
-                  <Animated.View
-                    style={[
-                      styles.speakingSmallCircle,
-                      {
-                        opacity: localSpeakAnim,
-                        transform: [
-                          {
-                            scale: localSpeakAnim.interpolate({
-                              inputRange: [0, 1],
-                              outputRange: [1, 1.2],
-                            }),
-                          },
-                        ],
-                      },
-                    ]}
-                  />
-                 <Image source={getLocalAvatar()} style={styles.avatarSmall} />
-                </View>
-              </View>
-            )
+            <View style={styles.cameraOffContainer}>
+              <Image source={getLocalAvatar()} style={styles.avatarSmall} />
+            </View>
           )}
         </TouchableOpacity>
       )}
 
-      {/* Bottom Controls */}
+      {/* Controls — same as before */}
       <View style={styles.controls}>
-
-        {/* Mute */}
         <TouchableOpacity onPress={toggleMute} style={styles.roundBtn}>
-          <Ionicons
-            name={isMuted ? 'mic-off' : 'mic'}
-            size={26}
-            color="#fff"
-          />
+          <Ionicons name={isMuted ? 'mic-off' : 'mic'} size={26} color="#fff" />
         </TouchableOpacity>
-
-        {/* Speaker */}
         <TouchableOpacity onPress={toggleSpeaker} style={styles.roundBtn}>
-          <Ionicons
-            name={speakerOn ? 'volume-high' : 'volume-mute'}
-            size={26}
-            color="#fff"
-          />
+          <Ionicons name={speakerOn ? 'volume-high' : 'volume-mute'} size={26} color="#fff" />
         </TouchableOpacity>
         <TouchableOpacity onPress={endCall} style={styles.endCallBtn}>
-          <Ionicons
-            name="call"
-            size={28}
-            color="#fff"
-            style={{ transform: [{ rotate: '135deg' }] }}
-          />
+          <Ionicons name="call" size={28} color="#fff" style={{ transform: [{ rotate: '135deg' }] }} />
         </TouchableOpacity>
-        {/* Switch Camera */}
         <TouchableOpacity onPress={switchCamera} style={styles.roundBtn}>
-          <Ionicons
-            name="camera-reverse"
-            size={26}
-            color="#fff"
-          />
+          <Ionicons name="camera-reverse" size={26} color="#fff" />
         </TouchableOpacity>
-
-        {/* Toggle Camera */}
         <TouchableOpacity onPress={toggleCamera} style={styles.roundBtn}>
-          <Ionicons
-            name={cameraOn ? 'videocam' : 'videocam-off'}
-            size={26}
-            color="#fff"
-          />
+          <Ionicons name={cameraOn ? 'videocam' : 'videocam-off'} size={26} color="#fff" />
         </TouchableOpacity>
       </View>
+
     </View>
   );
+
 }
 
 const styles = StyleSheet.create({
@@ -658,4 +566,45 @@ const styles = StyleSheet.create({
     borderRadius: 45,
     backgroundColor: 'rgba(0,255,106,0.4)',
   },
+  waitingOverlay: {
+    position: 'absolute',
+    top: 70,
+    width: '100%',
+    alignItems: 'center',
+  },
+  gridContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    backgroundColor: '#000',
+  },
+  gridTile: {
+    width: '50%',
+    height: '50%',
+    backgroundColor: '#111',
+    position: 'relative',
+  },
+  gridAvatarContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#1f2937',
+  },
+  gridAvatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+  },
+  gridLabel: {
+    position: 'absolute',
+    bottom: 8,
+    left: 8,
+    color: '#fff',
+    fontSize: 12,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+
 });

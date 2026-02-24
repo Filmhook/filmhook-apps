@@ -6,6 +6,8 @@ import {
   Easing,
   Image,
   ImageBackground,
+  NativeEventEmitter,
+  NativeModules,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -47,6 +49,15 @@ export default function IncomingCallModal() {
     InCallManager.startRingtone('_DEFAULT_');
     Vibration.vibrate(VIBRATION_PATTERN, true);
 
+    // ✅ Listen for volume down / power button press
+    const emitter = new NativeEventEmitter(NativeModules.InCallManager);
+    const volumeListener = emitter.addListener('onEndCallAction', () => {
+      console.log('🔇 Volume/power button pressed — silencing');
+      InCallManager.stopRingtone();
+      Vibration.cancel();
+      // Does NOT reject the call — just silences it
+    });
+
     // Pulse animation
     Animated.loop(
       Animated.sequence([
@@ -79,6 +90,7 @@ export default function IncomingCallModal() {
 
     return () => {
       clearTimeout(timeout);
+      volumeListener.remove(); // ✅ Clean up listener
       InCallManager.stopRingtone();
       InCallManager.stop();
       Vibration.cancel();
@@ -147,15 +159,15 @@ export default function IncomingCallModal() {
     return Images.profile3d;
   };
   const hasValidAvatar =
-  typeof remoteAvatar === 'string' &&
-  remoteAvatar.trim() !== '';
+    typeof remoteAvatar === 'string' &&
+    remoteAvatar.trim() !== '';
   /* ==============================
      UI
   ============================== */
   return (
     <View style={styles.overlay}>
       <ImageBackground
-      source={hasValidAvatar ? { uri: remoteAvatar } : Images.profile3d}
+        source={hasValidAvatar ? { uri: remoteAvatar } : Images.profile3d}
         style={StyleSheet.absoluteFillObject}
         blurRadius={15}
       >
@@ -169,7 +181,7 @@ export default function IncomingCallModal() {
           {/* Pulsing Avatar */}
           <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
             <Image
-            source={getAvatarSource()}
+              source={getAvatarSource()}
               style={styles.avatar}
             />
           </Animated.View>

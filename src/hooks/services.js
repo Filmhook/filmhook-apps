@@ -1,6 +1,7 @@
 // services.js
 import { Share } from 'react-native';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import privateAPI from '../api/privateAPI';
 import { AuditionCategories, AuditionSubCategories } from '../utils/data';
 import { getUserId } from '../utils/utils';
@@ -947,3 +948,46 @@ export const logoutService = {
     }
   }
 }
+
+
+// ==================
+// CALL SERVICES
+// ==================
+
+export const CallServices = {
+  endCall: async () => {
+    try {
+      const response = await privateAPI.post(`/api/call/end`)
+      return response;
+    } catch (error) {
+      console.log(error);
+      throw new Error('Failed to fetch devices');
+    }
+  },
+}
+
+// ==================
+// AUTHENTICATION SERVICES
+// ==================
+
+export const AuthenticationServices = {
+  sessionLogout: async () => {
+    try {
+      const sessionToken = await AsyncStorage.getItem('token');
+      const response = await privateAPI.post(
+        '/user/logout',
+        {},   // no body
+        {
+          headers: {
+            sessionToken: sessionToken
+          }
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.log("Logout error:", error?.response?.data || error.message);
+      throw error;
+    }
+  }
+};

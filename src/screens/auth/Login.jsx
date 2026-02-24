@@ -49,7 +49,7 @@ export default function Login() {
         setIpAddress(ip || 'Unknown');
         const device = await DeviceInfo.getDeviceName();
         setDeviceName(device);
-        console.log('📱 Device Name:', device);  
+        console.log('📱 Device Name:', device);
       } catch (error) {
         console.error('❌ Error fetching device info:', error);
         setIpAddress('Unknown');
@@ -106,6 +106,7 @@ export default function Login() {
         ipAddress: ipAddress,
         deviceName: deviceName,
       });
+      console.log("=============logn token", response.data.token)
 
       const emailId = response.data.email;
       const jwt = response.data.jwt;

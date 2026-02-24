@@ -15,31 +15,21 @@ class SocketService {
     this.stompClient = new Client({
       webSocketFactory: () =>
         new SockJS('https://www.filmhookapps.com/ws'),
-
       connectHeaders: {
-        sessionToken: sessionToken, 
-        userId: userId
+        sessionToken: sessionToken,
+        userId: userId,
       },
-
-      debug: (str) => {
-        console.log("STOMP:", str);
-      },
-
+      debug: (str) => console.log("STOMP:", str),
       reconnectDelay: 5000,
     });
 
     this.stompClient.onConnect = () => {
       console.log("✅ WebSocket Connected");
-
-      // Subscribe to user queue
       this.stompClient.subscribe('/user/queue/call', (message) => {
         try {
           const parsedData = JSON.parse(message.body);
           console.log("📩 WS MESSAGE:", parsedData);
-
-          if (onMessageCallback) {
-            onMessageCallback(parsedData);
-          }
+          if (onMessageCallback) onMessageCallback(parsedData);
         } catch (error) {
           console.log("❌ Message parse error:", error);
         }
@@ -55,6 +45,21 @@ class SocketService {
     };
 
     this.stompClient.activate();
+  }
+
+  // ✅ Add this method
+  sendMessage(destination, body) {
+    if (!this.stompClient || !this.stompClient.active) {
+      console.log("❌ Cannot send — socket not connected");
+      return;
+    }
+
+    this.stompClient.publish({
+      destination: destination,
+      body: JSON.stringify(body),
+    });
+
+    console.log("📤 Sent to", destination, body);
   }
 
   disconnect() {

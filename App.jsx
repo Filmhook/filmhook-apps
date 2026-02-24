@@ -1,3 +1,4 @@
+import notifee, { EventType } from '@notifee/react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState, PermissionsAndroid, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,22 +8,33 @@ import NetworkBanner from './src/legacy/Screens/NetworkBanner';
 import Appnavigator from './src/navigation/appnavigator';
 import { store } from './src/state/redux/store';
 import ThemeProvider from './src/theme/ThemeProvider';
+import {
+  cancelCallNotification
+} from './src/utils/callNotification';
+
 // import { app, db, auth } from './FirebaseConfig';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp } from '@react-native-firebase/app';
-import messaging, {
+import {
   getMessaging,
   getToken,
+  onMessage,
   onTokenRefresh,
   requestPermission,
 } from '@react-native-firebase/messaging';
+import { createNavigationContainerRef } from '@react-navigation/native';
 import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import IncomingCallModal from "./src/agora/IncomingCallModal";
 import SocketService from "./src/agora/SocketService";
+import privateAPI from './src/api/privateAPI';
 import { CALL_STATUS } from './src/call/CallState';
 import { CallProvider, useCall } from './src/context/CallContext';
 import { getUserId } from './src/utils/utils';
+export const navigationRef = createNavigationContainerRef();
+
+
+
 const app = getApp();
 const messagingInstance = getMessaging(app);
 export default function App() {
@@ -112,17 +124,37 @@ export default function App() {
 
 const MainApp = () => {
   const insets = useSafeAreaInsets();
-  const { setCallState, resetCall } = useCall();
+  const { setCallState, resetCall, checkPendingAcceptedCall } = useCall(); // ✅ Added checkPendingAcceptedCall
+  const { callState } = useCall();
+
+  useEffect(() => {
+    if (callState.status === CALL_STATUS.ACCEPTED || callState.status === CALL_STATUS.CONNECTED) {
+      if (callState.isGroup) {
+        navigationRef.current?.navigate('GroupAudioCall');
+      } else if (callState.type === 'video') {
+        navigationRef.current?.navigate('VideoCall');
+      } else {
+        navigationRef.current?.navigate('AudioCall');
+      }
+    }
+  }, [callState.status]);
+
+
+
+
+  // ✅ Cold launch check
+  useEffect(() => {
+    checkPendingAcceptedCall();
+  }, []);
+
   const handleSocketMessage = useCallback((data) => {
     console.log("📩 WS EVENT:", data);
-
     switch (data.event) {
       case "CALL_REJECTED":
       case "CALL_CANCELLED":
       case "CALL_ENDED":
         resetCall();
         break;
-
       case "INCOMING_CALL":
         setCallState({
           status: CALL_STATUS.INCOMING,
@@ -135,43 +167,33 @@ const MainApp = () => {
           isCaller: false,
         });
         break;
-
       default:
         console.log("Unhandled WS event");
     }
   }, [resetCall, setCallState]);
+
   useEffect(() => {
     const initSocket = async () => {
       const token = await AsyncStorage.getItem('token');
       const userId = await getUserId();
-      console.log("TOKEN:", token);
-      console.log("USER ID:", userId);
       if (!token || !userId) return;
-
       SocketService.connect(token, userId, handleSocketMessage);
     };
-
     initSocket();
-
-    return () => {
-      SocketService.disconnect();
-    };
+    return () => SocketService.disconnect();
   }, [handleSocketMessage]);
-
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", async (nextState) => {
       if (nextState === "active") {
+        checkPendingAcceptedCall(); // ✅ Check on foreground
+
         const token = await AsyncStorage.getItem('token');
         const userId = await getUserId();
-        console.log("TOKEN:", token);
-        console.log("USER ID:", userId);
         if (!token || !userId) return;
-
         SocketService.connect(token, userId, handleSocketMessage);
       }
     });
-
     return () => subscription.remove();
   }, [handleSocketMessage]);
 
@@ -184,21 +206,22 @@ const MainApp = () => {
       const id = await getUserId();
       setLocalUser({ name, avatar, id });
     };
-
     loadUser();
   }, []);
 
   useEffect(() => {
-    const unsubscribe = messaging().onMessage(async remoteMessage => {
+    onMessage(messagingInstance, async remoteMessage => {
       const data = remoteMessage.data;
       console.log('🔥 FCM MESSAGE RECEIVED 👉', remoteMessage);
 
       if (data?.type === 'incoming_call') {
+        const resolvedToken = data.token ?? data.rtcToken; // ✅ Same fix
 
         setCallState({
           status: CALL_STATUS.INCOMING,
           type: data.callType,
           channel: data.channelName,
+          token: resolvedToken,      // ✅ Was data.token before
           localUid: Number(data.receiverId),
           remoteUid: Number(data.callerId),
           remoteName: data.callerName,
@@ -209,39 +232,49 @@ const MainApp = () => {
         });
       }
 
-      if (data?.type === 'call_end') {
-        resetCall();
-      }
 
-      if (data?.status === 'cancelled') {
-        Alert.alert('Call cancelled');
-        resetCall();
-      }
-
-      if (data?.status === 'rejected') {
-        Alert.alert('Call rejected');
-        resetCall();
-      }
-
-      if (data?.status === 'missed') {
-        Alert.alert('Missed call');
-        resetCall();
-      }
+      if (data?.type === 'call_end') resetCall();
+      if (data?.status === 'cancelled') { Alert.alert('Call cancelled'); resetCall(); }
+      if (data?.status === 'rejected') { Alert.alert('Call rejected'); resetCall(); }
+      if (data?.status === 'missed') { Alert.alert('Missed call'); resetCall(); }
     });
-
-    return unsubscribe;
   }, [setCallState, resetCall, localUser]);
 
+  useEffect(() => {
+    return notifee.onForegroundEvent(({ type, detail }) => {
+      if (type !== EventType.ACTION_PRESS) return;
+
+      const { pressAction, notification } = detail;
+      const data = notification.data;
+
+      if (pressAction.id === 'accept') {
+        setCallState({
+          status: CALL_STATUS.ACCEPTED,  // ✅ Fixed
+          type: data.callType,
+          channel: data.channelName,
+          token: data.token,             // ✅ Added token
+          localUid: Number(data.localUid),
+          remoteName: data.callerName,
+          remoteAvatar: data.callerAvatar,
+          isCaller: false,
+        });
+        cancelCallNotification();
+      }
+
+      if (pressAction.id === 'decline') {
+        privateAPI.post('/api/call/end', {
+          userId: data.localUid,
+          channelName: data.channelName,
+          status: 'rejected',
+        }).catch(e => console.log('Reject error', e));
+        resetCall();
+        cancelCallNotification();
+      }
+    });
+  }, [setCallState, resetCall]);
+
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          paddingTop: insets.top,
-          paddingBottom: insets.bottom,
-        },
-      ]}
-    >
+    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <IncomingCallModal />
       <NetworkBanner />
       <Appnavigator />

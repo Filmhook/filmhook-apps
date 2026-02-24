@@ -2,14 +2,14 @@ import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, StyleSheet } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, StyleSheet, ToastAndroid } from 'react-native';
 import Modal from 'react-native-modal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch } from 'react-redux';
 import privateAPI from '../../api/privateAPI';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-import { logoutService, UserServices } from '../../hooks/services';
+import { AuthenticationServices, logoutService, UserServices } from '../../hooks/services';
 import { resetAll } from '../../state/redux/store';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
@@ -120,34 +120,28 @@ export default function Logout() {
   const handleConfirmLogout = async () => {
     try {
       setShowConfirmModal(false);
+      await AuthenticationServices.sessionLogout();
       await AsyncStorage.clear();
       dispatch(resetAll());
       navigation.replace('SignUpRoot');
-      console.log('✅ Logout complete — Redux and AsyncStorage cleared');
     } catch (error) {
       console.error('Logout error:', error);
-      Alert.alert('Error', 'Failed to logout properly.');
+      ToastAndroid.show('Failed to logout properly.', ToastAndroid.LONG);
     }
   };
 
   // Handle Device Logout
   const handleDeviceLogout = async () => {
     try {
-      console.log('🔐 Logging out device with token:', selectedDeviceToken);
-
+      // console.log('🔐 Logging out device with token:', selectedDeviceToken);
       setShowDeviceLogoutModal(false);
-
       await logoutService.logoutFromDevice(selectedDeviceToken);
-
-      console.log('✅ Device logged out successfully');
-
       // Refresh device list
       const userId = await getUserId();
       const devices = await logoutService.getDeviceList(userId);
       setDeviceList(devices);
       setExpandedDeviceId(null);
-
-      Alert.alert('Success', 'Device logged out successfully');
+      ToastAndroid.show('Device logged out successfully', ToastAndroid.LONG);
     } catch (error) {
       console.error('❌ Error logging out device:', error);
       Alert.alert('Error', 'Failed to logout device');

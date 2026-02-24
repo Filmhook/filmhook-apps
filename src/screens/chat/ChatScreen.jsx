@@ -124,7 +124,7 @@ const ChatScreen = () => {
       if (startRes.data.status !== 1) {
         Alert.alert(
           "Call Failed",
-          startRes.data.message || "Backend returned error"
+          "Backend returned error"
         );
         return;
       }
@@ -1619,6 +1619,36 @@ const ChatScreen = () => {
             </TouchableOpacity>
           </View>
         )}
+        <TouchableOpacity onPress={() => {
+          setCallState({
+            status: CALL_STATUS.ACCEPTED,
+            type: 'audio',
+            channel: 'test_group_channel_123',
+            token: null,      // AudioCall will fetch it
+            localUid: uid,    // your logged in uid
+            isCaller: true,
+            remoteName: 'Test Call',
+            remoteAvatar: null,
+          });
+        }}>
+          <Text>🧪 Join Test Call</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => {
+          setCallState({
+            status: CALL_STATUS.ACCEPTED,
+            type: 'video',
+            channel: 'test_group_video_channel_123',
+            token: null,
+            localUid: uid,
+            isCaller: true,
+            remoteName: 'Test Video Call',
+            remoteAvatar: null,
+            localName: null,
+            localAvatar: null,
+          });
+        }}>
+          <Text>🎥 Join Test Video Call</Text>
+        </TouchableOpacity>
         <View
           style={[
             styles.inputBarContainer,
