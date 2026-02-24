@@ -17,10 +17,10 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 export default function ProfilePicture({ route }) {
   const navigation = useNavigation();

@@ -492,12 +492,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     headerImg: {
-        height: responsiveHeight(16),
-        width: responsiveWidth(87)
+        height: responsiveHeight(20),
+        width: responsiveWidth(87),
+        top:10
     },
     headerBottom: {
         position: 'absolute',
-        top: '80%',
+        top: '93%',
         right: '9%',
         width: '100%',
         justifyContent: 'flex-end',

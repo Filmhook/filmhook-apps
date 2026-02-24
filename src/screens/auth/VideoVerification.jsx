@@ -8,7 +8,7 @@ import { BackHandler, Dimensions, Image, StyleSheet } from 'react-native';
 import { launchCamera } from 'react-native-image-picker';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-
+import Feather from '@react-native-vector-icons/feather';
 const { width, height } = Dimensions.get('window');
 
 const VideoVerificationScreen = ({ route, navigation }) => {
@@ -133,7 +133,7 @@ const VideoVerificationScreen = ({ route, navigation }) => {
                     </Text>
                     <Text style={styles.textTwo}>
                         I work in {formData.industry} as a {formData.profession}
-                        {formData.subProfession
+                        {formData.subProfessio
                             ? ` specialized in ${formData.subProfession}`
                             : ''}
                         , with {formData.experience} years of experience.
@@ -147,7 +147,7 @@ const VideoVerificationScreen = ({ route, navigation }) => {
             <View style={styles.bottomBar}>
                 {/* Toggle Camera */}
                 <TouchableOpacity onPress={toggleCamera} style={styles.smallBtn}>
-                    <FontAwesome name="arrows-rotate" size={28} color="#000" />
+                    <Feather name="refresh-ccw" size={28} color="#000" />
                 </TouchableOpacity>
 
                 {/* Record Button */}

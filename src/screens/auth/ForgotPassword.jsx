@@ -16,9 +16,9 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 export default function Forgetpass() {
   const navigation = useNavigation();
@@ -28,7 +28,9 @@ export default function Forgetpass() {
   const [otp, setOTP] = useState('');
   const [isSendClicked, setIsSendClicked] = useState(false);
   const [isEmailValid, setIsEmailValid] = useState(false);
-
+  const [isTryAnotherWay, setIsTryAnotherWay] = useState(false);
+  const [primaryEmail, setPrimaryEmail] = useState('');
+  const [secondaryEmail, setSecondaryEmail] = useState('');
   const handleSendOTP = async () => {
     try {
       await sendOTP();
@@ -64,14 +66,32 @@ export default function Forgetpass() {
 
   const sendOTP = async () => {
     try {
-      const response = await PublicAPI.post(`user/forgotPassword`, {
-        email: email,
-      });
-      console.log('Code sent to email', response.data);
-    } catch (error) {
-      Alert.alert('Error');
+      let response;
 
-      console.log('Error sending OTP:', error);
+      if (!isTryAnotherWay) {
+        response = await PublicAPI.post('/user/forgot-password', {
+          email: email,
+        });
+      } else {
+        response = await PublicAPI.post(
+          `/user/forgot-password?email=${encodeURIComponent(primaryEmail)}&secondaryMail=${encodeURIComponent(secondaryEmail)}`,
+          {},
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+      }
+      console.log('Success:', response.data);
+      setIsSendClicked(true);
+
+    } catch (error) {
+      console.log('Error:', error?.response?.data || error);
+      Alert.alert(
+        'Error',
+        error?.response?.data?.message || 'Failed to send OTP'
+      );
     }
   };
 
@@ -108,30 +128,81 @@ export default function Forgetpass() {
 
               {/* EMAIL INPUT */}
 
-              <View style={styles.boxContent}>
-                <TextInput
-                  placeholder="Enter the Email id"
-                  placeholderTextColor="gray"
-                  value={email}
-                  onChangeText={validateEmail}
-                  style={styles.input}
-                />
-              </View>
+              {!isTryAnotherWay ? (
+                <View style={styles.boxContent}>
+                  <TextInput
+                    placeholder="Enter the Email id"
+                    placeholderTextColor="gray"
+                    value={email}
+                    onChangeText={validateEmail}
+                    style={styles.input}
+                  />
+                </View>
+              ) : (
+                <>
+                  <View style={styles.boxContent}>
+                    <TextInput
+                      placeholder="Enter Primary Email"
+                      placeholderTextColor="gray"
+                      value={primaryEmail}
+                      onChangeText={setPrimaryEmail}
+                      style={styles.input}
+                    />
+                  </View>
 
-              {/* GET HELP */}
-              <TouchableOpacity style={styles.getHelpButton} onPress={getHelpReport}>
-                <Text style={styles.getHelpText}>Get Help?</Text>
-              </TouchableOpacity>
+                  <View style={styles.boxContent}>
+                    <TextInput
+                      placeholder="Enter Backup Email"
+                      placeholderTextColor="gray"
+                      value={secondaryEmail}
+                      onChangeText={setSecondaryEmail}
+                      style={styles.input}
+                    />
+                  </View>
+                </>
+              )}
+              {isTryAnotherWay && (
+                <TouchableOpacity onPress={() => setIsTryAnotherWay(false)}>
+                  <Text style={styles.getHelpTextback}>
+                    Back to normal email
+                  </Text>
+                </TouchableOpacity>
+              )}
+              <View style={styles.helpContainer}>
+                <TouchableOpacity onPress={() => setIsTryAnotherWay(true)}>
+                  <Text style={styles.getHelpText}>Try another way</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={getHelpReport}>
+                  <Text style={styles.getHelpText}>Get Help?</Text>
+                </TouchableOpacity>
+              </View>
 
               {/* SEND OTP BUTTON */}
               <TouchableOpacity
                 style={styles.loginButton}
                 onPress={() => {
-                  if (!isEmailValid) {
-                    Alert.alert('Invalid Email', 'Please enter a valid email address');
+                  if (!isTryAnotherWay) {
+                    // Normal email validation
+                    if (!isEmailValid) {
+                      Alert.alert('Invalid Email', 'Please enter a valid email address');
+                      return;
+                    }
                   } else {
-                    handleSendOTP();
+                    // Try another way validation
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+                    if (!emailRegex.test(primaryEmail)) {
+                      Alert.alert('Invalid Email', 'Enter a valid primary email');
+                      return;
+                    }
+
+                    if (!emailRegex.test(secondaryEmail)) {
+                      Alert.alert('Invalid Email', 'Enter a valid backup email');
+                      return;
+                    }
                   }
+
+                  handleSendOTP();
                 }}
               >
                 <Text style={styles.loginButtonText}>Send</Text>
@@ -193,15 +264,25 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center'
   },
-  getHelpButton: {
-    alignItems: 'flex-end',
+  helpContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     width: responsiveWidth(85),
+    alignSelf: 'center',
+    marginTop: 10,
   },
   getHelpText: {
     color: '#00A2E8',
     fontSize: responsiveFontSize(2),
     fontWeight: '400',
     fontFamily: 'Quicksand-Medium',
+  },
+  getHelpTextback: {
+    color: '#00A2E8',
+    fontSize: responsiveFontSize(2),
+    fontWeight: '400',
+    fontFamily: 'Quicksand-Medium',
+    textAlign: 'center', marginTop: 5
   },
   input: {
     height: responsiveHeight(5.0),

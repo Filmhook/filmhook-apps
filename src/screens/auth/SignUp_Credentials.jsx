@@ -10,7 +10,6 @@ import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 
-
 const Signup_Credentials = ({ navigation }) => {
     const route = useRoute();
     const [name, setName] = useState('');
@@ -34,14 +33,17 @@ const Signup_Credentials = ({ navigation }) => {
     const [flag, setFlag] = useState('🇮🇳');
     const [agree, setAgree] = useState(false);
     const [, setIsLoading] = useState(false)
-    const [passwordsMatch, setPasswordsMatch] = useState(true);
     const [errors, setErrors] = useState({});
-    const publicLoading = false;
-    const industryLoading = false;
-    const handleEmailChange = text => setEmail(text);
+    const [publicLoading, setPublicLoading] = useState(false);
+    const [industryLoading, setIndustryLoading] = useState(false);
+    const handleEmailChange = text => {
+        setEmail(text);
+        setIsEmailVerified(false);
+    };
     const handleOtpChange = text => setOtp(text);
     const [userId, setuserid] = useState("")
-
+    const [isEmailVerified, setIsEmailVerified] = useState(false);
+    const passwordsMatch = password === confirmPassword;
     const toggleShowPassword = () => {
         setShowPassword(!showPassword);
     };
@@ -109,17 +111,22 @@ const Signup_Credentials = ({ navigation }) => {
 
             const userId = response.data?.data?.userId;
             setuserid(userId)
-
+            const Otp = response.data?.data?.emailOtp;
+            console.log("Otp", Otp)
             Alert.alert('Success', 'OTP sent! Check your inbox/spam.');
 
         } catch (error) {
             console.error('❌ Error:', error.response || error);
-            Alert.alert('Error', 'Failed to send OTP');
+
+            const backendMessage =
+                error.response?.data?.message ||
+                'Failed to send OTP';
+
+            Alert.alert('Error', backendMessage);
         } finally {
             setIsOtpSending(false);
         }
     };
-
 
 
     const verifyOtp = async (userId) => {
@@ -144,7 +151,7 @@ const Signup_Credentials = ({ navigation }) => {
             });
 
             await AsyncStorage.setItem('userId', userId.toString());
-
+            setIsEmailVerified(true);
             Alert.alert("Email verified successfully");
 
         } catch (error) {
@@ -170,7 +177,7 @@ const Signup_Credentials = ({ navigation }) => {
         }
 
 
-        if (!passwordsMatch) {
+        if (password !== confirmPassword) {
             setErrors({ ...newValidationErrors, password: 'Passwords do not match' });
             return;
         }
@@ -190,8 +197,7 @@ const Signup_Credentials = ({ navigation }) => {
         }
 
         try {
-            setIsLoading(true);
-
+            setPublicLoading(true);
             const fullPhone = `${countryCode?.trim() || ''}${phone.trim()}`;
 
             await PublicAPI.post('/user/register', {
@@ -225,7 +231,7 @@ const Signup_Credentials = ({ navigation }) => {
 
             Alert.alert('Error', error.response?.data?.message || 'Registration failed');
         } finally {
-            setIsLoading(false);
+            setPublicLoading(false);
             console.log('🏁 handlePressNav FINISHED');
         }
     };
@@ -244,8 +250,7 @@ const Signup_Credentials = ({ navigation }) => {
             return;
         }
 
-
-        if (!passwordsMatch) {
+        if (password !== confirmPassword) {
             setErrors({ ...newValidationErrors, password: 'Passwords do not match' });
             return;
         }
@@ -265,7 +270,7 @@ const Signup_Credentials = ({ navigation }) => {
         }
 
         try {
-            setIsLoading(true);
+            setIndustryLoading(true);
 
             const fullPhone = `${countryCode?.trim() || ''}${phone.trim()}`;
 
@@ -301,7 +306,7 @@ const Signup_Credentials = ({ navigation }) => {
 
             Alert.alert('Error', error.response?.data?.message || 'Registration failed');
         } finally {
-            setIsLoading(false);
+            setIndustryLoading(false);
         }
     }
 
@@ -360,7 +365,7 @@ const Signup_Credentials = ({ navigation }) => {
                                         mode="outlined"
                                         label="Enter Your Email ID"
                                         activeOutlineColor="gray"
-                                        placeholderTextColor="gray"
+                                        placeholderTextColor="red"
                                         value={email}
                                         onChangeText={handleEmailChange}
                                         style={styles.input}
@@ -371,9 +376,12 @@ const Signup_Credentials = ({ navigation }) => {
                                 </View>
 
                                 <TouchableOpacity
-                                    style={styles.otpButton}
+                                    style={[
+                                        styles.otpButton,
+                                        isEmailVerified && styles.otpButtonDisabled
+                                    ]}
                                     onPress={handleGetOtpPress}
-                                    disabled={isOtpSending}
+                                    disabled={isOtpSending || isEmailVerified}
                                 >
                                     <Text style={styles.otpButtonText}>
                                         {isOtpSending ? 'Sending...' : 'Get Otp'}
@@ -408,12 +416,19 @@ const Signup_Credentials = ({ navigation }) => {
 
 
                                 <TouchableOpacity
-                                    style={styles.otpButton}
+                                    style={[
+                                        styles.otpButton,
+                                        isEmailVerified && styles.otpButtonVerified
+                                    ]}
                                     onPress={() => verifyOtp(userId)}
-                                    disabled={isVerifying}
+                                    disabled={isVerifying || isEmailVerified}
                                 >
                                     <Text style={styles.otpButtonText}>
-                                        {isVerifying ? 'Verifying...' : 'Verify'}
+                                        {isEmailVerified
+                                            ? 'Verified'
+                                            : isVerifying
+                                                ? 'Verifying...'
+                                                : 'Verify'}
                                     </Text>
                                 </TouchableOpacity>
                             </View>
@@ -433,22 +448,6 @@ const Signup_Credentials = ({ navigation }) => {
                                         maxLength={15}
                                         style={styles.input1}
                                         secureTextEntry={!showPassword}
-                                    // right={
-                                    //     <TextInput.Icon
-                                    //         icon={() => (
-                                    //             <TouchableOpacity
-                                    //                 onPress={toggleCreatePassword}
-                                    //                 style={styles.createPasswordStyle}
-                                    //             >
-                                    //                 <Image
-                                    //                     source={showCreatePassword ? Images.password_eye : Images.eye}
-                                    //                     style={styles.passwordEyeIcon}
-                                    //                 />
-                                    //             </TouchableOpacity>
-                                    //         )}
-                                    //         forceTextInputFocus={false}
-                                    //     />
-                                    // }
                                     />
                                     <TouchableOpacity
                                         onPress={toggleShowPassword}
@@ -524,7 +523,6 @@ const Signup_Credentials = ({ navigation }) => {
                                         value={confirmPassword}
                                         onChangeText={(text) => {
                                             setConfirmPassword(text);
-                                            setPasswordsMatch(text === password);
                                         }}
                                         style={styles.input1}
                                         secureTextEntry={!showConfirmPassword}
@@ -549,9 +547,9 @@ const Signup_Credentials = ({ navigation }) => {
                                 </View>
                             </View>
 
-                            {!passwordsMatch && (
+                            {confirmPassword.length > 0 && password !== confirmPassword && (
                                 <Text style={styles.passwordText2}>
-                                    Password missmatch
+                                    Password mismatch
                                 </Text>
                             )}
 
@@ -591,8 +589,6 @@ const Signup_Credentials = ({ navigation }) => {
                                         }}
                                     />
                                 </View>
-
-
                                 <CountryPicker
                                     show={show}
                                     style={{
@@ -682,12 +678,13 @@ const Signup_Credentials = ({ navigation }) => {
                                 <TouchableOpacity
                                     onPress={handlePressVerifyIndustry}
                                     disabled={industryLoading}
-                                    style={styles.verifyButton}
+                                    style={[
+                                        styles.verifyButton,
+                                        industryLoading && styles.verifyButtonDisabled
+                                    ]}
                                 >
-                                    <Text
-                                        style={styles.verifyText}
-                                    >
-                                        Verify as Industry User
+                                    <Text style={styles.verifyText}>
+                                        {industryLoading ? 'Verifying...' : 'Verify as Industry User'}
                                     </Text>
                                 </TouchableOpacity>
                             </View>
@@ -792,7 +789,7 @@ const styles = StyleSheet.create({
         fontSize: 14,
     },
     finishBtn: {
-        flexDirection: 'row', justifyContent: 'center', marginTop: responsiveHeight(1)
+        flexDirection: 'row', justifyContent: 'center', marginTop: responsiveHeight(5)
     },
     verifyText: {
         color: '#00a2e8',
@@ -847,6 +844,12 @@ const styles = StyleSheet.create({
         width: 100,
         textAlign: 'center',
     },
+    otpButtonDisabled: {
+        backgroundColor: '#ccc',
+    },
+    otpButtonVerified: {
+        backgroundColor: '#4CAF50',
+    },
     group: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -861,7 +864,7 @@ const styles = StyleSheet.create({
         fontSize: responsiveFontSize(1.7),
         fontWeight: '500',
         fontFamily: 'Quicksand-Medium',
-        color: 'black',
+        color: 'red',
         paddingHorizontal: 12,
         borderRadius: 20,
         justifyContent: 'center',
@@ -907,7 +910,7 @@ const styles = StyleSheet.create({
     },
     flagContainer: {
         width: responsiveWidth(20),
-        height: responsiveHeight(4.5),
+        height: responsiveHeight(4.4),
         borderWidth: 0,
         borderColor: 'transparent',
         backgroundColor: '#fff',
@@ -922,6 +925,7 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.15,
         shadowRadius: 4,
         elevation: 4,
+        marginTop:5
     },
     countryContainer: {
         flexDirection: 'row',
@@ -968,7 +972,7 @@ const styles = StyleSheet.create({
         shadowRadius: 4,
         elevation: 4,
         borderRadius: 10,
-        alignItems: 'center'
+        alignItems: 'center',
     },
     boxContent1: {
         marginVertical: 7,
@@ -1024,7 +1028,7 @@ const pickerModalStyle = {
 };
 
 const pickerTextLight = {
-    color: '#FFFFFF',
+    color: '#000000',
 };
 
 const pickerTextDark = {

@@ -1,15 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import messaging from '@react-native-firebase/messaging';
+import { Feather } from '@react-native-vector-icons/feather';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useState } from 'react';
 import { Alert, BackHandler, Image, Platform, StyleSheet, ToastAndroid } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
-import { Images } from '../../constants/assetsImports';
 import PublicAPI from '../../api/publicAPI';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 const RegisterProfilePic = ({ route }) => {
@@ -219,7 +219,7 @@ const RegisterProfilePic = ({ route }) => {
                         </View>
 
                         {showCover && (
-                            <View style={styles.coverContainer}>
+                            <TouchableOpacity style={styles.coverContainer}  onPress={pickCoverImage}>
                                 {coverUri ? (
                                     <Image
                                         style={styles.coverSelectedPic}
@@ -237,7 +237,7 @@ const RegisterProfilePic = ({ route }) => {
                                 >
                                     <Image style={styles.camera} source={Images.cameralight} />
                                 </TouchableOpacity>
-                            </View>
+                            </TouchableOpacity>
                         )}
 
                         <View style={styles.group}>
@@ -269,7 +269,7 @@ const RegisterProfilePic = ({ route }) => {
                                     source={
                                         profileUri
                                             ? { uri: profileUri }
-                                            : Images.user_icon_new
+                                            : Images.profile3d
                                     }
                                 />
                             </TouchableOpacity>

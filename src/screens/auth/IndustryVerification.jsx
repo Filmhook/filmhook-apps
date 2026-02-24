@@ -6,7 +6,7 @@ import { useFocusEffect, useRoute } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, BackHandler, FlatList, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
-import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
@@ -51,8 +51,9 @@ const IndustryVerification = ({ navigation }) => {
     const [isMediaSaving, setIsMediaSaving] = useState(false);
     const maxLimit = value === 'skills' ? 5 : 1;
     const [isDocumentSaving, setIsDocumentSaving] = useState(false);
-
-
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isMediaSaved, setIsMediaSaved] = useState(false);
+    const [isDocumentSaved, setIsDocumentSaved] = useState(false);
     const isStep1Valid = useMemo(() => {
         if (!value) return false;
         if (value === 'unionCard') return selectedMedia?.length === 1;
@@ -429,6 +430,7 @@ const IndustryVerification = ({ navigation }) => {
 
             if (res.data.status === 1) {
                 Alert.alert('Success', 'Document uploaded');
+                setIsMediaSaved(true);
             } else {
                 Alert.alert('Error', res.data.message || 'Upload failed');
             }
@@ -439,6 +441,14 @@ const IndustryVerification = ({ navigation }) => {
             setIsMediaSaving(false);
         }
     };
+
+    useEffect(() => {
+        setIsMediaSaved(false);
+    }, [selectedMedia]);
+
+    useEffect(() => {
+        setIsDocumentSaved(false);
+    }, [selectedDocument]);
 
     const uploadGovernmentDocument = async () => {
 
@@ -468,15 +478,13 @@ const IndustryVerification = ({ navigation }) => {
             name: fileName,
             type: mimeType,
         });
-
         try {
             const res = await PublicAPI.post('/industryUser/saveGovermentIdProof', formData, {
                 headers: { 'Content-Type': 'multipart/form-data' },
             });
-
-
             if (res.data.status === 1) {
                 Alert.alert('Success', 'Document uploaded');
+                setIsDocumentSaved(true);
             } else {
                 Alert.alert('Error', res.data.message || 'Upload failed');
             }
@@ -533,6 +541,8 @@ const IndustryVerification = ({ navigation }) => {
                 return;
             }
 
+            setIsSubmitting(true);
+
             const body = {
                 userId: Number(paramUserId),
                 fullName: name,
@@ -550,9 +560,6 @@ const IndustryVerification = ({ navigation }) => {
 
             const selectedIndustry =
                 pickerItems.find(item => item.value === industry)?.label || '';
-
-            // const selectedPlatform =
-            //     platformData.find(item => item.id === platform)?.name || '';
 
             const selectedProfession =
                 professionData.find(item => item.value === profession)?.label || '';
@@ -580,6 +587,7 @@ const IndustryVerification = ({ navigation }) => {
 
             console.log('✅ Response:', response.data);
             Alert.alert('Success', 'Profile saved!');
+
         } catch (error) {
             if (error.response) {
                 console.log('❌ API Error:', error.response.data);
@@ -587,6 +595,8 @@ const IndustryVerification = ({ navigation }) => {
             } else {
                 console.log('❌ Network error:', error.message);
             }
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -695,7 +705,7 @@ const IndustryVerification = ({ navigation }) => {
                                 <View style={styles.uploadContainer}>
                                     <TouchableOpacity
                                         style={styles.uploadButton}
-                                        disabled={isMediaUploading || isMediaSaving}
+                                        disabled={isMediaUploading || isMediaSaving || isMediaSaved}
                                         onPress={
                                             selectedMedia.length < maxLimit
                                                 ? handleUploadPress
@@ -706,9 +716,11 @@ const IndustryVerification = ({ navigation }) => {
                                             <ActivityIndicator size="small" color="#fff" />
                                         ) : (
                                             <Text style={styles.uploadText}>
-                                                {selectedMedia.length < maxLimit
-                                                    ? `Upload File (${selectedMedia.length}/${maxLimit})`
-                                                    : 'Save'}
+                                                {isMediaSaved
+                                                    ? 'Saved'
+                                                    : selectedMedia.length < maxLimit
+                                                        ? `Upload File (${selectedMedia.length}/${maxLimit})`
+                                                        : 'Save'}
                                             </Text>
                                         )}
                                     </TouchableOpacity>
@@ -836,12 +848,14 @@ const IndustryVerification = ({ navigation }) => {
                                 <TouchableOpacity
                                     style={styles.uploadButton}
                                     onPress={uploadGovernmentDocument}
-                                    disabled={isDocumentSaving}
+                                    disabled={isDocumentSaving || isDocumentSaved}
                                 >
                                     {isDocumentSaving ? (
                                         <ActivityIndicator size="small" color="#fff" />
                                     ) : (
-                                        <Text style={styles.uploadText}>Save</Text>
+                                        <Text style={styles.uploadText}>
+                                            {isDocumentSaved ? 'Saved' : 'Save'}
+                                        </Text>
                                     )}
                                 </TouchableOpacity>
                             </View>
@@ -1138,7 +1152,6 @@ const IndustryVerification = ({ navigation }) => {
                                     <View style={styles.backdrop}>
                                         <View style={styles.countryModalBox}>
                                             <Text style={styles.countryModalTitle}>Select Platform</Text>
-
                                             <FlatList
                                                 data={platformItems}
                                                 keyExtractor={item => item.value.toString()}
@@ -1337,12 +1350,16 @@ const IndustryVerification = ({ navigation }) => {
                                             styles.submitBnt,
                                             formComplete ? styles.submitEnabled : styles.submitDisabled,
                                         ]}
-                                        disabled={!formComplete}
+                                        disabled={!formComplete || isSubmitting}
                                         onPress={handleSubmit}
                                     >
-                                        <Text style={styles.sub}>
-                                            Submit
-                                        </Text>
+                                        {isSubmitting ? (
+                                            <ActivityIndicator size="small" color="#fff" />
+                                        ) : (
+                                            <Text style={styles.sub}>
+                                                {isSubmitting ? 'Submitting...' : 'Submit'}
+                                            </Text>
+                                        )}
                                     </TouchableOpacity>
                                 </View>
 
@@ -1371,7 +1388,7 @@ const IndustryVerification = ({ navigation }) => {
                                 </TouchableOpacity>
 
                             </View>
-                            <View
+                            {/* <View
                                 style={styles.importantMsgBox}
                             >
                                 <Text
@@ -1389,10 +1406,10 @@ const IndustryVerification = ({ navigation }) => {
                                     profile will still remain live as a standard{' '}
                                     <Text style={styles.noteBold}>PUBLIC USER</Text>.
                                 </Text>
-                            </View>
+                            </View> */}
                         </View>
 
-                        <View style={styles.finishBtn}>
+                        {/* <View style={styles.finishBtn}>
                             <TouchableOpacity
                                 activeOpacity={0.7}
                                 style={styles.finishBtnSection}
@@ -1408,8 +1425,7 @@ const IndustryVerification = ({ navigation }) => {
                                     Finish
                                 </Text>
                             </TouchableOpacity>
-
-                        </View>
+                        </View> */}
                         <View style={styles.backBtn}>
                             <TouchableOpacity activeOpacity={0.7} style={styles.backBtnTouch}>
                                 <Feather name="arrow-left" size={25} color="#00a2e8" style={styles.arrowBack} />
@@ -1418,7 +1434,6 @@ const IndustryVerification = ({ navigation }) => {
                                 </Text>
                             </TouchableOpacity>
                         </View>
-
                     </View>
                 </View>
             </ScrollView>
