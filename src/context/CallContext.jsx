@@ -22,7 +22,15 @@ const initialCallState = {
 export const CallProvider = ({ children }) => {
   const [callState, setCallState] = useState(initialCallState);
 
-  const resetCall = () => setCallState(initialCallState);
+  // ✅ Call waiting state
+  const [waitingCall, setWaitingCall] = useState(null);
+  const clearWaitingCall = () => setWaitingCall(null);
+
+  // ✅ Update resetCall to also clear waitingCall
+  const resetCall = () => {
+    setCallState(initialCallState);
+    setWaitingCall(null); // ✅ clear waiting call too
+  };
 
   const checkPendingAcceptedCall = async () => {
     try {
@@ -40,7 +48,8 @@ export const CallProvider = ({ children }) => {
         console.warn('⚠️ Missing token or channelName');
         return false;
       }
-      const resolvedType = parsed.callType === 'video' ? 'video' : 'audio'; // ✅ normalize
+
+      const resolvedType = parsed.callType === 'video' ? 'video' : 'audio';
 
       setCallState({
         status: CALL_STATUS.ACCEPTED,
@@ -63,7 +72,6 @@ export const CallProvider = ({ children }) => {
     }
   };
 
-  // ✅ Poll every 500ms for up to 5 seconds
   const pollForPendingCall = async () => {
     const maxAttempts = 10;
     for (let i = 0; i < maxAttempts; i++) {
@@ -94,6 +102,9 @@ export const CallProvider = ({ children }) => {
         resetCall,
         checkPendingAcceptedCall,
         pollForPendingCall,
+        waitingCall,        // ✅ expose waitingCall
+        setWaitingCall,     // ✅ expose setter
+        clearWaitingCall,   // ✅ expose clear helper
       }}
     >
       {children}

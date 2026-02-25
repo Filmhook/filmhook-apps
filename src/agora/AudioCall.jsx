@@ -4,10 +4,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Animated,
+  Dimensions,
   FlatList,
   Image,
   ImageBackground,
   Modal,
+  PanResponder,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -60,10 +62,47 @@ export default function AudioCall() {
   const timerRef = useRef(null);
 
   const isConnected = remoteUids.length > 0;
+  const { width: SW, height: SH } = Dimensions.get('window');
 
   const frozenRemoteNameRef = useRef(remoteName);
   const frozenRemoteAvatarRef = useRef(remoteAvatar);
+  const pipPosition = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
+  const pipPanResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        pipPosition.setOffset({
+          x: pipPosition.x._value,
+          y: pipPosition.y._value,
+        });
+        pipPosition.setValue({ x: 0, y: 0 });
+      },
+      onPanResponderMove: Animated.event(
+        [null, { dx: pipPosition.x, dy: pipPosition.y }],
+        { useNativeDriver: false } // ← must stay false for PanResponder event mapping
+      ),
 
+      onPanResponderRelease: (_, gesture) => {
+        pipPosition.flattenOffset();
+
+        // Snap left or right relative to base position
+        const snapX = gesture.moveX < SW / 2
+          ? -(SW - 126 - 16)   // snap to left edge
+          : 0;                  // snap back to right edge (original position)
+
+        const currentY = pipPosition.y._value;
+        const clampedY = Math.max(-40, Math.min(SH - 280, currentY));
+
+        Animated.spring(pipPosition, {
+          toValue: { x: snapX, y: clampedY },
+          useNativeDriver: true,  // ✅ now works with useNativeDriver: true
+          friction: 7,
+        }).start();
+      },
+
+    })
+  ).current;
   /* ── TIMER ── */
   useEffect(() => {
     if (isConnected) {
@@ -452,32 +491,41 @@ export default function AudioCall() {
           Tapping swaps fullscreen/pip
       ══════════════════════════════════════ */}
       {isVideoMode && (
-        <TouchableOpacity
-          style={styles.pipWrapper}
-          activeOpacity={0.9}
-          onPress={() => setIsLocalFullScreen(p => !p)}
+        <Animated.View
+          style={[
+            styles.pipWrapper,
+            {
+              transform: pipPosition.getTranslateTransform(), // ✅ uses translateX/translateY — native driver safe
+            },
+          ]}
+          {...pipPanResponder.panHandlers}
         >
-          {isLocalFullScreen ? (
-            // Local is fullscreen → PiP shows remote
-            anyRemoteHasVideo ? (
-              <RtcSurfaceView
-                style={StyleSheet.absoluteFill}
-                canvas={{ uid: remoteUids[0], renderMode: 1 }}
-              />
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            activeOpacity={0.9}
+            onPress={() => setIsLocalFullScreen(p => !p)}
+          >
+            {isLocalFullScreen ? (
+              anyRemoteHasVideo ? (
+                <RtcSurfaceView
+                  style={StyleSheet.absoluteFill}
+                  canvas={{ uid: Number(remoteUids[0]), renderMode: 1 }}
+                />
+              ) : (
+                <View style={styles.pipAvatarContainer}>
+                  <Image source={getAvatarSource()} style={styles.pipAvatar} />
+                </View>
+              )
             ) : (
-              <View style={styles.pipAvatarContainer}>
-                <Image source={getAvatarSource()} style={styles.pipAvatar} />
-              </View>
-            )
-          ) : (
-            // Remote is fullscreen → PiP shows local cam
-            <RtcTextureView
-              style={StyleSheet.absoluteFill}
-              canvas={{ uid: 0, renderMode: 1 }}
-            />
-          )}
-        </TouchableOpacity>
+              <RtcTextureView
+                style={StyleSheet.absoluteFill}
+                canvas={{ uid: 0, renderMode: 1 }}
+              />
+            )}
+          </TouchableOpacity>
+        </Animated.View>
       )}
+
 
       {/* ══════════════════════════════════════
           LAYER 3: Name + timer (video mode overlay)
@@ -625,8 +673,8 @@ const styles = StyleSheet.create({
   // ✅ PiP: explicit pixel dimensions — never flex
   pipWrapper: {
     position: 'absolute',
-    top: 60,
-    right: 16,
+    top: 60,        // ✅ default starting position
+    right: 16,      // ✅ default starting position
     width: 110,
     height: 160,
     borderRadius: 14,
@@ -637,6 +685,7 @@ const styles = StyleSheet.create({
     zIndex: 20,
     backgroundColor: '#1e293b',
   },
+
   videoTopBar: {
     position: 'absolute',
     top: 50,

@@ -60,14 +60,13 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
 
       try {
         const { localUid, channelName } = notification.data;
-        const response = privateAPI.post('/api/call/end',
+        privateAPI.post('/api/call/end',
           {
             userId: localUid,
             channelName: channelName,
             status: 'rejected',
 
           });
-        console.log(response, "=============response====================")
         console.log('📵 Call rejected');
       } catch (e) {
         console.log('Reject API error', e);
@@ -80,32 +79,17 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
   // ── Notification dismissed (swiped away) = missed call ─────────────────────
   if (type === EventType.DISMISSED) {
     try {
-      const { localUid, channelName, callerName, callerAvatar } = notification.data;
-
-      await fetch('https://YOUR_API_BASE/api/call/end', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const { localUid, channelName } = notification.data;
+      privateAPI.post('/api/call/end',
+        {
           userId: localUid,
           channelName: channelName,
-          status: 'missed',
-        }),
-      });
+          status: 'rejected',
 
-      // ✅ Show missed call notification to receiver
-      await notifee.displayNotification({
-        title: '📵 Missed Call',
-        body: `You missed a call from ${callerName || 'Unknown'}`,
-        android: {
-          channelId: 'call_channel',      // use your existing channel id
-          smallIcon: 'ic_notification',   // your app's notification icon
-          pressAction: { id: 'default' },
-        },
-      });
-
-      console.log('📭 Call missed (notification dismissed)');
+        });
+      console.log('📵 Call rejected');
     } catch (e) {
-      console.log('Missed call (dismissed) API error', e);
+      console.log('Reject API error', e);
     }
 
     await cancelCallNotification();

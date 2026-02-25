@@ -1,5 +1,5 @@
 import notifee, { EventType } from '@notifee/react-native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, PermissionsAndroid, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -25,15 +25,15 @@ import {
 import { createNavigationContainerRef } from '@react-navigation/native';
 import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import CallWaitingBanner from './src/agora/CallWaitingBanner';
 import IncomingCallModal from "./src/agora/IncomingCallModal";
 import SocketService from "./src/agora/SocketService";
 import privateAPI from './src/api/privateAPI';
 import { CALL_STATUS } from './src/call/CallState';
 import { CallProvider, useCall } from './src/context/CallContext';
 import { getUserId } from './src/utils/utils';
+
 export const navigationRef = createNavigationContainerRef();
-
-
 
 const app = getApp();
 const messagingInstance = getMessaging(app);
@@ -124,8 +124,9 @@ export default function App() {
 
 const MainApp = () => {
   const insets = useSafeAreaInsets();
-  const { setCallState, resetCall, checkPendingAcceptedCall } = useCall(); // ✅ Added checkPendingAcceptedCall
+  const { setCallState, resetCall, checkPendingAcceptedCall, setWaitingCall } = useCall();
   const { callState } = useCall();
+  const callStateRef = useRef(callState);
 
   useEffect(() => {
     if (callState.status === CALL_STATUS.ACCEPTED || callState.status === CALL_STATUS.CONNECTED) {
@@ -140,6 +141,10 @@ const MainApp = () => {
   }, [callState.status]);
 
 
+
+  useEffect(() => {
+    callStateRef.current = callState; // ✅ always up to date
+  }, [callState]);
 
 
   // ✅ Cold launch check
@@ -210,18 +215,41 @@ const MainApp = () => {
   }, []);
 
   useEffect(() => {
-    onMessage(messagingInstance, async remoteMessage => {
+    const unsubscribe = onMessage(messagingInstance, async remoteMessage => {
       const data = remoteMessage.data;
       console.log('🔥 FCM MESSAGE RECEIVED 👉', remoteMessage);
 
       if (data?.type === 'incoming_call') {
-        const resolvedToken = data.token ?? data.rtcToken; // ✅ Same fix
+        const resolvedToken = data.token ?? data.rtcToken;
 
+        // ✅ Use ref — not stale callState
+        const currentStatus = callStateRef.current.status;
+        const isInCall =
+          currentStatus === CALL_STATUS.ACCEPTED ||
+          currentStatus === CALL_STATUS.CONNECTED;
+
+        console.log('📞 Current call status:', currentStatus, '| isInCall:', isInCall);
+
+        if (isInCall) {
+          console.log('📞 Call waiting triggered');
+          setWaitingCall({
+            channelName: data.channelName,
+            callerName: data.callerName,
+            callerAvatar: data.callerPic,
+            callerId: Number(data.callerId),
+            receiverId: Number(data.receiverId),
+            callType: data.callType,
+            token: resolvedToken,
+          });
+          return; // ✅ Don't touch callState
+        }
+
+        // Normal incoming call
         setCallState({
           status: CALL_STATUS.INCOMING,
           type: data.callType,
           channel: data.channelName,
-          token: resolvedToken,      // ✅ Was data.token before
+          token: resolvedToken,
           localUid: Number(data.receiverId),
           remoteUid: Number(data.callerId),
           remoteName: data.callerName,
@@ -232,13 +260,14 @@ const MainApp = () => {
         });
       }
 
-
       if (data?.type === 'call_end') resetCall();
       if (data?.status === 'cancelled') { Alert.alert('Call cancelled'); resetCall(); }
       if (data?.status === 'rejected') { Alert.alert('Call rejected'); resetCall(); }
       if (data?.status === 'missed') { Alert.alert('Missed call'); resetCall(); }
     });
-  }, [setCallState, resetCall, localUser]);
+
+    return unsubscribe;
+  }, [setCallState, resetCall, localUser, setWaitingCall]); // ✅ removed callState.status dependency
 
   useEffect(() => {
     return notifee.onForegroundEvent(({ type, detail }) => {
@@ -275,6 +304,7 @@ const MainApp = () => {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+      <CallWaitingBanner />
       <IncomingCallModal />
       <NetworkBanner />
       <Appnavigator />
