@@ -76,11 +76,7 @@ export default function Forgetpass() {
         response = await PublicAPI.post(
           `/user/forgot-password?email=${encodeURIComponent(primaryEmail)}&secondaryMail=${encodeURIComponent(secondaryEmail)}`,
           {},
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
+        
         );
       }
       console.log('Success:', response.data);

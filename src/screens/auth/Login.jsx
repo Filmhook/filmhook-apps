@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import messaging from '@react-native-firebase/messaging';
 import { useNavigation } from '@react-navigation/native';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -28,11 +28,28 @@ export default function Login() {
   const [passwordError, setPasswordError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
+  const emailRef = useRef(null);
   const navigation = useNavigation();
 
-  const handle_forgotpass = async () => {
-    navigation.navigate('Forgetpass');
+  const handle_forgotpass = () => {
+    const emailRegex = /\S+@\S+\.\S+/;
+
+    if (!email || !email.trim()) {
+      setEmailError('Please enter email to reset password');
+      emailRef.current?.focus();
+      return;
+    }
+
+    if (!emailRegex.test(email)) {
+      setEmailError('Please enter a valid email');
+      return;
+    }
+
+    setEmailError('');
+
+    navigation.navigate('Forgotpasswordscreen', {
+      email: email.trim(),
+    });
   };
   const toggleShowPassword = () => {
     setShowPassword(!showPassword);
@@ -168,6 +185,7 @@ export default function Login() {
         {/* Email */}
         <View style={styles.inputGroup}>
           <TextInput
+            ref={emailRef}
             mode="outlined"
             label="Email Address"
             value={email}
@@ -178,8 +196,8 @@ export default function Login() {
             outlineStyle={styles.inputOutline}
             activeOutlineColor="#00A2E8"
           />
-          {emailError && <Text style={styles.errorText}>{emailError}</Text>}
         </View>
+        {emailError && <Text style={styles.errorText}>{emailError}</Text>}
 
         <View style={styles.inputGroup}>
           <View style={styles.passwordBox}>
@@ -200,9 +218,8 @@ export default function Login() {
               />
             </TouchableOpacity>
           </View>
-          {passwordError && <Text style={styles.errorText}>{passwordError}</Text>}
         </View>
-
+        {passwordError && <Text style={styles.errorText}>{passwordError}</Text>}
         {/* Register / Forgot Password */}
         <View style={styles.linkRow}>
           <TouchableOpacity onPress={() => navigation.navigate('SignUpRoot', {

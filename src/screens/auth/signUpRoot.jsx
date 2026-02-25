@@ -24,7 +24,7 @@ import Subscription from './Subscription';
 import Terms_Conditions_Industry from './Term_Condition_Industry';
 import Terms_Conditions from './TermsAndConditions';
 import VideoVerificationPage from './VideoVerification';
-
+import Forgotpasswordscreen from "./Forgotpasswordscreen"
 
 const Stack = createNativeStackNavigator();
 
@@ -98,6 +98,8 @@ export default function SignUpRoot() {
         component={ReportMailSignIn}
         name=" ReportMailSignIn"
         options={{ headerShown: false }}
+      />
+      <Stack.Screen component={Forgotpasswordscreen} name='Forgotpasswordscreen'options={{ headerShown: false }}
       />
     </Stack.Navigator>
   );
