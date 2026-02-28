@@ -1,12 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { useCallback, useEffect, useState } from 'react';
+import axios from 'axios';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet } from 'react-native';
+import Geolocation from 'react-native-geolocation-service';
 import Seperator from '../../../src/components/Seperator.jsx';
 import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants.js';
 import { HomescreenServices } from '../../../src/hooks/services.js';
 import { getUserId } from '../../../src/utils/utils.js';
+import privateAPI from '../../api/privateAPI.js';
 import { Text, View } from '../../components/themed';
 import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation.jsx';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
@@ -18,13 +21,109 @@ import Stories from './Stories.jsx';
 export default function Postfeedcontainor() {
   const navigation = useNavigation();
   const { userPost, setUserPost, isUploading, setIsUploading } = usePostStore();
-
   const [pageNo, setPageNo] = useState(1);
   const [loading, setLoading] = useState(true);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(null);
+  const watchId = useRef(null);
+  const lastLocationRef = useRef(null);
+  useEffect(() => {
+    const initLocation = async () => {
+      try {
+        const userId = await getUserId();
+
+        const res = await privateAPI.get(
+          `/user/nearby?pageNo=0&pageSize=20&userId=${userId}`
+        );
+
+        const users = res.data;
+
+        if (
+          users &&
+          users.length > 0 &&
+          users[0].latitude &&
+          users[0].longitude &&
+          users[0].visbility
+        ) {
+          watchId.current = Geolocation.watchPosition(
+            position => {
+              const { latitude, longitude } = position.coords;
+
+              if (!lastLocationRef.current) {
+                lastLocationRef.current = { latitude, longitude };
+                saveLocationToBackend(latitude, longitude);
+                return;
+              }
+
+              const distance = getDistance(
+                lastLocationRef.current.latitude,
+                lastLocationRef.current.longitude,
+                latitude,
+                longitude
+              );
+
+              if (distance > 100) {
+                lastLocationRef.current = { latitude, longitude };
+                saveLocationToBackend(latitude, longitude);
+              }
+            },
+            error => console.log("Location error:", error),
+            {
+              enableHighAccuracy: true,
+              distanceFilter: 50,
+            }
+          );
+        }
+      } catch (error) {
+        console.log("Nearby API error:", error);
+      }
+    };
+
+    initLocation();
+
+    return () => {
+      if (watchId.current !== null) {
+        Geolocation.clearWatch(watchId.current);
+      }
+    };
+  }, []);
+
+  const saveLocationToBackend = async (latitude, longitude) => {
+    try {
+      const userId = await getUserId();
+
+      const payload = {
+        userId,
+        latitude: latitude.toString(),
+        longitude: longitude.toString(),
+        visibility: "FOLLOWERS_ONLY"
+      };
+
+      await privateAPI.post('/user/saveLocation', payload);
+
+      console.log("Location saved successfully");
+    } catch (error) {
+      console.log("Save location error:", error);
+    }
+  };
+  const getDistance = (lat1, lon1, lat2, lon2) => {
+    const R = 6371e3;
+    const φ1 = lat1 * Math.PI / 180;
+    const φ2 = lat2 * Math.PI / 180;
+    const Δφ = (lat2 - lat1) * Math.PI / 180;
+    const Δλ = (lon2 - lon1) * Math.PI / 180;
+
+    const a =
+      Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+      Math.cos(φ1) * Math.cos(φ2) *
+      Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    return R * c;
+  };
 
   const handlePostDeleted = useCallback((deletedPostId) => {
     setUserPost(prevPosts => prevPosts.filter(post => post.id !== deletedPostId));
@@ -138,7 +237,6 @@ export default function Postfeedcontainor() {
     return <ActivityIndicator size="large" color="#0000ff" style={styles.container} />;
   }
 
-  // Error state
   if (error) {
     return (
       <View style={styles.errorContainer}>

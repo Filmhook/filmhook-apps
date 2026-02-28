@@ -1,7 +1,7 @@
 export const Images = {
-  see_morelight: require('./../assets/see_morelight.png'),
-  likedlight: require('./../assets/likedlight.png'),
-  likelight: require('./../assets/likelight.png'),
+  see_morelight: require('./../assets/Fh_More_Icon.png'),
+  likedlight: require('./../assets/Fh_Liked_Icon.png'),
+  likelight: require('./../assets/Fh_Like_Icon.png'),
   star: require('./../assets/star.png'),
   location: require('./../assets/location.png'),
   pin: require('./../assets/pin.png'),
@@ -57,7 +57,7 @@ export const Images = {
   skin_tone_iconNew: require('./../assets/skin_tone_iconNew.png'),
   Hair_ColourNew: require('./../assets/Hair_ColourNew.png'),
   BMI_IconNew: require('./../assets/BMI_IconNew.png'),
-  see_more: require('./../assets/see_more.png'),
+  see_more: require('./../assets/Fh_More_Icon.png'),
   hireNew: require('./../assets/hireNew.png'),
   removeNew: require('./../assets/removeNew.png'),
   pinNew: require('./../assets/pinNew.png'),
@@ -109,7 +109,7 @@ export const Images = {
   stop: require('./../assets/stop.png'),
   delete: require('./../assets/delete.png'),
   record: require('./../assets/record.png'),
-  postlight: require('./../assets/postlight.png'),
+  postlight: require('./../assets/Fh_Postnew_Icon.png'),
   photos3d: require('./../assets/photos3d.png'),
   tag: require('./../assets/tag.png'),
   mic_iconNew: require('./../assets/mic_iconNew.png'),
@@ -152,6 +152,7 @@ export const Images = {
   handshake: require('./../assets/handshake.png'),
   loginvideoanimation: require('./../assets/loginvideoanimation.mp4'),
   nearToMe: require('./../assets/Fh_NeartoMe_Icon_2026.png'),
-  privacySecurity: require('./../assets/Fh_LocationPrivacy_Icon_2026.png'),
-  nearToMeTwo: require('./../assets/Fh_NeartoMe_Icon_2026 (6).png')
+  privacySecurity: require('./../assets/Fh_LocationLock_Icon.png'),
+  nearToMeTwo: require('./../assets/Fh_Near_To_Me_Icon.png'),
+  MapTarget: require('./../assets/Fh_MapTarget_Icon.png'),
 };
