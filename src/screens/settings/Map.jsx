@@ -181,7 +181,7 @@ const Map = () => {
   const [savingLocation, setSavingLocation] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('All');
   const [hasSavedVisibility, setHasSavedVisibility] = useState(false);
-  const [backendvisibility,setbackendvisibility] = useState('')
+  const [backendvisibility, setbackendvisibility] = useState('')
   const visibilityMap = {
     'Everyone': 'EVERYONE',
     'Public User Only': 'PUBLIC_USER_ONLY',
@@ -608,47 +608,50 @@ const Map = () => {
                 />
               </TouchableOpacity>
 
-              <Switch
-                value={isEnabled}
-                onValueChange={async (value) => {
-                  setIsEnabled(value);
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text style={{ marginRight: 8, fontWeight: '600' }}>
+                  {isEnabled ? 'ON' : 'OFF'}
+                </Text>
 
-                  if (value) {
-                    setPanelMode('visibility');
-                    setIsChecked(false);
-                    setIsPanelOpen(true);
+                <Switch
+                  value={isEnabled}
+                  onValueChange={async (value) => {
+                    setIsEnabled(value);
 
-                    Animated.spring(panelHeight, {
-                      toValue: PANEL_EXPANDED_HEIGHT,
-                      useNativeDriver: false,
-                    }).start();
+                    if (value) {
+                      setPanelMode('visibility');
+                      setIsChecked(false);
+                      setIsPanelOpen(true);
 
-                  } else {
-                    try {
-                      setSavingLocation(true);
+                      Animated.spring(panelHeight, {
+                        toValue: PANEL_EXPANDED_HEIGHT,
+                        useNativeDriver: false,
+                      }).start();
 
-                      await saveLocation("DISABLED");
+                    } else {
+                      try {
+                        setSavingLocation(true);
+                        await saveLocation("DISABLED");
+                        setHasSavedVisibility(false);
+                      } catch (e) {
+                        console.log("Disable error:", e);
+                      } finally {
+                        setSavingLocation(false);
+                      }
 
-                      setHasSavedVisibility(false);
+                      setPanelMode('users');
+                      setIsPanelOpen(false);
 
-                    } catch (e) {
-                      console.log("Disable error:", e);
-                    } finally {
-                      setSavingLocation(false);
+                      Animated.spring(panelHeight, {
+                        toValue: PANEL_COLLAPSED_HEIGHT,
+                        useNativeDriver: false,
+                      }).start();
                     }
-
-                    setPanelMode('users');
-                    setIsPanelOpen(false);
-
-                    Animated.spring(panelHeight, {
-                      toValue: PANEL_COLLAPSED_HEIGHT,
-                      useNativeDriver: false,
-                    }).start();
-                  }
-                }}
-                trackColor={{ false: '#ccc', true: '#07a4f5' }}
-                thumbColor={isEnabled ? '#fff' : '#f4f3f4'}
-              />
+                  }}
+                  trackColor={{ false: '#ccc', true: '#07a4f5' }}
+                  thumbColor={isEnabled ? '#fff' : '#f4f3f4'}
+                />
+              </View>
             </View>
           </View>
           <View style={styles.searchContainer}>
@@ -965,7 +968,7 @@ export default Map;
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  containertop: { padding: 10,},
+  containertop: { padding: 10, },
   loaderContainer: {
     position: 'absolute',
     top: 0,
@@ -1012,7 +1015,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     justifyContent: "flex-end",
     borderRadius: 20,
-    padding: 6,
+    padding: 2,
   },
   locationText: { marginLeft: 4 },
   searchContainer: {
