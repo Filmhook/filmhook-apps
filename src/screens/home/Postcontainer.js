@@ -8,13 +8,13 @@ import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    FlatList,
-    Modal,
-    Platform,
-    StyleSheet,
-    ToastAndroid
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Modal,
+  Platform,
+  StyleSheet,
+  ToastAndroid
 } from 'react-native';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import RNFS from 'react-native-fs';
@@ -22,9 +22,9 @@ import GetLocation from 'react-native-get-location';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { PERMISSIONS, request } from 'react-native-permissions';
 import {
-    responsiveFontSize,
-    responsiveHeight,
-    responsiveWidth,
+  responsiveFontSize,
+  responsiveHeight,
+  responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
@@ -769,13 +769,23 @@ const Postcontainer = ({ route }) => {
             style={styles.iconWrapper}
             onPress={() => handlePickImage('camera')}
           >
-            <Entypo name='camera' size={30} color="#00A2E8" />
+            <FastImage
+            source={Images.cameralight}
+            style={{ width: 35, height: 35,
+                }}
+            resizeMode='contain'
+            />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.iconWrapper}
             onPress={() => handlePickImage("gallery")}
           >
-            <FontAwesome name="photo" color="#00A2E8" size={30} />
+            <FastImage
+            source={Images.gallery}
+            style={{ width: 35, height: 35,
+                }}
+            resizeMode='contain'
+            />
           </TouchableOpacity>
 
             <TouchableOpacity
@@ -801,7 +811,12 @@ const Postcontainer = ({ route }) => {
               })
             }
           >
-            <FontAwesome name="tag" color="#00A2E8" size={30} />
+            <FastImage
+            source={Images.tag}
+            style={{ width: 37, height: 37,
+                }}
+            resizeMode='contain'
+            />
 
           </TouchableOpacity>
 
@@ -810,7 +825,18 @@ const Postcontainer = ({ route }) => {
               style={styles.dropdownButton}
               onPress={() => setIsVisibilityDropdownOpen(!isVisibilityDropdownOpen)}>
               <View style={styles.dropdownButtonIcon}>
-                <Entypo name={postVisibility === "Private" ? "lock" : "globe"} size={20} color="#00a2e8" />
+             <FastImage
+  source={
+    postVisibility === "Private"
+      ? Images.lock
+      : Images.worldlight
+  }
+  style={{
+    width: 33,
+    height: 33,
+    resizeMode: 'contain'
+  }}
+/>
 
                 <FontAwesome name={isVisibilityDropdownOpen ? "chevron-up" : "chevron-down"} size={12} color="#00A2E8" />
               </View>
@@ -823,7 +849,12 @@ const Postcontainer = ({ route }) => {
                     setPostVisibility('Public');
                     setIsVisibilityDropdownOpen(false);
                   }}>
-                  <Entypo name="globe" size={20} color="#00a2e8" />
+                   <FastImage
+            source={Images.worldlight}
+            style={{ width: 30, height: 30,
+                }}
+            resizeMode='contain'
+            />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.dropdownItem}
@@ -831,7 +862,12 @@ const Postcontainer = ({ route }) => {
                     setPostVisibility('Private');
                     setIsVisibilityDropdownOpen(false);
                   }}>
-                  <Entypo name="lock" size={20} color="#00a2e8" />
+                   <FastImage
+            source={Images.lock}
+            style={{ width: 33, height: 33,
+                }}
+            resizeMode='contain'
+            />
                 </TouchableOpacity>
               </View>
             )}
@@ -1023,7 +1059,6 @@ const styles = StyleSheet.create({
     width: 60,
   },
   dropdownButton: {
-    borderWidth: 1,
     borderColor: '#ddd',
     justifyContent: "center"
   },

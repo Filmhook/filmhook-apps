@@ -842,23 +842,26 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     handleLikePress(item.id, item.likeId, newReaction);
   };
 
-  const getLikeIcon = () => {
-    const isLiked = selectedReaction === 'like';
+ const getLikeIcon = () => {
+  const isLiked = selectedReaction === 'like';
 
-    return (
-      <FontAwesome
-        name={isLiked ? "thumbs-up" : "thumbs-o-up"}
-        size={30}
-        color="#00a2e8"
-      />
-    );
-  };
+  return (
+    <Image
+      source={isLiked ? Images.likedlight : Images.likelight} 
+      style={{
+        width: 35,
+        height: 35,
+        resizeMode: 'contain'
+      }}
+    />
+  );
+};
 
   const getLikeTextColor = () => {
-    if (selectedReaction && selectedReaction !== "like") {
+    if (selectedReaction && selectedReaction !== "Like") {
       return "#007BFF";
     }
-    if (selectedReaction === "like" || likeStatus) {
+    if (selectedReaction === "Liked" || likeStatus) {
       return "#007BFF";
     }
     return theme.color;
@@ -893,7 +896,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     const match = url.match(regExp);
     return match && match[2].length === 11 ? match[2] : null;
   };
-
+  const isPrivate = privateOrPublic; // rename for clarity
   return (
     <>
       <View>
@@ -949,19 +952,25 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 </Text>
               )}
               <View style={styles.privacyIconContainer}>
-                <Entypo
-                  name={privateOrPublic ? "lock" : "globe"}
-                  size={20}
-                  color="#00a2e8"
+                <Image
+                  source={
+                    isPrivate
+                      ? Images.lock
+                      : Images.worldlight
+                  }
+                  style={{ width: 25, height: 25,
+                }}
+                resizeMode='cover'
                 />
               </View>
               <TouchableOpacity style={styles.followersContainer} onPress={() => navigation.navigate('FollowersList', { userId: item.userId })}>
                 <Text style={styles.elapsedtime}>{item.followersCount}</Text>
-                <FontAwesome
-                  name="users"
-                  size={20}
-                  color="#00a2e8"
-                />
+            <FastImage
+            source={Images.followerslight}
+            style={{ width: 29, height: 29,
+                }}
+            resizeMode='contain'
+            />
               </TouchableOpacity>
               <PostActions
                 visible={visible}
@@ -1131,10 +1140,12 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
               <Text style={styles.postFooterButtonTitle}>{commentCount} {t(`Comment${commentCount !== 0 || 1 ? "" : "s"}`)} </Text>
               <View>
                 <TouchableOpacity onPress={() => onCommentPress(item.id)} style={styles.buttonContent} >
-                  <FontAwesome
-                    name="comment"
-                    size={30}
-                    color="#00a2e8"
+                  <FastImage
+                  source={Images.messagelight}
+                  style={{
+        width: 35,
+        height: 35,}}
+                  resizeMode='contain'
                   />
                 </TouchableOpacity>
               </View>
@@ -1146,10 +1157,12 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   onPress={() => handleShareOption(item)}
                   style={styles.buttonContent}
                 >
-                  <Feather
-                    name="share"
-                    size={30}
-                    color="#00a2e8"
+                   <FastImage
+                  source={Images.sharelight}
+                  style={{
+        width: 35,
+        height: 35,}}
+                  resizeMode='contain'
                   />
                 </TouchableOpacity>
               </View>
@@ -1296,7 +1309,7 @@ const styles = StyleSheet.create({
     left: responsiveWidth(2),
     marginTop: responsiveWidth(2),
   },
-  pinStatusContainer: { width: 30, height: 30 },
+  pinStatusContainer: { width: 25, height: 25 },
   userProfilePic: { width: "100%", height: "100%", borderRadius: 12 },
   password_eye: { width: 20, height: 20, tintColor: "white" },
   eyeViewContainer: {
