@@ -14,13 +14,11 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
     const { backgroundColor, color, borderColor } = useContext(ThemeContext);
     const { filePath } = useProfilePicture();
     const animationRefs = useRef([]);
-
     const handleTabPress = useCallback(
         async (route, index) => {
             const tabInfo = tabConfig[index];
             const isProfileTab = tabInfo?.isProfile;
 
-            // If this is the profile tab, navigate with params
             if (isProfileTab) {
                 const userId = await getUserId();
                 navigation.navigate('ProfileRoot', { userId });
@@ -88,7 +86,7 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
                         style={[
                             styles.tabIconContainer,
                             isFocused && {
-                                backgroundColor: backgroundColor === '#FFFFFF' ? 'gray' : 'white',
+                                backgroundColor: backgroundColor === 'red' ? 'gray' : 'white',
                                 borderRadius: 10,
                             },
                         ]}

@@ -1,13 +1,10 @@
-// ==================== Tabbar.jsx ====================
+
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Provider as PaperProvider } from 'react-native-paper';
-
 import CustomTabBar from './CustomTabbar';
 import TopBar from './Topbar';
-
-// Screens
 import { Images } from '../constants/assetsImports';
 import SearchRoot from '../screens/allSearch/SearchRoot';
 import AuditionRoot from '../screens/auditions/AuditionRoot';
@@ -17,7 +14,6 @@ import ProfileRoot from '../screens/profile/ProfileRoot';
 
 const Tab = createBottomTabNavigator();
 
-// Tab configuration - easy to maintain and extend
 const TAB_CONFIG = [
   {
     name: 'Home',
