@@ -8,59 +8,57 @@ import CustomTabBar from './CustomTabbar';
 import TopBar from './Topbar';
 
 // Screens
-import { Images } from '../constants/assetsImports';
 import SearchRoot from '../screens/allSearch/SearchRoot';
 import AuditionRoot from '../screens/auditions/AuditionRoot';
 import ChatuserRoot from '../screens/chat/ChatUserRoot';
 import HomeRoot from '../screens/home/HomeRoot';
 import ProfileRoot from '../screens/profile/ProfileRoot';
 
+
 const Tab = createBottomTabNavigator();
 
-// Tab configuration - easy to maintain and extend
+// ✅ DO NOT use theme here
 const TAB_CONFIG = [
   {
     name: 'Home',
     component: HomeRoot,
-    icon: Images.home3dlight,
-    showLabel: false
+    iconKey: 'homeicon',
   },
   {
     name: 'Chat',
     component: ChatuserRoot,
-    icon: Images.chaticonlight,
-    showLabel: false
+    iconKey: 'chaticon',
   },
   {
     name: 'Search',
     component: SearchRoot,
-    icon: Images.Allsearch3dlight,
-    showLabel: false
+    iconKey: 'searchicon',
   },
   {
     name: 'Audition',
     component: AuditionRoot,
-    icon: Images.Audition3dlight,
-    showLabel: false
+    iconKey: 'auditionicon',
   },
   {
     name: 'ProfileRoot',
     component: ProfileRoot,
-    icon: Images.profile3d,
-    showLabel: false,
-    isProfile: true
+    iconKey: 'profileicon',
+    isProfile: true,
   },
 ];
-
-const renderTabBar = (props) => <CustomTabBar {...props} tabConfig={TAB_CONFIG} />;
 
 function BottomBar() {
 
   return (
     <Tab.Navigator
       initialRouteName="Home"
-      tabBar={renderTabBar}
-      backBehavior='order'
+      tabBar={(props) => (
+        <CustomTabBar
+          {...props}
+          tabConfig={TAB_CONFIG}
+        />
+      )}
+      backBehavior="order"
       screenOptions={{
         headerShown: false,
         tabBarHideOnKeyboard: true,
@@ -71,7 +69,6 @@ function BottomBar() {
           key={tab.name}
           name={tab.name}
           component={tab.component}
-          options={{ tabBarLabel: tab.showLabel ? tab.name : '' }}
         />
       ))}
     </Tab.Navigator>
@@ -79,7 +76,6 @@ function BottomBar() {
 }
 
 export default function Tabbar() {
-
   return (
     <PaperProvider>
       <View style={styles.container}>
@@ -93,6 +89,5 @@ export default function Tabbar() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "white"
   },
 });

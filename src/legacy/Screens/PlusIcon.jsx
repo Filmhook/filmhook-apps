@@ -28,8 +28,8 @@ const PlusIcon = () => {
       { id: "near", title: "Near to Me", icon: Images.pin_location_icon },
       { id: "settings", title: "Settings", icon: Images.setting_new },
       { id: "help", title: "Help & Support", icon: Images.handshake },
-      { id: "terms", title: "Terms of Policies", icon: Images.LivingPlaceNew },
-      { id: "logout", title: "Logout", icon: Images.pin },
+      { id: "terms", title: "Terms of Policies", icon: Images.Termsofpolicy },
+      { id: "logout", title: "Logout", icon: Images.logouticon },
     ],
     []
   );
@@ -70,7 +70,9 @@ const PlusIcon = () => {
         style={styles.iconWrapper}
         onPress={() => setModalVisible(true)}
       >
-        <Feather name="plus" size={30} color="#3f48cc" />
+        {/* <Feather name="plus" size={30} color="#3f48cc" /> */}
+                              <Image style={styles.menuIcon} source={Images.Fh_Menu_Icon} />
+
       </TouchableOpacity>
 
       {/* Modal Sidebar */}
@@ -148,7 +150,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   mainContainer: {
     alignContent: 'center',
@@ -164,7 +166,6 @@ const styles = StyleSheet.create({
     height: responsiveWidth(9),
     borderRadius: responsiveWidth(9),
     elevation: 10,
-    backgroundColor: "white",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -205,11 +206,11 @@ const styles = StyleSheet.create({
   },
 
   menuIcon: {
-    width: 32,
-    height: 32,
+    width: 40,
+    height: 40,
     borderRadius: 8,
-    resizeMode: "contain",
-    marginRight: 14,
+    resizeMode: "center",
+    marginRight: 3,
   },
 
   menuText: {

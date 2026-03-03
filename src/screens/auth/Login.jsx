@@ -7,11 +7,10 @@ import {
   Alert,
   Image,
   StyleSheet,
-  ToastAndroid
+  ToastAndroid, TextInput
 } from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import { NetworkInfo } from 'react-native-network-info';
-import { TextInput } from 'react-native-paper';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -185,31 +184,27 @@ export default function Login() {
         {/* Email */}
         <View style={styles.inputGroup}>
           <TextInput
-            mode="outlined"
-            label="Email Address"
-            value={email}
-            onChangeText={handleEmailChange}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            style={[styles.input, emailError && styles.errorInput]}
-            outlineStyle={styles.inputOutline}
-            activeOutlineColor="#00A2E8"
-          />
+  placeholder="Email Address"
+  placeholderTextColor="#999"
+  value={email}
+  onChangeText={handleEmailChange}
+  keyboardType="email-address"
+  autoCapitalize="none"
+  style={[styles.input, emailError && styles.errorInput]}
+/>
           {emailError && <Text style={styles.errorText}>{emailError}</Text>}
         </View>
 
         <View style={styles.inputGroup}>
           <View style={styles.passwordBox}>
             <TextInput
-              mode="outlined"
-              label="Password"
-              value={password}
-              onChangeText={handlePasswordChange}
-              secureTextEntry={!showPassword}
-              style={[styles.input, passwordError && styles.errorInput]}
-              outlineStyle={styles.inputOutline}
-              activeOutlineColor="#00A2E8"
-            />
+  placeholder="Password"
+  placeholderTextColor="#999"
+  value={password}
+  onChangeText={handlePasswordChange}
+  secureTextEntry={!showPassword}
+  style={[styles.input, passwordError && styles.errorInput]}
+/>
             <TouchableOpacity onPress={toggleShowPassword} style={styles.eyeIcon}>
               <Image
                 source={showPassword ? Images.password_eye : Images.eye}
@@ -284,19 +279,18 @@ const styles = StyleSheet.create({
     width: '100%',
   },
 
-  input: {
-    height: responsiveHeight(5),
+ input: {
+    height: responsiveHeight(6),
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    paddingHorizontal: responsiveWidth(3),
     fontSize: responsiveFontSize(2),
-    fontFamily: 'Quicksand-Medium',
-    backgroundColor: 'white',
+    color: '#000',
+    backgroundColor: '#fff',
   },
 
-  inputOutline: {
-    borderRadius: 10,
-    borderColor: 'transparent',
-
-  },
-  errorInput: {
+   errorInput: {
     borderColor: 'red',
   },
   eyeIcon: {

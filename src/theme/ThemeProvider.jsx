@@ -23,7 +23,12 @@ const ThemeProvider = ({ children }) => {
       chat_bg: Images.chat_bglight,
       placeholderColor: '#8e8e93',
       inputBackgroundColor: '#fafafa',
-      placeholderTextColor: "rgb(63, 63, 63)"
+      placeholderTextColor: "rgb(63, 63, 63)",
+      homeicon: Images.home3dlight,
+      chaticon: Images.chaticonlight,
+      searchicon: Images.Allsearch3dlight,
+      auditionicon: Images.Audition3dlight,
+      profileicon: Images.profile3dlight,
     },
     dark: {
       backgroundColor: '#262729',
@@ -36,7 +41,13 @@ const ThemeProvider = ({ children }) => {
       borderBottomColor: "#000000",
       chat_bg: Images.chat_bgdark,
       placeholderColor: '#ffffff',
-      inputBackgroundColor: '#494949',
+      inputBackgroundColor: '#494949', 
+      // ICONS
+      homeicon: Images.home3ddark,
+      chaticon: Images.chaticondark,
+      searchicon: Images.Allsearch3ddark,
+      auditionicon: Images.Audition3ddark,
+      profileicon: Images.profile3ddark,
     },
   };
 
