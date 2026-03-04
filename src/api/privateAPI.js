@@ -11,7 +11,7 @@ privateAPI.interceptors.request.use(async config => {
   const jwt = await AsyncStorage.getItem('jwt');
 
   if (!jwt) {
-    console.log('No JWT → skipping request');
+    // console.log('No JWT → skipping request');
     return config;
   }
 

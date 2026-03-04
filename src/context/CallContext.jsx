@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { CALL_STATUS } from '../call/CallState';
 
@@ -17,20 +17,37 @@ const initialCallState = {
   localName: null,
   localAvatar: null,
   isCaller: false,
+  isGroupCall: false,
+  groupCallId: null,
 };
 
 export const CallProvider = ({ children }) => {
   const [callState, setCallState] = useState(initialCallState);
+  const [waitingCall, setWaitingCallState] = useState(null);
 
-  // ✅ Call waiting state
-  const [waitingCall, setWaitingCall] = useState(null);
-  const clearWaitingCall = () => setWaitingCall(null);
+  const isSwitchingCallRef = useRef(false);
+  const waitingCallRef = useRef(null);  // ✅ for App.jsx CALL_MISSED channel check
 
-  // ✅ Update resetCall to also clear waitingCall
-  const resetCall = () => {
+  // ✅ Keep waitingCallRef in sync
+  useEffect(() => {
+    waitingCallRef.current = waitingCall;
+  }, [waitingCall]);
+
+  // ✅ Supports both object and functional updater
+  const setWaitingCall = useCallback((callOrUpdater) => {
+    if (typeof callOrUpdater === 'function') {
+      setWaitingCallState(prev => callOrUpdater(prev));
+    } else {
+      setWaitingCallState(callOrUpdater);
+    }
+  }, []);
+
+  const clearWaitingCall = useCallback(() => setWaitingCallState(null), []);
+
+  // ✅ resetCall does NOT clear waitingCall — handleAccept manages that manually
+  const resetCall = useCallback(() => {
     setCallState(initialCallState);
-    setWaitingCall(null); // ✅ clear waiting call too
-  };
+  }, []);
 
   const checkPendingAcceptedCall = async () => {
     try {
@@ -63,6 +80,7 @@ export const CallProvider = ({ children }) => {
         localName: null,
         localAvatar: null,
         isCaller: false,
+        isGroupCall: false,
       });
 
       return true;
@@ -86,9 +104,7 @@ export const CallProvider = ({ children }) => {
     pollForPendingCall();
 
     const subscription = AppState.addEventListener('change', state => {
-      if (state === 'active') {
-        pollForPendingCall();
-      }
+      if (state === 'active') pollForPendingCall();
     });
 
     return () => subscription.remove();
@@ -102,9 +118,11 @@ export const CallProvider = ({ children }) => {
         resetCall,
         checkPendingAcceptedCall,
         pollForPendingCall,
-        waitingCall,        // ✅ expose waitingCall
-        setWaitingCall,     // ✅ expose setter
-        clearWaitingCall,   // ✅ expose clear helper
+        waitingCall,
+        waitingCallRef,        // ✅ for CALL_MISSED channel match in App.jsx
+        setWaitingCall,
+        clearWaitingCall,
+        isSwitchingCallRef,    // ✅ for CALL_ENDED guard in App.jsx
       }}
     >
       {children}

@@ -1,44 +1,56 @@
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import Geolocation from '@react-native-community/geolocation'; // 👈 ADD THIS
 import Ionicons from '@react-native-vector-icons/ionicons';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   Dimensions,
   FlatList,
   Image,
+  Linking,
   Modal,
   PermissionsAndroid,
   Platform,
   Pressable,
   StyleSheet,
   ToastAndroid,
-  View,
+  View
 } from 'react-native';
 import RNFS from 'react-native-fs';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { ThemeContext } from '../theme/ThemeProvider';
+import { getCurrentAddress } from '../utils/utils';
 import { Text } from './themed';
 
 const { width } = Dimensions.get('window');
 const THUMBNAIL_SIZE = (width - 40) / 3;
 
-const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
+// Configure to use Android fused location provider (faster, more reliable)
+Geolocation.setRNConfiguration({
+  skipPermissionRequests: false,
+  authorizationLevel: 'whenInUse',       // iOS only
+  locationProvider: 'android',            // ← key fix: uses FusedLocationProvider on Android
+});
+
+const StoryUploadCamera = ({
+  visible,
+  onClose,
+  onMediaSelected,
+  headerTitle,
+  showLocationOption = false, // 👈 NEW PROP — false by default
+  onLocationSelected,         // 👈 NEW PROP — callback({ latitude, longitude, address })
+}) => {
   const [recentPhotos, setRecentPhotos] = useState([]);
   const [isLoadingGallery, setIsLoadingGallery] = useState(true);
   const [showCameraOptions, setShowCameraOptions] = useState(false);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [hasMorePhotos, setHasMorePhotos] = useState(true);
-  const [endCursor, setEndCursor] = useState(null);
-  const onEndReachedCalledDuringMomentum = useRef(true); // Add this ref
-  // Add refs to track current state
-  const isLoadingMoreRef = useRef(false);
-  const hasMorePhotosRef = useRef(true);
-  const endCursorRef = useRef(null);
+  const [isFetchingLocation, setIsFetchingLocation] = useState(false); // 👈 NEW STATE
   const theme = useContext(ThemeContext);
 
-  // Request Android gallery permissions
+
+  // ─── Permissions ────────────────────────────────────────────────────────────
+
   const hasAndroidGalleryPermission = async () => {
     if (Platform.OS !== 'android') return true;
 
@@ -81,24 +93,45 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
     return await getRequestPermissionPromise();
   };
 
-  // Add this function after hasAndroidGalleryPermission
   const hasCameraPermission = async () => {
     if (Platform.OS !== 'android') return true;
 
     const hasPermission = await PermissionsAndroid.check(
       PermissionsAndroid.PERMISSIONS.CAMERA
     );
-
     if (hasPermission) return true;
 
     const status = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.CAMERA
     );
-
     return status === PermissionsAndroid.RESULTS.GRANTED;
   };
 
-  // Update openCameraPhoto function
+  // 👇 NEW — Location permission helper
+  const hasLocationPermission = async () => {
+    if (Platform.OS !== 'android') return true;
+
+    const hasPermission = await PermissionsAndroid.check(
+      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
+    );
+    if (hasPermission) return true;
+
+    const status = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+      {
+        title: 'Location Permission',
+        message: 'This app needs access to your location.',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
+      }
+    );
+    return status === PermissionsAndroid.RESULTS.GRANTED;
+  };
+
+
+  // ─── Camera ─────────────────────────────────────────────────────────────────
+
   const openCameraPhoto = async () => {
     setShowCameraOptions(false);
 
@@ -113,10 +146,7 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
         mediaType: 'photo',
         cropping: false,
       });
-
-      if (image) {
-        await processAndSendMedia(image);
-      }
+      if (image) await processAndSendMedia(image);
     } catch (error) {
       if (!error.message?.includes('cancelled')) {
         console.error('Camera error:', error);
@@ -125,19 +155,105 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
     }
   };
 
-  const loadRecentPhotos = useCallback(async (loadMore = false) => {
-    // Prevent duplicate calls when already loading
-    if (loadMore && (isLoadingMoreRef.current || !hasMorePhotosRef.current)) {
+  const openCameraVideo = async () => {
+    setShowCameraOptions(false);
+
+    const hasCameraAccess = await hasCameraPermission();
+    if (!hasCameraAccess) {
+      Alert.alert('Permission Required', 'Camera permission is required to record videos');
       return;
     }
 
     try {
-      if (loadMore) {
-        setIsLoadingMore(true);
-        isLoadingMoreRef.current = true;
-      } else {
-        setIsLoadingGallery(true);
+      const video = await ImageCropPicker.openCamera({ mediaType: 'video' });
+      if (video) {
+        if (video.duration && video.duration > 20000) {
+          Alert.alert(
+            'Video Too Long',
+            `This video is ${Math.round(video.duration / 1000)} seconds long. Stories must be 20 seconds or less.`,
+            [{ text: 'OK' }]
+          );
+          return;
+        }
+        await processAndSendMedia(video);
       }
+    } catch (error) {
+      if (!error.message?.includes('cancelled')) {
+        console.error('Video camera error:', error);
+        Alert.alert('Error', 'Failed to record video');
+      }
+    }
+  };
+
+
+  // ─── Location ────────────────────────────────────────────────────────────────
+
+  const handleSendLocation = async () => {
+    console.log('🟡 [1] handleSendLocation called');
+
+    const granted = await hasLocationPermission();
+    if (!granted) {
+      Alert.alert(
+        'Location Permission Required',
+        'Please enable location permission in app settings to share your location.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Open Settings', onPress: () => Linking.openSettings() },
+        ]
+      );
+      return;
+    }
+
+    setIsFetchingLocation(true);
+    let fired = false; // 👈 one-shot guard
+
+    try {
+      const address = await getCurrentAddress();
+      console.log('🟡 [2] address fetched:', address);
+
+      if (!address) {
+        Alert.alert('Location Unavailable', 'Could not fetch your current location.');
+        setIsFetchingLocation(false);
+        return;
+      }
+
+      Geolocation.getCurrentPosition(
+        (position) => {
+          console.log('🟡 [3] getCurrentPosition callback fired, fired flag:', fired);
+          if (fired) return; // 👈 ignore subsequent callbacks
+          fired = true;
+          const { latitude, longitude } = position.coords;
+          if (onLocationSelected) {
+            onLocationSelected({ latitude, longitude, address });
+          }
+          setIsFetchingLocation(false);
+        },
+        (error) => {
+          console.log('🔴 [3-ERR] getCurrentPosition error, fired flag:', fired, error);
+          if (fired) return; // 👈 ignore subsequent callbacks
+          fired = true;
+          console.log('Coords error:', error);
+          if (onLocationSelected) {
+            onLocationSelected({ latitude: null, longitude: null, address });
+          }
+          setIsFetchingLocation(false);
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+      );
+    } catch (error) {
+      console.log('🔴 [ERR] handleSendLocation catch:', error);
+      Alert.alert('Location Error', 'Failed to get your location. Please try again.');
+      setIsFetchingLocation(false);
+    }
+  };
+
+
+
+  // ─── Gallery ─────────────────────────────────────────────────────────────────
+
+  const loadRecentPhotos = useCallback(async () => {
+    try {
+      setIsLoadingGallery(true);
 
       const hasGalleryPermission = await hasAndroidGalleryPermission();
       if (!hasGalleryPermission) {
@@ -149,66 +265,28 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
         first: 50,
         assetType: 'All',
         include: ['filename', 'fileSize', 'imageSize', 'playableDuration'],
-        ...(loadMore && endCursorRef.current ? { after: endCursorRef.current } : {}),
       });
 
-      if (loadMore) {
-        setRecentPhotos(prev => [...prev, ...photos.edges]);
-      } else {
-        setRecentPhotos(photos.edges);
-      }
-
-      setEndCursor(photos.page_info.end_cursor);
-      endCursorRef.current = photos.page_info.end_cursor;
-
-      setHasMorePhotos(photos.page_info.has_next_page);
-      hasMorePhotosRef.current = photos.page_info.has_next_page;
+      setRecentPhotos(photos.edges);
     } catch (error) {
       console.error('Error loading photos:', error);
       ToastAndroid.show('Failed to load gallery', ToastAndroid.SHORT);
     } finally {
       setIsLoadingGallery(false);
-      setIsLoadingMore(false);
-      isLoadingMoreRef.current = false;
     }
   }, []);
 
-  // Add this function to handle reaching the end
-  const handleLoadMore = () => {
-    if (!onEndReachedCalledDuringMomentum.current && !isLoadingMoreRef.current && hasMorePhotosRef.current) {
-      loadRecentPhotos(true);
-      onEndReachedCalledDuringMomentum.current = true;
-    }
-  };
-
-
-  // Add this to reset the flag when scrolling begins
-  const handleMomentumScrollBegin = () => {
-    onEndReachedCalledDuringMomentum.current = false;
-  };
-
   useEffect(() => {
     if (visible) {
-      // Reset state when modal opens
-      setRecentPhotos([]);
-      setEndCursor(null);
-      setHasMorePhotos(true);
-      endCursorRef.current = null;
-      hasMorePhotosRef.current = true;
-      isLoadingMoreRef.current = false;
-      onEndReachedCalledDuringMomentum.current = true;
-
-      loadRecentPhotos(false);
+      loadRecentPhotos();
       setShowCameraOptions(false);
     }
   }, [visible, loadRecentPhotos]);
 
-  // Process and send media
   const processAndSendMedia = async (media) => {
     try {
       let finalUri = media.path || media.uri;
 
-      // If it's a content:// URI, copy it to temp directory
       if (finalUri.startsWith('content://')) {
         const extension = media.mime?.includes('video') ? 'mp4' : 'jpg';
         const fileName = `story_${Date.now()}.${extension}`;
@@ -234,44 +312,6 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
     }
   };
 
-
-
-  // Open camera for video
-  const openCameraVideo = async () => {
-    setShowCameraOptions(false);
-
-    const hasCameraAccess = await hasCameraPermission();
-    if (!hasCameraAccess) {
-      Alert.alert('Permission Required', 'Camera permission is required to record videos');
-      return;
-    }
-
-    try {
-      const video = await ImageCropPicker.openCamera({
-        mediaType: 'video',
-      });
-
-      if (video) {
-        if (video.duration && video.duration > 20000) {
-          Alert.alert(
-            'Video Too Long',
-            `This video is ${Math.round(video.duration / 1000)} seconds long. Stories must be 20 seconds or less.`,
-            [{ text: 'OK' }]
-          );
-          return;
-        }
-
-        await processAndSendMedia(video);
-      }
-    } catch (error) {
-      if (!error.message?.includes('cancelled')) {
-        console.error('Video camera error:', error);
-        Alert.alert('Error', 'Failed to record video');
-      }
-    }
-  };
-
-  // Select photo from gallery
   const selectPhoto = async (item) => {
     const uri = item.node.image.uri;
     const isVideo = item.node.type.includes('video');
@@ -279,7 +319,6 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
     try {
       let finalUri = uri;
 
-      // If it's a content:// URI, copy it to temp directory
       if (finalUri.startsWith('content://')) {
         const extension = isVideo ? 'mp4' : 'jpg';
         const fileName = `story_${Date.now()}.${extension}`;
@@ -303,9 +342,10 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
     }
   };
 
-  // Render grid item
+
+  // ─── Grid ────────────────────────────────────────────────────────────────────
+
   const renderGridItem = ({ item, index }) => {
-    // First item is the camera button
     if (index === 0) {
       return (
         <Pressable
@@ -320,8 +360,31 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
       );
     }
 
-    // All other items are photos
-    const photo = recentPhotos[index - 1];
+    // 👇 NEW — Location tile at index 1, only when showLocationOption is true
+    if (index === 1 && showLocationOption) {
+      return (
+        <Pressable
+          style={[styles.cameraGridItem, styles.locationGridItem]}
+          onPress={handleSendLocation}
+          disabled={isFetchingLocation}
+        >
+          <View style={[styles.cameraIconCircle, styles.locationIconCircle]}>
+            {isFetchingLocation ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <Ionicons name="location" size={36} color="#fff" />
+            )}
+          </View>
+          <Text style={styles.cameraGridText}>
+            {isFetchingLocation ? 'Fetching...' : 'Location'}
+          </Text>
+        </Pressable>
+      );
+    }
+
+    // Offset photo index to account for the extra location tile
+    const photoIndex = showLocationOption ? index - 2 : index - 1;
+    const photo = recentPhotos[photoIndex];
     if (!photo) return null;
 
     const isVideo = photo.node.type.includes('video');
@@ -351,7 +414,12 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
 
   if (!visible) return null;
 
-  const gridData = [{ id: 'camera' }, ...recentPhotos.map((_, idx) => ({ id: `photo-${idx}` }))];
+  // 👇 Grid data accounts for the optional extra location tile
+  const gridData = [
+    { id: 'camera' },
+    ...(showLocationOption ? [{ id: 'location' }] : []),
+    ...recentPhotos.map((_, idx) => ({ id: `photo-${idx}` })),
+  ];
 
   return (
     <Modal
@@ -361,12 +429,13 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
       onRequestClose={onClose}
     >
       <View style={[styles.container, { backgroundColor: theme.backgroundColor }]}>
+
         {/* Header */}
         <View style={[styles.header, { backgroundColor: theme.backgroundColorSecondary }]}>
           <Pressable onPress={onClose} style={styles.closeButton}>
             <Ionicons name="close" size={28} color={theme.color} />
           </Pressable>
-          <Text style={[styles.headerTitle, { color: theme.color }]}>Add Story</Text>
+          <Text style={[styles.headerTitle, { color: theme.color }]}>{headerTitle}</Text>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -386,19 +455,7 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
             numColumns={3}
             contentContainerStyle={styles.galleryList}
             showsVerticalScrollIndicator={false}
-            onEndReached={handleLoadMore}
-            onEndReachedThreshold={0.5}
-            onMomentumScrollBegin={handleMomentumScrollBegin}
-            ListFooterComponent={
-              isLoadingMore ? (
-                <View style={styles.loadMoreContainer}>
-                  <ActivityIndicator size="small" color="#00a2e8" />
-                </View>
-              ) : null
-            }
           />
-
-
         )}
 
         {/* Camera Options Modal */}
@@ -417,38 +474,24 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
                 Choose Camera Mode
               </Text>
 
-              <Pressable
-                style={styles.optionButton}
-                onPress={openCameraPhoto}
-              >
+              <Pressable style={styles.optionButton} onPress={openCameraPhoto}>
                 <View style={styles.optionIconContainer}>
                   <MaterialIcons name="camera-alt" size={28} color="#00a2e8" />
                 </View>
                 <View style={styles.optionTextContainer}>
-                  <Text style={[styles.optionTitle, { color: theme.color }]}>
-                    Take Photo
-                  </Text>
-                  <Text style={styles.optionSubtitle}>
-                    Capture a photo for your story
-                  </Text>
+                  <Text style={[styles.optionTitle, { color: theme.color }]}>Take Photo</Text>
+                  <Text style={styles.optionSubtitle}>Capture a photo for your story</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={24} color="#999" />
               </Pressable>
 
-              <Pressable
-                style={styles.optionButton}
-                onPress={openCameraVideo}
-              >
+              <Pressable style={styles.optionButton} onPress={openCameraVideo}>
                 <View style={styles.optionIconContainer}>
                   <MaterialIcons name="videocam" size={28} color="#FF3B30" />
                 </View>
                 <View style={styles.optionTextContainer}>
-                  <Text style={[styles.optionTitle, { color: theme.color }]}>
-                    Record Video
-                  </Text>
-                  <Text style={styles.optionSubtitle}>
-                    Record up to 20 seconds
-                  </Text>
+                  <Text style={[styles.optionTitle, { color: theme.color }]}>Record Video</Text>
+                  <Text style={styles.optionSubtitle}>Record up to 20 seconds</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={24} color="#999" />
               </Pressable>
@@ -462,15 +505,15 @@ const StoryUploadCamera = ({ visible, onClose, onMediaSelected }) => {
             </View>
           </Pressable>
         </Modal>
+
       </View>
     </Modal>
   );
 };
 
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+  container: { flex: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -481,33 +524,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255, 255, 255, 0.1)',
   },
-  closeButton: {
-    padding: 4,
-    width: 40,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    flex: 1,
-    textAlign: 'center',
-  },
-  headerSpacer: {
-    width: 40,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 14,
-  },
-  galleryList: {
-    paddingHorizontal: 10,
-    paddingTop: 10,
-    paddingBottom: 20,
-  },
+  closeButton: { padding: 4, width: 40 },
+  headerTitle: { fontSize: 18, fontWeight: '600', flex: 1, textAlign: 'center' },
+  headerSpacer: { width: 40 },
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  loadingText: { marginTop: 12, fontSize: 14 },
+  galleryList: { paddingHorizontal: 10, paddingTop: 10, paddingBottom: 20 },
   cameraGridItem: {
     width: THUMBNAIL_SIZE,
     height: THUMBNAIL_SIZE,
@@ -518,6 +540,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
   },
+  // 👇 NEW
+  locationGridItem: {
+    backgroundColor: '#34C759',
+  },
+  locationIconCircle: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+  },
   cameraIconCircle: {
     width: 60,
     height: 60,
@@ -527,11 +556,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
-  cameraGridText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
-  },
+  cameraGridText: { color: '#fff', fontSize: 14, fontWeight: '600' },
   thumbnailContainer: {
     width: THUMBNAIL_SIZE,
     height: THUMBNAIL_SIZE,
@@ -540,24 +565,17 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#1a1a1a',
   },
-  thumbnail: {
-    width: '100%',
-    height: '100%',
-  },
+  thumbnail: { width: '100%', height: '100%' },
   videoIndicator: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+    top: 0, left: 0, right: 0, bottom: 0,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.3)',
   },
   videoDuration: {
     position: 'absolute',
-    bottom: 8,
-    right: 8,
+    bottom: 8, right: 8,
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
     color: '#fff',
     paddingHorizontal: 6,
@@ -566,7 +584,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
-  // Camera Options Modal Styles
   optionsOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
@@ -583,12 +600,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 4,
   },
-  optionsTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 20,
-    textAlign: 'center',
-  },
+  optionsTitle: { fontSize: 18, fontWeight: '600', marginBottom: 20, textAlign: 'center' },
   optionButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -598,40 +610,16 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   optionIconContainer: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    width: 50, height: 50, borderRadius: 25,
     backgroundColor: 'rgba(0, 162, 232, 0.2)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: 'center', alignItems: 'center',
     marginRight: 12,
   },
-  optionTextContainer: {
-    flex: 1,
-  },
-  optionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  optionSubtitle: {
-    fontSize: 13,
-    color: '#999',
-  },
-  cancelButton: {
-    marginTop: 8,
-    padding: 16,
-    alignItems: 'center',
-  },
-  cancelButtonText: {
-    fontSize: 16,
-    color: '#999',
-    fontWeight: '600',
-  },
-  loadMoreContainer: {
-    padding: 20,
-    alignItems: 'center',
-  },
+  optionTextContainer: { flex: 1 },
+  optionTitle: { fontSize: 16, fontWeight: '600', marginBottom: 4 },
+  optionSubtitle: { fontSize: 13, color: '#999' },
+  cancelButton: { marginTop: 8, padding: 16, alignItems: 'center' },
+  cancelButtonText: { fontSize: 16, color: '#999', fontWeight: '600' },
 });
 
 export default StoryUploadCamera;
