@@ -51,7 +51,12 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="${usesCleartextTraffic}"
         android:supportsRtl="true"
-        tools:replace="android:theme">
+        tools:replace="android:theme"
+    >
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE"
+        />
 
         <activity
             android:name=".MainActivity"

@@ -8,11 +8,8 @@ import NetworkBanner from './src/legacy/Screens/NetworkBanner';
 import Appnavigator from './src/navigation/appnavigator';
 import { store } from './src/state/redux/store';
 import ThemeProvider from './src/theme/ThemeProvider';
-import {
-  cancelCallNotification
-} from './src/utils/callNotification';
+import { cancelCallNotification } from './src/utils/callNotification';
 
-// import { app, db, auth } from './FirebaseConfig';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp } from '@react-native-firebase/app';
 import {
@@ -25,9 +22,10 @@ import {
 import { createNavigationContainerRef } from '@react-navigation/native';
 import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import InCallManager from 'react-native-incall-manager';
 import CallWaitingBanner from './src/agora/CallWaitingBanner';
-import IncomingCallModal from "./src/agora/IncomingCallModal";
-import SocketService from "./src/agora/SocketService";
+import IncomingCallModal from './src/agora/IncomingCallModal';
+import SocketService from './src/agora/SocketService';
 import privateAPI from './src/api/privateAPI';
 import { CALL_STATUS } from './src/call/CallState';
 import { CallProvider, useCall } from './src/context/CallContext';
@@ -37,6 +35,7 @@ export const navigationRef = createNavigationContainerRef();
 
 const app = getApp();
 const messagingInstance = getMessaging(app);
+
 export default function App() {
   const requestAppPermission = async () => {
     try {
@@ -61,7 +60,6 @@ export default function App() {
         const result = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
         );
-
         console.log('🔔 Notification permission:', result);
       }
     } catch (error) {
@@ -79,10 +77,14 @@ export default function App() {
     console.log('FCM permission:', authStatus);
   };
 
+  onMessage(messagingInstance, async remoteMessage => {
+    console.log('🔥 FCM keys:', Object.keys(remoteMessage));
+    console.log('🔥 notification field:', remoteMessage.notification);
+  });
+
   useEffect(() => {
     const initFCM = async () => {
       try {
-        // 1️⃣ Get token
         const token = await getToken(messagingInstance);
         console.log('🔥 FCM TOKEN:', token);
       } catch (error) {
@@ -96,11 +98,9 @@ export default function App() {
       console.log('🔄 FCM TOKEN REFRESHED:', token);
     });
 
-
     return unsubscribe;
   }, []);
 
-  // Disable globally
   if (Text.defaultProps == null) Text.defaultProps = {};
   Text.defaultProps.allowFontScaling = false;
 
@@ -122,60 +122,259 @@ export default function App() {
   );
 }
 
+
 const MainApp = () => {
   const insets = useSafeAreaInsets();
-  const { setCallState, resetCall, checkPendingAcceptedCall, setWaitingCall } = useCall();
-  const { callState } = useCall();
+  const {
+    callState,
+    setCallState,
+    resetCall,
+    checkPendingAcceptedCall,
+    setWaitingCall,
+    clearWaitingCall,
+    isSwitchingCallRef,   // ✅ from CallContext
+    waitingCallRef,       // ✅ from CallContext
+  } = useCall();
+
   const callStateRef = useRef(callState);
 
   useEffect(() => {
-    if (callState.status === CALL_STATUS.ACCEPTED || callState.status === CALL_STATUS.CONNECTED) {
-      if (callState.isGroup) {
-        navigationRef.current?.navigate('GroupAudioCall');
-      } else if (callState.type === 'video') {
-        navigationRef.current?.navigate('VideoCall');
-      } else {
+    callStateRef.current = callState;
+  }, [callState]);
+
+  // ✅ Navigate to AudioCall when call is accepted/connected
+  useEffect(() => {
+    if (
+      (callState.status === CALL_STATUS.ACCEPTED ||
+        callState.status === CALL_STATUS.CONNECTED) &&
+      callState.channel && callState.token && callState.localUid  // ✅ guard added
+    ) {
+      if (navigationRef.current?.getCurrentRoute()?.name !== 'AudioCall') {
         navigationRef.current?.navigate('AudioCall');
       }
     }
-  }, [callState.status]);
+  }, [callState.status, callState.channel, callState.token, callState.localUid]);
 
-
-
-  useEffect(() => {
-    callStateRef.current = callState; // ✅ always up to date
-  }, [callState]);
-
-
-  // ✅ Cold launch check
   useEffect(() => {
     checkPendingAcceptedCall();
   }, []);
 
-  const handleSocketMessage = useCallback((data) => {
-    console.log("📩 WS EVENT:", data);
+  const handleSocketMessage = useCallback(async (data) => {
+    console.log('📩 WS EVENT:', JSON.stringify(data));
+
     switch (data.event) {
-      case "CALL_REJECTED":
-      case "CALL_CANCELLED":
-      case "CALL_ENDED":
-        resetCall();
-        break;
-      case "INCOMING_CALL":
+
+      case 'NEW_CALL_INCOMING': {
+        const currentStatus = callStateRef.current.status;
+        const isInActiveCall =
+          currentStatus === CALL_STATUS.CONNECTED ||
+          currentStatus === CALL_STATUS.ACCEPTED ||
+          currentStatus === CALL_STATUS.OUTGOING;  // ✅ add this
+
+        if (isInActiveCall) {
+          console.log('📲 Incoming call while in call — showing waiting banner');
+          setWaitingCall(prev => ({
+            ...prev,
+            channel: data.data?.channelName,
+            remoteName: data.data?.callerName,
+            remoteAvatar: data.data?.callerPic,
+            fromUserId: data.data?.fromUserId,
+            type: data.data?.callType,
+            isCaller: false,
+            isGroupCall: false,
+          }));
+          return;
+        }
+
         setCallState({
           status: CALL_STATUS.INCOMING,
-          type: data.callType,
-          channel: data.channelName,
-          localUid: data.receiverId,
-          remoteUid: data.callerId,
-          remoteName: data.callerName,
-          remoteAvatar: data.callerPic,
+          channel: data.data?.channelName,
+          remoteName: data.data?.callerName,
+          remoteAvatar: data.data?.callerPic,
+          fromUserId: data.data?.fromUserId,
+          type: data.data?.callType,
           isCaller: false,
+          isGroupCall: false,
         });
         break;
+      }
+
+
+      case 'NEW_GROUP_CALL': {
+        const currentStatus = callStateRef.current.status;
+        const currentChannel = callStateRef.current.channel;
+        const isBusy =
+          currentStatus === CALL_STATUS.CONNECTED ||
+          currentStatus === CALL_STATUS.ACCEPTED ||
+          currentStatus === CALL_STATUS.INCOMING ||
+          currentStatus === CALL_STATUS.OUTGOING;
+
+        if (isBusy) {
+          if (data.data?.channelName === currentChannel) {
+            console.log('📞 Same channel group upgrade — updating groupCallId silently');
+            setCallState(prev => ({
+              ...prev,
+              isGroupCall: true,
+              groupCallId: data.data?.groupCallId ?? prev.groupCallId,
+            }));
+
+            // ✅ Cache the new member's name+avatar for AudioCall to pick up
+            if (data.data?.fromUserId && data.data?.fromUserName) {
+              AsyncStorage.setItem(
+                `user_${data.data.fromUserId}`,
+                JSON.stringify({
+                  name: data.data.fromUserName,
+                  avatar: data.data.fromUserPic || null,
+                })
+              );
+            }
+          } else {
+            console.log('📞 Already in different call — absorbing NEW_GROUP_CALL silently');
+          }
+          return;
+        }
+
+        setCallState({
+          status: CALL_STATUS.INCOMING,
+          type: data.data?.callType || 'voice',
+          channel: data.data?.channelName,
+          token: null,
+          localUid: null,
+          remoteUid: data.data?.fromUserId,
+          remoteName: data.data?.fromUserName || 'Unknown',
+          remoteAvatar: data.data?.fromUserPic || null,
+          isCaller: false,
+          isGroupCall: true,
+          groupCallId: data.data?.groupCallId ?? null,
+        });
+        break;
+      }
+
+
+      case 'CALL_MISSED': {
+        console.log('📵 CALL_MISSED received');
+        const currentStatus = callStateRef.current.status;
+        const isActiveCall =
+          currentStatus === CALL_STATUS.ACCEPTED ||
+          currentStatus === CALL_STATUS.CONNECTED;
+
+        await notifee.displayNotification({
+          title: '📵 Missed Call',
+          body: `${callStateRef.current?.remoteName || 'Someone'} didn't pick up`,
+          android: {
+            channelId: 'default',
+            smallIcon: 'ic_launcher',
+            pressAction: { id: 'default' },
+            autoCancel: true,
+          },
+        });
+
+        if (!isActiveCall) {
+          resetCall();
+        } else {
+          // ✅ Only clear waiting banner if the missed channel matches C's waiting call
+          const missedChannel = data.data?.channelName;
+          if (missedChannel && waitingCallRef.current?.channel === missedChannel) {
+            clearWaitingCall();
+          }
+        }
+        break;
+      }
+
+      case 'GROUP_CALL_INVITE':
+        console.log('📩 GROUP_CALL_INVITE raw data:', JSON.stringify(data.data));
+        console.log('📡 channel from WS:', data.data?.channelName);
+        console.log('🆔 groupCallId being set:', data.data?.groupCallId);
+        if (data.data?.fromUserId && data.data?.fromUserName) {
+          AsyncStorage.setItem(
+            `user_${data.data.fromUserId}`,
+            JSON.stringify({
+              name: data.data.fromUserName,
+              avatar: data.data.fromUserPic || null,
+            })
+          );
+        }
+        setCallState({
+          status: CALL_STATUS.INCOMING,
+          type: data.data?.callType || 'voice',
+          channel: data.data?.channelName,
+          token: null,
+          localUid: data.data?.receiverId || null,
+          remoteUid: data.data?.fromUserId,
+          remoteName: data.data?.fromUserName || null,
+          remoteAvatar: data.data?.fromUserPic || null,
+          isCaller: false,
+          isGroupCall: true,
+          groupCallId: data.data?.groupCallId ?? null,
+        });
+        break;
+
+      case 'GROUP_USER_JOINED':
+        console.log(`======================================👥 User ${data.data} joined group call================================`);
+        break;
+
+      case 'GROUP_USER_LEFT':
+        console.log(`👋 User ${data.data?.userId} left group call`);
+        break;
+
+      case 'CALL_REJECTED': {
+        const currentStatus = callStateRef.current.status;
+        const isActiveCall =
+          currentStatus === CALL_STATUS.ACCEPTED ||
+          currentStatus === CALL_STATUS.CONNECTED;
+
+        if (isActiveCall) {
+          console.log('⚠️ CALL_REJECTED ignored — already in active call');
+        } else {
+          console.log('📵 CALL_REJECTED — dismissing caller screen');
+          InCallManager.stopRingback();
+          InCallManager.stop();
+          resetCall();
+          navigationRef.current?.goBack();
+          setTimeout(() => Alert.alert('Call Declined', 'The user declined your call.'), 300);
+        }
+        break;
+      }
+
+      case 'CALL_ENDED': {
+        console.log('📵 CALL_ENDED received | data:', JSON.stringify(data.data));
+        console.log('📡 currentChannel:', callStateRef.current.channel);
+        console.log('🔀 isSwitching:', isSwitchingCallRef.current);
+        if (isSwitchingCallRef.current) {
+          console.log('🔀 Switching call — ignoring CALL_ENDED');
+          break;
+        }
+
+        const currentStatus = callStateRef.current.status;
+        const currentChannel = callStateRef.current.channel;
+
+        if (data.data?.channelName && data.data.channelName !== currentChannel) {
+          console.log('⚠️ CALL_ENDED for different channel, ignoring:', data.data.channelName);
+          break;
+        }
+
+        // ✅ ADD THIS — ignore CALL_ENDED if reason is 'busy' or 'rejected_busy'
+        if (data.data?.status === 'busy' || data.data?.reason === 'busy') {
+          console.log('📵 CALL_ENDED ignored — B is busy, not actually ended');
+          break;
+        }
+
+        InCallManager.stopRingback();
+        InCallManager.stop();
+        resetCall();
+        if (
+          currentStatus === CALL_STATUS.OUTGOING ||
+          currentStatus === CALL_STATUS.INCOMING
+        ) {
+          navigationRef.current?.goBack();
+        }
+        break;
+      }
+
       default:
-        console.log("Unhandled WS event");
+        console.log('Unhandled WS event:', data.event);
     }
-  }, [resetCall, setCallState]);
+  }, [resetCall, setCallState, setWaitingCall, clearWaitingCall, isSwitchingCallRef, waitingCallRef]);
 
   useEffect(() => {
     const initSocket = async () => {
@@ -189,10 +388,9 @@ const MainApp = () => {
   }, [handleSocketMessage]);
 
   useEffect(() => {
-    const subscription = AppState.addEventListener("change", async (nextState) => {
-      if (nextState === "active") {
-        checkPendingAcceptedCall(); // ✅ Check on foreground
-
+    const subscription = AppState.addEventListener('change', async (nextState) => {
+      if (nextState === 'active') {
+        checkPendingAcceptedCall();
         const token = await AsyncStorage.getItem('token');
         const userId = await getUserId();
         if (!token || !userId) return;
@@ -217,34 +415,44 @@ const MainApp = () => {
   useEffect(() => {
     const unsubscribe = onMessage(messagingInstance, async remoteMessage => {
       const data = remoteMessage.data;
-      console.log('🔥 FCM MESSAGE RECEIVED 👉', remoteMessage);
+      console.log('🔥 FCM fired | type:', data?.type, '| status:', callStateRef.current.status);
 
       if (data?.type === 'incoming_call') {
         const resolvedToken = data.token ?? data.rtcToken;
-
-        // ✅ Use ref — not stale callState
         const currentStatus = callStateRef.current.status;
+        const currentChannel = callStateRef.current.channel;
+
         const isInCall =
           currentStatus === CALL_STATUS.ACCEPTED ||
-          currentStatus === CALL_STATUS.CONNECTED;
-
-        console.log('📞 Current call status:', currentStatus, '| isInCall:', isInCall);
+          currentStatus === CALL_STATUS.CONNECTED ||
+          currentStatus === CALL_STATUS.OUTGOING;  // ✅ add this
 
         if (isInCall) {
-          console.log('📞 Call waiting triggered');
-          setWaitingCall({
-            channelName: data.channelName,
-            callerName: data.callerName,
-            callerAvatar: data.callerPic,
-            callerId: Number(data.callerId),
-            receiverId: Number(data.receiverId),
-            callType: data.callType,
+          console.log('📞 FCM: in-call waiting | channel:', data.channelName);
+          setWaitingCall(prev => ({
+            ...prev,
+            channel: data.channelName,
+            remoteName: data.callerName,
+            remoteAvatar: data.callerPic,
+            fromUserId: Number(data.callerId),
+            type: data.callType,
             token: resolvedToken,
-          });
-          return; // ✅ Don't touch callState
+          }));
+          return;
         }
 
-        // Normal incoming call
+        // ✅ FIXED: check by channel, not just status
+        // If WS already set this exact channel as INCOMING, only inject the token
+        if (
+          currentStatus === CALL_STATUS.INCOMING &&
+          currentChannel === data.channelName
+        ) {
+          console.log('📵 FCM: WS already set INCOMING for same channel — injecting token only');
+          setCallState(prev => ({ ...prev, token: resolvedToken }));
+          return;
+        }
+
+        console.log('📞 FCM: setting INCOMING via FCM fallback');
         setCallState({
           status: CALL_STATUS.INCOMING,
           type: data.callType,
@@ -254,20 +462,45 @@ const MainApp = () => {
           remoteUid: Number(data.callerId),
           remoteName: data.callerName,
           remoteAvatar: data.callerPic,
-          localName: localUser?.name,
-          localAvatar: localUser?.avatar,
           isCaller: false,
+          isGroupCall: false,
         });
       }
 
+
       if (data?.type === 'call_end') resetCall();
-      if (data?.status === 'cancelled') { Alert.alert('Call cancelled'); resetCall(); }
-      if (data?.status === 'rejected') { Alert.alert('Call rejected'); resetCall(); }
-      if (data?.status === 'missed') { Alert.alert('Missed call'); resetCall(); }
+
+      if (data?.status === 'cancelled') {
+        Alert.alert('Call cancelled');
+        resetCall();
+      }
+
+      if (data?.status === 'rejected') {
+        const currentStatus = callStateRef.current.status;
+        const isActiveCall =
+          currentStatus === CALL_STATUS.ACCEPTED ||
+          currentStatus === CALL_STATUS.CONNECTED;
+        if (!isActiveCall) {
+          Alert.alert('Call rejected');
+          resetCall();
+        }
+      }
+
+      if (data?.status === 'missed') {
+        const currentStatus = callStateRef.current.status;
+        const isActiveCall =
+          currentStatus === CALL_STATUS.ACCEPTED ||
+          currentStatus === CALL_STATUS.CONNECTED;
+        // ✅ Don't reset if we're in an active call — C's missed FCM shouldn't wipe A+B
+        if (!isActiveCall) {
+          Alert.alert('Missed call');
+          resetCall();
+        }
+      }
     });
 
     return unsubscribe;
-  }, [setCallState, resetCall, localUser, setWaitingCall]); // ✅ removed callState.status dependency
+  }, [setCallState, resetCall, localUser, setWaitingCall]);
 
   useEffect(() => {
     return notifee.onForegroundEvent(({ type, detail }) => {
@@ -278,14 +511,15 @@ const MainApp = () => {
 
       if (pressAction.id === 'accept') {
         setCallState({
-          status: CALL_STATUS.ACCEPTED,  // ✅ Fixed
+          status: CALL_STATUS.ACCEPTED,
           type: data.callType,
           channel: data.channelName,
-          token: data.token,             // ✅ Added token
+          token: data.token,
           localUid: Number(data.localUid),
           remoteName: data.callerName,
           remoteAvatar: data.callerAvatar,
           isCaller: false,
+          isGroupCall: false,
         });
         cancelCallNotification();
       }
@@ -320,8 +554,5 @@ const styles = StyleSheet.create({
   },
   GestureHandlerRootView: {
     flex: 1,
-  }
+  },
 });
-
-
-

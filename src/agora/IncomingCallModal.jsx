@@ -1,290 +1,212 @@
-
+import notifee from '@notifee/react-native';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 import React, { useEffect, useRef } from 'react';
-import {
-  Alert,
-  Animated,
-  Easing,
-  Image,
-  ImageBackground,
-  NativeEventEmitter,
-  NativeModules,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  Vibration,
-  View,
-} from 'react-native';
+import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import InCallManager from 'react-native-incall-manager';
 import privateAPI from '../api/privateAPI';
 import { CALL_STATUS } from '../call/CallState';
 import { Images } from '../constants/assetsImports';
 import { useCall } from '../context/CallContext';
+import { getUserId } from '../utils/utils';
 
-const VIBRATION_PATTERN = [1000, 1000];
 
 export default function IncomingCallModal() {
-  const { callState, setCallState, resetCall } = useCall();
+  const { callState, setCallState, resetCall, waitingCall } = useCall();
+  const autoRejectTimer = useRef(null);
 
-  const {
-    status,
-    type,
-    channel,
-    localUid,
-    remoteName,
-    remoteAvatar,
-  } = callState;
+  const isVisible =
+    callState.status === CALL_STATUS.INCOMING && !waitingCall;
 
-  const isIncoming = status === CALL_STATUS.INCOMING;
-
-  const pulseAnim = useRef(new Animated.Value(1)).current;
-  const slideAnim = useRef(new Animated.Value(150)).current;
-
-  /* ==============================
-     🔔 RING + VIBRATION
-  ============================== */
   useEffect(() => {
-    if (!isIncoming) return;
+    if (!isVisible) {
+      clearTimeout(autoRejectTimer.current);
+      return;
+    }
 
-    InCallManager.start({ media: 'audio' });
-    InCallManager.startRingtone('_DEFAULT_');
-    Vibration.vibrate(VIBRATION_PATTERN, true);
+    // IncomingCallModal.jsx — replace the auto-reject timeout
+    autoRejectTimer.current = setTimeout(async () => {
+      console.log('⏱️ Auto-rejected after 30s — missed call');
 
-    // ✅ Listen for volume down / power button press
-    const emitter = new NativeEventEmitter(NativeModules.InCallManager);
-    const volumeListener = emitter.addListener('onEndCallAction', () => {
-      console.log('🔇 Volume/power button pressed — silencing');
-      InCallManager.stopRingtone();
-      Vibration.cancel();
-      // Does NOT reject the call — just silences it
-    });
+      await privateAPI.post('/api/call/end', {
+        userId: callState.localUid,
+        channelName: callState.channel,
+        status: 'missed',
+      }).catch(console.log);
 
-    // Pulse animation
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1.15,
-          duration: 800,
-          useNativeDriver: true,
-          easing: Easing.ease,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-      ])
-    ).start();
+      // ✅ Show missed call notification
+      await notifee.displayNotification({
+        title: '📵 Missed Call',
+        body: `You missed a call from ${callState.remoteName || 'Unknown'}`,
+        android: {
+          channelId: 'default',
+          smallIcon: 'ic_launcher',  // ✅ always exists
+          pressAction: { id: 'default' },
+          autoCancel: true,
+        },
+      });
 
-    // Slide up animation
-    Animated.timing(slideAnim, {
-      toValue: 0,
-      duration: 500,
-      useNativeDriver: true,
-      easing: Easing.out(Easing.ease),
-    }).start();
-
-    // Auto cancel after 30 seconds
-    const timeout = setTimeout(() => {
       resetCall();
     }, 30000);
 
-    return () => {
-      clearTimeout(timeout);
-      volumeListener.remove(); // ✅ Clean up listener
-      InCallManager.stopRingtone();
-      InCallManager.stop();
-      Vibration.cancel();
-    };
-  }, [isIncoming, pulseAnim, resetCall, slideAnim]);
 
-  if (!isIncoming) return null;
+    return () => clearTimeout(autoRejectTimer.current);
+  }, [isVisible]);
 
-  /* ==============================
-     ACCEPT
-  ============================== */
-  const acceptCall = async () => {
-    Vibration.cancel();
-    InCallManager.stopRingtone();
+  if (!isVisible) return null;
 
+  const avatarSource = callState.remoteAvatar
+    ? { uri: callState.remoteAvatar }
+    : Images.profile3d;
+
+  const handleAccept = async () => {
+    clearTimeout(autoRejectTimer.current);
     try {
-      const res = await privateAPI.post('/agora/rtc-token', {
-        userId: String(localUid),
-        channelName: channel,
-        expirationTimeInSeconds: 3600,
-      });
+      const freshUid = await getUserId();
 
-      if (!res?.data?.data) {
-        Alert.alert('Error', 'RTC token not available');
+      if (callState.token) {
+        setCallState({
+          ...callState,
+          status: CALL_STATUS.ACCEPTED,
+          localUid: Number(freshUid),
+          autoStartVideo: callState.type === 'video',  // ✅ add this
+        });
         return;
       }
 
-      setCallState(prev => ({
-        ...prev,
-        status: CALL_STATUS.CONNECTED,
-        token: res.data.data,
-        isCaller: false,
-      }));
+      const res = await privateAPI.post('/agora/rtc-token', {
+        userId: String(freshUid),
+        channelName: callState.channel,
+        expirationTimeInSeconds: 3600,
+      });
 
-    } catch (err) {
-      console.log(err);
+      const token = res?.data?.data;
+      if (!token) { Alert.alert('Error', 'Could not connect'); return; }
+
+      setCallState({
+        ...callState,
+        status: CALL_STATUS.ACCEPTED,
+        token,
+        localUid: Number(freshUid),
+        autoStartVideo: callState.type === 'video',  // ✅ add this
+      });
+
+    } catch (e) {
+      console.log('❌ handleAccept error:', e?.response?.data || e.message);
     }
   };
 
-  // ❌ REJECT CALL
-  const rejectCall = async () => {
-    InCallManager.stopRingtone();
-    Vibration.cancel();
 
-    try {
-      await privateAPI.post('/api/call/end', {
-        userId: localUid,
-        channelName: channel,
-        status: 'rejected',
-      });
-    } catch (e) {
-      console.log('Reject API error', e);
-    }
-
+  const handleReject = async () => {
+    clearTimeout(autoRejectTimer.current);
+    await privateAPI.post('/api/call/end', {
+      userId: callState.localUid,
+      channelName: callState.channel,
+      status: 'rejected',
+    }).catch(console.log);
+    InCallManager.stopRingback();
+    InCallManager.stop();
     resetCall();
   };
 
-  const getAvatarSource = () => {
-    if (
-      typeof remoteAvatar === 'string' &&
-      remoteAvatar.trim() !== ''
-    ) {
-      return { uri: remoteAvatar };
-    }
-
-    return Images.profile3d;
-  };
-  const hasValidAvatar =
-    typeof remoteAvatar === 'string' &&
-    remoteAvatar.trim() !== '';
-  /* ==============================
-     UI
-  ============================== */
   return (
-    <View style={styles.overlay}>
-      <ImageBackground
-        source={hasValidAvatar ? { uri: remoteAvatar } : Images.profile3d}
-        style={StyleSheet.absoluteFillObject}
-        blurRadius={15}
-      >
+    <View style={styles.banner}>
 
-        <View style={styles.container}>
-
-          <Text style={styles.incomingText}>
-            Incoming {type} Call
+      {/* Caller info */}
+      <View style={styles.callerInfo}>
+        <Image source={avatarSource} style={styles.avatar} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.callerName}>{callState.remoteName || 'Unknown'}</Text>
+          <Text style={styles.callerSubtext}>
+            Incoming {callState.type || 'voice'} call
           </Text>
-
-          {/* Pulsing Avatar */}
-          <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
-            <Image
-              source={getAvatarSource()}
-              style={styles.avatar}
-            />
-          </Animated.View>
-
-          <Text style={styles.name}>
-            {remoteName || 'Unknown User'}
-          </Text>
-
-          {/* Slide-up buttons */}
-          <Animated.View
-            style={[
-              styles.buttonRow,
-              { transform: [{ translateY: slideAnim }] },
-            ]}
-          >
-            <TouchableOpacity
-              style={[styles.circleBtn, styles.rejectBtn]}
-              onPress={rejectCall}
-            >
-              <Text style={styles.btnText}>Decline</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.circleBtn, styles.acceptBtn]}
-              onPress={acceptCall}
-            >
-              <Text style={styles.btnText}>Accept</Text>
-            </TouchableOpacity>
-          </Animated.View>
-
         </View>
-      </ImageBackground>
+      </View>
+
+      {/* Buttons */}
+      <View style={styles.actions}>
+        <TouchableOpacity style={styles.rejectBtn} onPress={handleReject}>
+          <Ionicons
+            name="call"
+            size={20}
+            color="#fff"
+            style={{ transform: [{ rotate: '135deg' }] }}
+          />
+          <Text style={styles.btnLabel}>Decline</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.acceptBtn} onPress={handleAccept}>
+          <Ionicons name="call" size={20} color="#fff" />
+          <Text style={styles.btnLabel}>Accept</Text>
+        </TouchableOpacity>
+      </View>
+
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
+  banner: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    bottom: 0,
-    zIndex: 9999,
-    elevation: 9999,
-    backgroundColor: 'black',
+    backgroundColor: 'rgba(15,23,42,0.96)',
+    paddingTop: 52,
+    paddingBottom: 18,
+    paddingHorizontal: 20,
+    zIndex: 99999,
+    elevation: 99999,
+    borderBottomWidth: 1,
+    borderBottomColor: '#334155',
   },
-
-  blur: {
-    ...StyleSheet.absoluteFillObject,
-  },
-
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  incomingText: {
-    color: '#ccc',
-    fontSize: 18,
-    marginBottom: 20,
-  },
-
-  avatar: {
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    marginBottom: 20,
-  },
-
-  name: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#fff',
-    marginBottom: 80,
-  },
-
-  buttonRow: {
+  callerInfo: {
     flexDirection: 'row',
-    width: '80%',
-    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+    gap: 12,
   },
-
-  circleBtn: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    justifyContent: 'center',
+  avatar: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: '#1e293b',
+  },
+  callerName: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  callerSubtext: {
+    color: '#94a3b8',
+    fontSize: 12,
+    marginTop: 2,
+  },
+  actions: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
     alignItems: 'center',
   },
-
   rejectBtn: {
-    backgroundColor: '#ff3b30',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#ef4444',
+    paddingHorizontal: 32,
+    paddingVertical: 12,
+    borderRadius: 30,
   },
-
   acceptBtn: {
-    backgroundColor: '#34c759',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#22c55e',
+    paddingHorizontal: 32,
+    paddingVertical: 12,
+    borderRadius: 30,
   },
-
-  btnText: {
+  btnLabel: {
     color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 16,
+    fontSize: 14,
+    fontWeight: '700',
   },
 });

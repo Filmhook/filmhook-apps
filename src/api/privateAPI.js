@@ -12,7 +12,7 @@ privateAPI.interceptors.request.use(async config => {
 
   // ✅ If no JWT → user is logged out → don't attach null token
   if (!jwt) {
-    console.log('No JWT → skipping request');
+    // console.log('No JWT → skipping request');
     return config;
   }
 

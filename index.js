@@ -141,7 +141,7 @@ setBackgroundMessageHandler(messagingInstance, async remoteMessage => {
       body: `You missed a call from ${data.callerName || 'Unknown'}`,
       android: {
         channelId: 'incoming_call',
-        smallIcon: 'ic_notification',
+        smallIcon: 'ic_launcher',
         importance: AndroidImportance.HIGH,
         pressAction: { id: 'default' },
         autoCancel: true,

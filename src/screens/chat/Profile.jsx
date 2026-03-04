@@ -50,15 +50,20 @@ export default function Chatprofiles() {
       }
     };
     const fetchUserDetails = async () => {
+      if (!userId || isNaN(Number(userId))) {
+        console.warn('fetchUserDetails skipped — invalid userId:', userId);
+        return;
+      }
       try {
         const response = await UserServices.getUsersById(userId);
-        setProfilepic(response.data.profilePicOutput.filePath);
+        setProfilepic(response.data.profilePicOutput?.filePath);
         setReview(parseFloat(Number(response.data.adminReview).toFixed(1)));
         setUserType(response.data.userType);
       } catch (error) {
-        console.error(error);
+        console.error('fetchUserDetails error:', error.message);
       }
     };
+
 
     fetchProfileData();
     fetchUserDetails();
@@ -272,7 +277,7 @@ export default function Chatprofiles() {
             <View
               style={[
                 styles.avatarcontainer,
-                { borderBottomColor: theme.borderBottomColor }, 
+                { borderBottomColor: theme.borderBottomColor },
               ]}
             >
               <View style={styles.avatarWrapper}>
