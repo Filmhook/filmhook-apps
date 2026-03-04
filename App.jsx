@@ -38,69 +38,6 @@ export const navigationRef = createNavigationContainerRef();
 const app = getApp();
 const messagingInstance = getMessaging(app);
 export default function App() {
-  const requestAppPermission = async () => {
-    try {
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.READ_PHONE_STATE);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CALL_PHONE);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE);
-    } catch (err) {
-      console.warn(err);
-    }
-  };
-
-  useEffect(() => {
-    requestAppPermission();
-  }, []);
-
-  const requestNotificationPermission = async () => {
-    try {
-      if (Platform.OS === 'android' && Platform.Version >= 33) {
-        const result = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
-        );
-
-        console.log('🔔 Notification permission:', result);
-      }
-    } catch (error) {
-      console.warn('Notification permission error:', error);
-    }
-  };
-
-  useEffect(() => {
-    requestNotificationPermission();
-    requestFCMPermission();
-  }, []);
-
-  const requestFCMPermission = async () => {
-    const authStatus = await requestPermission(messagingInstance);
-    console.log('FCM permission:', authStatus);
-  };
-
-  useEffect(() => {
-    const initFCM = async () => {
-      try {
-        // 1️⃣ Get token
-        const token = await getToken(messagingInstance);
-        console.log('🔥 FCM TOKEN:', token);
-      } catch (error) {
-        console.error('❌ Error getting FCM token:', error);
-      }
-    };
-
-    initFCM();
-
-    const unsubscribe = onTokenRefresh(messagingInstance, token => {
-      console.log('🔄 FCM TOKEN REFRESHED:', token);
-    });
-
-
-    return unsubscribe;
-  }, []);
-
-  // Disable globally
   if (Text.defaultProps == null) Text.defaultProps = {};
   Text.defaultProps.allowFontScaling = false;
 
