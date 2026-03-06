@@ -237,8 +237,10 @@ const ShootingLocationDetail = () => {
                   bookingDates: selectedDates,
                   bookingMessage: "Shooting location booking",
                 };
+                console.log("propertyId", property.id);
+                console.log("BOOKING PAYLOAD", payload);
                 const response = await shootingLocationServices.createBooking(payload);
-                navigation.navigate("BookingSummary", {
+                navigation.navigate("BookingSummaryScreen", {
                   bookingId: response.bookingId,
                   bookingType: response.bookingType,
                   slotType: response.slotType,
@@ -264,8 +266,14 @@ const ShootingLocationDetail = () => {
                   industryId,
                 });
               } catch (error) {
-                console.log("Booking error:", error);
-                Alert.alert("Failed to create booking. Please try again.");
+                console.log("FULL ERROR:", error);
+                console.log("API ERROR:", error?.response?.data);
+                console.log("STATUS:", error?.response?.status);
+
+                Alert.alert(
+                  "Booking Failed",
+                  error?.response?.data?.message || "Something went wrong"
+                );
               }
             }}
           >

@@ -1,0 +1,895 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Ionicons from "@react-native-vector-icons/ionicons";
+import { useNavigation } from "@react-navigation/native";
+import { useEffect, useState } from "react";
+import {
+    FlatList,
+    Image,
+    Modal,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View
+} from "react-native";
+import privateAPI from "../../api/privateAPI";
+import { Images } from "../../constants/assetsImports";
+import { getUserId } from '../../utils/utils';
+export default function ClientOrdersScreen() {
+    const [orders, setOrders] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [profile, setProfile] = useState(null);
+    const [fhCode, setFhCode] = useState(null);
+    const [cancelModal, setCancelModal] = useState(false);
+    const [cancelReason, setCancelReason] = useState("");
+    const [selectedBookingId, setSelectedBookingId] = useState(null);
+    const navigation = useNavigation();
+    const getClientBookings = async (status) => {
+        try {
+            setLoading(true);
+            const userId = await getUserId();
+            const res = await privateAPI.get(
+                `/api/shooting-location/getClientBookings`,
+                {
+                    params: {
+                        clientId: userId,
+                        status: status,
+                    },
+                }
+            );
+            if (res?.data?.status === 1) {
+                setOrders(res.data.data);
+            }
+        } catch (error) {
+            console.log("Client bookings error:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+    const getUserProfile = async () => {
+        try {
+
+            const userId = await getUserId();
+
+            const res = await privateAPI.post(
+                "/user/getUserId",
+                {
+                    userId: userId
+                }
+            );
+
+            if (res?.data?.status === 1) {
+                setProfile(res.data.data);
+            }
+
+        } catch (error) {
+            console.log("Profile API error:", error);
+        }
+    };
+    const cancelBooking = async () => {
+        try {
+
+            const clientId = await getUserId();
+
+            const res = await privateAPI.put(
+                "/api/shooting-location/cancelBooking",
+                null,
+                {
+                    params: {
+                        bookingId: selectedBookingId,
+                        reason: cancelReason,
+                        clientId: clientId
+                    }
+                }
+            );
+
+            if (res?.data?.status === 1) {
+
+                alert(res.data.message);
+
+                setCancelModal(false);
+                setCancelReason("");
+
+                getClientBookings("APPROVED");
+
+            }
+
+        } catch (error) {
+            console.log("Cancel booking error:", error);
+        }
+    };
+    const getFhCode = async () => {
+        try {
+            const code = await AsyncStorage.getItem("FhCode");
+
+            if (code) {
+                setFhCode(code);
+            }
+
+        } catch (error) {
+            console.log("Error getting FhCode:", error);
+        }
+    };
+    useEffect(() => {
+        getClientBookings("APPROVED");
+        getUserProfile();
+        getFhCode();
+    }, []);
+    const [activeTab, setActiveTab] = useState("pay");
+    const formatDate = (date) => {
+        if (!date) return "";
+
+        const d = new Date(date);
+        return d.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+        });
+    };
+    const calculateSlotHours = (slot) => {
+        if (!slot) return 0;
+
+        const [start, end] = slot.split(" - ");
+
+        const convertTo24 = (time) => {
+            let [hour, modifier] = time.split(" ");
+            hour = parseInt(hour);
+
+            if (modifier === "PM" && hour !== 12) hour += 12;
+            if (modifier === "AM" && hour === 12) hour = 0;
+
+            return hour;
+        };
+
+        let startHour = convertTo24(start);
+        let endHour = convertTo24(end);
+
+        if (endHour <= startHour) {
+            endHour += 24; // next day
+        }
+
+        return endHour - startHour;
+    };
+
+    const renderItem = ({ item }) => {
+
+        const dates =
+            item.bookingStatus === "PENDING"
+                ? item.bookingDates || []
+                : item.confirmedBookingDates || []
+        const startDate = dates.length > 0 ? dates[0] : "";
+        const endDate = dates.length > 0 ? dates[dates.length - 1] : "";
+        const totalDays = dates.length;
+
+        const image =
+            item.imageUrls?.find(img => img.thumbnailPath || img.filePath)?.thumbnailPath ||
+            item.imageUrls?.find(img => img.thumbnailPath || img.filePath)?.filePath ||
+            Images.video_shooting;
+        const slotHours = calculateSlotHours(item.slotTimings);
+        // ------------------ PENDING UI ------------------
+
+        if (activeTab === "pending") {
+            return (
+                <View style={styles.pendingCard}>
+
+                    {/* Top Section */}
+                    <View style={styles.propertyRow}>
+
+                        <Image source={{ uri: image }} style={styles.propertyImage} />
+
+                        <View style={{ flex: 1 }}>
+
+                            <Text style={styles.propertyTitle}>
+                                {item.propertyName}
+                            </Text>
+
+                            <Text style={styles.propertyDate}>
+                                {formatDate(startDate)} - {formatDate(endDate)} ({totalDays} Days)
+                            </Text>
+
+                            <Text style={styles.propertyTime}>
+                                {item.slotType} ({item.slotTimings}){" "}
+                                <Text style={styles.hoursText}>{slotHours} Hrs</Text>
+                            </Text>
+                        </View>
+
+                    </View>
+
+                    {/* Status Bar */}
+                    <View style={styles.statusBar}>
+                        <Ionicons name="warning-outline" size={16} color="#8a6d3b" />
+                        <Text style={styles.statusBarText}>
+                            Awaiting Owner's Approval
+                        </Text>
+                    </View>
+
+                    {/* Info Message */}
+                    <View style={styles.infoBox}>
+                        <Text style={styles.infoText}>
+                            If there's no response within 48 hours, Considering revising your request and sending it again
+                        </Text>
+                    </View>
+
+                    {/* Buttons */}
+                    <View style={styles.btnRow}>
+
+                        <TouchableOpacity style={styles.editButton}>
+                            <Text style={styles.editButtonText}>Edit Booking</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity style={styles.resendButton}>
+                            <Text style={styles.resendButtonText}>Resend Request</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={styles.cancelBtn}
+                            onPress={() => {
+                                setSelectedBookingId(item.bookingId);
+                                setCancelModal(true);
+                            }}
+                        >
+                            <Text style={styles.cancelButtonText}>Cancel Request</Text>
+                        </TouchableOpacity>
+
+                    </View>
+
+                </View>
+            );
+        }
+        if (activeTab === "confirm") {
+
+            const slotHours = calculateSlotHours(item.slotTimings);
+
+            return (
+                <View style={styles.confirmCard}>
+
+                    <Image source={{ uri: image }} style={styles.image} />
+
+                    <View style={styles.confirmContent}>
+
+                        <View style={styles.confirmTopRow}>
+
+                            <Text style={styles.confirmTitle}>
+                                {item.propertyName} - Entire Property
+                            </Text>
+
+                            <Ionicons name="ellipsis-vertical" size={18} color="#444" />
+
+                        </View>
+
+                        <Text style={styles.propertyDate}>
+                            {formatDate(startDate)} - {formatDate(endDate)}
+                        </Text>
+
+                        <Text style={styles.propertyTime}>
+                                {item.slotType} ({item.slotTimings}){" "}
+                                <Text style={styles.hoursText}>{slotHours} Hrs</Text>
+                            </Text>
+
+                        <View style={styles.confirmButtonRow}>
+
+                            <TouchableOpacity style={styles.manageButton}>
+                                <Text style={styles.manageText}>
+                                    Manage Bookings
+                                </Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={styles.cancelButtan}
+                                onPress={() => {
+                                    setSelectedBookingId(item.bookingId);
+                                    setCancelModal(true);
+                                }}
+                            >
+                                <Text style={styles.cancelText}>
+                                    Cancel
+                                </Text>
+                            </TouchableOpacity>
+
+                        </View>
+
+                    </View>
+
+                </View>
+            );
+        }
+        // ------------------ PAY NOW UI ------------------
+
+        return (
+            <View style={styles.card}>
+
+                <Image source={{ uri: image }} style={styles.image} />
+
+                <View style={{ flex: 1 }}>
+
+                    <Text style={styles.title}>{item.propertyName}</Text>
+
+                    <Text style={styles.date}>
+                        {formatDate(startDate)} - {formatDate(endDate)} ({totalDays} days)
+                    </Text>
+
+                    <View style={styles.buttonRow}>
+
+                        <TouchableOpacity
+                            style={styles.payBtn}
+                            onPress={() =>
+                                navigation.navigate("BookingSummaryScreen", {
+                                    bookingId: item.bookingId,
+                                    bookingType: item.bookingType,
+                                    slotType: item.slotType,
+                                    slotTimings: item.slotTimings,
+                                    confirmedBookingDates: item.confirmedBookingDates,
+                                    totalDays: item.totalDays,
+                                    pricePerDay: item.pricePerDay,
+                                    subtotal: item.subtotal,
+                                    discountPercent: item.discountPercent,
+                                    discountAmount: item.discountAmount,
+                                    amountAfterDiscount: item.amountAfterDiscount,
+                                    gstPercent: item.gstPercent,
+                                    gstAmount: item.gstAmount,
+                                    netAmount: item.netAmount,
+                                    bookingStatus: item.bookingStatus
+                                })
+                            }
+                        >
+                            <Text style={styles.btnText}>Pay Now</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={styles.cancelButton}
+                            onPress={() => {
+                                setSelectedBookingId(item.bookingId);
+                                setCancelModal(true);
+                            }}
+                        >
+                            <Text style={styles.btnText}>Cancel</Text>
+                        </TouchableOpacity>
+
+                    </View>
+
+                </View>
+                <Ionicons name="ellipsis-vertical" size={18} color="#000000" />
+            </View>
+        );
+    };
+    return (
+        <View style={styles.container}>
+
+            {/* Profile Header */}
+
+            <View style={styles.profileRow}>
+
+                <View style={styles.avatarContainer}>
+                    <Image
+                        source={{
+                            uri: profile?.userProfilePic || Images.profile_placeholder
+                        }}
+                        style={styles.avatar}
+                    />
+
+                    <View style={styles.rating}>
+                        <Text style={styles.ratingText}>{profile?.adminRating || "0"} ⭐</Text>
+                    </View>
+                </View>
+
+                <View>
+
+                    <Text style={styles.name}>{profile?.userName || "User"}</Text>
+
+                    <Text style={styles.phone}>{fhCode}</Text>
+
+                    {/* <Text style={styles.years}>0.3 Years</Text> */}
+
+                </View>
+
+            </View>
+
+            {/* Main Tabs */}
+
+            <View style={styles.mainTabs}>
+                <TouchableOpacity style={styles.activeMainTab}>
+                    <Ionicons name="calendar-outline" size={20} />
+                    <Text style={styles.mainTabText}> ORDERS</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.mainTab}>
+                    <Ionicons name="home-outline" size={20} />
+                    <Text style={styles.mainTabText}> Property List</Text>
+                </TouchableOpacity>
+            </View>
+
+            {/* Sub Tabs */}
+
+            <View style={styles.subTabs}>
+                <TouchableOpacity
+                    style={activeTab === "pay" ? styles.activeSubTab : styles.subTab}
+                    onPress={() => {
+                        setActiveTab("pay");
+                        getClientBookings("APPROVED");
+                    }}
+                >
+                    <Text>Pay Now</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={activeTab === "pending" ? styles.activeSubTab : styles.subTab}
+                    onPress={() => {
+                        setActiveTab("pending");
+                        getClientBookings("PENDING");
+                    }}
+                >
+                    <Text>Pending</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={activeTab === "confirm" ? styles.activeSubTab : styles.subTab}
+                    onPress={() => {
+                        setActiveTab("confirm");
+                        getClientBookings("APPROVED");
+                    }}
+                >
+                    <Text>Booking Confirmed</Text>
+                </TouchableOpacity>
+            </View>
+
+            <Modal
+                visible={cancelModal}
+                transparent
+                animationType="slide"
+            >
+
+                <View style={styles.modalContainer}>
+
+                    <View style={styles.modalBox}>
+
+                        <Text style={styles.modalTitle}>Cancel Booking</Text>
+
+                        <TextInput
+                            placeholder="Enter reason"
+                            value={cancelReason}
+                            onChangeText={setCancelReason}
+                            style={styles.input}
+                            multiline
+                            numberOfLines={3}
+                        />
+
+                        <View style={styles.modalButtons}>
+
+                            <TouchableOpacity
+                                style={styles.modalCancel}
+                                onPress={() => setCancelModal(false)}
+                            >
+                                <Text style={{ color: "#fff" }}>Close</Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={styles.modalOk}
+                                onPress={cancelBooking}
+                            >
+                                <Text style={{ color: "#fff" }}>OK</Text>
+                            </TouchableOpacity>
+
+                        </View>
+
+                    </View>
+
+                </View>
+
+            </Modal>
+            {activeTab === "pending" && (
+                <View style={styles.importantBox}>
+
+                    <Text style={styles.importantTitle}>
+                        Important Information
+                    </Text>
+
+                    <Text style={styles.importantText}>
+                        • You will not be charged until the owner accepts your booking.
+                    </Text>
+
+                    <Text style={styles.importantText}>
+                        • You can modify or cancel your request anytime before approval.
+                    </Text>
+
+                </View>
+            )}
+            {/* Orders List */}
+            <FlatList
+                data={orders}
+                renderItem={renderItem}
+                keyExtractor={(item) => item.bookingId.toString()}
+            />
+
+        </View>
+    );
+}
+
+const styles = StyleSheet.create({
+
+    container: {
+        flex: 1,
+        backgroundColor: "#f2f2f2",
+        padding: 10
+    },
+
+    profileRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        marginBottom: 10
+    },
+
+    avatarContainer: {
+        alignItems: "center",
+        marginRight: 10
+    },
+
+    avatar: {
+        width: 70,
+        height: 70,
+        borderRadius: 10
+    },
+
+    rating: {
+        backgroundColor: "#000",
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        borderRadius: 6,
+        marginTop: 4,
+        position: "absolute",
+        top: 60
+    },
+
+    ratingText: {
+        color: "#fff",
+        fontSize: 12
+    },
+    name: {
+        fontWeight: "bold",
+        fontSize: 16
+    },
+
+    phone: {
+        color: "#555"
+    },
+
+    years: {
+        color: "#777"
+    },
+    mainTabs: {
+        flexDirection: "row",
+        marginVertical: 10,
+        borderBottomLeftRadius: 12,
+        borderBottomRightRadius: 12,
+        overflow: "hidden",
+        backgroundColor: "#ddd"
+    },
+
+    mainTab: {
+        flexDirection: "row",
+        alignItems: "center",
+        padding: 12,
+        flex: 1,
+        justifyContent: "center"
+    },
+
+    activeMainTab: {
+        flexDirection: "row",
+        alignItems: "center",
+        padding: 12,
+        backgroundColor: "#8ecae6",
+        flex: 1,
+        justifyContent: "center"
+    },
+
+    mainTabText: {
+        fontWeight: "bold"
+    },
+    subTabs: {
+        flexDirection: "row",
+        marginBottom: 10,
+    },
+    subTab: {
+        flex: 1,
+        backgroundColor: "#ddd",
+        alignItems: "center",
+        padding: 5,
+    },
+    activeSubTab: {
+        flex: 1,
+        backgroundColor: "#aaa",
+        alignItems: "center",
+        padding: 5
+    },
+    card: {
+        flexDirection: "row",
+        backgroundColor: "#fff",
+        padding: 10,
+        borderRadius: 10,
+        marginBottom: 10,
+        alignItems: "center"
+    },
+
+    image: {
+        width: 90,
+        height: 90,
+        borderRadius: 6,
+        marginRight: 10
+    },
+
+    title: {
+        fontWeight: "bold"
+    },
+
+    date: {
+        fontSize: 12,
+        color: "#000000",
+        marginVertical: 4
+    },
+
+    buttonRow: {
+        flexDirection: "row",
+    },
+    payBtn: {
+        backgroundColor: "#03a9f4",
+        paddingHorizontal: 16,
+        paddingVertical: 2,
+        borderRadius: 3,
+        marginRight: 10
+    },
+    cancelButton: {
+        backgroundColor: "#f44336",
+        paddingHorizontal: 16,
+        paddingVertical: 2,
+        borderRadius: 3
+    },
+    btnText: {
+        color: "#fff",
+        fontWeight: "bold"
+    },
+    modalContainer: {
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "rgba(0,0,0,0.5)"
+    },
+
+    modalBox: {
+        width: "85%",
+        backgroundColor: "#fff",
+        borderRadius: 10,
+        padding: 20
+    },
+
+    modalTitle: {
+        fontSize: 18,
+        fontWeight: "bold",
+        marginBottom: 10
+    },
+
+    input: {
+        borderWidth: 1,
+        borderColor: "#ccc",
+        borderRadius: 6,
+        padding: 10,
+        marginBottom: 15,
+        height: 80,
+        textAlignVertical: "top"
+    },
+
+    modalButtons: {
+        flexDirection: "row",
+        justifyContent: "space-between"
+    },
+
+    modalCancel: {
+        backgroundColor: "#999",
+        padding: 10,
+        borderRadius: 6
+    },
+
+    modalOk: {
+        backgroundColor: "#f44336",
+        padding: 10,
+        borderRadius: 6
+    },
+    pendingCard: {
+        backgroundColor: "#fff",
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: "#dcdcdc",
+        marginBottom: 12,
+        overflow: "hidden"
+    },
+
+    propertyRow: {
+        flexDirection: "row",
+        padding: 10
+    },
+
+    propertyImage: {
+        width: 90,
+        height: 65,
+        borderRadius: 6,
+        marginRight: 10
+    },
+
+    propertyTitle: {
+        fontWeight: "bold",
+        fontSize: 15,
+        marginBottom: 2
+    },
+
+    propertyDate: {
+        fontSize: 12,
+        color: "#000000"
+    },
+
+    propertyTime: {
+        fontSize: 12,
+        color: "#000000"
+    },
+    hoursText: {
+        color: "#000",
+        fontWeight: "bold"
+    },
+    statusBar: {
+        flexDirection: "row",
+        alignItems: "center",
+        backgroundColor: "#f3e4c7",
+        paddingVertical: 6,
+        paddingHorizontal: 10,
+        borderTopWidth: 1,
+        borderColor: "#e3d6b6"
+    },
+
+    statusBarText: {
+        marginLeft: 6,
+        color: "#000000",
+        fontSize: 13,
+        fontWeight: "500"
+    },
+
+    infoBox: {
+        backgroundColor: "#f7f7f7",
+        padding: 10
+    },
+
+    infoText: {
+        fontSize: 12,
+        color: "#666"
+    },
+
+    btnRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        padding: 10
+    },
+
+    editButton: {
+        flex: 1,
+        borderWidth: 1,
+        borderColor: "#2196f3",
+        borderRadius: 4,
+        paddingVertical: 6,
+        marginRight: 5,
+        alignItems: "center",
+        backgroundColor: "#03a9f4",
+    },
+
+    editButtonText: {
+        color: "white",
+        fontSize: 12,
+        fontWeight: "500"
+    },
+
+    resendButton: {
+        flex: 1,
+        borderWidth: 1,
+        borderColor: "#f39c12",
+        borderRadius: 4,
+        paddingVertical: 6,
+        marginHorizontal: 5,
+        alignItems: "center",
+        backgroundColor: "#ff9800"
+    },
+
+    resendButtonText: {
+        color: "white",
+        fontSize: 12,
+        fontWeight: "500"
+    },
+
+    cancelBtn: {
+        flex: 1,
+        borderWidth: 1,
+        borderColor: "#e74c3c",
+        borderRadius: 4,
+        paddingVertical: 6,
+        marginLeft: 5,
+        alignItems: "center",
+        backgroundColor: "#f44336",
+    },
+
+    cancelButtonText: {
+        color: "white",
+        fontSize: 12,
+        fontWeight: "500"
+    },
+    importantBox: {
+        backgroundColor: "#f2f2f2",
+        padding: 12,
+        borderRadius: 6,
+        marginBottom: 10,
+        borderWidth: 1,
+        borderColor: "#dcdcdc"
+    },
+
+    importantTitle: {
+        fontSize: 18,
+        fontWeight: "bold",
+        marginBottom: 6
+    },
+
+    importantText: {
+        fontSize: 12,
+        color: "#000000",
+        marginBottom: 3
+    },
+    confirmCard:{
+    flexDirection:"row",
+    backgroundColor:"#fff",
+    borderRadius:8,
+    borderWidth:1,
+    borderColor:"#ddd",
+    padding:10,
+    marginBottom:10,
+    alignItems:"center"
+},
+confirmContent:{
+    flex:1
+},
+
+confirmTopRow:{
+    flexDirection:"row",
+    justifyContent:"space-between",
+    alignItems:"center"
+},
+
+confirmTitle:{
+    fontWeight:"bold",
+    fontSize:14,
+    flex:1
+},
+
+confirmButtonRow:{
+    flexDirection:"row",
+    marginTop:6
+},
+
+manageButton:{
+    backgroundColor:"#1e88e5",
+    paddingVertical:4,
+    paddingHorizontal:12,
+    borderRadius:4,
+    marginRight:10
+},
+
+manageText:{
+    color:"#fff",
+    fontSize:12,
+    fontWeight:"bold"
+},
+
+cancelButtan:{
+    backgroundColor:"#f44336",
+    paddingVertical:4,
+    paddingHorizontal:45,
+    borderRadius:4
+},
+
+cancelText:{
+    color:"#fff",
+    fontSize:12,
+    fontWeight:"bold"
+}
+});

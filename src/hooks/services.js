@@ -1106,8 +1106,36 @@ export const shootingLocationServices = {
   },
 
 }
+// ==================
+// WALLET SERVICES
+// ==================
+export const WalletService = {
 
-
+  getBookingsByOwner: (status, ownerId) => {
+    return privateAPI.get(
+      "/api/shooting-location/getBookingsByOwner",
+      {
+        params: {
+          status: status,
+          ownerId: ownerId
+        }
+      }
+    );
+  },
+  updateBookingStatus: (bookingId, ownerId, status) => {
+    return privateAPI.put(
+      "/api/shooting-location/updateBookingStatus",
+      null,
+      {
+        params: {
+          bookingId: bookingId,
+          ownerId: ownerId,
+          status: status
+        }
+      }
+    );
+  }
+};
 // ==================
 // LINK POSTS SERVICES
 // ==================

@@ -71,6 +71,7 @@ import BuyRental from './../legacy/Screens/BuyRental.jsx';
 import ChatScreen from './../legacy/Screens/ChatScreen.jsx';
 import AppearanceMode from './../theme/AppearanceMode.jsx';
 import ShootingLocationDetail from '../screens/allSearch/shootingLocation/ShootingLocationDetail.jsx';
+import BookingSummaryScreen from '../screens/allSearch/shootingLocation/BookingSummaryScreen'
 import ActionButton from '../screens/home/Actionbutton.jsx';
 import CreateLinkPost from '../screens/home/CreatelinkPost';
 import GoLive from '../screens/home/GoLive';
@@ -131,6 +132,7 @@ import Shooting_location from '../screens/settings/Shooting_location';
 import ShootingLocationRentalTerms from '../screens/settings/ShootingLocationRentalTerms';
 import ShootingLocationRequest from '../screens/settings/ShootingLocationRequest';
 import ShootingLocationSetting from '../screens/settings/ShootingLocationSetting';
+import ClientOrdersScreen from '../screens/settings/ClientOrdersScreen';
 import {
   ShootingLocationUserId,
   ShootingLocationUserIdFullView,
@@ -289,6 +291,7 @@ export default function Appnavigator() {
         <Stack.Screen component={ProfileDetails} name="ProfileDetails" />
         <Stack.Screen component={ReportMail} name="ReportMail" />
         <Stack.Screen component={ShootingLocationDetail} name="ShootingLocationDetail" />
+        <Stack.Screen component={BookingSummaryScreen} name='BookingSummaryScreen' />
         <Stack.Screen name="IndustryUpdateOne" component={IndustryUpdateOne} />
         <Stack.Screen name="IndustryUpdateTwo" component={IndustryUpdateTwo} />
         <Stack.Screen name="AuditionCompanyDetail" component={AuditionCompanyDetail} />
@@ -456,6 +459,7 @@ export default function Appnavigator() {
         <Stack.Screen name="AuditionPostCard" component={AuditionPostCard} />
         <Stack.Screen name="AuditionPayment" component={AuditionPayment} />
         <Stack.Screen name="BillSummary" component={BillSummary} />
+        <Stack.Screen name='ClientOrdersScreen' component={ClientOrdersScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

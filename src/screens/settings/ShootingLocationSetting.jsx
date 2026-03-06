@@ -1,14 +1,14 @@
-import { StyleSheet } from 'react-native';
+import { Feather } from '@react-native-vector-icons/feather';
+import { useNavigation } from '@react-navigation/native';
 import React, { useContext } from 'react';
+import { StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useNavigation } from '@react-navigation/native';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { Feather } from '@react-native-vector-icons/feather';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const ShootingLocationSetting = () => {
   const navigation = useNavigation();
@@ -34,7 +34,16 @@ const ShootingLocationSetting = () => {
           style={[styles.option, { backgroundColor }]}
           onPress={() => navigation.navigate('ShootingLocationRequest')}
         >
-          <Text style={[styles.optionText, { color: color }]}>Request</Text>
+          <Text style={[styles.optionText, { color: color }]}>Owner</Text>
+          <View style={styles.iconContainer}>
+            <Feather name="chevron-right" color={color} size={30} />
+          </View>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.option, { backgroundColor }]}
+          onPress={() => navigation.navigate('ClientOrdersScreen')}
+        >
+          <Text style={[styles.optionText, { color: color }]}>Client</Text>
           <View style={styles.iconContainer}>
             <Feather name="chevron-right" color={color} size={30} />
           </View>

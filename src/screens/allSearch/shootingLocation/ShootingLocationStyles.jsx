@@ -396,10 +396,10 @@ export default StyleSheet.create({
         borderColor: "#eee",
     },
 
-    shiftLabel: { width: "40%", marginLeft: 8, fontSize: 13,  },
-    hrsLabel: { width: "12%", textAlign: "center", fontSize: 13,  fontWeight: "800" },
+    shiftLabel: { width: "40%", marginLeft: 8, fontSize: 13, },
+    hrsLabel: { width: "12%", textAlign: "center", fontSize: 13, fontWeight: "800" },
     discountLabel: { width: "20%", textAlign: "center", fontSize: 13, fontWeight: "800", },
-    rateLabel: { width: "18%", textAlign: "right", fontSize: 13, fontWeight: "800",  },
+    rateLabel: { width: "18%", textAlign: "right", fontSize: 13, fontWeight: "800", },
 
     calendarWrapper: {
         marginTop: 20,
@@ -1220,4 +1220,66 @@ export default StyleSheet.create({
     previewScroll: {
         paddingVertical: 8,
     },
+    modalOverlaycontainer: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.4)',
+        justifyContent: 'center',
+        alignItems: 'center'
+    },
+
+    modalContainer: {
+        width: '85%',
+        backgroundColor: '#fff',
+        borderRadius: 10,
+        padding: 20,
+        alignItems: 'center'
+    },
+
+    percentage: {
+        fontSize: 22,
+        fontWeight: 'bold',
+        marginBottom: 10
+    },
+
+    progressBarBackground: {
+        width: '100%',
+        height: 6,
+        backgroundColor: '#e0e0e0',
+        borderRadius: 10,
+        marginBottom: 15
+    },
+
+    progressBarFill: {
+        width: '100%',
+        height: 6,
+        backgroundColor: '#1DA1F2',
+        borderRadius: 10
+    },
+
+    modalTitletext: {
+        fontSize: 16,
+        fontWeight: '600',
+        marginBottom: 10,
+        textAlign: 'center'
+    },
+
+    modalDesc: {
+        fontSize: 13,
+        color: '#666',
+        textAlign: 'center',
+        marginBottom: 8
+    },
+
+    okButton: {
+        marginTop: 15,
+        backgroundColor: '#1DA1F2',
+        paddingVertical: 10,
+        paddingHorizontal: 40,
+        borderRadius: 8
+    },
+
+    okText: {
+        color: '#fff',
+        fontWeight: '600'
+    }
 });

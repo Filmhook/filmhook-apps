@@ -3,11 +3,12 @@ import {
     ActivityIndicator
 } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { shootingLocationServices } from "../../../src/hooks/services";
+
 import CalendarSection from "./CalendarSection";
 import styles from "./ShootingLocationStyles";
 import { Text, TouchableOpacity, View } from "../../../components/themed";
 import { ThemeContext } from "../../../theme/ThemeProvider";
+import { shootingLocationServices } from "../../../hooks/services";
 
 export default function PricingSection({
     pricing,
@@ -122,8 +123,6 @@ export default function PricingSection({
 
     const shifts =
         type === "entire" ? entirePropertyShifts : singlePropertyShifts;
-
-
     return (
         <>
             {/* PRICING CARD */}

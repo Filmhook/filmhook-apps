@@ -65,16 +65,7 @@ const PayUScreen = ({ route, navigation }) => {
   });
 
   const failurePayment = () => {
-    navigation.reset({
-      index: 0,
-      routes: [
-        {
-          name: "ShootingLocationPage",
-          params: { selectedIndIds: industryId,  },
-        },
-      ],
-    });
-
+     navigation.navigate("ClientOrdersScreen")
     privateAPI.get("/api/shooting-location/failedPayment", {
       params: {
         txnid,
@@ -85,18 +76,8 @@ const PayUScreen = ({ route, navigation }) => {
     );
   };
 
-
   const SuccessPayment = () => {
-    navigation.reset({
-      index: 0,
-      routes: [
-        {
-          name: "ShootingLocationPage",
-          params: { selectedIndIds: industryId,  },
-        },
-      ],
-    });
-
+    navigation.navigate("ClientOrdersScreen")
     privateAPI.get("/api/shooting-location/successPayment", {
       params: { txnid },
     }).catch(err =>
