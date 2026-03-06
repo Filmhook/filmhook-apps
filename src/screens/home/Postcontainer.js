@@ -11,6 +11,7 @@ import {
   Alert,
   FlatList,
   Modal,
+  PermissionsAndroid,
   Platform,
   StyleSheet,
   ToastAndroid

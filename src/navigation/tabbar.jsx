@@ -8,57 +8,63 @@ import CustomTabBar from './CustomTabbar';
 import TopBar from './Topbar';
 
 // Screens
+import { Images } from '../constants/assetsImports';
 import SearchRoot from '../screens/allSearch/SearchRoot';
 import AuditionRoot from '../screens/auditions/AuditionRoot';
 import ChatuserRoot from '../screens/chat/ChatUserRoot';
 import HomeRoot from '../screens/home/HomeRoot';
 import ProfileRoot from '../screens/profile/ProfileRoot';
 
-
 const Tab = createBottomTabNavigator();
 
-// ✅ DO NOT use theme here
+// Tab configuration - easy to maintain and extend
 const TAB_CONFIG = [
   {
     name: 'Home',
     component: HomeRoot,
-    iconKey: 'homeicon',
+    icon: Images.home3dlight,          // unselected
+    iconFocused: Images.home3dlightselected, // selected
+    showLabel: false
   },
   {
     name: 'Chat',
     component: ChatuserRoot,
-    iconKey: 'chaticon',
+    icon: Images.chaticonlight,          // unselected
+    iconFocused: Images.chaticonlightselected, // selected
+    showLabel: false
   },
   {
     name: 'Search',
     component: SearchRoot,
-    iconKey: 'searchicon',
+    icon: Images.Allsearch3dlight,          // unselected
+    iconFocused: Images.Allsearch3dlightselected, // selected
+    showLabel: false
   },
   {
     name: 'Audition',
     component: AuditionRoot,
-    iconKey: 'auditionicon',
+     icon: Images.Audition3dlight,          // unselected
+    iconFocused: Images.Audition3dlightselected, // selected
+    showLabel: false
   },
   {
     name: 'ProfileRoot',
     component: ProfileRoot,
-    iconKey: 'profileicon',
-    isProfile: true,
+    icon: Images.profile3d,
+    showLabel: false,
+    isProfile: true
   },
 ];
+
+const renderTabBar = (props) => <CustomTabBar {...props} tabConfig={TAB_CONFIG} />;
 
 function BottomBar() {
 
   return (
     <Tab.Navigator
       initialRouteName="Home"
-      tabBar={(props) => (
-        <CustomTabBar
-          {...props}
-          tabConfig={TAB_CONFIG}
-        />
-      )}
-      backBehavior="order"
+      tabBar={renderTabBar}
+      backBehavior='order'
       screenOptions={{
         headerShown: false,
         tabBarHideOnKeyboard: true,
@@ -69,6 +75,7 @@ function BottomBar() {
           key={tab.name}
           name={tab.name}
           component={tab.component}
+          options={{ tabBarLabel: tab.showLabel ? tab.name : '' }}
         />
       ))}
     </Tab.Navigator>
@@ -76,6 +83,7 @@ function BottomBar() {
 }
 
 export default function Tabbar() {
+
   return (
     <PaperProvider>
       <View style={styles.container}>
@@ -89,5 +97,6 @@ export default function Tabbar() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "white"
   },
 });

@@ -1,9 +1,8 @@
 // ==================== components/CustomTabBar.jsx ====================
 import { CommonActions } from '@react-navigation/native';
 import React, { useCallback, useContext, useRef } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import { TouchableOpacity, View } from '../components/themed';
 
 import { useProfilePicture } from '../hooks/useProfilePicture';
 import { ThemeContext } from '../theme/ThemeProvider';
@@ -12,8 +11,7 @@ import ProfileTab from './ProfileTab';
 import TabIcon from './TabIcon';
 
 const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
-    const theme = useContext(ThemeContext);
-    const { backgroundColor, color, borderColor } = theme;
+    const { backgroundColor, color, borderColor } = useContext(ThemeContext);
     const { filePath } = useProfilePicture();
     const animationRefs = useRef([]);
 
@@ -90,7 +88,7 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
                         style={[
                             styles.tabIconContainer,
                             isFocused && {
-                                backgroundColor: backgroundColor === '#0033fd' ? '#afb8b9' : 'white',
+                                backgroundColor: backgroundColor === '#FFFFFF' ? 'gray' : 'white',
                                 borderRadius: 10,
                             },
                         ]}
@@ -103,7 +101,8 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
                             />
                         ) : (
                             <TabIcon
-                                icon={theme[tabInfo?.iconKey]}   // 🔥 THIS IS THE FIX
+                                icon={tabInfo?.icon}
+                                iconFocused={tabInfo?.iconFocused}
                                 focused={isFocused}
                                 animationRef={(ref) => (animationRefs.current[index] = ref)}
                             />
@@ -122,8 +121,9 @@ const getStyles = (backgroundColor, color, borderColor) =>
     StyleSheet.create({
         tabBar: {
             height: responsiveHeight(7.5),
-            borderTopLeftRadius: responsiveWidth(0),
-            borderTopRightRadius: responsiveWidth(0),
+            backgroundColor: "white",
+            borderTopLeftRadius: responsiveWidth(5),
+            borderTopRightRadius: responsiveWidth(5),
             flexDirection: 'row',
             justifyContent: 'space-around',
             alignItems: 'center',
@@ -142,8 +142,8 @@ const getStyles = (backgroundColor, color, borderColor) =>
         },
         underline: {
             width: responsiveWidth(9),
-            height: 3,
-            backgroundColor: '#afb1b9',
+            height: 2,
+            backgroundColor: 'blue',
             position: 'absolute',
             bottom: 0,
         },
