@@ -129,7 +129,8 @@ export default function VideoCall({ route }) {
   useEffect(() => {
     if (isCaller && remoteUids.length === 0) {
       InCallManager.start({ media: 'video' });
-      InCallManager.startRingback();
+      console.log('🔔 [CallContext] Starting ringback 4');
+      InCallManager.startRingback('zego_outgoing_old'); // no extension, just filename
     }
     if (remoteUids.length > 0) {
       InCallManager.stopRingback();

@@ -1343,6 +1343,15 @@ export const CallServices = {
       throw new Error('Failed to fetch devices');
     }
   },
+  getCallHistory: async (userId) => {
+    try {
+      const response = await privateAPI.post(`/api/call/history?userId=${userId}`)
+      return response;
+    } catch (error) {
+      console.log(error);
+      throw new Error('Failed to call history');
+    }
+  },
 }
 
 // ==================
