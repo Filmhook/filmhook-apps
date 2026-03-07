@@ -19,7 +19,6 @@ import { Pressable, Text, TextInput, TouchableOpacity, View } from '../../compon
 import { Images } from '../../constants/assetsImports';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const AssignedUsers = () => {
   const [data, setData] = useState(null);

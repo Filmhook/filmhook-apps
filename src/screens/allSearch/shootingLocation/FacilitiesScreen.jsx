@@ -1,14 +1,15 @@
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Dimensions, FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Dimensions, FlatList, StyleSheet } from "react-native";
 import { TextInput } from 'react-native-paper';
 import RNPickerSelect from "react-native-picker-select";
 import Toast from "react-native-toast-message";
 import { useDispatch, useSelector } from 'react-redux';
 import { setEntireStepData } from '../../../state/redux/formSlice';
-import { nextStep, setMaxCompletedStep, setStep } from '../../../state/redux/stepSlice';
-import { ThemeContext } from "../../../theme/ThemeProvider";
+import { nextStep, setStep } from '../../../state/redux/stepSlice';
+import ThemeProvider, { ThemeContext } from "../../../theme/ThemeProvider";
+import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
 const labels = [
   "Property Information",
   "Property Overview Tab",
@@ -19,7 +20,7 @@ const labels = [
   "Completion Confirmed"
 ];
 const screenWidth = Dimensions.get('window').width;
-const STEP_WIDTH = 100; 
+const STEP_WIDTH = 100;
 const StepItem = ({ label, index, isCurrent, isFinished, isLast, onPress }) => {
   return (
     <TouchableOpacity style={styles.stepItem} onPress={() => onPress(index)}>
@@ -100,7 +101,7 @@ const FacilitiesScreen = ({ navigation }) => {
   const [selectedWaterSupply, setSelectedWaterSupply] = useState([]);
   const [selectedChangingRooms, setSelectedChangingRooms] = useState([]);
   const [selectedKitchen, setSelectedKitchen] = useState([]);
-  const [selectedFurniture, setSelectedFurniture] = useState([]);
+  // const [selectedFurniture, setSelectedFurniture] = useState([]);
   const [selectedNeutral, setSelectedNeutral] = useState([]);
   const [selectedArtificial, setSelectedArtificial] = useState([]);
   const [selectedCapacity, setSelectedCapacity] = useState([]);
@@ -108,7 +109,7 @@ const FacilitiesScreen = ({ navigation }) => {
   const [GenderSpecific, setGenderSpecific] = useState([]);
   const [HygieneStatus, setHygieneStatus] = useState([]);
   const [Generators, setGenerators] = useState('');
-
+  const theme = useContext(ThemeContext);
 
   const dispatch = useDispatch();
   const flatListRef = useRef();
@@ -235,6 +236,12 @@ const FacilitiesScreen = ({ navigation }) => {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+
+  // const validateFacilities = () => {
+  //   setErrors({});
+  //   return true; 
+  // };
+
   const saveFacilitiesToRedux = () => {
     dispatch(setEntireStepData({
       step: "facilities",
@@ -258,9 +265,10 @@ const FacilitiesScreen = ({ navigation }) => {
   };
 
   const facilities = useSelector((state) => state.form.facilities);
-  console.log("facilities.selectedNeutral", facilities.selectedNeutral)
   useFocusEffect(
     useCallback(() => {
+      dispatch(setStep(2));
+
       if (facilities) {
         setpowerSupply(facilities.powerSupply || '');
         setConditioning(facilities.Conditioning || '');
@@ -278,14 +286,12 @@ const FacilitiesScreen = ({ navigation }) => {
         setGenderSpecific(facilities.GenderSpecific || []);
         setHygieneStatus(facilities.HygieneStatus || []);
       }
-    }, [facilities])
+    }, [facilities, dispatch])
   );
 
 
-
-
   return (
-    <View style={{ flex: 1, backgroundColor }}>
+    <View style={[styles.wrapper, { backgroundColor }]}>
       <View style={styles.headerRow}>
         <Text style={styles.headerTitlerow}>Shoot Locations</Text>
 
@@ -293,7 +299,7 @@ const FacilitiesScreen = ({ navigation }) => {
           <Text style={styles.headerLink}>All Search</Text>
         </TouchableOpacity>
       </View>
-      <View style={{ paddingVertical: 10 }}>
+      <View style={styles.flatListContainer}>
         <FlatList
           ref={flatListRef}
           horizontal
@@ -334,6 +340,8 @@ const FacilitiesScreen = ({ navigation }) => {
         <Text style={[styles.label, { color }]}>Power Supply *</Text>
         <View style={[
           styles.pickerContainer,
+          { backgroundColor: theme.backgroundColorSecondary },
+          { borderColor: color },
           errors.powerSupply && styles.errorStyle
         ]}>
           <RNPickerSelect
@@ -353,7 +361,9 @@ const FacilitiesScreen = ({ navigation }) => {
         <Text style={[styles.label, { color }]}>Backup Generators *</Text>
         <View style={[
           styles.pickerContainer,
-          errors.Generators && errorStyle
+          { backgroundColor: theme.backgroundColorSecondary },
+          { borderColor: color },
+          errors.Generators && styles.errorStyle
         ]}>
           <RNPickerSelect
             onValueChange={(value) => setGenerators(value)}
@@ -373,6 +383,8 @@ const FacilitiesScreen = ({ navigation }) => {
         <Text style={[styles.label, { color }]}>Wifi & Internet Access *</Text>
         <View style={[
           styles.pickerContainer,
+          { backgroundColor: theme.backgroundColorSecondary },
+          { borderColor: color },
           errors.Internet && styles.errorStyle
         ]}>
           <RNPickerSelect
@@ -392,6 +404,8 @@ const FacilitiesScreen = ({ navigation }) => {
         <Text style={[styles.label, { color }]}>Air Conditioning & Heating *</Text>
         <View style={[
           styles.pickerContainer,
+          { backgroundColor: theme.backgroundColorSecondary },
+          { borderColor: color },
           errors.Conditioning && styles.errorStyle
         ]}>
           <RNPickerSelect
@@ -411,10 +425,9 @@ const FacilitiesScreen = ({ navigation }) => {
         <Text style={[styles.label, { color }]}>Restrooms *</Text>
         {/* TextInput for Number of Washrooms */}
         <TextInput
-          style={styles.input}
+          style={[styles.input, { backgroundColor: theme.backgroundColorSecondary },]}
           mode="outlined"
           label="Enter number of washrooms *"
-
           placeholderTextColor="gray"
           keyboardType="numeric"
           value={numWashrooms}
@@ -428,7 +441,7 @@ const FacilitiesScreen = ({ navigation }) => {
           { color },
           errors.HygieneStatus && styles.red
         ]}>Hygiene Status *</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <View style={styles.flexBox}>
           {Hygiene.map((feature) => (
             <TouchableOpacity
               key={feature}
@@ -449,7 +462,7 @@ const FacilitiesScreen = ({ navigation }) => {
           { color },
           errors.GenderSpecific && styles.red
         ]}>Gender-Specific *</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <View style={styles.flexBox}>
           {Gender.map((feature) => (
             <TouchableOpacity
               key={feature}
@@ -484,17 +497,18 @@ const FacilitiesScreen = ({ navigation }) => {
               />
               <Text style={[styles.optionText, { color }]}>{item.value}</Text>
             </TouchableOpacity>
-            <Text style={{ color: '#000', fontSize: 12, width: '100%' }}>{`(${item.description})`}</Text>
+            <Text style={styles.descriptionText}>{`(${item.description})`}</Text>
           </>
         ))}
+
         <Text style={[
-          styles.label,
+          styles.label3,
           { color },
           errors.selectedWaterSupply && styles.red
         ]}>
           Water Supply *
         </Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <View style={styles.flexBox}>
           {WaterSupply.map((feature) => (
             <TouchableOpacity
               key={feature}
@@ -517,7 +531,7 @@ const FacilitiesScreen = ({ navigation }) => {
           { color },
           errors.selectedChangingRooms && styles.red
         ]}>Changing/Makeup Rooms *</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <View style={styles.flexBox}>
           {ChangingRooms.map((feature) => (
             <TouchableOpacity
               key={feature}
@@ -541,7 +555,7 @@ const FacilitiesScreen = ({ navigation }) => {
           { color },
           errors.selectedKitchen && styles.red
         ]}>Kitchen Availability *</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <View style={styles.flexBox}>
           {Kitchen.map((feature) => (
             <TouchableOpacity
               key={feature}
@@ -563,7 +577,7 @@ const FacilitiesScreen = ({ navigation }) => {
           { color },
           errors.selectedNeutral && styles.red
         ]}>Neutral Lighting Conditions *</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <View style={styles.flexBox}>
           {Neutral.map((feature) => (
             <TouchableOpacity
               key={feature}
@@ -606,7 +620,7 @@ const FacilitiesScreen = ({ navigation }) => {
           { color },
           errors.selectedCapacity && styles.red
         ]}>Parking Capacity *</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <View style={styles.flexBox}>
           {Capacity.map((feature) => (
             <TouchableOpacity
               key={feature}
@@ -624,7 +638,7 @@ const FacilitiesScreen = ({ navigation }) => {
         </View>
 
         {/* Next Button */}
-        <View style={{ display: 'flex', width: '100%', alignItems: 'flex-end' }}>
+        <View style={styles.nextBtn}>
           <TouchableOpacity
             style={styles.nextButton}
             onPress={() => {
@@ -637,7 +651,7 @@ const FacilitiesScreen = ({ navigation }) => {
                 return;
               }
               saveFacilitiesToRedux();
-              dispatch(setMaxCompletedStep(2));
+              // dispatch(setMaxCompletedStep(2));
               dispatch(nextStep());
               navigation.navigate("FilmingRequirementsForm");
             }}
@@ -652,6 +666,9 @@ const FacilitiesScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  wrapper: {
+    flex: 1
+  },
   container: {
     flex: 1,
     backgroundColor: "white",
@@ -668,13 +685,15 @@ const styles = StyleSheet.create({
   headerTitlerow: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#555",
   },
   headerLink: {
     fontSize: 13,
     fontWeight: "600",
     color: "#00A2E8",
     paddingHorizontal: 10
+  },
+  flatListContainer: {
+    paddingVertical: 10
   },
   header: {
     flexDirection: "row",
@@ -688,33 +707,10 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     color: "black"
   },
-  title: {
-    fontSize: 16,
-    fontWeight: "bold",
-    marginBottom: 5,
-    color: "gray"
-  },
-  textBox: {
-    backgroundColor: "#F5F5F5",
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 20,
-  },
-  description: {
-    fontSize: 14,
-    color: "gray",
-  },
-  tooltipContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 15,
-  },
-
   pickerContainer: {
     borderWidth: 0.5,
     width: '100%',
     borderRadius: 3,
-    backgroundColor: '#eee',
     marginTop: 5,
     marginBottom: 15,
 
@@ -728,21 +724,10 @@ const styles = StyleSheet.create({
     width: 130,
     marginTop: 10,
   },
-  disabledButton: {
-    backgroundColor: "#B0C4DE", // Light blue-gray color when disabled
-  },
   nextButtonText: {
     fontSize: 16,
     fontWeight: "bold",
     color: "white",
-  },
-  icon: {
-    marginLeft: 5,
-  },
-  tooltipText: {
-    fontSize: 14,
-    color: "black",
-    padding: 10,
   },
   label: {
     fontSize: 16,
@@ -750,36 +735,17 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     color: "black"
   },
-  areaContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    overflow: "hidden",
-  },
-  areaInput: {
-    flex: 1,
-    padding: 10,
+  label3: {
     fontSize: 16,
-  },
-  pickerWrapper: {
-    width: 170, // Small size for the picker
-    borderLeftWidth: 1,
-    borderLeftColor: "#ccc",
-  },
-  picker: {
-    width: "100%",
-    height: 50,
-  },
-  categoryContainer: {
-    marginBottom: 10,
-  },
-  categoryTitle: {
-    fontSize: 14,
     fontWeight: "bold",
-    color: "gray",
     marginBottom: 5,
+    color: "black",
+    marginTop: 10
+  },
+  flexBox: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap'
   },
   optionContainer: {
     flexDirection: "row",
@@ -793,26 +759,22 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     color: "gray"
   },
-  checkboxContainer: {
-    marginTop: 10,
+  descriptionText: {
+    fontSize: 12,
+    width: '100%'
   },
-  checkboxWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 5,
-  },
-  checkboxLabel: {
-    fontSize: 16,
-    color: "black",
+  nextBtn: {
+    display: 'flex',
+    width: '100%',
+    alignItems: 'flex-end'
   },
   input: {
     width: '100%',
     height: 50,
-    backgroundColor: '#eee',
     borderRadius: 8,
     paddingHorizontal: 10,
     fontSize: 16,
-    color: "black",
+    backgroundColor: 'transparent',
     marginBottom: 10,
   },
   stepItem: {
@@ -869,15 +831,10 @@ const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
     padding: 10,
-    color: "black", // Ensures selected text is black
   },
   inputAndroid: {
     fontSize: 16,
     padding: 10,
-    color: "black", // Ensures selected text is black
-  },
-  placeholder: {
-    color: "black", // Ensures placeholder text is also black
   },
 };
 

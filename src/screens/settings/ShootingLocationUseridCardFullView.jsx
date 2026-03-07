@@ -1,7 +1,7 @@
 import FastImage from '@d11/react-native-fast-image';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { MaterialIcons } from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useRoute } from '@react-navigation/native';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -11,7 +11,6 @@ import {
   Image,
   Linking,
   Modal,
-  ScrollView,
   StyleSheet,
   ToastAndroid,
 } from 'react-native';
@@ -24,7 +23,7 @@ import { shootingLocationServices } from '../../../src/hooks/services';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
-import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const RatingOverview = ({ reviewsData, ratingDistribution, renderStars }) => (
   <View style={styles.ratingOverview}>
@@ -80,7 +79,7 @@ const ShootingLocationUseridCardFullView = () => {
   const route = useRoute();
   const { locationDetails } = route.params;
   const {
-    imageUrls,
+    imageUrls = [],
     propertyName,
     averageRating,
     priceCustomerPay,
@@ -149,13 +148,47 @@ const ShootingLocationUseridCardFullView = () => {
   const subCategoryImageUrl = locationDetails.subCategoryImageUrl;
 
   const isOutdoor = locationDetails?.type === 'Outdoor Shooting Location';
+  const activeImages = imageUrls.filter(img => img.status === true);
+  const imageFiles = activeImages.filter(img =>
+    img.fileType === '.webp' || img.fileType === '.jpg' || img.fileType === '.png'
+  );
+  const videoFiles = activeImages.filter(img =>
+    img.fileType === '.webm' || img.fileType === '.mp4'
+  );
+  const allMediaFiles = [...imageFiles, ...videoFiles];
 
-  console.log('Subcategory imageUrl:', subCategoryImageUrl);
-  const imagesArray = imageUrls ? (Array.isArray(imageUrls) ? imageUrls : [imageUrls]) : [];
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const flatListRef = useRef(null);
 
-  console.log('imageUrls:', imageUrls);
-  console.log('imagesArray:', imagesArray);
-  console.log('locationDetails:', locationDetails);
+  const viewabilityConfig = useRef({
+    itemVisiblePercentThreshold: 50,
+  }).current;
+
+
+  const onViewableItemsChanged = useRef(({ viewableItems }) => {
+    if (viewableItems.length > 0) {
+      setCurrentImageIndex(viewableItems[0].index || 0);
+    }
+  }).current;
+
+  const renderMediaItem = ({ item }) => {
+    const isVideo = item.fileType === '.webm' || item.fileType === '.mp4';
+
+    return (
+      <View style={styles.carouselItem}>
+        <FastImage
+          source={{ uri: isVideo ? (item.thumbnailPath || item.filePath) : item.filePath }}
+          style={styles.carouselImage}
+          resizeMode='cover'
+        />
+        {isVideo && (
+          <View style={styles.videoOverlay}>
+            <Ionicons name="play-circle" size={60} color="white" />
+          </View>
+        )}
+      </View>
+    );
+  };
 
   const [reviews, setReviews] = useState(locationDetails.reviews || []);
   const [modalVisible, setModalVisible] = useState(false);
@@ -579,15 +612,48 @@ const ShootingLocationUseridCardFullView = () => {
     );
   };
 
+  console.log('=== IMAGE DEBUG ===');
+  console.log('imageUrls length:', imageUrls.length);
+  console.log('activeImages length:', activeImages.length);
+  console.log('imageFiles length:', imageFiles.length);
+  console.log('allMediaFiles length:', allMediaFiles.length);
+  console.log('allMediaFiles data:', JSON.stringify(allMediaFiles, null, 2));
+  console.log('==================');
+
   return (
     <ScrollView style={[styles.container2, { backgroundColor }]}>
       <View>
-        {imagesArray.length > 1 ?
-          null : (
-            <FastImage source={{ uri: imagesArray[0] }} style={styles.imageFastImg} />
-          )}
+        {allMediaFiles.length > 0 ? (
+          <>
+            <FlatList
+              ref={flatListRef}
+              data={allMediaFiles}
+              renderItem={renderMediaItem}
+              keyExtractor={(item) => item.id.toString()}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onViewableItemsChanged={onViewableItemsChanged}
+              viewabilityConfig={viewabilityConfig}
+              style={styles.carousel}
+            />
 
-        {imagesArray.length > 1 && (
+            {/* ✅ Image Counter */}
+            <View style={styles.imageCounter}>
+              <Text style={styles.imageCounterText}>
+                {currentImageIndex + 1}/{allMediaFiles.length}
+              </Text>
+            </View>
+          </>
+        ) : (
+          <FastImage
+            source={Images.Caves}
+            style={styles.imageFastImg}
+            resizeMode='contain'
+          />
+        )}
+
+        {allMediaFiles.length > 1 && (
           <TouchableOpacity style={styles.optionsButton} onPress={() => setModalVisible(true)}>
             <Ionicons name="ellipsis-horizontal" size={24} color="white" />
           </TouchableOpacity>
@@ -633,7 +699,7 @@ const ShootingLocationUseridCardFullView = () => {
           <TouchableOpacity style={styles.dateBox} onPress={() => setShowStartPicker(true)}>
             <Text style={styles.label}>Select Start Date</Text>
             <View style={styles.inputBox}>
-              <MaterialIcons name="calendar" size={16} color="black" />
+              <MaterialIcons name="calendar-month" size={16} color="black" />
               <Text style={styles.dateText}>{startDate.toDateString()}</Text>
             </View>
           </TouchableOpacity>
@@ -644,7 +710,7 @@ const ShootingLocationUseridCardFullView = () => {
           <TouchableOpacity style={styles.dateBox} onPress={() => setShowEndPicker(true)}>
             <Text style={styles.label}>Select End Date</Text>
             <View style={styles.inputBox}>
-              <MaterialIcons name="calendar" size={16} color="black" />
+              <MaterialIcons name="calendar-month" size={16} color="black" />
               <Text style={styles.dateText}>{endDate.toDateString()}</Text>
             </View>
           </TouchableOpacity>
@@ -791,7 +857,7 @@ const ShootingLocationUseridCardFullView = () => {
                       {[1, 2, 3, 4, 5].map(star => (
                         <TouchableOpacity key={star} onPress={() => handleRating(star)}>
                           <Ionicons
-                            name={star <= rating ? 'star' : 'star-o'}
+                            name={star <= rating ? 'star' : 'star-outline'}
                             size={moderateScale(28)}
                             color={star <= rating ? '#FFD700' : '#D3D3D3'}
                             style={styles.starIcon}
@@ -1033,7 +1099,7 @@ const styles = StyleSheet.create({
     padding: 18
   },
   buttonLoading: {
-    backgroundColor: '#ccc',
+    // backgroundColor: '#ccc',
     opacity: 0.7,
   },
   buttonIdle: {
@@ -1149,7 +1215,7 @@ const styles = StyleSheet.create({
   price: { fontSize: 18, fontWeight: 'bold', color: 'black', textAlign: 'center' },
   section: {
     marginBottom: 20,
-    backgroundColor: '#fff',
+    // backgroundColor: '#fff',
     borderRadius: 8,
     elevation: 1,
     padding: 12,
@@ -1177,11 +1243,10 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#333',
   },
   value: {
     fontSize: 14,
-    color: '#555',
+    // color: '#555',
     marginLeft: 24, // indent to align with icon
   },
   containerforreview: {
@@ -1266,7 +1331,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   writeReviewContainer: {
-    backgroundColor: '#1a1a1a',
+    // backgroundColor: '#1a1a1a',
     padding: 20,
     marginBottom: 8,
   },
@@ -1410,6 +1475,7 @@ const styles = StyleSheet.create({
   imagePreviewContainer: {
     marginTop: 12,
     marginBottom: 8,
+    paddingTop: 10
   },
   imagePreviewWrapper: {
     position: 'relative',
@@ -1507,6 +1573,43 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginTop: 8,
     fontSize: 14,
+    fontWeight: '600',
+  },
+
+  carousel: {
+    height: 380,
+  },
+  carouselItem: {
+    width: responsiveWidth(100),
+    height: '100%',
+    position: 'relative',
+  },
+  carouselImage: {
+    width: '100%',
+    height: '100%'
+  },
+  videoOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+  },
+  imageCounter: {
+    position: 'absolute',
+    top: 15,
+    right: 15,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  imageCounterText: {
+    color: 'white',
+    fontSize: 12,
     fontWeight: '600',
   },
 });

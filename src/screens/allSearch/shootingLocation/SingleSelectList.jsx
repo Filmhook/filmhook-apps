@@ -1,11 +1,12 @@
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import privateAPI from '../../../api/privateAPI';
 import { updateStepField } from '../../../state/redux/formSlice';
 import { nextStep, setStep } from '../../../state/redux/stepSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
+import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
 
 const SingleSelectList = () => {
   const [selectedOption, setSelectedOption] = useState(null);
@@ -34,12 +35,12 @@ const SingleSelectList = () => {
     };
 
     fetchOptions();
-  }, []);
-  const { backgroundColor, color, borderColor, buttonColor } = useContext(ThemeContext)
+  });
+  const { backgroundColor } = useContext(ThemeContext)
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(setStep(2)); // Reset step to 0 when this screen comes into focus
+      dispatch(setStep(2));
 
     }, [dispatch])
   );
@@ -56,31 +57,26 @@ const SingleSelectList = () => {
   }, [currentStep]);
 
 
-  const handleStepPress = (index) => {
-    dispatch(setStep(index));
-  };
-
 
   return (
-    <View style={{ flex: 1, backgroundColor, padding: 20 }}>
+    <View style={[styles.wrapper, backgroundColor]}>
 
 
       {loading ? (
         <ActivityIndicator size="large" color="#007bff" />
       ) : (
-        <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
+        <ScrollView contentContainerStyle={styles.paadingBox}>
           {options.map((option) => (
             <TouchableOpacity
               key={option.id}
               onPress={() => setSelectedOption(option)}
               style={[
                 styles.optionCard,
-                {
-                  backgroundColor: selectedOption?.id === option.id ? '#00A2E8' : '#fff',
-                }
+                { backgroundColor },
+                selectedOption?.id === option.id && styles.optionCardVisible
               ]}
             >
-              <Text style={{fontStyle:"normal",fontWeight:"bold", fontSize: 18, color: selectedOption?.id === option.id ? 'white' : 'black' }}>
+              <Text style={[styles.optionName, selectedOption?.id === option.id && styles.optionName2]}>
                 {option.name}
               </Text>
 
@@ -103,18 +99,9 @@ const SingleSelectList = () => {
           }
         }}
         disabled={!selectedOption}
-        style={{
-          position: 'absolute',
-          bottom: 20,
-          left: 20,
-          right: 20,
-          padding: 15,
-          backgroundColor: selectedOption ? '#00A2E8' : '#cccccc',
-          borderRadius: 10,
-          alignItems: 'center',
-        }}
+        style={[styles.nextBtn, selectedOption && styles.nextBtn2]}
       >
-        <Text style={{ fontSize: 16, color: 'white' }}>Next</Text>
+        <Text style={styles.nextText}>Next</Text>
       </TouchableOpacity>
     </View>
   );
@@ -123,16 +110,12 @@ const SingleSelectList = () => {
 export default SingleSelectList;
 
 const styles = StyleSheet.create({
-
-  label: {
-    fontSize: 12,
-    color: '#999',
-    textAlign: 'center',
-    marginTop: 4,
+  wrapper: {
+    flex: 1,
+    padding: 20
   },
-  currentLabel: {
-    color: '#00A2E8',
-    fontWeight: 'bold',
+  paadingBox: {
+    paddingBottom: 100
   },
   optionCard: {
     flexDirection: 'row',
@@ -141,12 +124,59 @@ const styles = StyleSheet.create({
     padding: 15,
     marginVertical: 5,
     borderRadius: 10,
-    // Shadow for iOS
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 3,
-    // Elevation for Android
-    elevation: 3,
+    elevation: 2,
   },
+  optionCardVisible: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 15,
+    marginVertical: 5,
+    borderRadius: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 3,
+    backgroundColor: '#00A2E8'
+  },
+  optionName: {
+    fontStyle: "normal",
+    fontWeight: "bold",
+    fontSize: 18,
+    // color: 'black'
+  },
+  optionName2: {
+    fontStyle: "normal",
+    fontWeight: "bold",
+    fontSize: 18,
+  },
+  nextBtn: {
+    position: 'absolute',
+    bottom: 20,
+    left: 20,
+    right: 20,
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    backgroundColor: '#cccccc'
+  },
+  nextBtn2: {
+    position: 'absolute',
+    bottom: 20,
+    left: 20,
+    right: 20,
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    backgroundColor: '#00A2E8'
+  },
+  nextText: {
+    fontSize: 16,
+    color: 'white'
+  }
 });

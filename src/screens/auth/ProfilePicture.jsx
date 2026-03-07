@@ -164,21 +164,15 @@ export default function ProfilePicture({ route }) {
       await AsyncStorage.setItem('FhCode', FhCode);
       await AsyncStorage.setItem('usertype', userType);
       console.log('Login -', response.data.id.toString(), response.data.username);
-      // await loginCallInvitation(
-      //   response.data.id.toString(),
-      //   response.data.username,
-      //   navigation,
-      //   response.data.profilePic,
-      // );
       const review = response.data.review;
       await AsyncStorage.setItem('review', review.toString());
 
-      setIsLoading(false); // Set loading state to false Tabbar
+      setIsLoading(false); 
       Alert.alert('Success', 'Login Successful');
 
       navigation.navigate('Tabbar');
     } catch (error) {
-      setIsLoading(false); // Set loading state to false on error IndustryOne
+      setIsLoading(false);
       if (error.response && error.response.status === 404) {
         Alert.alert('Error', 'Server is not responding');
       } else if (error.response && error.response.status === 400) {

@@ -57,7 +57,7 @@ export const Images = {
   skin_tone_iconNew: require('./../assets/skin_tone_iconNew.png'),
   Hair_ColourNew: require('./../assets/Hair_ColourNew.png'),
   BMI_IconNew: require('./../assets/BMI_IconNew.png'),
-  see_more: require('./../assets/see_more.png'),
+  see_more: require('./../assets/Fh_More_Icon.png'),
   hireNew: require('./../assets/hireNew.png'),
   removeNew: require('./../assets/removeNew.png'),
   pinNew: require('./../assets/pinNew.png'),
@@ -153,5 +153,9 @@ export const Images = {
   loginvideoanimation: require('./../assets/loginvideoanimation.mp4'),
   introduce_yourself: require("./../assets/introduce_yourself.jpg"),
   self: require("./../assets/self.jpg"),
-  Fh_Menu_Icon: require("./../assets/Fh_Menu_Icon.png")
+  Fh_Menu_Icon: require("./../assets/Fh_Menu_Icon.png"),
+  privacySecurity: require('./../assets/Fh_LocationLock_Icon.png'),
+  nearToMeTwo: require('./../assets/Fh_Near_To_Me_Icon.png'),
+  MapTarget: require('./../assets/Fh_MapTarget_Icon.png'),
+  addPhotoIcon: require('./../assets/Fh_Album_Icon_2026.png')
 };

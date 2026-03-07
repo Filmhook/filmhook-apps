@@ -1,4 +1,6 @@
-import 'fast-text-encoding';
+import 'react-native-gesture-handler';
+import 'react-native-reanimated'; // MUST BE FIRST
+
 import { AppRegistry } from 'react-native';
 import App from './App';
 import { name as appName } from './app.json';
@@ -153,3 +155,9 @@ setBackgroundMessageHandler(messagingInstance, async remoteMessage => {
 
 
 AppRegistry.registerComponent(appName, () => App);
+
+if (!__DEV__) {
+  console.log = () => {};
+  console.warn = () => {};
+  console.error = () => {};
+}

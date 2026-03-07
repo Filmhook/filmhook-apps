@@ -2,10 +2,11 @@ import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useNavigation, useRoute } from "@react-navigation/native";
 import React, { useContext, useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, FlatList, StyleSheet } from "react-native";
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from "react-native-responsive-dimensions";
 import privateAPI from "../../../api/privateAPI";
 import { ThemeContext } from "../../../theme/ThemeProvider";
+import { Text, TextInput, TouchableOpacity, View } from '../../../components/themed';
 
 
 
@@ -16,8 +17,8 @@ const ShootingLocationScreen_outdoor = () => {
   const navigation = useNavigation()
   const { backgroundColor, color } = useContext(ThemeContext)
   const route = useRoute();
-const { selectedId} = route.params;
-console.log("selectedId",selectedId)
+  const { selectedId } = route.params;
+  console.log("selectedId", selectedId)
 
   const toggleService = (serviceId) => {
     setSelectedService((prev) => (prev === serviceId ? null : serviceId));
@@ -35,21 +36,21 @@ console.log("selectedId",selectedId)
     });
   };
 
- const handleAgree = () => {
-  if (selectedService && selectedOptions[selectedService]?.length > 0) {
-    const selectedServiceData = data.find(service => service.id === selectedService); // changed from `services` to `data`
+  const handleAgree = () => {
+    if (selectedService && selectedOptions[selectedService]?.length > 0) {
+      const selectedServiceData = data.find(service => service.id === selectedService); // changed from `services` to `data`
 
-    navigation.navigate("BookingUI_outdoor", {
-      name: selectedServiceData.name,
-      description: selectedServiceData.description,
-      selectedOptions: selectedOptions[selectedService],
-    });
-  } else {
-    alert("Please select at least one service before continuing.");
-  }
-};
+      navigation.navigate("BookingUI_outdoor", {
+        name: selectedServiceData.name,
+        description: selectedServiceData.description,
+        selectedOptions: selectedOptions[selectedService],
+      });
+    } else {
+      Alert.alert("Please select at least one service before continuing.");
+    }
+  };
 
-    const [data, setData] = useState([]);
+  const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const fetchSubcategories = async () => {
@@ -71,7 +72,7 @@ console.log("selectedId",selectedId)
 
   useEffect(() => {
     fetchSubcategories();
-  }, []);
+  });
   const renderServiceItem = ({ item }) => (
     <View style={styles.serviceContainer}>
       <View style={[styles.itemContainer, { backgroundColor }]}>
@@ -110,8 +111,8 @@ console.log("selectedId",selectedId)
       )}
     </View>
   );
-   if (loading) {
-    return <ActivityIndicator size="large" color="#0000ff" style={{ flex: 1 }} />;
+  if (loading) {
+    return <ActivityIndicator size="large" color="#0000ff" style={styles.textContainer}  />;
   }
   return (
     <View style={[styles.container, { backgroundColor }]}>
@@ -123,17 +124,17 @@ console.log("selectedId",selectedId)
           placeholder="Search..."
           placeholderTextColor={"gray"}
           value={search}
-          style={{ borderRadius: responsiveWidth(2), width: '86%', textAlign: 'center', margin: responsiveHeight(0.8), backgroundColor: 'lightgray', color: 'black', fontSize: responsiveFontSize(2), fontWeight: '400', height: responsiveHeight(5.4), }}
+          style={styles.searchText}
           onChangeText={(text) => setSearch(text)}
         />
         <MaterialIcons name="search" size={20} color="gray" style={styles.searchIcon} />
       </View>
 
-      <FlatList  data={data} keyExtractor={(item) => item.id} renderItem={renderServiceItem} />
+      <FlatList data={data} keyExtractor={(item) => item.id} renderItem={renderServiceItem} />
       <TouchableOpacity
         style={[
           styles.continueButton,
-          (!selectedService || selectedOptions[selectedService]?.length === 0) && { backgroundColor: '#ccc' }, // Disable if nothing is selected
+          (!selectedService || selectedOptions[selectedService]?.length === 0) && styles.continueBtn 
         ]}
         onPress={handleAgree}
         disabled={!selectedService || selectedOptions[selectedService]?.length === 0} // Disable button
@@ -169,12 +170,6 @@ const styles = StyleSheet.create({
     width: responsiveWidth(90),
     marginBottom: 10,
   },
-  input: {
-    height: responsiveHeight(5.4),
-    fontSize: responsiveFontSize(2),
-    color: "black",
-    textAlign: "left",
-  },
   serviceContainer: {
     marginBottom: 10,
     backgroundColor: "#fff",
@@ -185,12 +180,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 12,
-  },
-  icon: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    marginRight: 12,
   },
   textContainer: {
     flex: 1,
@@ -240,6 +229,19 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     alignItems: 'center',
   },
+  continueBtn: {
+    backgroundColor: '#ccc'
+  },
+  searchText: {
+    borderRadius: responsiveWidth(2),
+    width: '86%', textAlign: 'center',
+    margin: responsiveHeight(0.8),
+    backgroundColor: 'lightgray',
+    color: 'black',
+    fontSize: responsiveFontSize(2),
+    fontWeight: '400',
+    height: responsiveHeight(5.4),
+  }
 });
 
 export default ShootingLocationScreen_outdoor;

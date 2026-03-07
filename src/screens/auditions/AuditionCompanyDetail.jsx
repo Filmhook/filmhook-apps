@@ -1,6 +1,6 @@
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   FlatList,
   Image,
@@ -9,14 +9,12 @@ import {
 import { SkeletonList } from '../../components/SkeletonLoader';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { AuditionServices } from '../../hooks/services';
-import { ThemeContext } from '../../theme/ThemeProvider';
 
 const AuditionCompanyDetail = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigation = useNavigation();
   const [searchText, setSearchText] = useState("");
-  const { color } = useContext(ThemeContext);
 
   const filteredData = data.filter(item =>
     item.companyName?.toLowerCase().includes(searchText.toLowerCase())
@@ -29,7 +27,11 @@ const AuditionCompanyDetail = () => {
       const res = await AuditionServices.auditionLogin();
       console.log("API Response:", res);
 
-      const companyList = res?.data || [];
+      const companyList = Array.isArray(res?.data)
+        ? res.data
+        : Array.isArray(res?.data?.data)
+          ? res.data.data
+          : [];
 
       setData(companyList);
 

@@ -1,106 +1,24 @@
 import notifee, { EventType } from '@notifee/react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, PermissionsAndroid, StyleSheet, Text, TextInput, View } from 'react-native';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import { useNavigationContainerRef } from '@react-navigation/native';
+import { useCallback, useEffect, useRef } from 'react';
+import { NativeModules, StyleSheet, Text, TextInput } from 'react-native';
+import GetLocation from 'react-native-get-location';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { Provider } from 'react-redux';
+import privateAPI from './src/api/privateAPI';
 import NetworkBanner from './src/legacy/Screens/NetworkBanner';
 import Appnavigator from './src/navigation/appnavigator';
 import { store } from './src/state/redux/store';
 import ThemeProvider from './src/theme/ThemeProvider';
-import {
-  cancelCallNotification
-} from './src/utils/callNotification';
-
-// import { app, db, auth } from './FirebaseConfig';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getApp } from '@react-native-firebase/app';
-import {
-  getMessaging,
-  getToken,
-  onMessage,
-  onTokenRefresh,
-  requestPermission,
-} from '@react-native-firebase/messaging';
-import { createNavigationContainerRef } from '@react-navigation/native';
-import { Platform } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import CallWaitingBanner from './src/agora/CallWaitingBanner';
-import IncomingCallModal from "./src/agora/IncomingCallModal";
-import SocketService from "./src/agora/SocketService";
-import privateAPI from './src/api/privateAPI';
-import { CALL_STATUS } from './src/call/CallState';
-import { CallProvider, useCall } from './src/context/CallContext';
 import { getUserId } from './src/utils/utils';
+// import { app, db, auth } from './FirebaseConfig';
 
-export const navigationRef = createNavigationContainerRef();
-
-const app = getApp();
-const messagingInstance = getMessaging(app);
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 export default function App() {
-  const requestAppPermission = async () => {
-    try {
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.READ_PHONE_STATE);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CALL_PHONE);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE);
-    } catch (err) {
-      console.warn(err);
-    }
-  };
-
-  useEffect(() => {
-    requestAppPermission();
-  }, []);
-
-  const requestNotificationPermission = async () => {
-    try {
-      if (Platform.OS === 'android' && Platform.Version >= 33) {
-        const result = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
-        );
-
-        console.log('🔔 Notification permission:', result);
-      }
-    } catch (error) {
-      console.warn('Notification permission error:', error);
-    }
-  };
-
-  useEffect(() => {
-    requestNotificationPermission();
-    requestFCMPermission();
-  }, []);
-
-  const requestFCMPermission = async () => {
-    const authStatus = await requestPermission(messagingInstance);
-    console.log('FCM permission:', authStatus);
-  };
-
-  useEffect(() => {
-    const initFCM = async () => {
-      try {
-        // 1️⃣ Get token
-        const token = await getToken(messagingInstance);
-        console.log('🔥 FCM TOKEN:', token);
-      } catch (error) {
-        console.error('❌ Error getting FCM token:', error);
-      }
-    };
-
-    initFCM();
-
-    const unsubscribe = onTokenRefresh(messagingInstance, token => {
-      console.log('🔄 FCM TOKEN REFRESHED:', token);
-    });
-
-
-    return unsubscribe;
-  }, []);
-
-  // Disable globally
   if (Text.defaultProps == null) Text.defaultProps = {};
   Text.defaultProps.allowFontScaling = false;
 
@@ -123,7 +41,6 @@ export default function App() {
 }
 
 const MainApp = () => {
-  const insets = useSafeAreaInsets();
   const { setCallState, resetCall, checkPendingAcceptedCall, setWaitingCall } = useCall();
   const { callState } = useCall();
   const callStateRef = useRef(callState);
@@ -140,6 +57,143 @@ const MainApp = () => {
     }
   }, [callState.status]);
 
+  const insets = useSafeAreaInsets();
+  useEffect(() => {
+    const { ShareIntent } = NativeModules;
+
+    if (ShareIntent?.getSharedData) {
+      ShareIntent.getSharedData()
+        .then(data => {
+          console.log('📨 Shared Data:', data);
+        })
+        .catch(err => console.warn('❌ Error in ShareIntent:', err));
+    } else {
+      console.warn('❌ ShareIntent native module not found.');
+    }
+  }, []);
+  const visibilityRef = useRef(null);
+  console.log("visibilityRef", visibilityRef.current);
+  const watchId = useRef(null);
+  const lastLocationRef = useRef(null);
+  const startWatchingLocation = useCallback(() => {
+    watchId.current = setInterval(async () => {
+      try {
+        const location = await GetLocation.getCurrentPosition({
+          enableHighAccuracy: true,
+          timeout: 60000,
+        });
+
+        const { latitude, longitude } = location;
+
+        if (!lastLocationRef.current) {
+          lastLocationRef.current = { latitude, longitude };
+          saveLocationToBackend(latitude, longitude);
+          return;
+        }
+
+        const distance = getDistance(
+          lastLocationRef.current.latitude,
+          lastLocationRef.current.longitude,
+          latitude,
+          longitude
+        );
+
+        if (distance > 100) {
+          lastLocationRef.current = { latitude, longitude };
+          saveLocationToBackend(latitude, longitude);
+        }
+
+      } catch (error) {
+        console.log("Location error:", error);
+      }
+    }, 10000);
+  }, []);
+  useEffect(() => {
+    const initLocation = async () => {
+      try {
+        const userId = await getUserId();
+
+        const res = await privateAPI.get(
+          `/user/nearby?pageNo=0&pageSize=10&userId=${userId}`
+        );
+
+        const users = res.data;
+
+        if (!users || users.length === 0) return;
+
+        const loggedUser = users[0];
+
+        if (
+          loggedUser.latitude == null ||
+          loggedUser.longitude == null
+        ) {
+          console.log("Lat/Lng null → Skip save API");
+          return;
+        }
+
+        if (
+          loggedUser.visbility == null ||
+          loggedUser.visbility === "DISABLED"
+        ) {
+          console.log("Visibility disabled → Skip save API");
+          return;
+        }
+
+        visibilityRef.current = loggedUser.visbility;
+        startWatchingLocation();
+
+      } catch (error) {
+        console.log("Nearby API error:", error);
+      }
+    };
+
+    initLocation();
+
+    return () => {
+      if (watchId.current) {
+        clearInterval(watchId.current);
+      }
+    };
+  }, [startWatchingLocation]);
+
+  const saveLocationToBackend = async (latitude, longitude) => {
+    try {
+      const userId = await getUserId();
+
+      const payload = {
+        userId,
+        latitude: latitude.toString(),
+        longitude: longitude.toString(),
+        address: "Auto Updated",
+        locationName: "Current Location",
+        landMark: "N/A",
+        visibility: visibilityRef.current
+      };
+
+      const response = await privateAPI.post('/user/saveLocation', payload);
+
+      console.log("Location saved:", response.data);
+
+    } catch (error) {
+      console.log("Save location error:", error.response?.data || error);
+    }
+  };
+  const getDistance = (lat1, lon1, lat2, lon2) => {
+    const R = 6371e3;
+    const φ1 = lat1 * Math.PI / 180;
+    const φ2 = lat2 * Math.PI / 180;
+    const Δφ = (lat2 - lat1) * Math.PI / 180;
+    const Δλ = (lon2 - lon1) * Math.PI / 180;
+
+    const a =
+      Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+      Math.cos(φ1) * Math.cos(φ2) *
+      Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    return R * c;
+  };
 
 
   useEffect(() => {
@@ -303,13 +357,21 @@ const MainApp = () => {
   }, [setCallState, resetCall]);
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <GestureHandlerRootView
+      style={[
+        styles.container,
+        {
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom,
+        },
+      ]}
+    >
       <CallWaitingBanner />
       <IncomingCallModal />
       <NetworkBanner />
       <Appnavigator />
       <Toast />
-    </View>
+    </GestureHandlerRootView>
   );
 };
 

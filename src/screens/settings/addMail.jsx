@@ -140,7 +140,7 @@ const Addmail = () => {
 
                             <TextInput
                                 mode="outlined"
-                                label="Enter secondary mail"
+                                label="Enter Add Backup mail"
                                 activeOutlineColor="gray"
                                 placeholderTextColor="gray"
                                 value={addMail.toLowerCase()}
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
         fontSize: responsiveFontSize(2.2),
         fontWeight: 'bold',
         marginBottom: responsiveHeight(2),
-        color: 'black',
+        // color: 'black',
     },
 });
 

@@ -386,7 +386,6 @@ export default function ProfileRoot() {
   } = route.params || {};
 
   const userId = routeUserId;
-  console.log(routeUserId, userId, "======routeUserId, userId ======")
   const {
     profileState,
     setLocalValues,

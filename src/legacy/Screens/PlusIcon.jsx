@@ -2,6 +2,7 @@ import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation } from "@react-navigation/native";
 import React, { useContext, useMemo, useState } from "react";
 import {
+  FlatList,
   Image,
   ScrollView,
   StyleSheet,
@@ -13,8 +14,6 @@ import { Text, TouchableOpacity } from "../../components/themed";
 import { Images } from "../../constants/assetsImports";
 import Profilephoto from "../../screens/settings/ProfilePhoto";
 import { ThemeContext } from "../../theme/ThemeProvider";
-
-
 const PlusIcon = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const navigation = useNavigation();
@@ -34,34 +33,34 @@ const PlusIcon = () => {
     []
   );
 
-  // const handlePress = (item) => {
-  //   setModalVisible(false);
-  //   navigation.navigate(item.title);
-  // };
+  const handlePress = (item) => {
+    setModalVisible(false);
+    navigation.navigate(item.title);
+  };
 
-  // const renderItem = ({ item, index }) => {
-  //   const isProfile = item.isProfile;
+  const renderItem = ({ item, index }) => {
+    const isProfile = item.isProfile;
 
-  //   return (
-  //     <>
-  //       <TouchableOpacity
-  //         style={[
-  //           styles.button,
-  //           isProfile && styles.profileButton,
-  //           { backgroundColor },
-  //         ]}
-  //         onPress={() => handlePress(item)}
-  //       >
-  //         <View style={styles.menuItemContent}>
-  //           <Image source={item.icon} style={styles.iconImg} />
-  //           <Text style={styles.text}>{item.title}</Text>
-  //           <Feather name="chevron-right" size={22} color={color} />
-  //         </View>
+    return (
+      <>
+        <TouchableOpacity
+          style={[
+            styles.button,
+            isProfile && styles.profileButton,
+            { backgroundColor },
+          ]}
+          onPress={() => handlePress(item)}
+        >
+          <View style={styles.menuItemContent}>
+            <Image source={item.icon} style={styles.iconImg} />
+            <Text style={styles.text}>{item.title}</Text>
+            <Feather name="chevron-right" size={22} color={color} />
+          </View>
 
-  //       </TouchableOpacity>
-  //     </>
-  //   );
-  // };
+        </TouchableOpacity>
+      </>
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -74,8 +73,6 @@ const PlusIcon = () => {
                               <Image style={styles.menuIcon} source={Images.Fh_Menu_Icon} />
 
       </TouchableOpacity>
-
-      {/* Modal Sidebar */}
       <Modal
         isVisible={modalVisible}
         animationIn="slideInRight"
@@ -104,10 +101,13 @@ const PlusIcon = () => {
             >
               <Profilephoto />
 
-              <View style={styles.listContent}>
-                {menuItems.map((item) => (
+              <FlatList
+                data={menuItems}
+                keyExtractor={(item) => item.id}
+                scrollEnabled={true}
+                contentContainerStyle={styles.listContent}
+                renderItem={({ item }) => (
                   <TouchableOpacity
-                    key={item.id}  // Required for map performance
                     activeOpacity={0.8}
                     style={[styles.menuButton, { backgroundColor }]}
                     onPress={() => {
@@ -117,7 +117,7 @@ const PlusIcon = () => {
                   >
                     <View style={styles.menuInner}>
                       <Image style={styles.menuIcon} source={item.icon} />
-                      <Text style={styles.menuText}>{item.title}</Text>
+                      <Text style={[styles.menuText]}>{item.title}</Text>
                       <Feather
                         name="chevron-right"
                         size={22}
@@ -126,8 +126,9 @@ const PlusIcon = () => {
                       />
                     </View>
                   </TouchableOpacity>
-                ))}
-              </View>
+                )}
+              />
+
             </ScrollView>
           </View>
         </View >
@@ -139,7 +140,6 @@ const PlusIcon = () => {
 
 export default PlusIcon;
 
-/* ----------------------- Styles ----------------------- */
 const styles = StyleSheet.create({
 
   modal: {
@@ -222,13 +222,13 @@ const styles = StyleSheet.create({
     marginLeft: 'auto'
   },
 
-  // profileButton: {
-  //   width: 150,
-  //   height: 150,
-  //   borderRadius: 100,
-  //   alignSelf: "center",
-  //   alignItems: "center",
-  //   justifyContent: "center",
-  //   marginBottom: 20,
-  // },
+  profileButton: {
+    width: 150,
+    height: 150,
+    borderRadius: 100,
+    alignSelf: "center",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
+  },
 });

@@ -35,6 +35,18 @@ export default function FollowingList({ route }) {
   }, [userId]);
 
   useEffect(() => {
+    const fetchFollowList = async () => {
+      try {
+        const response = await privateAPI.get(`friendRequest/getFriendRequest?userId=${userId}`);
+        const data = response.data.data;
+        const followedUsers = data.followingList.filter(
+          user => user.followersRequestStatus === 'Followed',
+        );
+        setFollowersList(followedUsers);
+      } catch (error) {
+        console.log('Fetching Failed', error);
+      }
+    };
     fetchFollowList();
   }, [fetchFollowList]);
 
@@ -43,7 +55,6 @@ export default function FollowingList({ route }) {
     if (url && url.trim() !== '') {
       return { uri: url };
     }
-    // fallback image
     return Images.defaultProfile || Images.profile3d;
   };
 
@@ -52,7 +63,7 @@ export default function FollowingList({ route }) {
       userId: item.followersRequestReceiverId,
       userType: item.userType,
       userName: item.userName,
-      review: item.review, // may be undefined now; backend will add later
+      review: item.review,
       profilePic: item.userProfilePicUrl,
       key: `profile-${item.followersRequestSenderId}-${Date.now()}` // Add this unique key
 

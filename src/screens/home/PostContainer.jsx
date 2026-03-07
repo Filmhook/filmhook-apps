@@ -53,8 +53,41 @@ import PostActions from './../home/PostActions';
 const { width, } = Dimensions.get('window');
 
 LogBox.ignoreLogs(["Failed to get size for image"]);
+Sound.setCategory('Playback');
+
+const useLikeSound = () => {
+  const likeSoundRef = useRef(null);
+  useEffect(() => {
+    likeSoundRef.current = new Sound(
+      'like_sound.wav',   // just filename, no path, no subdirectory
+      Sound.MAIN_BUNDLE,
+      (error) => {
+        if (error) {
+          console.log('Failed to load the like sound', error);
+          return;
+        }
+        console.log('Sound loaded successfully');
+      }
+    );
+    return () => {
+      likeSoundRef.current?.release();
+    };
+  }, []);
+
+  const playLikeSound = () => {
+    if (!likeSoundRef.current) return;
+    likeSoundRef.current.stop(() => {
+      likeSoundRef.current.play();
+    });
+  };
+  return playLikeSound;
+};
+
+
 const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, }) => {
   const { isUploading } = item;
+  const playLikeSound = useLikeSound();
+
   const navigation = useNavigation();
   const [likeCount, setLikeCount] = useState(item.likeCount);
   const [likeStatus, setLikeStatus] = useState(item.likeStatus);
@@ -143,36 +176,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     fetchInitialData();
   }, [item.id, item.postFiles, item.postId, item.userId]);
 
-  Sound.setCategory('Playback');
-
-  const useLikeSound = () => {
-    const likeSoundRef = useRef(null);
-    useEffect(() => {
-      likeSoundRef.current = new Sound(
-        './../../assets/like_sound.mp3',
-        Sound.MAIN_BUNDLE,
-        error => {
-          if (error) {
-            console.log('Failed to load the like sound', error);
-            return;
-          }
-        }
-      );
-      return () => {
-        likeSoundRef.current?.release();
-      };
-    }, []);
-
-    const playLikeSound = () => {
-      if (!likeSoundRef.current) return;
-      likeSoundRef.current.stop(() => {
-        likeSoundRef.current.play();
-      });
-    };
-    return playLikeSound;
-  };
-
-  const playLikeSound = useLikeSound();
 
   const handleLikePress = async (id, likeIds, reactionType = 'like') => {
     try {
@@ -822,17 +825,126 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
       });
   };
 
-  const handlePressNavigate = (url, whatsApp, visitPage) => {
-    console.log('visitPageData', url)
-    if (visitPage === '1') {
-      Linking.openURL(url)
-        .then(() => console.log(`Opened URL: ${url}`))
-        .catch((err) => console.log('Failed to open URL', err));
+  // ─── Navigation Handler ───────────────────────────────────────────────────────
+
+  const handlePressNavigate = async (selectOption, objvalue, visitPageData) => {
+    // Guard: empty value
+    if (!objvalue || objvalue.toString().trim() === '') {
+      ToastAndroid.show('No value provided to navigate.', ToastAndroid.LONG);
+      return;
     }
-    else {
-      initiateWhatsApp(whatsApp)
+
+    const value = objvalue.toString().trim();
+
+    switch (selectOption) {
+
+      // ── WhatsApp ──────────────────────────────────────────────────────────────
+      case 'Whatsapp': {
+        const digits = value.replace(/\D/g, '');
+        if (digits.length < 7) {
+          ToastAndroid.show('Invalid WhatsApp number.', ToastAndroid.LONG);
+          return;
+        }
+        const phone = digits.length === 10 ? `91${digits}` : digits;
+        const whatsappUrl = `whatsapp://send?phone=${phone}&text=`;
+        const playStoreUrl = `https://play.google.com/store/apps/details?id=com.whatsapp`;
+
+        const supported = await Linking.canOpenURL(whatsappUrl);
+
+        if (!supported) {
+          // ✅ WhatsApp not installed — redirect to Play Store
+          ToastAndroid.show('WhatsApp not found. Redirecting to Play Store...', ToastAndroid.LONG);
+          Linking.openURL(playStoreUrl).catch(() =>
+            ToastAndroid.show('Failed to open Play Store.', ToastAndroid.LONG)
+          );
+          return;
+        }
+
+        Linking.openURL(whatsappUrl).catch(() =>
+          ToastAndroid.show('Failed to open WhatsApp.', ToastAndroid.LONG)
+        );
+        break;
+      }
+
+      // ── Website ───────────────────────────────────────────────────────────────
+      case 'Website': {
+        const url = value.startsWith('http://') || value.startsWith('https://')
+          ? value
+          : `https://${value}`;
+        const supported = await Linking.canOpenURL(url);
+        if (!supported) {
+          ToastAndroid.show('Cannot open this URL.', ToastAndroid.LONG);
+          return;
+        }
+        Linking.openURL(url).catch(() =>
+          ToastAndroid.show('Failed to open the website.', ToastAndroid.LONG)
+        );
+        break;
+      }
+
+      // ── Contact / Dialer ──────────────────────────────────────────────────────
+      case 'Contact': {
+        const digits = value.replace(/\D/g, '');
+        if (digits.length < 7) {
+          ToastAndroid.show('Invalid phone number.', ToastAndroid.LONG);
+          return;
+        }
+        const url = `tel:${digits}`;
+        const supported = await Linking.canOpenURL(url);
+        if (!supported) {
+          ToastAndroid.show('Dialer is not available on this device.', ToastAndroid.LONG);
+          return;
+        }
+        Linking.openURL(url).catch(() =>
+          ToastAndroid.show('Failed to open dialer.', ToastAndroid.LONG)
+        );
+        break;
+      }
+
+      // ── Email ─────────────────────────────────────────────────────────────────
+      case 'Email': {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(value)) {
+          ToastAndroid.show('Invalid email address.', ToastAndroid.LONG);
+          return;
+        }
+        const url = `mailto:${value}`;
+        const supported = await Linking.canOpenURL(url);
+        if (!supported) {
+          ToastAndroid.show('No email app found on this device.', ToastAndroid.LONG);
+          return;
+        }
+        Linking.openURL(url).catch(() =>
+          ToastAndroid.show('Failed to open email app.', ToastAndroid.LONG)
+        );
+        break;
+      }
+
+      // ── Play Store ────────────────────────────────────────────────────────────
+      case 'PlayStore': {
+        // Supports both full URL and bare package name (e.g. com.example.app)
+        const isFullUrl = value.startsWith('http://') || value.startsWith('https://');
+        const url = isFullUrl
+          ? value
+          : `https://play.google.com/store/apps/details?id=${value}`;
+        const supported = await Linking.canOpenURL(url);
+        if (!supported) {
+          ToastAndroid.show('Cannot open Play Store.', ToastAndroid.LONG);
+          return;
+        }
+        Linking.openURL(url).catch(() =>
+          ToastAndroid.show('Failed to open Play Store.', ToastAndroid.LONG)
+        );
+        break;
+      }
+
+      // ── Unknown Option ────────────────────────────────────────────────────────
+      default: {
+        ToastAndroid.show(`Unknown navigation type: ${selectOption}`, ToastAndroid.LONG);
+        break;
+      }
     }
-  }
+  };
 
   const { t } = useTranslation();
 
@@ -1080,11 +1192,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   <Ionicons name="play-circle" size={50} color="white" />
                 </View>
               </TouchableOpacity>
-            ) : (
-              <View style={styles.emptyContainer}>
-                <Text>No post</Text>
-              </View>
-            )}
+            ) : null}
           </Pressable>
 
           <View>
@@ -1107,17 +1215,14 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
           {item.promoteFlag && (
             <TouchableOpacity
-              onPress={() => handlePressNavigate(item.webSiteLink, item.whatsAppNumber, item.visitPage)}
-              style={globals.position_relative}
+              onPress={() => handlePressNavigate(item.selectOption, "6291956924", item.visitPageData)}
+              style={styles.callToActionBtn}
             >
-              <Text
-                style={styles.visitPageData}
-              >
+              {/* ✅ Only show visitPageData string — e.g., "What is Promote?" */}
+              <Text style={styles.visitPageData}>
                 {item.visitPageData}
               </Text>
-              <View style={styles.chevron_rightContainer}>
-                <Feather name='chevron-right' color='white' size={20} />
-              </View>
+              <Feather name='chevron-right' color='#fff' size={25} />
             </TouchableOpacity>
           )}
 
@@ -1291,16 +1396,14 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 );
 
 const styles = StyleSheet.create({
+  callToActionBtn: { flexDirection: "row", backgroundColor: "#00a2e8", justifyContent: "space-between", alignItems: "center" },
   layoutView: { width: "30%", alignItems: "center" },
-  chevron_rightContainer: {
-    translateY: -responsiveWidth(1)
-  },
   visitPageData: {
-    fontSize: responsiveFontSize(2),
-    backgroundColor: 'gray',
-    padding: responsiveWidth(3),
+    fontSize: 16,
+    padding: 12,
     fontWeight: '800',
     paddingRight: responsiveWidth(6),
+    color: "#fff"
   },
   descriptionContainer: {
     flexDirection: "column",
