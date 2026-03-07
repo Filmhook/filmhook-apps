@@ -854,7 +854,8 @@ const IndustryVerification = () => {
                                 <Text style={styles.enableText}>Enable Permissions</Text>
                                 <View style={styles.imagesContainer}>
                                     <View style={styles.locationCircle}><MaterialIcons name="location-on" size={22} color="black" /></View>
-                                    <View style={styles.cameraCircle}> <Image style={styles.cameraLightImg} source={Images.cameralight} /></View>
+                                    <View style={styles.cameraCircle}> 
+                                        <Image style={styles.cameraLightImg} source={Images.cameralight} /></View>
                                     <View style={styles.micCircle}><MaterialIcons name="mic" size={22} color="black" /></View>
                                 </View>
                                 <Text style={styles.almostText}>Almost there! We just need quick access to:</Text>
