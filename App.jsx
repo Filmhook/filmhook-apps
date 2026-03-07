@@ -1,7 +1,7 @@
 // import AsyncStorage from '@react-native-async-storage/async-storage';
 // import { useNavigationContainerRef } from '@react-navigation/native';
 import { useCallback, useEffect, useRef } from 'react';
-import { NativeModules, PermissionsAndroid, StyleSheet, Text, TextInput, View } from 'react-native';
+import { NativeModules, StyleSheet, Text, TextInput } from 'react-native';
 import GetLocation from 'react-native-get-location';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -14,25 +14,8 @@ import ThemeProvider from './src/theme/ThemeProvider';
 import { getUserId } from './src/utils/utils';
 // import { app, db, auth } from './FirebaseConfig';
 
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 export default function App() {
-  const requestAppPermission = async () => {
-    try {
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.READ_PHONE_STATE);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CALL_PHONE);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE);
-    } catch (err) {
-      console.warn(err);
-    }
-  };
-
-  useEffect(() => {
-    requestAppPermission();
-  }, []);
-
-  // Disable globally
   if (Text.defaultProps == null) Text.defaultProps = {};
   Text.defaultProps.allowFontScaling = false;
 
@@ -40,13 +23,15 @@ export default function App() {
   TextInput.defaultProps.allowFontScaling = false;
 
   return (
-    <SafeAreaProvider>
-      <Provider store={store}>
-        <ThemeProvider>
-          <MainApp />
-        </ThemeProvider>
-      </Provider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.GestureHandlerRootView}>
+      <SafeAreaProvider>
+        <Provider store={store}>
+          <ThemeProvider>
+            <MainApp />
+          </ThemeProvider>
+        </Provider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -162,7 +147,7 @@ const MainApp = () => {
         address: "Auto Updated",
         locationName: "Current Location",
         landMark: "N/A",
-        visibility: visibilityRef.current 
+        visibility: visibilityRef.current
       };
 
       const response = await privateAPI.post('/user/saveLocation', payload);
@@ -192,7 +177,7 @@ const MainApp = () => {
 
 
   return (
-    <View
+    <GestureHandlerRootView
       style={[
         styles.container,
         {
@@ -204,7 +189,7 @@ const MainApp = () => {
       <NetworkBanner />
       <Appnavigator />
       <Toast />
-    </View>
+    </GestureHandlerRootView>
   );
 };
 
@@ -213,4 +198,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#00a2e8',
   },
+  GestureHandlerRootView: {
+    flex: 1,
+  }
 });

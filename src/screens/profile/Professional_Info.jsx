@@ -1,64 +1,25 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { memo, useCallback, useEffect, useState } from 'react';
+import Entypo from '@react-native-vector-icons/entypo';
+import Feather from '@react-native-vector-icons/feather';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import React, { memo, useCallback, useContext, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Image,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  StyleSheet
 } from 'react-native';
 import ModalLib from 'react-native-modal';
 import {
+  responsiveHeight,
   responsiveWidth
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { Images } from '../../constants/assetsImports';
-import FontAwesome from '@react-native-vector-icons/fontawesome';
+import { Pressable, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { MARITAL_OPTIONS, RELIGIONS } from '../../utils/data';
+import { getUserId } from '../../utils/utils';
 
-const RELIGIONS = [
-  'Christianity',
-  'Islam',
-  'Hinduism',
-  'Buddhism',
-  'Sikhism',
-  'Judaism',
-  'Jainism',
-  'Atheist',
-  'Agnostic',
-  'Shinto',
-  "Baha'i Faith",
-  'Zoroastrianism',
-  'Taoism',
-  'Confucianism',
-  'Yoruba Religion',
-  'Spiritism',
-  'Mu-ism',
-  'Cheondoism',
-  'Hoahaoism',
-  'Caodaism',
-  'Tenriism',
-  'Druze',
-  'Spiritual but not Religious',
-  'Other',
-];
-
-const MARITAL_OPTIONS = [
-  'Single',
-  'In a relationship',
-  'Engaged',
-  'Married',
-  'In a civil union',
-  'Live-in together',
-  'Relationship with openness',
-  'Separated',
-  'Divorced',
-  'Widowed',
-];
 
 // ---------- Small reusable UI pieces ----------
 const RightBox = memo(({ children }) => <View style={styles.rightBox}>{children}</View>);
@@ -88,60 +49,62 @@ const ListColumn = ({
   onSaveEdit,
   onCancelEdit,
 }) => {
+  const theme = useContext(ThemeContext);
+
   return (
-    <View style={styles.listRow}>
-      <Label>{label}</Label>
-      <View style={{ rowGap: 8, marginRight: 10 }}>
+    <View style={styles.listContainer}>
+      <View style={styles.leftContainer}>
+        <Text style={styles.labelText}>{label}</Text>
+      </View>
+
+      <View style={[styles.rightContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
         {Array.isArray(items) &&
           items.map((value, index) => (
-            <RightBox key={`${label}-${index}`}>
+            <View key={`${label}-${index}`} themed={false} style={styles.ph5}>
               {isEditing ? (
                 editIndex === index ? (
                   // Inline edit input with save / cancel icons
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <View themed={false} style={[globals.fdRow, globals.align_center, globals.justify_between]}>
                     <TextInput
-                      style={[styles.textInput, { flex: 1 }]}
                       value={editValue}
                       onChangeText={onChangeEdit}
                       placeholder={`Edit ${label}`}
-                      placeholderTextColor={'black'}
+                      placeholderTextColor="gray"
                     />
-                    <TouchableOpacity onPress={() => onSaveEdit(index)} style={{ marginLeft: 8 }}>
-                      <Ionicons name="check" size={20} color="green" />
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={onCancelEdit} style={{ marginLeft: 10 }}>
-                      <Ionicons name="close" size={20} color="red" />
-                    </TouchableOpacity>
+                    <View themed={false} style={[globals.fdRow, globals.align_center, globals.ml_20]}>
+                      <TouchableOpacity onPress={() => onSaveEdit(index)} >
+                        <Feather name="check" size={20} color="green" />
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={onCancelEdit} style={globals.ml_20}>
+                        <Ionicons name="close" size={20} color="red" />
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 ) : (
-                  // Normal view: tap to edit + delete icon
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <TouchableOpacity onPress={() => onEdit(index)} style={{ flex: 1 }}>
-                      <Text style={styles.displayText}>{value}</Text>
+                  <View themed={false} style={[globals.fdRow, globals.justify_between]}>
+                    <TouchableOpacity onPress={() => onEdit(index)} style={styles.w75}>
+                      <Text>{index + 1} {value}</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => onDelete(index)} style={{ marginLeft: 12 }}>
-                      <Ionicons name="trash" size={18} color="red" />
-                    </TouchableOpacity>
+
+                    <View themed={false} style={[globals.fdRow, styles.editButtonGroup]}>
+                      <TouchableOpacity onPress={() => onDelete(index)}>
+                        <Ionicons name="trash" size={18} color="red" />
+                      </TouchableOpacity>
+                      {isEditing && !addVisible && (
+                        <Pressable onPress={onAddPress}>
+                          <Feather name='plus-circle' size={20} color={theme.color} />
+                        </Pressable>
+                      )}
+                    </View>
                   </View>
                 )
               ) : (
-                <Text style={styles.displayText}>{value}</Text>
+                <Text style={styles.displayText}>{index + 1}. {value}</Text>
               )}
-            </RightBox>
+            </View>
           ))}
 
-        {/* Add button */}
-        {isEditing && !addVisible && (
-          <TouchableOpacity style={styles.addBtnTouchable} onPress={onAddPress}>
-            <Text style={styles.addButton}>Add {label}</Text>
-          </TouchableOpacity>
-        )}
+
 
         {/* Add input */}
         {isEditing && addVisible && (
@@ -152,7 +115,7 @@ const ListColumn = ({
                 placeholder={`Enter ${label} name`}
                 value={newValue}
                 onChangeText={onChangeNew}
-                placeholderTextColor={'black'}
+                placeholderTextColor="gray"
               />
             </View>
             {newValue?.trim() ? (
@@ -170,7 +133,6 @@ const ListColumn = ({
     </View>
   );
 };
-
 // ---------- Main Component ----------
 export default function Professionalinfo({ userId }) {
   // UI state
@@ -216,6 +178,7 @@ export default function Professionalinfo({ userId }) {
   const [isReligionModalVisible, setReligionModalVisible] = useState(false);
 
   const [ownerId, setOwnerId] = useState(null);
+  const theme = useContext(ThemeContext);
 
   // ---------- Helpers ----------
   const safeArray = v => (Array.isArray(v) ? v : []);
@@ -238,7 +201,7 @@ export default function Professionalinfo({ userId }) {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const ownId = await AsyncStorage.getItem('userId');
+      const ownId = await getUserId();
       setOwnerId(ownId);
 
       const response = await privateAPI.get(`user/getUserByUserId?userId=${userId}`);
@@ -283,7 +246,7 @@ export default function Professionalinfo({ userId }) {
   const handleUpdatePersonalInfo = async () => {
     setLoading(true);
     try {
-      const localUserId = await AsyncStorage.getItem('userId');
+      const localUserId = await getUserId();
 
       // ✅ Clean all arrays before sending
       const requestBody = {
@@ -501,18 +464,21 @@ export default function Professionalinfo({ userId }) {
   // ---------- Render ----------
   return (
     <View style={styles.container}>
-      <View style={styles.bio_title}>
+      <View style={[styles.bio_title, { backgroundColor: theme.backgroundColorSecondary }]}>
         <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleExpanded}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <FontAwesome name="user" size={20} color="black" style={{ marginRight: 14 }} />
+          <View style={[globals.fdRow, globals.align_center, globals.gap_10]} themed={false}>
+            <Entypo name="user" size={20} color={theme.color} />
             <Text style={styles.bio_title_text}>PERSONAL INFORMATION</Text>
           </View>
-          <View style={styles.downArrowContainer}>
-            <Image
-              source={Images.down_arrow}
-              style={[styles.downArrow, expanded ? null : { transform: [{ rotate: '-90deg' }] }]}
-            />
-          </View>
+          <Feather
+            name="chevron-down"
+            size={22}
+            color={theme.color}
+            style={[
+              styles.downArrow,
+              !expanded && { transform: [{ rotate: '-90deg' }] },
+            ]}
+          />
         </TouchableOpacity>
       </View>
 
@@ -529,25 +495,24 @@ export default function Professionalinfo({ userId }) {
           {loading && <ActivityIndicator size="small" style={{ marginVertical: 8 }} />}
 
           {/* Religion row */}
-          <View style={styles.row}>
-            <Label>Religion</Label>
-            <TouchableOpacity
-              style={styles.rightBox}
+          <View style={styles.listContainer}>
+            <View style={styles.leftContainer}>
+              <Text style={styles.labelText}>Religion</Text>
+            </View>
+            <Pressable
+              style={[styles.rightContainer, globals.fdRow, globals.justify_between, globals.align_center, { backgroundColor: theme.backgroundColorSecondary }]}
               onPress={() => isEditing && setReligionModalVisible(true)}
-              activeOpacity={isEditing ? 0.7 : 1}
             >
-              <View style={styles.rightBoxContent}>
-                <Text style={styles.displayText}>
-                  {religion || (isEditing ? 'Select Religion' : 'Not Specified')}
-                </Text>
-                {isEditing && <Ionicons name="chevron-down" size={18} color="black" />}
-              </View>
-            </TouchableOpacity>
+              <Text style={styles.displayText}>
+                {religion || (isEditing ? 'Select Religion' : 'Not Specified')}
+              </Text>
+              {isEditing && <Ionicons name="chevron-down" size={18} color={theme.color} />}
+            </Pressable>
 
             <ModalLib
               isVisible={isReligionModalVisible}
               onBackdropPress={() => setReligionModalVisible(false)}
-              style={{ justifyContent: 'flex-end', margin: 0 }}
+              style={styles.modalLib}
             >
               <View style={styles.modalContainer}>
                 <FlatList
@@ -570,34 +535,32 @@ export default function Professionalinfo({ userId }) {
           </View>
 
           {/* Relationship Status row */}
-          <View style={styles.row}>
-            <Label>Relationship Status</Label>
-            <TouchableOpacity
-              style={styles.rightBox}
+          <View style={styles.listContainer}>
+            <View style={styles.leftContainer}>
+              <Text style={styles.labelText}>Relationship Status</Text>
+            </View>
+            <Pressable
+              style={[styles.rightContainer, globals.fdRow, globals.justify_between, globals.align_center, { backgroundColor: theme.backgroundColorSecondary }]}
               onPress={() => isEditing && setMaritalModalVisible(true)}
-              activeOpacity={isEditing ? 0.7 : 1}
             >
-              <View style={styles.rightBoxContent}>
-                <Text style={styles.displayText}>
-                  {marital || (isEditing ? 'Select Status' : 'Not Specified')}
-                </Text>
-                {isEditing && <Ionicons name="chevron-down" size={18} color="black" />}
-              </View>
-            </TouchableOpacity>
+              <Text style={styles.displayText}>
+                {marital || (isEditing ? 'Select Status' : 'Not Specified')}
+              </Text>
+              {isEditing && <Ionicons name="chevron-down" size={18} color={theme.color} />}
+            </Pressable>
 
             <ModalLib
               isVisible={isMaritalModalVisible}
               onBackdropPress={() => setMaritalModalVisible(false)}
-              style={{ justifyContent: 'flex-end', margin: 0 }}
+              style={styles.modalLib}
             >
               <View style={styles.modalContainer}>
-                <Text style={styles.modalHeader}>Relationship Status</Text>
                 <FlatList
                   data={MARITAL_OPTIONS}
                   keyExtractor={i => i}
                   renderItem={({ item }) => (
                     <TouchableOpacity
-                      style={styles.option}
+                      style={styles.optionItem}
                       onPress={() => {
                         setMarital(item);
                         setMaritalModalVisible(false);
@@ -619,7 +582,7 @@ export default function Professionalinfo({ userId }) {
                 {isEditing ? (
                   <TextInput
                     style={styles.textInput}
-                    placeholderTextColor={'black'}
+                    placeholderTextColor="gray"
                     value={spouse}
                     onChangeText={setSpouse}
                     placeholder="Enter Name"
@@ -654,13 +617,17 @@ export default function Professionalinfo({ userId }) {
 
           {/* Mother */}
           {(isEditing || mother.trim() !== '') && (
-            <View style={styles.row}>
-              <Label>Mother</Label>
-              <RightBox>
+            <View style={styles.listContainer}>
+              <View style={styles.leftContainer}>
+                <Text style={styles.labelText}>Mother</Text>
+              </View>
+              <View
+                style={[styles.rightContainer, { backgroundColor: theme.backgroundColorSecondary }]}
+              >
                 {isEditing ? (
                   <TextInput
                     style={styles.textInput}
-                    placeholderTextColor={'black'}
+                    placeholderTextColor="gray"
                     value={mother}
                     onChangeText={setMother}
                     placeholder="Enter Name"
@@ -668,19 +635,23 @@ export default function Professionalinfo({ userId }) {
                 ) : (
                   <Text style={styles.displayText}>{mother}</Text>
                 )}
-              </RightBox>
+              </View>
             </View>
           )}
 
           {/* Father */}
           {(isEditing || father.trim() !== '') && (
-            <View style={styles.row}>
-              <Label>Father</Label>
-              <RightBox>
+            <View style={styles.listContainer}>
+              <View style={styles.leftContainer}>
+                <Text style={styles.labelText}>Spouse</Text>
+              </View>
+              <View
+                style={[styles.rightContainer, { backgroundColor: theme.backgroundColorSecondary }]}
+              >
                 {isEditing ? (
                   <TextInput
                     style={styles.textInput}
-                    placeholderTextColor={'black'}
+                    placeholderTextColor="gray"
                     value={father}
                     onChangeText={setFather}
                     placeholder="Enter Name"
@@ -688,9 +659,10 @@ export default function Professionalinfo({ userId }) {
                 ) : (
                   <Text style={styles.displayText}>{father}</Text>
                 )}
-              </RightBox>
+              </View>
             </View>
           )}
+
 
           {/* Brother list */}
           {(isEditing || brother.some(name => name.trim() !== '')) && (
@@ -743,14 +715,24 @@ export default function Professionalinfo({ userId }) {
 
 // ---------- Styles ----------
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  w75: { width: "75%" },
+  ph5: { paddingVertical: 5 },
+  ph8: { paddingHorizontal: 6 },
+  modalLib: { justifyContent: 'flex-end', margin: 0 },
+  editButton: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    textDecorationLine: 'underline',
+    alignSelf: 'flex-end',
+    paddingRight: 10,
+    marginVertical: 12
+  },
   bio_title: {
     width: '100%',
     flexDirection: 'row',
-    backgroundColor: '#d3d3d3',
-    padding: 12,
+    padding: responsiveWidth(2),
     borderRadius: 8,
-    marginTop: 10,
+    marginTop: responsiveHeight(1),
   },
   bio_title_touchable: {
     flexDirection: 'row',
@@ -758,166 +740,50 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     width: '100%',
   },
+
   bio_title_text: {
     fontWeight: 'bold',
-    fontSize: 18,
-    color: 'black',
+    fontSize: 14,
     fontFamily: 'Cochin',
     width: responsiveWidth(70),
     textAlign: 'left',
     right: 2,
   },
-  downArrowContainer: {
-    width: 30,
-    height: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  downArrow: { width: 20, height: 20 },
-
-  editButton: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    textDecorationLine: 'underline',
-    alignSelf: 'flex-end',
-    paddingRight: 10,
-    color: 'black',
-  },
-
-  row: {
+  listContainer: {
     flexDirection: 'row',
-    marginBottom: 8,
     justifyContent: 'space-between',
-    padding: 10,
+    alignItems: "center",
   },
-  leftLabel: {
-    justifyContent: 'flex-start',
-    alignSelf: 'flex-start',
-    width: 110,
+  leftContainer: {
+    width: "30%",
   },
   labelText: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: 'black',
   },
 
-  rightBox: {
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-    paddingVertical: 7,
-    borderRadius: 5,
-    backgroundColor: '#fff',
+  rightContainer: {
+    width: "70%",
+    paddingHorizontal: 5,
+    paddingVertical: 12,
+    borderRadius: 10,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 3,
     elevation: 4,
-    marginLeft: 8,
-    width: 200,
+    marginVertical: 8,
   },
-  rightBoxContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  displayText: {
-    fontSize: 16,
-    color: 'black',
-    fontWeight: '500',
-  },
-
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-  },
-  modalContent: {
-    backgroundColor: 'white',
-    padding: 20,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    maxHeight: 350,
+  editButtonGroup: {
+    justifyContent: "space-between",
+    width: "25%"
   },
   optionItem: {
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderColor: '#ccc',
+    padding: 12,
   },
-  optionText: {
-    fontSize: 18,
-    color: 'black',
-    fontWeight: 'bold',
-  },
-
   modalContainer: {
-    backgroundColor: 'white',
-    padding: 20,
-    borderTopRightRadius: 20,
-    borderTopLeftRadius: 20,
-    maxHeight: 400,
-  },
-  modalHeader: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    color: 'black',
-  },
-  option: {
-    paddingVertical: 4,
-    borderBottomWidth: 0.5,
-    borderColor: '#ccc',
-  },
-
-  dropdownContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    width: '100%',
-  },
-  dropdownText: {
-    color: 'black',
-    fontSize: 16,
-    fontWeight: '500',
-  },
-
-  listRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-    marginLeft: 10,
-  },
-  addBtnTouchable: {
-    flex: 1,
-    borderWidth: 1,
-    borderRadius: 5,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#00A2E8',
-    marginTop: 6,
-    paddingVertical: 5,
-    paddingHorizontal: 6,
-  },
-  addButton: {
-    fontSize: 16,
-    color: 'white',
-  },
-  addInputWrap: {
-    height: 40,
-    flex: 1,
-    borderRadius: 8,
-    justifyContent: 'center',
-    borderWidth: 1,
-    paddingHorizontal: 5,
-    marginTop: 6,
-  },
-  textInput: {
-    color: 'black',
-    height: 40,
-    fontSize: 16,
-    fontWeight: '500',
-    paddingHorizontal: 6,
-    lineHeight: 16,
-    width: responsiveWidth(50),
-  },
+    maxHeight: "60%",
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12
+  }
 });

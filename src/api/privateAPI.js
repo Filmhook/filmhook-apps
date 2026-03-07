@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserId } from '../utils/utils';
- 
+
 const privateAPI = axios.create({
   baseURL: 'https://filmhookapps.com',
 });
@@ -22,6 +22,7 @@ privateAPI.interceptors.request.use(async config => {
 
 
 // USERID INTERCEPTOR - BETTER VERSION
+// USERID INTERCEPTOR - BETTER VERSION
 privateAPI.interceptors.request.use(
   async config => {
     const loggedInUserId = await getUserId();
@@ -32,6 +33,10 @@ privateAPI.interceptors.request.use(
  
       // Only add to body if explicitly needed AND not already present
       if (config.data && typeof config.data === 'object') {
+        // Add as separate field so it doesn't conflict
+        if (!config.data.currentUserId && !config.data.userId) {
+          config.data.currentUserId = loggedInUserId;
+        }
         // Add as separate field so it doesn't conflict
         if (!config.data.currentUserId && !config.data.userId) {
           config.data.currentUserId = loggedInUserId;

@@ -213,7 +213,6 @@ const CreatAccount = () => {
     //     });
     // };
 
-
     const formatDate = (dateObj) => {
         const d = new Date(dateObj);
         return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
@@ -542,13 +541,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     headerImg: {
-        height: responsiveHeight(12),
+        height: responsiveHeight(16),
         width: responsiveWidth(87)
     },
     headerBottom: {
         position: 'absolute',
-        top: '91%',
-        right: '10%',
+        top: '80%',
+        right: '9%',
         width: '100%',
         justifyContent: 'flex-end',
         alignItems: 'flex-end'

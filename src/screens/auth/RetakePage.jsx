@@ -1,13 +1,13 @@
-import { StyleSheet, Image, Alert, Platform, KeyboardAvoidingView } from 'react-native'
-import React, { useState } from 'react'
-import { Images } from '../../constants/assetsImports';
 import { Entypo } from '@react-native-vector-icons/entypo';
-import Video from 'react-native-video';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useRoute } from '@react-navigation/native';
 import axios from 'axios';
+import React, { useState } from 'react';
+import { Alert, Image, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import Video from 'react-native-video';
 import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 
 
 const RetakePage = ({ navigation }) => {
@@ -101,7 +101,6 @@ const RetakePage = ({ navigation }) => {
                         </Pressable>
                     </View>
 
-                    {/* OPTIONS UNDER HEADER */}
                     {expanded && (
                         <>
                             <View style={styles.item}>
@@ -162,7 +161,7 @@ const RetakePage = ({ navigation }) => {
                     </View>
 
                     <View style={styles.buttonContainer}>
-                        <TouchableOpacity style={styles.retakeBtn}>
+                        <TouchableOpacity style={styles.retakeBtn} onPress={()=>navigation.navigate("VideoVerificationPage")}>
                             <MaterialIcons name='reload' color='#fff' size={20} />
                             <Text style={styles.retakeText}>Retake</Text>
                         </TouchableOpacity>

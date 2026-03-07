@@ -1,9 +1,12 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import React, { useContext, useEffect, useRef } from 'react';
+
+import { Animated, StyleSheet } from 'react-native';
+import { ThemeContext } from '../theme/ThemeProvider';
+import { View } from './themed';
 
 const SkeletonLoader = () => {
   const animatedValue = useRef(new Animated.Value(0)).current;
-
+  const theme = useContext(ThemeContext);
   useEffect(() => {
     Animated.loop(
       Animated.sequence([
@@ -28,7 +31,7 @@ const SkeletonLoader = () => {
 
   return (
     <View style={styles.skeletonContainer}>
-      <View style={styles.skeletonItem}>
+      <View style={[styles.skeletonItem, {backgroundColor: theme.backgroundColor}]}>
         <Animated.View style={[styles.skeletonAvatar, { opacity }]} />
         <View style={styles.skeletonDetails}>
           <Animated.View style={[styles.skeletonName, { opacity }]} />

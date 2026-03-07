@@ -1,15 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Feather } from '@react-native-vector-icons/feather';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { useRoute, useNavigation } from '@react-navigation/native';
+import Feather from '@react-native-vector-icons/feather';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
+import { Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 
 const IndustryVerification = () => {
@@ -73,9 +72,6 @@ const IndustryVerification = () => {
     const isStep2Valid = useMemo(() => {
         return !!docType && !!selectedDocument;
     }, [docType, selectedDocument]);
-
-    // const canGoStep2 = isStep1Valid;
-
 
     useEffect(() => {
         const fetchIndustries = async () => {
@@ -242,54 +238,42 @@ const IndustryVerification = () => {
     }, []);
 
 
-    const pickDocument = async () => {
-        if (!docType) {
-            Alert.alert('Document Type Required', 'Please select a document type first.');
-            return;
-        }
+    // const pickDocument = async () => {
+    //     if (!docType) {
+    //         Alert.alert('Document Type Required', 'Please select a document type first.');
+    //         return;
+    //     }
 
-        const options = {
-            mediaType: 'photo',  // images only
-            selectionLimit: 1,
-            includeBase64: false,
-        };
+    //     try {
+    //         const result = await DocumentPicker.pick({
+    //             type: [DocumentPicker.types.images],
+    //             copyTo: 'documentDirectory',
+    //         });
 
-        launchImageLibrary(options, (response) => {
-            if (response.didCancel) {
-                console.log('Image picker cancelled');
-                return;
-            }
+    //         if (result && result[0]) {
+    //             setSelectedDocument(result[0]);
 
-            if (response.errorCode) {
-                console.log('ImagePicker Error:', response.errorMessage);
-                return;
-            }
+    //             const code = Math.floor(1000 + Math.random() * 9000);
+    //             setVerificationCode(code);
 
-            if (response.assets && response.assets[0]) {
-                const file = response.assets[0];
-
-                setSelectedDocument({
-                    uri: file.uri,
-                    name: file.fileName || 'image.jpg',
-                    type: file.type || 'image/jpeg',
-                    size: file.fileSize || 0,
-                });
-
-                const code = Math.floor(1000 + Math.random() * 9000);
-                setVerificationCode(code);
-
-                console.log(
-                    'Selected image:',
-                    file.fileName,
-                    file.type,
-                    'Type:',
-                    docType,
-                    'Code:',
-                    code,
-                );
-            }
-        });
-    };
+    //             console.log(
+    //                 'Selected file:',
+    //                 result[0].name,
+    //                 result[0].type,
+    //                 'Type:',
+    //                 docType,
+    //                 'Code:',
+    //                 code,
+    //             );
+    //         }
+    //     } catch (err) {
+    //         if (DocumentPicker.isCancel(err)) {
+    //             console.log('Document picker cancelled');
+    //         } else {
+    //             console.log('Document picker error:', err);
+    //         }
+    //     }
+    // };
 
     // const pickVideosOneByOne = async () => {
     //     const videos = [];
@@ -476,6 +460,7 @@ const IndustryVerification = () => {
             const body = {
                 userId: Number(paramUserId),
                 fullName: name,
+                platformId: Number(platform),
                 countryId: Number(country),
                 industryId: Number(industry),
                 professionId: Number(profession),
@@ -559,7 +544,7 @@ const IndustryVerification = () => {
                     <View>
                         <View style={styles.headerContainer}>
                             <View style={styles.headerImageContainer}>
-                                <Image style={{ height: responsiveHeight(12), width: responsiveWidth(87) }} source={Images.filmhook} resizeMode="stretch" />
+                                <Image style={{ height: responsiveHeight(15), width: responsiveWidth(87) }} source={Images.filmhook} resizeMode="stretch" />
                             </View>
                             <View style={styles.industryUserTextContainer}>
                                 <Text style={styles.industryUserText}>Industry User</Text>
@@ -577,8 +562,14 @@ const IndustryVerification = () => {
                         </View>
 
                         <View style={styles.textContainer}>
-                            <View style={styles.rowGroup} ><MaterialIcons name="info" size={20} color='#00a2e8' /><Text style={styles.text1}>To become a verified industry user, you must have</Text></View>
+                            <View style={styles.rowGroup} ><MaterialIcons name="info" size={20} color='#00a2e8' />
+                                <View>
+                                    <Text style={styles.text1}>To become a verified industry user, you must have</Text>
+                                </View>
+                            </View>
+                            <View>
                             <Text style={styles.text2} >complete and released at least one real project on any online platform. This proves you have practical experience and understand how to deploy film-related projects in the real world. This information is used only by Film-hook and will remain secure. Your details will not be shared with anyone</Text>
+                            </View>
                         </View>
 
                         <Text style={styles.stepText}>Step 1: Confirming your industry status</Text>
@@ -601,6 +592,7 @@ const IndustryVerification = () => {
                                 placeholderStyle={styles.pickerPlaceholder}
                                 style={styles.pickerStyle}
                                 dropDownContainerStyle={styles.pickerDropdown}
+                                textStyle={styles.pickerText}
                             />
                         </View>
 
@@ -608,13 +600,8 @@ const IndustryVerification = () => {
                             <View style={styles.card}>
                                 <View style={styles.leftRow}>
                                     <View style={styles.iconCircle}>
-                                        <MaterialIcons
-                                            name={value === 'skills' ? 'image' : 'id-card'}
-                                            size={22}
-                                            color="#000"
-                                        />
+                                        <Image source={Images.livelight} style={styles.liveLightImage} />
                                     </View>
-
                                     <View style={styles.textBlock}>
                                         <Text style={styles.title}>
                                             {value === 'skills'
@@ -624,8 +611,8 @@ const IndustryVerification = () => {
 
                                         <Text style={styles.subtitle}>
                                             {value === 'skills'
-                                                ? 'Select 3 images + 2 videos'
-                                                : 'Select 1 image'}
+                                                ? 'Please provide any three images and any two short video clips (each up to 1 minute and no more than 20 MB) showcasing your professional work [Captured while shooting held]'
+                                                : 'Clear photo of your Union Card required. Ensure the image is sharp, without blur or shake.'}
                                         </Text>
                                     </View>
                                 </View>
@@ -644,53 +631,53 @@ const IndustryVerification = () => {
                                             {isLoading
                                                 ? 'Uploading...'
                                                 : selectedMedia.length === 0
-                                                    ? 'Select Media'
+                                                    ? 'Upload File'
                                                     : `Save (${selectedMedia.length}/${value === 'skills' ? 5 : 1})`}
                                         </Text>
                                     </TouchableOpacity>
                                 </View>
 
-
                                 {Array.isArray(selectedMedia) && selectedMedia.length > 0 && (
-                                    <ScrollView
-                                        horizontal
-                                        showsHorizontalScrollIndicator={false}
-                                        contentContainerStyle={styles.imagesScroll}
-                                    >
-                                        {selectedMedia.map((item, index) => {
-                                            const isVideo =
-                                                item.type?.includes('video') ||
-                                                item.fileName?.match(/\.(mp4|mov|avi|mkv)$/i);
+                                    <View style={styles.mediaContainer}>
+                                        <ScrollView
+                                            horizontal
+                                            showsHorizontalScrollIndicator={false}
+                                            contentContainerStyle={styles.imagesScroll}
+                                        >
+                                            {selectedMedia.map((item, index) => {
+                                                const isVideo =
+                                                    item.type?.includes('video') ||
+                                                    item.fileName?.match(/\.(mp4|mov|avi|mkv)$/i);
 
-                                            return (
-                                                <View key={index} style={styles.imageWrapper}>
-                                                    <Image
-                                                        source={{ uri: item.uri }}
-                                                        style={styles.cardImage}
-                                                    />
+                                                return (
+                                                    <View key={index} style={styles.imageWrapper}>
+                                                        <Image
+                                                            source={{ uri: item.uri }}
+                                                            style={styles.cardImage}
+                                                        />
 
-                                                    {isVideo && (
-                                                        <View style={styles.videoIcon}>
-                                                            <Ionicons name="play-circle" size={28} color="#fff" />
-                                                        </View>
-                                                    )}
+                                                        {isVideo && (
+                                                            <View style={styles.videoIcon}>
+                                                                <Ionicons name="play-circle" size={28} color="#fff" />
+                                                            </View>
+                                                        )}
 
-                                                    <TouchableOpacity
-                                                        style={styles.removeIcon}
-                                                        onPress={() =>
-                                                            setSelectedMedia(prev =>
-                                                                prev.filter((_, i) => i !== index)
-                                                            )
-                                                        }
-                                                    >
-                                                        <Ionicons name="close" size={16} color="#fff" />
-                                                    </TouchableOpacity>
-                                                </View>
-                                            );
-                                        })}
-                                    </ScrollView>
+                                                        <TouchableOpacity
+                                                            style={styles.removeIcon}
+                                                            onPress={() =>
+                                                                setSelectedMedia(prev =>
+                                                                    prev.filter((_, i) => i !== index)
+                                                                )
+                                                            }
+                                                        >
+                                                            <Ionicons name="close" size={16} color="#fff" />
+                                                        </TouchableOpacity>
+                                                    </View>
+                                                );
+                                            })}
+                                        </ScrollView>
+                                    </View>
                                 )}
-
                             </View>
                         )}
 
@@ -721,6 +708,7 @@ const IndustryVerification = () => {
                                     dropDownContainerStyle={styles.pickerDropdown}
                                     zIndex={1000}
                                     zIndexInverse={false}
+                                    textStyle={styles.pickerText}
                                 />
                             </View>
 
@@ -736,7 +724,7 @@ const IndustryVerification = () => {
                                         styles.primaryButton,
                                         !docType ? styles.disabledButton : styles.enabledButton,
                                     ]}
-                                        onPress={pickDocument}
+                                        // onPress={pickDocument}
                                         disabled={!docType}
                                     >
                                         <Text style={styles.primaryButtonText}>
@@ -747,7 +735,6 @@ const IndustryVerification = () => {
                                         </Text>
                                     </TouchableOpacity>
                                 </View>
-
 
 
                                 {selectedDocument && (
@@ -828,7 +815,7 @@ const IndustryVerification = () => {
                                     <MaterialIcons
                                         name="sunny"
                                         size={20}
-                                        color="#0077cc"
+                                        color="black"
                                         style={styles.sunIcon}
                                     />
                                     <Text style={styles.tipText}>
@@ -843,7 +830,7 @@ const IndustryVerification = () => {
                                     <Feather
                                         name="clock"
                                         size={20}
-                                        color="#0077cc"
+                                        color="black"
                                         style={styles.sunIcon}
                                     />
                                     <Text style={styles.tipText}>
@@ -855,7 +842,7 @@ const IndustryVerification = () => {
                                 <View
                                     style={styles.smallBoxInner}
                                 >
-                                    <MaterialIcons name="location-on" size={22} color="#0077cc" />
+                                    <MaterialIcons name="location-on" size={22} color="black" />
                                     <Text style={styles.tipText}>
                                         Begin your video from any location, but ensure you speak only
                                         the provided script.
@@ -866,14 +853,14 @@ const IndustryVerification = () => {
                             <View style={styles.enablePermission}>
                                 <Text style={styles.enableText}>Enable Permissions</Text>
                                 <View style={styles.imagesContainer}>
-                                    <View style={styles.locationCircle}><MaterialIcons name="location-on" size={22} color="#0077cc" /></View>
-                                    <View style={styles.cameraCircle}><MaterialIcons name="camera" size={26} color="#0077cc" /></View>
-                                    <View style={styles.micCircle}><MaterialIcons name="mic" size={22} color="#0077cc" /></View>
+                                    <View style={styles.locationCircle}><MaterialIcons name="location-on" size={22} color="black" /></View>
+                                    <View style={styles.cameraCircle}> <Image style={styles.cameraLightImg} source={Images.cameralight} /></View>
+                                    <View style={styles.micCircle}><MaterialIcons name="mic" size={22} color="black" /></View>
                                 </View>
                                 <Text style={styles.almostText}>Almost there! We just need quick access to:</Text>
                                 <View style={styles.permissionBottomDiv}>
                                     <View style={styles.locationDiv}>
-                                        <MaterialIcons name="location-on" size={20} color="#0077cc" />
+                                        <MaterialIcons name="location-on" size={25} color="black" />
                                         <Text style={styles.locationText}>Location</Text>
                                     </View>
                                     <View style={styles.locationDiv}>
@@ -881,14 +868,14 @@ const IndustryVerification = () => {
                                         <Text style={styles.locationText}>Camera</Text>
                                     </View>
                                     <View style={styles.locationDiv}>
-                                        <MaterialIcons name="mic" size={20} color="#0077cc" />
+                                        <MaterialIcons name="mic" size={25} color="black" />
                                         <Text style={styles.locationText}>Microphone</Text>
                                     </View>
                                 </View>
                             </View>
 
                             <View style={styles.startVideoSection}>
-                                <Text style={styles.startVideoText}>Please start your video by saying</Text>
+                                <Text style={styles.startVideoText}>Please start your video by saying:</Text>
                                 <Text style={styles.formText}>Fill the Form:</Text>
                                 <View style={styles.formContainer2}>
                                     <Text style={styles.helloText}>Hello, I'm </Text>
@@ -897,12 +884,7 @@ const IndustryVerification = () => {
                                         value={name}
                                         onChangeText={setName}
                                     />
-                                    <MaterialIcons
-                                        name="edit"
-                                        size={16}
-                                        color="#000"
-                                        style={styles.editIcon}
-                                    />
+                                    <Text style={styles.dot}>.</Text>
                                 </View>
 
                                 <View style={styles.countryContainer}>
@@ -926,9 +908,9 @@ const IndustryVerification = () => {
                                             >
                                                 {country
                                                     ? countryItems.find(i => i.value === country)?.label
-                                                    : 'Select Country'}
+                                                    : 'Select Your Country'}
                                             </Text>
-                                            <MaterialIcons name="keyboard-arrow-down" size={18} color="#777" />
+                                            <MaterialIcons name="keyboard-arrow-down" size={20} color="black" />
                                         </TouchableOpacity>
                                     </View>
                                     <Text style={styles.commaText}>,</Text>
@@ -972,7 +954,7 @@ const IndustryVerification = () => {
                                     <Text style={styles.helloText}>I work in </Text>
 
                                     <View
-                                        style={styles.industryPicker}
+                                        style={styles.industryPickerindustry}
                                     >
                                         <TouchableOpacity
                                             style={styles.industryField}
@@ -983,7 +965,7 @@ const IndustryVerification = () => {
                                             }}
                                         >
                                             <Text
-                                                style={styles.industryText}
+                                                style={styles.countryText}
                                                 numberOfLines={1}
                                             >
                                                 {industry
@@ -991,11 +973,10 @@ const IndustryVerification = () => {
                                                     : 'Select your Industries'}
                                             </Text>
 
-                                            <MaterialIcons name="keyboard-arrow-down" size={18} color="#777" />
+                                            <MaterialIcons name="keyboard-arrow-down" size={20} color="black" />
                                         </TouchableOpacity>
                                     </View>
-
-
+                                    <Text style={styles.commaText}>,</Text>
                                 </View>
 
                                 <Modal
@@ -1047,15 +1028,15 @@ const IndustryVerification = () => {
                                             }}
                                         >
                                             <Text
-                                                style={styles.platformText}
+                                                style={styles.countryText}
                                                 numberOfLines={1}
                                             >
                                                 {platform
                                                     ? platformItems.find(i => i.value === platform)?.label
-                                                    : 'Select Platform'}
+                                                    : 'Select Your Platform'}
                                             </Text>
 
-                                            <MaterialIcons name="keyboard-arrow-down" size={18} color="#777" />
+                                            <MaterialIcons name="keyboard-arrow-down" size={20} color="black" />
                                         </TouchableOpacity>
                                     </View>
 
@@ -1111,15 +1092,15 @@ const IndustryVerification = () => {
                                             }}
                                         >
                                             <Text
-                                                style={styles.professionText}
+                                                style={styles.countryText}
                                                 numberOfLines={1}
                                             >
                                                 {profession
                                                     ? professionData.find(i => i.value === profession)?.label
-                                                    : 'Select Profession'}
+                                                    : 'Select Your Profession'}
                                             </Text>
 
-                                            <MaterialIcons name="keyboard-arrow-down" size={18} color="#777" />
+                                            <MaterialIcons name="keyboard-arrow-down" size={20} color="black" />
                                         </TouchableOpacity>
                                     </View>
 
@@ -1164,7 +1145,7 @@ const IndustryVerification = () => {
 
                                 <View style={styles.formContainer2}>
                                     <View
-                                        style={styles.subProfessionPicker}
+                                        style={styles.industryPicker}
                                     >
                                         <TouchableOpacity
                                             style={styles.industryField}
@@ -1175,19 +1156,18 @@ const IndustryVerification = () => {
                                             }}
                                         >
                                             <Text
-                                                style={styles.professionText}
+                                                style={styles.countryText}
                                                 numberOfLines={1}
                                             >
                                                 {subProfession
                                                     ? subProfessionData.find(i => i.value === subProfession)?.label
-                                                    : 'Select Sub Profession'}
+                                                    : 'Select Your Sub Profession'}
                                             </Text>
 
-                                            <MaterialIcons name="keyboard-arrow-down" size={18} color="#777" />
+                                            <MaterialIcons name="keyboard-arrow-down" size={20} color="black" />
                                         </TouchableOpacity>
                                     </View>
-
-                                    <Text styles={styles.industryFormText}>,</Text>
+                                    <Text style={styles.commaText}>,</Text>
                                 </View>
                                 <Modal
                                     visible={subProfessionModalVisible}
@@ -1238,12 +1218,7 @@ const IndustryVerification = () => {
                                             style={styles.experienceInput}
                                         />
 
-                                        <Feather
-                                            name="edit"
-                                            size={14}
-                                            color="#000"
-                                            style={styles.editExperienceIcon}
-                                        />
+
                                     </View>
 
                                     <Text style={styles.experienceText}> years of experience.</Text>
@@ -1258,28 +1233,17 @@ const IndustryVerification = () => {
                                 </Text>
 
 
-                                <View
-                                    style={styles.formContainer2}
-                                >
-                                    {verificationCode
-                                        ? verificationCode.toString().split('').map((d, i) => (
-                                            <View
-                                                key={i}
-                                                style={styles.verificationContainer}
-                                            >
-                                                <Text style={styles.verificationText2}>{d}</Text>
-                                            </View>
-                                        ))
-                                        : [' ', ' ', ' ', ' '].map((d, i) => (
-                                            <View
-                                                key={i}
-                                                style={styles.verificationContainer2}
-                                            >
-                                                <Text style={styles.verificationText2}> </Text>
-                                            </View>
-                                        ))
-                                    }
+                                <View style={styles.codeContainer}>
+                                    {(verificationCode
+                                        ? verificationCode.toString().padEnd(4, ' ').split('')
+                                        : [' ', ' ', ' ', ' ']
+                                    ).map((d, i) => (
+                                        <Text key={i} style={styles.codeText}>
+                                            {d}
+                                        </Text>
+                                    ))}
                                 </View>
+
 
 
                                 <View style={styles.submitBtnBox}>
@@ -1321,10 +1285,6 @@ const IndustryVerification = () => {
                                 </TouchableOpacity>
 
                             </View>
-
-
-
-
                             <View
                                 style={styles.importantMsgBox}
                             >
@@ -1345,8 +1305,6 @@ const IndustryVerification = () => {
                                 </Text>
                             </View>
                         </View>
-
-
 
                         <View style={styles.finishBtn}>
                             <TouchableOpacity
@@ -1423,8 +1381,8 @@ const styles = StyleSheet.create({
     },
     industryUserTextContainer: {
         position: 'absolute',
-        top: '85%',
-        right: '8%',
+        top: '70%',
+        right: '9%',
         width: '100%',
         justifyContent: 'flex-end',
         alignItems: 'flex-end',
@@ -1480,7 +1438,8 @@ const styles = StyleSheet.create({
     pickerContainer: {
         marginHorizontal: 30,
         marginTop: 20,
-        zIndex: 1000
+        zIndex: 1000,
+        borderRadius: 10
     },
     noteText: {
         color: 'black',
@@ -1502,7 +1461,7 @@ const styles = StyleSheet.create({
     text1: { fontSize: 14 },
     text2: { fontSize: 14, textAlign: 'justify' },
     stepText: { fontSize: 17, fontWeight: 'bold', textAlign: 'left', paddingHorizontal: 30, marginTop: 10 },
-    stepSubTitle: { fontSize: 14, paddingHorizontal: 30, marginTop: 5 },
+    stepSubTitle: { fontSize: 10, paddingHorizontal: 30, marginTop: 5, color: "gray" },
     card: {
         backgroundColor: '#E9F7FF',
         borderRadius: 8,
@@ -1510,17 +1469,14 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
         marginHorizontal: 30,
         marginTop: 10,
-        elevation: 4,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 4,
+        alignSelf: 'stretch',
+        borderWidth: 0.5
     },
     leftRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        flex: 1,
         marginRight: 10,
+        backgroundColor: '#E9F7FF',
     },
     iconCircle: {
         width: 36,
@@ -1533,8 +1489,14 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         marginRight: 10,
     },
+    liveLightImage: {
+        width: '85%',
+        height: '85%',
+        resizeMode: 'cover',
+    },
     textBlock: {
         flex: 1,
+        backgroundColor: '#E9F7FF',
     },
     title: {
         fontWeight: '700',
@@ -1542,8 +1504,9 @@ const styles = StyleSheet.create({
         color: '#333',
     },
     uploadContainer: {
-        width: '100%',
         alignItems: 'flex-end',
+        marginTop: 8,
+        backgroundColor: '#E9F7FF',
     },
     pickerOpen: {
         zIndex: 4000,
@@ -1563,7 +1526,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 14,
         paddingVertical: 8,
         borderRadius: 6,
-        width: 100,
         textAlign: 'center',
         elevation: 4,
         shadowColor: '#000',
@@ -1628,7 +1590,6 @@ const styles = StyleSheet.create({
     },
     primaryButton: {
         flex: 1,
-        // backgroundColor: '#00A0E3',
         borderRadius: 6,
         paddingVertical: 10,
         alignItems: 'center',
@@ -1644,8 +1605,8 @@ const styles = StyleSheet.create({
     },
     primaryButtonText: {
         color: '#ffffff',
-        fontWeight: '700',
-        fontSize: 13,
+        fontWeight: '900',
+        fontSize: 15,
     },
     footerContainer: {
         borderTopWidth: 1,
@@ -1682,7 +1643,8 @@ const styles = StyleSheet.create({
         textAlign: 'left',
         paddingHorizontal: 30,
         marginTop: 10,
-        fontSize: 14,
+        fontSize: 10,
+        color: "gray"
     },
     verifyText: {
         textAlign: 'center',
@@ -1774,12 +1736,6 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         fontSize: 15
     },
-    stepTwoValid: {
-        opacity: 0.3
-    },
-    stepTwoNotValid: {
-        opacity: 1
-    },
     enablePermission: {
         marginHorizontal: 30,
         flexDirection: 'column',
@@ -1836,8 +1792,8 @@ const styles = StyleSheet.create({
     },
     permissionBottomDiv: {
         flexDirection: 'row',
-        justifyContent: 'space-around',
-        width: '90%',
+        justifyContent: 'space-between',
+        width: '100%',
     },
     cameraLightImg: {
         height: 30,
@@ -1878,40 +1834,44 @@ const styles = StyleSheet.create({
         marginBottom: 8,
         backgroundColor: 'transparent'
     },
-    verificationContainer: {
-        width: 32,
-        height: 32,
-        borderWidth: 1,
-        borderColor: '#000',
-        marginHorizontal: 4,
-        justifyContent: 'center',
+    codeContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-evenly',
         alignItems: 'center',
-    },
-    verificationContainer2: {
-        width: 32,
-        height: 32,
+        width: 140,
+        height: 40,
+        backgroundColor: '#ffffff',
+        borderRadius: 6,
         borderWidth: 1,
-        borderColor: '#000',
-        marginHorizontal: 4,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: 'transparent',
+        borderColor: '#e5e7eb',
+        alignSelf: 'center',
     },
-    verificationText2: {
-        fontSize: 16,
+    codeText: {
+        fontSize: 18,
+        fontWeight: '700',
+        color: '#111827',
     },
+
     helloText: {
         color: 'black',
+        fontSize: 16
     },
-    industryPicker: {
-        width: 170,
+    industryPickerindustry: {
+        width: "75%",
         height: 32,
-        borderWidth: 1,
-        borderColor: '#ccc',
-        borderRadius: 4,
+        borderRadius: 10,
         paddingHorizontal: 8,
         justifyContent: 'center',
-        backgroundColor: 'transparent'
+        backgroundColor: 'white',
+        marginLeft: 10
+    },
+    industryPicker: {
+        width: "70%",
+        height: 32,
+        borderRadius: 10,
+        paddingHorizontal: 8,
+        justifyContent: 'center',
+        backgroundColor: 'white',
     },
     industryField: {
         flexDirection: 'row',
@@ -1919,27 +1879,10 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         height: '100%',
     },
-    professionText: {
-        fontSize: 12,
-        color: '#000',
-        fontWeight: 'bold',
-        flex: 1,
-    },
-    industryText: {
-        fontSize: 12,
-        color: '#000',
-        fontWeight: 'bold',
-        flex: 1,
-    },
-    platformText: {
-        fontSize: 12,
-        color: '#000',
-        fontWeight: 'bold',
-        flex: 1,
-    },
     industryFormText: {
-        fontSize: 14,
-        color: '#000'
+        fontSize: 16,
+        color: '#000',
+        paddingHorizontal: 10
     },
     experienceField: {
         width: 120,
@@ -1957,40 +1900,22 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         color: 'black',
     },
-    subProfessionPicker: {
-        width: 210,
-        height: 32,
-        borderWidth: 1,
-        borderColor: '#ccc',
-        borderRadius: 4,
-        paddingHorizontal: 8,
-        justifyContent: 'center',
-        marginRight: 4,
-        backgroundColor: 'transparent'
-    },
     nameInput: {
         borderBottomWidth: 1,
         borderColor: '#000',
         paddingVertical: 2,
         color: 'black',
         fontSize: 14,
-        width: 150,
+        width: 180,
         textTransform: 'capitalize'
     },
-    editExperienceIcon: {
-        position: 'absolute',
-        right: -4,
-        bottom: 2,
+    dot: {
+        fontSize: 25
     },
     experienceText: {
-        fontSize: 14,
+        fontSize: 16,
         color: '#000',
         marginLeft: 10
-    },
-    editIcon: {
-        position: 'absolute',
-        right: 130,
-        bottom: 4,
     },
     countryContainer: {
         flexDirection: 'row',
@@ -1999,14 +1924,13 @@ const styles = StyleSheet.create({
         backgroundColor: 'transparent'
     },
     countryBox: {
-        width: 160,
+        width: "75%",
         height: 36,
-        borderWidth: 1,
-        borderColor: '#ccc',
-        borderRadius: 4,
+        borderRadius: 10,
         paddingHorizontal: 8,
         justifyContent: 'center',
-        backgroundColor: 'transparent'
+        backgroundColor: 'white',
+
     },
     videoVerificationBtn: {
         width: 200,
@@ -2069,9 +1993,10 @@ const styles = StyleSheet.create({
         marginTop: 10,
     },
     reviewText: {
-        fontSize: 14,
+        fontSize: 12,
         color: '#333',
         lineHeight: 17,
+        fontWeight: "600"
     },
     importantHeading: {
         color: 'black',
@@ -2123,22 +2048,28 @@ const styles = StyleSheet.create({
         alignItems: 'flex-end',
         backgroundColor: 'transparent'
     },
+    mediaContainer: {
+        backgroundColor: '#E9F7FF',
+        width: '100%',
+    },
+
     imagesScroll: {
-        paddingHorizontal: 4,
-        flexDirection: 'row',
+        flexGrow: 1,
+        backgroundColor: '#E9F7FF',
+        alignItems: 'center',
     },
     imageWrapper: {
         position: 'relative',
         marginRight: 8,
         marginBottom: 20,
-        marginTop: 10
+        marginTop: 10,
+        backgroundColor: '#E9F7FF',
     },
     cardImage: {
         width: 110,
         height: 110,
         borderRadius: 8,
         borderWidth: 2,
-        // borderColor: selectedMedia.length === 3 ? '#10b981' : '#e5e7eb',
     },
     removeIcon: {
         position: 'absolute',
@@ -2160,7 +2091,7 @@ const styles = StyleSheet.create({
         borderRadius: 30,
     },
     countryField: {
-        paddingHorizontal: 12,
+        paddingHorizontal: 1,
         paddingVertical: 8,
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -2168,10 +2099,12 @@ const styles = StyleSheet.create({
         backgroundColor: 'transparent'
     },
     commaText: {
-        fontSize: 14
+        fontSize: 22,
+        color: "black",
+        paddingLeft: 4
     },
     countryText: {
-        fontSize: 12,
+        fontSize: 14,
         color: '#000',
         fontWeight: 'bold',
     },
@@ -2206,11 +2139,15 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         paddingHorizontal: 16,
         borderBottomWidth: 0.5,
-        borderBottomColor: 'red',
+        borderBottomColor: 'gray',
     },
     countryOptionText: {
         fontSize: 14,
         color: '#333',
+    },
+    pickerText: {
+        fontSize: 15,   // increase here
+        color: 'black',
     },
 
 })

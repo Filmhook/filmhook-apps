@@ -1,16 +1,15 @@
+import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Easing, TextInput, ToastAndroid } from 'react-native';
-import { FlatList, StyleSheet } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
-import { responsiveWidth, responsiveHeight, responsiveFontSize } from 'react-native-responsive-dimensions';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import FontAwesome from '@react-native-vector-icons/fontawesome';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ActivityIndicator, Alert, Animated, Easing, FlatList, StyleSheet, TextInput, ToastAndroid } from 'react-native';
 import { Menu, MenuItem } from 'react-native-material-menu';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
 
 const ShootingLocationUserId = () => {
@@ -104,7 +103,6 @@ const ShootingLocationUserId = () => {
         setNoPostsFound(true);
         return;
       }
-
 
       const grouped = {};
       const likedMap = {};

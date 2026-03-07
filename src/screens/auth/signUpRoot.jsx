@@ -3,12 +3,10 @@ import Tabbar from '../../navigation/tabbar.jsx';
 import ProfileRoot from '../profile/ProfileRoot';
 import ChangePasswordScreen from '../settings/ChangePasswordScreen';
 import General_Ack from './AcknowledgrmentGeneral';
+import SignUpOne from './CreateAccount';
 import Forgetpass from './ForgotPassword';
 import ForgotPasswordsecondpage from './ForgotPasswordsecondpage';
 import SignUpCountry from './G_S_Country';
-import SignUpOne from './CreateAccount';
-import SignUpThree from './RegisterProfilePic';
-import SignUpTwo from './SignUp_Credentials';
 import SignUpFour from './IndustryVerification';
 import Login from './Login';
 import Logout from './Logout';
@@ -16,14 +14,16 @@ import Otp from './otp';
 import Otp_GS from './otp_gs';
 import ProfilePicture from './ProfilePicture';
 import ProfilePictureIndustryUser from './ProfilePictureIU';
+import SignUpThree from './RegisterProfilePic';
 import ReportMailSignIn from './ReportMailSignIn';
+import RetakePage from './RetakePage';
 import SignOut_Login from './signout_login';
+import SignUpTwo from './SignUp_Credentials';
 import SignUp_Login from './signup_login';
 import Subscription from './Subscription';
 import Terms_Conditions_Industry from './Term_Condition_Industry';
 import Terms_Conditions from './TermsAndConditions';
-import RetakePage from './RetakePage';
-import VideoVerificationPage from './VideoVerification'
+import VideoVerificationPage from './VideoVerification';
 
 
 const Stack = createNativeStackNavigator();

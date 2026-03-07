@@ -1,27 +1,18 @@
-import React from 'react';
-import { Pressable, Modal, View, StyleSheet, TouchableOpacity, Text } from 'react-native';
-import ImageViewer from 'react-native-image-zoom-viewer';
 import { Feather } from '@react-native-vector-icons/feather';
+import React from 'react';
+import { Modal, StyleSheet } from 'react-native';
+import ImageViewer from 'react-native-image-zoom-viewer';
+import { Pressable, View } from '../../components/themed';
 
 const ProfilePicFullView = ({ route, navigation }) => {
   const { imageUrl } = route.params;
-
   const images = [{ url: imageUrl }];
 
   return (
     <Modal visible={true} transparent={true}>
       <View style={styles.closeButtonContainer}>
-        {/* <Text style={styles.closeButtonText}>Close</Text> */}
         <Pressable
-          style={{
-            position: 'absolute',
-            top: 40,
-            right: 20,
-            zIndex: 1,
-            padding: 10,
-            backgroundColor: 'white',
-            borderRadius: 10,
-          }}
+          style={styles.closeButton}
           onPress={() => navigation.goBack()}
         >
           <Feather name="x" color="#00a2e8" size={30} />
@@ -31,7 +22,7 @@ const ProfilePicFullView = ({ route, navigation }) => {
         imageUrls={images}
         enableSwipeDown={true}
         onSwipeDown={() => navigation.goBack()}
-        backgroundColor="#000"
+        backgroundColor="#000000"
         renderIndicator={() => null}
       />
     </Modal>
@@ -39,20 +30,19 @@ const ProfilePicFullView = ({ route, navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  closeButtonContainer: {
+  closeButton: {
     position: 'absolute',
     top: 40,
     right: 20,
     zIndex: 1,
-  },
-  closeButton: {
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    padding: 10,
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: 5,
-  },
-  closeButtonText: {
-    color: '#fff',
-    fontSize: 16,
+    borderWidth: 2,
+    borderColor: "rgba(0,0,0, 0.1)",
+    backgroundColor: "#ffffff"
   },
 });
 

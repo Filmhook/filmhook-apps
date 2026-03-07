@@ -100,7 +100,7 @@ export const Images = {
   add_icon: require('./../assets/add_icon.png'),
   mic_icon: require('./../assets/mic_icon.png'),
   camera_icon: require('./../assets/camera_icon.png'),
-  livelight: require('./../assets/livelight.png'),
+  livelight: require('./../assets/Fh_Live_Icon_2026.png'),
   promotelight: require('./../assets/promotelight.png'),
   linklight: require('./../assets/linklight.png'),
   sync: require('./../assets/sync.png'),
@@ -122,7 +122,7 @@ export const Images = {
   Work_Exp: require('./../assets/Work_Exp.png'),
   promotemyActive: require('./../assets/promotemyActive.png'),
   Networth: require('./../assets/Networth.png'),
-  filmhook: require('./../assets/filmhook.png'),
+  filmhook: require('./../assets/Filmhookapplogo.png'),
   password_eye_show: require('./../assets/password_eye_show.png'),
   password_eye: require('./../assets/password_eye.png'),
   eye: require('./../assets/eye.png'),
@@ -155,4 +155,5 @@ export const Images = {
   privacySecurity: require('./../assets/Fh_LocationLock_Icon.png'),
   nearToMeTwo: require('./../assets/Fh_Near_To_Me_Icon.png'),
   MapTarget: require('./../assets/Fh_MapTarget_Icon.png'),
+  addPhotoIcon: require('./../assets/Fh_Album_Icon_2026.png')
 };

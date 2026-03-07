@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
@@ -14,10 +15,9 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
-import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const JobCard = ({ professionName, isSelected }) => (
   <View style={[styles.card, isSelected && styles.selectedCard]}>

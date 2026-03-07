@@ -3,11 +3,10 @@ import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import { Alert, StyleSheet } from 'react-native';
 import Modal from 'react-native-modal';
-// import ZegoUIKitPrebuiltCallService from '@zegocloud/zego-uikit-prebuilt-call-rn';
 
 import { useDispatch } from 'react-redux';
-import { resetAll } from '../../state/redux/store';
 import { Text, TouchableOpacity, View } from '../../components/themed';
+import { resetAll } from '../../state/redux/store';
 
 export default function Logout() {
   const navigation = useNavigation();
@@ -17,11 +16,8 @@ export default function Logout() {
   const handleConfirmLogout = async () => {
     try {
       setModalVisible(false);
-
       await AsyncStorage.clear();
-
       dispatch(resetAll());
-
       navigation.replace('SignUpRoot');
       console.log('✅ Logout complete — Redux and AsyncStorage cleared');
     } catch (error) {

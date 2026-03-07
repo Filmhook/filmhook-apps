@@ -7,16 +7,16 @@ import {
   StyleSheet
 } from 'react-native';
 
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
 import privateAPI from '../../api/privateAPI';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const India = ({ route }) => {
   const navigation = useNavigation();

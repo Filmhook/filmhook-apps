@@ -6,8 +6,8 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Images } from '../../constants/assetsImports';
 import { Text, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 
 const General_Ack = () => {
   const navigation = useNavigation();

@@ -42,7 +42,7 @@ const RenderVideo = ({
             resizeMode={resizeMode}
             repeat={repeat}
             paused={!play}
-            muted={true}
+            muted={muted}  
             onError={() => setVideoError(true)}
           />
 

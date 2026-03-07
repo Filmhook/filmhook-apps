@@ -13,8 +13,8 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
-import { Images } from '../../constants/assetsImports';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 
 export default function ForgotPasswordSecondPage() {
   const navigation = useNavigation();

@@ -144,6 +144,8 @@ const UserData = ({ route }) => {
                         currentReview: user.adminReview,
                         CurrentUserType: user.userType,
                         CurrentProfile: user.userProfilePic,
+                        key: `profile-${user.userId}-${Date.now()}` // Add this unique key
+
                       })
                     }
                     style={styles.card}

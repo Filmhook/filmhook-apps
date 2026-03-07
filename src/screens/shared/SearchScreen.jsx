@@ -1,4 +1,6 @@
 import { Feather } from '@react-native-vector-icons/feather';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -21,7 +23,6 @@ import { Images } from '../../constants/assetsImports';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const SearchScreen = () => {
   const [searchKey, setSearchKey] = useState('');
@@ -81,7 +82,6 @@ const SearchScreen = () => {
       console.error('Error saving search to API:', error);
     }
   };
-
   const fetchData = useCallback(
     async query => {
       if (!query) {
@@ -130,6 +130,7 @@ const SearchScreen = () => {
       userName: name,
       CurrentUserType: userType,
       currentReview: adminReview,
+      key: `profile-${userId}-${Date.now()}` // Add this unique key
     });
   };
 
@@ -298,8 +299,8 @@ const SearchScreen = () => {
             <Feather name="x" size={20} color="red" />
           </TouchableOpacity>
         ) : (
-          <TouchableOpacity onPress={() => handleMoreOptions(item)} style={globals.p_10}>
-            <MaterialIcons
+          <TouchableOpacity onPress={() => handleMoreOptions(item)} style={globals.p_12}>
+            <MaterialDesignIcons
               name={isPinned(item.userId) ? 'pin' : 'dots-vertical'}
               size={20}
               color={isPinned(item.userId) ? '#00A2E8' : 'gray'}
@@ -436,14 +437,13 @@ const styles = StyleSheet.create({
   modalIcon: { width: 22 },
   userType: { fontSize: 13, color: '#00A2E8', marginTop: 2 },
   reviewBadge: {
-    backgroundColor: 'black',
-    paddingHorizontal: 2,
-    paddingVertical: 2,
     borderRadius: 10,
     flexDirection: 'row',
     alignItems: 'center',
     bottom: 5,
     right: 4,
+    borderWidth: 1,
+    borderColor: "black"
   },
   adminReview: {
     fontSize: 11,
@@ -460,8 +460,6 @@ const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 14,
-    color: "black",
-
   }
 });
 

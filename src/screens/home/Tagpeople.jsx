@@ -1,4 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useRoute } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 
@@ -6,29 +7,31 @@ import {
   FlatList,
   Pressable,
   StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import {
   responsiveHeight,
   responsiveWidth
 } from 'react-native-responsive-dimensions';
 import { SkeletonList } from '../../components/SkeletonLoader';
-import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { HomescreenServices } from '../../hooks/services';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const TagPeople = ({ navigation }) => {
   const route = useRoute();
-  const fromScreen = route.params?.fromScreen;
   const [searchText, setSearchText] = useState('');
   const [users, setUsers] = useState([]);
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [selectedUserNames, setSelectedUserNames] = useState([]);
   const [allUsers, setAllUsers] = useState([]);
-  const [isLoading, setIsLoading] = useState(true); // 👈 Add loading state
+  const [isLoading, setIsLoading] = useState(true);
   const { color } = useContext(ThemeContext);
+  const theme = useContext(ThemeContext);
 
   useEffect(() => {
     getUsers();
@@ -38,18 +41,17 @@ const TagPeople = ({ navigation }) => {
 
   const getUsers = async () => {
     try {
-      setIsLoading(true); // 👈 Start loading
+      setIsLoading(true);
       const data = await HomescreenServices.fetchUsers();
       setAllUsers(data);
       setUsers(data);
     } catch (error) {
       console.error('Error fetching users:', error);
     } finally {
-      setIsLoading(false); // 👈 Stop loading
+      setIsLoading(false);
     }
   };
   const handleSearch = text => {
-    // 👇 Don't search if data isn't loaded yet
     if (!allUsers.length) {
       return;
     }
@@ -90,29 +92,59 @@ const TagPeople = ({ navigation }) => {
     setSelectedUserNames(updatedSelectedUserNames);
   };
 
-  const renderItem = ({ item }) => (
-    <TouchableOpacity
-      style={[styles.userItem, selectedUsers.includes(item.userId) && styles.selectedUserItem]}
-      onPress={() => handleSelectUser(item.userId, item.name)}
-    >
-      <FastImage style={styles.icon} source={item.profilePicOutput?.filePath ? { uri: item.profilePicOutput?.filePath } : Images.profile3d} />
-      <Text style={[styles.username, { color: color }]}>{item.name}</Text>
-    </TouchableOpacity>
-  );
+  const renderItem = ({ item }) => {
+    const isIndustryUser = item.userType === 'Industry User';
+    const rating = item.adminReview;
+
+    return (
+      <TouchableOpacity
+        style={[
+          styles.userItem,
+          selectedUsers.includes(item.userId) && styles.selectedUserItem,
+        ]}
+        onPress={() => handleSelectUser(item.userId, item.name)}
+      >
+        {/* LEFT: Profile + Rating */}
+        <View style={styles.avatarContainer}>
+          <FastImage
+            style={styles.icon}
+            source={
+              item.profilePicOutput?.filePath
+                ? { uri: item.profilePicOutput.filePath }
+                : Images.profile3d
+            }
+          />
+
+          {/* ⭐ Rating BELOW profile pic */}
+          {isIndustryUser && rating != null && (
+            <View style={styles.ratingContainer}>
+              <Text style={styles.ratingText}>⭐ {rating.toFixed(1)}</Text>
+            </View>
+          )}
+        </View>
+
+        {/* RIGHT: Name + Type */}
+        <View style={styles.userInfo}>
+          <Text style={[styles.username, { color }]}>{item.name}</Text>
+          <Text style={styles.userType}>{item.userType}</Text>
+        </View>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <View style={styles.container}>
       <View style={styles.searchBar}>
         <TextInput
           style={styles.searchInput}
-          placeholder="Search..."
+          placeholder="Search by user..."
           placeholderTextColor="gray"
           value={searchText}
           onChangeText={handleSearch}
           editable={!isLoading} // 👈 Disable input while loading
 
         />
-        <MaterialIcons name="magnify" size={30} color="gray" style={styles.icon1} />
+        <MaterialIcons name="search" size={30} color="gray" style={styles.icon1} />
       </View>
 
       <FlatList
@@ -124,40 +156,60 @@ const TagPeople = ({ navigation }) => {
       />
       <View style={styles.selectedUserNamesContainer}>
         {selectedUserNames.map((name, index) => (
-          <Text key={index} style={styles.selectedUserName}>
-            @{name}
-          </Text>
+          <View key={index} style={styles.selectedUserChip}>
+            <Text style={styles.selectedUserName}>
+              @{name}
+            </Text>
+          </View>
         ))}
       </View>
+
       <Pressable
         onPress={() => {
           const {
             currentTaggedUsers = [],
             currentTaggedUserNames = [],
-            selectedMedia = [],
-            description = '',
+            selectedMedia,
+            description,
+            isEditMode,
+            postIdUd,
+            onDone,
           } = route.params || {};
 
-          const finalSelectedUsers = [
-            ...new Set([...currentTaggedUsers, ...selectedUsers]),
-          ];
+          let finalSelectedUsers = [];
+          let finalSelectedUserNames = [];
 
-          const finalSelectedUserNames = [
-            ...new Set([...currentTaggedUserNames, ...selectedUserNames]),
-          ];
+          if (isEditMode) {
+            finalSelectedUsers = [
+              ...new Set([...currentTaggedUsers, ...selectedUsers]),
+            ];
 
-          navigation.replace(fromScreen, {
-            selectedUsers: finalSelectedUsers,
-            selectedUserNames: finalSelectedUserNames,
-            selectedMedia: selectedMedia,
-            description: description,
-            merge: true,
+            finalSelectedUserNames = [
+              ...new Set([...currentTaggedUserNames, ...selectedUserNames]),
+            ];
+          } else {
+            finalSelectedUsers = selectedUsers;
+            finalSelectedUserNames = selectedUserNames;
+          }
+
+          onDone?.({
+            taggedUsers: finalSelectedUsers,
+            taggedUserNames: finalSelectedUserNames,
+            selectedMedia,
+            description,
+            postIdUd,
           });
+
+          navigation.goBack();
         }}
         style={[styles.pressable, globals.bgColorPrimary]}
       >
-        <Text style={styles.goBack}>Go back</Text>
+
+        <Text style={styles.goBack}>
+          Continue
+        </Text>
       </Pressable>
+
     </View>
   );
 };
@@ -171,11 +223,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     alignItems: 'center',
   },
-  goBack: { fontSize: 16, fontWeight: '600' },
+  goBack: { color: '#fff', fontSize: 16, fontWeight: '600' },
   container: {
     flex: 1,
     paddingHorizontal: 12,
     paddingVertical: 16,
+    backgroundColor: "white"
   },
   searchBar: {
     flexDirection: 'row',
@@ -195,9 +248,11 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   selectedUserItem: {
+    backgroundColor: '#e0e0e0',
   },
   username: {
     fontSize: 16,
+    color: 'black',
   },
   icon: {
     width: 50,
@@ -210,17 +265,60 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     marginTop: 16,
   },
-  selectedUserName: {
-    fontSize: 16,
-    marginRight: 10,
-    marginBottom: 10,
+
+  selectedUserChip: {
+    backgroundColor: '#1e88e5',
+    borderRadius: 16,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    marginRight: 8,
+    marginBottom: 8,
   },
+
+  selectedUserName: {
+    fontSize: 14,
+    color: '#ffffff',
+    fontWeight: '500',
+  },
+
   searchInput: {
     borderRadius: responsiveWidth(2),
     margin: 4,
     backgroundColor: 'lightgray',
+    color: 'black',
     fontSize: 16,
     fontWeight: '400',
     width: "80%"
   },
+  avatarContainer: {
+    alignItems: 'center',
+    marginRight: 12,
+  },
+
+  ratingContainer: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+    backgroundColor: '#000',
+    bottom: 10,
+    right: 5
+  },
+
+  ratingText: {
+    fontSize: 12,
+    color: '#fff',
+    fontWeight: '600',
+  },
+
+  userInfo: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+
+  userType: {
+    fontSize: 13,
+    color: '#888',
+    marginTop: 2,
+  },
+
 });

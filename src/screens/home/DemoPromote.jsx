@@ -1,3 +1,4 @@
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
@@ -20,7 +21,6 @@ import privateAPI from '../../api/privateAPI';
 import CountryPicker from '../../components/CountryPicker';
 import RadioButton from '../../components/RadioButton';
 import { getUserId } from '../../utils/utils';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const ProductionCompanyScreen = ({ navigation, route }) => {
   const [companyName, setCompanyName] = useState('');

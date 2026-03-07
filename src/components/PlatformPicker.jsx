@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
+import { Text, TouchableOpacity, View } from '../components/themed';
+
 import {
-  Modal,
-  View,
-  Text,
-  TouchableOpacity,
-  FlatList,
-  StyleSheet,
-  Image,
   ActivityIndicator,
+  FlatList,
+  Image,
+  Modal,
+  StyleSheet
 } from 'react-native';
 import { allCountries } from '../hooks/services';
+import { ThemeContext } from '../theme/ThemeProvider';
 
 const PlatformPicker = ({
   onSelect,
@@ -21,8 +21,8 @@ const PlatformPicker = ({
   const [platforms, setPlatforms] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const theme = useContext(ThemeContext);
 
-  // Fetch platforms when component mounts
   useEffect(() => {
     fetchPlatforms();
   }, []);
@@ -52,7 +52,6 @@ const PlatformPicker = ({
 
   const handleOpenModal = () => {
     setVisible(true);
-    // Optionally refresh data when opening modal
     if (platforms.length === 0 && !loading) {
       fetchPlatforms();
     }
@@ -108,7 +107,7 @@ const PlatformPicker = ({
 
   return (
     <View>
-      <TouchableOpacity style={styles.selector} onPress={handleOpenModal}>
+      <TouchableOpacity style={[styles.selector, { backgroundColor: theme.backgroundColorSecondary }]} onPress={handleOpenModal}>
         {selectedItem ? (
           <>
             {selectedItem.iconFilePath && (
@@ -151,17 +150,14 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     borderRadius: 8,
     padding: 12,
-    backgroundColor: '#fff',
     minHeight: 48,
   },
   placeholder: {
-    color: '#999',
     fontSize: 16,
   },
   selectedText: {
     fontSize: 16,
     marginLeft: 10,
-    color: '#333',
     flex: 1,
   },
   platformIcon: {
@@ -172,7 +168,6 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#fff',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -185,14 +180,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
   },
   closeIcon: {
     padding: 4,
   },
   closeIconText: {
     fontSize: 18,
-    color: '#666',
   },
   modalContent: {
     flex: 1,
@@ -208,7 +201,6 @@ const styles = StyleSheet.create({
   },
   itemName: {
     fontSize: 16,
-    color: '#333',
     marginLeft: 12,
     flex: 1,
   },
@@ -221,9 +213,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#007BFF',
   },
   closeText: {
-    color: '#fff',
     fontSize: 16,
     fontWeight: '500',
+    color: "white"
   },
   centerContainer: {
     flex: 1,
@@ -233,7 +225,6 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     fontSize: 16,
-    color: '#666',
   },
   errorText: {
     fontSize: 16,
@@ -248,13 +239,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#007BFF',
   },
   retryText: {
-    color: '#fff',
     fontSize: 14,
     fontWeight: '500',
   },
   emptyText: {
     fontSize: 16,
-    color: '#666',
     textAlign: 'center',
   },
 });

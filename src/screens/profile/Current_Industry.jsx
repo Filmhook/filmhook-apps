@@ -1,16 +1,20 @@
-import FontAwesome from '@react-native-vector-icons/fontawesome';
-import React, { useEffect, useState } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Feather from '@react-native-vector-icons/feather';
+import React, { useContext, useEffect, useState } from 'react';
+import { Image, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import { Images } from '../../constants/assetsImports';
+import { Text, TouchableOpacity, View } from '../../components/themed';
+import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
 export default function CurrentIndustry({ userId }) {
   const [expanded, setExpanded] = useState(false);
   const [industryData, setIndustryData] = useState([]);
+  const theme = useContext(ThemeContext);
+
   useEffect(() => {
     const fetchIndustryData = async () => {
       try {
@@ -22,7 +26,7 @@ export default function CurrentIndustry({ userId }) {
     };
 
     fetchIndustryData();
-  }, []);
+  }, [userId]);
 
   const toggleExpanded = () => {
     setExpanded(!expanded);
@@ -30,33 +34,34 @@ export default function CurrentIndustry({ userId }) {
 
   return (
     <View style={style.container}>
-      <View style={style.bio_title}>
+      <View style={[style.bio_title, { backgroundColor: theme.backgroundColorSecondary }]}>
         <TouchableOpacity style={style.bio_title_touchable} onPress={toggleExpanded}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <FontAwesome name="film" color="#000" size={16} />
+          <View style={[globals.fdRow, globals.align_center, { gap: 10 }]} themed={false}>
+            <Feather name="film" size={20} color={theme.color} />
             <Text style={style.bio_title_text}>CURRENTLY WORKING INDUSTRY</Text>
           </View>
-          <View style={style.downArrowContainer}>
-            <Image
-              source={Images.down_arrow}
-              style={[style.downArrow, expanded ? null : { transform: [{ rotate: '-90deg' }] }]}
-            />
-          </View>
+          <Feather
+            name="chevron-down"
+            size={22}
+            color={theme.color}
+            style={[
+              style.downArrow,
+              !expanded && { transform: [{ rotate: '-90deg' }] },
+            ]}
+          />
         </TouchableOpacity>
       </View>
 
       {expanded && (
-        <View style={{ justifyContent: 'flex-end', flexDirection: 'row' }}>
+        <View style={style.expanedContainer}>
           <View style={style.bio_content}>
             {industryData.length > 0 ? (
               industryData.map((value, index) => (
-                <View key={index} style={style.industryItem}>
-                  <View style={style.innerShadowBox}>
-                    <View style={style.imageContainer}>
-                      <Image source={{ uri: value.image }} style={style.image} />
-                    </View>
-                    <Text style={style.industryName}>{value.industryName}</Text>
+                <View key={index} style={[style.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
+                  <View style={style.imageContainer}>
+                    <Image source={{ uri: value.image }} style={style.image} />
                   </View>
+                  <Text style={style.industryName}>{value.industryName}</Text>
                 </View>
               ))
             ) : (
@@ -70,13 +75,13 @@ export default function CurrentIndustry({ userId }) {
 }
 
 const style = StyleSheet.create({
+  expanedContainer: { justifyContent: 'flex-end', flexDirection: 'row' },
   container: {
     flex: 1,
   },
   bio_title: {
     width: '100%',
     flexDirection: 'row',
-    backgroundColor: '#d3d3d3',
     padding: responsiveWidth(2),
     borderRadius: 8,
     marginTop: responsiveHeight(1),
@@ -87,28 +92,12 @@ const style = StyleSheet.create({
     justifyContent: 'space-between',
     width: '100%',
   },
-  leftIconAndText: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  sectionIcon: {
-    marginRight: responsiveWidth(2),
-  },
   bio_title_text: {
     fontWeight: 'bold',
-    fontSize: 18,
-    color: 'black',
+    fontSize: 14,
     fontFamily: 'Cochin',
-    width: responsiveWidth(70),
     textAlign: 'left',
     right: 2,
-    marginLeft: 15
-  },
-  downArrowContainer: {
-    width: responsiveWidth(6),
-    height: responsiveHeight(4),
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   downArrow: {
     width: 20,
@@ -119,21 +108,17 @@ const style = StyleSheet.create({
     marginBottom: responsiveHeight(1),
     padding: responsiveWidth(2.5),
     borderRadius: 8,
-    backgroundColor: '#fff',
     rowGap: responsiveHeight(1),
   },
-  industryItem: {
-    padding: responsiveWidth(0.3),
-    width: responsiveWidth(64),
-  },
+
   innerShadowBox: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(2),
     paddingVertical: responsiveHeight(1),
     borderRadius: 10,
-    backgroundColor: '#fff',
     columnGap: responsiveWidth(5),
+    width: "100%",
 
     // Shadow for iOS
     shadowColor: '#000',
@@ -155,13 +140,11 @@ const style = StyleSheet.create({
     resizeMode: 'stretch',
   },
   industryName: {
-    color: 'black',
     fontSize: responsiveFontSize(1.8),
     fontWeight: '500',
   },
   noDataText: {
     fontWeight: 'bold',
-    color: 'black',
     fontSize: responsiveFontSize(2),
   },
 });

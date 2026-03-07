@@ -27,7 +27,7 @@ export default function BookingSummaryScreen({ route }) {
     netAmount,
     industryId,
     bookingStatus,
-    confirmedBookingDates
+   confirmedBookingDates = []
   } = route.params;
   console.log("shif", bookingId,
     bookingType,

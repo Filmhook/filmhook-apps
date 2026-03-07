@@ -6,60 +6,65 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { BookingService } from '../../hooks/services';
 
 const GetBookingList = () => {
   const [bookings, setBookings] = useState([]);
   const { backgroundColor, color } = useContext(ThemeContext);
 
   useEffect(() => {
-    const fetchBookings = async () => {
-      const userId = await AsyncStorage.getItem('userId');
-      try {
-        const response = await privateAPI.get('user/booking/getBookingsByUserId', {
-          params: {
-            userId: userId,
-          },
-        });
-        setBookings(response.data.data);
-      } catch (error) {
-        console.log('Error:', error);
-      }
-    };
-
     fetchBookings();
   }, []);
+
+  const fetchBookings = async () => {
+    try {
+      const userId = await AsyncStorage.getItem('userId');
+      const bookings = await BookingService.getBookingsByUserId(userId);
+      setBookings(bookings);
+    } catch (error) {
+      console.log('Error:', error.message);
+      Alert.alert('Error', error.message);
+    }
+  };
+
 
   const handleConfirmBooking = async (bookingId, bookingUserId) => {
     try {
       const userId = await AsyncStorage.getItem('userId');
-      const response = await privateAPI.post('user/booking/updateBookingRequest', {
-        bookingId: bookingId,
+
+      await BookingService.updateBookingStatus({
+        bookingId,
         currentUserId: userId,
-        bookingUserId: bookingUserId,
+        bookingUserId,
         bookingStatus: 'Confirm',
       });
+
       Alert.alert('Confirm', 'Booking Confirmed');
-      console.log('Booking confirmed:', response.data);
+      fetchBookings();
     } catch (error) {
-      console.log('Error:', error);
+      console.log('Error:', error.message);
+      Alert.alert('Error', error.message);
     }
   };
+
 
   const handleRejectBooking = async (bookingId, bookingUserId) => {
     try {
       const userId = await AsyncStorage.getItem('userId');
-      const response = await privateAPI.post('user/booking/updateBookingRequest', {
-        bookingId: bookingId,
+
+      await BookingService.updateBookingStatus({
+        bookingId,
         currentUserId: userId,
-        bookingUserId: bookingUserId,
+        bookingUserId,
         bookingStatus: 'Reject',
       });
+
       Alert.alert('Reject', 'Booking Rejected');
-      console.log('Booking rejected:', response.data);
+      fetchBookings();
     } catch (error) {
-      console.log('Error:', error);
+      console.log('Error:', error.message);
+      Alert.alert('Error', error.message);
     }
   };
 

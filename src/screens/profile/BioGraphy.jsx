@@ -2,14 +2,10 @@ import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import {
   Alert,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -17,9 +13,11 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
-;
+
 
 export default function Biography({ userId }) {
   const [gender, setGender] = useState('');
@@ -34,14 +32,15 @@ export default function Biography({ userId }) {
   const [userType, setUserType] = useState('');
   const [ownerId, setOwnerId] = useState(false);
   const navigation = useNavigation();
+  const theme = useContext(ThemeContext);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await privateAPI.get(`user/getUserByUserId?userId=${userId}`);
         const loginId = await getUserId();
+        const response = await privateAPI.get(`user/getUserByUserId?userId=${userId}`);
         const user = response.data.data;
-        loginId == userId ? setOwnerId(true) : setOwnerId(false);
+        loginId === userId ? setOwnerId(true) : setOwnerId(false);
         if (user.userType) setUserType(user.userType);
         setSelectedDate(user.dob || '');
         setGender(user.gender || '');
@@ -55,25 +54,18 @@ export default function Biography({ userId }) {
       }
     };
     fetchData();
-  }, []);
+  }, [userId]);
+
 
   const handleUpdatestate = async () => {
     try {
       const userId = await AsyncStorage.getItem('userId');
-
       const url = 'user/updateBiographyDetails';
-
       const requestBody = {
         userId: userId,
         livingPlace: editablestate,
       };
-
-      console.log('Request Body:', requestBody);
-
       const response = await privateAPI.put(url, requestBody);
-
-      console.log('Response:', response.data);
-
       if (response.data?.status === 1) {
         setlivingPlace(editablestate);
         setIsEditingLiving(false);
@@ -85,15 +77,6 @@ export default function Biography({ userId }) {
       console.error('Error updating living place:', error);
       Alert.alert('Error', 'Failed to update Living Place');
     }
-  };
-
-  const formatDate = dateString => {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    const day = `0${date.getDate()}`.slice(-2);
-    const month = `0${date.getMonth() + 1}`.slice(-2);
-    const year = date.getFullYear();
-    return `${day}-${month}-${year}`;
   };
 
   const bio = () => {
@@ -116,17 +99,19 @@ export default function Biography({ userId }) {
             title="Work Experience"
             icon={Images.ExperienceNew}
             label={workExperience}
+            theme={theme}
           />
           <InfoItem
             title="Schedule"
             icon={Images.BookingNew}
             label={workSchedule}
+            theme={theme}
           />
         </>
       );
     } else if (userType === 'Public User' && ownerId) {
       return (
-        <View style={{ alignItems: 'flex-end', paddingRight: 10 }}>
+        <View style={styles.verificationButton}>
           <TouchableOpacity style={styles.verificationBox} onPress={handleVerificationAlert}>
             <View style={styles.verificationTextContainer}>
               <Text style={styles.verificationText}>Get Verified as {'\n'} Industry User</Text>
@@ -144,18 +129,25 @@ export default function Biography({ userId }) {
           title="Date of Birth"
           icon={Images.Dob_IconNew}
           label={selectedDate}
+          theme={theme}
+
         />
         <InfoItem
           title="Gender"
           icon={Images.Gender_IconNew}
           label={gender}
+          theme={theme}
+
         />
         <InfoItem
           title="Birth Place"
           icon={Images.BirthPlaceNew}
           label={country}
+          theme={theme}
+
         />
         <InfoItem
+          theme={theme}
           title="Living Place"
           icon={Images.LivingPlaceNew}
           label={livingPlace}
@@ -166,9 +158,9 @@ export default function Biography({ userId }) {
             isEditingLiving
               ? handleUpdatestate
               : () => {
-                  setIsEditingLiving(true);
-                  setEditablestate(livingPlace);
-                }
+                setIsEditingLiving(true);
+                setEditablestate(livingPlace);
+              }
           }
           showEditIcon={ownerId}
         />
@@ -177,6 +169,8 @@ export default function Biography({ userId }) {
           title="Country"
           icon={Images.hometown_iconNew}
           label={district}
+          theme={theme}
+
         />
 
         {bio()}
@@ -193,6 +187,7 @@ const InfoItem = ({
   onChangeText,
   onEditPress,
   showEditIcon,
+  theme
 }) => (
   <View style={styles.infoItemRow}>
     {/* Left: Icon + Title */}
@@ -204,15 +199,15 @@ const InfoItem = ({
     </View>
 
     {/* Right: Input or Label */}
-    <View style={styles.innerShadowBox}>
+    <View style={[styles.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
       {editable ? (
-        <View style={styles.editableRow}>
+        <View style={styles.editableRow} themed={false}>
           <TextInput
             value={inputValue}
             onChangeText={onChangeText}
             style={styles.inputField}
             placeholder="Enter living place..."
-            placeholderTextColor="black"
+            placeholderTextColor="gray"
           />
           {showEditIcon && (
             <TouchableOpacity onPress={onEditPress} style={styles.editIconWrapper}>
@@ -221,7 +216,7 @@ const InfoItem = ({
           )}
         </View>
       ) : (
-        <View style={styles.editableRow}>
+        <View style={styles.editableRow} themed={false}>
           <Text style={styles.labelText}>{label}</Text>
           {showEditIcon && (
             <TouchableOpacity onPress={onEditPress} style={styles.editIconWrapper}>
@@ -231,24 +226,17 @@ const InfoItem = ({
         </View>
       )}
     </View>
-  </View>
+  </View >
 );
+
 const styles = StyleSheet.create({
+  verificationButton: {
+    alignItems: 'flex-end',
+    paddingRight: 10
+  },
   container: {
     flex: 1,
     padding: responsiveWidth(2.5),
-  },
-  bioHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: responsiveHeight(1),
-  },
-  bioTitleText: {
-    fontWeight: 'bold',
-    fontSize: responsiveFontSize(2.2),
-    fontFamily: 'Cochin',
-    textDecorationLine: 'underline',
   },
   infoItemRow: {
     flexDirection: 'row',
@@ -271,7 +259,6 @@ const styles = StyleSheet.create({
   itemTitle: {
     fontSize: responsiveFontSize(1.8),
     fontWeight: 'bold',
-    color: 'black',
   },
   editableRow: {
     flexDirection: 'row',
@@ -286,7 +273,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: responsiveWidth(3),
     paddingVertical: responsiveHeight(1),
     borderRadius: 10,
-    backgroundColor: '#fff',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
@@ -294,7 +280,6 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   labelText: {
-    color: 'black',
     fontSize: responsiveFontSize(1.8),
     fontWeight: '500',
   },
@@ -305,23 +290,10 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(1.8),
     fontWeight: '500',
     borderColor: '#aaa',
-    color: 'black',
     paddingVertical: 2,
     textAlignVertical: 'center',
   },
-  updateButton: {
-    marginTop: responsiveHeight(1),
-    backgroundColor: '#007BFF',
-    paddingVertical: responsiveHeight(1),
-    paddingHorizontal: responsiveWidth(4),
-    borderRadius: 6,
-    alignSelf: 'flex-end',
-  },
-  updateButtonText: {
-    color: 'white',
-    fontSize: responsiveFontSize(2),
-    fontWeight: 'bold',
-  },
+
   verificationBox: {
     width: responsiveWidth(54),
   },
@@ -332,7 +304,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: responsiveWidth(2),
     paddingVertical: responsiveHeight(0.3),
     borderRadius: 10,
-    backgroundColor: '#fff',
     columnGap: responsiveWidth(5),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },

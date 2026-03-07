@@ -377,25 +377,23 @@ const styles = StyleSheet.create({
   },
   logoRow: {
     alignItems: "flex-start",
-    marginBottom: 10
   },
   logo: {
     width: 170,
-    height: 50,
+    height: 80,
     resizeMode: "contain"
   },
   logoSub: {
     fontSize: 12,
     color: "#0483ea",
-    marginTop: -5,
-    paddingLeft: 82
+    paddingLeft: 82,
+    bottom:20
   },
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 10
   },
-
   searchRow: {
     flex: 1,
     flexDirection: "row",
@@ -405,13 +403,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     height: 45
   },
-
   searchInput: {
     flex: 1,
     height: 40,
     marginRight: 8
   },
-
   filterBox: {
     marginLeft: 10,
     backgroundColor: "#e5e5e5",

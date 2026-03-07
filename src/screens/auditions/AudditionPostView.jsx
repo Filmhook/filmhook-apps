@@ -1,60 +1,63 @@
-import React from 'react';
-import { View, Image, Text, StyleSheet } from 'react-native';
 import { useRoute } from '@react-navigation/native';
-import { AuditionServices } from '../../../src/hooks/services';
+import React, { useContext, useEffect, useState } from 'react';
+import { Image, StyleSheet } from 'react-native';
 import AuditionList from '../../../src/components/AuditionList';
+import { AuditionServices } from '../../../src/hooks/services';
+import { Text, View } from '../../components/themed';
+import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { getCurrentAddress } from '../../utils/utils';
 import AuditionListHeader from './AuditionListHeader';
 
 const AudditionPostView = () => {
   const route = useRoute();
+  const theme = useContext(ThemeContext);
+
+  const [address, setAddress] = useState('')
   const { selectedJobId, subProfessionName, iconFilePath } = route.params;
-  // console.log("selectedJobId", selectedJobId)
   const header = (
-    <>
-      {/* <View style={styles.nearLocation}>
-                <Text style={styles.nearLocationText}>
-                    Showing 47 jobs with 13 Productions near Valasaravakkam, Chennai
-                </Text>
-            </View> */}
-      <View style={styles.categoryContainer}>
-        <View style={{ width: 40, height: 40 }}>
-          <Image source={{ uri: iconFilePath }} style={{ width: '100%', height: '100%' }} />
-        </View>
-        <Text style={styles.subName}>{subProfessionName}</Text>
+    <View style={styles.categoryContainer}>
+      <View style={styles.imageContainer}>
+        <Image source={{ uri: iconFilePath }} style={globals.width_height_full} />
       </View>
-    </>
+      <Text style={styles.subName}>{subProfessionName}</Text>
+    </View>
   );
 
+  useEffect(() => {
+    const loadAddress = async () => {
+      try {
+        const addr = await getCurrentAddress();
+        if (addr) setAddress(addr);
+      } catch (error) {
+        console.log('getCurrentAddress error:', error);
+      }
+    };
+
+    loadAddress();
+  }, []);
+
   return (
-    <>
-      <AuditionListHeader />
+    <View style={[globals.flex_1, globals.p_12]}>
+      <AuditionListHeader
+        address={address}
+        color={theme.color}
+      />
       <AuditionList
         fetchData={() => AuditionServices.fetchAudtionPost(selectedJobId)}
         header={header}
       />
-    </>
+    </View>
   );
 };
 
 export default AudditionPostView;
 
 const styles = StyleSheet.create({
-  nearLocation: {
-    borderTopColor: '#000',
-    borderBottomColor: '#000',
-    borderTopWidth: 2,
-    borderBottomWidth: 2,
-    paddingVertical: 10,
-  },
-  nearLocationText: {
-    fontSize: 17,
-    color: '#333333',
-    textAlign: 'center',
-  },
+  imageContainer: { width: 40, height: 40 },
   subName: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#333333',
     marginVertical: 15,
     textTransform: 'uppercase',
   },
@@ -63,7 +66,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
-    backgroundColor: '#f2f2f2',
     gap: 10,
   },
 });

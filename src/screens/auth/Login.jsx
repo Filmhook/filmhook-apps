@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import messaging from '@react-native-firebase/messaging';
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import {
@@ -32,7 +33,6 @@ export default function Login() {
   const handle_forgotpass = async () => {
     navigation.navigate('Forgetpass');
   };
-
   const toggleShowPassword = () => {
     setShowPassword(!showPassword);
   };
@@ -47,12 +47,30 @@ export default function Login() {
     if (text.trim().length > 0) setEmailError('');
   };
 
+  const getFirebaseDeviceToken = async () => {
+    try {
+      await messaging().requestPermission();
+
+      const token = await messaging().getToken();
+      console.log('🔥 Firebase Device Token:------------------', token);
+
+      return token;
+    } catch (error) {
+      console.log('FCM token error:', error);
+      return null;
+    }
+  };
+
   const loginUser = async () => {
     setIsLoading(true);
 
     try {
-      // const token = await messaging().getToken();
-      const token = "ghrththjyjh";
+      const token = await getFirebaseDeviceToken();
+
+      if (!token) {
+        setIsLoading(false);
+        return;
+      }
       let processedEmail = email.trim();
 
       if (!processedEmail.endsWith('@gmail.com')) {
@@ -85,7 +103,6 @@ export default function Login() {
       await AsyncStorage.setItem('userType', userType);
       const review = response.data.review;
       await AsyncStorage.setItem('review', review.toFixed(1));
-
       setIsLoading(false);
       ToastAndroid.show('Login Successful', ToastAndroid.SHORT);
       navigation.navigate('Tabbar');
@@ -180,7 +197,9 @@ export default function Login() {
 
         {/* Register / Forgot Password */}
         <View style={styles.linkRow}>
-          <TouchableOpacity onPress={() => navigation.navigate('SignUpOne')}>
+          <TouchableOpacity onPress={() => navigation.navigate('SignUpRoot', {
+            screen: 'SignUpOne',
+          })}>
             <Text style={styles.linkText}>Register New Acoount</Text>
           </TouchableOpacity>
           <View style={styles.separator} />
@@ -230,8 +249,8 @@ const styles = StyleSheet.create({
   inputGroup: {
     width: responsiveWidth(85),
     marginTop: responsiveHeight(2),
-    borderRadius: 10, 
-    marginVertical: 7, 
+    borderRadius: 10,
+    marginVertical: 7,
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4, elevation: 4,
 
   },

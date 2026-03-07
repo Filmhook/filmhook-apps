@@ -1,13 +1,12 @@
-import React from 'react';
-import {  StyleSheet, Image } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { default as React, } from 'react';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import { Images } from '../../constants/assetsImports';
-import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const Terms_Conditions_Industry = () => {
   const navigation = useNavigation();

@@ -1,7 +1,7 @@
 import React from 'react';
 import {
-  StyleSheet,
   Alert,
+  StyleSheet,
 } from 'react-native';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 

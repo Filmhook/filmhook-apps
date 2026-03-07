@@ -13,10 +13,10 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import privateAPI from '../../api/privateAPI';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { Text, TouchableOpacity, View } from '../../components/themed';
+import { UserServices } from '../../hooks/services';
 
 const BlockedProfiles = ({ onPress }) => {
   const [blockedList, setBlockedList] = useState([]);
@@ -28,38 +28,34 @@ const BlockedProfiles = ({ onPress }) => {
   }, [size]);
 
   const fetchData = async () => {
-    const userId = await AsyncStorage.getItem('userId');
-    console.log('idblack', userId);
-    const requestData = {
-      blockedBy: userId,
-    };
-
     try {
-      const response = await privateAPI.post('/block/getAllBlock', requestData);
-      setBlockedList(response.data);
-      setSize(response.data.length);
-      if (response.data.length === 0) {
+      const userId = await AsyncStorage.getItem('userId');
+
+      const blockedUsers = await UserServices.getBlockedUsers(userId);
+
+      setBlockedList(blockedUsers);
+      setSize(blockedUsers.length);
+
+      if (blockedUsers.length === 0) {
         Alert.alert('No Data Found');
       }
     } catch (error) {
-      console.log('Error:', error);
+      console.log('Error:', error.message);
+      Alert.alert('Error', error.message);
     }
   };
 
-  const handleUnblock = async (blockedUser, blockedby) => {
+  const handleUnblock = async (blockedUser, blockedBy) => {
     try {
-      const response = await privateAPI.post('/block/unBlock', {
-        blockedBy: blockedby,
-        blockedUser: blockedUser,
-      });
-
-      console.log(response.data);
-      Alert.alert('Success', 'Unblock successfully');
+      await UserServices.unblockUser(blockedBy, blockedUser);
+      Alert.alert('Success', 'Unblocked successfully');
       fetchData();
     } catch (error) {
-      console.log('Error:', error);
+      console.log('Error:', error.message);
+      Alert.alert('Error', error.message);
     }
   };
+
   const renderItem = ({ item }) => (
     <TouchableOpacity onPress={onPress} style={[styles.containernew, { borderColor: color }]}>
       <View style={styles.profileContainer}>

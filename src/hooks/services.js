@@ -15,7 +15,6 @@ export const UserServices = {
       const response = await privateAPI.get(`/user/getUserByUserId?userId=${userId}`);
       return response.data;
     } catch (error) {
-      console.log(error)
       throw new Error(
         error.response?.data?.message ||
         error.message ||
@@ -39,6 +38,34 @@ export const UserServices = {
       throw new Error(error.response?.data?.message || 'Failed to fetch followers list');
     }
   },
+  // 🔒 Get Blocked Users
+  getBlockedUsers: async blockedBy => {
+    try {
+      const response = await privateAPI.post('/block/getAllBlock', {
+        blockedBy,
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(
+        error.response?.data?.message || 'Failed to fetch blocked users'
+      );
+    }
+  },
+
+  // 🔓 Unblock User
+  unblockUser: async (blockedBy, blockedUser) => {
+    try {
+      const response = await privateAPI.post('/block/unBlock', {
+        blockedBy,
+        blockedUser,
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(
+        error.response?.data?.message || 'Failed to unblock user'
+      );
+    }
+  },
 };
 
 // ======================
@@ -56,12 +83,10 @@ export const HomescreenServices = {
     }
   },
   getPostsByUserId: async (userId, pageNo, pageSize) => {
-    console.log('userid', userId);
     try {
       const response = await privateAPI.get(
         `/user/post/getPostsByUserId?userId=${userId}&pageNo=${pageNo}&pageSize=${pageSize}`,
       );
-      console.log('response=========', response.data);
       return response.data;
     } catch (error) {
       throw new Error(error.response?.data?.message || 'Failed to fetch posts');
@@ -105,7 +130,6 @@ export const ReactServices = {
         likeId,
         reactionType,
       });
-      console.log('response', response);
       return response.data;
     } catch (error) {
       throw new Error(error.response?.data?.message || 'Failed to add like');
@@ -175,7 +199,6 @@ export const CommentServices = {
 // ==================
 export const ShareServices = {
   addShare: async (userId, postId) => {
-    console.log('userId, postId', userId, postId);
     try {
       const response = await privateAPI.post('/user/post/addShare', {
         userId,
@@ -194,8 +217,10 @@ export const ShareServices = {
 
 export const ProfileServices = {
   getProfilePicture: async userId => {
+    console.log(" login ", userId)
     try {
       const response = await privateAPI.post('/user/getProfilePic', { userId });
+      console.log("jhhjjbjjbj", response.data)
       return response.data;
     } catch (error) {
       throw new Error(error.response?.data?.message || 'Failed to get profile picture');
@@ -240,11 +265,6 @@ export const PostManagementServices = {
       });
       return response.data;
     } catch (error) {
-      console.log(
-        'REPORT API ERROR:',
-        error.response?.status,
-        error.response?.data
-      );
       throw error;
     }
   },
@@ -284,24 +304,46 @@ export const StoryServices = {
       throw error.response?.data || error;
     }
   },
+  // Update the StoryServices method with detailed logging
   async trackStoryView({ storyId, mediaFileId, viewerId }) {
     try {
-      return await privateAPI.post(
-        `/user/stories/saveView?storyId=${storyId}&mediaFileId=${mediaFileId}&viewerId=${viewerId}`,
+      const params = {
+        storyId: storyId,
+        mediaFileId: mediaFileId, // Try this first (what backend expects)
+        viewerId: viewerId,
+      };
+
+      const response = await privateAPI.post(
+        `/user/stories/saveView`,
+        null,
+        { params }
       );
+      return response;
     } catch (error) {
-      console.log(`Error tracking view for media ${mediaFileId}:`, error.message);
+      console.error('📡 API Error Full:', {
+        url: error.config?.url,
+        params: error.config?.params,
+        status: error.response?.status,
+        data: error.response?.data
+      });
       throw error;
     }
   },
   async likeStory({ storyId, mediaFileId, viewerId, liked }) {
     try {
-      const response = await privateAPI.post(
-        `/user/stories/saveView?storyId=${storyId}&mediaFileId=${mediaFileId}&viewerId=${viewerId}&liked=${liked}`,
+      return await privateAPI.post(
+        `/user/stories/saveView`,
+        null,
+        {
+          params: {
+            storyId: storyId,
+            mediaFileId: mediaFileId,
+            viewerId: viewerId,
+            liked: liked // This is the key parameter for liking
+          }
+        }
       );
-      return response.data;
     } catch (error) {
-      console.error(`Error toggling like:`, error.message);
       throw error;
     }
   },
@@ -458,14 +500,12 @@ export const AuditionServices = {
     }
   },
 
-  // AuditionServices.js
   fetchAuditionRoles: async () => {
     try {
       const response = await privateAPI.get('/audition/professions/sub-professions');
-      // Map each item: add id field
       const dataWithId = response.data.map(obj => ({
         ...obj,
-        id: obj.subProfessionId, // Assign id from subProfessionId
+        id: obj.subProfessionId,
       }));
       return dataWithId;
     } catch (error) {
@@ -494,7 +534,6 @@ export const AuditionServices = {
   },
 
   saveCartAudition: async (userId, companyId, subProfessionId, count) => {
-    console.log(userId, companyId, subProfessionId, count, '+++++++++++++++');
     try {
       const response = await privateAPI.post(
         `/audition/cart?userId=${userId}&companyId=${companyId}&subProfessionId=${subProfessionId}&count=${count}`,
@@ -669,7 +708,6 @@ export const AuditionServices = {
     }
   },
   deleteUserByRole: async roleId => {
-    console.log('roleId', roleId);
     try {
       const response = await privateAPI.delete(
         `/api/companies/user?roleId=${encodeURIComponent(roleId)}`,
@@ -787,7 +825,6 @@ export const AuditionServices = {
   },
 
   saveAudition: async payload => {
-    console.log('payload');
     try {
       const response = await privateAPI.post(`/audition/saveAuditions`, payload, {
         headers: {
@@ -802,7 +839,7 @@ export const AuditionServices = {
   },
 
   deleteAuditionTeamNeed: async (teamNeedId, userId, companyId) => {
-    console.log('teamNeedId, userId, companyId', teamNeedId, userId, companyId);
+
     try {
       const response = await privateAPI.delete('/audition/deleteAuditionTeamNeed', {
         params: {
@@ -1188,4 +1225,117 @@ export const allCountries = {
     }
   },
 };
+
+
+// ==================
+// PROMOTE SERVICES
+// ==================
+
+export const PromoteServices = {
+
+  getRecentPromote: async () => {
+    try {
+      const response = await privateAPI.get(`/api/promote/recent`);
+      return response.data.data || [];
+    } catch (error) {
+      console.error('Error fetching promote post:', error);
+      throw new Error('Failed to promote posts');
+    }
+  },
+
+  getObjectiveTypes: async () => {
+    try {
+      const response = await privateAPI.get('/api/promote/getObjectiveTypes');
+      return response?.data ?? [];
+    } catch (error) {
+      console.error('Error fetching promote objective types:', error);
+      throw new Error(
+        error?.response?.data?.message || 'Failed to promote objective types'
+      );
+    }
+  },
+
+  getValueByObject: async (categoryId) => {
+    try {
+      const response = await privateAPI.get(`/api/promote/category/${categoryId}`);
+      return response?.data ?? [];
+    } catch (error) {
+      throw new Error(
+        error?.response?.data?.message ||
+        `API failed: ${error.response?.status} ${error.message}`
+      );
+    }
+  },
+
+  getFinalObjectValue: async (pageId) => {
+    try {
+      const response = await privateAPI.get(
+        `/api/promote/page/${pageId}/details`
+      );
+      return response?.data ?? [];
+
+    } catch (error) {
+
+      throw new Error(
+        error?.response?.data?.message ||
+        'Failed to fetch page details'
+      );
+    }
+  },
+
+
+  uploadWithFetch: async (formData, userId) => {
+    try {
+      const response = await privateAPI.post(`/api/promote/save?userId=${userId}`, {
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Fetch error:', error);
+      throw error;
+    }
+  },
+
+  savePromote: async (formData, userId) => {
+    try {
+      // 🔍 Debug form-data
+      for (let pair of formData.entries()) {
+        console.log(`🧾 ${pair[0]}:`, pair[1]);
+      }
+
+      const response = await privateAPI.post(
+        `/api/promote/save?userId=${userId}`,
+        formData
+      );
+
+      return response.data;
+
+    } catch (error) {
+      console.error(
+        '❌ Error saving promote:',
+        error?.response?.data || error.message
+      );
+      throw error;
+    }
+  },
+
+  saveTransaction: async (userId, promoteId, txnId) => {
+    try {
+      const response = await privateAPI.post(`/api/promote/pay/${userId}/${promoteId}/${txnId}`);
+      return response?.data ?? [];
+    } catch (error) {
+      throw new Error(
+        error?.response?.data?.message ||
+        `API failed: ${error.response?.status} ${error.message}`
+      );
+    }
+  },
+
+}
 

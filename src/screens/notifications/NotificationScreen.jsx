@@ -1,4 +1,6 @@
-import MaterialIcons from '@react-native-vector-icons/material-icons';
+import Feather from '@react-native-vector-icons/feather';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
+import FontAwesome5 from '@react-native-vector-icons/fontawesome5';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import React, { useCallback, useState } from 'react';
 import {
@@ -16,7 +18,7 @@ import Swipeable from 'react-native-gesture-handler/Swipeable';
 import Toast from 'react-native-toast-message';
 import privateAPI from '../../api/privateAPI';
 import { SkeletonList } from '../../components/SkeletonLoader';
-import { NOTIFICATION_PAGE_SIZE } from '../../src/constants/constants';
+import { NOTIFICATION_PAGE_SIZE } from '../../constants/constants';
 import { Images } from './../../constants/assetsImports';
 const tabs = ['All', 'Unread', 'Industry User', 'Public User'];
 
@@ -24,7 +26,12 @@ const getNotificationIcon = type => {
   switch (type?.toLowerCase()) {
     case 'tagged':
     case 'mention':
-      return { name: 'at', backgroundColor: '#D1C4E9', color: '#7E57C2' };
+      return {
+        library: 'feather',
+        name: 'at-sign',
+        backgroundColor: '#D1C4E9',
+        color: '#7E57C2',
+      };
 
     case 'follow':
       return { name: 'user-plus', backgroundColor: '#C8E6C9', color: '#388E3C' };
@@ -46,9 +53,9 @@ const getNotificationIcon = type => {
       return { name: 'exclamation-circle', backgroundColor: '#F8BBD0', color: '#C2185B' };
 
     case 'live':
-      return { name: 'video', backgroundColor: '#F48FB1', color: '#AD1457' };
+      return { library: 'feather', name: 'video', backgroundColor: '#F48FB1', color: '#AD1457' };
     case 'post_report':
-      return { name: 'exclamation-triangle', backgroundColor: '#FFCDD2', color: '#D32F2F' };
+      return { name: 'times-circle', backgroundColor: '#FFCDD2', color: '#D32F2F', };
     case 'report_confirmation':
       return { name: 'check-circle', backgroundColor: '#C8E6C9', color: '#2E7D32' };
 
@@ -69,7 +76,7 @@ const NotificationItem = ({
 
   const rightActions = () => (
     <TouchableOpacity style={styles.deleteButton} onPress={() => onDelete(item.id)}>
-      <MaterialIcons name="trash" size={18} color="white" />
+      <FontAwesome5 name="trash-alt" size={18} color="white" />
     </TouchableOpacity>
   );
 
@@ -85,31 +92,24 @@ const NotificationItem = ({
         activeOpacity={0.8}
         style={[styles.notificationItem, isSelected && styles.selectedItem]}
       >
-        <View style={{ flexDirection: 'column' }}>
-          <View style={{ position: 'relative', flexDirection: 'row', marginRight: 12 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              {/* 🧩 Case 1: Report type */}
+        <View style={styles.notificationWrapper}>
+          <View style={styles.rowWrapper}>
+            <View style={styles.rowCenter}>
               {item?.type?.toLowerCase() === 'post_report' ? (
-                <View
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 20,
-                    backgroundColor: '#FFCDD2',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <MaterialIcons name="exclamation-triangle" size={20} color="#D32F2F" />
+                <View style={styles.reportIconWrapper}>
+                  <FontAwesome name='warning' size={20} color='#D32F2F' />
                 </View>
               ) : (
-                // 🧩 Case 2: Normal notification avatar
                 <>
                   <Image
                     source={
                       isReportConfirmation
-                        ? Images.profile3d // ✅ Default profile for REPORT_CONFIRMATION
+                        ? Images.profile3d
                         : item.senderName === 'FIlm-hook'
+                          ? Images.FH_logos
+                          : item.avatar && item.avatar.trim() !== ''
+                            ? { uri: item.avatar }
+                            : Images.profile3d
                           ? Images.FH_logos
                           : item.avatar && item.avatar.trim() !== ''
                             ? { uri: item.avatar }
@@ -133,23 +133,36 @@ const NotificationItem = ({
             </View>
 
             {/* Small icon badge */}
-            {getNotificationIcon(item.type) && (
-              <View
-                style={[
-                  styles.iconBadge,
-                  { backgroundColor: getNotificationIcon(item.type).backgroundColor },
-                ]}
-              >
-                <MaterialIcons
-                  name={getNotificationIcon(item.type).name}
-                  size={10}
-                  color={getNotificationIcon(item.type).color}
-                />
-              </View>
-            )}
+            {getNotificationIcon(item.type) && (() => {
+              const icon = getNotificationIcon(item.type);
+
+              return (
+                <View
+                  style={[
+                    styles.iconBadge,
+                    { backgroundColor: icon.backgroundColor },
+                  ]}
+                >
+                  {icon.library === 'feather' ? (
+                    <Feather
+                      name={icon.name}
+                      size={10}
+                      color={icon.color}
+                    />
+                  ) : (
+                    <FontAwesome5
+                      name={icon.name}
+                      size={10}
+                      color={icon.color}
+                      solid
+                    />
+                  )}
+                </View>
+              );
+            })()}
+
           </View>
 
-          {/* ⭐ Rating badge - hide for REPORT_CONFIRMATION */}
           {!isReportConfirmation &&
             item.type !== 'post_report' &&
             item.senderName !== 'FIlm-hook' &&
@@ -158,22 +171,22 @@ const NotificationItem = ({
             item.adminReview != null && (
               <View style={styles.ratingBadge}>
                 <Text style={styles.ratingText}>{item.adminReview.toFixed(1)}</Text>
-                <MaterialIcons name="star" size={10} color="gold" style={{ marginLeft: 2 }} />
+                <FontAwesome5 name="star" size={10} color="gold" style={styles.starIcon} />
               </View>
             )}
         </View>
 
         {/* Notification text */}
         <View style={styles.notificationTextContainer}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+          <View style={styles.textRow}>
             {/* 🧩 Hide senderName for REPORT_CONFIRMATION */}
             {item?.type?.toLowerCase() !== 'post_report' && !isReportConfirmation && (
-              <Text style={[styles.userName, { writingDirection: 'rtl' }]}>
+              <Text style={styles.userName}>
                 {item.senderName}
                 {item.senderName2 ? ` and ${item.senderName2}` : ''}
               </Text>
             )}
-            <Text style={[styles.notificationText, { writingDirection: 'ltr' }]}>
+            <Text style={styles.notificationText}>
               {item.message}
             </Text>
           </View>
@@ -185,11 +198,11 @@ const NotificationItem = ({
         </View>
 
         {multiSelectMode && (
-          <MaterialIcons
+          <FontAwesome5
             name={isSelected ? 'check-circle' : 'circle'}
             size={18}
             color={isSelected ? '#00A2E8' : '#ccc'}
-            style={{ marginLeft: 10 }}
+            style={styles.selectionIcon}
           />
         )}
       </TouchableOpacity>
@@ -273,6 +286,16 @@ export default function NotificationScreen() {
       setIsLoading(false);
     }
   };
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchNotifications();
+
+      if (refreshUnseen) {
+        refreshUnseen();
+      }
+    }, []),
+  );
 
   const timeAgo = timestamp => {
     const now = new Date();
@@ -428,7 +451,6 @@ export default function NotificationScreen() {
       case 'follow':
         navigation.navigate('UserProfileScreen', { userId: item.senderId });
         break;
-
       case 'audition':
         navigation.navigate('AuditionDetailScreen', { auditionId: item.auditionId });
         break;
@@ -508,15 +530,7 @@ export default function NotificationScreen() {
     return <SkeletonList count={10} />;
   };
 
-  useFocusEffect(
-    useCallback(() => {
-      fetchNotifications();
 
-      if (refreshUnseen) {
-        refreshUnseen();
-      }
-    }, []),
-  );
   return (
     <View style={styles.container}>
       <View style={styles.searchContainer}>
@@ -531,7 +545,8 @@ export default function NotificationScreen() {
         )}
 
         <TouchableOpacity onPress={() => setSearchOpen(!searchOpen)} style={styles.searchButton}>
-          <MaterialIcons name="search" size={16} color="#fff" />
+          {/* <FontAwesome5 name="search" size={16} color="#fff" /> */}
+          <Feather name='search' size={16} color="#fff" />
         </TouchableOpacity>
       </View>
 
@@ -544,7 +559,7 @@ export default function NotificationScreen() {
             onPress={() => setActiveTab(tab)}
             style={[styles.tabButton, activeTab === tab && styles.activeTab]}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={styles.tabRow}>
               <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>{tab}</Text>
               {tab === 'Unread' && unreadCount > 0 && (
                 <View style={styles.unreadBadge}>
@@ -574,39 +589,25 @@ export default function NotificationScreen() {
         onEndReached={() => fetchNotifications(page, true)}
         onEndReachedThreshold={0.5}
         ListFooterComponent={isLoading && renderSkeletonLoader()}
-        contentContainerStyle={{ paddingBottom: 10 }}
+        contentContainerStyle={styles.listContent}
       />
       {multiSelectMode && (
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}>
+        <View style={styles.bulkActionRow}>
           <TouchableOpacity
-            style={{
-              backgroundColor: '#00A2E8',
-              padding: 10,
-              borderRadius: 8,
-              flex: 1,
-              marginRight: 5,
-              alignItems: 'center',
-            }}
+            style={[styles.actionButton, styles.selectAllButton]}
             onPress={() => {
               const allIds = data.map(item => item.id);
               setSelectedItems(allIds);
             }}
           >
-            <Text style={{ color: 'white', fontWeight: 'bold' }}>Select All</Text>
+            <Text style={styles.actionButtonText}>Select All</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={{
-              backgroundColor: 'red',
-              padding: 10,
-              borderRadius: 8,
-              flex: 1,
-              marginLeft: 5,
-              alignItems: 'center',
-            }}
+            style={[styles.actionButton, styles.deleteButtonaction]}
             onPress={deleteSelectedNotifications}
           >
-            <Text style={{ color: 'white', fontWeight: 'bold' }}>
+            <Text style={styles.actionButtonText}>
               Delete Selected ({selectedItems.length})
             </Text>
           </TouchableOpacity>
@@ -614,8 +615,8 @@ export default function NotificationScreen() {
       )}
 
       {data.length === 0 && (
-        <View style={{ alignItems: 'center', marginTop: 20 }}>
-          <Text style={{ color: '#666' }}>No notifications yet.</Text>
+        <View style={styles.emptyStateContainer}>
+          <Text style={styles.emptyStateText}>No notifications yet.</Text>
         </View>
       )}
     </View>
@@ -661,6 +662,11 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     flexWrap: 'wrap',
   },
+  tabRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
   tabButton: {
     paddingVertical: 6,
     paddingHorizontal: 12,
@@ -710,14 +716,20 @@ const styles = StyleSheet.create({
   notificationTextContainer: {
     flex: 1,
   },
+  textRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
   notificationText: {
     fontSize: 14,
     color: '#333',
+    writingDirection: 'ltr'
   },
   userName: {
     fontSize: 14,
     fontWeight: 'bold',
     color: '#333',
+    writingDirection: 'rtl'
   },
   metaRow: {
     flexDirection: 'row',
@@ -727,6 +739,9 @@ const styles = StyleSheet.create({
   timeText: {
     fontSize: 12,
     color: '#777',
+  },
+  selectionIcon: {
+    marginLeft: 10,
   },
   unreadDot: {
     width: 8,
@@ -748,6 +763,9 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 12,
     fontWeight: 'bold',
+  },
+  starIcon: {
+    marginLeft: 2,
   },
   deleteButton: {
     backgroundColor: 'red',
@@ -787,5 +805,64 @@ const styles = StyleSheet.create({
   },
   selectedItem: {
     backgroundColor: '#e0f7fa',
+  },
+  notificationWrapper: {
+    flexDirection: 'column',
+  },
+
+  rowWrapper: {
+    position: 'relative',
+    flexDirection: 'row',
+    marginRight: 12,
+  },
+  rowCenter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  reportIconWrapper: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FFCDD2',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  listContent: {
+    paddingBottom: 10,
+  },
+  bulkActionRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+
+  actionButton: {
+    flex: 1,
+    padding: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+
+  selectAllButton: {
+    backgroundColor: '#00A2E8',
+    marginRight: 5,
+  },
+
+  deleteButtonaction: {
+    backgroundColor: 'red',
+    marginLeft: 5,
+  },
+
+  actionButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+  },
+  emptyStateContainer: {
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  emptyStateText: {
+    color: '#666',
+    fontSize: 14,
   },
 });
