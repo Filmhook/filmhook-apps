@@ -4,7 +4,7 @@ import Feather from '@react-native-vector-icons/feather';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import moment from 'moment';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -38,7 +38,7 @@ import privateAPI from '../../api/privateAPI';
 import { CALL_STATUS } from '../../call/CallState';
 import LocationPreviewModal from '../../components/LocationPreviewModal';
 import StoryUploadCamera from '../../components/StoryUploadCamera';
-import { Pressable, Text, TextInput, TouchableOpacity, } from '../../components/themed';
+import { Pressable, Text, TextInput } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { useCall } from '../../context/CallContext';
 import { ChatServices } from '../../hooks/services';
@@ -46,7 +46,7 @@ import RenderVideo from '../../legacy/Screens/RenderVideo';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import ChatSocketService from '../../utils/ChatSocketService';
 import { formatDate, getUserId } from '../../utils/utils';
-
+import TypingBubble from './../../components/TypingBubble';
 
 
 const ChatScreen = () => {
@@ -71,10 +71,21 @@ const ChatScreen = () => {
   const [showLocationPreview, setShowLocationPreview] = useState(false);
   const [locationPreviewData, setLocationPreviewData] = useState(null);
   const [sessionToken, setSessionToken] = useState(null);
+  const [isTyping, setIsTyping] = useState(false);
+  const [longPressedItem, setLongPressedItem] = useState(null);
+  const [highlightedMessageId, setHighlightedMessageId] = useState(null);
+  const [mediaModalVisible, setMediaModalVisible] = useState(false);
+  const [selectedMediaItem, setSelectedMediaItem] = useState(null);
+
+
+  const typingTimeoutRef = useRef(null);
   const messagesRef = useRef(chatMessageStatus);
   const locationSelectedRef = useRef(false);
-  // Tracks MESSAGE_READ events that arrive before the temp bubble is patched with a real chatId
-  const pendingReadReceipts = useRef(new Set());
+  const typingPublishTimeoutRef = useRef(null);
+  const isCurrentlyTyping = useRef(false);
+  const longPressedItemRef = useRef(null);
+  const flatListRef = useRef(null);
+
 
   const { data } = route?.params || {};
   const username = data?.userId || '';
@@ -89,10 +100,10 @@ const ChatScreen = () => {
     if (String(item.chatSenderId) !== String(uid)) return null;
 
     if (item.receiverRead === true) {
-      return <Text style={[styles.tick, styles.tickRead]}>✓✓</Text>;
+      return <Ionicons name="checkmark-done-sharp" color="#00a2e8" size={15} />;
     }
 
-    return <Text style={[styles.tick, styles.tickSent]}>✓</Text>;
+    return <Ionicons name='checkmark' color="#00a2e8" size={15} />;
   };
 
   useEffect(() => {
@@ -113,138 +124,184 @@ const ChatScreen = () => {
     })();
   }, []);
 
+  const scrollToMessage = useCallback((chatId) => {
+    const index = flatListData.findIndex(
+      item => item.type === 'message' && String(item.chatId) === String(chatId)
+    );
+    if (index === -1) return;
 
-  useEffect(() => {
-    if (!uid || !sessionToken) return;
+    flatListRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0.5 });
 
-    // Register callback BEFORE connecting so no frames are missed
-    ChatSocketService.setChatCallback(async (parsedData) => {
-      console.log('🔔 WS EVENT:', parsedData.event, JSON.stringify(parsedData.data));
+    // Flash highlight
+    setHighlightedMessageId(String(chatId));
+    setTimeout(() => setHighlightedMessageId(null), 1200);
+  }, [flatListData]);
 
-      // 🔵 NEW MESSAGE — this is the ONLY place messages are added to state
-      if (parsedData.event === 'NEW_MESSAGE') {
-        const chat = parsedData.data;
+  useFocusEffect(
+    useCallback(() => {
+      if (!uid || !sessionToken) {
+        console.log('⏳ [ChatScreen] Focus fired but uid/sessionToken not ready — skipping WS setup');
+        return;
+      }
 
-        // ── DEBUG: log every field so we can see exactly what the server sends back ──
-        console.log('📨 NEW_MESSAGE raw:', JSON.stringify(chat));
-        console.log('📨 chatSenderId:', chat.chatSenderId, typeof chat.chatSenderId);
-        console.log('📨 chatReceiverId:', chat.chatReceiverId, typeof chat.chatReceiverId);
-        console.log('📨 local uid:', uid, typeof uid);
-        console.log('📨 local username (other person):', username, typeof username);
-        console.log('📨 isOwnMessage?', String(chat.chatSenderId) === String(uid));
-        console.log('📨 isOtherMessage?', String(chat.chatSenderId) === String(username));
+      console.log('👁️ [ChatScreen] Screen FOCUSED — uid:', uid, '| otherUser:', username);
+      console.log('🔍 [ChatScreen] Socket currently active?', ChatSocketService.isConnected());
 
-        // Show message if it belongs to this conversation (either direction)
-        const isRelevant =
-          (String(chat.chatSenderId) === String(uid) && String(chat.chatReceiverId) === String(username)) ||
-          (String(chat.chatSenderId) === String(username) && String(chat.chatReceiverId) === String(uid));
+      // ── Register callback BEFORE connecting so zero frames are missed ──────
+      ChatSocketService.setChatCallback('chatScreen', async (parsedData) => {
+        console.log('🔔 [WS EVENT]', parsedData.event, JSON.stringify(parsedData.data));
 
-        console.log('📨 isRelevant:', isRelevant);
+        // ── NEW_MESSAGE ──────────────────────────────────────────────────────
+        if (parsedData.event === 'NEW_MESSAGE') {
+          const chat = parsedData.data;
 
-        if (!isRelevant) return;
+          console.log("New messagfe trigger from chat")
 
-        // Build chatFiles from flat WS fields
-        const chatFiles = chat.mediaUrl
-          ? [{
-            filePath: chat.mediaUrl,
-            fileType: chat.mediaType || '.webp',
-            fileName: chat.mediaUrl.split('/').pop(),
-          }]
-          : [];
+          // console.log('📨 NEW_MESSAGE raw:', JSON.stringify(chat));
+          // console.log('📨 chatSenderId:', chat.chatSenderId, typeof chat.chatSenderId);
+          // console.log('📨 chatReceiverId:', chat.chatReceiverId, typeof chat.chatReceiverId);
+          // console.log('📨 local uid:', uid, typeof uid);
+          // console.log('📨 local username (other person):', username, typeof username);
+          // console.log('📨 isOwnMessage?', String(chat.chatSenderId) === String(uid));
+          // console.log('📨 isOtherMessage?', String(chat.chatSenderId) === String(username));
 
-        const normalized = {
-          ...chat,
-          chatFiles,
-          chatCreatedOn: chat.chatCreatedOn || chat.timeStamp,
-          messageType: chat.chatType === 'LOCATION'
-            ? 'location'
-            : (chatFiles.length > 0 ? 'media' : 'text'),
-          isSending: false,
-          senderRead: true,
-          receiverRead: false,
-        };
+          const isRelevant =
+            (String(chat.chatSenderId) === String(uid) && String(chat.chatReceiverId) === String(username)) ||
+            (String(chat.chatSenderId) === String(username) && String(chat.chatReceiverId) === String(uid));
 
-        setChatMessageStatus(prev => {
-          // Deduplicate by chatId — never add the same message twice
-          const exists = prev.some(m => String(m.chatId) === String(normalized.chatId));
-          if (exists) return prev;
-          return [normalized, ...prev];
-        });
+          console.log('📨 isRelevant:', isRelevant);
+          if (!isRelevant) return;
 
-        // Auto read receipt if I am the receiver
-        if (String(chat.chatReceiverId) === String(uid)) {
-          try {
-            await privateAPI.post('/chat/chat/markRead', { chatId: chat.chatId });
-            console.log('📤 Read receipt sent for', chat.chatId);
-          } catch (e) {
-            console.log('❌ Read receipt error:', e);
+          const chatFiles = chat.mediaUrl
+            ? [{
+              filePath: chat.mediaUrl,
+              fileType: chat.mediaType || '.webp',
+              fileName: chat.mediaUrl.split('/').pop(),
+            }]
+            : [];
+
+          const normalized = {
+            ...chat,
+            chatFiles,
+            chatCreatedOn: chat.chatCreatedOn || chat.timeStamp,
+            messageType: chat.chatType === 'LOCATION'
+              ? 'location'
+              : (chatFiles.length > 0 ? 'media' : 'text'),
+            // 👈 FIXED: Preserve locationAddress
+            locationAddress: chat.locationAddress || chat.message || null,
+            latitude: chat.latitude || null,
+            longitude: chat.longitude || null,
+            message: chat.chatType === 'LOCATION'
+              ? (chat.locationAddress || chat.message || '📍 Location')
+              : chat.message,
+            isSending: false,
+            senderRead: true,
+            receiverRead: false,
+          };
+
+          setChatMessageStatus(prev => {
+            const exists = prev.some(m => String(m.chatId) === String(normalized.chatId));
+            if (exists) return prev;
+            return [normalized, ...prev];
+          });
+
+          // Auto read receipt — only if I am the receiver
+          if (String(chat.chatReceiverId) === String(uid)) {
+            try {
+              await privateAPI.post('/chat/chat/markRead', { chatId: chat.chatId });
+              console.log('📤 [Read Receipt] Sent for chatId:', chat.chatId);
+            } catch (e) {
+              console.log('❌ [Read Receipt] Error:', e);
+            }
           }
         }
-      }
 
-      // 🔵 MESSAGE_READ — single message read by receiver
-      if (parsedData.event === 'MESSAGE_READ') {
-        const chatId = parsedData?.data?.chatId;
-        const receiverRead = parsedData?.data?.receiverRead;
-        console.log('MESSAGE_READ chatId:', chatId, 'receiverRead:', receiverRead);
+        // ── MESSAGE_READ ─────────────────────────────────────────────────────
+        if (parsedData.event === 'MESSAGE_READ') {
+          const chatId = parsedData?.data?.chatId;
+          const receiverRead = parsedData?.data?.receiverRead;
+          console.log('✅ [MESSAGE_READ] chatId:', chatId, '| receiverRead:', receiverRead);
 
-        if (!chatId || !receiverRead) return;
+          if (!chatId || !receiverRead) return;
 
-        setChatMessageStatus(prev =>
-          prev.map(m => {
-            // Match by real chatId — for messages loaded from REST API
-            if (String(m.chatId) === String(chatId)) {
-              return { ...m, receiverRead: true };
+          setChatMessageStatus(prev =>
+            prev.map(m => {
+              if (String(m.chatId) === String(chatId)) return { ...m, receiverRead: true };
+              if (String(m.chatId).startsWith('temp-')) return { ...m, chatId: chatId, receiverRead: true, isSending: false };
+              return m;
+            })
+          );
+        }
+
+        // ── TYPING ───────────────────────────────────────────────────────────
+        if (parsedData.event === 'TYPING') {
+          const { fromUserId, toUserId, isTyping: typing } = parsedData.data || {};
+          if (String(toUserId) === String(uid) && String(fromUserId) === String(username)) {
+            setIsTyping(typing);
+            if (typing) {
+              clearTimeout(typingTimeoutRef.current);
+              typingTimeoutRef.current = setTimeout(() => setIsTyping(false), 3000);
+            } else {
+              clearTimeout(typingTimeoutRef.current);
             }
-            // Match temp bubble — API returns plain string so realChatId is always
-            // undefined, meaning the optimistic bubble still has temp-xxx id when
-            // MESSAGE_READ arrives. Safe since only 1 in-flight message at a time.
-            if (String(m.chatId).startsWith('temp-')) {
-              return { ...m, chatId: chatId, receiverRead: true, isSending: false };
-            }
-            return m;
+          }
+        }
+
+        // ── MESSAGE_READ_BULK ────────────────────────────────────────────────
+        if (parsedData.event === 'MESSAGE_READ_BULK') {
+          const { chatIds } = parsedData.data || {};
+          console.log('🟢 [MESSAGE_READ_BULK] received — chatIds:', JSON.stringify(chatIds));
+
+          setChatMessageStatus(prev =>
+            prev.map(m => {
+              if (chatIds?.length && chatIds.map(String).includes(String(m.chatId))) return { ...m, receiverRead: true };
+              if (chatIds?.length && String(m.chatId).startsWith('temp-')) return { ...m, receiverRead: true };
+              if (!chatIds?.length && String(m.chatSenderId) === String(uid)) return { ...m, receiverRead: true };
+              return m;
+            })
+          );
+        }
+      });
+
+      // ── Connect AFTER callback is registered ────────────────────────────
+      console.log('🔌 [ChatScreen] Calling ChatSocketService.connect()');
+      ChatSocketService.connect(sessionToken, uid);
+
+      // ── markAllAsRead ONLY after socket is confirmed connected & subscribed
+      ChatSocketService.onReady(() => {
+        console.log('📖 [ChatScreen] Socket ready — calling markAllAsRead');
+        privateAPI.post('/chat/markAllRead', {
+          senderId: Number(username),
+          receiverId: uid,
+        })
+          .then(() => {
+            console.log('✅ [markAllAsRead] Success');
+            setChatMessageStatus(prev =>
+              prev.map(m =>
+                String(m.chatSenderId) === String(username)
+                  ? { ...m, receiverRead: true }
+                  : m
+              )
+            );
           })
-        );
-      }
+          .catch(e => console.log('❌ [markAllAsRead] Error:', e?.response?.data || e));
+      });
 
-      // 🔥 BULK READ — receiver opened chat, mark all sender messages as read
-      if (parsedData.event === 'MESSAGE_READ_BULK') {
-        const { chatIds } = parsedData.data || {};
-        console.log('🟢 MESSAGE_READ_BULK received:', JSON.stringify(parsedData.data));
+      // ── Cleanup: runs when screen loses focus ────────────────────────────
+      return () => {
+        console.log('👋 [ChatScreen] Screen BLURRED — disconnecting socket & clearing callback');
+        ChatSocketService.clearChatCallback('chatScreen');
+        ChatSocketService.disconnect();
+        clearTimeout(typingTimeoutRef.current);
+        clearTimeout(typingPublishTimeoutRef.current);
+        if (isCurrentlyTyping.current) {
+          sendTypingEvent(false);
+          isCurrentlyTyping.current = false;
+        }
+      };
+    }, [uid, sessionToken, username])
+  );
 
-        setChatMessageStatus(prev =>
-          prev.map(m => {
-            // Match by specific chatIds if server sent them
-            if (chatIds?.length && chatIds.map(String).includes(String(m.chatId))) {
-              return { ...m, receiverRead: true };
-            }
-            // Also match temp bubbles in case chatId not yet patched
-            if (chatIds?.length && String(m.chatId).startsWith('temp-')) {
-              return { ...m, receiverRead: true };
-            }
-            // Fallback: if no chatIds sent, mark ALL my sent messages as read
-            if (!chatIds?.length && String(m.chatSenderId) === String(uid)) {
-              return { ...m, receiverRead: true };
-            }
-            return m;
-          })
-        );
-      }
-    });
-
-    // Connect AFTER callback is registered so no frames are missed
-    ChatSocketService.connect(sessionToken, uid);
-
-    // Mark all as read when opening this chat
-    privateAPI.post('/chat/markAllRead', {
-      senderId: Number(username),
-      receiverId: uid,
-    }).catch(e => console.log('❌ markAllAsRead error:', e));
-
-    return () => {
-      ChatSocketService.clearChatCallback();
-    };
-  }, [uid, sessionToken, username]);
 
   // Separate effect: sync receiverRead from REST periodically
   // Kept outside WS useEffect so it never causes the WS callback to cycle
@@ -395,13 +452,16 @@ const ChatScreen = () => {
   const markAllAsRead = useCallback(async () => {
     try {
       console.log("📤 Marking ALL messages read");
-      await privateAPI.post(
+
+      console.log("Sender id ", username, "Receiver id :", uid)
+      const res = await privateAPI.post(
         "/chat/markAllRead",
         {
           senderId: Number(username),
           receiverId: uid,
         },
       );
+      console.log(res.data, "=================================")
       // Immediately mark all messages from the other person as read in local state
       // so the sender sees double ticks without waiting for WS bounce
       setChatMessageStatus(prev =>
@@ -417,8 +477,11 @@ const ChatScreen = () => {
   }, [username, uid]);
 
   useEffect(() => {
+
+    console.log("Before mark all")
     if (!uid) return;
     markAllAsRead();
+    console.log("After mark all")
   }, [uid, markAllAsRead]);
 
 
@@ -502,7 +565,9 @@ const ChatScreen = () => {
         messageType: msg.chatType === 'LOCATION' ? 'location' : msg.messageType,
         latitude: msg.latitude || null,
         longitude: msg.longitude || null,
-        message: msg.chatType === 'LOCATION' ? (msg.locationAddress || msg.message) : msg.message,
+        // 👈 FIXED: Preserve locationAddress FIRST, fallback to message
+        locationAddress: msg.locationAddress || msg.message || null,
+        message: msg.chatType === 'LOCATION' ? (msg.locationAddress || msg.message || '📍 Location') : msg.message,
         receiverRead: msg.receiverRead === true || msg.receiverRead === 1,
         senderRead: msg.senderRead === true || msg.senderRead === 1,
       }));
@@ -532,7 +597,9 @@ const ChatScreen = () => {
             const existing = prevMap.get(String(m.chatId));
             return {
               ...m,
-              receiverRead: (existing?.receiverRead || m.receiverRead),
+              // Never downgrade receiverRead from true→false
+              // WS events are more up-to-date than REST for read status
+              receiverRead: existing?.receiverRead === true ? true : (m.receiverRead === true || m.receiverRead === 1),
             };
           });
         }
@@ -550,8 +617,37 @@ const ChatScreen = () => {
 
   // ── SEND / EDIT ────────────────────────────────────────────────────────────
   // No optimistic update: we fire the API and let the WS echo add the message.
+  const sendTypingEvent = useCallback((typing) => {
+    ChatSocketService.sendMessage('/app/typing', {
+      fromUserId: uid,
+      toUserId: Number(username),
+      isTyping: typing,
+    });
+  }, [uid, username]);
+
+  const handleTyping = useCallback((text) => {
+    if (editingMessage) {
+      setEditContent(text);
+    } else {
+      setContent(text);
+    }
+
+    // Send TYPING=true once when user starts typing, not on every keystroke
+    if (!isCurrentlyTyping.current) {
+      isCurrentlyTyping.current = true;
+      sendTypingEvent(true);
+    }
+
+    // Reset the stop-typing timer on every keystroke
+    clearTimeout(typingPublishTimeoutRef.current);
+    typingPublishTimeoutRef.current = setTimeout(() => {
+      isCurrentlyTyping.current = false;
+      sendTypingEvent(false);
+    }, 2000); // send TYPING=false after 2s of inactivity
+  }, [editingMessage, sendTypingEvent]);
+
   const saveMessages = async (type = 'text') => {
-    if (sendingType) return;
+    // if (sendingType) return;
     setSendingType(type);
 
     try {
@@ -599,10 +695,10 @@ const ChatScreen = () => {
         chatCreatedOn: new Date().toISOString(),
         chatFiles: mediaToSend
           ? [{
-              filePath: mediaToSend.uri,
-              fileType: mediaToSend.type?.includes('video') ? '.webm' : '.webp',
-              fileName: mediaToSend.name,
-            }]
+            filePath: mediaToSend.uri,
+            fileType: mediaToSend.type?.includes('video') ? '.webm' : '.webp',
+            fileName: mediaToSend.name,
+          }]
           : [],
         replyToMessage: replyToSend || null,
         messageType: mediaToSend ? 'media' : 'text',
@@ -619,6 +715,13 @@ const ChatScreen = () => {
       setIsModalVisible(false);
       setReplyingTo(null);
 
+      // Stop typing indicator when message is sent
+      clearTimeout(typingPublishTimeoutRef.current);
+      if (isCurrentlyTyping.current) {
+        isCurrentlyTyping.current = false;
+        sendTypingEvent(false);
+      }
+
       // Fire API
       const response = await ChatServices.saveMessage({
         chatReceiverId: username,
@@ -627,57 +730,25 @@ const ChatScreen = () => {
         replyToMessageId: replyToSend?.chatId || null,
       });
       console.log('📦 saveMessage response:', JSON.stringify(response?.data));
+      const realChatId = response?.data?.data?.chatId ?? response?.data?.chatId;
+      console.log('📦 realChatId from API:', realChatId);
+      console.log('🔍 [Sender] Socket active after send?', ChatSocketService.isConnected()); // ← add this
 
-      // API returns plain string — fetch the latest message to get real chatId
-      // Use a ref to capture tempId so the async fetch closure always has the right value
-      const capturedTempId = tempId;
-      const fetchRealChatId = async () => {
-        try {
-          const latest = await ChatServices.getMessagesByUserId({
-            chatReceiverId: username,
-            pageNo: 1,
-            pageSize: 5, // fetch 5 to handle rapid sends
-          });
+      // Patch temp bubble with real chatId from API response
+      // MESSAGE_READ will update receiverRead when receiver reads it
+      setChatMessageStatus(prev =>
+        prev.map(m =>
+          m.chatId === tempId
+            ? {
+              ...m,                           // 👈 preserve replyToMessage!
+              chatId: realChatId || tempId,
+              isSending: false
+            }
+            : m
+        )
+      );
 
-          // Find the message that matches our optimistic content
-          const saved = latest?.find(m =>
-            String(m.chatSenderId) === String(uid) &&
-            String(m.chatReceiverId) === String(username)
-          ) || latest?.[0];
 
-          const realChatId = saved?.chatId;
-          console.log('📦 realChatId from fetch:', realChatId, 'receiverRead:', saved?.receiverRead);
-
-          if (realChatId) {
-            setChatMessageStatus(prev => {
-              // Check if MESSAGE_READ already replaced this temp bubble
-              const tempStillExists = prev.some(m => m.chatId === capturedTempId);
-              if (!tempStillExists) return prev; // already handled by MESSAGE_READ
-              return prev.map(m =>
-                m.chatId === capturedTempId
-                  ? {
-                      ...m,
-                      chatId: realChatId,
-                      isSending: false,
-                      receiverRead: saved.receiverRead === true || saved.receiverRead === 1,
-                    }
-                  : m
-              );
-            });
-          } else {
-            setChatMessageStatus(prev =>
-              prev.map(m => m.chatId === capturedTempId ? { ...m, isSending: false } : m)
-            );
-          }
-        } catch (e) {
-          console.log('❌ fetchRealChatId error:', e.message);
-          setChatMessageStatus(prev =>
-            prev.map(m => m.chatId === capturedTempId ? { ...m, isSending: false } : m)
-          );
-        }
-      };
-
-      fetchRealChatId();
 
     } catch (err) {
       console.log('SaveMessages Error:', err.message);
@@ -761,16 +832,21 @@ const ChatScreen = () => {
     setLongPressedMessage(item);
     setModalType("message");
     setActionModalVisible(true);
+    setLongPressedItem(item);        // triggers re-render
+
   };
 
   const handleMediaLongPress = (item) => {
+    setLongPressedItem(item);
     setLongPressedMessage(item);
-    setModalType("media");
+    setModalType('media');
     setActionModalVisible(true);
+
   };
 
   const handleRepliedMediaLongPress = (message) => {
-    console.log('Replied Media Long Pressed:', message);
+    console.log('Replied Media Long Pressed', message);
+    setLongPressedItem(message);
     setLongPressedMessage(message);
     setModalType('media');
     setActionModalVisible(true);
@@ -780,11 +856,15 @@ const ChatScreen = () => {
     if (action === "Forward") {
       handleSharePress();
       setActionModalVisible(false);
+      longPressedItemRef.current = null;
+      setLongPressedItem(null);  // 👈 Backdrop tap
       return;
     }
     if (action === "Delete") {
       handleDeletePress();
       setActionModalVisible(false);
+      setLongPressedItem(null);  // Reset
+
       return;
     }
     if (action === "Copy") {
@@ -792,23 +872,39 @@ const ChatScreen = () => {
       return;
     }
     if (action === "Edit") {
-      setEditContent(longPressedMessage.message);
-      setEditingMessage(longPressedMessage);
-      setEditingMessageId(longPressedMessage.chatId);
+      // ✅ Guard: can't edit unsent messages
+      if (String(longPressedMessage.chatId).startsWith('temp-')) {
+        Alert.alert('Cannot edit', 'Message is still sending.');
+        return;
+      }
+
+      // ✅ Batch all edit state in one go
+      const msgToEdit = longPressedMessage;
+      setEditContent(msgToEdit.message || '');
+      setEditingMessage(msgToEdit);
+      setEditingMessageId(msgToEdit.chatId);
       setActionModalVisible(false);
+      setLongPressedItem(null);
+      setLongPressedMessage(null); // clear so it doesn't bleed into next action
       return;
     }
     if (action === "Reply") {
       setReplyingTo(longPressedMessage);
       setActionModalVisible(false);
+      setLongPressedItem(null);  // Reset
+
       return;
     }
     if (action === "Save") {
       handleDownloadMedia();
       setActionModalVisible(false);
+      setLongPressedItem(null);  // Reset
+
       return;
     }
     setActionModalVisible(false);
+    setLongPressedItem(null);  // Reset
+
   };
 
   const scanFile = (filePath) => {
@@ -1169,6 +1265,8 @@ const ChatScreen = () => {
       Clipboard.setString(longPressedMessage.message);
       ToastAndroid.show("Message copied to clipboard", ToastAndroid.SHORT);
       setActionModalVisible(false);
+      setLongPressedItem(null);  // Reset
+
     }
   };
 
@@ -1186,12 +1284,13 @@ const ChatScreen = () => {
     setOpenEmojiKeyboard(false);
   };
 
-  const handleImagePress = (uri) => {
+  const handleMediaPress = (mediaUri, isVideo = false) => {
     if (selectedMessages.length > 0) return;
     Keyboard.dismiss();
-    setSelectedImageUri(uri);
-    setImageModalVisible(true);
+    setSelectedMediaItem({ uri: mediaUri, isVideo });
+    setMediaModalVisible(true);
   };
+
 
   const handleDeletePress = () => {
     if (selectedMessages.length === 0 && longPressedMessage) {
@@ -1202,17 +1301,32 @@ const ChatScreen = () => {
 
   const handleSharePress = () => {
     if (selectedMessages.length > 0) {
-      navigation.navigate("AllUserList", {
-        forwardMessages: selectedMessages,
-        sourceScreen: "ChatScreen",
+      navigation.navigate('AllUserList', {
+        forwardMessages: selectedMessages.map(msg => ({
+          ...msg,
+          // 👈 Preserve ALL location fields
+          latitude: msg.latitude,
+          longitude: msg.longitude,
+          locationAddress: msg.locationAddress || msg.message,
+          chatType: msg.messageType === 'location' ? 'LOCATION' : msg.chatType,
+        })),
+        sourceScreen: 'ChatScreen',
       });
     } else if (longPressedMessage) {
-      navigation.navigate("AllUserList", {
-        forwardMessages: [longPressedMessage],
-        sourceScreen: "ChatScreen",
+      navigation.navigate('AllUserList', {
+        forwardMessages: [{
+          ...longPressedMessage,
+          // 👈 Preserve ALL location fields
+          latitude: longPressedMessage.latitude,
+          longitude: longPressedMessage.longitude,
+          locationAddress: longPressedMessage.locationAddress || longPressedMessage.message,
+          chatType: longPressedMessage.messageType === 'location' ? 'LOCATION' : longPressedMessage.chatType,
+        }],
+        sourceScreen: 'ChatScreen',
       });
     }
   };
+
 
   const navigateToUserProfile = () => {
     navigation.navigate('ProfileRoot', {
@@ -1255,10 +1369,10 @@ const ChatScreen = () => {
     return acc;
   }, {});
 
-  const onRefresh = () => {
-    setRefreshing(true);
-    setPageNo(1);
-  };
+  // const onRefresh = () => {
+  //   setRefreshing(true);
+  //   setPageNo(1);
+  // };
 
   useEffect(() => {
     getAllMessages(pageNo > 1);
@@ -1323,8 +1437,13 @@ const ChatScreen = () => {
     const isSender = item.chatSenderId?.toString() === uid?.toString();
 
     const isVideo = (fileType) => {
-      const t = fileType?.toLowerCase() || '';
-      return t.includes('webm');
+      if (!fileType) return false;
+      const lowerType = fileType.toLowerCase();
+      return (
+        lowerType.includes('video') ||
+        lowerType.includes('webm') ||
+        lowerType.includes('mp4')
+      );
     };
 
     return (
@@ -1335,7 +1454,7 @@ const ChatScreen = () => {
           isSelected && styles.selectedMessage
         ]}
       >
-        <TouchableOpacity
+        <Pressable
           activeOpacity={1}
           onLongPress={() => handleMediaLongPress(item)}
           delayLongPress={300}
@@ -1352,82 +1471,83 @@ const ChatScreen = () => {
             ]}
           >
             {item.replyToMessage && (
-              <View style={styles.replyBlock}>
-                <Text style={styles.replySender}>
-                  {item.replyToMessage.chatSenderId === uid ? "You" : item.replyToMessage.userAccountName}
-                </Text>
+              <Pressable onPress={() => scrollToMessage(item.replyToMessage.chatId)}
+                style={{ pointerEvents: 'box-none' }}
+                onStartShouldSetResponder={() => true}
+              >
 
-                {item.replyToMessage.mediaUrl ? (
-                  <View style={styles.mediaReplyContainer}>
-                    <Image
-                      source={{ uri: item.replyToMessage.mediaUrl }}
-                      style={styles.replyThumbnail}
-                      resizeMode="cover"
-                    />
-                    <View style={styles.mediaTypeBadge}>
-                      {isVideo(item.replyToMessage.mediaType) ? (
-                        <>
-                          <Text style={styles.videoIcon}>▶</Text>
-                          <Text style={styles.mediaTypeLabel}>Video</Text>
-                        </>
-                      ) : (
-                        <>
-                          <Text style={styles.photoIcon}>📷</Text>
-                          <Text style={styles.mediaTypeLabel}>Photo</Text>
-                        </>
-                      )}
-                    </View>
-                  </View>
-                ) : item.replyToMessage.message ? (
-                  <Text style={styles.replyText} numberOfLines={1}>
-                    {item.replyToMessage.message}
+                <View style={styles.replyBlock}>
+                  <Text style={styles.replySender}>
+                    {item.replyToMessage.chatSenderId === uid ? "You" : item.replyToMessage.userAccountName}
                   </Text>
-                ) : null}
-              </View>
-            )}
 
+                  {item.replyToMessage.mediaUrl ? (
+                    <View style={styles.mediaReplyContainer}>
+                      <Image
+                        source={{ uri: item.replyToMessage.mediaUrl }}
+                        style={styles.replyThumbnail}
+                        resizeMode="cover"
+                      />
+                      <View style={styles.mediaTypeBadge}>
+                        {isVideo(item.replyToMessage.mediaType) ? (
+                          <>
+                            <Text style={styles.videoIcon}>▶</Text>
+                            <Text style={styles.mediaTypeLabel}>Video</Text>
+                          </>
+                        ) : (
+                          <>
+                            <Text style={styles.photoIcon}>📷</Text>
+                            <Text style={styles.mediaTypeLabel}>Photo</Text>
+                          </>
+                        )}
+                      </View>
+                    </View>
+                  ) : item.replyToMessage.message ? (
+                    <Text style={styles.replyText} numberOfLines={1}>
+                      {item.replyToMessage.message}
+                    </Text>
+                  ) : null}
+                </View>
+              </Pressable>
+            )}
             {item?.chatFiles?.length > 0 ? (
               isVideo(item.chatFiles[0].fileType) ? (
-                <TouchableOpacity
-                  onPress={() => {
-                    if (selectedMessages.length > 0) {
-                      handleMessagePress(item);
-                    } else {
-                      handleImagePress(item.chatFiles[0].filePath);
-                    }
-                  }}
+                <Pressable
+                  onPress={() => handleMediaPress(item.chatFiles[0].filePath, true)}
                   onLongPress={() => handleMediaLongPress(item)}
                   delayLongPress={300}
                 >
                   <View style={styles.videoContainer}>
+                    {/* Video thumbnail */}
                     <RenderVideo
                       style={styles.media}
                       resizeMode="cover"
                       itemFile={item.chatFiles[0]}
                       showMuteIcon={false}
+                      play={false}  // 👈 Keeps it paused (shows first frame)
                     />
+
+                    {/* 👈 PLAY ICON OVERLAY - VIDEOS ONLY */}
+                    <View style={styles.playIconOverlay}>
+                      <Ionicons name="play" size={36} color="white" />
+                    </View>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               ) : (
-                <TouchableOpacity
-                  onPress={() => {
-                    if (selectedMessages.length > 0) {
-                      handleMessagePress(item);
-                    } else {
-                      handleImagePress(item.chatFiles[0].filePath);
-                    }
-                  }}
+                // Images - no play icon
+                <Pressable
+                  onPress={() => handleMediaPress(item.chatFiles[0].filePath, false)}
                   onLongPress={() => handleMediaLongPress(item)}
-                  activeOpacity={1}
                 >
                   <Image
                     source={{ uri: item.chatFiles[0].filePath }}
                     style={styles.media}
                     resizeMode="cover"
                   />
-                </TouchableOpacity>
+                </Pressable>
               )
             ) : null}
+
 
             {!!item.message && (
               <Text style={styles.captionText}>{item.message}</Text>
@@ -1440,7 +1560,7 @@ const ChatScreen = () => {
               {renderTicks(item)}
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </View>
     );
   };
@@ -1481,8 +1601,7 @@ const ChatScreen = () => {
             isSender ? styles.senderContainer : styles.receiverContainer,
           ]}
         >
-          <TouchableOpacity
-            activeOpacity={0.85}
+          <Pressable
             onPress={openInMaps}
             onLongPress={() => handleMessageLongPress(item)}
             delayLongPress={300}
@@ -1512,16 +1631,15 @@ const ChatScreen = () => {
               <Text style={styles.locationTapHint}>Tap to open in Maps</Text>
               <Text style={styles.Timestamp}>
                 {moment(item.chatCreatedOn).format('h:mm A')}
+                {renderTicks(item)}
               </Text>
             </View>
+          </Pressable>
+          {/* Outside the FlatList, above the input bar */}
+          <View style={styles.receiverContainer}>
+            {isTyping && <TypingBubble />}
+          </View>
 
-            <View style={styles.messageFooter}>
-              <Text style={styles.timestamp}>
-                {moment(item.chatCreatedOn || item.timeStamp).format('h:mm A')}
-              </Text>
-              {renderTicks(item)}
-            </View>
-          </TouchableOpacity>
         </View>
       );
     }
@@ -1531,31 +1649,26 @@ const ChatScreen = () => {
         style={[
           styles.textMessageContainer,
           isSelected && styles.selectedMessage,
-          isSender ? styles.senderContainer : styles.receiverContainer
+          isSender ? styles.senderContainer : styles.receiverContainer,
+          String(longPressedItem?.chatId) === String(item.chatId) && styles.longPressHighlight,
+          String(item.chatId) === highlightedMessageId && styles.highlightedMessage,
         ]}
       >
-        <TouchableOpacity
+        {/* // ✅ FIXED */}
+        <Pressable
           disabled={item.isDeletedForEveryone}
           onPress={() => {
             if (selectedMessages.length > 0) {
               handleMessagePress(item);
-            } else if (item.chatFiles?.length > 0 && item.chatFiles[0]?.filePath) {
-              handleImagePress(item.chatFiles[0].filePath);
+            } else if (item.replyToMessage?.chatId) {
+              scrollToMessage(item.replyToMessage.chatId);
             }
           }}
-          onLongPress={() => {
-            if (item.replyToMessage?.mediaUrl) {
-              handleRepliedMediaLongPress(item);
-            } else {
-              handleMessageLongPress(item);
-            }
-          }}
+          onLongPress={() => handleMessageLongPress(item)} // ✅ always use this for text
+          delayLongPress={300}                             // ✅ add this
           style={[
             styles.messageBubble,
-            item.chatSenderId === uid
-              ? styles.outgoingMessage
-              : styles.incomingMessage,
-            item.isDeletedForEveryone && styles.deletedMessageBubble,
+            isSender ? styles.outgoingMessage : styles.incomingMessage,
           ]}
         >
           {item.replyToMessage && (
@@ -1598,7 +1711,7 @@ const ChatScreen = () => {
             </Text>
             {renderTicks(item)}
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </View>
     );
   };
@@ -1626,7 +1739,7 @@ const ChatScreen = () => {
         }
       </View>
     );
-  }, [theme.color, uid, chatMessageStatus]);
+  }, [theme.color, uid, chatMessageStatus, longPressedItem]);
 
   const renderRatingBadge = () => {
     if (userType.toLowerCase() !== 'industry user') return null;
@@ -1655,7 +1768,7 @@ const ChatScreen = () => {
           style={styles.backButton}
           onPress={() => navigation.goBack()}
         />
-        <TouchableOpacity
+        <Pressable
           style={styles.profileSection}
           onPress={navigateToUserProfile}
         >
@@ -1670,15 +1783,15 @@ const ChatScreen = () => {
           />
           <Text style={styles.UsernameText}>{data?.userName}</Text>
           {renderRatingBadge()}
-        </TouchableOpacity>
+        </Pressable>
       </View>
       <View style={styles.topBarRight}>
-        <TouchableOpacity onPress={startVoiceCall} style={styles.callIconBtn}>
+        <Pressable onPress={startVoiceCall} style={styles.callIconBtn}>
           <Ionicons name="call-outline" size={22} color={theme.color} />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={startVideoCall} style={styles.callIconBtn}>
+        </Pressable>
+        <Pressable onPress={startVideoCall} style={styles.callIconBtn}>
           <Ionicons name="videocam-outline" size={24} color={theme.color} />
-        </TouchableOpacity>
+        </Pressable>
       </View>
     </View>
   );
@@ -1699,6 +1812,23 @@ const ChatScreen = () => {
         {renderNormalTopBar()}
 
         <FlatList
+          ref={flatListRef}
+          getItemLayout={(data, index) => ({     // 👈 ADD THIS
+            length: 80,
+            offset: 80 * index,
+            index
+          })}
+          onScrollToIndexFailed={(info) => {     // 👈 ADD THIS
+            console.warn('scrollToIndex failed:', info);
+            const wait = new Promise(resolve => setTimeout(resolve, 300));
+            wait.then(() => {
+              flatListRef.current?.scrollToIndex({
+                index: info.index,
+                animated: true,
+                viewPosition: 0.5,
+              });
+            });
+          }}
           data={flatListData}
           keyExtractor={(item) =>
             item.type === 'date'
@@ -1717,12 +1847,10 @@ const ChatScreen = () => {
           removeClippedSubviews
           updateCellsBatchingPeriod={50}
           keyboardShouldPersistTaps="handled"
-          refreshing={refreshing}
-          onRefresh={onRefresh}
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.15}
           contentContainerStyle={styles.scrollContent}
-          extraData={chatMessageStatus}
+          extraData={[chatMessageStatus, replyingTo, longPressedItem, highlightedMessageId]}
         />
 
         {replyingTo && (
@@ -1740,11 +1868,16 @@ const ChatScreen = () => {
                 {replyingTo.message}
               </Text>
             )}
-            <TouchableOpacity onPress={() => setReplyingTo(null)}>
+            <Pressable onPress={() => setReplyingTo(null)}>
               <Ionicons name="close" size={20} color="red" />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         )}
+
+        <View>
+          {isTyping && <TypingBubble />}
+        </View>
+
 
         <View
           style={[
@@ -1753,6 +1886,25 @@ const ChatScreen = () => {
             { backgroundColor: theme.backgroundColor }
           ]}
         >
+
+          {/* ✅ Edit indicator — shows above input when editing */}
+          {editingMessage && (
+            <View style={styles.replyPreview}>
+              <Ionicons name="create-outline" size={16} color="#00a2e8" />
+              <Text style={styles.replyingToText}>  Editing message</Text>
+              <Text style={styles.replyMessageText} numberOfLines={1}>
+                {editingMessage.message}
+              </Text>
+              <Pressable onPress={() => {
+                setEditingMessage(null);
+                setEditingMessageId(null);
+                setEditContent('');
+                setContent('');
+              }}>
+                <Ionicons name="close" size={20} color="red" />
+              </Pressable>
+            </View>
+          )}
           <View style={styles.inputRow}>
             <View style={[styles.inputBubble, { backgroundColor: theme.inputBackgroundColor }]}>
               <Pressable onPress={() => setShowCameraModal(true)}>
@@ -1765,20 +1917,18 @@ const ChatScreen = () => {
                 placeholder={editingMessage ? 'Edit message...' : 'Message'}
                 placeholderTextColor={theme.placeholderColor}
                 value={editingMessage ? editContent : content}
-                onChangeText={(text) =>
-                  editingMessage ? setEditContent(text) : setContent(text)
-                }
+                onChangeText={handleTyping}
               />
 
-              <TouchableOpacity
+              <Pressable
                 style={styles.stdButton}
                 onPress={() => saveMessages('text')}
-                disabled={!!sendingType}
               >
                 <Feather name='send' size={25} color="#00a2e8" />
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
+
         </View>
 
         {/* Action modal */}
@@ -1786,11 +1936,17 @@ const ChatScreen = () => {
           transparent
           visible={actionModalVisible}
           animationType="fade"
-          onRequestClose={() => setActionModalVisible(false)}
+          onRequestClose={() => {
+            setActionModalVisible(false);
+            setLongPressedItem(null);  // ✅ Android back button
+          }}
         >
           <Pressable
             style={styles.modalOverlay}
-            onPress={() => setActionModalVisible(false)}
+            onPress={() => {
+              setActionModalVisible(false);
+              setLongPressedItem(null);  // ✅ Backdrop tap — THIS WAS MISSING
+            }}
           >
             <View style={styles.modalContentformodel}>
               {getActions().map((action) => (
@@ -1809,6 +1965,7 @@ const ChatScreen = () => {
           </Pressable>
         </Modal>
 
+
         {/* Delete modal */}
         <Modal
           style={styles.centeredModal}
@@ -1821,16 +1978,16 @@ const ChatScreen = () => {
             </Text>
             <View style={styles.deleteOptionsContainer}>
               {selectedMessages.every(msg => msg.userId === uid) && (
-                <TouchableOpacity onPress={handleConfirmModal}>
+                <Pressable onPress={handleConfirmModal}>
                   <Text style={styles.subtextModal}>Delete for everyone</Text>
-                </TouchableOpacity>
+                </Pressable>
               )}
-              <TouchableOpacity onPress={() => handleDeleteMessage("me", () => setLongPressOpen(false))}>
+              <Pressable onPress={() => handleDeleteMessage("me", () => setLongPressOpen(false))}>
                 <Text style={styles.subtextModal}>Delete for me</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={handleCancel}>
+              </Pressable>
+              <Pressable onPress={handleCancel}>
                 <Text style={styles.subtextModal}>Cancel</Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
         </Modal>
@@ -1838,11 +1995,8 @@ const ChatScreen = () => {
         {isImageModalVisible && selectedImageUri && (
           <MediaViewer
             visible={isImageModalVisible}
-            onClose={() => {
-              setShowLocationPreview(false);
-              setLocationPreviewData(null);
-              locationSelectedRef.current = false;
-            }}
+            onClose={closeImageModal}  // Correct: resets isImageModalVisible & selectedImageUri
+
             media={{ type: 'image', uri: selectedImageUri }}
           />
         )}
@@ -1856,12 +2010,7 @@ const ChatScreen = () => {
         >
           <View style={[styles.modalContainer, { backgroundColor: theme.backgroundColor }]}>
             <View style={styles.modalContent}>
-              <TouchableOpacity
-                style={[styles.closeButtonp, { backgroundColor: theme.backgroundColor }]}
-                onPress={closeMediaModal}
-              >
-                <Text style={styles.closeButtonTextp}>X</Text>
-              </TouchableOpacity>
+
 
               {selectedMedia && (
                 <View style={styles.mediaContainer}>
@@ -1880,7 +2029,7 @@ const ChatScreen = () => {
                 </View>
               )}
 
-              <TouchableOpacity
+              <Pressable
                 style={styles.sendButton}
                 onPress={() => saveMessages('media')}
                 disabled={!!sendingType}
@@ -1890,7 +2039,7 @@ const ChatScreen = () => {
                 ) : (
                   <MaterialDesignIcons name="send" size={24} color="#000" />
                 )}
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
         </Modal>
@@ -1906,15 +2055,15 @@ const ChatScreen = () => {
               Are you sure you want to delete {selectedMessages.length > 1 ? 'these messages' : 'this message'}?
             </Text>
             <View style={styles.confirmModalButtons}>
-              <TouchableOpacity onPress={() => handleDeleteMessage("everyone", () => setConfirmModal(false))}>
+              <Pressable onPress={() => handleDeleteMessage("everyone", () => setConfirmModal(false))}>
                 <Text style={styles.cancelButtonText}>Yes</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 style={styles.cancelButton}
                 onPress={() => setConfirmModal(false)}
               >
                 <Text style={styles.cancelButtonText}>No</Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
         </Modal>
@@ -1953,10 +2102,31 @@ const ChatScreen = () => {
           setLocationPreviewData(null);
           locationSelectedRef.current = false;
         }}
+        // AFTER — optimistic update like regular messages
         onSend={async ({ latitude, longitude, address }) => {
           setShowLocationPreview(false);
           setLocationPreviewData(null);
           locationSelectedRef.current = false;
+
+          // Optimistic bubble — sender never gets WS echo of their own message
+          const tempId = `temp-location-${Date.now()}`;
+          const optimisticLocation = {
+            chatId: tempId,
+            chatSenderId: uid,
+            chatReceiverId: Number(username),
+            chatType: 'LOCATION',
+            messageType: 'location',
+            message: address,
+            locationAddress: address,
+            latitude,
+            longitude,
+            chatCreatedOn: new Date().toISOString(),
+            chatFiles: [],
+            senderRead: true,
+            receiverRead: false,
+            isSending: true,
+          };
+          setChatMessageStatus(prev => [optimisticLocation, ...prev]);
 
           try {
             const formData = new FormData();
@@ -1966,24 +2136,74 @@ const ChatScreen = () => {
             formData.append('longitude', longitude.toString());
             formData.append('locationAddress', address);
 
-            await privateAPI.post('/chat/saveMessage', formData, {
+            const response = await privateAPI.post('/chat/saveMessage', formData, {
               headers: { 'Content-Type': 'multipart/form-data' },
             });
-            // Location message will appear via WS NEW_MESSAGE echo
+
+            // Swap temp ID for real chatId so read receipts work
+            const realChatId = response?.data?.data?.chatId ?? response?.data?.chatId;
+            setChatMessageStatus(prev =>
+              prev.map(m =>
+                m.chatId === tempId
+                  ? { ...m, chatId: realChatId || tempId, isSending: false }
+                  : m
+              )
+            );
           } catch (err) {
             console.log('Location send error:', err);
+            // Remove failed bubble so sender isn't stuck with a ghost message
+            setChatMessageStatus(prev => prev.filter(m => m.chatId !== tempId));
             Alert.alert('Error', 'Failed to send location.');
           }
         }}
       />
-    </KeyboardAvoidingView>
+      {/* 👈 UNIFIED MEDIA MODAL - handles both image & video */}
+      <Modal
+        visible={mediaModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setMediaModalVisible(false)}
+      >
+        <View style={styles.mediaModalOverlay}>
+          {/* Close Button */}
+          <Pressable
+            style={styles.mediaModalClose}
+            onPress={() => setMediaModalVisible(false)}
+            hitSlop={20}
+          >
+            <Ionicons name="close" size={28} color="white" />
+          </Pressable>
+
+          {/* Media Content */}
+          <View style={styles.mediaModalContent}>
+            {selectedMediaItem?.isVideo ? (
+              <Video
+                source={{ uri: selectedMediaItem.uri }}
+                style={styles.mediaModalVideo}
+                resizeMode="contain"
+                repeat={true}
+                controls={true}           // 👈 Native video controls
+                paused={false}
+                onError={(e) => console.log('Video error:', e)}
+              />
+            ) : (
+              <Image
+                source={{ uri: selectedMediaItem?.uri || '' }}
+                style={styles.mediaModalImage}
+                resizeMode="contain"
+              />
+            )}
+          </View>
+        </View>
+      </Modal>
+
+    </KeyboardAvoidingView >
   );
 };
 
 const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 12,
     paddingBottom: 10,
   },
   backgroundImage: {
@@ -2176,6 +2396,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
     alignSelf: "flex-start",
   },
+
   storyReplyContainer: {
     backgroundColor: '#cfeeff',
     padding: 6,
@@ -2289,21 +2510,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'relative',
   },
-  closeButtonp: {
-    position: 'absolute',
-    top: 10,
-    right: 10,
-    zIndex: 1,
-    width: responsiveWidth(6),
-    height: responsiveHeight(2.5),
-    borderRadius: responsiveHeight(1),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  closeButtonTextp: {
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
+
   mediaContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -2461,7 +2668,7 @@ const styles = StyleSheet.create({
   },
   locationBubble: {
     maxWidth: '75%',
-    borderRadius: 16,
+    borderRadius: 5,
     overflow: 'hidden',
     elevation: 2,
     shadowColor: '#000',
@@ -2516,17 +2723,65 @@ const styles = StyleSheet.create({
     gap: 4,
     marginTop: 2,
   },
-  tick: {
-    fontSize: 13,
-    alignSelf: 'flex-end',
-    marginTop: 2,
+
+  longPressHighlight: {
+    backgroundColor: 'rgba(0, 0, 0, 0.15)',  // Subtle dark overlay like WhatsApp
+    borderRadius: 8,
   },
-  tickSent: {
-    color: '#888888',
+  highlightedMessage: {
+    backgroundColor: 'rgba(0, 0, 0, 0.15)',
   },
-  tickRead: {
-    color: '#34B7F1',
+  mediaModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.95)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
+
+  mediaModalClose: {
+    position: 'absolute',
+    top: 50,
+    right: 20,
+    zIndex: 1000,
+    padding: 10,
+  },
+
+  mediaModalContent: {
+    flex: 1,
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 60,  // Space for close button
+  },
+
+  mediaModalVideo: {
+    width: '100%',
+    height: '100%',
+  },
+
+  mediaModalImage: {
+    width: '100%',
+    height: '100%',
+    maxHeight: '90%',
+  },
+  playIconOverlay: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: [{ translateX: -18 }, { translateY: -18 }],
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.5,
+    shadowRadius: 4,
+    elevation: 8, // Android shadow
+  },
+
 });
 
 export default ChatScreen;

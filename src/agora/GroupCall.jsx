@@ -63,13 +63,16 @@ export default function GroupAudioCall() {
   useEffect(() => {
     if (isCaller && !hasRemote) {
       InCallManager.start({ media: 'audio' });
-      InCallManager.startRingback();
+      console.log('🔔 [CallContext] Starting ringback 1');
+      InCallManager.startRingback('zego_outgoing_old'); // no extension, just filename
     }
     if (hasRemote) {
-      InCallManager.stopRingback();
+      console.log('🔔 [CallContext] Starting ringback 2');
+      InCallManager.startRingback('zego_outgoing_old'); // no extension, just filename
     }
     return () => {
-      InCallManager.stopRingback();
+      console.log('🔔 [CallContext] Starting ringback 3');
+      InCallManager.startRingback('zego_outgoing_old'); // no extension, just filename
       InCallManager.stop();
     };
   }, [isCaller, hasRemote]);

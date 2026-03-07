@@ -14,7 +14,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View
+  View,
 } from 'react-native';
 import {
   ChannelProfileType,
@@ -24,6 +24,7 @@ import {
 } from 'react-native-agora';
 import InCallManager from 'react-native-incall-manager';
 import privateAPI from '../api/privateAPI';
+import { CALL_STATUS } from '../call/CallState';
 import { Images } from '../constants/assetsImports';
 import { useCall } from '../context/CallContext';
 import { destroyAgoraEngine, initAgoraEngine } from './AgoraEngine';
@@ -38,7 +39,7 @@ export default function AudioCall() {
     remoteName, remoteAvatar,
     isGroupCall,
     type,
-    autoStartVideo
+    autoStartVideo,
   } = callState;
 
   const navigation = useNavigation();
@@ -54,7 +55,6 @@ export default function AudioCall() {
   const [networkQuality, setNetworkQuality] = useState(null);
   const [volumeLevel, setVolumeLevel] = useState(0);
 
-  // ✅ isLocalCameraOn = only tracks THIS device's camera, never affected by remote events
   const [isLocalCameraOn, setIsLocalCameraOn] = useState(false);
   const [remoteVideoUids, setRemoteVideoUids] = useState({});
   const [isLocalFullScreen, setIsLocalFullScreen] = useState(false);
@@ -72,28 +72,25 @@ export default function AudioCall() {
 
   const isConnected = remoteUids.length > 0;
 
-  // ✅ Derived flags — computed every render, never set via useEffect
   const anyRemoteHasVideo = remoteUids.some(uid => remoteVideoUids[Number(uid)] === true);
   const showRemoteVideo = anyRemoteHasVideo && !isLocalFullScreen;
   const showAudioBg = !anyRemoteHasVideo || isLocalFullScreen;
 
   const frozenRemoteNameRef = useRef(remoteName);
   const frozenRemoteAvatarRef = useRef(remoteAvatar);
-  const groupCallIdRef = useRef(null);
+  const groupCallIdRef = useRef(callState.groupCallId);  // ✅ seeded from callState
 
-  /* ── SEED REMOTE USER + CACHE OWN INFO ── */
+  /* ── SEED remoteUserMap FROM membersMap — no AsyncStorage ── */
   useEffect(() => {
-    const cacheOwnInfo = async () => {
-      const name = await AsyncStorage.getItem('username');
-      const avatar = await AsyncStorage.getItem('profilePic');
-      if (localUid && name) {
-        await AsyncStorage.setItem(
-          `user_${localUid}`,
-          JSON.stringify({ name, avatar: avatar || null })
-        );
-      }
-    };
+    // ✅ Group call — seed from membersMap passed directly in callState
+    if (callState.membersMap && Object.keys(callState.membersMap).length > 0) {
+      console.log('╔══ SEEDING remoteUserMap FROM membersMap ════════════');
+      console.log('║', JSON.stringify(callState.membersMap, null, 2));
+      console.log('╚═══════════════════════════════════════════════════');
+      setRemoteUserMap(callState.membersMap);
+    }
 
+    // ✅ 1:1 call — seed from remoteUid/remoteName
     if (callState.remoteUid && callState.remoteName) {
       setRemoteUserMap(prev => ({
         ...prev,
@@ -102,15 +99,10 @@ export default function AudioCall() {
           avatar: callState.remoteAvatar || null,
         },
       }));
-      AsyncStorage.setItem(
-        `user_${callState.remoteUid}`,
-        JSON.stringify({ name: callState.remoteName, avatar: callState.remoteAvatar || null })
-      );
     }
-
-    cacheOwnInfo();
   }, []);
 
+  // ✅ Keep groupCallIdRef in sync
   useEffect(() => {
     groupCallIdRef.current = callState.groupCallId;
   }, [callState.groupCallId]);
@@ -159,19 +151,6 @@ export default function AudioCall() {
     return `${m < 10 ? '0' : ''}${m}:${sec < 10 ? '0' : ''}${sec}`;
   };
 
-  /* ── INCALL MANAGER ── */
-  useEffect(() => {
-    if (isCaller && !isConnected) {
-      InCallManager.start({ media: 'audio' });
-      InCallManager.startRingback();
-    }
-    if (isConnected) InCallManager.stopRingback();
-    return () => {
-      InCallManager.stopRingback();
-      InCallManager.stop();
-    };
-  }, [isCaller, isConnected]);
-
   /* ── WAVE ANIMATION ── */
   useEffect(() => {
     const normalized = Math.min(volumeLevel / 200, 1);
@@ -219,6 +198,7 @@ export default function AudioCall() {
     }
 
     const startCall = async () => {
+      const localName = await AsyncStorage.getItem("username")
       await requestAgoraPermissions();
       const engine = initAgoraEngine();
       engineRef.current = engine;
@@ -227,7 +207,6 @@ export default function AudioCall() {
         onJoinChannelSuccess: () => {
           console.log('✅ Joined channel | isGroupCall:', isGroupCall, '| localUid:', localUid);
 
-          // ✅ Auto-start camera if this was initiated as a video call
           if (autoStartVideo) {
             engineRef.current?.enableLocalVideo(true);
             engineRef.current?.startPreview();
@@ -239,40 +218,58 @@ export default function AudioCall() {
           }
 
           if (isGroupCall) {
+            console.log('╔══ groupJoinCall REQUEST ═══════════════════════════');
+            console.log('║ channelName :', channel);
+            console.log('║ userId      :', Number(localUid));
+            console.log('║ username      :', localName);
+            console.log('╚═══════════════════════════════════════════════════');
             privateAPI.post('/api/call/group/join', {
               channelName: channel,
               userId: Number(localUid),
-            }).then(res => console.log('✅ groupJoinCall response:', JSON.stringify(res.data)))
+              userName: localName
+            })
+              .then(res => {
+                console.log('╔══ groupJoinCall RESPONSE ══════════════════════════');
+                console.log('║ Full body   :', JSON.stringify(res?.data, null, 2));
+                console.log('╚═══════════════════════════════════════════════════');
+
+                // ✅ Merge any new members from join response into remoteUserMap
+                const joinMembers = res?.data?.data?.members ?? [];
+                if (joinMembers.length > 0) {
+                  const newEntries = {};
+                  joinMembers.forEach(m => {
+                    const mId = Number(m.userId ?? m.id);
+                    const mName = m.userName ?? m.name ?? `User ${mId}`;
+                    const mAvatar = m.profilePicUrl ?? m.profilePic ?? m.avatar ?? null;
+                    if (!isNaN(mId)) newEntries[mId] = { name: mName, avatar: mAvatar };
+                  });
+                  console.log('╔══ MERGING JOIN MEMBERS ════════════════════════════');
+                  console.log('║', JSON.stringify(newEntries, null, 2));
+                  console.log('╚═══════════════════════════════════════════════════');
+                  setRemoteUserMap(prev => ({ ...prev, ...newEntries }));
+                }
+              })
               .catch(e => console.log('❌ groupJoinCall error:', e?.response?.data || e.message));
           }
         },
 
-        onUserJoined: async (_conn, uid) => {
+        onUserJoined: (_conn, uid) => {
           const numUid = Number(uid);
           remoteUidsRef.current = [...new Set([...remoteUidsRef.current, numUid])];
           setRemoteUids([...remoteUidsRef.current]);
           InCallManager.stopRingback();
           engineRef.current?.muteRemoteVideoStream(numUid, false);
+          setCallState(prev => ({ ...prev, status: CALL_STATUS.CONNECTED })); // ← add this
 
-          try {
-            const cached = await AsyncStorage.getItem(`user_${numUid}`);
-            if (cached) {
-              const parsed = JSON.parse(cached);
-              console.log(`👤 Loaded user_${numUid} from cache:`, parsed);
-              setRemoteUserMap(prev => ({
-                ...prev,
-                [numUid]: { name: parsed.name, avatar: parsed.avatar },
-              }));
-            } else {
-              console.warn(`⚠️ No cache for user_${numUid}`);
-              setRemoteUserMap(prev => ({
-                ...prev,
-                [numUid]: { name: `User ${numUid}`, avatar: null },
-              }));
+          // ✅ membersMap already seeded on mount — only fill gaps for late joiners
+          setRemoteUserMap(prev => {
+            if (prev[numUid]) {
+              console.log(`👤 user_${numUid} already mapped: ${prev[numUid].name}`);
+              return prev;
             }
-          } catch (e) {
-            console.log('❌ cache read error:', e.message);
-          }
+            console.warn(`⚠️ user_${numUid} not in membersMap — using fallback`);
+            return { ...prev, [numUid]: { name: `User ${numUid}`, avatar: null } };
+          });
         },
 
         onUserOffline: (_conn, uid) => {
@@ -280,7 +277,6 @@ export default function AudioCall() {
           const numUid = Number(uid);
           remoteUidsRef.current = remoteUidsRef.current.filter(id => id !== numUid);
           setRemoteUids([...remoteUidsRef.current]);
-          // ✅ Clean up remote video state when user leaves
           setRemoteVideoUids(prev => { const u = { ...prev }; delete u[numUid]; return u; });
           if (!isGroupCallRef.current && remoteUidsRef.current.length === 0) {
             InCallManager.stop();
@@ -293,7 +289,6 @@ export default function AudioCall() {
           setRemoteMutedMap(prev => ({ ...prev, [Number(uid)]: muted }));
         },
 
-        // ✅ ONLY updates remoteVideoUids — never touches isLocalCameraOn
         onUserEnableLocalVideo: (_conn, uid, enabled) => {
           const numUid = Number(uid);
           setRemoteVideoUids(prev => ({ ...prev, [numUid]: enabled }));
@@ -342,7 +337,7 @@ export default function AudioCall() {
     };
   }, [channel, token, localUid]);
 
-  /* ── VIDEO TOGGLE — only controls LOCAL camera ── */
+  /* ── VIDEO TOGGLE ── */
   const toggleVideoMode = () => {
     const engine = engineRef.current;
     if (!engine) return;
@@ -390,6 +385,8 @@ export default function AudioCall() {
 
   const inviteSelected = async () => {
     if (selectedUsers.length === 0) return;
+
+    // ✅ Seed remoteUserMap from contacts list directly — no AsyncStorage
     selectedUsers.forEach(userId => {
       const contact = contacts.find(c => c.userId === userId);
       if (contact) {
@@ -400,10 +397,6 @@ export default function AudioCall() {
             avatar: contact.profilePicUrl || null,
           },
         }));
-        AsyncStorage.setItem(
-          `user_${userId}`,
-          JSON.stringify({ name: contact.userName, avatar: contact.profilePicUrl || null })
-        );
       }
     });
 
@@ -418,13 +411,18 @@ export default function AudioCall() {
 
       const inviteResults = await Promise.all(
         selectedUsers.map(userId => {
-          console.log('📤 Sending invite:', { hostUserId: Number(localUid), memberIds: [Number(userId)], channelName: channel, groupCallId });
+          console.log('📤 Sending invite:', {
+            hostUserId: Number(localUid),
+            memberIds: [Number(userId)],
+            channelName: channel,
+            groupCallId,
+          });
           return privateAPI.post('/api/call/group/invite', {
             hostUserId: Number(localUid),
             memberIds: [Number(userId)],
             channelName: channel,
-            groupCallId: groupCallId,
-            callType: 'voice',
+            groupCallId,
+            callType: type || 'voice',
           });
         })
       );
@@ -442,7 +440,7 @@ export default function AudioCall() {
     }
   };
 
-  /* ── REJECTION POLL ── */
+  /* ── REJECTION POLL — 1:1 only ── */
   useEffect(() => {
     if (!isCaller || isConnected || isGroupCall) return;
 
@@ -467,6 +465,7 @@ export default function AudioCall() {
     return () => clearInterval(pollInterval);
   }, [isCaller, isConnected, isGroupCall]);
 
+  /* ── UPGRADE 1:1 → GROUP ── */
   const upgradeToGroupCall = async () => {
     console.log('🔄 upgradeToGroupCall | isGroupCall:', isGroupCall, '| groupCallIdRef:', groupCallIdRef.current);
 
@@ -491,6 +490,19 @@ export default function AudioCall() {
 
       const res = await privateAPI.post('/api/call/group/start', payload);
       console.log('📥 group/start response:', JSON.stringify(res.data));
+
+      // ✅ Also seed membersMap from upgrade response
+      const upgradeMembers = res.data?.data?.members ?? [];
+      if (upgradeMembers.length > 0) {
+        const newEntries = {};
+        upgradeMembers.forEach(m => {
+          const mId = Number(m.userId ?? m.id);
+          const mName = m.userName ?? m.name ?? `User ${mId}`;
+          const mAvatar = m.profilePicUrl ?? m.profilePic ?? m.avatar ?? null;
+          if (!isNaN(mId)) newEntries[mId] = { name: mName, avatar: mAvatar };
+        });
+        setRemoteUserMap(prev => ({ ...prev, ...newEntries }));
+      }
 
       const groupCallId = res.data?.data?.groupCallId;
       groupCallIdRef.current = groupCallId;
@@ -523,6 +535,8 @@ export default function AudioCall() {
     engineRef.current?.leaveChannel();
     resetCall();
     navigation.goBack();
+    setCallState(prev => ({ ...prev, status: CALL_STATUS.IDLE })); // ← add this
+
 
     if (isGroupCall) {
       const endpoint = isCaller ? '/api/group-call/end' : '/api/group-call/leave';
@@ -547,11 +561,9 @@ export default function AudioCall() {
   return (
     <View style={styles.root}>
 
-      {/* ── GROUP VIDEO GRID — 2+ remotes + local camera on ── */}
+      {/* ── GROUP VIDEO GRID ── */}
       {remoteUids.length > 1 && anyRemoteHasVideo ? (
         <View style={styles.gridContainer}>
-
-          {/* Local tile */}
           <View style={styles.gridTile}>
             {isLocalCameraOn ? (
               <RtcTextureView
@@ -571,7 +583,6 @@ export default function AudioCall() {
             )}
           </View>
 
-          {/* Remote tiles */}
           {remoteUids.map((uid) => (
             <View key={uid} style={styles.gridTile}>
               {remoteVideoUids[Number(uid)] ? (
@@ -601,11 +612,9 @@ export default function AudioCall() {
               )}
             </View>
           ))}
-
         </View>
       ) : (
         <>
-          {/* LAYER 1: Remote video fullscreen base — always mounted when connected */}
           {remoteUids.length > 0 && (
             <RtcSurfaceView
               style={[StyleSheet.absoluteFill, { opacity: showRemoteVideo ? 1 : 0 }]}
@@ -613,7 +622,6 @@ export default function AudioCall() {
             />
           )}
 
-          {/* LAYER 2: Local camera fullscreen — only when THIS device's camera is on AND fullscreen tapped */}
           {isLocalCameraOn && isLocalFullScreen && (
             <RtcTextureView
               style={StyleSheet.absoluteFill}
@@ -621,7 +629,6 @@ export default function AudioCall() {
             />
           )}
 
-          {/* LAYER 3: Audio background — visible when no remote video OR local is fullscreen */}
           {showAudioBg && (
             <ImageBackground
               source={Images.chat_bgdark}
@@ -629,7 +636,6 @@ export default function AudioCall() {
               resizeMode="cover"
             >
               <View style={styles.audioContainer}>
-
                 {remoteUids.length <= 1 && (
                   <View style={styles.avatarWaveContainer}>
                     {[wave1, wave2, wave3].map((wave, i) => (
@@ -689,12 +695,10 @@ export default function AudioCall() {
                     {isGroupCall ? 'Starting group call…' : 'Calling…'}
                   </Text>
                 )}
-
               </View>
             </ImageBackground>
           )}
 
-          {/* LAYER 4: Floating PiP — only when LOCAL camera is on */}
           {isLocalCameraOn && (
             <Animated.View
               style={[styles.pipWrapper, { transform: pipPosition.getTranslateTransform() }]}
@@ -728,8 +732,7 @@ export default function AudioCall() {
         </>
       )}
 
-
-      {/* LAYER 5: Name + timer overlay — visible during any video */}
+      {/* Name + timer overlay */}
       {(anyRemoteHasVideo || isLocalCameraOn) && (
         <View style={styles.videoTopBar}>
           <Text style={styles.videoName}>
@@ -752,28 +755,20 @@ export default function AudioCall() {
         </View>
       )}
 
-      {/* LAYER 6: Controls */}
+      {/* Controls */}
       <View style={styles.controls}>
-        {/* <TouchableOpacity style={styles.controlBtn} onPress={toggleSpeaker}>
-          <Ionicons name={speakerOn ? 'volume-high' : 'volume-mute'} size={26} color="#fff" />
-        </TouchableOpacity> */}
-
-        {/* Add user — always shown when connected, regardless of video/audio mode */}
         {isConnected && (
           <TouchableOpacity style={styles.controlBtn} onPress={openAddUser}>
             <Ionicons name="person-add" size={26} color="#fff" />
           </TouchableOpacity>
         )}
 
-        {/* Camera flip — only when local camera is on */}
         {isLocalCameraOn && (
           <TouchableOpacity style={styles.controlBtn} onPress={switchCamera}>
             <Ionicons name="camera-reverse" size={26} color="#fff" />
           </TouchableOpacity>
         )}
 
-
-        {/* End call — red for host, orange for group participant */}
         <TouchableOpacity
           style={[styles.endBtn, isGroupCall && !isCaller && { backgroundColor: '#f97316' }]}
           onPress={endCall}
@@ -786,7 +781,6 @@ export default function AudioCall() {
           <Ionicons name={isMuted ? 'mic-off' : 'mic'} size={26} color="#fff" />
         </TouchableOpacity>
 
-        {/* Video toggle — only shown when connected */}
         {isConnected && (
           <TouchableOpacity
             style={[styles.controlBtn, isLocalCameraOn && { backgroundColor: '#07a4f5' }]}
@@ -854,68 +848,35 @@ export default function AudioCall() {
           </View>
         </View>
       </Modal>
-
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // ── Root
   root: { flex: 1, backgroundColor: '#000' },
-
-  // ── Audio mode
   audioContainer: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-
-
-  // ✅ PiP: explicit pixel dimensions — never flex
   pipWrapper: {
-    position: 'absolute',
-    top: 60,        // ✅ default starting position
-    right: 16,      // ✅ default starting position
-    width: 110,
-    height: 160,
-    borderRadius: 14,
-    overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: '#fff',
-    elevation: 20,
-    zIndex: 20,
-    backgroundColor: '#1e293b',
+    position: 'absolute', top: 60, right: 16,
+    width: 110, height: 160, borderRadius: 14,
+    overflow: 'hidden', borderWidth: 2, borderColor: '#fff',
+    elevation: 20, zIndex: 20, backgroundColor: '#1e293b',
   },
-
-  videoTopBar: {
-    position: 'absolute',
-    top: 50,
-    left: 16,
-    zIndex: 10,
-  },
+  videoTopBar: { position: 'absolute', top: 50, left: 16, zIndex: 10 },
   videoName: {
     color: '#fff', fontSize: 18, fontWeight: '700',
-    textShadowColor: 'rgba(0,0,0,0.9)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 6,
+    textShadowColor: 'rgba(0,0,0,0.9)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6,
   },
   videoTimer: {
     color: '#e2e8f0', fontSize: 13, marginTop: 4,
-    textShadowColor: 'rgba(0,0,0,0.9)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 6,
+    textShadowColor: 'rgba(0,0,0,0.9)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6,
   },
-
-  // ── Shared
   avatar: { width: 140, height: 140, borderRadius: 70, borderWidth: 3, borderColor: '#fff', opacity: 0.9 },
   name: { color: '#fff', fontSize: 22, fontWeight: '700', marginTop: 12 },
   status: { color: '#94a3b8', fontSize: 16, marginTop: 6, marginBottom: 60 },
   timerText: { color: '#fff', fontSize: 14, fontWeight: '600', marginTop: 4, marginBottom: 60 },
-
   controls: {
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    alignItems: 'center',
-    width: '100%',
-    position: 'absolute',
-    bottom: 60,
-    paddingHorizontal: 10,
+    flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center',
+    width: '100%', position: 'absolute', bottom: 60, paddingHorizontal: 10,
   },
   controlBtn: {
     width: 62, height: 62, borderRadius: 31,
@@ -924,21 +885,16 @@ const styles = StyleSheet.create({
   },
   endBtn: {
     width: 80, height: 80, borderRadius: 40,
-    backgroundColor: '#ef4444',
-    alignItems: 'center', justifyContent: 'center', elevation: 5,
+    backgroundColor: '#ef4444', alignItems: 'center', justifyContent: 'center', elevation: 5,
   },
   networkBadge: {
     position: 'absolute', top: 60, right: 20,
     backgroundColor: 'rgba(0,0,0,0.6)',
-    paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14,
-    zIndex: 30,
+    paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, zIndex: 30,
   },
   networkText: { color: '#fff', fontSize: 12 },
-
-  // ── Audio waves
   avatarWaveContainer: {
-    width: 240, height: 240,
-    justifyContent: 'center', alignItems: 'center', marginBottom: 24,
+    width: 240, height: 240, justifyContent: 'center', alignItems: 'center', marginBottom: 24,
   },
   waveLeft: {
     position: 'absolute', width: 220, height: 220, borderRadius: 110,
@@ -950,16 +906,13 @@ const styles = StyleSheet.create({
     borderRightWidth: 4, borderColor: '#07a4f5',
     shadowColor: '#07a4f5', shadowOpacity: 1, shadowRadius: 15, elevation: 15,
   },
-
-  // ── Multi-participant grid (audio mode)
   participantsGrid: {
     flexDirection: 'row', flexWrap: 'wrap',
     justifyContent: 'center', gap: 16, marginBottom: 24,
   },
   participantTile: {
-    width: 100, alignItems: 'center',
-    backgroundColor: '#1e293b', borderRadius: 16,
-    paddingVertical: 16, position: 'relative',
+    width: 100, alignItems: 'center', backgroundColor: '#1e293b',
+    borderRadius: 16, paddingVertical: 16, position: 'relative',
   },
   tileAvatar: { width: 60, height: 60, borderRadius: 30, marginBottom: 8 },
   tileName: { color: '#e2e8f0', fontSize: 12 },
@@ -967,12 +920,9 @@ const styles = StyleSheet.create({
     position: 'absolute', bottom: 36, right: 8,
     backgroundColor: '#ef4444', borderRadius: 8, padding: 3,
   },
-
-  // ── Modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' },
   modalContainer: {
-    backgroundColor: '#1e293b',
-    borderTopLeftRadius: 24, borderTopRightRadius: 24,
+    backgroundColor: '#1e293b', borderTopLeftRadius: 24, borderTopRightRadius: 24,
     paddingHorizontal: 20, paddingBottom: 40, maxHeight: '70%',
   },
   modalHeader: {
@@ -1000,53 +950,18 @@ const styles = StyleSheet.create({
     paddingVertical: 16, alignItems: 'center', marginTop: 16,
   },
   inviteBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  pipAvatarContainer: {
-    flex: 1, backgroundColor: '#1e293b',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  pipAvatar: {
-    width: 60, height: 60, borderRadius: 30,
-  },
-  gridContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    backgroundColor: '#000',
-  },
-  gridTile: {
-    width: '50%',
-    height: SH / 2,
-    backgroundColor: '#111',
-    position: 'relative',
-  },
-  gridAvatarContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#1e293b',
-  },
-  gridAvatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-  },
+  pipAvatarContainer: { flex: 1, backgroundColor: '#1e293b', alignItems: 'center', justifyContent: 'center' },
+  pipAvatar: { width: 60, height: 60, borderRadius: 30 },
+  gridContainer: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#000' },
+  gridTile: { width: '50%', height: SH / 2, backgroundColor: '#111', position: 'relative' },
+  gridAvatarContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#1e293b' },
+  gridAvatar: { width: 80, height: 80, borderRadius: 40 },
   gridLabel: {
-    position: 'absolute',
-    bottom: 8,
-    left: 8,
-    color: '#fff',
-    fontSize: 12,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
+    position: 'absolute', bottom: 8, left: 8, color: '#fff', fontSize: 12,
+    backgroundColor: 'rgba(0,0,0,0.5)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6,
   },
   gridMutedBadge: {
-    position: 'absolute',
-    bottom: 8,
-    right: 8,
-    backgroundColor: '#ef4444',
-    borderRadius: 8,
-    padding: 4,
+    position: 'absolute', bottom: 8, right: 8,
+    backgroundColor: '#ef4444', borderRadius: 8, padding: 4,
   },
 });

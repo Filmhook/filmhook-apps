@@ -10,11 +10,11 @@ import linking from '../legacy/Screens/linking';
 import ChatScreen from '../screens/chat/ChatScreen.jsx';
 import ChatuserRoot from '../screens/chat/ChatUserRoot.jsx';
 import AllUserList from './../screens/chat/AllUserList';
+import History from './../screens/chat/History.jsx';
 
 import FollowersList from '../legacy/Screens/FollowersList.jsx';
 import FollowingList from '../legacy/Screens/FollowingList.jsx';
 import UserProfile from './../../src/legacy/Screens/UserProfile.jsx';
-import GroupAudioCall from "./../agora/GroupCall.jsx";
 import BlockedProfiles from './../legacy/Screens/BlockedProfiles';
 import Tabbar from './../navigation/tabbar.jsx';
 
@@ -431,7 +431,7 @@ export default function Appnavigator() {
         <Stack.Screen name="AuditionPostCard" component={AuditionPostCard} />
         <Stack.Screen name="AuditionPayment" component={AuditionPayment} />
         <Stack.Screen name="BillSummary" component={BillSummary} />
-        <Stack.Screen name="GroupAudioCall" component={GroupAudioCall} />
+        <Stack.Screen name="History" component={History} />
       </Stack.Navigator>
     </NavigationContainer>
   );

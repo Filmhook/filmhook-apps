@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
+import InCallManager from 'react-native-incall-manager';
 import { CALL_STATUS } from '../call/CallState';
 
 const CallContext = createContext(null);
@@ -19,21 +20,62 @@ const initialCallState = {
   isCaller: false,
   isGroupCall: false,
   groupCallId: null,
+  groupName: null,
+  memberIds: [],
+  autoStartVideo: false,
 };
+
 
 export const CallProvider = ({ children }) => {
   const [callState, setCallState] = useState(initialCallState);
   const [waitingCall, setWaitingCallState] = useState(null);
 
   const isSwitchingCallRef = useRef(false);
-  const waitingCallRef = useRef(null);  // ✅ for App.jsx CALL_MISSED channel check
+  const waitingCallRef = useRef(null);
 
-  // ✅ Keep waitingCallRef in sync
+  // ── INCALL MANAGER — lives here so it's immune to Navigator re-renders ──
+  useEffect(() => {
+    const { status, isCaller } = callState;
+    console.log('📞 [CallContext] status changed:', status, '| isCaller:', isCaller);
+
+    if (status === CALL_STATUS.OUTGOING && isCaller) {
+      // Caller: play ringback (the sound the caller hears while waiting)
+      console.log('🔔 [CallContext] Starting ringback 5');
+      // InCallManager.start({ media: 'audio' });
+      InCallManager.startRingback('zego_outgoing'); // no extension, just filename
+    }
+
+    if (status === CALL_STATUS.INCOMING && !isCaller) {
+      // Receiver: play ringtone
+      console.log('🔔 [CallContext] Starting ringtone');
+      InCallManager.start({ media: 'audio' });
+      InCallManager.startRingtone('_DEFAULT_');
+    }
+
+    if (status === CALL_STATUS.CONNECTED) {
+      // Call answered — stop all ringing
+      console.log('✅ [CallContext] Call connected — stopping ring');
+      InCallManager.stopRingback();
+      InCallManager.stopRingtone();
+      InCallManager.setKeepScreenOn(true);
+    }
+
+    if (status === CALL_STATUS.IDLE) {
+      // Call ended / reset — full cleanup
+      console.log('🛑 [CallContext] IDLE — stopping InCallManager');
+      InCallManager.stopRingback();
+      InCallManager.stopRingtone();
+      InCallManager.setKeepScreenOn(false);
+      InCallManager.stop();
+    }
+  }, [callState.status]);
+  // ─────────────────────────────────────────────────────────────────────────
+
+  // Keep waitingCallRef in sync
   useEffect(() => {
     waitingCallRef.current = waitingCall;
   }, [waitingCall]);
 
-  // ✅ Supports both object and functional updater
   const setWaitingCall = useCallback((callOrUpdater) => {
     if (typeof callOrUpdater === 'function') {
       setWaitingCallState(prev => callOrUpdater(prev));
@@ -44,9 +86,8 @@ export const CallProvider = ({ children }) => {
 
   const clearWaitingCall = useCallback(() => setWaitingCallState(null), []);
 
-  // ✅ resetCall does NOT clear waitingCall — handleAccept manages that manually
   const resetCall = useCallback(() => {
-    setCallState(initialCallState);
+    setCallState(initialCallState);  // status → IDLE triggers InCallManager cleanup above
   }, []);
 
   const checkPendingAcceptedCall = async () => {
@@ -58,19 +99,15 @@ export const CallProvider = ({ children }) => {
       const parsed = JSON.parse(raw);
 
       console.log('📲 pending_call_accept:', JSON.stringify(parsed));
-      console.log('🔑 Token:', parsed.token);
-      console.log('📡 Channel:', parsed.channelName);
 
       if (!parsed.token || !parsed.channelName) {
         console.warn('⚠️ Missing token or channelName');
         return false;
       }
 
-      const resolvedType = parsed.callType === 'video' ? 'video' : 'audio';
-
       setCallState({
         status: CALL_STATUS.ACCEPTED,
-        type: resolvedType,
+        type: parsed.callType === 'video' ? 'video' : 'audio',
         channel: parsed.channelName,
         token: parsed.token,
         localUid: parsed.localUid,
@@ -80,7 +117,8 @@ export const CallProvider = ({ children }) => {
         localName: null,
         localAvatar: null,
         isCaller: false,
-        isGroupCall: false,
+        isGroupCall: parsed.isGroup === true,
+        groupCallId: null,
       });
 
       return true;
@@ -119,10 +157,10 @@ export const CallProvider = ({ children }) => {
         checkPendingAcceptedCall,
         pollForPendingCall,
         waitingCall,
-        waitingCallRef,        // ✅ for CALL_MISSED channel match in App.jsx
+        waitingCallRef,
         setWaitingCall,
         clearWaitingCall,
-        isSwitchingCallRef,    // ✅ for CALL_ENDED guard in App.jsx
+        isSwitchingCallRef,
       }}
     >
       {children}
