@@ -1052,7 +1052,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: responsiveWidth(2),
     paddingVertical: responsiveHeight(0.4),
     borderRadius: 20,
-    backgroundColor: '#e67e22',  // orange for pending
+    backgroundColor: '#e67e22', 
     zIndex: 10,
   },
   badgeText: {
@@ -1060,7 +1060,6 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(1.2),
     fontWeight: '600',
   },
-
   imageViewerClose: {
     position: 'absolute',
     top: responsiveHeight(5),
