@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { Alert } from 'react-native';
 
 const privateAPI = axios.create({
   baseURL: 'https://filmhookapps.com',
@@ -43,20 +42,25 @@ privateAPI.interceptors.request.use(
 
 // REFRESH TOKEN FUNCTION
 const refreshToken = async () => {
-  const refresh = await AsyncStorage.getItem('token');
+  const sessionToken = await AsyncStorage.getItem('token');
 
-  // ✅ If refresh token missing → skip completely
-  if (!refresh) {
-    console.log('No refresh token → user logged out');
+  if (!sessionToken) {
+    console.log('No session token → user logged out');
     await AsyncStorage.removeItem('jwt');
     await AsyncStorage.removeItem('token');
     return null;
   }
 
   try {
-    const response = await privateAPI.post('user/refreshToken', {
-      token: refresh,
-    });
+    const response = await privateAPI.post(
+      '/user/refresh-jwt',
+      null,
+      {
+        headers: {
+          sessionToken: sessionToken,
+        },
+      }
+    );
 
     return response.data.jwt;
   } catch (err) {
@@ -68,30 +72,30 @@ const refreshToken = async () => {
 // RESPONSE INTERCEPTOR
 privateAPI.interceptors.response.use(
   response => response,
-
+ 
   async error => {
     const original = error.config;
-
+ 
     // ✅ If unauthorized and this is first attempt
     if (error.response?.status === 401 && !original._retry) {
       original._retry = true;
-
+ 
       const newToken = await refreshToken();
-
+ 
       // ✅ No new token → user is logged out
       if (!newToken) {
         console.log('User logged out → no retry');
         return Promise.reject(error);
       }
-
+ 
       // Save new token
       await AsyncStorage.setItem('jwt', newToken);
-
+ 
       // Retry request with new token
       original.headers.Authorization = `Bearer ${newToken}`;
       return privateAPI(original);
     }
-
+ 
     return Promise.reject(error);
   },
 );

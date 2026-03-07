@@ -21,6 +21,9 @@ import {
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
 import { Images } from '../../constants/assetsImports';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
+import Feather from '@react-native-vector-icons/feather';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 const passwordRules = {
     length: pass => pass.length >= 8 && pass.length <= 15,
     lower: pass => /[a-z]/.test(pass),
@@ -421,15 +424,21 @@ const CredentialsScreen = () => {
                         </>
                     ) : (
                         <>
-                            <TouchableOpacity onPress={getHelpReport}>
+                            {/* <TouchableOpacity >
                                 <Text style={styles.link}>Help & Support</Text>
-                            </TouchableOpacity>
+                            </TouchableOpacity> */}
 
-                            <TouchableOpacity onPress={() => setIsBackupMode(true)}>
+                            {/* <TouchableOpacity >
                                 <Text style={styles.link}>Backup mail Support</Text>
-                            </TouchableOpacity>
+                            </TouchableOpacity> */}
                         </>
                     )}
+                </View>
+
+                <View style={styles.footer}>
+                    <TouchableOpacity style={styles.footerBox} onPress={() => setIsBackupMode(true)}><Feather name='mail' color={'#00a2e8'} size={20} /><Text>Backup mail Support</Text><FontAwesome name='angle-right' size={20} /></TouchableOpacity>
+                    <TouchableOpacity style={styles.footerBox} onPress={() => navigation.navigate('VerifyIdentity')}><MaterialIcons name='security' color={'#00a2e8'} size={20} /><Text>Security Questions Support</Text> <FontAwesome name='angle-right' size={20} /></TouchableOpacity>
+                    <TouchableOpacity style={styles.footerBox} onPress={getHelpReport}><MaterialIcons name='support-agent' color={'#00a2e8'} size={20} /><Text>Help & Support</Text> <FontAwesome name='angle-right' size={20} /></TouchableOpacity>
                 </View>
                 {!isBackupMode && (
                     <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -649,4 +658,21 @@ const styles = StyleSheet.create({
         height: 48,
         elevation: 2,
     },
+    footer: {
+        flexDirection: 'column',
+
+    },
+    footerBox: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingVertical: 15,
+        paddingHorizontal: 10,
+        backgroundColor: '#fff',
+        borderRadius: 8,
+        elevation: 2,
+        marginBottom: 12,
+        paddingRight: 10,
+
+    }
 });

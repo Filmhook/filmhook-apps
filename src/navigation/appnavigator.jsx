@@ -136,6 +136,8 @@ import ProfileRoot from '../screens/profile/ProfileRoot.jsx';
 import AboutContent from '../screens/settings/AboutContent';
 import Account_Settings from '../screens/settings/Account_Settings';
 import Addmail from '../screens/settings/addMail';
+import SecurityQuestion from '../screens/settings/SecurityQuestion.jsx';
+import SecurityQuestionEdit from '../screens/settings/SecurityQuestionEdit.jsx'
 import AddSecondMobileNumber from '../screens/settings/addSecondMobileNum';
 import App_language from '../screens/settings/App_language';
 import AuditionPostUserId from '../screens/settings/AuditionPostUserId';
@@ -272,6 +274,8 @@ export default function Appnavigator() {
         <Stack.Screen component={GetBookingList} name="Booking List" />
         <Stack.Screen component={AddSecondMobileNumber} name="AddSecondMobileNumber" />
         <Stack.Screen component={Addmail} name="Addmail" />
+        <Stack.Screen component={SecurityQuestion} name="SecurityQuestion" />
+        <Stack.Screen component={SecurityQuestionEdit} name='SecurityQuestionEdit' />
         <Stack.Screen component={Map} name="Near to Me" />
         <Stack.Screen name="Help_Department" component={Help_Department} />
         <Stack.Screen name="Account_Settings" component={Account_Settings} />

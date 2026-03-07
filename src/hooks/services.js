@@ -902,3 +902,75 @@ export const allCountries = {
   },
 };
 
+// ==================
+// SECURITY QUESTIONS SERVICES
+// ==================
+
+export const securityQuestionsServices = {
+  fetchSecurityQuestions: async () => {
+    try {
+      const response = await privateAPI.get(
+        `/api/security/securityQuestions`,
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error in statusChange:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  saveSecurityQuestions: async (payload) => {
+    try {
+      console.log('payload =====', payload);
+      const response = await privateAPI.post('/api/security/saveSecurity', payload);
+      return response.data;
+    } catch (error) {
+      console.log('Error saving to backend');
+      throw new Error(error)
+    }
+  },
+
+  getMyQuestionsWithAnswer: async () => {
+    try {
+      const response = await privateAPI.get('/api/security/myQuestionsWithAnswers');
+      return response.data
+    } catch (error) {
+      console.error('Error in statusChange:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  sendSecurityEmailOtp: async () => {
+    console.log("Otp triger api8")
+    try {
+      const response = await privateAPI.post('/api/security/sendSeurityEmailOtp')
+      console.log(response.data, "-----------------------------------")
+      return response.data;
+
+    } catch (error) {
+      console.log('Error sending Otp');
+    }
+  },
+
+
+  verifySecurityEmailOtp: async (otp) => {
+    try {
+      const response = await privateAPI.post(`/api/security/verifySeurityEmailOtp?securityOtp=${otp}`, null, {
+        params: { securityOtp: otp }
+      })
+      console.log(response, "------------------------")
+      return response
+    } catch (error) {
+      console.log(error)
+    }
+  },
+
+  verifySecurityQuestions: async (payload) => {
+    try {
+      const res =  await privateAPI.post('/api/security/verifySecurityQuestion', payload)
+      return res.data
+    } catch (error) {
+      console.log(error)
+    }
+  }
+};
