@@ -1,4 +1,5 @@
 import { Feather } from '@react-native-vector-icons/feather';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
@@ -129,6 +130,7 @@ const SearchScreen = () => {
       userName: name,
       CurrentUserType: userType,
       currentReview: adminReview,
+      key: `profile-${userId}-${Date.now()}` // Add this unique key
     });
   };
 
@@ -297,8 +299,8 @@ const SearchScreen = () => {
             <Feather name="x" size={20} color="red" />
           </TouchableOpacity>
         ) : (
-          <TouchableOpacity onPress={() => handleMoreOptions(item)} style={globals.p_10}>
-            <MaterialIcons
+          <TouchableOpacity onPress={() => handleMoreOptions(item)} style={globals.p_12}>
+            <MaterialDesignIcons
               name={isPinned(item.userId) ? 'pin' : 'dots-vertical'}
               size={20}
               color={isPinned(item.userId) ? '#00A2E8' : 'gray'}

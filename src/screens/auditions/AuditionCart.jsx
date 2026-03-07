@@ -1,24 +1,22 @@
-import { useEffect, useState, useCallback } from 'react'; // ✅ Add useCallback
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import {
-  FlatList,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  TextInput,
-  Image,
   ActivityIndicator,
-  ToastAndroid,
+  DeviceEventEmitter,
+  FlatList,
+  Image,
+  StyleSheet,
+  ToastAndroid
 } from 'react-native';
-import UserCart from '../../assets/user-cart-icon__1';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { AuditionServices } from '../../../src/hooks/services';
-import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native'; // ✅ Add useFocusEffect
-import Counter from './Counter';
-import { getUserId, CART_EVENTS } from '../../../src/utils/utils';
-import { DeviceEventEmitter } from 'react-native';
-import { tr } from 'rn-emoji-keyboard';
+import { CART_EVENTS, getUserId } from '../../../src/utils/utils';
+import UserCart from '../../assets/user-cart-icon__1';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
+import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import Counter from './Counter';
 
 const AuditionCart = () => {
   const [selectedItems, setSelectedItems] = useState([]);
@@ -31,8 +29,8 @@ const AuditionCart = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const { companyId, companyName } = route.params;
+  const theme = useContext(ThemeContext);
 
-  // ✅ Define fetchCartCount before using it in useFocusEffect
   const fetchCartCount = useCallback(async () => {
     try {
       const userId = await getUserId();
@@ -49,7 +47,6 @@ const AuditionCart = () => {
     }
   }, [companyId]);
 
-  // ✅ ALL HOOKS MUST BE AT THE TOP - useFocusEffect here
   useFocusEffect(
     useCallback(() => {
       console.log('🔄 AuditionCart focused - refreshing cart count');
@@ -57,7 +54,6 @@ const AuditionCart = () => {
     }, [fetchCartCount]),
   );
 
-  // ✅ Listen for real-time updates
   useEffect(() => {
     const listener = DeviceEventEmitter.addListener(CART_EVENTS.UPDATE_CART_COUNT, totalCount => {
       console.log('📢 Received cart count update:', totalCount);
@@ -69,7 +65,6 @@ const AuditionCart = () => {
     };
   }, []);
 
-  // Fetch roles
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
@@ -92,12 +87,9 @@ const AuditionCart = () => {
     loadData();
   }, []);
 
-  // Clean up selectedItems whenever counters change
   useEffect(() => {
     setSelectedItems(prev => prev.filter(itemId => counters[itemId] > 0));
   }, [counters]);
-
-  // ✅ NOW define all your regular functions AFTER all hooks
 
   const updateCounter = (id, value) => {
     setCounters(prev => ({
@@ -216,23 +208,23 @@ const AuditionCart = () => {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <View style={styles.loaderContainer}>
         <ActivityIndicator size="large" color="#00a2e8" />
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={globals.flex_1}>
       <FlatList
         data={filteredRoles}
         ListHeaderComponent={
           <>
-            <View style={styles.header}>
-              <View style={styles.row}>
+            <View style={[styles.header, { backgroundColor: theme.backgroundColorSecondary }]}>
+              <View style={styles.row} themed={false}>
                 <Text style={styles.headerText}>Customize Team</Text>
               </View>
-              <View style={{ width: '45%' }}>
+              <View style={styles.w45}>
                 <TextInput
                   style={styles.search}
                   placeholder="Search"
@@ -264,7 +256,7 @@ const AuditionCart = () => {
                   });
                 }}
               >
-                <View style={styles.iconBg}>
+                <View style={[styles.iconBg, { backgroundColor: theme.backgroundColorSecondary }]}>
                   <UserCart size={30} />
                   <Text style={styles.badge2}>{getTotalItemCount()}</Text>
                 </View>
@@ -281,32 +273,34 @@ const AuditionCart = () => {
             <View
               style={[
                 styles.row,
-                {
-                  justifyContent: 'flex-start',
-                  gap: 0,
-                  paddingHorizontal: 16,
-                  opacity: isCounterZero ? 0.5 : 1,
-                },
+                styles.style2,
               ]}
             >
               <TouchableOpacity
-                style={{ width: '10%' }}
+                style={styles.w10}
                 onPress={() => handleSelectThis(item.id)}
                 disabled={isCounterZero}
               >
                 {isSelected ? (
-                  <View style={styles.emptyCircle}>
-                    <IonIcons name="checkmark-circle" size={24} color="#000" />
+                  <View style={[styles.emptyCircle, { borderColor: theme.color }]}>
+                    <Ionicons name="checkmark-circle" size={24} color={theme.color} />
                   </View>
                 ) : (
-                  <View style={[styles.emptyCircle, isCounterZero && styles.disabledCircle]} />
+                  <View
+                    style={[
+                      styles.emptyCircle,
+                      isCounterZero && styles.disabledCircle,
+                      isCounterZero && { backgroundColor: theme.backgroundColorSecondary }
+                    ]}
+                  />
                 )}
               </TouchableOpacity>
               <View
                 style={[
                   styles.card,
                   isCounterZero && styles.disabledCard,
-                  currentCount > 1 && styles.highlightedCard,
+                  currentCount > 0 && styles.highlightedCard,
+                  { backgroundColor: theme.backgroundColorSecondary }
                 ]}
               >
                 <View style={styles.iconContainer}>
@@ -316,17 +310,15 @@ const AuditionCart = () => {
                         ? { uri: item.iconFilePath }
                         : Images.directorImage
                     }
-                    style={{ width: 30, height: 30 }}
+                    style={styles.image}
                   />
                   <Text style={styles.iconLabel}>{item.shortCharacters}</Text>
                 </View>
                 <Text
-                  style={{
-                    fontSize: 14,
-                    color: isCounterZero ? '#999' : 'black',
-                    width: '60%',
-                    fontWeight: currentCount > 1 ? 'bold' : 'normal',
-                  }}
+                  style={[styles.subProfessionContainer, {
+                    color: isCounterZero ? '#999' : theme.color,
+                    fontWeight: currentCount > 0 ? 'bold' : 'normal',
+                  }]}
                 >
                   {item.subProfessionName}
                 </Text>
@@ -340,7 +332,7 @@ const AuditionCart = () => {
         }}
         keyExtractor={item => item.id.toString()}
       />
-      <View style={{ paddingHorizontal: 16, paddingVertical: 8, flexDirection: 'row', gap: 5 }}>
+      <View style={styles.actionGroup}>
         <TouchableOpacity
           style={[styles.continueBtn, getValidSelectedCount() === 0 && styles.disabledBtn]}
           onPress={handleAddToCart}
@@ -361,13 +353,26 @@ const AuditionCart = () => {
           </Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </View >
   );
 };
 
 const styles = StyleSheet.create({
+  subProfessionContainer: {
+    fontSize: 14,
+    width: '60%',
+  },
+  actionGroup: { paddingHorizontal: 16, paddingVertical: 8, flexDirection: 'row', gap: 5 },
+  image: { width: 30, height: 30 },
+  w10: { width: '10%' },
+  w45: { width: '45%' },
+  loaderContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  style2: {
+    justifyContent: 'flex-start',
+    gap: 0,
+    paddingHorizontal: 16,
+  },
   header: {
-    backgroundColor: '#757575',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -377,12 +382,10 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   headerText: {
-    color: 'white',
     fontSize: 18,
     fontWeight: 'bold',
   },
   iconBg: {
-    backgroundColor: '#eaebfc',
     width: 40,
     height: 40,
     borderRadius: 99,
@@ -412,7 +415,6 @@ const styles = StyleSheet.create({
     height: 25,
     borderRadius: 99,
     borderWidth: 1,
-    borderColor: 'black',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
@@ -464,7 +466,6 @@ const styles = StyleSheet.create({
   },
   disabledCircle: {
     borderColor: '#ccc',
-    backgroundColor: '#f5f5f5',
   },
   disabledCard: {
     borderColor: '#ccc',
@@ -475,32 +476,6 @@ const styles = StyleSheet.create({
     borderColor: '#00a2e8',
     backgroundColor: '#f0f8ff',
     borderWidth: 3,
-  },
-  countBadge: {
-    position: 'absolute',
-    top: -8,
-    right: -8,
-    backgroundColor: '#ff4444',
-    borderRadius: 10,
-    width: 20,
-    height: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  countBadgeText: {
-    color: 'white',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  inlineCount: {
-    color: '#00a2e8',
-    fontWeight: 'bold',
-    fontSize: 12,
-  },
-  totalCountText: {
-    color: '#00a2e8',
-    fontSize: 14,
-    fontWeight: 'bold',
   },
   disabledBtn: {
     backgroundColor: '#ccc',

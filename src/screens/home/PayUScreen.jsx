@@ -1,19 +1,19 @@
-import { useState } from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { useContext, useState } from 'react';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
-
-
+import { View } from '../../components/themed';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const PayUScreen = ({ route }) => {
   const { paymentUrl } = route.params; // Receive the payment URL from navigation
   const [loading, setLoading] = useState(true);
-
+  const theme = useContext(ThemeContext);
   return (
     <View style={styles.view}>
       {loading && (
         <ActivityIndicator
           size="large"
-          color="#00ff00"
+          color={theme.color}
           style={styles.activityIndicator}
         />
       )}

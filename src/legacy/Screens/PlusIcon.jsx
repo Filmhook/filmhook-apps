@@ -2,6 +2,7 @@ import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation } from "@react-navigation/native";
 import React, { useContext, useMemo, useState } from "react";
 import {
+  FlatList,
   Image,
   ScrollView,
   StyleSheet,
@@ -13,8 +14,6 @@ import { Text, TouchableOpacity } from "../../components/themed";
 import { Images } from "../../constants/assetsImports";
 import Profilephoto from "../../screens/settings/ProfilePhoto";
 import { ThemeContext } from "../../theme/ThemeProvider";
-
-
 const PlusIcon = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const navigation = useNavigation();
@@ -28,40 +27,40 @@ const PlusIcon = () => {
       { id: "near", title: "Near to Me", icon: Images.pin_location_icon },
       { id: "settings", title: "Settings", icon: Images.setting_new },
       { id: "help", title: "Help & Support", icon: Images.handshake },
-      { id: "terms", title: "Terms of Policies", icon: Images.LivingPlaceNew },
-      { id: "logout", title: "Logout", icon: Images.pin },
+      { id: "terms", title: "Terms of Policies", icon: Images.Termsofpolicy },
+      { id: "logout", title: "Logout", icon: Images.logouticon },
     ],
     []
   );
 
-  // const handlePress = (item) => {
-  //   setModalVisible(false);
-  //   navigation.navigate(item.title);
-  // };
+  const handlePress = (item) => {
+    setModalVisible(false);
+    navigation.navigate(item.title);
+  };
 
-  // const renderItem = ({ item, index }) => {
-  //   const isProfile = item.isProfile;
+  const renderItem = ({ item, index }) => {
+    const isProfile = item.isProfile;
 
-  //   return (
-  //     <>
-  //       <TouchableOpacity
-  //         style={[
-  //           styles.button,
-  //           isProfile && styles.profileButton,
-  //           { backgroundColor },
-  //         ]}
-  //         onPress={() => handlePress(item)}
-  //       >
-  //         <View style={styles.menuItemContent}>
-  //           <Image source={item.icon} style={styles.iconImg} />
-  //           <Text style={styles.text}>{item.title}</Text>
-  //           <Feather name="chevron-right" size={22} color={color} />
-  //         </View>
+    return (
+      <>
+        <TouchableOpacity
+          style={[
+            styles.button,
+            isProfile && styles.profileButton,
+            { backgroundColor },
+          ]}
+          onPress={() => handlePress(item)}
+        >
+          <View style={styles.menuItemContent}>
+            <Image source={item.icon} style={styles.iconImg} />
+            <Text style={styles.text}>{item.title}</Text>
+            <Feather name="chevron-right" size={22} color={color} />
+          </View>
 
-  //       </TouchableOpacity>
-  //     </>
-  //   );
-  // };
+        </TouchableOpacity>
+      </>
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -70,10 +69,10 @@ const PlusIcon = () => {
         style={styles.iconWrapper}
         onPress={() => setModalVisible(true)}
       >
-        <Feather name="plus" size={30} color="#3f48cc" />
-      </TouchableOpacity>
+        {/* <Feather name="plus" size={30} color="#3f48cc" /> */}
+                              <Image style={styles.menuIcon} source={Images.Fh_Menu_Icon} />
 
-      {/* Modal Sidebar */}
+      </TouchableOpacity>
       <Modal
         isVisible={modalVisible}
         animationIn="slideInRight"
@@ -102,10 +101,13 @@ const PlusIcon = () => {
             >
               <Profilephoto />
 
-              <View style={styles.listContent}>
-                {menuItems.map((item) => (
+              <FlatList
+                data={menuItems}
+                keyExtractor={(item) => item.id}
+                scrollEnabled={true}
+                contentContainerStyle={styles.listContent}
+                renderItem={({ item }) => (
                   <TouchableOpacity
-                    key={item.id}  // Required for map performance
                     activeOpacity={0.8}
                     style={[styles.menuButton, { backgroundColor }]}
                     onPress={() => {
@@ -115,7 +117,7 @@ const PlusIcon = () => {
                   >
                     <View style={styles.menuInner}>
                       <Image style={styles.menuIcon} source={item.icon} />
-                      <Text style={styles.menuText}>{item.title}</Text>
+                      <Text style={[styles.menuText]}>{item.title}</Text>
                       <Feather
                         name="chevron-right"
                         size={22}
@@ -124,8 +126,9 @@ const PlusIcon = () => {
                       />
                     </View>
                   </TouchableOpacity>
-                ))}
-              </View>
+                )}
+              />
+
             </ScrollView>
           </View>
         </View >
@@ -137,7 +140,6 @@ const PlusIcon = () => {
 
 export default PlusIcon;
 
-/* ----------------------- Styles ----------------------- */
 const styles = StyleSheet.create({
 
   modal: {
@@ -148,7 +150,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   mainContainer: {
     alignContent: 'center',
@@ -164,7 +166,6 @@ const styles = StyleSheet.create({
     height: responsiveWidth(9),
     borderRadius: responsiveWidth(9),
     elevation: 10,
-    backgroundColor: "white",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -205,11 +206,11 @@ const styles = StyleSheet.create({
   },
 
   menuIcon: {
-    width: 32,
-    height: 32,
+    width: 40,
+    height: 40,
     borderRadius: 8,
-    resizeMode: "contain",
-    marginRight: 14,
+    resizeMode: "center",
+    marginRight: 3,
   },
 
   menuText: {
@@ -221,13 +222,13 @@ const styles = StyleSheet.create({
     marginLeft: 'auto'
   },
 
-  // profileButton: {
-  //   width: 150,
-  //   height: 150,
-  //   borderRadius: 100,
-  //   alignSelf: "center",
-  //   alignItems: "center",
-  //   justifyContent: "center",
-  //   marginBottom: 20,
-  // },
+  profileButton: {
+    width: 150,
+    height: 150,
+    borderRadius: 100,
+    alignSelf: "center",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
+  },
 });

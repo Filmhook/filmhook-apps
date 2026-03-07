@@ -18,6 +18,7 @@ import { Text, TextInput, TouchableOpacity, View } from '../../components/themed
 import { Images } from '../../constants/assetsImports';
 import { ChatServices } from '../../hooks/services';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 
 const AllUserList = () => {
   const [users, setUsers] = useState([]);

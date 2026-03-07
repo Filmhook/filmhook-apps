@@ -1,18 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import Feather from '@react-native-vector-icons/feather';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Dimensions,
   ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+  StyleSheet
 } from 'react-native';
 import privateAPI from '../../api/privateAPI';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
-
-const { width } = Dimensions.get('window');
+import { Text, TouchableOpacity, View } from '../../components/themed';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const AuditionPayment = ({ route, navigation }) => {
   const params = route?.params || {};
@@ -31,9 +29,9 @@ const AuditionPayment = ({ route, navigation }) => {
     teamNeed,
   } = params;
   const transactionId = route.params?.transactionId || route.params?.txnid;
-  console.log(route.params, 'route.params in AuditionPayment');
   const [loading, setLoading] = useState(false);
   const [paymentData, setPaymentData] = useState(null);
+  const theme = useContext(ThemeContext);
 
   useEffect(() => {
     const fetchPayment = async () => {
@@ -150,7 +148,7 @@ const AuditionPayment = ({ route, navigation }) => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <MaterialIcons name="arrow-back" size={24} color="#333" />
+          <Feather name="arrow-left" size={24} color={theme.color} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Payment</Text>
       </View>
@@ -158,14 +156,6 @@ const AuditionPayment = ({ route, navigation }) => {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Payment Status Card */}
         <View style={styles.statusCard}>
-          <View style={styles.statusIconContainer}>
-            <MaterialIcons
-              name={isRetryPayment ? 'error-outline' : 'payment'}
-              size={48}
-              color={isRetryPayment ? '#FF6B6B' : '#4CAF50'}
-            />
-          </View>
-
           <Text style={styles.statusTitle}>
             {isRetryPayment ? 'Payment Failed' : 'Complete Your Payment'}
           </Text>
@@ -180,7 +170,7 @@ const AuditionPayment = ({ route, navigation }) => {
         {/* Payment Details Card */}
         <View style={styles.detailsCard}>
           <View style={styles.detailsHeader}>
-            <MaterialIcons name="receipt-long" size={24} color="#666" />
+            <Ionicons name="receipt" size={24} color={theme.color} />
             <Text style={styles.detailsTitle}>Payment Details</Text>
           </View>
 
@@ -217,13 +207,13 @@ const AuditionPayment = ({ route, navigation }) => {
           disabled={loading}
         >
           {loading ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator color="#fff" size="small" />
+            <View style={styles.loadingContainer} themed={false}>
+              <ActivityIndicator color={theme.color} size="small" />
               <Text style={styles.loadingText}>Processing...</Text>
             </View>
           ) : (
-            <View style={styles.buttonContent}>
-              <MaterialIcons name="lock" size={20} color="#fff" />
+            <View style={styles.buttonContent} themed={false}>
+              <MaterialDesignIcons name="lock" size={20} color={theme.color} />
               <Text style={styles.buttonText}>
                 {isRetryPayment ? 'Retry Payment' : 'Pay Securely'}
               </Text>
@@ -241,14 +231,12 @@ const AuditionPayment = ({ route, navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#fff',
     borderBottomWidth: 1,
     borderBottomColor: '#E5E5E5',
   },
@@ -259,14 +247,12 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
   },
   scrollContent: {
     padding: 20,
     paddingBottom: 140,
   },
   statusCard: {
-    backgroundColor: '#fff',
     borderRadius: 16,
     padding: 24,
     alignItems: 'center',
@@ -277,30 +263,18 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 3,
   },
-  statusIconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: '#F0F0F0',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
   statusTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#333',
     marginBottom: 8,
     textAlign: 'center',
   },
   statusSubtitle: {
     fontSize: 14,
-    color: '#666',
     textAlign: 'center',
     lineHeight: 20,
   },
   detailsCard: {
-    backgroundColor: '#fff',
     borderRadius: 16,
     padding: 20,
     marginBottom: 16,
@@ -318,7 +292,6 @@ const styles = StyleSheet.create({
   detailsTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
     marginLeft: 8,
   },
   detailRow: {
@@ -329,16 +302,13 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 14,
-    color: '#666',
   },
   detailValue: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#333',
   },
   separator: {
     height: 1,
-    backgroundColor: '#E5E5E5',
     marginVertical: 12,
   },
   totalRow: {
@@ -350,7 +320,6 @@ const styles = StyleSheet.create({
   totalLabel: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
   },
   totalAmount: {
     fontSize: 18,
@@ -361,7 +330,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F0F8F0',
     padding: 12,
     borderRadius: 8,
     marginBottom: 20,
@@ -377,7 +345,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#fff',
     padding: 20,
     paddingBottom: 30,
     borderTopWidth: 1,
@@ -422,14 +389,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingText: {
-    color: '#fff',
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,
   },
   footerText: {
     fontSize: 11,
-    color: '#999',
     textAlign: 'center',
     lineHeight: 16,
   },

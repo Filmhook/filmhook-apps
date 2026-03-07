@@ -1,6 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Entypo from '@react-native-vector-icons/entypo';
 import Feather from '@react-native-vector-icons/feather';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
@@ -12,6 +11,7 @@ import {
   Alert,
   FlatList,
   Modal,
+  PermissionsAndroid,
   Platform,
   StyleSheet,
   ToastAndroid
@@ -24,7 +24,7 @@ import { PERMISSIONS, request } from 'react-native-permissions';
 import {
   responsiveFontSize,
   responsiveHeight,
-  responsiveWidth,
+  responsiveWidth
 } from 'react-native-responsive-dimensions';
 import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
@@ -86,9 +86,8 @@ const Postcontainer = ({ route }) => {
     return media || [];
   });
   const navigation = useNavigation();
-  const theme = useContext(ThemeContext);
-
   const handlePickImage = async (source) => {
+    await requestAppPermission();
     const result = await pickImage(source);
     if (result.success && result.assets) {
       const newMedia = result.assets.map((asset) => ({
@@ -563,6 +562,16 @@ const Postcontainer = ({ route }) => {
     fetchData();
   }, []);
 
+
+  const requestAppPermission = async () => {
+    try {
+      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA);
+    } catch (err) {
+      console.warn(err);
+    }
+  };
+
+
   const handleEditImage = async (index) => {
     const mediaItem = selectedMedia[index];
 
@@ -606,7 +615,7 @@ const Postcontainer = ({ route }) => {
     }
     const isVideo = item.type?.includes('video');
     const isCurrentlyPlaying = playingVideoIndex === index;
-  const isUpdating = !!postIdUd;
+    const isUpdating = !!postIdUd;
     return (
       <View style={styles.postImageFullView}>
         {isVideo ? (
@@ -735,7 +744,7 @@ const Postcontainer = ({ route }) => {
         <View style={styles.textInputWrapper}>
           <TextInput
             placeholder="Write something about this ..."
-            placeholderTextColor={theme.color}
+            placeholderTextColor="rgb(145, 145, 145)"
             multiline={true}
             value={description}
             onChangeText={setDescription}
@@ -769,16 +778,26 @@ const Postcontainer = ({ route }) => {
             style={styles.iconWrapper}
             onPress={() => handlePickImage('camera')}
           >
-            <Entypo name='camera' size={30} color="#00A2E8" />
+            <FastImage
+            source={Images.cameralight}
+            style={{ width: 35, height: 35,
+                }}
+            resizeMode='contain'
+            />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.iconWrapper}
             onPress={() => handlePickImage("gallery")}
           >
-            <FontAwesome name="photo" color="#00A2E8" size={30} />
+            <FastImage
+            source={Images.gallery}
+            style={{ width: 35, height: 35,
+                }}
+            resizeMode='contain'
+            />
           </TouchableOpacity>
 
-            <TouchableOpacity
+          <TouchableOpacity
             onPress={() =>
               navigation.navigate('Tagpeople', {
                 currentTaggedUsers: taggedUsers,
@@ -801,7 +820,12 @@ const Postcontainer = ({ route }) => {
               })
             }
           >
-            <FontAwesome name="tag" color="#00A2E8" size={30} />
+            <FastImage
+            source={Images.tag}
+            style={{ width: 37, height: 37,
+                }}
+            resizeMode='contain'
+            />
 
           </TouchableOpacity>
 
@@ -810,7 +834,18 @@ const Postcontainer = ({ route }) => {
               style={styles.dropdownButton}
               onPress={() => setIsVisibilityDropdownOpen(!isVisibilityDropdownOpen)}>
               <View style={styles.dropdownButtonIcon}>
-                <Entypo name={postVisibility === "Private" ? "lock" : "globe"} size={20} color="#00a2e8" />
+             <FastImage
+  source={
+    postVisibility === "Private"
+      ? Images.lock
+      : Images.worldlight
+  }
+  style={{
+    width: 33,
+    height: 33,
+    resizeMode: 'contain'
+  }}
+/>
 
                 <FontAwesome name={isVisibilityDropdownOpen ? "chevron-up" : "chevron-down"} size={12} color="#00A2E8" />
               </View>
@@ -823,7 +858,12 @@ const Postcontainer = ({ route }) => {
                     setPostVisibility('Public');
                     setIsVisibilityDropdownOpen(false);
                   }}>
-                  <Entypo name="globe" size={20} color="#00a2e8" />
+                   <FastImage
+            source={Images.worldlight}
+            style={{ width: 30, height: 30,
+                }}
+            resizeMode='contain'
+            />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.dropdownItem}
@@ -831,7 +871,12 @@ const Postcontainer = ({ route }) => {
                     setPostVisibility('Private');
                     setIsVisibilityDropdownOpen(false);
                   }}>
-                  <Entypo name="lock" size={20} color="#00a2e8" />
+                   <FastImage
+            source={Images.lock}
+            style={{ width: 33, height: 33,
+                }}
+            resizeMode='contain'
+            />
                 </TouchableOpacity>
               </View>
             )}
@@ -1023,7 +1068,6 @@ const styles = StyleSheet.create({
     width: 60,
   },
   dropdownButton: {
-    borderWidth: 1,
     borderColor: '#ddd',
     justifyContent: "center"
   },

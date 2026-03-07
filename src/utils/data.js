@@ -453,7 +453,7 @@ export const promoteObjectives = [
     key: 'Solo Proprietorship',
     label: 'Solo Proprietorship',
     description:
-      'Sole Proprietorship (sometimes written “Solo Proprietorship”) is the simplest type of business, owned and managed by one individual only.',
+      'Solo Proprietorship (sometimes written “Solo Proprietorship”) is the simplest type of business, owned and managed by one individual only.',
   },
   {
     key: 'Partnership',
@@ -474,3 +474,101 @@ export const promoteObjectives = [
       'An Individual = A single person acting independently, not representing a company or partnership.',
   },
 ];
+
+
+
+export const promoteData = [
+  {
+    key: 'Whatsapp Business Number',
+    label: 'Whatsapp Business Number',
+    description: 'A dedicated page explaning your service / app with a strong call to action (Download, signup,contact us)'
+  },
+  {
+    key: 'Whatsapp Business Chat Link',
+    label: 'Whatsapp Business Chat Link',
+    description: 'A Corporation = A business that exists as an independent legal entity, owned by shareholders, managed by directors, with limited liability for its owners.'
+  },
+  {
+    key: 'Official Business Website',
+    label: 'Official Business Website',
+    description: '(Home or service page) Use a Specific page, not just the home page. to avoid confusion.'
+  },
+  {
+    key: 'Business Contact / E-mail Enquiry',
+    label: 'Business Contact / E-mail Enquiry',
+    description: 'If your goals is calls or business enquiries. A simple form to collect name, phone, email for follow-up.'
+  },
+  {
+    key: 'Social Media advertisement',
+    label: 'Social Media advertisement',
+    description: 'facebook, instagram, linkedin ,youtube etc..'
+  },
+  {
+    key: 'App Download',
+    label: 'App Download',
+    description: 'Google Play Store (Android) Apple App Store (IOS)'
+  }
+];
+
+
+
+
+export const advTypeItems = [
+  { label: 'Physical Products', value: 'physical_products' },
+  { label: 'Professional Services', value: 'professional_services' },
+  { label: 'Consumer Services', value: 'consumer_services' },
+  { label: 'Financial Services', value: 'financial_services' },
+  { label: 'Media & Entertainment Sponsorships', value: 'media_entertainment_sponsorships' },
+  { label: 'Education & Knowledge-Based Offers', value: 'education_knowledge_offers' },
+  { label: 'Brand & Corporate Sponsorships', value: 'brand_corporate_sponsorships' },
+  { label: 'Promotional & Value-Based Offers', value: 'promotional_value_offers' },
+  { label: 'Social Impact & Cause-Based Sponsorships', value: 'social_impact_sponsorships' },
+  { label: 'Influencer & Personal Brand Sponsorships', value: 'influencer_personal_brand_sponsorships' },
+  { label: 'Data, Platforms & Tools', value: 'data_platforms_tools' },
+
+  { label: 'Consumer Products', value: 'consumer_products' },
+  { label: 'Fashion & Lifestyle', value: 'fashion_lifestyle' },
+  { label: 'Beauty & Personal Care', value: 'beauty_personal_care' },
+  { label: 'Food & Beverage', value: 'food_beverage' },
+  { label: 'Health & Fitness', value: 'health_fitness' },
+  { label: 'Home & Living', value: 'home_living' },
+  { label: 'Automobile & Transport', value: 'automobile_transport' },
+  { label: 'Software & Applications', value: 'software_applications' },
+  { label: 'Digital Content', value: 'digital_content' },
+  { label: 'Subscriptions', value: 'subscriptions' },
+  { label: 'Gaming & Virtual Assets', value: 'gaming_virtual_assets' },
+
+  { label: 'Professional / Business Services', value: 'business_services' },
+  { label: 'Real Estate Services', value: 'real_estate_services' },
+  { label: 'Healthcare Services', value: 'healthcare_services' },
+
+  { label: 'Brand Awareness Campaigns', value: 'brand_awareness_campaigns' },
+  { label: 'Sponsored Content', value: 'sponsored_content' },
+  { label: 'Event Sponsorships', value: 'event_sponsorships' },
+  { label: 'Influencer & Creator Sponsorships', value: 'influencer_creator_sponsorships' },
+
+  { label: 'Education & Skill Development Ads', value: 'education_skill_ads' },
+  { label: 'Media & Entertainment Ads', value: 'media_entertainment_ads' },
+  { label: 'Social, CSR & Cause-Based Ads', value: 'social_csr_ads' },
+  { label: 'B2B / Enterprise Sponsored Ads', value: 'b2b_enterprise_ads' },
+
+  { label: 'Residential Properties', value: 'residential_properties' },
+  { label: 'Commercial Properties', value: 'commercial_properties' },
+  { label: 'Land Ads', value: 'land_ads' },
+  { label: 'Rental & Leasing Ads', value: 'rental_leasing_ads' },
+  { label: 'Real Estate Investment Ads', value: 'real_estate_investment_ads' },
+
+  { label: 'Schools Ads', value: 'schools_ads' },
+  { label: 'Colleges Ads', value: 'colleges_ads' },
+  { label: 'Universities & Institutions', value: 'universities_institutions' },
+  { label: 'Coaching & Training Institutes', value: 'coaching_training_institutes' },
+  { label: 'Online Education & EdTech Ads', value: 'online_education_edtech_ads' },
+
+  { label: 'Stock Market Trading Ads', value: 'stock_market_trading_ads' },
+  { label: 'Commodity Trading Ads', value: 'commodity_trading_ads' },
+];
+
+
+// export const visitTypeData = [
+
+// ],

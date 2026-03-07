@@ -142,27 +142,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     left: responsiveWidth(3),
   },
-  featherIcon: {
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
-    bottom: responsiveHeight(1.7),
-  },
-  loginBox: {
-    width: '97%',
-    height: responsiveHeight(6),
-    borderRadius: responsiveHeight(1),
-    marginTop: responsiveHeight(1),
-    alignSelf: 'center',
-    justifyContent: 'center',
-  },
+
   loginText: {
     fontSize: responsiveFontSize(2.5),
     fontWeight: '700',
     left: responsiveWidth(3),
   },
-  loginArrowIcon: {
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
-    bottom: responsiveHeight(1.7),
-  }
+
 });

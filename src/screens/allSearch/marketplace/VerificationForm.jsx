@@ -1,19 +1,22 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
   ActivityIndicator,
   Alert,
   Platform,
+  ScrollView,
   StyleSheet
 } from 'react-native';
-import { TextInput } from 'react-native-paper';
 import { responsiveWidth } from 'react-native-responsive-dimensions';
 import privateAPI from '../../../api/privateAPI';
-import { Pressable, ScrollView, Text, View } from '../../../components/themed';
+import globals from '../../../styles/globalStyles';
 import { ThemeContext } from '../../../theme/ThemeProvider';
+
+import { Pressable, Text, TextInput, View } from '../../../components/themed';
+import { getUserId } from '../../utils/utils';
 
 const steps = [
   { label: 'Business Info', route: 'BusinessFormformarket' },
@@ -32,12 +35,12 @@ const debounce = (func, delay) => {
 
 const VerificationForm = () => {
   const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext);
-  const gstVerified = false;
-  const mobileVerified = false;
+  const theme = useContext(ThemeContext);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isDataLoading, setIsDataLoading] = useState(true);
+  let gstVerified = false;
+  let mobileVerified = false;
 
   const {
     control,
@@ -52,9 +55,8 @@ const VerificationForm = () => {
     },
   });
 
-  const formData = watch(); // Watch all form fields for changes
+  const formData = watch();
 
-  // Load saved form data and phone number from AsyncStorage on component mount
   useEffect(() => {
     const loadData = async () => {
       setIsDataLoading(true);
@@ -80,42 +82,34 @@ const VerificationForm = () => {
     loadData();
   }, [reset]);
 
-  // Save form data to AsyncStorage on every form field change (debounced)
-  // const saveFormData = useCallback(() => {
-  //   const debouncedSave = debounce(async (data) => {
-  //     try {
-  //       const existingData = await AsyncStorage.getItem('businessFormData');
-  //       const parsedData = existingData ? JSON.parse(existingData) : {};
-  //       const updatedData = {
-  //         ...parsedData,
-  //         step4: data,
-  //       };
-  //       await AsyncStorage.setItem('businessFormData', JSON.stringify(updatedData));
-  //     } catch (error) {
-  //       console.error('Failed to save form data to AsyncStorage:', error);
-  //       Alert.alert('Error', 'Failed to save form data');
-  //     }
-  //   }, 500);
-  //   return debouncedSave;
-  // }, []);
-
-  useEffect(() => {
-    const debouncedSave = debounce(async (data) => {
+  const saveFormData = useMemo(() =>
+    debounce(async (data) => {
       try {
         const existingData = await AsyncStorage.getItem('businessFormData');
         const parsedData = existingData ? JSON.parse(existingData) : {};
+
         const updatedData = {
           ...parsedData,
           step4: data,
         };
-        await AsyncStorage.setItem('businessFormData', JSON.stringify(updatedData));
+
+        await AsyncStorage.setItem(
+          'businessFormData',
+          JSON.stringify(updatedData)
+        );
       } catch (error) {
         console.error('Failed to save form data to AsyncStorage:', error);
         Alert.alert('Error', 'Failed to save form data');
       }
-    }, 500);
-    debouncedSave(formData);
-  }, [formData]);
+    }, 500),
+    []);
+  useEffect(() => {
+    saveFormData(formData);
+
+    return () => {
+      saveFormData.cancel();
+    };
+  }, [formData, saveFormData]);
 
   const currentStep = 3;
   const handleStepPress = async (step, index) => {
@@ -135,10 +129,10 @@ const VerificationForm = () => {
     }
   };
 
-  const onSubmit = async data => {
+  const onSubmit = async () => {
     setIsLoading(true);
     try {
-      const storedUserId = await AsyncStorage.getItem('userId');
+      const storedUserId = await getUserId();
       await AsyncStorage.getItem('token');
       const userId = storedUserId ? parseInt(storedUserId, 10) : null;
 
@@ -146,11 +140,7 @@ const VerificationForm = () => {
       if (!savedData) {
         throw new Error('No form data found');
       }
-
-      // Transform data to match the expected server structure
       const parsed = JSON.parse(savedData);
-      console.log('>>>>>>>>>>>>>>>>>>>>>>', parsed.step2);
-
       const transformedData = {
         firstName: parsed.step2.firstName,
         middleName: parsed.step2.middleName,
@@ -253,18 +243,15 @@ const VerificationForm = () => {
     return (
       <View
         style={[
-          styles.container,
-          backgroundColor
-        ]}
-      >
-        <ActivityIndicator size="large" color={color} />
-        <Text style={[styles.labelT, { color }]}>Loading form data...</Text>
+          styles.container, styles.style2]}>
+        <ActivityIndicator size="large" color={theme.color} />
+        <Text style={[styles.labelT]}>Loading form data...</Text>
       </View>
     );
   }
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor }]}>
+    <ScrollView style={styles.container}>
       <View style={styles.Maincontainer}>
         {steps.map((step, index) => {
           const isCompleted = index < currentStep;
@@ -285,7 +272,7 @@ const VerificationForm = () => {
                     <Text style={styles.stepText}>{index + 1}</Text>
                   )}
                 </View>
-                <Text style={[styles.label, { color }]}>{step.label}</Text>
+                <Text style={[styles.label]}>{step.label}</Text>
               </Pressable>
               {index !== steps.length - 1 && (
                 <View
@@ -296,12 +283,12 @@ const VerificationForm = () => {
           );
         })}
       </View>
-      <Text style={[styles.title, { color }]}>Verification</Text>
+      <Text style={[styles.title]}>Verification</Text>
 
       {/* GST Number Row */}
-      <Text style={[styles.labelT, { color }]}>GSTIN Number *</Text>
+      <Text style={[styles.labelT]}>GSTIN Number *</Text>
       <View style={styles.row}>
-        <View style={styles.container2}>
+        <View style={globals.flex_1}>
           <Controller
             control={control}
             name="gstNumber"
@@ -325,12 +312,12 @@ const VerificationForm = () => {
       {errors.gstNumber && <Text style={styles.errorText}>{errors.gstNumber.message}</Text>}
 
       {/* Phone Number Display (Read-only) */}
-      <Text style={[styles.labelT, { color }]}>Mobile Number *</Text>
+      <Text style={[styles.labelT]}>Mobile Number *</Text>
       <View style={styles.mobileBox}>
-        <Text style={[styles.mobileText, { color }]}>{phoneNumber || 'Not provided'}</Text>
+        <Text style={[styles.mobileText,]}>{phoneNumber || 'Not provided'}</Text>
       </View>
-      <Text style={[styles.labelT, { color }]}>Verification Status</Text>
-      <Text style={[styles.labelT, mobileVerified && styles.labelGreen]}>
+      <Text style={[styles.labelT,]}>Verification Status</Text>
+      <Text style={[styles.labelT, { color: gstVerified ? 'green' : 'red' }]}>
         GST Verification: {gstVerified ? 'Verified' : 'Not Verified'}
       </Text>
       <Text style={[styles.labelT, mobileVerified && styles.labelGreen]}>
@@ -339,12 +326,12 @@ const VerificationForm = () => {
 
       {/* Submit Button with Loading State */}
       <Pressable
-        style={[styles.submitBtn, isLoading && styles.submitButton]}
+        style={[styles.submitBtn, isLoading]}
         onPress={handleSubmit(onSubmit)}
         disabled={isLoading}
       >
         {isLoading ? (
-          <ActivityIndicator size="small" color="#fff" />
+          <ActivityIndicator size="small" color={theme.color} />
         ) : (
           <Text style={styles.submitBtnText}>SUBMIT</Text>
         )}
@@ -366,10 +353,11 @@ const styles = StyleSheet.create({
   container2: {
     flex: 1
   },
+
+  style2: { justifyContent: 'center', alignItems: 'center' },
   title: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: 'black',
     marginBottom: 15,
   },
   labelT: {
@@ -389,8 +377,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   input: {
-    backgroundColor: '#fff',
   },
+
   errorText: {
     color: 'red',
     fontSize: 16,
@@ -403,11 +391,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 5,
-    backgroundColor: '#f2f2f2',
   },
   mobileText: {
     fontSize: 20,
-    color: '#333',
   },
   submitBtn: {
     backgroundColor: 'green',
@@ -452,16 +438,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#2bc3ff',
   },
   circleInactive: {
-    backgroundColor: '#ccc',
   },
   stepText: {
-    color: '#fff',
     fontWeight: 'bold',
   },
   label: {
     fontSize: 12,
     textAlign: 'center',
-    color: '#333',
   },
   line: {
     height: 2,

@@ -86,7 +86,7 @@ export default function StatusPost() {
   };
 
   const handlePromote = () => {
-    navigation.navigate('PromoteAgreement');
+    navigation.navigate('PromoteRecentPosts');
   };
 
   useEffect(() => {
@@ -234,14 +234,12 @@ export default function StatusPost() {
             onPress={() => navigation.navigate('Postcontainer')}
             style={styles.buttonContainer}
           >
-            <AntDesign
-              name="plus-circle"
-              size={30}
-              color="#00a2e8"
-            />
-            <Text
-              style={styles.liveText}
-            >
+           <FastImage
+                  source={Images.postlight}
+                  style={styles.Icons}
+                  resizeMode="cover"
+                />
+             <Text style={styles.liveText}>
               {t('PostNew')}
             </Text>
           </TouchableOpacity>
@@ -252,11 +250,11 @@ export default function StatusPost() {
             style={styles.buttonContainer}
 
           >
-            <Entypo
-              name="video-camera"
-              size={30}
-              color="#00a2e8"
-            />
+            <FastImage
+                  source={Images.livelight}
+                  style={styles.Icons}
+                  resizeMode="cover"
+                />
             <Text style={styles.liveText}>
               {t('Live')}
             </Text>
@@ -267,11 +265,11 @@ export default function StatusPost() {
             style={styles.buttonContainer}
 
           >
-            <Entypo
-              name="video-camera"
-              size={30}
-              color="#00a2e8"
-            />
+           <FastImage
+                  source={Images.promotelight}
+                  style={styles.Icons}
+                  resizeMode="cover"
+                />
             <Text style={styles.liveText}>
               {t('Promote')}
             </Text>
@@ -282,11 +280,11 @@ export default function StatusPost() {
             style={styles.buttonContainer}
 
           >
-            <Entypo
-              name="link"
-              size={30}
-              color="#00a2e8"
-            />
+            <FastImage
+                  source={Images.linklight}
+                  style={styles.Icons}
+                  resizeMode="cover"
+                />
             <Text style={styles.liveText}>
               {t('Link')}
             </Text>
@@ -427,6 +425,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 5,
     justifyContent: "space-around"
+  },
+  Icons:{
+    height:40,
+    width:40,
   },
   liveText: {
     fontSize: 14,

@@ -14,7 +14,7 @@ import NotificationBadge from './NotificationBadge';
 
 const TopBar = () => {
   const navigation = useNavigation();
-  const theme = useContext(ThemeContext); // Add this line
+  const theme = useContext(ThemeContext);
 
   const { userType } = useUserProfile();
   const { unseenCount, refreshCount } = useNotifications();
@@ -32,18 +32,19 @@ const TopBar = () => {
 
   return (
     <View style={styles.topBar}>
+      <PlusIcon />
       <View style={styles.leftSection}>
         <Image
           style={styles.logo}
           source={Images.Film_hook_old}
-          resizeMode="cover"
+          resizeMode="contain"
         />
         <Text style={styles.userTypeText}>{userType}</Text>
       </View>
 
       <View style={styles.rightSection}>
         <TouchableOpacity style={styles.iconButton} onPress={handleSearchPress}>
-          <FontAwesome name="search" size={22} color="#00a2e8" />
+          <FontAwesome name="search" size={24} color="#00a2e8" />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.iconButton} onPress={handleNotificationPress}>
@@ -51,7 +52,7 @@ const TopBar = () => {
           <Ionicons name="notifications-outline" size={30} color="#00a2e8" />
         </TouchableOpacity>
 
-        <PlusIcon />
+        
       </View>
     </View>
   );
@@ -64,30 +65,27 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 10,
     height: responsiveHeight(8),
-    backgroundColor: "white"
   },
   leftSection: {
     flexDirection: 'column',
-    backgroundColor: 'white'
   },
   logo: {
-    height: responsiveHeight(5),
-    width: responsiveWidth(45),
+    height: responsiveHeight(6),
+    width: responsiveWidth(50),
   },
   userTypeText: {
-    color: '#00a2e8',
-    fontSize: 14,
+    color: '#07a4f5',
+    fontSize: 13,
     fontWeight: 'bold',
     textAlign: 'right',
   },
   rightSection: {
-    width: responsiveWidth(33),
-    height: responsiveHeight(7),
+    width: responsiveWidth(25),
+    height: responsiveHeight(6),
     flexDirection: 'row',
-    columnGap: responsiveWidth(3),
+    columnGap: responsiveWidth(2),
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: "white"
   },
   iconButton: {
     width: responsiveWidth(9),
@@ -96,7 +94,7 @@ const styles = StyleSheet.create({
     elevation: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: "white"
+    
   },
 });
 

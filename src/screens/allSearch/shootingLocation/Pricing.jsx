@@ -1,15 +1,16 @@
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Dimensions, FlatList, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View, } from "react-native";
+import { Dimensions, FlatList, KeyboardAvoidingView, Platform, StyleSheet, Switch } from "react-native";
 import { TextInput } from 'react-native-paper';
 import RNPickerSelect from "react-native-picker-select";
-import { responsiveWidth } from "react-native-responsive-dimensions";
 import Toast from "react-native-toast-message";
 import { useDispatch, useSelector } from 'react-redux';
 import { setEntireStepData } from "../../../state/redux/formSlice";
-import { setStep } from "../../../state/redux/stepSlice";
+import { nextStep, setStep } from "../../../state/redux/stepSlice";
 import { ThemeContext } from "../../../theme/ThemeProvider";
+import CheckBox from '@react-native-community/checkbox';
+import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
 
 const labels = [
   "Property Information",
@@ -281,7 +282,7 @@ const stateItems = [
 
 
 const Pricing = ({ navigation }) => {
-  const { backgroundColor, color } = useContext(ThemeContext)
+  const { backgroundColor, color, borderColor } = useContext(ThemeContext)
   const [overtime, setOvertime] = useState(false);
   const [hourRate, setHourRate] = useState("");
 
@@ -289,9 +290,9 @@ const Pricing = ({ navigation }) => {
   const [perNightToggle, setPerNightToggle] = useState(false);
   const [fullDayToggle, setFullDayToggle] = useState(false);
 
-  const [discount, setDiscount] = useState(false);
-  const [showDropdown, setShowDropdown] = useState(false);
-  const [discountValue, setDiscountValue] = useState(5);
+  // const [discount, setDiscount] = useState(false);
+  // const [showDropdown, setShowDropdown] = useState(false);
+  const discountValue = 5;
 
   const [perDayPrice, setPerDayPrice] = useState("");
   const [perDayDiscount, setPerDayDiscount] = useState(false);
@@ -351,7 +352,6 @@ const Pricing = ({ navigation }) => {
   const [postalCode, setPostalCode] = useState('');
   const [description, setDescription] = useState('');
   const [address1, setAddress1] = useState('');
-  console.log("address1hh", address1)
   const [address2, setAddress2] = useState('');
   const [andress3, setAddress3] = useState('');
   const [addressCount, setAddressCount] = useState(1);
@@ -389,10 +389,6 @@ const Pricing = ({ navigation }) => {
     }
   }, [sameAddress, propertyAddress]);
 
-
-  console.log("propertyAddress redux:", propertyAddress);
-  console.log("sameAddress:", sameAddress);
-  console.log("address1 state:", address1);
   const businessTypes = [
     {
       key: 'Solo Proprietorship',
@@ -420,13 +416,6 @@ const Pricing = ({ navigation }) => {
   const flatListRef = useRef();
   const currentStep = useSelector((state) => state.step.currentStep);
 
-
-  useFocusEffect(
-    useCallback(() => {
-      dispatch(setStep(4));
-
-    }, [dispatch])
-  );
 
 
   useEffect(() => {
@@ -465,16 +454,7 @@ const Pricing = ({ navigation }) => {
   };
 
 
-  const pricingData = useSelector(
-    (state) => state.form.pricingRequirements
-  );
 
-  useFocusEffect(
-    useCallback(() => {
-
-      dispatch(setStep(4));
-    }, [pricingData, dispatch])
-  );
   const savePricingData = () => {
     const formData = {
       overtime,
@@ -591,6 +571,7 @@ const Pricing = ({ navigation }) => {
     return !Object.values(newErrors).includes(true);
   };
 
+
   const onNext = () => {
     if (!validatePricing()) {
       Toast.show({
@@ -601,12 +582,13 @@ const Pricing = ({ navigation }) => {
       return;
     }
     savePricingData();
-    // dispatch(setMaxCompletedStep(4));
+    dispatch(nextStep());           // ✅ advances currentStep + maxCompletedStep
     navigation.navigate("VerifyBankDetailsScreen");
   };
   const pricingRequirements = useSelector((state) => state.form.pricingRequirements);
   useFocusEffect(
     useCallback(() => {
+      dispatch(setStep(4));
       // Basic pricing
       setOvertime(pricingRequirements.overtime || false);
       setHourRate(pricingRequirements.hourRate || "");
@@ -664,7 +646,7 @@ const Pricing = ({ navigation }) => {
       setState(pricingRequirements.businessAddress?.state || "");
       setPostalCode(pricingRequirements.businessAddress?.postalCode || "");
 
-    }, [pricingRequirements])
+    }, [pricingRequirements, dispatch])
   );
 
 
@@ -738,7 +720,10 @@ const Pricing = ({ navigation }) => {
 
             <Text style={styles.discountText}>Get guests' attention with a</Text>
 
-            <View style={styles.pickerContainer}>
+            <View style={[
+              styles.flexItem1,
+              errors.state && styles.redBorder
+            ]}>
               <RNPickerSelect
                 onValueChange={(v) => setDiscountValue(v)}
                 value={discountValue}
@@ -755,7 +740,7 @@ const Pricing = ({ navigation }) => {
                   { label: "45%", value: 45 },
                   { label: "50%", value: 50 },
                 ]}
-                style={pickerSelectStylesfordiscount}
+                style={pickerSelectStyles}
                 useNativeAndroidPickerStyle={false}
               />
             </View>
@@ -782,7 +767,7 @@ const Pricing = ({ navigation }) => {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
+    <View style={[styles.wrapper, backgroundColor]}>
       <View style={styles.headerRow}>
         <Text style={styles.headerTitle}>Shoot Locations</Text>
 
@@ -790,7 +775,7 @@ const Pricing = ({ navigation }) => {
           <Text style={styles.headerLink}>All Search</Text>
         </TouchableOpacity>
       </View>
-      <View style={{ paddingVertical: 10 }}>
+      <View style={styles.flatListBox}>
         <FlatList
           ref={flatListRef}
           horizontal
@@ -817,7 +802,7 @@ const Pricing = ({ navigation }) => {
         />
       </View>
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={styles.wrapper}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 50}
       >
@@ -840,7 +825,7 @@ const Pricing = ({ navigation }) => {
               <Text style={styles.labelforcheckovertime}>For Overtime</Text>
             </View>
             {overtime && (
-              <View style={{ marginTop: 6 }}>
+              <View style={styles.hourBox}>
 
                 <Text style={styles.perHourText}>Per Hour</Text>
                 <View style={styles.perHourContainer}>
@@ -864,7 +849,7 @@ const Pricing = ({ navigation }) => {
           <Text
             style={[
               styles.sectionTitle,
-              errors.propertyType && { color: 'red' }
+              errors.propertyType && styles.redText2
             ]}
           >Select the type of property</Text>
 
@@ -886,7 +871,7 @@ const Pricing = ({ navigation }) => {
             <Text style={styles.labelforcheck}>Entire Property</Text>
           </View>
           {errors.propertyType && (
-            <Text style={{ color: 'red', marginTop: 4 }}>Please select at least one option.</Text>
+            <Text style={styles.redText}>Please select at least one option.</Text>
           )}
 
           {singleProperty && (
@@ -936,7 +921,7 @@ const Pricing = ({ navigation }) => {
                 setDiscountValue: setSpFullDayDiscountValue
               })}
               {errors.singlePricing && (
-                <Text style={{ color: 'red', marginBottom: 4 }}>
+                <Text style={styles.redText}>
                   Select at least one (per day, per night, or full day) and enter an amount.
                 </Text>
               )}
@@ -987,7 +972,7 @@ const Pricing = ({ navigation }) => {
                 setDiscountValue: setFullDayDiscountValue
               })}
               {errors.entirePricing && (
-                <Text style={{ color: 'red', marginBottom: 4 }}>
+                <Text style={styles.redText}>
                   Select at least one (per day, per night, or full day) and enter an amount.
                 </Text>
               )}
@@ -1010,6 +995,7 @@ const Pricing = ({ navigation }) => {
               <Text style={[styles.label, { color: color }]}>Business Location *</Text>
               <View style={[
                 styles.dropdownContainer,
+                { borderColor },
                 errors.location && styles.errormessage
               ]}>
                 <RNPickerSelect
@@ -1021,16 +1007,17 @@ const Pricing = ({ navigation }) => {
                 />
               </View>
 
-              <Text style={[styles.label, { color: errors.selectedType ? 'red' : color }]}>Business Type *</Text>
+              <Text style={[styles.label, { color }, errors.selectedType && styles.labelRed]}>Business Type *</Text>
               <Text style={[styles.helperText, { color: color }]}>
                 (You can use it to retrieve documents such as your GST Registration Certificate or Udyam Certificate to select the appropriate business type. Please note that you can only select "Corporation" if the company name ends with Pvt. Ltd., Ltd., or a similar legal suffix. If your business is registered as a limited liability company, you cannot select "Individual".){' '}
               </Text>
 
               {businessTypes.map((type) => (
-                <View key={type.key} style={{ marginBottom: 20 }}>
+                <View key={type.key} style={styles.optionWrapper}>
                   <TouchableOpacity
                     style={[
                       styles.optionContainer,
+                      { borderColor },
                       selectedType === type.key && styles.selectedOption
                     ]}
                     onPress={() => setSelectedType(type.key)}
@@ -1062,13 +1049,7 @@ const Pricing = ({ navigation }) => {
                     multiline={true}
                     activeOutlineColor="#00A2E8"
                     outlineColor={errors.description ? "red" : "gray"}
-                    style={{
-                      marginTop: 8,
-                      marginBottom: 12,
-                      width: responsiveWidth(80),
-                      backgroundColor: '#eee',
-                      textAlignVertical: 'top',
-                    }}
+                    style={styles.postalCodeText}
                   />
 
 
@@ -1098,17 +1079,11 @@ const Pricing = ({ navigation }) => {
                         multiline={true}
                         activeOutlineColor="#00A2E8"
                         outlineColor={errors.panOrGSTNumber ? "red" : "gray"}
-                        style={{
-                          marginTop: 8,
-                          marginBottom: 12,
-                          width: responsiveWidth(80),
-                          backgroundColor: '#eee',
-                          textAlignVertical: 'top',
-                        }}
+                        style={styles.postalCodeText}
                       />
                     </>
                   )}
-                  <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+                  <View style={styles.addressBox}>
                     <CheckBox
                       value={sameAddress}
                       onValueChange={(val) => {
@@ -1118,7 +1093,7 @@ const Pricing = ({ navigation }) => {
                       tintColors={{ true: "#00A2E8", false: "#00A2E8" }}
                     />
 
-                    <Text style={[styles.sectionTitlefor, { color: color, marginLeft: 8 }]}>
+                    <Text style={[styles.sectionTitlefor, color]}>
                       Same address as on Property Information-1*
                     </Text>
                   </View>
@@ -1127,45 +1102,31 @@ const Pricing = ({ navigation }) => {
                     Please enter the registered business address as shown on your [GST Certificate] or [Udyam Certificate].
                   </Text>
                   {/* Address Line 1 + Add Button */}
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <View style={styles.addressBox}>
                     <TextInput
                       mode="outlined"
                       label="Address Line 1*"
                       value={address1}
                       onChangeText={setAddress1}
-                      editable={!sameAddress}   // disable editing
+                      // editable={!sameAddress} 
                       multiline={true}
                       activeOutlineColor="#00A2E8"
                       outlineColor={errors.address1 ? "red" : "gray"}
-                      style={{
-                        marginTop: 8,
-                        marginBottom: 12,
-                        width: responsiveWidth(70),
-                        backgroundColor: '#eee',
-                        textAlignVertical: 'top',
-                      }}
+                      style={styles.postalCodeText1}
                     />
 
                     {/* + icon */}
                     {addressCount < 3 && (
                       <TouchableOpacity
                         onPress={() => setAddressCount(addressCount + 1)}
-                        style={{
-                          marginLeft: 10,
-                          backgroundColor: '#00A2E8',
-                          width: 35,
-                          height: 35,
-                          borderRadius: 8,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
+                        style={styles.plusIconBox}
                       >
-                        <Text style={{ color: 'white', fontSize: 24 }}>+</Text>
+                        <Text style={styles.plusIcon}>+</Text>
                       </TouchableOpacity>
                     )}
                   </View>
                   {addressCount >= 2 && (
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <View style={styles.addressBox}>
                       <TextInput
                         mode="outlined"
                         label="Address Line 2 "
@@ -1173,13 +1134,7 @@ const Pricing = ({ navigation }) => {
                         onChangeText={setAddress2}
                         multiline={true}
                         activeOutlineColor="#00A2E8"
-                        style={{
-                          marginTop: 8,
-                          marginBottom: 12,
-                          width: responsiveWidth(70),
-                          backgroundColor: '#eee',
-                          textAlignVertical: 'top',
-                        }}
+                        style={styles.postalCodeText1}
                       />
 
                       <TouchableOpacity
@@ -1189,13 +1144,13 @@ const Pricing = ({ navigation }) => {
                         }}
                         style={styles.removeBtn}
                       >
-                        <MaterialIcons name="trash-can-outline" size={28} color="red" />
+                        <FontAwesome name="trash-o" size={28} color="red" />
                       </TouchableOpacity>
                     </View>
                   )}
 
                   {addressCount >= 3 && (
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <View style={styles.addressBox}>
                       <TextInput
                         mode="outlined"
                         label="Address Line 3 "
@@ -1203,13 +1158,7 @@ const Pricing = ({ navigation }) => {
                         onChangeText={setAddress3}
                         multiline={true}
                         activeOutlineColor="#00A2E8"
-                        style={{
-                          marginTop: 8,
-                          marginBottom: 12,
-                          width: responsiveWidth(70),
-                          backgroundColor: '#eee',
-                          textAlignVertical: 'top',
-                        }}
+                        style={styles.postalCodeText1}
                       />
 
                       <TouchableOpacity
@@ -1219,7 +1168,7 @@ const Pricing = ({ navigation }) => {
                         }}
                         style={styles.removeBtn}
                       >
-                        <MaterialIcons name="trash-can-outline" size={28} color="red" />
+                        <FontAwesome name="trash-o" size={28} color="red" />
                       </TouchableOpacity>
                     </View>
                   )}
@@ -1228,7 +1177,7 @@ const Pricing = ({ navigation }) => {
                     <View
                       style={[
                         styles.flexItem,
-                        errors.state && { borderColor: 'red', borderWidth: 1, borderRadius: 5, }
+                        errors.state && styles.redBorder
                       ]}
                     >
                       <RNPickerSelect
@@ -1244,19 +1193,14 @@ const Pricing = ({ navigation }) => {
                       label="Postal Code *"
                       keyboardType="numeric"
                       value={postalCode}
+                      maxLength={7}
                       onChangeText={(text) => {
                         setPostalCode(text);
                         setErrors(prev => ({ ...prev, postalCode: false }));
                       }}
                       activeOutlineColor="#00A2E8"
                       outlineColor={errors.postalCode ? "red" : "gray"}
-                      style={{
-                        marginTop: 8,
-                        marginBottom: 12,
-                        width: responsiveWidth(40),
-                        backgroundColor: '#eee',
-                        textAlignVertical: 'top',
-                      }}
+                      style={styles.postalCodeText2}
                     />
                   </View>
                 </>
@@ -1279,6 +1223,12 @@ const styles = StyleSheet.create({
     backgroundColor: "white",
     paddingHorizontal: 20,
   },
+  wrapper: {
+    flex: 1
+  },
+  hourBox: {
+    marginTop: 6
+  },
   headerRow: {
     width: "100%",
     flexDirection: "row",
@@ -1290,13 +1240,19 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#555",
+  },
+  addressBox: {
+    flexDirection: 'row',
+    alignItems: 'center'
   },
   headerLink: {
     fontSize: 13,
     fontWeight: "600",
     color: "#00A2E8",
     paddingHorizontal: 10
+  },
+  flatListBox: {
+    paddingVertical: 10
   },
   title: {
     fontSize: 16,
@@ -1305,7 +1261,6 @@ const styles = StyleSheet.create({
     color: "black"
   },
   textBox: {
-    padding: 10,
     borderRadius: 8,
     marginBottom: 20,
   },
@@ -1314,11 +1269,14 @@ const styles = StyleSheet.create({
     color: "gray",
   },
   priceInput: {
-    width: "88%",
-    backgroundColor: "#eee"
+    width: "100%",
+    backgroundColor: "transparent"
   },
   disabledButton: {
-    display: 'flex', width: '100%', alignItems: 'flex-end', marginTop: 15
+    display: 'flex',
+    width: '100%',
+    alignItems: 'flex-end',
+    marginTop: 15
   },
   nextButton: {
     backgroundColor: "#00A2E8",
@@ -1332,6 +1290,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
     color: "white",
+  },
+  plusIcon: {
+    color: 'white',
+    fontSize: 24
   },
   stepItem: {
     width: STEP_WIDTH,
@@ -1380,12 +1342,15 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 17,
     fontWeight: "700",
-    color: "black",
+  },
+  redText2: {
+    color: 'red'
   },
   sectionTitlefor: {
     fontSize: 15,
     fontWeight: "500",
     marginBottom: 6,
+    marginLeft: 8
   },
   overtimeRow: {
     flexDirection: "row",
@@ -1395,19 +1360,25 @@ const styles = StyleSheet.create({
   labelforcheck: {
     fontSize: 16,
     fontWeight: "600",
-    color: "black",
     right: 25,
-
   },
   labelforcheckovertime: {
     fontSize: 16,
     fontWeight: "600",
-    color: "black",
   },
   boldLabel: {
     fontSize: 15,
     fontWeight: "600",
     flex: 1,
+  },
+  plusIconBox: {
+    marginLeft: 10,
+    backgroundColor: '#00A2E8',
+    width: 35,
+    height: 35,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   toggleRow: {
     flexDirection: "row",
@@ -1422,15 +1393,6 @@ const styles = StyleSheet.create({
 
   discountText: {
     fontSize: 15,
-  },
-  pickerContainer: {
-    marginHorizontal: 6,
-  },
-  learnMore: {
-    marginTop: 4,
-    color: "#00A2E8",
-    fontWeight: "600",
-    fontSize: 13,
   },
 
   commissionTitle: {
@@ -1451,31 +1413,22 @@ const styles = StyleSheet.create({
     marginRight: 8,
     fontWeight: "600",
   },
-
   tickLabel: {
     fontSize: 14,
-    color: "#333",
+    // color: "#333",
     lineHeight: 20,
   },
-
-  menuContainer: {
-    width: 120,
-    marginLeft: 120,
-  },
-
   perHourText: {
     fontSize: 14,
     marginBottom: 6,
-    color: "black",
+    // color: "black",
     fontWeight: "600",
     textAlign: "center"
   },
-
   perHourContainer: {
     flexDirection: "row",
     alignItems: "center",
   },
-
   currencyBox: {
     backgroundColor: "#00A6FF",
     paddingVertical: 10,
@@ -1484,6 +1437,36 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 6,
     justifyContent: "center",
     alignItems: "center",
+  },
+  redText: {
+    color: 'red',
+    marginBottom: 4
+  },
+  postalCodeText: {
+    marginTop: 8,
+    marginBottom: 12,
+    width: '100%',
+    backgroundColor: 'transparent',
+    textAlignVertical: 'top',
+  },
+  removeBtn: {
+    marginLeft: 20
+  },
+
+  postalCodeText1: {
+    marginTop: 8,
+    marginBottom: 12,
+    width: '85%',
+    backgroundColor: 'transparent',
+    textAlignVertical: 'top',
+  },
+
+  postalCodeText2: {
+    marginTop: 8,
+    marginBottom: 12,
+    width: '50%',
+    backgroundColor: 'transparent',
+    textAlignVertical: 'top',
   },
 
   currencyText: {
@@ -1494,12 +1477,8 @@ const styles = StyleSheet.create({
 
   hourInput: {
     height: 45,
-    maxWidth: 150
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: '700',
-    marginBottom: 4,
+    maxWidth: 150,
+    backgroundColor: 'transparent'
   },
   subtitle: {
     fontSize: 16,
@@ -1510,6 +1489,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     marginBottom: 10,
+  },
+  labelRed: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 10,
+    color: 'red'
   },
   rowBetween: {
     flexDirection: 'row',
@@ -1527,43 +1512,36 @@ const styles = StyleSheet.create({
     color: '#666',
     marginBottom: 10,
   },
-  link: {
-    color: '#007bff',
-    textDecorationLine: 'underline',
-  },
   helperText: {
     fontSize: 13,
     color: '#444',
     marginBottom: 14,
   },
-  exampleLink: {
-    fontSize: 13,
-    color: '#007bff',
-    textDecorationLine: 'underline',
+  optionWrapper: {
+    marginBottom: 20
   },
   dropdownContainer: {
     borderWidth: 0.5,
-    width: responsiveWidth(80),
+    width: '100%',
     borderRadius: 3,
-    backgroundColor: '#eee',
-
+    alignItems: 'center',
+    // backgroundColor: 'red',
     paddingHorizontal: 10,
-
     marginBottom: 20,
-    height: 50,
+    // height: 30,
   },
   optionContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
     borderWidth: 0.5,
-    width: responsiveWidth(80),
+    width: '100%',
     borderRadius: 3,
-    backgroundColor: '#eee',
+    // backgroundColor: '#eee',
   },
   selectedOption: {
     borderColor: '#007bff',
-    backgroundColor: '#e6f0ff',
+    // backgroundColor: '#e6f0ff',
   },
   radioCircle: {
     height: 22,
@@ -1584,7 +1562,7 @@ const styles = StyleSheet.create({
   optionTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#666',
+    // color: '#666',
   },
   optionDescription: {
     fontSize: 14,
@@ -1607,68 +1585,47 @@ const styles = StyleSheet.create({
     marginTop: 12,
     gap: 8,
   },
+  redBorder: {
+    borderColor: 'red',
+    borderWidth: 1,
+    borderRadius: 5,
+  },
   flexItem: {
     flex: 1,
     borderWidth: 1,
     borderColor: 'gray',
     borderRadius: 3,
-    backgroundColor: '#eee',
     paddingHorizontal: 10,
-    height: 50,
+    maxHeight: 50,
+    justifyContent: 'center'
   },
-  earningText: {
-    color: "black"
+  flexItem1: {
+    borderWidth: 1,
+    borderColor: 'gray',
+    borderRadius: 3,
+    paddingHorizontal: 10,
+    maxHeight: 45,
+    marginHorizontal: 5,
+    justifyContent: 'center'
   },
   bold: {
     fontSize: 16,
     fontWeight: "bold",
-    color: "black"
   }
 });
 
-const pickerSelectStylesfordiscount = {
-  inputIOS: {
-    fontSize: 14,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    borderColor: "#555",
-    borderRadius: 6,
-    color: "#000",
-    fontWeight: "700",
-    backgroundColor: "#fff",
-    width: 80,
-  },
-  inputAndroid: {
-    fontSize: 14,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderWidth: 1.5,
-    borderColor: "#00A2E8",
-    borderRadius: 6,
-    color: "#000",
-    fontWeight: "700",
-    backgroundColor: "#fff",
-    width: 80,
-  },
-
-};
 
 const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
     padding: 10,
-    color: "black",
+    backgroundColor: 'transparent',
   },
   inputAndroid: {
     fontSize: 16,
     padding: 10,
-    color: "black",
-  },
-  placeholder: {
-    color: "black",
+    backgroundColor: 'transparent',
   },
 };
-
 
 export default Pricing;

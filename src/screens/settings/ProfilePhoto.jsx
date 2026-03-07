@@ -127,23 +127,23 @@ export default function Profilephoto() {
 
 const styles = StyleSheet.create({
   mainContainer: {
-    width: 150,
-    height: 150,
+    width: 135,
+    height: 155,
     justifyContent: 'center',
-    backgroundColor: 'black',
-    borderRadius: 100,
+    backgroundColor: '#07a4f5',
+    borderRadius: 10,
     alignItems: 'center'
   },
   container: {
     height: 150,
     width: '100%',
-    borderRadius: 100,
+    // borderRadius: 50,
     alignItems: 'center',
   },
   userImg: {
-    width: 140,
-    height: 140,
-    borderRadius: 100
+    width: 130,
+    height: 150,
+    borderRadius: 10
   },
   userProfile: {
     width: '100%',

@@ -100,6 +100,7 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
                         ) : (
                             <TabIcon
                                 icon={tabInfo?.icon}
+                                iconFocused={tabInfo?.iconFocused}
                                 focused={isFocused}
                                 animationRef={(ref) => (animationRefs.current[index] = ref)}
                             />

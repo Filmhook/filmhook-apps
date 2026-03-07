@@ -1,4 +1,4 @@
-import { Platform, Image } from 'react-native';
+import { Platform } from 'react-native';
 // Stickers mapping
 export const Stickers = {
   love: Platform.select({

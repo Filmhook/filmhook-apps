@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import MaterialIcons from '@react-native-vector-icons/material-design-icons';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Dimensions,
@@ -419,12 +419,15 @@ const StatusViewer = () => {
       }
 
       // Get or initialize story state
-      const storyState = storyFooterStates.get(storyId) || {
-        localMessage: '',
-        showViewers: false,
-        localIsLiked: currentStory?.isLiked || false,
-        localLikedCount: currentStory?.likedCount || 0,
-      };
+      const storyState = useMemo(() => 
+        storyFooterStates.get(storyId) || {
+          localMessage: '',
+          showViewers: false,
+          localIsLiked: currentStory?.isLiked || false,
+          localLikedCount: currentStory?.likedCount || 0,
+        },
+        [storyId, currentStory?.isLiked, currentStory?.likedCount]
+      );
 
       const isMyStory = String(userStories.userId) === String(myUserId);
       const chatReceiverId = currentStory?.userId;

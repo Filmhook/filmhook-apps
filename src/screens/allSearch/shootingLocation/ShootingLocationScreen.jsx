@@ -1,112 +1,77 @@
 import FastImage from "@d11/react-native-fast-image";
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { responsiveFontSize, responsiveHeight, responsiveWidth } from "react-native-responsive-dimensions";
-import { useDispatch, useSelector } from 'react-redux';
+import { useNavigation, useRoute } from "@react-navigation/native";
+import { useContext, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, StyleSheet } from "react-native";
+import { responsiveHeight } from "react-native-responsive-dimensions";
 import privateAPI from "../../../api/privateAPI";
-import { updateStepField } from "../../../state/redux/formSlice";
-import { setStep } from "../../../state/redux/stepSlice";
 import { ThemeContext } from "../../../theme/ThemeProvider";
+import { Text, TouchableOpacity, View } from "../../../components/themed";
 
 const ShootingLocationScreen = () => {
   const [selectedService, setSelectedService] = useState(false);
-  const [, setSelectedOptions] = useState({});
+  // const [, setSelectedOptions] = useState({});
   const navigation = useNavigation()
   const { backgroundColor, color } = useContext(ThemeContext)
 
   const route = useRoute();
   const { selectedId } = route.params;
-  console.log("selectedId", selectedId)
 
   const toggleService = (serviceId) => {
     setSelectedService((prev) => (prev === serviceId ? null : serviceId));
   };
 
-  const toggleSubOption = (serviceId, option) => {
-    setSelectedOptions((prev) => {
-      const existingOptions = prev[serviceId] || [];
-      return {
-        ...prev,
-        [serviceId]: existingOptions.includes(option)
-          ? existingOptions.filter((opt) => opt !== option)
-          : [...existingOptions, option],
-      };
-    });
-  };
 
   const handleAgree = () => {
-  if (selectedService) {
-    const selectedServiceData = data.find(service => service.id === selectedService);
+    if (!selectedService) {
+      Alert.alert("Please select one option before continuing.");
+      return;
+    }
 
-    dispatch(updateStepField({
-      step: 'shootingLocationDetails',
-      field: 'subcategoryId',
-      value: selectedService,
-    }));
+    const selectedServiceData = data.find(
+      service => service.id === selectedService
+    );
 
-    dispatch(nextStep());
+    if (!selectedServiceData) {
+      Alert.alert("Something went wrong. Please try again.");
+      return;
+    }
+
     navigation.navigate("ServiceNameScreen", {
+      subcategoryId: selectedService,
       name: selectedServiceData.name,
       image: selectedServiceData.imageUrl,
     });
-  } else {
-    alert("Please select one option before continuing.");
-  }
-};
-
-
-
-  const dispatch = useDispatch();
-  const flatListRef = useRef();
-  const currentStep = useSelector((state) => state.step.currentStep);
-
-
-  useFocusEffect(
-    useCallback(() => {
-      dispatch(setStep(3));
-
-    }, [dispatch])
-  );
-
-
-  useEffect(() => {
-    if (flatListRef.current) {
-      flatListRef.current.scrollToIndex({
-        index: currentStep,
-        animated: true,
-        viewPosition: 0.5,
-      });
-    }
-  }, [currentStep]);
-  const handleStepPress = (index) => {
-    dispatch(setStep(index));
   };
+
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchSubcategories = async () => {
-    try {
-      const response = await privateAPI.get(
-        `api/shooting-location/subcategories/${selectedId}`
-      );
-      if (response.data.status === 1) {
-        setData(response.data.data);
-      } else {
-        console.error('API returned status 0');
-      }
-    } catch (error) {
-      console.error('Error fetching subcategories:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchSubcategories();
-  }, []);
+    const fetchSubcategories = async () => {
+      try {
+        const response = await privateAPI.get(
+          `api/shooting-location/subcategories/${selectedId}`
+        );
+
+        if (response.data.status === 1) {
+          setData(response.data.data);
+        } else {
+          console.error('API returned status 0');
+        }
+      } catch (error) {
+        console.error('Error fetching subcategories:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (selectedId) {
+      fetchSubcategories();
+    }
+  }, [selectedId]);
+
   const renderServiceItem = ({ item }) => (
     <View style={styles.serviceContainer}>
       <View style={[styles.itemContainer, { backgroundColor }]}>
@@ -127,11 +92,11 @@ const ShootingLocationScreen = () => {
     </View>
   );
   if (loading) {
-    return <ActivityIndicator size="large" color="#0000ff" style={{ flex: 1 }} />;
+    return <ActivityIndicator size="large" color="#0000ff" style={styles.textContainer} />;
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
+    <View style={[styles.container2, backgroundColor]}>
 
       <View style={styles.container}>
         <Text style={styles.header}>Indoor Shooting Location</Text>
@@ -141,7 +106,7 @@ const ShootingLocationScreen = () => {
         <TouchableOpacity
           style={[
             styles.continueButton,
-            !selectedService && { backgroundColor: '#ccc' },
+            !selectedService && styles.continueBtn
           ]}
           onPress={handleAgree}
           disabled={!selectedService}
@@ -158,30 +123,17 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
   },
+  container2: {
+    flex: 1
+  },
   header: {
     fontSize: 20,
     fontWeight: "bold",
     marginBottom: 10,
-    color: "gray",
   },
   subHeader: {
     fontSize: 15,
     marginBottom: 10,
-    color: "gray",
-  },
-  inputField: {
-    backgroundColor: "lightgray",
-    borderRadius: 10,
-    paddingRight: 15,
-    paddingLeft: responsiveHeight(1),
-    width: responsiveWidth(90),
-    marginBottom: 10,
-  },
-  input: {
-    height: responsiveHeight(5.4),
-    fontSize: responsiveFontSize(2),
-    color: "black",
-    textAlign: "left",
   },
   serviceContainer: {
     marginBottom: 10,
@@ -213,29 +165,6 @@ const styles = StyleSheet.create({
     color: "#666",
     marginTop: 4,
   },
-  searchIcon: {
-    height: 22,
-    width: 22,
-    position: "absolute",
-    right: 15,
-    top: 13,
-  },
-  subOptionsContainer: {
-    padding: 10,
-  },
-  optionsRow: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-  },
-  optionContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  optionText: {
-    marginLeft: 8,
-    fontSize: 14,
-    color: "#00A2E8",
-  },
   continueText: {
     color: '#fff',
     fontSize: 16,
@@ -247,6 +176,9 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     alignItems: 'center',
   },
+  continueBtn: {
+    backgroundColor: '#ccc'
+  }
 
 });
 

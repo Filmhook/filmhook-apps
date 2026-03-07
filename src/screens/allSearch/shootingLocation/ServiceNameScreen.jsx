@@ -1,21 +1,24 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Dimensions, FlatList, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-// import DocumentPicker from 'react-native-document-picker';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import RNFS from "react-native-fs";
-import { TextInput } from 'react-native-paper';
-import { PERMISSIONS } from 'react-native-permissions';
+import { Alert, Dimensions, FlatList, Image, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet } from 'react-native';
+import { createThumbnail } from 'react-native-create-thumbnail';
 import RNPickerSelect from 'react-native-picker-select';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import { responsiveHeight } from 'react-native-responsive-dimensions';
 import Toast from 'react-native-toast-message';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useDispatch, useSelector } from 'react-redux';
-import privateAPI from '../../../api/privateAPI';
 import { Images } from '../../../constants/assetsImports';
-import { setEntireStepData } from '../../../state/redux/formSlice';
-import { setStep } from '../../../state/redux/stepSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
+import { setStep, nextStep  } from '../../../state/redux/stepSlice';
+import { setEntireStepData } from '../../../state/redux/formSlice';
+import privateAPI from '../../../api/privateAPI';
+import { PermissionsAndroid } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
+import { TextInput } from 'react-native-paper';
+import { launchImageLibrary } from 'react-native-image-picker';
+
+
 const labels = [
   "Property Information",
   "Property Overview Tab",
@@ -252,6 +255,7 @@ const countryAdjectives = [
 const ServiceNameScreen = () => {
   const [middleName, setMiddleName] = useState('');
   const [firstName, setFirstName] = useState('');
+  const theme = useContext(ThemeContext);
   const navigation = useNavigation();
   const [citizenship, setCitizenship] = useState('Indian');
   const [countryOfIssued, setCountryOfIssued] = useState('India');
@@ -260,7 +264,7 @@ const ServiceNameScreen = () => {
   const [proofOfIdentity, setProofOfIdentity] = useState('');
   const [propertyName, setPropertyName] = useState('');
   const [propertyAddress, setPropertyAddress] = useState('');
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor, color, borderColor } = useContext(ThemeContext);
   const [map, setMap] = useState('');
   const [description, setDescription] = useState('')
   const [dob, setDob] = useState(new Date());
@@ -269,14 +273,15 @@ const ServiceNameScreen = () => {
   const [dobSelected, setDobSelected] = useState(false);
   const [frontDoc, setFrontDoc] = useState(null);
   const [backDoc, setBackDoc] = useState(null);
+  const [, setIsLoading] = useState(false);
   const handleFrontUpload = async () => {
-    // const result = await handleSelectDocument();
-    // if (result) setFrontDoc(result);
+    const result = await handleSelectImage();
+    if (result) setFrontDoc(result);
   };
 
   const handleBackUpload = async () => {
-    // const result = await handleSelectDocument();
-    // if (result) setBackDoc(result);
+    const result = await handleSelectImage();
+    if (result) setBackDoc(result);
   };
 
   const removeFrontDoc = () => {
@@ -298,6 +303,51 @@ const ServiceNameScreen = () => {
     if (selectedDate && selectedDate <= new Date()) {
       setDob(selectedDate);
       setDobSelected(true);
+    }
+  };
+
+  const requestGalleryPermissions = async () => {
+    if (Platform.OS !== 'android') return true;
+
+    try {
+      const permissions = [];
+
+      if (Platform.Version >= 33) {
+        permissions.push(
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO
+        );
+      } else {
+        permissions.push(
+          PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE
+        );
+      }
+
+      const result = await PermissionsAndroid.requestMultiple([
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO,
+      ]);
+
+
+      const allGranted = Object.values(result).every(
+        status => status === PermissionsAndroid.RESULTS.GRANTED
+      );
+
+      if (!allGranted) {
+        Alert.alert(
+          'Permission required',
+          'Please allow gallery access (Photos & Videos) from settings.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Open Settings', onPress: () => Linking.openSettings() }
+          ]
+        );
+      }
+
+      return allGranted;
+    } catch (e) {
+      console.warn('Permission error:', e);
+      return false;
     }
   };
 
@@ -334,16 +384,6 @@ const ServiceNameScreen = () => {
   const flatListRef = useRef();
   const currentStep = useSelector((state) => state.step.currentStep);
 
-  const onChangeCitizenship = (val) => {
-    setCitizenship(val);
-    setValidationErrors(prev => ({ ...prev, citizenship: undefined }));
-  };
-  useFocusEffect(
-    useCallback(() => {
-      dispatch(setStep(0));
-
-    }, [dispatch])
-  );
 
 
   useEffect(() => {
@@ -422,7 +462,7 @@ const ServiceNameScreen = () => {
           setSearchText(found.industryName);
         }
       }
-    }, [propertyInfo])
+    }, [propertyInfo, industryList])
   );
   const formatDate = (date) => {
     const day = String(date.getDate()).padStart(2, '0');
@@ -463,37 +503,41 @@ const ServiceNameScreen = () => {
     }));
   };
 
+
   const handleNext = () => {
     saveStepData();
-    // dispatch(setMaxCompletedStep(currentStep + 1));
+    dispatch(nextStep());                
     navigation.navigate('DescribeServiceScreen');
   };
 
-  // const handleSelectDocument = async () => {
-  //   try {
-  //     const res = await DocumentPicker.pick({
-  //       type: [DocumentPicker.types.images],
-  //     });
+  const handleSelectImage = async () => {
+    return new Promise((resolve) => {
+      launchImageLibrary(
+        {
+          mediaType: 'photo',
+          quality: 0.8,
+          selectionLimit: 1,
+        },
+        (response) => {
+          if (response.didCancel) {
+            resolve(null);
+          } else if (response.errorCode) {
+            console.log('ImagePicker Error: ', response.errorMessage);
+            resolve(null);
+          } else {
+            const asset = response.assets?.[0];
+            if (!asset?.uri) return resolve(null);
 
-  //     const file = res[0];
-  //     const newPath = `${RNFS.CachesDirectoryPath}/${file.name}`;
-
-  //     await RNFS.copyFile(file.uri, newPath);
-
-  //     const finalFile = {
-  //       ...file,
-  //       uri: "file://" + newPath,
-  //     };
-
-  //     return finalFile; // 👈 Return this file
-
-  //   } catch (err) {
-  //     if (!DocumentPicker.isCancel(err)) {
-  //       console.log("Error picking document:", err);
-  //     }
-  //     return null; // To avoid crash
-  //   }
-  // };
+            resolve({
+              uri: asset.uri,
+              name: asset.fileName,
+              type: asset.type,
+            });
+          }
+        }
+      );
+    });
+  };
 
 
   const [industryList, setIndustryList] = useState([]);
@@ -549,128 +593,77 @@ const ServiceNameScreen = () => {
     return patterns.some(pattern => pattern.test(trimmedUrl));
   };
 
-  const MAX_IMAGE_SIZE_BYTES = 20 * 1024 * 1024;
-  const MAX_VIDEO_SIZE_BYTES = 100 * 1024 * 1024;
   const [media, setMedia] = useState([]);
 
-  const getPhotoPermission = () => {
-    if (Platform.OS === 'ios') {
-      return PERMISSIONS.IOS.PHOTO_LIBRARY;
-    }
-    if (Platform.Version >= 33) {
-      return PERMISSIONS.ANDROID.READ_MEDIA_IMAGES;
-    }
 
-    return PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
-  };
-
-  // const selectFromGallery = async () => {
-  //   const PHOTO_PERMISSION = getPhotoPermission();
-
-  //   let permissionStatus = await check(PHOTO_PERMISSION);
-
-  //   if (permissionStatus === RESULTS.DENIED) {
-  //     permissionStatus = await request(PHOTO_PERMISSION);
-  //   }
-
-  //   if (permissionStatus === RESULTS.GRANTED) {
-  //     try {
-  //       // const res = await DocumentPicker.pick({
-  //       //   type: [DocumentPicker.types.images, DocumentPicker.types.video],
-  //       //   allowMultiSelection: true,
-  //       // });
-
-  //       if (res) {
-  //         const filteredFiles = [];
-
-  //         for (let item of res) {
-  //           const fileSize = item.size || 0;
-
-  //           // 🔥 Validate IMAGE size
-  //           if (item.type.includes("image")) {
-  //             if (fileSize > MAX_IMAGE_SIZE_BYTES) {
-  //               Toast.show({
-  //                 type: "error",
-  //                 text1: "Image too large!",
-  //                 text2: "Max allowed size is 5MB.",
-  //               });
-  //               continue;
-  //             }
-  //           }
-  //           if (item.type.includes("video")) {
-  //             if (fileSize > MAX_VIDEO_SIZE_BYTES) {
-  //               Toast.show({
-  //                 type: "error",
-  //                 text1: "Video too large!",
-  //                 text2: "Max allowed size is 100MB.",
-  //               });
-  //               continue;
-  //             }
-  //           }
-
-
-  //           let newItem = { ...item };
-  //           if (newItem.type.includes("video")) {
-  //             try {
-  //               // Ensure the 'uri' is correct for createThumbnail (e.g., file:// or content://)
-  //               const thumbnail = await createThumbnail({ url: newItem.uri });
-  //               newItem.thumbnail = thumbnail.path;
-  //             } catch (error) {
-  //               console.log("Thumbnail error:", error);
-  //             }
-  //           }
-
-  //           newItem = await normalizeMediaFile(newItem);
-
-  //           filteredFiles.push(newItem);
-  //         }
-
-  //         setMedia(filteredFiles);
-  //       }
-
-  //     } catch (err) {
-  //       // if (!DocumentPicker.isCancel(err)) {
-  //       //   console.log("Error picking media:", err);
-  //       //   Alert.alert("Error", "Could not access photo gallery. Please try again.");
-  //       // } else {
-  //       //   console.log("User cancelled document selection.");
-  //       // }
-  //     }
-  //   } else if (permissionStatus === RESULTS.BLOCKED || permissionStatus === RESULTS.BLOCKED_WITH_LIMIT) {
-  //     Alert.alert(
-  //       "Photo Access Required",
-  //       "To select photos and videos, please grant photo access in your device settings.",
-  //       [
-  //         { text: "Cancel", style: "cancel" },
-  //         { text: "Go to Settings", onPress: () => Linking.openSettings() }
-  //       ]
-  //     );
-  //   } else {
-  //     Alert.alert("Error", "Photo library access is unavailable on this device.");
-  //   }
-  // };
-
-  const normalizeMediaFile = async (item) => {
-    if (!item?.uri) return item;
-
-    // If already file:// skip
-    if (item.uri.startsWith("file://")) return item;
+  const selectFromGallery = useCallback(async () => {
+    const hasPermission = await requestGalleryPermissions();
+    if (!hasPermission) return;
 
     try {
-      const fileName = `${Date.now()}_${item.name || 'media'}`;
-      const newPath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+      setIsLoading(true);
 
-      await RNFS.copyFile(item.uri, newPath);
+      launchImageLibrary(
+        {
+          mediaType: 'mixed',        // ✅ images + videos
+          selectionLimit: 0,        // ✅ unlimited selection
+          quality: 0.8,
+          videoQuality: 'medium',
+        },
+        async (response) => {
+          if (response.didCancel) {
+            setIsLoading(false);
+            return;
+          }
 
-      return {
-        ...item,
-        uri: "file://" + newPath,
-      };
-    } catch (e) {
-      console.log("normalizeMediaFile error:", e);
-      return item;
+          if (response.errorCode) {
+            console.error('ImagePicker Error:', response.errorMessage);
+            setIsLoading(false);
+            return;
+          }
+
+          const assets = response.assets || [];
+
+          const mediaWithThumbnails = await Promise.all(
+            assets.map(async (asset) => {
+              const isVideo = asset.type?.startsWith('video');
+
+              let thumbnail = null;
+
+              if (isVideo && asset.uri) {
+                try {
+                  const result = await createThumbnail({
+                    url: asset.uri,
+                    timeStamp: 0,
+                    quality: 0.8,
+                  });
+
+                  thumbnail = result.path;
+                } catch (e) {
+                  console.log('Thumbnail error:', e);
+                }
+              }
+
+              return {
+                uri: asset.uri,
+                name: asset.fileName,
+                type: asset.type,
+                size: asset.fileSize,
+                thumbnail,
+              };
+            })
+          );
+
+          setMedia(prev => [...prev, ...mediaWithThumbnails]);
+          setIsLoading(false);
+        }
+      );
+    } catch (err) {
+      console.error('Picker error:', err);
+      setIsLoading(false);
     }
-  };
+  }, []);
+
 
   const removeMedia = (i) => {
     setMedia((prev) => prev.filter((_, index) => index !== i));
@@ -704,7 +697,7 @@ const ServiceNameScreen = () => {
 
     <View style={[styles.mainContainer, { backgroundColor }]}>
       <View style={styles.headerRow}>
-        <Text style={styles.headerTitle}>Shoot Locations</Text>
+        <Text style={styles.headerTitle}>Shooting Locations</Text>
 
         <TouchableOpacity>
           <Text style={styles.headerLink}>All Search</Text>
@@ -740,13 +733,13 @@ const ServiceNameScreen = () => {
         />
       </View>
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={styles.flexContainer}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 50}
       >
         <ScrollView contentContainerStyle={[styles.container, { backgroundColor }]} keyboardShouldPersistTaps="handled">
 
-          <Title style={[styles.header, { color }]}>Property Information</Title>
+          <Text style={[styles.header, { color }]}>Property Information</Text>
           <Text style={[styles.subtext, { color }]}>
             This information will be used to verify your identity and confirm your eligibility as a seller.
           </Text>
@@ -760,9 +753,9 @@ const ServiceNameScreen = () => {
             }}
             activeOutlineColor="#00A2E8"
             outlineColor={validationErrors.propertyName ? "red" : "gray"}
-            style={styles.textinputstyle}
+            style={[styles.textinputstyle, { color: theme.color, backgroundColor: theme.backgroundColorSecondary }]}
           />
-          <Text style={{ fontSize: 12, bottom: responsiveHeight(1), color: "black" }}>For Example: "XYZ Shooting House"</Text>
+          <Text style={styles.exampleText}>For Example: "XYZ Shooting House"</Text>
           <Text style={[styles.label, { color }]}>List the full address of your property? *</Text>
           <TextInput
             mode="outlined"
@@ -774,9 +767,9 @@ const ServiceNameScreen = () => {
             }}
             activeOutlineColor='#00A2E8'
             outlineColor={validationErrors.propertyAddress ? "red" : "gray"}
-            style={styles.textinputstyle}
+            style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
           />
-          <Text style={{ fontSize: 12, bottom: responsiveHeight(1), color: "black" }}>For Example: "Chennai, Tamil Nadu, India"</Text>
+          <Text style={styles.exampleText}>For Example: "Chennai, Tamil Nadu, India"</Text>
           <Text style={[styles.label, { color }]}>Google Map link *</Text>
           <TextInput
             mode="outlined"
@@ -795,10 +788,10 @@ const ServiceNameScreen = () => {
             multiline={true}
             activeOutlineColor="#00A2E8"
             outlineColor={validationErrors.map ? "red" : "gray"}
-            style={styles.textinputstyle}
+            style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
           />
           {validationErrors.map && (
-            <Text style={{ color: "red", fontSize: 12, marginTop: 5 }}>
+            <Text style={styles.maptext}>
               Please enter a valid Google Maps link (e.g., https://maps.app.goo.gl/abc123 or maps.google.com/...)
             </Text>
           )}
@@ -813,9 +806,10 @@ const ServiceNameScreen = () => {
             outlineColor={validationErrors.searchText ? "red" : "gray"}
             style={[
               styles.textinputstyle,
+              { backgroundColor: theme.backgroundColorSecondary }
             ]}
           />
-          <Text style={{ fontSize: 12, bottom: responsiveHeight(1), color: "black" }}>For Example: "Kollywood"</Text>
+          <Text style={styles.exampleText} >For Example: "Kollywood"</Text>
           {filteredList.length > 0 && (
             <FlatList
               data={filteredList}
@@ -834,7 +828,7 @@ const ServiceNameScreen = () => {
           <Text style={[styles.section, { color }]}>Identity Proof</Text>
 
           <Text style={[styles.label, { color }]}>Proof of Identity *</Text>
-          <View style={[styles.input, validationErrors.proofOfIdentity && { borderColor: 'red', borderWidth: 1 }]}>
+          <View style={[styles.input, { borderColor }, { backgroundColor: theme.backgroundColorSecondary }, validationErrors.proofOfIdentity && styles.redBorder]}>
             <RNPickerSelect
               style={pickerSelectStyles}
               onValueChange={setProofOfIdentity}
@@ -848,7 +842,7 @@ const ServiceNameScreen = () => {
             <View
               style={[
                 styles.uploadContainer,
-                validationErrors.frontDoc && { borderColor: 'red' },
+                validationErrors.frontDoc && styles.redBoder,
               ]}
             >
               {frontDoc ? (
@@ -896,7 +890,7 @@ const ServiceNameScreen = () => {
             <View
               style={[
                 styles.uploadContainer,
-                validationErrors.backDoc && { borderColor: 'red' },
+                validationErrors.backDoc && styles.redBoder,
               ]}
             >
               {backDoc ? (
@@ -955,16 +949,18 @@ const ServiceNameScreen = () => {
             }}
             activeOutlineColor="#00A2E8"
             outlineColor={validationErrors.firstName ? "red" : "gray"}
-            style={styles.textinputstyle}
+            style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
           />
 
           <Text style={[styles.label, { color }]}>Citizen *</Text>
           <View style={[
             styles.input,
-            validationErrors.citizenship && { borderColor: 'red', borderWidth: 1 },
+            { borderColor },
+            { backgroundColor: theme.backgroundColorSecondary },
+            validationErrors.citizenship && styles.redBoder,
           ]}>
             <RNPickerSelect
-              style={pickerSelectStyles}
+              style={[pickerSelectStyles, { borderColor }]}
               onValueChange={setCitizenship}
               items={countryAdjectives}
               value={citizenship}
@@ -982,34 +978,19 @@ const ServiceNameScreen = () => {
             value={number}
             activeOutlineColor="#00A2E8"
             outlineColor={validationErrors.number ? "red" : "gray"}
-            style={styles.textinputstyle}
+            style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
           />
           <Text style={[styles.label, { color }]}>Date of Birth *</Text>
 
           <Pressable
             onPress={() => setShowDatePicker(true)}
-            style={[
-              {
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                paddingHorizontal: 16,
-                marginTop: 8,
-                marginBottom: 10,
-                width: responsiveWidth(80),
-                borderRadius: 3,
-                height: responsiveHeight(6),
-                backgroundColor: '#eee',
-                borderWidth: 1,
-                borderColor: validationErrors.dob ? 'red' : '#999',
-              },
-            ]}
+            style={[styles.calendar, validationErrors.dob && styles.errorCalender, { backgroundColor: theme.backgroundColorSecondary }]}
           >
-            <Text style={{ fontSize: 16, color: "black" }}>
+            <Text style={styles.dobText}>
               {dob ? dob.toLocaleDateString() : "Select Date"}
             </Text>
 
-            <Image source={Images.BookingNew} style={{ width: 22, height: 22, resizeMode: "contain" }} />
+            <Image source={Images.BookingNew} style={styles.bookingImg} />
 
           </Pressable>
 
@@ -1023,18 +1004,16 @@ const ServiceNameScreen = () => {
               maximumDate={new Date()}
             />
           )}
-          <Text style={{ fontSize: 12, bottom: responsiveHeight(1), color: "black" }}>For Example: "MM/DD/YYYY"</Text>
+          <Text style={styles.exampleText} >For Example: "MM/DD/YYYY"</Text>
 
 
 
-          <Text style={[styles.label1, validationErrors.media && { color: "red" }]}>Photo & Video References</Text>
+          <Text style={[styles.label1, validationErrors.media && styles.redText]}>Photo & Video References</Text>
           <Text type="info" style={[styles.subtext, { color }]}>
             High-quality photo and videos help showcase the property's best feature. Capture clear day and night views,indoor and ooutdoor shots, and  use degree tours or drone footage for a better experience
           </Text>
 
-          <TouchableOpacity style={styles.uploadBox} 
-          // onPress={selectFromGallery}
-          >
+          <TouchableOpacity style={styles.uploadBox} onPress={selectFromGallery}>
             <Text style={styles.uploadTextBtn}>Select Photos/Videos from Albums</Text>
           </TouchableOpacity>
 
@@ -1055,22 +1034,20 @@ const ServiceNameScreen = () => {
             ))}
 
             {media.length > 0 && media.length < 5 && (
-              <TouchableOpacity style={styles.addMoreBox} 
-              // onPress={selectFromGallery}
-              >
-                <Image source={Images.gallary_new_icon} style={{ width: 40, height: 40 }} />
+              <TouchableOpacity style={styles.addMoreBox} onPress={selectFromGallery}>
+                <Image source={Images.gallary_new_icon} style={styles.galleryImg} />
               </TouchableOpacity>
             )}
 
           </View>
           {validationErrors.media && (
-            <Text style={{ color: "red", marginTop: 5 }}>
+            <Text style={styles.redText}>
               At least 5 images and 2 videos are required.
             </Text>
           )}
 
           {showInfoBox && (
-            <View style={styles.infoBox}>
+            <View style={[styles.infoBox, { backgroundColor }]}>
               <MaterialIcons
                 name="lightbulb-outline"
                 size={22}
@@ -1088,7 +1065,7 @@ const ServiceNameScreen = () => {
                 style={styles.infoClose}
                 onPress={() => setShowInfoBox(false)}
               >
-                <MaterialIcons name="close" size={20} color="#666" />
+                <MaterialIcons name="close" size={20} color={color} />
               </TouchableOpacity>
             </View>
           )}
@@ -1096,7 +1073,7 @@ const ServiceNameScreen = () => {
 
           <View style={styles.textAreaWrapper}>
             <TextInput
-              style={styles.textArea}
+              style={[styles.textArea, { backgroundColor: theme.backgroundColorSecondary }]}
               mode="outlined"
               label="Describe about the property"
               multiline
@@ -1155,7 +1132,41 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#555",
+  },
+  dobText: {
+    fontSize: 16
+  },
+  calendar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    marginTop: 8,
+    borderColor: '#999',
+    marginBottom: 10,
+    width: '100%',
+    borderRadius: 3,
+    height: responsiveHeight(6),
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+  },
+
+  bookingImg: {
+    width: 22, height: 22, resizeMode: "contain"
+  },
+  errorCalender: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    marginTop: 8,
+    borderColor: 'red',
+    marginBottom: 10,
+    width: '100%',
+    borderRadius: 3,
+    height: responsiveHeight(6),
+    backgroundColor: 'transparent',
+    borderWidth: 1,
   },
   headerLink: {
     fontSize: 13,
@@ -1165,6 +1176,9 @@ const styles = StyleSheet.create({
   },
   stepperWrapper: {
     paddingVertical: 10,
+  },
+  flexContainer: {
+    flex: 1
   },
 
   stepperContent: {
@@ -1186,32 +1200,26 @@ const styles = StyleSheet.create({
   label: {
     marginTop: 12,
     fontWeight: 'bold',
-    color: 'black',
-
+  },
+  exampleText: {
+    fontSize: 12, bottom: responsiveHeight(1)
   },
   label1: {
     marginTop: 12,
     fontWeight: 'bold',
-    color: 'black',
     fontSize: 16,
-  },
-  nameRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 8,
-    marginBottom: 12,
-  },
-  nameInput: {
-    flex: 1,
-    backgroundColor: 'lightgray',
   },
   input: {
     marginTop: 8,
     marginBottom: 12,
     borderWidth: 0.5,
-    width: responsiveWidth(80),
+    width: '100%',
     borderRadius: 3,
-    backgroundColor: '#eee',
+    backgroundColor: 'transparent'
+  },
+  redBorder: {
+    borderColor: 'red',
+    borderWidth: 1
   },
   section: {
     marginTop: 20,
@@ -1271,44 +1279,19 @@ const styles = StyleSheet.create({
     color: '#999',
     textAlign: 'center',
     marginTop: 4,
-    width:"95%",
+    width: "95%",
   },
   currentLabel: {
     color: '#00A2E8',
     fontWeight: 'bold',
   },
-  box: {
-    height: 55,
-    width: '87%',
-    margin: 2,
-    borderWidth: 1,
-    borderColor: '#999',
-    borderRadius: 2,
-    backgroundColor: 'lightgray',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 15,
-  },
-  text: {
-    color: '#333',
-    fontSize: 16,
-    flex: 1,
-  },
-  icon: {
-    width: 43,
-    height: 43,
-    marginLeft: 4,
-  },
 
   suggestionItem: {
     padding: 10,
     borderBottomWidth: 1,
-    borderColor: '#eee',
   },
   suggestionText: {
     fontSize: 16,
-    color: '#333',
   },
   row: {
     flexDirection: "row",
@@ -1329,6 +1312,11 @@ const styles = StyleSheet.create({
     padding: 10,
     position: "relative",
     backgroundColor: "white",  // optional: makes preview look clean
+  },
+
+  redBoder: {
+    borderColor: 'red',
+    borderWidth: 1
   },
 
   // vertical layout (centered)
@@ -1366,11 +1354,6 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
 
-  uploadText: {
-    fontWeight: "bold",
-    fontSize: 12,
-  },
-
   labelText: {
     fontSize: 11,
     fontWeight: "600",
@@ -1379,7 +1362,6 @@ const styles = StyleSheet.create({
     color: "black"
   },
 
-  // when image selected, show full cover
   selectedImage: {
     width: "100%",
     height: "100%",
@@ -1475,10 +1457,17 @@ const styles = StyleSheet.create({
     alignSelf: "center"
   },
 
+  galleryImg: {
+    width: 40, height: 40
+  },
+
+  redText: {
+    color: "red", marginTop: 5
+  },
+
   infoBox: {
     flexDirection: "row",
     alignItems: "flex-start",
-    backgroundColor: "#fff",
     padding: 12,
     borderRadius: 12,
     marginVertical: 10,
@@ -1495,7 +1484,6 @@ const styles = StyleSheet.create({
   infoText: {
     flex: 1,
     fontSize: 14,
-    color: "#333",
     lineHeight: 20,
   },
   infoClose: {
@@ -1512,22 +1500,22 @@ const styles = StyleSheet.create({
     minHeight: 120,
     maxHeight: 250,
     fontSize: 14,
-    color: "#000",
     paddingRight: 10,
-    backgroundColor: "#eee"
+    backgroundColor: 'transparent'
   },
   wordLimit: {
     position: "absolute",
     bottom: 14,
     right: 14,
     fontSize: 12,
-    color: "black",
   },
   textinputstyle: {
     marginTop: 8,
     marginBottom: 12,
-    width: responsiveWidth(80),
-    backgroundColor: '#eee'
+    width: '100%',
+  },
+  maptext: {
+    color: "red", fontSize: 12, marginTop: 5
   }
 
 });
@@ -1536,14 +1524,12 @@ const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
     padding: 10,
-    color: "black",
+    width: '100%'
   },
   inputAndroid: {
     fontSize: 16,
     padding: 10,
-    color: "black",
+    width: '100%'
   },
-  placeholder: {
-    color: "red",
-  },
+
 };

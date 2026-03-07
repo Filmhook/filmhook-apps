@@ -63,7 +63,7 @@ const LanguageSelector = () => {
         {t('account_and_app_language').split('_').join(' ').toUpperCase()}
       </Text>
       <TextInput
-        style={styles.searchInput}
+        style={[styles.searchInput]}
         placeholder={t('search_languages').split('_').join(' ').toUpperCase()}
         value={searchQuery}
         onChangeText={setSearchQuery}
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 10,
     marginBottom: 16,
-    color: 'black',
+    // color: 'black',
   },
   sectionHeader: {
     fontSize: 16,

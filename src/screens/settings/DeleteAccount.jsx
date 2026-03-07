@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   Modal,
   Alert,
@@ -9,12 +9,14 @@ import { getUserId } from '../../../src/utils/utils';
 import { useNavigation } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const DeleteAccountScreen = () => {
   const [password, setPassword] = useState('');
   const [confirmModalVisible, setConfirmModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigation = useNavigation();
+  const { color } = useContext(ThemeContext)
 
   const handleDeletePress = () => {
     if (!password.trim()) {
@@ -68,7 +70,7 @@ const DeleteAccountScreen = () => {
         </Text>
 
         <TextInput
-          style={styles.input}
+          style={[styles.input, { color }]}
           placeholder="Enter your password"
           placeholderTextColor="#999"
           secureTextEntry
@@ -150,8 +152,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     fontSize: 16,
     marginBottom: 20,
-    backgroundColor: '#f9f9f9',
-    color: '#000',
   },
   deleteButton: {
     height: 50,
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     width: '85%',
-    backgroundColor: '#fff',
+    // backgroundColor: '#fff',
     borderRadius: 12,
     padding: 20,
     elevation: 5,
@@ -184,12 +184,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#000',
+    // color: '#000',
     marginBottom: 10,
   },
   modalMessage: {
     fontSize: 14,
-    color: '#666',
+    // color: '#666',
     lineHeight: 20,
     marginBottom: 20,
   },

@@ -15,12 +15,13 @@ const globals = StyleSheet.create({
 
     m_0: { margin: 0 },
 
-    mb_8: { marginBottom: 8 },
+    mb_8: { marginBottom: 8, marginTop: 5 },
 
     mv_12: { marginVertical: 12 },
+    mv_8: { marginVertical: 8 },
 
     p_0: { padding: 0 },
-    p_10: { padding: 10 },
+    p_12: { padding: 12 },
     pb_20: { paddingBottom: 20 },
 
     fdColumn: {
@@ -31,6 +32,12 @@ const globals = StyleSheet.create({
     },
     align_center: { alignItems: 'center' },
     align_flex_start: { alignItems: "flex-start" },
+    align_flex_end: { alignItems: "flex-end" },
+    align_self_end: { alignSelf: 'flex-end' },
+    justify_between: { justifyContent: 'space-between' },
+
+    gap_10: { gap: 10 },
+    
     textBlack: {
         color: "black"
     },

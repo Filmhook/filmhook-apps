@@ -1,24 +1,22 @@
-import { useCallback, useEffect, useState } from 'react';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   FlatList,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  TextInput,
   Image,
-  ActivityIndicator,
-  ToastAndroid,
+  StyleSheet,
+  ToastAndroid
 } from 'react-native';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { AuditionServices } from '../../../src/hooks/services';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import Counter from './Counter';
-import { getUserId, emitCartCountUpdate } from '../../../src/utils/utils';
-import { DeviceEventEmitter } from 'react-native';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { emitCartCountUpdate, getUserId } from '../../../src/utils/utils';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
+import globals from '../../styles/globalStyles';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import Counter from './Counter';
 
 const ViewCart = () => {
   const [selectedItems, setSelectedItems] = useState([]);
@@ -30,6 +28,7 @@ const ViewCart = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const { companyId, companyName } = route.params || {};
+  const theme = useContext(ThemeContext);
 
   // --- API Actions ---
   const deleteAll = useCallback(async () => {
@@ -48,7 +47,7 @@ const ViewCart = () => {
             try {
               const userId = await getUserId();
               const response = await AuditionServices.deleteAllItems(userId, companyId);
-              if (response.data.status == 1) {
+              if (response.data.status === 1) {
                 setCartItems([]);
                 setCounters({});
                 setSelectedItems([]);
@@ -84,7 +83,7 @@ const ViewCart = () => {
             const userId = await getUserId();
             const csvIds = selectedItems.join(',');
             const response = await AuditionServices.deleteCartItems(userId, companyId, csvIds);
-            if (response.data.status == 1) {
+            if (response.data.status === 1) {
               setCartItems(prev =>
                 prev.filter(item => !selectedItems.includes(item.subProfessionId)),
               );
@@ -141,11 +140,6 @@ const ViewCart = () => {
   };
 
   useEffect(() => {
-    const totalCount = getTotalItemCount();
-    emitCartCountUpdate(totalCount);
-  }, [counters, selectedItems]);
-
-  useEffect(() => {
     setSelectedItems(prev => prev.filter(itemId => counters[itemId] > 0));
   }, [counters]);
 
@@ -174,9 +168,7 @@ const ViewCart = () => {
     );
   };
 
-  // ✅ NEW: Select All / Deselect All Logic
   const handleSelectAll = () => {
-    // Get all items with count > 0
     const selectableItems = filteredCartItems.filter(
       item => (counters[item.subProfessionId] || 0) > 0,
     );
@@ -192,9 +184,17 @@ const ViewCart = () => {
     return selectedItems.filter(id => counters[id] > 0).length;
   };
 
-  const getTotalItemCount = () => {
-    return selectedItems.reduce((total, id) => total + (counters[id] || 0), 0);
-  };
+  const getTotalItemCount = useCallback(() => {
+    return selectedItems.reduce(
+      (total, id) => total + (counters[id] || 0),
+      0
+    );
+  }, [selectedItems, counters]);
+
+  useEffect(() => {
+    const totalCount = getTotalItemCount();
+    emitCartCountUpdate(totalCount);
+  }, [getTotalItemCount]);
 
   // --- Save/Continue actions ---
   const saveSelectedRoles = async () => {
@@ -292,14 +292,14 @@ const ViewCart = () => {
   // --- UI Early return ---
   if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <View style={styles.loaderContainer}>
         <ActivityIndicator size="large" color="#00a2e8" />
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={globals.flex_1}>
       <FlatList
         data={filteredCartItems}
         ListHeaderComponent={
@@ -308,7 +308,7 @@ const ViewCart = () => {
               <View style={styles.row}>
                 <Text style={styles.headerText}>View Cart</Text>
               </View>
-              <View style={{ width: '45%' }}>
+              <View style={styles.w45}>
                 <TextInput
                   style={styles.search}
                   placeholder="Search cart"
@@ -332,7 +332,6 @@ const ViewCart = () => {
                   </TouchableOpacity>
                 )}
 
-                {/* Delete Button: Delete All or Delete Selected */}
                 {selectedItems.length > 0 && (
                   <TouchableOpacity onPress={areAllSelected ? deleteAll : deleteSelectedItems}>
                     <FontAwesome name="trash-o" size={30} color="red" />
@@ -356,22 +355,20 @@ const ViewCart = () => {
             <View
               style={[
                 styles.row,
+                styles.style2,
                 {
-                  justifyContent: 'flex-start',
-                  gap: 0,
-                  paddingHorizontal: 16,
                   opacity: isCounterZero ? 0.5 : 1,
-                },
+                }
               ]}
             >
               <TouchableOpacity
-                style={{ width: '10%' }}
+                style={styles.w10}
                 onPress={() => handleSelectThis(item.subProfessionId)}
                 disabled={isCounterZero}
               >
                 {isSelected ? (
                   <View style={styles.emptyCircle}>
-                    <IonIcons name="checkmark-circle" size={24} color="#000" />
+                    <Ionicons name="checkmark-circle" size={24} color={theme.color} />
                   </View>
                 ) : (
                   <View style={[styles.emptyCircle, isCounterZero && styles.disabledCircle]} />
@@ -381,7 +378,8 @@ const ViewCart = () => {
                 style={[
                   styles.card,
                   isCounterZero && styles.disabledCard,
-                  currentCount > 1 && styles.highlightedCard,
+                  currentCount > 0 && styles.highlightedCard,
+                  { backgroundColor: theme.backgroundColorSecondary }
                 ]}
               >
                 <View style={styles.iconContainer}>
@@ -391,17 +389,15 @@ const ViewCart = () => {
                         ? { uri: item.iconFilePath }
                         : Images.directorImage
                     }
-                    style={{ width: 30, height: 30 }}
+                    style={styles.image}
                   />
                   <Text style={styles.iconLabel}>{item.shortCharacters}</Text>
                 </View>
                 <Text
-                  style={{
-                    fontSize: 14,
-                    color: isCounterZero ? '#999' : 'black',
-                    width: '60%',
-                    fontWeight: currentCount > 1 ? 'bold' : 'normal',
-                  }}
+                  style={[styles.subProfessionContainer, {
+                    color: isCounterZero ? '#999' : theme.color,
+                    fontWeight: currentCount > 0 ? 'bold' : 'normal',
+                  }]}
                 >
                   {item.subProfessionName}
                 </Text>
@@ -416,7 +412,7 @@ const ViewCart = () => {
         keyExtractor={item => item.subProfessionId.toString()}
       />
 
-      <View style={{ paddingHorizontal: 16, paddingVertical: 8, flexDirection: 'row', gap: 5 }}>
+      <View style={styles.cartActionButtons}>
         <TouchableOpacity
           style={[styles.continueBtn, getValidSelectedCount() === 0 && styles.disabledBtn]}
           onPress={handleUpdateCart}
@@ -441,8 +437,17 @@ const ViewCart = () => {
 };
 
 const styles = StyleSheet.create({
+  image: { width: 30, height: 30 },
+  w10: { width: '10%' },
+  w45: { width: '45%' },
+  style2: {
+    justifyContent: 'flex-start',
+    gap: 0,
+    paddingHorizontal: 16,
+  },
+  loaderContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  cartActionButtons: { paddingHorizontal: 16, paddingVertical: 8, flexDirection: 'row', gap: 5 },
   header: {
-    backgroundColor: '#757575',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -452,25 +457,15 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   headerText: {
-    color: 'white',
     fontSize: 18,
     fontWeight: 'bold',
   },
-  iconBg: {
-    backgroundColor: '#eaebfc',
-    width: 40,
-    height: 40,
-    borderRadius: 99,
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
-  },
+
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
-  // ✅ NEW: Action row for Select/Deselect All and Delete
   actionRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -514,38 +509,23 @@ const styles = StyleSheet.create({
     width: '50%',
   },
   btnText: {
-    color: '#fff',
     fontWeight: 'bold',
     fontSize: 17,
   },
   search: {
-    backgroundColor: 'white',
     borderWidth: 2,
     borderColor: 'lightgray',
     height: 40,
-    color: 'black',
     paddingHorizontal: 10,
     borderRadius: 5,
-  },
-  badge2: {
-    position: 'absolute',
-    top: -5,
-    right: -5,
-    fontSize: 16,
-    backgroundColor: 'white',
-    paddingHorizontal: 5,
-    color: '#00a2e8',
-    fontWeight: 'bold',
-    borderRadius: 99,
+    backgroundColor: "white"
   },
   iconContainer: {
     position: 'relative',
     width: '10%',
-    backgroundColor: '#eaebfc',
   },
   iconLabel: {
     backgroundColor: '#424242',
-    color: '#fff',
     borderRadius: 4,
     position: 'absolute',
     bottom: -10,
@@ -554,15 +534,15 @@ const styles = StyleSheet.create({
   },
   disabledCircle: {
     borderColor: '#ccc',
-    backgroundColor: '#f5f5f5',
+
   },
   disabledCard: {
     borderColor: '#ccc',
-    backgroundColor: '#f9f9f9',
+
   },
   highlightedCard: {
     borderColor: '#00a2e8',
-    backgroundColor: '#f0f8ff',
+
     borderWidth: 3,
   },
   disabledBtn: {
@@ -579,7 +559,6 @@ const styles = StyleSheet.create({
   },
   emptyCartText: {
     fontSize: 18,
-    color: '#666',
     fontStyle: 'italic',
   },
 });

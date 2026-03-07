@@ -31,7 +31,7 @@ import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
 import PublicAPI from '../../api/publicAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import loginCallInvitation from '../callInvitation/loginCallInvitation';
+// import loginCallInvitation from '../callInvitation/loginCallInvitation';
 import { Images } from './../../constants/assetsImports';
 export default function IndustryUpdateDocs() {
   const route = useRoute();
@@ -424,12 +424,12 @@ export default function IndustryUpdateDocs() {
       await AsyncStorage.setItem('FhCode', FhCode);
       await AsyncStorage.setItem('usertype', userType);
       console.log('Login -', response.data.id.toString(), response.data.username);
-      await loginCallInvitation(
-        response.data.id.toString(),
-        response.data.username,
-        navigation,
-        response.data.profilePic,
-      );
+      // await loginCallInvitation(
+      //   response.data.id.toString(),
+      //   response.data.username,
+      //   navigation,
+      //   response.data.profilePic,
+      // );
       const review = response.data.review;
       await AsyncStorage.setItem('review', review.toString());
 

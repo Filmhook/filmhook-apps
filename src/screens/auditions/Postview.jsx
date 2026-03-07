@@ -1,29 +1,28 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useRoute } from '@react-navigation/native';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   FlatList,
+  Image,
   ImageBackground,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
-  Image,
 } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useNavigation, useRoute } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import FastImage from '@d11/react-native-fast-image';
 import { Images } from '../../constants/assetsImports';
 
 export default function Postview() {
   const [userData, setUserData] = useState([]);
-  const navigation = useNavigation();
   const route = useRoute();
   const { selectedJobId, address } = route.params;
 
