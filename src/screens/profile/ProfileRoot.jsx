@@ -1361,7 +1361,7 @@ export default function ProfileRoot() {
                     <View style={styles.rowContainer}>
                       <Text style={styles.label}>End Date:</Text>
                       <Image
-                        source={Images.BookingNew}
+                        source={Images.BookingCal}
                         style={styles.calendarIcon}
                       />
                       <Text style={styles.dateText}>

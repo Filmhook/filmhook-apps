@@ -1,10 +1,9 @@
 import notifee, { EventType } from '@notifee/react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, AppState, PermissionsAndroid, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, AppState, StyleSheet, Text, TextInput } from 'react-native';
 // import AsyncStorage from '@react-native-async-storage/async-storage';
 // import { useNavigationContainerRef } from '@react-navigation/native';
-import { useCallback, useEffect, useRef } from 'react';
-import { NativeModules, StyleSheet, Text, TextInput } from 'react-native';
+import { NativeModules } from 'react-native';
 import GetLocation from 'react-native-get-location';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -14,10 +13,31 @@ import NetworkBanner from './src/legacy/Screens/NetworkBanner';
 import Appnavigator from './src/navigation/appnavigator';
 import { store } from './src/state/redux/store';
 import ThemeProvider from './src/theme/ThemeProvider';
+import {
+  cancelCallNotification
+} from './src/utils/callNotification';
+
+// import { app, db, auth } from './FirebaseConfig';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getApp } from '@react-native-firebase/app';
+import {
+  getMessaging,
+  onMessage
+} from '@react-native-firebase/messaging';
+import { createNavigationContainerRef } from '@react-navigation/native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import CallWaitingBanner from './src/agora/CallWaitingBanner';
+import IncomingCallModal from "./src/agora/IncomingCallModal";
+import SocketService from "./src/agora/SocketService";
+import { CALL_STATUS } from './src/call/CallState';
+import { CallProvider, useCall } from './src/context/CallContext';
 import { getUserId } from './src/utils/utils';
 // import { app, db, auth } from './FirebaseConfig';
 
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+export const navigationRef = createNavigationContainerRef();
+
+const app = getApp();
+const messagingInstance = getMessaging(app);
 export default function App() {
   if (Text.defaultProps == null) Text.defaultProps = {};
   Text.defaultProps.allowFontScaling = false;

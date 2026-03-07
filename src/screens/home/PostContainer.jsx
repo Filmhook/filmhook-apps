@@ -1594,21 +1594,23 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 8,
     borderColor: "black",
+    backgroundColor: "black",
     borderWidth: 1
   },
   ratingText: {
     fontSize: 12,
     fontWeight: '800',
+    color: "white",
   },
   starIcon: {
     width: 12,
     height: 12,
+    backgroundColor: "transparent",
   },
   userNameText: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600',
-
-    letterSpacing: 0.5,
+    letterSpacing: 0.1,
     textAlign: "left",
   },
 
