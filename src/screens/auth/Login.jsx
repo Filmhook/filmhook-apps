@@ -7,9 +7,9 @@ import {
   Alert,
   Image,
   StyleSheet,
+  TextInput,
   ToastAndroid
 } from 'react-native';
-import { TextInput } from 'react-native-paper';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -18,7 +18,6 @@ import {
 import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
 import FilmHookanimation from './../../components/FilmHookanimation';
 
 export default function Login() {
@@ -119,12 +118,6 @@ export default function Login() {
       await AsyncStorage.setItem('livingPlace', livingPlace);
       const userType = response.data.userType;
       await AsyncStorage.setItem('userType', userType);
-      await loginCallInvitation(
-        response.data.id.toString(),
-        response.data.username,
-        navigation,
-        response.data.profilePic,
-      );
       const review = response.data.review;
       await AsyncStorage.setItem('review', review.toFixed(1));
       setIsLoading(false);
@@ -186,15 +179,12 @@ export default function Login() {
         <View style={styles.inputGroup}>
           <TextInput
             ref={emailRef}
-            mode="outlined"
-            label="Email Address"
+            placeholder="Email Address"
             value={email}
             onChangeText={handleEmailChange}
             keyboardType="email-address"
             autoCapitalize="none"
             style={[styles.input, emailError && styles.errorInput]}
-            outlineStyle={styles.inputOutline}
-            activeOutlineColor="#00A2E8"
           />
         </View>
         {emailError && <Text style={styles.errorText}>{emailError}</Text>}
@@ -202,14 +192,11 @@ export default function Login() {
         <View style={styles.inputGroup}>
           <View style={styles.passwordBox}>
             <TextInput
-              mode="outlined"
-              label="Password"
               value={password}
               onChangeText={handlePasswordChange}
               secureTextEntry={!showPassword}
+              placeholder="Password"
               style={[styles.input, passwordError && styles.errorInput]}
-              outlineStyle={styles.inputOutline}
-              activeOutlineColor="#00A2E8"
             />
             <TouchableOpacity onPress={toggleShowPassword} style={styles.eyeIcon}>
               <Image
@@ -280,6 +267,7 @@ const styles = StyleSheet.create({
   passwordBox: {
     position: 'relative',
     width: '100%',
+    borderRadius:10
   },
 
   input: {

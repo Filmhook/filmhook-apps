@@ -19,7 +19,6 @@ import {
 import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-import loginCallInvitation from '../../legacy/callInvitation/loginCallInvitation';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 export default function ProfilePicture({ route }) {
@@ -165,12 +164,6 @@ export default function ProfilePicture({ route }) {
       await AsyncStorage.setItem('FhCode', FhCode);
       await AsyncStorage.setItem('usertype', userType);
       console.log('Login -', response.data.id.toString(), response.data.username);
-      await loginCallInvitation(
-        response.data.id.toString(),
-        response.data.username,
-        navigation,
-        response.data.profilePic,
-      );
       const review = response.data.review;
       await AsyncStorage.setItem('review', review.toString());
 

@@ -1,14 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import FontAwesome from '@react-native-vector-icons/fontawesome';
+import Feather from '@react-native-vector-icons/feather';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useEffect, useState } from 'react';
-import { BackHandler, Dimensions, Image, StyleSheet } from 'react-native';
+import { BackHandler, Dimensions, Image, PermissionsAndroid, Platform, StyleSheet } from 'react-native';
 import { launchCamera } from 'react-native-image-picker';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-import Feather from '@react-native-vector-icons/feather';
 const { width, height } = Dimensions.get('window');
 
 const VideoVerificationScreen = ({ route, navigation }) => {
@@ -52,7 +51,34 @@ const VideoVerificationScreen = ({ route, navigation }) => {
     const toggleCamera = () => {
         setPosition(prev => (prev === 'back' ? 'front' : 'back'));
     };
+    const requestCameraPermission = async () => {
+        if (Platform.OS === 'android') {
+            try {
+                const granted = await PermissionsAndroid.request(
+                    PermissionsAndroid.PERMISSIONS.CAMERA,
+                    {
+                        title: 'Camera Permission',
+                        message: 'FilmHook needs access to your camera for video verification',
+                        buttonPositive: 'OK',
+                    }
+                );
+
+                return granted === PermissionsAndroid.RESULTS.GRANTED;
+            } catch (err) {
+                console.warn(err);
+                return false;
+            }
+        }
+        return true;
+    };
     const startRecording = async () => {
+
+        const hasPermission = await requestCameraPermission();
+        if (!hasPermission) {
+            console.log("Camera permission denied");
+            return;
+        }
+
         const result = await launchCamera({
             mediaType: 'video',
             cameraType: position,

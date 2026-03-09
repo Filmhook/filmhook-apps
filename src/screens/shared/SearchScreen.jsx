@@ -447,7 +447,6 @@ const styles = StyleSheet.create({
   },
   adminReview: {
     fontSize: 11,
-    color: 'white',
     textAlign: 'center',
     paddingHorizontal: 6,
     maxWidth: 100,

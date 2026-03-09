@@ -273,36 +273,51 @@ const Map = () => {
       setLocationName('Unknown Location');
     }
   }, []);
-
+  const isFetchingLocation = useRef(false);
   const getLocation = useCallback(() => {
+    if (isFetchingLocation.current) return;
+
+    isFetchingLocation.current = true;
+
     return new Promise((resolve, reject) => {
-      GetLocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 60000 })
+      GetLocation.getCurrentPosition({
+        enableHighAccuracy: true,
+        timeout: 20000
+      })
         .then(location => {
           setCurrentLocation(location);
           setIsReady(true);
           fetchAddress(location.latitude, location.longitude);
           resolve(location);
         })
-        .catch(reject);
+        .catch(error => {
+          console.log('Location error:', error);
+          reject(error);
+        })
+        .finally(() => {
+          isFetchingLocation.current = false;
+        });
     });
   }, [fetchAddress]);
 
   const requestLocationPermission = useCallback(async () => {
     try {
-      const permission = Platform.OS === 'ios'
-        ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
-        : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+      const permission =
+        Platform.OS === 'ios'
+          ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
+          : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+
       const result = await request(permission);
+
       if (result === RESULTS.GRANTED) {
-        await getLocation().catch(err => console.log('❌ getLocation error:', err));
+        await getLocation();
       } else {
-        console.log('❌ Location permission denied:', result);
+        console.log('Location permission denied:', result);
       }
     } catch (err) {
       console.log('Error requesting location permission', err);
     }
   }, [getLocation]);
-
   const saveLocation = async (customVisibility = null) => {
     try {
       const userId = await getUserId();
@@ -1340,4 +1355,3 @@ const styles = StyleSheet.create({
     backgroundColor: '#00A2E8',
   },
 });
-

@@ -221,7 +221,6 @@ export const ProfileServices = {
     console.log(" login ", userId)
     try {
       const response = await privateAPI.post('/user/getProfilePic', { userId });
-      console.log("jhhjjbjjbj", response.data)
       return response.data;
     } catch (error) {
       throw new Error(error.response?.data?.message || 'Failed to get profile picture');
@@ -1376,3 +1375,115 @@ export const AuthenticationServices = {
     }
   }
 };
+
+// ==================
+// PROMOTE SERVICES
+// ==================
+
+export const PromoteServices = {
+
+  getRecentPromote: async () => {
+    try {
+      const response = await privateAPI.get(`/api/promote/recent`);
+      return response.data.data || [];
+    } catch (error) {
+      console.error('Error fetching promote post:', error);
+      throw new Error('Failed to promote posts');
+    }
+  },
+
+  getObjectiveTypes: async () => {
+    try {
+      const response = await privateAPI.get('/api/promote/getObjectiveTypes');
+      return response?.data ?? [];
+    } catch (error) {
+      console.error('Error fetching promote objective types:', error);
+      throw new Error(
+        error?.response?.data?.message || 'Failed to promote objective types'
+      );
+    }
+  },
+
+  getValueByObject: async (categoryId) => {
+    try {
+      const response = await privateAPI.get(`/api/promote/category/${categoryId}`);
+      return response?.data ?? [];
+    } catch (error) {
+      throw new Error(
+        error?.response?.data?.message ||
+        `API failed: ${error.response?.status} ${error.message}`
+      );
+    }
+  },
+
+  getFinalObjectValue: async (pageId) => {
+    try {
+      const response = await privateAPI.get(
+        `/api/promote/page/${pageId}/details`
+      );
+      return response?.data ?? [];
+
+    } catch (error) {
+
+      throw new Error(
+        error?.response?.data?.message ||
+        'Failed to fetch page details'
+      );
+    }
+  },
+
+
+  uploadWithFetch: async (formData, userId) => {
+    try {
+      const response = await privateAPI.post(`/api/promote/save?userId=${userId}`, {
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Fetch error:', error);
+      throw error;
+    }
+  },
+
+  savePromote: async (formData, userId) => {
+    try {
+      // 🔍 Debug form-data
+      for (let pair of formData.entries()) {
+        console.log(`🧾 ${pair[0]}:`, pair[1]);
+      }
+
+      const response = await privateAPI.post(
+        `/api/promote/save?userId=${userId}`,
+        formData
+      );
+
+      return response.data;
+
+    } catch (error) {
+      console.error(
+        '❌ Error saving promote:',
+        error?.response?.data || error.message
+      );
+      throw error;
+    }
+  },
+
+  saveTransaction: async (userId, promoteId, txnId) => {
+    try {
+      const response = await privateAPI.post(`/api/promote/pay/${userId}/${promoteId}/${txnId}`);
+      return response?.data ?? [];
+    } catch (error) {
+      throw new Error(
+        error?.response?.data?.message ||
+        `API failed: ${error.response?.status} ${error.message}`
+      );
+    }
+  },
+
+}

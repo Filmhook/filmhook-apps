@@ -74,7 +74,7 @@
             <data android:scheme="market" />
         </intent>
     </queries>
-
+<!-- android:usesCleartextTraffic="${usesCleartextTraffic}" -->
     <application
         android:name=".MainApplication"
         android:label="@string/app_name"
@@ -82,9 +82,10 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:allowBackup="false"
         android:theme="@style/AppTheme"
-        android:usesCleartextTraffic="${usesCleartextTraffic}"
+        android:usesCleartextTraffic="true"
         android:supportsRtl="true"
-        tools:replace="android:theme">
+        tools:replace="android:theme"
+        >
 
         <activity
             android:name=".MainActivity"
@@ -133,6 +134,9 @@
 
         <activity android:name="com.ahmedadeltito.photoeditor.PhotoEditorActivity" />
         <activity android:name="com.yalantis.ucrop.UCropActivity" />
+         <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE" />
 
     </application>
 </manifest>

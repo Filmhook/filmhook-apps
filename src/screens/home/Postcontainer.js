@@ -1122,6 +1122,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     margin: 4,
     backgroundColor: "#E0F7FA",
+    borderRadius:10
   },
   taggedUsers: {
     color: 'blue',

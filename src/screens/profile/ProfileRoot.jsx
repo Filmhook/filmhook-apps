@@ -1026,19 +1026,18 @@ export default function ProfileRoot() {
     }
   }, [updateProfileState, handleError, fetchProfilePicture]);
 
-  const handleDeleteCover = useCallback(async () => {
+  const handleDeleteCover = useCallback(async (coverId) => {
     try {
       updateProfileState({ isLoading: true });
-      const id = await getUserId();
 
       await privateAPI.post(`user/deleteCoverPic`, {
-        userId: id,
+        id: [coverId], // backend expects array
       });
 
       await fetchCover();
-      Alert.alert('Deleted', 'Cover pictures deleted');
+      Alert.alert('Deleted', 'Cover picture deleted');
     } catch (error) {
-      handleError(error, 'delete cover pictures');
+      handleError(error, 'delete cover picture');
     } finally {
       updateProfileState({ isLoading: false });
     }
@@ -1070,7 +1069,7 @@ export default function ProfileRoot() {
     setRefreshing(true);
     try {
       await Promise.allSettled([
-        fetchProfilePicture(), // No force parameter
+        fetchProfilePicture(),
         fetchCover(),
         fetchFollowerCount(),
         fetchFollowingCount(),
@@ -1266,7 +1265,9 @@ export default function ProfileRoot() {
                 activeIndex: activeIndex,
               })
             }
-            onDelete={handleDeleteCover}
+            onDelete={() =>
+              handleDeleteCover(profileState.coverPics[activeIndex]?.id)
+            }
             type="cover"
             ownerId={ownerId}
             routedId={userId}

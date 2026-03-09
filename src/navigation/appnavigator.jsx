@@ -3,7 +3,10 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
+import CallRouter from "../../src/call/CallRouter.jsx";
 import { setNavigationReady, setupNotificationListeners } from '../../src/legacy/Screens/notificationHandler.jsx';
+import AudioCall from '../agora/AudioCall.jsx';
+import VideoCall from "../agora/VideoCall.jsx";
 import FollowersList from '../legacy/Screens/FollowersList.jsx';
 import FollowingList from '../legacy/Screens/FollowingList.jsx';
 import GetBookingList from '../legacy/Screens/GetBookingList.jsx';
@@ -83,8 +86,6 @@ import PromoteRecentPosts from '../screens/promote/PromoteRecentPosts.jsx';
 import AboutContent from '../screens/settings/AboutContent';
 import Account_Settings from '../screens/settings/Account_Settings';
 import Addmail from '../screens/settings/addMail';
-import SecurityQuestion from '../screens/settings/SecurityQuestion.jsx';
-import SecurityQuestionEdit from '../screens/settings/SecurityQuestionEdit.jsx'
 import AddSecondMobileNumber from '../screens/settings/addSecondMobileNum';
 import App_language from '../screens/settings/App_language';
 import AuditionPostUserId from '../screens/settings/AuditionPostUserId';
@@ -110,6 +111,8 @@ import PrivacyPolicyScreen from '../screens/settings/PrivacyPolicyScreen';
 import ProfileDetails from '../screens/settings/ProfileDetails';
 import PromotionTerms from '../screens/settings/PromotionTerms';
 import ReportMail from '../screens/settings/ReportMail';
+import SecurityQuestion from '../screens/settings/SecurityQuestion.jsx';
+import SecurityQuestionEdit from '../screens/settings/SecurityQuestionEdit.jsx';
 import Settings from '../screens/settings/Settings';
 import Shooting_location from '../screens/settings/Shooting_location';
 import ShootingLocationRentalTerms from '../screens/settings/ShootingLocationRentalTerms';
@@ -143,6 +146,7 @@ import SignUpRoot from './../../src/screens/auth/signUpRoot.jsx';
 import Subscription from './../../src/screens/auth/Subscription.jsx';
 import Terms_Conditions_Industry from './../../src/screens/auth/Term_Condition_Industry.jsx';
 import Terms_Conditions from './../../src/screens/auth/TermsAndConditions.jsx';
+import GroupAudioCall from "./../agora/GroupCall.jsx";
 import BlockedProfiles from './../legacy/Screens/BlockedProfiles.jsx';
 import RetryPaymentScreen from './../legacy/Screens/RetryPaymentScreen.jsx';
 import Tabbar from './../navigation/tabbar.jsx';
@@ -152,10 +156,6 @@ import NotificationScreen from './../screens/notifications/NotificationScreen.js
 import PaymentStatus from './../screens/promote/PaymentStatus.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
 import AppearanceMode from './../theme/AppearanceMode.jsx';
-import GroupAudioCall from '../screens/calls/GroupAudioCall';
-import AudioCall from '../screens/calls/AudioCall';
-import VideoCall from '../screens/calls/VideoCall';
-
 const Stack = createNativeStackNavigator();
 
 export default function Appnavigator() {
@@ -268,8 +268,6 @@ export default function Appnavigator() {
         <Stack.Screen name="AppearanceMode" component={AppearanceMode} />
         <Stack.Screen name="ChatScreen" component={ChatScreen} />
         <Stack.Screen name="AllUserList" component={AllUserList} />
-        <Stack.Screen name="AudioCall" component={AudioCall} />
-        <Stack.Screen name="VideoCall" component={VideoCall} />
         <Stack.Screen name="NotificationScreen" component={NotificationScreen} />
         <Stack.Screen name="AuditionStatus" component={AuditionStatus} />
         <Stack.Screen component={FollowingList} name="FollowingList" />
@@ -352,9 +350,11 @@ export default function Appnavigator() {
         <Stack.Screen name="AuditionPostCard" component={AuditionPostCard} />
         <Stack.Screen name="AuditionPayment" component={AuditionPayment} />
         <Stack.Screen name="BillSummary" component={BillSummary} />
-        <Stack.Screen name="GroupAudioCall" component={GroupAudioCall} />
         <Stack.Screen name='ClientOrdersScreen' component={ClientOrdersScreen} />
         <Stack.Screen name="PaymentStatus" component={PaymentStatus} />
+        <Stack.Screen name="GroupAudioCall" component={GroupAudioCall} />
+        <Stack.Screen name="AudioCall" component={AudioCall} />
+        <Stack.Screen name="VideoCall" component={VideoCall} />
       </Stack.Navigator>
     </NavigationContainer>
   );

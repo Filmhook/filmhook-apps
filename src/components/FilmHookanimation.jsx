@@ -10,13 +10,12 @@ import Animated, {
 import { Images } from '../constants/assetsImports';
 import { ThemeContext } from '../theme/ThemeProvider';
 import { View } from './themed';
-
-const WORD = 'ilmhook'; // ✅ 'F' removed — logo takes its place
+const WORD = 'ilmhook'; 
 const SUBWORD = 'Connects Anyone to Anywhere';
 const STAGGER_DELAY = 80;
 const ANIMATION_DURATION = 60;
 
-const SUBWORD_START_DELAY = (WORD.length + 1) * STAGGER_DELAY + ANIMATION_DURATION; // +1 accounts for logo
+const SUBWORD_START_DELAY = (WORD.length + 1) * STAGGER_DELAY + ANIMATION_DURATION; 
 
 const AnimatedLetter = ({ letter, index, isSubtitle }) => {
     const opacity = useSharedValue(0);
@@ -98,15 +97,13 @@ const FilmhookAnimation = () => {
     return (
         <View style={styles.container}>
             <View style={styles.row}>
-                {/* Logo animates first in place of 'F' */}
                 <AnimatedLogoF />
 
-                {/* Rest of letters: 'ilmhook', each offset by 1 to account for logo */}
                 {WORD.split('').map((letter, index) => (
                     <AnimatedLetter
                         key={index}
                         letter={letter}
-                        index={index + 1} // ✅ +1 so 'i' starts after logo delay
+                        index={index + 1} 
                     />
                 ))}
             </View>
