@@ -436,9 +436,21 @@ const CredentialsScreen = () => {
                 </View>
 
                 <View style={styles.footer}>
-                    <TouchableOpacity style={styles.footerBox} onPress={() => setIsBackupMode(true)}><Feather name='mail' color={'#00a2e8'} size={20} /><Text>Backup mail Support</Text><FontAwesome name='angle-right' size={20} /></TouchableOpacity>
-                    <TouchableOpacity style={styles.footerBox} onPress={() => navigation.navigate('VerifyIdentity')}><MaterialIcons name='security' color={'#00a2e8'} size={20} /><Text>Security Questions Support</Text> <FontAwesome name='angle-right' size={20} /></TouchableOpacity>
-                    <TouchableOpacity style={styles.footerBox} onPress={getHelpReport}><MaterialIcons name='support-agent' color={'#00a2e8'} size={20} /><Text>Help & Support</Text> <FontAwesome name='angle-right' size={20} /></TouchableOpacity>
+                    <TouchableOpacity style={styles.footerBox} onPress={() => setIsBackupMode(true)}>
+                        <Feather name='mail' color={'#00a2e8'} size={20} />
+                        <Text>Backup mail Support</Text>
+                        <FontAwesome name='angle-right' size={20} />
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.footerBox} onPress={() => navigation.navigate('VerifyIdentity', { email: email })}>
+                        <MaterialIcons name='security' color={'#00a2e8'} size={20} />
+                        <Text>Security Questions Support</Text>
+                        <FontAwesome name='angle-right' size={20} />
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.footerBox} onPress={getHelpReport}>
+                        <MaterialIcons name='support-agent' color={'#00a2e8'} size={20} />
+                        <Text>Help & Support</Text>
+                        <FontAwesome name='angle-right' size={20} />
+                    </TouchableOpacity>
                 </View>
                 {!isBackupMode && (
                     <TouchableOpacity onPress={() => navigation.goBack()}>

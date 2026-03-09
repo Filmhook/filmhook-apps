@@ -26,7 +26,9 @@ const VerifyIdentity = () => {
             try {
                 const response = await PublicAPI.get(`/api/security/myQuestions`, { params: { email } });
                 setQuestions(response.data.data);
+                console.log('response data ---------',response.data.data)
                 const fetchedUserId = response.data.data[0]?.userId;
+                console.log(fetchedUserId)
                 setUserId(fetchedUserId);
 
             } catch (error) {
@@ -90,7 +92,7 @@ const VerifyIdentity = () => {
         return (
             <View style={styles.questionBox}>
                 <Text style={styles.questionText}>Question {item.question.id}</Text>
-                <Text style={{ marginTop: 3 }}>{item.question.questionText}</Text>
+                <Text style={styles.questionText1}>{item.question.questionText}</Text>
 
                 <View style={styles.rowBox}>
 
@@ -128,7 +130,7 @@ const VerifyIdentity = () => {
                         data={questions}
                         keyExtractor={(item) => item.id.toString()}
                         renderItem={renderItem}
-                        contentContainerStyle={{ paddingBottom: 20 }}
+                        contentContainerStyle={styles.paddingBox}
                         scrollEnabled={false}
                     />
 
@@ -181,6 +183,9 @@ const styles = StyleSheet.create({
         fontSize: 15,
         fontWeight: 500
     },
+    questionText1: {
+        marginTop: 3
+    },
     rowBox: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -192,6 +197,9 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         fontWeight: 600,
         fontSize: 18
+    },
+    paddingBox: {
+        paddingBottom: 20
     },
     securityCard: {
         backgroundColor: "#e1f2fa",

@@ -1247,12 +1247,11 @@ export const securityQuestionsServices = {
 
   saveSecurityQuestions: async (payload) => {
     try {
-      console.log('payload =====', payload);
       const response = await privateAPI.post('/api/security/saveSecurity', payload);
       return response.data;
     } catch (error) {
-      console.log('Error saving to backend');
-      throw new Error(error)
+      console.log(error.response?.data);
+      throw error;
     }
   },
 
@@ -1267,10 +1266,8 @@ export const securityQuestionsServices = {
   },
 
   sendSecurityEmailOtp: async () => {
-    console.log("Otp triger api8")
     try {
       const response = await privateAPI.post('/api/security/sendSeurityEmailOtp')
-      console.log(response.data, "-----------------------------------")
       return response.data;
 
     } catch (error) {
@@ -1284,7 +1281,6 @@ export const securityQuestionsServices = {
       const response = await privateAPI.post(`/api/security/verifySeurityEmailOtp?securityOtp=${otp}`, null, {
         params: { securityOtp: otp }
       })
-      console.log(response, "------------------------")
       return response
     } catch (error) {
       console.log(error)
@@ -1293,13 +1289,16 @@ export const securityQuestionsServices = {
 
   verifySecurityQuestions: async (payload) => {
     try {
-      const res =  await privateAPI.post('/api/security/verifySecurityQuestion', payload)
+      const res = await privateAPI.post('/api/security/verifySecurityQuestion', payload)
       return res.data
     } catch (error) {
       console.log(error)
     }
   }
 };
+
+
+
 export const logoutService = {
   getDeviceList: async (userId) => {
     try {

@@ -2,7 +2,6 @@ import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Alert,
   FlatList,
   Image,
   StyleSheet,
