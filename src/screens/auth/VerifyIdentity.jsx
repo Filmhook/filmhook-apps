@@ -1,43 +1,90 @@
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import React, { useEffect, useState } from 'react'
 import { FlatList, TextInput } from 'react-native-gesture-handler'
-import { securityQuestionsServices } from '../../hooks/services'
 import MaterialIcons from '@react-native-vector-icons/material-icons'
 import PublicAPI from '../../api/publicAPI'
+import { useNavigation, useRoute } from '@react-navigation/native'
+import Feather from '@react-native-vector-icons/feather'
 
 
 const VerifyIdentity = () => {
 
     const [questions, setQuestions] = useState([]);
-    const [answers, setAnswers] = useState({})
+    const [answers, setAnswers] = useState({});
+    const route = useRoute();
+    const { email } = route.params || {};
+    const [userId, setUserId] = useState()
+    const [attempts, setAttempts] = useState(0);
+    const remainingAttempts = 3 - attempts;
+    const navigation = useNavigation()
+
 
     useEffect(() => {
+        if (!email) return;
         const fetchQuestions = async () => {
             try {
-                const response = await PublicAPI.get('/api/security/myQuestionsWithAnswers');
-                setQuestions(response.data);
-                console.log('--------------------',response.data)
+                const response = await PublicAPI.get(`/api/security/myQuestions`, { params: { email } });
+                setQuestions(response.data.data);
+                const fetchedUserId = response.data.data[0]?.userId;
+                setUserId(fetchedUserId);
+
             } catch (error) {
                 console.log(error)
             }
         }
 
         fetchQuestions();
-    }, [])
+    }, [email])
 
-    const verifyQuestions = async (id) => {
+    const verifyQuestions = async () => {
+
+        if (attempts >= 3) {
+            Alert.alert("Maximum attempts reached", "Please try again later.");
+            return;
+        }
+
+        // check empty answers
+        const hasEmptyAnswer = questions.some(
+            (item) => !answers[item.question.id] || answers[item.question.id].trim() === ""
+        );
+
+        if (hasEmptyAnswer) {
+            Alert.alert("Please fill all the answers");
+            return;
+        }
+
         try {
-            const payload = {
-                question: {id: id},
-                answer: answers[id]
+
+            const payload = questions.map((item) => ({
+                question: { id: item.question.id },
+                answer: answers[item.question.id] || ""
+            }));
+
+            console.log("payload:", payload);
+
+            const response = await PublicAPI.post(
+                `/api/security/verifySecurityQuestion/${userId}`,
+                payload
+            );
+
+            console.log(response.data);
+
+            if (response.data.status === 1) {
+                Alert.alert(response.data.message);
+                navigation.navigate('Forgotpasswordscreen');
+            } else {
+                setAttempts(prev => prev + 1);
+                Alert.alert(
+                    "Verification Failed",
+                    `Incorrect answers. Attempts left: ${3 - (attempts + 1)}`
+                );
             }
-            const res = await securityQuestionsServices.verifySecurityQuestions(payload)
 
         } catch (error) {
-           console.log(error) 
+            console.log(error.response?.data || error);
         }
-    }
+    };
 
     const renderItem = ({ item }) => {
         return (
@@ -49,7 +96,14 @@ const VerifyIdentity = () => {
 
                     <Text style={styles.answerText}>Answer:</Text>
                     <TextInput
-                        placeholder='Enter the value'
+                        placeholder="Enter the value"
+                        value={answers[item.question.id] || ""}
+                        onChangeText={(text) =>
+                            setAnswers(prev => ({
+                                ...prev,
+                                [item.question.id]: text
+                            }))
+                        }
                     />
                 </View>
             </View>
@@ -67,8 +121,6 @@ const VerifyIdentity = () => {
                     showsVerticalScrollIndicator={false}
                 >
 
-
-
                     <Text style={styles.verifyText}>Verify Your Identity</Text>
                     <Text>Please answer your selected security questions to continue</Text>
 
@@ -81,14 +133,21 @@ const VerifyIdentity = () => {
                     />
 
                     <View style={styles.securityCard}>
-                        <View style={styles.rowTwo}><MaterialIcons name='security' size={23} /><Text style={styles.securityText}>Security Requirment</Text></View>
-                        <Text style={styles.securityPara}>Your answers are case-sensitive and must match
-                            exactly. You are allowed a maximum of 3 attempts per day. If all 3 attempts fail, you will need to wait 24 hours before trying again.</Text>
+                        <View style={styles.rowTwo}><MaterialIcons name='security' color={"#00a2e8"} size={23} /><Text style={styles.securityPara}>Your answers are case-sensitive and must match
+                        </Text></View>
+                        <Text style={styles.securityPara}>exactly. You are allowed a maximum of 3 attempts per day. If all 3 attempts fail, you will need to wait 24 hours before trying again.</Text>
                         <Text style={styles.securityPara}>If this occurs for three consecutive days, your account will be temporarily locked.
                             In such cases, you will be required to contact Help & Support to restore access to your account.</Text>
                     </View>
 
-                    <TouchableOpacity style={styles.button} >
+                    <View style={styles.attemptBox}>
+                        <Feather name="alert-triangle" size={18} color="orange" />
+                        <Text style={styles.attemptText}>
+                            Attempts Remaining Today {remainingAttempts}/3
+                        </Text>
+                    </View>
+
+                    <TouchableOpacity style={styles.button} onPress={verifyQuestions}>
                         <Text style={styles.buttonText}>Verify & Continue</Text>
                     </TouchableOpacity>
                 </ScrollView>
@@ -150,12 +209,11 @@ const styles = StyleSheet.create({
     rowTwo: {
         flexDirection: 'row',
         alignItems: 'center',
-        columnGap: 10,
+        columnGap: 5,
     },
     securityPara: {
         marginTop: 5,
         textAlign: 'justify',
-        fontSize: 12
     },
 
     button: {
@@ -163,11 +221,23 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
         paddingHorizontal: 40,
         borderRadius: 5,
-        marginTop: 10
+        marginTop: 10,
+        width: '80%',
+        textAlign: 'center',
+        marginHorizontal: 'auto'
+    },
+
+    attemptBox: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        columnGap: 5,
+        marginHorizontal: 'auto'
     },
 
     buttonText: {
         color: "#fff",
         fontWeight: "600",
+        fontSize: 16,
+        textAlign: 'center'
     },
 })

@@ -59,7 +59,7 @@ const SecurityQuestion = () => {
         try {
 
             const payload = selected.map((id) => ({
-                question: { id },
+                question: { id: id },
                 answer: answers[id]
             }));
 
@@ -71,6 +71,7 @@ const SecurityQuestion = () => {
 
         } catch (error) {
             console.log(error);
+            Alert.alert('OTP verification needed')
         }
 
     };
@@ -93,7 +94,7 @@ const SecurityQuestion = () => {
                 </View>
 
                 <View style={styles.textBox}>
-                    <Text style={styles.answerLabel}>Answer:</Text>
+                    {isSelected && <Text style={styles.answerLabel}>Answer:</Text>}
                     {isSelected && (
                         <TextInput
                             placeholder='Enter your answer'
@@ -141,26 +142,26 @@ const SecurityQuestion = () => {
                     <Text style={styles.subHeader}>Security questions are an extra layer of protection for your account.</Text>
                     <Text style={styles.subHeader2}>They help verify your identity when you:</Text>
                     <View style={styles.card}>
-                        <View style={styles.row}><Ionicons name='key' size={23} style={styles.boxIcon} /><Text>Change your password</Text></View>
-                        <View style={styles.row}><Feather name='refresh-ccw' size={23} style={styles.boxIcon} /><Text>Recover a forgotten password</Text></View>
-                        <View style={styles.row}><FontAwesome name='mobile-phone' size={23} style={styles.boxIcon} /><Text>Access your account from a new device</Text></View>
+                        <View style={styles.row}><Ionicons name='key' color={'#fab140'} size={23} style={styles.boxIcon} /><Text>Change your password</Text></View>
+                        <View style={styles.row}><Feather name='refresh-ccw' color={'#3bb44b'} size={23} style={styles.boxIcon} /><Text>Recover a forgotten password</Text></View>
+                        <View style={styles.row}><FontAwesome name='mobile-phone' color={'#00a2e8'} size={23} style={styles.boxIcon} /><Text>Access your account from a new device</Text></View>
                     </View>
                     <View style={styles.securityCard}>
-                        <View style={styles.rowTwo}><MaterialIcons name='security' size={23} /><Text style={styles.securityText}>Security Requirment</Text></View>
+                        <View style={styles.rowTwo}><MaterialIcons name='security' color={'#00a2e8'} size={23} /><Text style={styles.securityText}>Security Requirment</Text></View>
                         <Text style={styles.securityPara}>For enhanced account security, you are required to select and answer any 5 security questions.
                             These answers will be used to verify your identity if you forget your password or need to recover your account</Text>
                         <Text style={styles.securityPara}>Please ensure your responses are accurate and easy for you to remember.</Text>
                     </View>
                     <Text style={styles.securityText}>Select 3 Security Questions</Text>
                     <Text style={styles.subText}>Please choose and answer any 3 questions  for account recovery</Text>
-                    <Text style={styles.selectedText}><Text style={styles.selectedText2}>Selected:</Text> {selected.length}/10</Text>
+                    <Text style={styles.selectedText}><Text style={styles.selectedText2}>Selected:</Text> {selected.length}/11</Text>
 
 
                     <FlatList
                         data={questions}
                         keyExtractor={(item) => item.id.toString()}
                         renderItem={renderItem}
-                        contentContainerStyle={{ paddingBottom: 20 }}
+                        contentContainerStyle={styles.textDiv}
                         scrollEnabled={false}
                     />
 
@@ -239,11 +240,10 @@ const styles = StyleSheet.create({
         color: '#333333'
     },
     subHeader: {
-        fontSize: 12,
         marginTop: 5
     },
     subHeader2: {
-        fontSize: 12,
+
         fontWeight: 600,
         marginTop: 5
     },
@@ -286,31 +286,33 @@ const styles = StyleSheet.create({
     textBox: {
         flexDirection: 'row',
         alignItems: 'center',
+        marginLeft: 28
     },
     rowTwo: {
         flexDirection: 'row',
         alignItems: 'center',
-        columnGap: 10,
+        columnGap: 6,
     },
     securityText: {
         fontSize: 15,
         fontWeight: 600
     },
     subText: {
-        fontSize: 12,
         marginTop: 5
     },
     securityPara: {
         marginTop: 5,
         textAlign: 'justify',
-        fontSize: 12
     },
     boxIcon: {
         paddingLeft: 10
     },
     selectedText: {
         textAlign: 'right',
-        marginTop: 5
+        marginTop: 10
+    },
+    textDiv: {
+        paddingBottom: 20
     },
     selectedText2: {
         fontWeight: 600,
@@ -321,25 +323,17 @@ const styles = StyleSheet.create({
         padding: 5,
         marginTop: 10
     },
-    answer: {
-        marginLeft: 25,
-        fontSize: 12
-    },
+
     answerLabel: {
         fontWeight: 600
     },
-    textinput: {
-        width: '80%',
-        color: 'black'
-    },
+
     selectedRow: {
         flexDirection: 'row',
         columnGap: 5,
         alignItems: 'center'
     },
-    question: {
-        fontSize: 12
-    },
+
     saveBtn: {
         backgroundColor: '#00a2e8',
         width: '90%',
