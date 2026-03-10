@@ -1,25 +1,74 @@
-import ChatSocketService from './../utils/ChatSocketService';
+import { Client } from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
 
 class SocketService {
-    connect(sessionToken, userId) {
-        ChatSocketService.connect(sessionToken, userId);
+  constructor() {
+    this.stompClient = null;
+  }
+
+  connect(sessionToken, userId, onMessageCallback) {
+    if (this.stompClient && this.stompClient.active) {
+      console.log("⚠️ WebSocket already connected");
+      return;
     }
 
-    setCallback(fn) {
-        ChatSocketService.setCallCallback(fn);
+    this.stompClient = new Client({
+      webSocketFactory: () =>
+        new SockJS('http://192.168.0.21:8080/ws'),
+      connectHeaders: {
+        sessionToken: sessionToken,
+        userId: userId,
+      },
+      debug: (str) => console.log("STOMP:", str),
+      reconnectDelay: 5000,
+    });
+
+    this.stompClient.onConnect = () => {
+      console.log("✅ WebSocket Connected");
+      this.stompClient.subscribe('/user/queue/call', (message) => {
+        try {
+          const parsedData = JSON.parse(message.body);
+          console.log("📩 WS MESSAGE:", parsedData);
+          if (onMessageCallback) onMessageCallback(parsedData);
+        } catch (error) {
+          console.log("❌ Message parse error:", error);
+        }
+      });
+    };
+
+    this.stompClient.onStompError = (frame) => {
+      console.log("❌ Broker error:", frame.headers['message']);
+    };
+
+    this.stompClient.onWebSocketError = (error) => {
+      console.log("❌ WebSocket error:", error);
+    };
+
+    this.stompClient.activate();
+  }
+
+  // ✅ Add this method
+  sendMessage(destination, body) {
+    if (!this.stompClient || !this.stompClient.active) {
+      console.log("❌ Cannot send — socket not connected");
+      return;
     }
 
-    clearCallback() {
-        ChatSocketService.clearCallCallback();
-    }
+    this.stompClient.publish({
+      destination: destination,
+      body: JSON.stringify(body),
+    });
 
-    sendMessage(destination, body) {
-        ChatSocketService.sendMessage(destination, body);
-    }
+    console.log("📤 Sent to", destination, body);
+  }
 
-    disconnect() {
-        console.log("SocketService.disconnect() — keeping shared connection alive");
+  disconnect() {
+    if (this.stompClient) {
+      this.stompClient.deactivate();
+      this.stompClient = null;
+      console.log("🔌 WebSocket Disconnected");
     }
+  }
 }
 
 export default new SocketService();

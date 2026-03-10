@@ -199,7 +199,6 @@ const MainApp = () => {
         break;
       }
 
-
       case 'NEW_GROUP_CALL': {
         const currentStatus = callStateRef.current.status;
         const currentChannel = callStateRef.current.channel;
@@ -250,6 +249,34 @@ const MainApp = () => {
         break;
       }
 
+      case 'CALL_CANCELLED': {
+        console.log('📵 CALL_CANCELLED received');
+        InCallManager.stopRingtone();
+        InCallManager.stop();
+
+        const missedChannel = data.data?.channelName;
+        const currentStatus = callStateRef.current.status;
+        const isActiveCall =
+          currentStatus === CALL_STATUS.ACCEPTED ||
+          currentStatus === CALL_STATUS.CONNECTED;
+
+        if (isActiveCall) {
+          // ✅ Only clear the waiting banner if it matches the cancelled channel
+          if (missedChannel && waitingCallRef.current?.channel === missedChannel) {
+            clearWaitingCall();
+          }
+        } else {
+          resetCall();
+          navigationRef.current?.goBack();
+        }
+        break;
+      }
+
+      case 'CALL_ACCEPTED': {
+        console.log('✅ CALL_ACCEPTED received');
+        InCallManager.stopRingback();
+        break;
+      }
 
       case 'CALL_MISSED': {
         console.log('📵 CALL_MISSED received');
@@ -317,29 +344,48 @@ const MainApp = () => {
         console.log(`👋 User ${data.data?.userId} left group call`);
         break;
 
-      case 'CALL_REJECTED': {
-        const currentStatus = callStateRef.current.status;
-        const isActiveCall =
-          currentStatus === CALL_STATUS.ACCEPTED ||
-          currentStatus === CALL_STATUS.CONNECTED;
 
-        if (isActiveCall) {
-          console.log('⚠️ CALL_REJECTED ignored — already in active call');
-        } else {
-          console.log('📵 CALL_REJECTED — dismissing caller screen');
-          InCallManager.stopRingback();
-          InCallManager.stop();
+      case 'CALL_REJECTED': {
+        const isActiveCall =
+          callStateRef.current.status === CALL_STATUS.ACCEPTED ||
+          callStateRef.current.status === CALL_STATUS.CONNECTED;
+
+        if (isActiveCall) break;
+
+        setCallState(prev => ({ ...prev, status: CALL_STATUS.REJECTED })); // ✅ triggers cleanup
+        setTimeout(() => {
           resetCall();
           navigationRef.current?.goBack();
-          setTimeout(() => Alert.alert('Call Declined', 'The user declined your call.'), 300);
-        }
+          setTimeout(() => Alert.alert('Call Declined', `${data.data?.userName || 'The user'} declined your call.`), 300);
+        }, 400); // ✅ give CallContext time to stop audio before full reset
         break;
       }
 
+      case 'CALL_CANCELLED': {
+        const isActiveCall =
+          callStateRef.current.status === CALL_STATUS.ACCEPTED ||
+          callStateRef.current.status === CALL_STATUS.CONNECTED;
+
+        if (isActiveCall) {
+          const missedChannel = data.data?.channelName;
+          if (missedChannel && waitingCallRef.current?.channel === missedChannel) {
+            clearWaitingCall();
+          }
+          break;
+        }
+
+        setCallState(prev => ({ ...prev, status: CALL_STATUS.CANCELLED })); // ✅ triggers cleanup
+        setTimeout(() => {
+          resetCall();
+          navigationRef.current?.goBack();
+        }, 400);
+        break;
+      }
+
+
       case 'CALL_ENDED': {
         console.log('📵 CALL_ENDED received | data:', JSON.stringify(data.data));
-        console.log('📡 currentChannel:', callStateRef.current.channel);
-        console.log('🔀 isSwitching:', isSwitchingCallRef.current);
+
         if (isSwitchingCallRef.current) {
           console.log('🔀 Switching call — ignoring CALL_ENDED');
           break;
@@ -349,13 +395,23 @@ const MainApp = () => {
         const currentChannel = callStateRef.current.channel;
 
         if (data.data?.channelName && data.data.channelName !== currentChannel) {
-          console.log('⚠️ CALL_ENDED for different channel, ignoring:', data.data.channelName);
+          console.log('⚠️ CALL_ENDED for different channel, ignoring');
           break;
         }
 
-        // ✅ ADD THIS — ignore CALL_ENDED if reason is 'busy' or 'rejected_busy'
+        // ✅ Busy: B rejected C because B was already in a call with A
         if (data.data?.status === 'busy' || data.data?.reason === 'busy') {
-          console.log('📵 CALL_ENDED ignored — B is busy, not actually ended');
+          console.log('📵 B is busy — showing alert to C');
+          InCallManager.stopRingback();
+          InCallManager.stop();
+          resetCall();
+          setTimeout(() => {
+            navigationRef.current?.goBack();
+            setTimeout(() => Alert.alert(
+              '📵 User Busy',
+              `${data.data?.userName || 'The user'} is currently on another call.`
+            ), 300);
+          }, 300);
           break;
         }
 
@@ -503,7 +559,7 @@ const MainApp = () => {
   }, [setCallState, resetCall, localUser, setWaitingCall]);
 
   useEffect(() => {
-    return notifee.onForegroundEvent(({ type, detail }) => {
+    return notifee.onForegroundEvent(async ({ type, detail }) => {
       if (type !== EventType.ACTION_PRESS) return;
 
       const { pressAction, notification } = detail;
@@ -523,16 +579,22 @@ const MainApp = () => {
         });
         cancelCallNotification();
       }
-
       if (pressAction.id === 'decline') {
-        privateAPI.post('/api/call/end', {
-          userId: data.localUid,
-          channelName: data.channelName,
-          status: 'rejected',
-        }).catch(e => console.log('Reject error', e));
+        try {
+          const username = await AsyncStorage.getItem('username') || '';  // ✅ added
+          await privateAPI.post('/api/call/end', {
+            userId: data.localUid,
+            channelName: data.channelName,
+            status: 'rejected',
+            username,  // ✅ added
+          });
+        } catch (e) {
+          console.log('Reject error', e);
+        }
         resetCall();
         cancelCallNotification();
       }
+
     });
   }, [setCallState, resetCall]);
 

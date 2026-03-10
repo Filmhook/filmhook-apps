@@ -1334,15 +1334,21 @@ export const logoutService = {
 // ==================
 
 export const CallServices = {
-  endCall: async () => {
+  endCall: async ({ userId, channelName, status, username }) => {
     try {
-      const response = await privateAPI.post(`/api/call/end`)
+      const response = await privateAPI.post('/api/call/end', {
+        userId,
+        channelName,
+        status,
+        username: username || '',
+      });
       return response;
     } catch (error) {
-      console.log(error);
-      throw new Error('Failed to fetch devices');
+      console.log('❌ endCall error:', error?.response?.data || error.message);
+      throw error;
     }
   },
+
   getCallHistory: async (userId) => {
     try {
       const response = await privateAPI.post(`/api/call/history?userId=${userId}`)

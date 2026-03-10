@@ -7,7 +7,7 @@ import privateAPI from '../api/privateAPI';
 import { CALL_STATUS } from '../call/CallState';
 import { Images } from '../constants/assetsImports';
 import { useCall } from '../context/CallContext';
-import { getUserId } from '../utils/utils';
+import { getUserId, getUserName } from '../utils/utils';
 
 
 export default function IncomingCallModal() {
@@ -27,12 +27,16 @@ export default function IncomingCallModal() {
     autoRejectTimer.current = setTimeout(async () => {
       console.log('⏱️ Auto-rejected after 30s — missed call');
 
-      await privateAPI.post('/api/call/end', {
-        userId: callState.localUid,
+      const username = await getUserName() || '';
+      const userId = await getUserId()
+      console.log(userId, callState.channel, username, "=========")
+      const res = await privateAPI.post('/api/call/end', {
+        userId: userId,
         channelName: callState.channel,
-        status: 'missed',
-      }).catch(console.log);
-
+        status: 'rejected',
+        username,  // ✅ added
+      });
+      console.log(res, "==================")
       // ✅ Show missed call notification
       await notifee.displayNotification({
         title: '📵 Missed Call',
@@ -98,13 +102,26 @@ export default function IncomingCallModal() {
 
   const handleReject = async () => {
     clearTimeout(autoRejectTimer.current);
-    await privateAPI.post('/api/call/end', {
-      userId: callState.localUid,
-      channelName: callState.channel,
-      status: 'rejected',
-    }).catch(console.log);
     InCallManager.stopRingback();
     InCallManager.stop();
+
+    try {
+      const userName = await getUserName() || '';
+      const userId = await getUserId();
+      console.log(callState, "===========callstaee=========")
+      const payload = {
+        userId: userId,
+        channelName: callState.channel,
+        status: 'rejected',
+        userName,
+      };
+      console.log('🚫 handleReject payload:', JSON.stringify(payload)); // ✅ add this
+
+      await privateAPI.post('/api/call/end', payload);
+    } catch (e) {
+      console.log('handleReject API error', e?.response?.data || e.message); // ✅ log response body too
+    }
+
     resetCall();
   };
 
