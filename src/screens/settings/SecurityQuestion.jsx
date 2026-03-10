@@ -1,5 +1,5 @@
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, Image, TouchableOpacity, Modal, Alert } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import { KeyboardAvoidingView, Platform, StyleSheet, Image, Modal, Alert } from 'react-native'
+import React, { useContext, useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions'
 import { Images } from '../../constants/assetsImports'
@@ -10,6 +10,10 @@ import MaterialIcons from '@react-native-vector-icons/material-icons'
 import { useNavigation } from '@react-navigation/native'
 import { FlatList, TextInput } from 'react-native-gesture-handler'
 import { securityQuestionsServices } from '../../hooks/services'
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed'
+import { ThemeContext } from '../../theme/ThemeProvider'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+
 
 const SecurityQuestion = () => {
     const navigation = useNavigation();
@@ -17,6 +21,16 @@ const SecurityQuestion = () => {
     const [questions, setQuestions] = useState([]);
     const [selected, setSelected] = useState([]);
     const [answers, setAnswers] = useState({});
+    const [hasSaved, setHasSaved] = useState(false);
+    const { color, backgroundColor } = useContext(ThemeContext)
+
+    useEffect(() => {
+        const checkIfSaved = async () => {
+            const saved = await AsyncStorage.getItem('securityQuestionsSaved');
+            if (saved === 'true') setHasSaved(true);
+        };
+        checkIfSaved();
+    }, []);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -50,6 +64,11 @@ const SecurityQuestion = () => {
     }
 
     const handleSave = async () => {
+        // ✅ block if already saved
+        if (hasSaved) {
+            Alert.alert("Already Saved", "You have already set up your security questions. Go to Settings to edit them.");
+            return;
+        }
 
         if (selected.length !== 3) {
             Alert.alert('You have to select 3 questions');
@@ -57,7 +76,6 @@ const SecurityQuestion = () => {
         }
 
         try {
-
             const payload = selected.map((id) => ({
                 question: { id: id },
                 answer: answers[id]
@@ -67,59 +85,66 @@ const SecurityQuestion = () => {
 
             await securityQuestionsServices.saveSecurityQuestions(payload);
 
+            // ✅ mark as saved permanently
+            await AsyncStorage.setItem('securityQuestionsSaved', 'true');
+            setHasSaved(true);
             setShowModal(true);
 
         } catch (error) {
             console.log(error);
-            Alert.alert('OTP verification needed')
+            Alert.alert('Error', 'Failed to save. Please try again.');
         }
-
     };
+
 
     const renderItem = ({ item }) => {
         const isSelected = selected.includes(item.id);
         return (
             <View style={styles.selectedBox}>
-                <View style={styles.selectedRow}>
-                    <TouchableOpacity
-                        onPress={() => toggleCheckbox(item.id)}
-                    >
+                <TouchableOpacity
+                    onPress={() => toggleCheckbox(item.id)}
+                >
+                    <View style={styles.selectedRow}>
                         <Ionicons
                             name={isSelected ? 'checkbox' : 'square-outline'}
                             size={22}
                             color="#1DA1F2"
                         />
-                    </TouchableOpacity>
-                    <Text>{item.id}. {item.questionText}</Text>
-                </View>
 
-                <View style={styles.textBox}>
-                    {isSelected && <Text style={styles.answerLabel}>Answer:</Text>}
-                    {isSelected && (
-                        <TextInput
-                            placeholder='Enter your answer'
-                            style={styles.input}
-                            maxLength={55}
-                            value={answers[item.id] || ""}
-                            onChangeText={(text) => handleTextChange(text, item.id)}
-                        />
+                        <Text> {item.questionText}</Text>
+                    </View>
 
-                    )}
-                </View>
+                    <View style={styles.textBox}>
+                        {isSelected && <Text style={styles.answerLabel}>Answer:</Text>}
+                        {isSelected && (
+                            <TextInput
+                                placeholder='Enter your answer'
+                                style={[styles.input, { color }]}
+                                maxLength={55}
+                                value={answers[item.id] || ""}
+                                onChangeText={(text) => handleTextChange(text, item.id)}
+                            />
+
+                        )}
+                    </View>
+                </TouchableOpacity>
             </View>
         )
     };
 
 
     return (
-        <SafeAreaView style={styles.safe}>
+        <SafeAreaView style={[styles.safe, {backgroundColor}]}>
             <KeyboardAvoidingView
-                behavior={Platform.OS === "ios" ? "padding" : null}
+                behavior={Platform.OS === "ios" ? "padding" : "height"}
                 style={styles.flexContainer}
+                keyboardVerticalOffset={Platform.OS === "android" ? 0 : 0}
             >
                 <ScrollView
                     contentContainerStyle={styles.container}
                     showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                    automaticallyAdjustKeyboardInsets={true}
                 >
 
                     <View style={styles.header}>
@@ -144,7 +169,7 @@ const SecurityQuestion = () => {
                     <View style={styles.card}>
                         <View style={styles.row}><Ionicons name='key' color={'#fab140'} size={23} style={styles.boxIcon} /><Text>Change your password</Text></View>
                         <View style={styles.row}><Feather name='refresh-ccw' color={'#3bb44b'} size={23} style={styles.boxIcon} /><Text>Recover a forgotten password</Text></View>
-                        <View style={styles.row}><FontAwesome name='mobile-phone' color={'#00a2e8'} size={23} style={styles.boxIcon} /><Text>Access your account from a new device</Text></View>
+                        <View style={[styles.row, { borderBottomWidth: 0 }]}><FontAwesome name='mobile-phone' color={'#00a2e8'} size={23} style={styles.boxIcon} /><Text>Access your account from a new device</Text></View>
                     </View>
                     <View style={styles.securityCard}>
                         <View style={styles.rowTwo}><MaterialIcons name='security' color={'#00a2e8'} size={23} /><Text style={styles.securityText}>Security Requirment</Text></View>
@@ -152,8 +177,8 @@ const SecurityQuestion = () => {
                             These answers will be used to verify your identity if you forget your password or need to recover your account</Text>
                         <Text style={styles.securityPara}>Please ensure your responses are accurate and easy for you to remember.</Text>
                     </View>
-                    <Text style={styles.securityText}>Select 3 Security Questions</Text>
-                    <Text style={styles.subText}>Please choose and answer any 3 questions  for account recovery</Text>
+                    <Text style={styles.securityText1}>Select 3 Security Questions</Text>
+                    <Text style={styles.subText}>Please choose and answer any 3 questions for account recovery</Text>
                     <Text style={styles.selectedText}><Text style={styles.selectedText2}>Selected:</Text> {selected.length}/11</Text>
 
 
@@ -206,11 +231,10 @@ const styles = StyleSheet.create({
         paddingBottom: 40,
     },
     flexContainer: {
-        flex: 1
+        flex: 1,
     },
     safe: {
         flex: 1,
-        backgroundColor: "#F4F6F9",
     },
     header: {
         marginTop: 15,
@@ -237,7 +261,6 @@ const styles = StyleSheet.create({
         fontSize: 25,
         textAlign: 'left',
         fontWeight: 600,
-        color: '#333333'
     },
     subHeader: {
         marginTop: 5
@@ -288,14 +311,28 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginLeft: 28
     },
+    input: {
+        flex: 1,
+        height: 40,
+        borderRadius: 8,
+        paddingHorizontal: 10,
+        fontSize: 14
+
+    },
     rowTwo: {
         flexDirection: 'row',
         alignItems: 'center',
         columnGap: 6,
+        backgroundColor: 'transparent'
     },
     securityText: {
         fontSize: 15,
-        fontWeight: 600
+        fontWeight: 600,
+        color: 'black'
+    },
+    securityText1: {
+        fontSize: 15,
+        fontWeight: 600,
     },
     subText: {
         marginTop: 5
@@ -303,6 +340,7 @@ const styles = StyleSheet.create({
     securityPara: {
         marginTop: 5,
         textAlign: 'justify',
+        color: 'black'
     },
     boxIcon: {
         paddingLeft: 10
@@ -316,12 +354,17 @@ const styles = StyleSheet.create({
     },
     selectedText2: {
         fontWeight: 600,
-        color: '#424242'
+
     },
     selectedBox: {
-        backgroundColor: 'white',
         padding: 5,
-        marginTop: 10
+        marginTop: 10,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 3,
+        borderRadius: 8,
     },
 
     answerLabel: {
@@ -331,7 +374,8 @@ const styles = StyleSheet.create({
     selectedRow: {
         flexDirection: 'row',
         columnGap: 5,
-        alignItems: 'center'
+        alignItems: 'center',
+
     },
 
     saveBtn: {

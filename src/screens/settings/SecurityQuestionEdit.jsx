@@ -1,15 +1,17 @@
-import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View, TouchableWithoutFeedback, Alert } from 'react-native'
-import React, { useEffect, useRef, useState } from 'react'
+import { Modal, StyleSheet, TouchableWithoutFeedback, Alert, ActivityIndicator } from 'react-native'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { KeyboardAvoidingView } from 'react-native'
 import { Platform } from 'react-native'
 import Feather from '@react-native-vector-icons/feather'
-import { FlatList, TextInput } from 'react-native-gesture-handler'
+import { FlatList } from 'react-native-gesture-handler'
 import { useNavigation } from '@react-navigation/native'
 import MaterialIcons from '@react-native-vector-icons/material-icons'
 import Ionicons from '@react-native-vector-icons/ionicons'
 import { securityQuestionsServices } from '../../hooks/services'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed'
+import { ThemeContext } from '../../theme/ThemeProvider'
 
 const SecurityQuestionEdit = () => {
     const navigation = useNavigation();
@@ -21,12 +23,23 @@ const SecurityQuestionEdit = () => {
     const [answers, setAnswers] = useState({});
     const [otp, setOtp] = useState(['', '', '', '', '', '']);
     const [email, setEmail] = useState("");
+    const [isSendingOtp, setIsSendingOtp] = useState(false);
+    const [focusedIndex, setFocusedIndex] = useState(null);
+    const [isVerifying, setIsVerifying] = useState(false)
+    const [lastUpdated, setLastUpdated] = useState(null);
+    const { color, backgroundColor } = useContext(ThemeContext)
+    const changedIds = useRef(new Set());
+
     const toggleEye = (id) => {
-        setShowAnswer((prev) => ({
-            ...prev,
-            [id]: !prev[id]
-        }));
+        // ✅ clear placeholder when user taps eye to edit
+        if (answers[id] === '......') {
+            setAnswers(prev => ({ ...prev, [id]: '' }));
+        }
+        setShowAnswer(prev => ({ ...prev, [id]: !prev[id] }));
     };
+
+
+    const inputs = useRef([]);
 
     const handleChange = (text, index) => {
 
@@ -40,22 +53,38 @@ const SecurityQuestionEdit = () => {
 
     };
 
+    const handleKeyPress = ({ nativeEvent }, index) => {
+        if (nativeEvent.key === 'Backspace') {
+            const newOtp = [...otp];
 
-    const inputs = useRef([]);
-
-    useEffect(() => {
-        const fetchQuestions = async () => {
-            try {
-                const response = await securityQuestionsServices.getMyQuestionsWithAnswer();
-                setQuestions(response.data);
-
-            } catch (error) {
-                console.log(error)
+            if (otp[index]) {
+                newOtp[index] = '';
+                setOtp(newOtp);
+            } else if (index > 0) {
+                newOtp[index - 1] = '';
+                setOtp(newOtp);
+                inputs.current[index - 1]?.focus();
             }
         }
+    };
 
-        fetchQuestions();
-    }, [])
+
+    useEffect(() => {
+        const loadData = async () => {
+            try {
+                const storedDate = await AsyncStorage.getItem('securityLastUpdated');
+                if (storedDate) setLastUpdated(storedDate);
+
+                const data = await securityQuestionsServices.getMyQuestionsWithAnswer();
+                setQuestions(data || []);
+
+            } catch (error) {
+                console.log(error?.response?.data || error);
+            }
+        };
+
+        loadData();
+    }, []);
 
 
     const handleTextChange = (text, id) => {
@@ -63,6 +92,7 @@ const SecurityQuestionEdit = () => {
             ...prev,
             [id]: text
         }));
+        changedIds.current.add(id);
     };
 
     useEffect(() => {
@@ -100,114 +130,198 @@ const SecurityQuestionEdit = () => {
 
 
     const handleEdit = async () => {
-        setShowIdentityModal(true);
-
+        setIsSendingOtp(true);
         try {
-            await securityQuestionsServices.sendSecurityEmailOtp()
-
+            const res = await securityQuestionsServices.sendSecurityEmailOtp();
+            console.log('OTP send response:', JSON.stringify(res));
+            setShowIdentityModal(true);
         } catch (error) {
-            console.log(error)
+            console.log(error);
+            Alert.alert('Error', 'Failed to send OTP. Please try again.');
+        } finally {
+            setIsSendingOtp(false);
         }
-    }
+    };
 
 
     const verifyOtp = async () => {
+        const otpCode = otp.join('');
+        if (otpCode.length < 6) {
+            Alert.alert('Error', 'Please enter the complete 6-digit OTP.');
+            return;
+        }
+
+        setIsVerifying(true);
 
         try {
+            const res = await securityQuestionsServices.verifySecurityEmailOtp(otpCode);
 
-            const otpCode = otp.join('')
-
-            const res = await securityQuestionsServices.verifySecurityEmailOtp(otpCode)
-            console.log(res)
-            setShowIdentityModal(false)
-            setShowSuccessModal(true)
-            setIsValidate(true);
-
+            if (res?.data?.status === 1) {
+                const prefilled = {};
+                questions.forEach((item) => {
+                    prefilled[item.question.id] = '....';
+                });
+                setAnswers(prefilled);
+                closeIdentityModal();
+                setShowSuccessModal(true);
+                setIsValidate(true);
+            } else {
+                Alert.alert('Error', res?.data?.message || 'Invalid OTP. Please try again.');
+            }
         } catch (error) {
-            console.log(error)
+            Alert.alert('Error', 'OTP verification failed. Please try again.');
+            console.log(error);
+        } finally {
+            setIsVerifying(false);
         }
-    }
+    };
+
 
     const handleSave = async () => {
         try {
+            const changed = questions.filter((item) => {
+                const id = item.question.id;
+                const ans = answers[id];
+                return (
+                    changedIds.current.has(id) &&
+                    ans &&
+                    ans !== '......' &&
+                    !ans.startsWith('$2a$')
+                );
+            });
 
-            if (Object.keys(answers).length === 0) {
+            if (changed.length === 0) {
                 Alert.alert("No changes made");
                 return;
             }
 
-            const payload = questions.map((id) => ({
-                question: { id: Number(id) },
-                answer: answers[id]
-            }));
+            const payload = questions.map((item) => {
+                const id = item.question.id;
+                const ans = answers[id];
+                const isChanged = changed.find(c => c.question.id === id);
 
-            console.log("payload sending:", payload);
+                return {
+                    question: { id },
+                    answer: isChanged ? ans : item.answer
+                };
+            });
+
+            console.log('payload sending:', JSON.stringify(payload));
 
             const res = await securityQuestionsServices.saveSecurityQuestions(payload);
+            console.log('save res:', JSON.stringify(res?.data));
 
-            console.log("response:", res);
+            if (res?.data?.status === 1 || Array.isArray(res?.data)) {
+                const today = new Date().toISOString();
+                await AsyncStorage.setItem('securityLastUpdated', today);
+                setLastUpdated(today);
 
-            setShowSuccessModal(true);
+                Alert.alert("Success", "Security questions updated successfully.", [
+                    { text: "OK", onPress: () => navigation.navigate('Settings') }
+                ]);
+
+                setIsValidate(false);
+                setAnswers({});
+                setShowAnswer({});
+                changedIds.current.clear();
+            } else {
+                Alert.alert("Error", res?.data?.message || "Failed to save.");
+            }
 
         } catch (error) {
             console.log(error.response?.data || error);
+            Alert.alert("Error", "Failed to save. Please try again.");
         }
     };
 
+
+    const formatDate = (dateStr) => {
+        if (!dateStr) return '';
+
+        const date = new Date(dateStr);
+        if (isNaN(date.getTime())) return '';
+
+        const today = new Date();
+        const isToday =
+            date.getDate() === today.getDate() &&
+            date.getMonth() === today.getMonth() &&
+            date.getFullYear() === today.getFullYear();
+
+        return isToday
+            ? 'Today'
+            : date.toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+    };
+
+
+
+    const closeIdentityModal = () => {
+        setShowIdentityModal(false);
+        setOtp(['', '', '', '', '', '']);
+    };
+
+
     const renderItem = ({ item, index }) => {
+        const questionId = item.question.id;
+
         return (
             <View style={styles.questionBox}>
-                <Text style={styles.questionText}>Question {item.question.id}. <Text>{item.question.questionText}</Text></Text>
+                <Text style={styles.questionText}>
+                    Question {questionId}. <Text>{item.question.questionText}</Text>
+                </Text>
 
                 <View style={styles.rowBox}>
-
                     <Text style={styles.answerText}>Answer:</Text>
                     <View style={styles.textInputBox}>
 
-
-
                         {isValidate ? (
-                            <TextInput
-                                key={index}
-                                style={styles.otpInput1}
-                                value={answers[item.question.id] || ""}
-                                onChangeText={(text) => handleTextChange(text, item.question.id)}
-                                secureTextEntry={!showAnswer[item.question.id]}
-                            />
-                        ) : (
-                            <Text style={styles.hiddenText}>
-                                ....
-                            </Text>
-                        )}
+                            <>
+                                <TextInput
+                                    style={styles.otpInput1}
+                                    value={answers[questionId] || ''}
 
-                        {answers[item.question.id] &&
-
-                            <TouchableOpacity
-                                style={styles.eyeIcon}
-                                onPress={() => toggleEye(item.question.id)}
-                            >
-                                <Ionicons
-                                    name={showAnswer[item.question.id] ? "eye" : "eye-off"}
-                                    size={22}
-                                    color="#00a2e8"
+                                    placeholderTextColor='#999'
+                                    onChangeText={(text) => handleTextChange(text, questionId)}
+                                    // ✅ only editable after eye tap (placeholder cleared)
+                                    editable={answers[questionId] !== '......'}
+                                    secureTextEntry={!showAnswer[questionId]}
                                 />
-                            </TouchableOpacity>}
+
+                                {/* ✅ eye always visible after verify */}
+                                <TouchableOpacity
+                                    style={styles.eyeIcon}
+                                    onPress={() => toggleEye(questionId)}
+                                >
+                                    <Ionicons
+                                        name={showAnswer[questionId] ? 'eye' : 'eye-off'}
+                                        size={22}
+                                        color='#00a2e8'
+                                    />
+                                </TouchableOpacity>
+                            </>
+                        ) : (
+                            <Text style={styles.hiddenText}>......</Text>
+                        )}
 
                     </View>
                 </View>
             </View>
-        )
-    }
+        );
+    };
+
 
 
     return (
-        <SafeAreaView style={styles.safe}>
+        <SafeAreaView style={[styles.safe, { backgroundColor }]}>
             <KeyboardAvoidingView
                 behavior={Platform.OS === "ios" ? "padding" : null}
-                style={styles.flexContainer}
+                style={[styles.flexContainer, { backgroundColor }]}
             >
                 <ScrollView
-                    contentContainerStyle={styles.container}
+                    contentContainerStyle={[styles.container, { backgroundColor }]}
                     showsVerticalScrollIndicator={false}
                 >
 
@@ -221,8 +335,12 @@ const SecurityQuestionEdit = () => {
 
                     <View style={styles.row}>
                         <Text style={styles.textfont}>To make changes to your security questions, tap the Edit.</Text>
-                        <TouchableOpacity onPress={handleEdit}>
-                            <Feather name='edit' size={23} color='#00a2e8' />
+                        <TouchableOpacity onPress={handleEdit} disabled={isSendingOtp}>
+                            {isSendingOtp ? (
+                                <ActivityIndicator size={23} color="#00a2e8" />
+                            ) : (
+                                <Feather name='edit' size={23} color='#00a2e8' />
+                            )}
                         </TouchableOpacity>
                     </View>
 
@@ -234,59 +352,72 @@ const SecurityQuestionEdit = () => {
                         scrollEnabled={false}
                     />
 
+                    <Text style={styles.lastupdateText}>
+                        {lastUpdated ? `Last Updated: ${formatDate(lastUpdated)}` : ''}
+                    </Text>
 
-                    <Text style={styles.lastupdateText}>Last Updated 12 jan 2026</Text>
 
                     <TouchableOpacity style={[styles.saveBtn, !isValidate && { opacity: 0.5 }]} disabled={!isValidate} onPress={handleSave}>
                         <Text style={styles.saveText}>Done</Text>
                     </TouchableOpacity>
 
 
-                    <Modal transparent visible={showIdentityModal} onRequestClose={() => setShowIdentityModal(false)} animationType="fade">
-                        <TouchableWithoutFeedback onPress={() => setShowIdentityModal(false)}>
 
+                    <Modal transparent visible={showIdentityModal} onRequestClose={closeIdentityModal} animationType="fade">
+
+                        <TouchableWithoutFeedback onPress={closeIdentityModal}>
                             <View style={styles.overlay}>
-                                <View style={styles.modalContainer}>
 
-                                    <Text style={styles.title}>
-                                        Verify your identity
-                                    </Text>
+                                <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
+                                    <View style={styles.modalContainer}>
 
-                                    <Text style={styles.subtitle}>
-                                        Please enter the verification code sent to {maskEmail(email)} to verify your
-                                    </Text>
+                                        <Text style={styles.title}>Verify your identity</Text>
 
-                                    <View style={styles.otpContainer}>
-                                        {otp.map((digit, index) => (
-                                            <TextInput
-                                                key={index}
-                                                ref={(ref) => (inputs.current[index] = ref)}
-                                                style={styles.otpInput}
-                                                keyboardType="number-pad"
-                                                maxLength={1}
-                                                value={digit}
-                                                onChangeText={(text) => handleChange(text, index)}
-                                            />
-                                        ))}
-                                    </View>
+                                        <Text style={styles.subtitle}>
+                                            Please enter the verification code sent to {maskEmail(email)} to verify your
+                                        </Text>
 
-                                    <Text>
-                                        Don't receive the code?{" "}
-                                        <TouchableOpacity onPress={handleResendOtp}>
-                                            <Text style={styles.resendText}>Resend OTP</Text>
+                                        <View style={styles.otpContainer}>
+                                            {otp.map((digit, index) => (
+                                                <TextInput
+                                                    key={index}
+                                                    ref={(ref) => (inputs.current[index] = ref)}
+                                                    style={[
+                                                        styles.otpInput,
+                                                        focusedIndex === index && styles.otpInputFocused
+                                                    ]}
+                                                    keyboardType="number-pad"
+                                                    maxLength={1}
+                                                    value={digit}
+                                                    onChangeText={(text) => handleChange(text, index)}
+                                                    onKeyPress={(e) => handleKeyPress(e, index)}
+                                                    onFocus={() => setFocusedIndex(index)}
+                                                    onBlur={() => setFocusedIndex(null)}
+                                                />
+                                            ))}
+
+                                        </View>
+
+                                        <View style={styles.agreeTextBox}>
+                                            <Text>Don't receive the code?{" "}</Text>
+                                            <TouchableOpacity onPress={handleResendOtp}>
+                                                <Text style={styles.resendText}>Resend OTP</Text>
+                                            </TouchableOpacity>
+                                        </View>
+
+                                        <TouchableOpacity style={styles.button} onPress={verifyOtp}>
+                                            <Text style={styles.buttonText}>Verify & Continue</Text>
                                         </TouchableOpacity>
-                                    </Text>
 
-                                    <TouchableOpacity style={styles.button} onPress={verifyOtp}>
-                                        <Text style={styles.buttonText}>Verify & Continue</Text>
-                                    </TouchableOpacity>
-                                </View>
+                                    </View>
+                                </TouchableWithoutFeedback>
+
                             </View>
-
                         </TouchableWithoutFeedback>
                     </Modal>
 
-                    <Modal transparent visible={showSuccessModal} animationType="fade">
+
+                    <Modal transparent visible={showSuccessModal} onRequestClose={() => setShowSuccessModal(false)} animationType="fade">
                         <View style={styles.overlay}>
                             <View style={styles.modalContainer}>
 
@@ -302,7 +433,8 @@ const SecurityQuestionEdit = () => {
                                     You can now edit your security questions.
                                 </Text>
 
-                                <TouchableOpacity style={styles.button} onPress={() => { setShowSuccessModal(false) }}>
+                                <TouchableOpacity style={styles.button}
+                                    onPress={() => { setShowSuccessModal(false); setIsValidate(true); }}>
                                     <Text style={styles.buttonText}>Done</Text>
                                 </TouchableOpacity>
 
@@ -324,7 +456,6 @@ const styles = StyleSheet.create({
     },
     safe: {
         flex: 1,
-        backgroundColor: "#F4F6F9",
     },
     flexContainer: {
         flex: 1
@@ -333,26 +464,30 @@ const styles = StyleSheet.create({
         fontSize: 25,
         textAlign: 'center',
         fontWeight: 600,
-        color: '#333333'
     },
+
     eyeIcon: {
+        paddingHorizontal: 6,
+        justifyContent: 'center',
+        alignItems: 'center',
         marginLeft: 5
     },
     subHeader: {
-        fontSize: 12,
         marginTop: 5,
         textAlign: 'center'
     },
     securityBox: {
-        backgroundColor: 'white',
+
         flexDirection: 'row',
         alignItems: 'center',
         marginTop: 10,
         padding: 5,
-        columnGap: 5
-    },
-    textfont: {
-        fontSize: 12
+        columnGap: 5,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 3,
     },
     flatListBox: {
         paddingBottom: 20
@@ -360,17 +495,23 @@ const styles = StyleSheet.create({
     row: {
         flexDirection: 'row',
         alignItems: 'center',
-        columnGap: 5,
+        justifyContent: 'center',
+        // columnGap: 5,
         marginHorizontal: 'auto',
+        paddingHorizontal: 20,
         marginTop: 10,
         marginBottom: 10
     },
     questionBox: {
-        backgroundColor: 'white',
         padding: 10,
         marginTop: 10,
         width: '90%',
-        marginHorizontal: 'auto'
+        marginHorizontal: 'auto',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 3,
     },
     questionText: {
         fontSize: 15,
@@ -394,12 +535,12 @@ const styles = StyleSheet.create({
     },
     textInputBox: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
         alignItems: 'center',
         borderColor: '#ccc',
-        borderWidth: 1,
+        borderWidth: 1,           // ✅ keep border ONLY here
         width: '75%',
-        height: 35
+        height: 35,
+        paddingHorizontal: 8,     // ✅ inner breathing room
     },
     saveText: {
         color: 'white',
@@ -422,8 +563,7 @@ const styles = StyleSheet.create({
     },
     modalContainer: {
         width: "85%",
-        backgroundColor: "#fff",
-        borderRadius: 8,
+
         padding: 20,
         alignItems: "center",
         elevation: 6,
@@ -432,26 +572,34 @@ const styles = StyleSheet.create({
     otpContainer: {
         flexDirection: "row",
         justifyContent: "space-between",
-        width: "85%",
-        marginBottom: 20
+        alignItems: "center",
+        width: "90%",
+        marginBottom: 24,
+        alignSelf: "center",
+    },
+
+    agreeTextBox: {
+        flexDirection: 'row',
+        alignItems: 'center'
     },
 
     otpInput: {
-        width: 45,
-        height: 45,
-        borderWidth: 1,
+        width: 42,
+        height: 42,
+        borderWidth: 1.5,
         borderColor: "#ccc",
         textAlign: "center",
-        fontSize: 20
+        fontSize: 18,
+        fontWeight: "600",
     },
 
     otpInput1: {
-        width: '100%',
+        flex: 1,
         height: 35,
-        borderWidth: 1,
-        borderColor: "#ccc",
-        textAlign: "center",
-        fontSize: 20
+        borderWidth: 0,
+        textAlign: 'left',
+        fontSize: 16,
+        paddingVertical: 0,
     },
 
     title: {
@@ -464,22 +612,24 @@ const styles = StyleSheet.create({
 
     subtitle: {
         fontSize: 14,
-        color: "#555",
         textAlign: "center",
         marginBottom: 18,
     },
 
     hiddenText: {
-        fontSize: 14,
-        color: "#333",
-        fontWeight: "500",
+        flex: 1,
+        height: 35,
+        lineHeight: 15,
+        fontSize: 40,
+        letterSpacing: 1,
+        paddingVertical: 0,
     },
     resendText: {
         color: '#00a2e8',
         textDecorationLine: 'underline'
     },
     button: {
-        backgroundColor: "#2196F3",
+        backgroundColor: "#00a2e8",
         paddingVertical: 10,
         paddingHorizontal: 40,
         borderRadius: 5,
@@ -488,7 +638,8 @@ const styles = StyleSheet.create({
 
     buttonText: {
         color: "#fff",
-        fontWeight: "600",
+        fontWeight: "800",
+        fontSize: 15
     },
 
     iconContainer: {

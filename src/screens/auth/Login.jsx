@@ -1,13 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import messaging from '@react-native-firebase/messaging';
 import { useNavigation } from '@react-navigation/native';
-import React, { useRef, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   Image,
   StyleSheet,
-  TextInput,
   ToastAndroid
 } from 'react-native';
 import {
@@ -16,9 +15,10 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
-import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
+import { ScrollView, Text, TouchableOpacity, View, TextInput } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import FilmHookanimation from './../../components/FilmHookanimation';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -29,6 +29,7 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const emailRef = useRef(null);
   const navigation = useNavigation();
+  const { color } = useContext(ThemeContext)
 
   const handle_forgotpass = () => {
     const emailRegex = /\S+@\S+\.\S+/;
@@ -184,7 +185,7 @@ export default function Login() {
             onChangeText={handleEmailChange}
             keyboardType="email-address"
             autoCapitalize="none"
-            style={[styles.input, emailError && styles.errorInput]}
+            style={[styles.input, emailError && styles.errorInput, color]}
           />
         </View>
         {emailError && <Text style={styles.errorText}>{emailError}</Text>}
@@ -267,7 +268,7 @@ const styles = StyleSheet.create({
   passwordBox: {
     position: 'relative',
     width: '100%',
-    borderRadius:10
+    borderRadius: 10
   },
 
   input: {

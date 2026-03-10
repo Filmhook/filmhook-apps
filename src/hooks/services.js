@@ -1248,7 +1248,7 @@ export const securityQuestionsServices = {
   saveSecurityQuestions: async (payload) => {
     try {
       const response = await privateAPI.post('/api/security/saveSecurity', payload);
-      return response.data;
+      return response;
     } catch (error) {
       console.log(error.response?.data);
       throw error;
@@ -1258,43 +1258,41 @@ export const securityQuestionsServices = {
   getMyQuestionsWithAnswer: async () => {
     try {
       const response = await privateAPI.get('/api/security/myQuestionsWithAnswers');
-      return response.data
+      return response.data.data
+
     } catch (error) {
       console.error('Error in statusChange:', error.response?.data || error.message);
       throw error;
     }
   },
 
+
+
   sendSecurityEmailOtp: async () => {
     try {
       const response = await privateAPI.post('/api/security/sendSeurityEmailOtp')
       return response.data;
-
     } catch (error) {
-      console.log('Error sending Otp');
+      console.log('Error sending Otp:', error?.response?.data || error.message);
+      throw error;
     }
   },
 
 
   verifySecurityEmailOtp: async (otp) => {
     try {
-      const response = await privateAPI.post(`/api/security/verifySeurityEmailOtp?securityOtp=${otp}`, null, {
-        params: { securityOtp: otp }
-      })
-      return response
+      const response = await privateAPI.post(
+        `/api/security/verifySeurityEmailOtp`,
+        null,
+        { params: { securityOtp: otp } }
+      );
+      return response;
     } catch (error) {
-      console.log(error)
+      console.log(error?.response?.data || error.message);
+      throw error;
     }
   },
 
-  verifySecurityQuestions: async (payload) => {
-    try {
-      const res = await privateAPI.post('/api/security/verifySecurityQuestion', payload)
-      return res.data
-    } catch (error) {
-      console.log(error)
-    }
-  }
 };
 
 

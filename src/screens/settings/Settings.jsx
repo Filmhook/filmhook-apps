@@ -9,6 +9,7 @@ import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
+import { securityQuestionsServices } from '../../hooks/services';
 
 const OptionItem = ({ title, onPress, color, backgroundColor }) => (
   <TouchableOpacity style={[styles.option, { backgroundColor }]} onPress={onPress}>
@@ -21,7 +22,21 @@ const OptionItem = ({ title, onPress, color, backgroundColor }) => (
 
 const Settings = () => {
   const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext); 
+  const { backgroundColor, color } = useContext(ThemeContext);
+
+  const handleSecurityQuestions = async () => {
+    try {
+      const data = await securityQuestionsServices.getMyQuestionsWithAnswer();
+      if (data?.length > 0) {
+        navigation.navigate('SecurityQuestionEdit');
+      } else {
+        navigation.navigate('SecurityQuestion');
+      }
+    } catch (error) {
+      console.log(error);
+      navigation.navigate('SecurityQuestion'); 
+    }
+  };
 
   const options = [
     { title: 'App Language', onPress: () => navigation.navigate('App_language') },
@@ -33,7 +48,7 @@ const Settings = () => {
       onPress: () => navigation.navigate('ShootingLocationSetting'),
     },
     { title: 'Add Mail', onPress: () => navigation.navigate('Addmail') },
-    { title: 'Security Questions', onPress: () => navigation.navigate('SecurityQuestion')},
+    { title: 'Security Questions', onPress: handleSecurityQuestions },
     { title: 'Change Password', onPress: () => navigation.navigate('ChangePasswordScreen') },
     { title: 'Change Mobile Number', onPress: () => navigation.navigate('AddSecondMobileNumber') },
     { title: 'Delete Account', onPress: () => navigation.navigate('DeleteAccount') },

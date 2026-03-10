@@ -1,11 +1,14 @@
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import React, { useEffect, useState } from 'react'
-import { FlatList, TextInput } from 'react-native-gesture-handler'
+import React, { useContext, useEffect, useState } from 'react'
+import { FlatList } from 'react-native-gesture-handler'
 import MaterialIcons from '@react-native-vector-icons/material-icons'
 import PublicAPI from '../../api/publicAPI'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import Feather from '@react-native-vector-icons/feather'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed'
+import { ThemeContext } from '../../theme/ThemeProvider'
 
 
 const VerifyIdentity = () => {
@@ -16,6 +19,10 @@ const VerifyIdentity = () => {
     const { email } = route.params || {};
     const [userId, setUserId] = useState()
     const [attempts, setAttempts] = useState(0);
+    const [failedQuestions, setFailedQuestions] = useState([]);
+    const [correctQuestions, setCorrectQuestions] = useState([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const { backgroundColor } = useContext(ThemeContext)
     const remainingAttempts = 3 - attempts;
     const navigation = useNavigation()
 
@@ -23,30 +30,52 @@ const VerifyIdentity = () => {
     useEffect(() => {
         if (!email) return;
         const fetchQuestions = async () => {
+            setIsLoading(true);
             try {
                 const response = await PublicAPI.get(`/api/security/myQuestions`, { params: { email } });
-                setQuestions(response.data.data);
-                console.log('response data ---------',response.data.data)
-                const fetchedUserId = response.data.data[0]?.userId;
-                console.log(fetchedUserId)
+
+                const data = response.data?.data;
+
+                setQuestions(Array.isArray(data) ? data : []);
+
+                const fetchedUserId = data?.[0]?.userId;
+                console.log(fetchedUserId);
                 setUserId(fetchedUserId);
 
             } catch (error) {
-                console.log(error)
+                console.log(error);
+                setQuestions([]);
             }
-        }
-
+        };
         fetchQuestions();
-    }, [email])
+    }, [email]);
+
+
+    useEffect(() => {
+        const loadAttempts = async () => {
+            const stored = await AsyncStorage.getItem('securityAttempts');
+            if (stored) setAttempts(Number(stored));
+        };
+        loadAttempts();
+    }, []);
+
+    const incrementAttempts = async () => {
+        const newVal = attempts + 1;
+        setAttempts(newVal);
+        await AsyncStorage.setItem('securityAttempts', String(newVal));
+    };
 
     const verifyQuestions = async () => {
+        if (!userId) {
+            Alert.alert('Error', 'User not loaded yet. Please wait.');
+            return;
+        }
 
         if (attempts >= 3) {
             Alert.alert("Maximum attempts reached", "Please try again later.");
             return;
         }
 
-        // check empty answers
         const hasEmptyAnswer = questions.some(
             (item) => !answers[item.question.id] || answers[item.question.id].trim() === ""
         );
@@ -57,26 +86,27 @@ const VerifyIdentity = () => {
         }
 
         try {
-
             const payload = questions.map((item) => ({
                 question: { id: item.question.id },
                 answer: answers[item.question.id] || ""
             }));
-
-            console.log("payload:", payload);
 
             const response = await PublicAPI.post(
                 `/api/security/verifySecurityQuestion/${userId}`,
                 payload
             );
 
-            console.log(response.data);
-
             if (response.data.status === 1) {
-                Alert.alert(response.data.message);
-                navigation.navigate('Forgotpasswordscreen');
+                setCorrectQuestions(questions.map(item => item.question.id));
+                setFailedQuestions([]);
+                await AsyncStorage.removeItem('securityAttempts');
+                setTimeout(() => {
+                    navigation.navigate('Forgotpasswordscreen');
+                }, 800);
             } else {
-                setAttempts(prev => prev + 1);
+                await incrementAttempts();
+                setFailedQuestions(questions.map(item => item.question.id));
+                setCorrectQuestions([]);
                 Alert.alert(
                     "Verification Failed",
                     `Incorrect answers. Attempts left: ${3 - (attempts + 1)}`
@@ -85,76 +115,100 @@ const VerifyIdentity = () => {
 
         } catch (error) {
             console.log(error.response?.data || error);
+            Alert.alert('Error', 'Verification failed. Please try again.');
         }
     };
 
+
     const renderItem = ({ item }) => {
+        const questionId = item.question.id;
+        const isFailed = failedQuestions.includes(questionId);
+        const isCorrect = correctQuestions.includes(questionId);
         return (
             <View style={styles.questionBox}>
                 <Text style={styles.questionText}>Question {item.question.id}</Text>
                 <Text style={styles.questionText1}>{item.question.questionText}</Text>
 
                 <View style={styles.rowBox}>
-
                     <Text style={styles.answerText}>Answer:</Text>
                     <TextInput
                         placeholder="Enter the value"
-                        value={answers[item.question.id] || ""}
-                        onChangeText={(text) =>
-                            setAnswers(prev => ({
-                                ...prev,
-                                [item.question.id]: text
-                            }))
-                        }
+                        placeholderTextColor="#aaa"
+                        style={[
+                            styles.answerInput,
+                            isFailed && styles.answerInputError,
+                            isCorrect && styles.answerInputSuccess
+                        ]}
+                        value={answers[questionId] || ""}
+                        onChangeText={(text) => {
+                            setFailedQuestions(prev => prev.filter(id => id !== questionId));
+
+                            setAnswers(prev => ({ ...prev, [questionId]: text }));
+                        }}
                     />
                 </View>
             </View>
-        )
-    }
-    return (
-        <SafeAreaView style={styles.safe}>
-            <KeyboardAvoidingView
-                behavior={Platform.OS === "ios" ? "padding" : null}
-                style={styles.flexContainer}
+        );
+    };
 
+
+    return (
+        <SafeAreaView style={[styles.safe, { backgroundColor }]}>
+            <KeyboardAvoidingView
+                behavior={Platform.OS === "ios" ? "padding" : "height"}
+                style={styles.flexContainer}
             >
                 <ScrollView
                     contentContainerStyle={styles.container}
                     showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                    automaticallyAdjustKeyboardInsets={true}
                 >
-
                     <Text style={styles.verifyText}>Verify Your Identity</Text>
                     <Text>Please answer your selected security questions to continue</Text>
 
-                    <FlatList
-                        data={questions}
-                        keyExtractor={(item) => item.id.toString()}
-                        renderItem={renderItem}
-                        contentContainerStyle={styles.paddingBox}
-                        scrollEnabled={false}
-                    />
+                    {isLoading &&
+                        // <ActivityIndicator size="large" color="#00a2e8" style={{ marginTop: 30 }} />
+                        questions.length === 0 ? (
+                        <Text style={styles.noDataText}>No security questions found for this account.</Text>
+                    ) : (
+                        <FlatList
+                            data={questions}
+                            keyExtractor={(item) => item.question.id.toString()}
+                            renderItem={renderItem}
+                            contentContainerStyle={styles.paddingBox}
+                            scrollEnabled={false}
+                        />
+                    )}
 
                     <View style={styles.securityCard}>
-                        <View style={styles.rowTwo}><MaterialIcons name='security' color={"#00a2e8"} size={23} /><Text style={styles.securityPara}>Your answers are case-sensitive and must match
-                        </Text></View>
+                        <View style={styles.rowTwo}>
+                            <MaterialIcons name='security' color={"#00a2e8"} size={23} />
+                            <Text style={styles.securityPara}>Your answers are case-sensitive and must match</Text>
+                        </View>
                         <Text style={styles.securityPara}>exactly. You are allowed a maximum of 3 attempts per day. If all 3 attempts fail, you will need to wait 24 hours before trying again.</Text>
-                        <Text style={styles.securityPara}>If this occurs for three consecutive days, your account will be temporarily locked.
-                            In such cases, you will be required to contact Help & Support to restore access to your account.</Text>
+                        <Text style={styles.securityPara}>If this occurs for three consecutive days, your account will be temporarily locked. In such cases, you will be required to contact Help & Support to restore access to your account.</Text>
                     </View>
 
-                    <View style={styles.attemptBox}>
-                        <Feather name="alert-triangle" size={18} color="orange" />
-                        <Text style={styles.attemptText}>
-                            Attempts Remaining Today {remainingAttempts}/3
-                        </Text>
-                    </View>
+                    {questions.length > 0 && (
+                        <>
+                            <View style={styles.attemptBox}>
+                                <Feather name="alert-triangle" size={18} color="orange" />
+                                <Text style={styles.attemptText}>
+                                    Attempts Remaining Today <Text style={styles.attemptText1}>{remainingAttempts}</Text>/3
+                                </Text>
+                            </View>
 
-                    <TouchableOpacity style={styles.button} onPress={verifyQuestions}>
-                        <Text style={styles.buttonText}>Verify & Continue</Text>
-                    </TouchableOpacity>
+                            <TouchableOpacity style={styles.button} onPress={verifyQuestions}>
+                                <Text style={styles.buttonText}>Verify & Continue</Text>
+                            </TouchableOpacity>
+                        </>
+                    )}
+
                 </ScrollView>
             </KeyboardAvoidingView>
         </SafeAreaView>
+
     )
 }
 
@@ -173,11 +227,16 @@ const styles = StyleSheet.create({
         backgroundColor: "#F4F6F9",
     },
     questionBox: {
-        backgroundColor: 'white',
         padding: 10,
         marginTop: 10,
         width: '90%',
-        marginHorizontal: 'auto'
+        marginHorizontal: 'auto',
+        borderRadius: 8,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 3,
     },
     questionText: {
         fontSize: 15,
@@ -197,6 +256,9 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         fontWeight: 600,
         fontSize: 18
+    },
+    answerText: {
+        fontWeight: 600
     },
     paddingBox: {
         paddingBottom: 20
@@ -218,10 +280,12 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         columnGap: 5,
+        backgroundColor: 'transparent'
     },
     securityPara: {
         marginTop: 5,
         textAlign: 'justify',
+        color: 'black'
     },
 
     button: {
@@ -235,11 +299,37 @@ const styles = StyleSheet.create({
         marginHorizontal: 'auto'
     },
 
+    answerInput: {
+        flex: 1,
+        height: 38,
+        borderWidth: 1,
+        borderColor: '#ccc',
+        paddingHorizontal: 10,
+        fontSize: 14,
+    },
+
+    answerInputError: {
+        borderColor: '#e53935',
+        borderWidth: 1.5,
+    },
+    answerInputSuccess: {
+        borderColor: '#2e7d32',
+        borderWidth: 1.5,
+    },
+
     attemptBox: {
         flexDirection: 'row',
         alignItems: 'center',
         columnGap: 5,
         marginHorizontal: 'auto'
+    },
+
+    attemptText: {
+        fontWeight: 600
+    },
+
+    attemptText1: {
+        color: 'orange'
     },
 
     buttonText: {
