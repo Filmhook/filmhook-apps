@@ -2,7 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import InCallManager from 'react-native-incall-manager';
+import Sound from 'react-native-sound';
 import { CALL_STATUS } from '../call/CallState';
+
+// Required for react-native-sound to find files in the bundle
+Sound.setCategory('Playback');
 
 const CallContext = createContext(null);
 
@@ -32,6 +36,16 @@ export const CallProvider = ({ children }) => {
 
   const isSwitchingCallRef = useRef(false);
   const waitingCallRef = useRef(null);
+  const ringbackSoundRef = useRef(null); // holds the custom mp3 instance
+
+  const stopRingback = useCallback(() => {
+    if (ringbackSoundRef.current) {
+      ringbackSoundRef.current.stop();
+      ringbackSoundRef.current.release();
+      ringbackSoundRef.current = null;
+      console.log('🛑 [CallContext] Custom ringback stopped');
+    }
+  }, []);
 
   // ── INCALL MANAGER — lives here so it's immune to Navigator re-renders ──
   useEffect(() => {
@@ -39,36 +53,65 @@ export const CallProvider = ({ children }) => {
     console.log('📞 [CallContext] status changed:', status, '| isCaller:', isCaller);
 
     if (status === CALL_STATUS.OUTGOING && isCaller) {
-      // Caller: play ringback (the sound the caller hears while waiting)
-      console.log('🔔 [CallContext] Starting ringback 5');
-      // InCallManager.start({ media: 'audio' });
-      InCallManager.startRingback('zego_outgoing'); // no extension, just filename
+      console.log('🔔 [CallContext] Loading custom ringback mp3...');
+      InCallManager.start({ media: 'audio' });
+
+      const sound = new Sound('ringback.mp3', Sound.MAIN_BUNDLE, (err) => {
+        if (err) {
+          console.log('❌ [CallContext] Failed to load ringback.mp3:', err);
+          InCallManager.startRingback('_BUNDLE_');
+          return;
+        }
+        console.log('✅ [CallContext] ringback.mp3 loaded — playing on loop');
+        sound.setNumberOfLoops(-1);
+        sound.setVolume(1.0);
+        sound.play((success) => {
+          if (!success) console.log('❌ [CallContext] Ringback playback failed');
+        });
+        ringbackSoundRef.current = sound;
+      });
     }
 
     if (status === CALL_STATUS.INCOMING && !isCaller) {
-      // Receiver: play ringtone
       console.log('🔔 [CallContext] Starting ringtone');
       InCallManager.start({ media: 'audio' });
       InCallManager.startRingtone('_DEFAULT_');
     }
 
     if (status === CALL_STATUS.CONNECTED) {
-      // Call answered — stop all ringing
       console.log('✅ [CallContext] Call connected — stopping ring');
-      InCallManager.stopRingback();
+      stopRingback();
       InCallManager.stopRingtone();
       InCallManager.setKeepScreenOn(true);
     }
 
-    if (status === CALL_STATUS.IDLE) {
-      // Call ended / reset — full cleanup
-      console.log('🛑 [CallContext] IDLE — stopping InCallManager');
+    // ✅ Caller: receiver rejected the call
+    if (status === CALL_STATUS.REJECTED) {
+      console.log('📵 [CallContext] REJECTED — stopping ringback');
+      stopRingback();
       InCallManager.stopRingback();
+      InCallManager.stop();
+    }
+
+    // ✅ Receiver: caller cancelled before answer
+    if (status === CALL_STATUS.CANCELLED) {
+      console.log('📵 [CallContext] CANCELLED — stopping ringtone');
+      InCallManager.stopRingtone();
+      InCallManager.stop();
+    }
+
+    if (status === CALL_STATUS.IDLE) {
+      console.log('🛑 [CallContext] IDLE — stopping InCallManager');
+      stopRingback();
       InCallManager.stopRingtone();
       InCallManager.setKeepScreenOn(false);
       InCallManager.stop();
     }
+
+
   }, [callState.status]);
+
+
   // ─────────────────────────────────────────────────────────────────────────
 
   // Keep waitingCallRef in sync

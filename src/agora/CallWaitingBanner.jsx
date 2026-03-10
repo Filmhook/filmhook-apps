@@ -5,6 +5,7 @@ import privateAPI from '../api/privateAPI';
 import { CALL_STATUS } from '../call/CallState';
 import { Images } from '../constants/assetsImports';
 import { useCall } from '../context/CallContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function CallWaitingBanner() {
   const {
@@ -24,16 +25,22 @@ export default function CallWaitingBanner() {
 
   useEffect(() => {
     if (!waitingCall) return;
-
-    autoDeclineTimer.current = setTimeout(() => {
+    autoDeclineTimer.current = setTimeout(async () => {
       console.log('⏱️ Waiting call auto-declined after 30s');
-      privateAPI.post('/api/call/end', {
-        userId: callState.localUid,
-        channelName: waitingCall.channel,
-        status: 'missed',
-      }).catch(console.log);
+      try {
+        const username = await AsyncStorage.getItem('username') || '';
+        await privateAPI.post('/api/call/end', {
+          userId: callState.localUid,
+          channelName: waitingCall.channel,
+          status: 'missed',
+          username,  // ✅ added
+        });
+      } catch (e) {
+        console.log('auto-decline API error', e);
+      }
       clearWaitingCall();
     }, 30000);
+
 
     return () => clearTimeout(autoDeclineTimer.current);
   }, [waitingCall]);
@@ -53,7 +60,6 @@ export default function CallWaitingBanner() {
 
     let token = pendingCall.token;
 
-    // ✅ Token not in FCM — fetch it directly
     console.log('🔑 Token fetching from API...');
     try {
       const res = await privateAPI.post('/agora/rtc-token', {
@@ -68,7 +74,6 @@ export default function CallWaitingBanner() {
       return;
     }
 
-
     if (!token) {
       console.warn('❌ Token still null after API call — aborting');
       return;
@@ -76,11 +81,17 @@ export default function CallWaitingBanner() {
 
     if (isSwitchingCallRef) isSwitchingCallRef.current = true;
 
-    privateAPI.post('/api/call/end', {
-      userId: callState.localUid,
-      channelName: callState.channel,
-      status: 'ended',
-    }).catch(e => console.log('End old call error:', e));
+    try {
+      const username = await AsyncStorage.getItem('username') || '';
+      await privateAPI.post('/api/call/end', {
+        userId: callState.localUid,
+        channelName: callState.channel,
+        status: 'ended',
+        username,  // ✅ added
+      });
+    } catch (e) {
+      console.log('End old call error:', e);
+    }
 
     clearWaitingCall();
     resetCall();
@@ -102,16 +113,22 @@ export default function CallWaitingBanner() {
     }, 400);
   };
 
-
-  const handleDecline = () => {
+  const handleDecline = async () => {
     clearTimeout(autoDeclineTimer.current);
-    privateAPI.post('/api/call/end', {
-      userId: callState.localUid,
-      channelName: waitingCall.channel,
-      status: 'rejected',
-    }).catch(e => console.log('Decline error:', e));
+    try {
+      const username = await AsyncStorage.getItem('username') || '';
+      await privateAPI.post('/api/call/end', {
+        userId: callState.localUid,
+        channelName: waitingCall.channel,
+        status: 'rejected',
+        username,  // ✅ added
+      });
+    } catch (e) {
+      console.log('Decline error:', e);
+    }
     clearWaitingCall();
   };
+
 
   return (
     <View style={styles.banner}>

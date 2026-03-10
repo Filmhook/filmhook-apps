@@ -64,6 +64,7 @@ export default function AudioCall() {
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [loadingContacts, setLoadingContacts] = useState(false);
   const [remoteUserMap, setRemoteUserMap] = useState({});
+  const [showSelfVideoPreview, setShowSelfVideoPreview] = useState(false);
 
   const wave1 = useRef(new Animated.Value(0)).current;
   const wave2 = useRef(new Animated.Value(0)).current;
@@ -341,13 +342,29 @@ export default function AudioCall() {
   const toggleVideoMode = () => {
     const engine = engineRef.current;
     if (!engine) return;
+
     if (!isLocalCameraOn) {
-      engine.enableLocalVideo(true);
-      engine.startPreview();
-      engine.updateChannelMediaOptions({
-        publishCameraTrack: true,
-        publishMicrophoneTrack: true,
-      });
+      Alert.alert(
+        "Switch to Video Call",
+        "Do you want to turn on your camera and switch to video?",
+        [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: "Yes",
+            onPress: () => {
+              engine.enableLocalVideo(true);
+              engine.startPreview();
+              engine.updateChannelMediaOptions({
+                publishCameraTrack: true,
+                publishMicrophoneTrack: true,
+              });
+              setIsLocalCameraOn(true);
+              // ✅ REMOVED: setShowSelfVideoPreview(false)
+              // PiP will now show RtcTextureView immediately
+            },
+          },
+        ]
+      );
     } else {
       engine.enableLocalVideo(false);
       engine.updateChannelMediaOptions({
@@ -356,8 +373,9 @@ export default function AudioCall() {
       });
       engine.stopPreview();
       setIsLocalFullScreen(false);
+      setShowSelfVideoPreview(false);
+      setIsLocalCameraOn(false);
     }
-    setIsLocalCameraOn(prev => !prev);
   };
 
   /* ── ADD USER ── */
@@ -533,21 +551,22 @@ export default function AudioCall() {
     InCallManager.stopRingback();
     InCallManager.stop();
     engineRef.current?.leaveChannel();
-    resetCall();
-    navigation.goBack();
-    setCallState(prev => ({ ...prev, status: CALL_STATUS.IDLE })); // ← add this
-
 
     if (isGroupCall) {
       const endpoint = isCaller ? '/api/group-call/end' : '/api/group-call/leave';
-      privateAPI.post(endpoint, { channelName: channel, userId: Number(localUid) }).catch(console.log);
+      privateAPI.post(endpoint, {
+        channelName: channel,
+        userId: Number(localUid),
+      }).catch(console.log);
     } else {
       privateAPI.post('/api/call/end', {
         userId: localUid,
         channelName: channel,
-        status: isConnected ? 'ended' : 'rejected',
+        status: isConnected ? 'ended' : 'cancelled', // ✅ 'cancelled' when not connected yet
       }).catch(console.log);
     }
+
+    resetCall(); // sets IDLE last
   };
 
   const getAvatarSource = () => {
@@ -565,14 +584,21 @@ export default function AudioCall() {
       {remoteUids.length > 1 && anyRemoteHasVideo ? (
         <View style={styles.gridContainer}>
           <View style={styles.gridTile}>
-            {isLocalCameraOn ? (
+            {isLocalCameraOn ? (  // ✅ show live feed if camera is on
               <RtcTextureView
                 style={StyleSheet.absoluteFill}
                 canvas={{ uid: 0, renderMode: 1 }}
               />
             ) : (
-              <View style={styles.gridAvatarContainer}>
-                <Image source={getAvatarSource()} style={styles.gridAvatar} />
+              <View style={styles.pipAvatarContainer}>
+                <Image
+                  source={
+                    callState?.localAvatar
+                      ? { uri: callState.localAvatar }
+                      : Images.profile3d
+                  }
+                  style={styles.pipAvatar}
+                />
               </View>
             )}
             <Text style={styles.gridLabel}>You</Text>
@@ -582,6 +608,7 @@ export default function AudioCall() {
               </View>
             )}
           </View>
+
 
           {remoteUids.map((uid) => (
             <View key={uid} style={styles.gridTile}>
@@ -698,8 +725,8 @@ export default function AudioCall() {
               </View>
             </ImageBackground>
           )}
-
-          {isLocalCameraOn && (
+          {/* ✅ Show PiP only when any video is active — local or remote */}
+          {isConnected && (isLocalCameraOn || anyRemoteHasVideo) && (
             <Animated.View
               style={[styles.pipWrapper, { transform: pipPosition.getTranslateTransform() }]}
               {...pipPanResponder.panHandlers}
@@ -707,28 +734,45 @@ export default function AudioCall() {
               <TouchableOpacity
                 style={StyleSheet.absoluteFill}
                 activeOpacity={0.9}
-                onPress={() => setIsLocalFullScreen(p => !p)}
+                onPress={() => isLocalCameraOn && setIsLocalFullScreen(p => !p)}
               >
-                {isLocalFullScreen ? (
-                  anyRemoteHasVideo ? (
-                    <RtcSurfaceView
-                      style={StyleSheet.absoluteFill}
-                      canvas={{ uid: Number(remoteUids[0]), renderMode: 1 }}
-                    />
+                {isLocalCameraOn ? (
+                  isLocalFullScreen ? (
+                    anyRemoteHasVideo ? (
+                      <RtcSurfaceView
+                        style={StyleSheet.absoluteFill}
+                        canvas={{ uid: Number(remoteUids[0]), renderMode: 1 }}
+                      />
+                    ) : (
+                      <View style={styles.pipAvatarContainer}>
+                        <Image source={getAvatarSource()} style={styles.pipAvatar} />
+                      </View>
+                    )
                   ) : (
-                    <View style={styles.pipAvatarContainer}>
-                      <Image source={getAvatarSource()} style={styles.pipAvatar} />
-                    </View>
+                    <RtcTextureView
+                      style={StyleSheet.absoluteFill}
+                      canvas={{ uid: 0, renderMode: 1 }}
+                    />
                   )
                 ) : (
-                  <RtcTextureView
-                    style={StyleSheet.absoluteFill}
-                    canvas={{ uid: 0, renderMode: 1 }}
-                  />
+                  // ✅ Camera OFF but remote has video — show own profile picture
+                  <View style={styles.pipAvatarContainer}>
+                    <Image
+                      source={
+                        callState?.localAvatar
+                          ? { uri: callState.localAvatar }
+                          : Images.profile3d
+                      }
+                      style={styles.pipAvatar}
+                    />
+                  </View>
                 )}
               </TouchableOpacity>
             </Animated.View>
           )}
+
+
+
         </>
       )}
 

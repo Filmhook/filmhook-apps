@@ -1,16 +1,36 @@
-import 'fast-text-encoding';
-import { AppRegistry } from 'react-native';
-import App from './App';
-import { name as appName } from './app.json';
 import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp } from '@react-native-firebase/app';
 import { getMessaging, setBackgroundMessageHandler } from '@react-native-firebase/messaging';
+import 'fast-text-encoding';
+import { AppRegistry } from 'react-native';
+import App from './App';
+import { name as appName } from './app.json';
 import privateAPI from './src/api/privateAPI';
 import { cancelCallNotification, showIncomingCallNotification } from './src/utils/callNotification';
 
 const app = getApp();
 const messagingInstance = getMessaging(app);
+
+// ✅ MUST be registered before AppRegistry
+// Keeps the incoming call notification alive when app is killed
+notifee.registerForegroundService((notification) => {
+  return new Promise((resolve) => {
+    notifee.onForegroundEvent(({ type, detail }) => {
+      if (type === EventType.ACTION_PRESS) {
+        if (
+          detail.pressAction.id === 'accept' ||
+          detail.pressAction.id === 'decline'
+        ) {
+          resolve(); // ✅ kills the foreground service after user acts
+        }
+      }
+      if (type === EventType.DISMISSED) {
+        resolve();
+      }
+    });
+  });
+});
 
 notifee.onBackgroundEvent(async ({ type, detail }) => {
   const { notification, pressAction } = detail;
@@ -50,7 +70,7 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
           localUid,
           token: resolvedToken,
           callType: callType === 'video' ? 'video' : 'audio',
-          isGroup: isGroup === 'true' || isGroup === true,   // ✅ FCM sends strings
+          isGroup: isGroup === 'true' || isGroup === true,
           fromUserId: fromUserId ?? null,
         })
       );
@@ -63,7 +83,6 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
       try {
         const { localUid, channelName, isGroup, fromUserId } = notification.data;
 
-        // ── Group decline ─────────────────────────────────────────────
         if (isGroup === 'true' || isGroup === true) {
           await privateAPI.post('/api/call/group/decline', {
             userId: Number(localUid),
@@ -71,69 +90,81 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
             fromUserId: Number(fromUserId),
           });
         } else {
-          // ── 1:1 decline ───────────────────────────────────────────
+          const username = await AsyncStorage.getItem('username') || '';
           await privateAPI.post('/api/call/end', {
             userId: localUid,
             channelName,
             status: 'rejected',
+            username,
           });
         }
         console.log('📵 Call declined');
       } catch (e) {
         console.log('Decline API error', e);
       }
+      // ✅ NO resetCall() here — no React context in background/killed state
+      // CallContext's checkPendingAcceptedCall handles UI reset on app open
     }
+
   }
 
   if (type === EventType.DISMISSED) {
     try {
       const { localUid, channelName } = notification.data;
+      const username = await AsyncStorage.getItem('username') || '';
       await privateAPI.post('/api/call/end', {
         userId: localUid,
         channelName,
         status: 'rejected',
+        username,  // ✅ added
       });
     } catch (e) {
       console.log('Reject API error', e);
     }
     await cancelCallNotification();
   }
+
 });
 
 setBackgroundMessageHandler(messagingInstance, async remoteMessage => {
   const data = remoteMessage.data;
   console.log('📥 FULL FCM DATA:', JSON.stringify(data));
 
-  // ── 1:1 incoming call ─────────────────────────────────────────────────────
+  // ── 1:1 incoming call ──────────────────────────────────────────────────
   if (data?.type === 'incoming_call') {
-    const resolvedToken = data.token ?? data.rtcToken;
     await showIncomingCallNotification({
       callerName: data.callerName,
       callerAvatar: data.callerPic,
       channelName: data.channelName,
       localUid: data.receiverId,
-      token: resolvedToken,
-      callType: data.callType,
+      token: data.token ?? data.rtcToken ?? '',
+      callType: data.callType ?? 'audio',
     });
   }
 
-  // ── Group incoming call ───────────────────────────────────────────────────
+  // ── Group incoming call ────────────────────────────────────────────────
   if (data?.type === 'incoming_group_call') {
     await showIncomingCallNotification({
       callerName: data.callerName,
       callerAvatar: data.callerPic,
       channelName: data.channelName,
       localUid: data.receiverId,
-      token: data.token ?? data.rtcToken ?? '',   // may be empty — fetched on accept
+      token: data.token ?? data.rtcToken ?? '',
       callType: data.callType ?? 'voice',
-      isGroup: true,                              // ✅ flag for notification UI
+      isGroup: true,
       fromUserId: data.fromUserId,
     });
   }
 
-  // ── Cancel call ───────────────────────────────────────────────────────────
-  if (data?.type === 'cancel_call') {
+  // ── Cancel call ────────────────────────────────────────────────────────
+  if (data?.type === 'cancelled') {
     await cancelCallNotification();
+
+    await AsyncStorage.setItem('call_cancelled', JSON.stringify({
+      callerName: data.callerName,
+      channelName: data.channelName,
+    }));
+
     await notifee.displayNotification({
       id: 'missed_call',
       title: '📵 Missed Call',
@@ -148,7 +179,7 @@ setBackgroundMessageHandler(messagingInstance, async remoteMessage => {
     });
   }
 
-  // ── Missed call ───────────────────────────────────────────────────────────
+  // ── Missed call ────────────────────────────────────────────────────────
   if (data?.type === 'missed_call') {
     await notifee.displayNotification({
       id: 'missed_call',
@@ -156,7 +187,7 @@ setBackgroundMessageHandler(messagingInstance, async remoteMessage => {
       body: `You missed a call from ${data.callerName || 'Unknown'}`,
       android: {
         channelId: 'incoming_call',
-        smallIcon: 'ic_launcher',
+        smallIcon: 'ic_notification',    // ✅ fixed: ic_launcher → ic_notification
         importance: AndroidImportance.HIGH,
         pressAction: { id: 'default' },
         autoCancel: true,

@@ -1,83 +1,14 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
-import ZegoUIKitPrebuiltLiveStreaming, {
-  HOST_DEFAULT_CONFIG,
-} from '@zegocloud/zego-uikit-prebuilt-live-streaming-rn';
-import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import privateAPI from '../../api/privateAPI';
+import React from 'react'
+import { StyleSheet, Text, View } from 'react-native'
 
-const ZEGO_APP_ID = 2038844093;
-const ZEGO_APP_SIGN = '1abaa92247642c6864a909f6dc07a8d06629b4f93a89694b442cfb55625ca228';
-
-export default function GoLiveHost() {
-  const navigation = useNavigation();
-  const prebuiltRef = useRef();
-  const [userName, setUserName] = useState(null);
-  const [userId, setUserId] = useState(null);
-  const [liveId, setLiveId] = useState(null);
-
-  useEffect(() => {
-    const getLoginUser = async () => {
-      const uid = await AsyncStorage.getItem('userId');
-      const uname = await AsyncStorage.getItem('username');
-      setUserId(uid);
-      setUserName(uname);
-      setLiveId(String(Math.floor(Math.random() * 10000000)));
-    };
-
-    getLoginUser();
-  }, []);
-
-  const handleStartLive = async () => {
-    try {
-      await privateAPI.post('/live/saveLiveChannelDetails', {
-        userId: userId,
-        channelName: 'channelName-zego',
-        startTime: new Date(),
-        endTime: new Date(),
-        liveDate: new Date(),
-        token: 'token',
-        liveId,
-      });
-      console.log('SaveRegisterChannel Success');
-    } catch (error) {
-      console.log('SaveRegisterChannel - ', error);
-    }
-  };
-
+const GoLiveHost = () => {
   return (
-    <View style={styles.container}>
-      {userId && liveId && userName ? (
-        <ZegoUIKitPrebuiltLiveStreaming
-          ref={prebuiltRef}
-          appID={ZEGO_APP_ID}
-          appSign={ZEGO_APP_SIGN}
-          userID={userId}
-          userName={userName}
-          liveID={liveId}
-          config={{
-            ...HOST_DEFAULT_CONFIG,
-            onStartLiveButtonPressed: () => {
-              handleStartLive();
-            },
-            onLiveStreamingEnded: () => {
-              navigation.navigate('Homecontents');
-            },
-          }}
-        />
-      ) : (
-        <Text>Staring Live...</Text>
-      )}
+    <View>
+      <Text>GoLiveHost</Text>
     </View>
-  );
+  )
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 0,
-  },
-});
+export default GoLiveHost
+
+const styles = StyleSheet.create({})

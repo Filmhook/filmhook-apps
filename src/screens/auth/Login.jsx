@@ -18,7 +18,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import Video from 'react-native-video';
-import PublicAPI from '../../api/publicAPI';
+import privateAPI from '../../api/privateAPI';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 export default function Login() {
@@ -99,7 +99,7 @@ export default function Login() {
         processedEmail += '@gmail.com';
       }
 
-      const response = await PublicAPI.post('/user/login', {
+      const response = await privateAPI.post('/user/login', {
         email: processedEmail,
         password: password,
         firebaseDeviceToken: token,
