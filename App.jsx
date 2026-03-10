@@ -8,7 +8,7 @@ import NetworkBanner from './src/legacy/Screens/NetworkBanner';
 import Appnavigator from './src/navigation/appnavigator';
 import { store } from './src/state/redux/store';
 import ThemeProvider from './src/theme/ThemeProvider';
-import { cancelCallNotification } from './src/utils/callNotification';
+import { cancelCallNotification, showIncomingCallNotification } from './src/utils/callNotification';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp } from '@react-native-firebase/app';
@@ -141,6 +141,30 @@ const MainApp = () => {
   useEffect(() => {
     callStateRef.current = callState;
   }, [callState]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', async (nextState) => {
+      if (nextState === 'background' || nextState === 'inactive') {
+        const current = callStateRef.current;
+
+        if (current.status === CALL_STATUS.INCOMING) {
+          console.log('📲 App backgrounded during INCOMING — showing Notifee notification');
+          await showIncomingCallNotification({
+            callerName: current.remoteName,
+            callerAvatar: current.remoteAvatar,
+            channelName: current.channel,
+            localUid: current.localUid,
+            token: current.token ?? '',
+            callType: current.type ?? 'audio',
+            isGroup: current.isGroupCall ?? false,
+            fromUserId: current.remoteUid ?? null,
+          });
+        }
+      }
+    });
+
+    return () => subscription.remove();
+  }, []);
 
   // ✅ Navigate to AudioCall when call is accepted/connected
   useEffect(() => {
@@ -382,6 +406,20 @@ const MainApp = () => {
         break;
       }
 
+      case 'USER_BUSY': {
+        console.log('📵 USER_BUSY — callee is busy');
+        setCallState(prev => ({
+          ...prev,
+          status: CALL_STATUS.USER_BUSY,
+        }));
+        // Auto-reset after 3s so caller doesn't get stuck
+        setTimeout(() => {
+          resetCall();
+          navigationRef.current?.goBack();
+        }, 3000);
+        break;
+      }
+
 
       case 'CALL_ENDED': {
         console.log('📵 CALL_ENDED received | data:', JSON.stringify(data.data));
@@ -446,11 +484,20 @@ const MainApp = () => {
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextState) => {
       if (nextState === 'active') {
+        const current = callStateRef.current;
+
+        // ✅ If notification is showing but call is no longer INCOMING — dismiss it
+        if (current.status !== CALL_STATUS.INCOMING) {
+          await cancelCallNotification();
+        }
         checkPendingAcceptedCall();
+
         const token = await AsyncStorage.getItem('token');
         const userId = await getUserId();
         if (!token || !userId) return;
         SocketService.connect(token, userId, handleSocketMessage);
+
+        
       }
     });
     return () => subscription.remove();

@@ -8,6 +8,7 @@ import { CALL_STATUS } from '../call/CallState';
 import { Images } from '../constants/assetsImports';
 import { useCall } from '../context/CallContext';
 import { getUserId, getUserName } from '../utils/utils';
+import { cancelCallNotification } from '../utils/callNotification';
 
 
 export default function IncomingCallModal() {
@@ -64,6 +65,8 @@ export default function IncomingCallModal() {
 
   const handleAccept = async () => {
     clearTimeout(autoRejectTimer.current);
+    await cancelCallNotification(); // ✅ dismiss notification immediately
+
     try {
       const freshUid = await getUserId();
 
@@ -102,6 +105,7 @@ export default function IncomingCallModal() {
 
   const handleReject = async () => {
     clearTimeout(autoRejectTimer.current);
+    await cancelCallNotification(); // ✅ dismiss notification immediately
     InCallManager.stopRingback();
     InCallManager.stop();
 

@@ -42,6 +42,9 @@ export default function AudioCall() {
     autoStartVideo,
   } = callState;
 
+
+
+
   const navigation = useNavigation();
   const engineRef = useRef(null);
 
@@ -161,6 +164,9 @@ export default function AudioCall() {
       Animated.timing(wave3, { toValue: normalized * 0.6, duration: 250, useNativeDriver: true }),
     ]).start();
   }, [volumeLevel]);
+
+
+
 
   /* ── 30s TIMEOUT — only for 1-to-1 caller ── */
   useEffect(() => {
@@ -547,27 +553,37 @@ export default function AudioCall() {
   const switchCamera = () => engineRef.current?.switchCamera();
 
   /* ── END CALL ── */
-  const endCall = () => {
+  const endCall = async () => {
     InCallManager.stopRingback();
     InCallManager.stop();
     engineRef.current?.leaveChannel();
+    engineRef.current = null;
+    destroyAgoraEngine();
 
-    if (isGroupCall) {
-      const endpoint = isCaller ? '/api/group-call/end' : '/api/group-call/leave';
-      privateAPI.post(endpoint, {
-        channelName: channel,
-        userId: Number(localUid),
-      }).catch(console.log);
-    } else {
-      privateAPI.post('/api/call/end', {
-        userId: localUid,
-        channelName: channel,
-        status: isConnected ? 'ended' : 'cancelled', // ✅ 'cancelled' when not connected yet
-      }).catch(console.log);
+    try {
+      if (isGroupCall) {
+        const endpoint = isCaller ? '/api/call/group/end' : '/api/call/group/leave'; // ✅ fixed path
+        await privateAPI.post(endpoint, {
+          channelName: channel,
+          userId: Number(localUid),
+        });
+      } else {
+        const username = await AsyncStorage.getItem('username') || '';
+        await privateAPI.post('/api/call/end', {
+          userId: localUid,
+          channelName: channel,
+          status: isConnected ? 'ended' : isCaller ? 'cancelled' : 'rejected',
+          username,  // ✅ added
+        });
+      }
+    } catch (e) {
+      console.log('endCall API error:', e);
     }
 
-    resetCall(); // sets IDLE last
+    resetCall();
+    navigation.goBack();
   };
+
 
   const getAvatarSource = () => {
     const av = frozenRemoteAvatarRef.current;
@@ -577,6 +593,26 @@ export default function AudioCall() {
   /* ══════════════════════════════
      🎨 RENDER
   ══════════════════════════════ */
+
+
+  if (callState.status === CALL_STATUS.USER_BUSY) {
+    return (
+      <ImageBackground
+        source={Images.chat_bgdark}
+        style={{ flex: 1 }}
+        resizeMode="cover"
+      >
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <Image source={getAvatarSource()} style={styles.avatar} />
+          <Text style={styles.name}>{frozenRemoteNameRef.current || 'User'}</Text>
+          <Text style={[styles.status, { color: '#f97316' }]}>
+            User is busy on another call
+          </Text>
+        </View>
+      </ImageBackground>
+    );
+  }
+
   return (
     <View style={styles.root}>
 

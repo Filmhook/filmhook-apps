@@ -23,6 +23,14 @@ export async function showIncomingCallNotification({
     vibration: true,
   });
 
+  // in callNotification.js — at the top of showIncomingCallNotification
+  const displayed = await notifee.getDisplayedNotifications();
+  const alreadyShowing = displayed.some(n => n.id === 'incoming_call');
+  if (alreadyShowing) {
+    console.log('🔕 Notifee: incoming_call already displayed — skipping');
+    return;
+  }
+
   // ✅ Start ringtone + vibration via InCallManager
   InCallManager.start({ media: 'audio' });
   InCallManager.startRingtone('_DEFAULT_');
