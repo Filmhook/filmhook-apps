@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import InCallManager from 'react-native-incall-manager';
 import Sound from 'react-native-sound';
 import { CALL_STATUS } from '../call/CallState';
+import { cancelCallNotification } from '../utils/callNotification';
 
 // Required for react-native-sound to find files in the bundle
 Sound.setCategory('Playback');
@@ -48,7 +49,7 @@ export const CallProvider = ({ children }) => {
   }, []);
 
   // ── INCALL MANAGER — lives here so it's immune to Navigator re-renders ──
-  useEffect(() => {
+  useEffect(async () => {
     const { status, isCaller } = callState;
     console.log('📞 [CallContext] status changed:', status, '| isCaller:', isCaller);
 
@@ -56,10 +57,10 @@ export const CallProvider = ({ children }) => {
       console.log('🔔 [CallContext] Loading custom ringback mp3...');
       InCallManager.start({ media: 'audio' });
 
-      const sound = new Sound('ringback.mp3', Sound.MAIN_BUNDLE, (err) => {
+      const sound = new Sound('zego_outgoing', Sound.MAIN_BUNDLE, (err) => {
         if (err) {
           console.log('❌ [CallContext] Failed to load ringback.mp3:', err);
-          InCallManager.startRingback('_BUNDLE_');
+          // InCallManager.startRingback('_BUNDLE_');
           return;
         }
         console.log('✅ [CallContext] ringback.mp3 loaded — playing on loop');
@@ -95,10 +96,21 @@ export const CallProvider = ({ children }) => {
 
     // ✅ Receiver: caller cancelled before answer
     if (status === CALL_STATUS.CANCELLED) {
+      await cancelCallNotification(); // ✅ caller cancelled — dismiss notification
       console.log('📵 [CallContext] CANCELLED — stopping ringtone');
       InCallManager.stopRingtone();
       InCallManager.stop();
     }
+
+
+    // After the CANCELLED block
+    if (status === CALL_STATUS.USER_BUSY) {
+      console.log('📵 [CallContext] USER_BUSY — stopping ringback');
+      stopRingback();
+      InCallManager.stopRingback();
+      InCallManager.stop();
+    }
+
 
     if (status === CALL_STATUS.IDLE) {
       console.log('🛑 [CallContext] IDLE — stopping InCallManager');

@@ -11,5 +11,5 @@ export const CALL_STATUS = {
     REJECTED: 'CALL_REJECTED',
     CANCELLED: 'CALL_CANCELLED',
     MISSED: 'CALL_MISSED',
-    BUSY: 'BUSY',   // ✅ add
+    USER_BUSY: 'USER_BUSY',   // ✅ add
 };
