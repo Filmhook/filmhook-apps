@@ -49,79 +49,75 @@ export const CallProvider = ({ children }) => {
   }, []);
 
   // ── INCALL MANAGER — lives here so it's immune to Navigator re-renders ──
-  useEffect(async () => {
-    const { status, isCaller } = callState;
-    console.log('📞 [CallContext] status changed:', status, '| isCaller:', isCaller);
+  useEffect(() => {
+    const handleStatusChange = async () => {
+      const { status, isCaller } = callState;
+      console.log('📞 [CallContext] status changed:', status, '| isCaller:', isCaller);
 
-    if (status === CALL_STATUS.OUTGOING && isCaller) {
-      console.log('🔔 [CallContext] Loading custom ringback mp3...');
-      InCallManager.start({ media: 'audio' });
+      if (status === CALL_STATUS.OUTGOING && isCaller) {
+        console.log('🔔 [CallContext] Loading custom ringback mp3...');
+        InCallManager.start({ media: 'audio' });
 
-      const sound = new Sound('zego_outgoing', Sound.MAIN_BUNDLE, (err) => {
-        if (err) {
-          console.log('❌ [CallContext] Failed to load ringback.mp3:', err);
-          // InCallManager.startRingback('_BUNDLE_');
-          return;
-        }
-        console.log('✅ [CallContext] ringback.mp3 loaded — playing on loop');
-        sound.setNumberOfLoops(-1);
-        sound.setVolume(1.0);
-        sound.play((success) => {
-          if (!success) console.log('❌ [CallContext] Ringback playback failed');
+        const sound = new Sound('zego_outgoing', Sound.MAIN_BUNDLE, (err) => {
+          if (err) {
+            console.log('❌ [CallContext] Failed to load ringback.mp3:', err);
+            return;
+          }
+          console.log('✅ [CallContext] ringback.mp3 loaded — playing on loop');
+          sound.setNumberOfLoops(-1);
+          sound.setVolume(1.0);
+          sound.play((success) => {
+            if (!success) console.log('❌ [CallContext] Ringback playback failed');
+          });
+          ringbackSoundRef.current = sound;
         });
-        ringbackSoundRef.current = sound;
-      });
-    }
+      }
 
-    if (status === CALL_STATUS.INCOMING && !isCaller) {
-      console.log('🔔 [CallContext] Starting ringtone');
-      InCallManager.start({ media: 'audio' });
-      InCallManager.startRingtone('_DEFAULT_');
-    }
+      if (status === CALL_STATUS.INCOMING && !isCaller) {
+        console.log('🔔 [CallContext] Starting ringtone');
+        InCallManager.start({ media: 'audio' });
+        InCallManager.startRingtone('_DEFAULT_');
+      }
 
-    if (status === CALL_STATUS.CONNECTED) {
-      console.log('✅ [CallContext] Call connected — stopping ring');
-      stopRingback();
-      InCallManager.stopRingtone();
-      InCallManager.setKeepScreenOn(true);
-    }
+      if (status === CALL_STATUS.CONNECTED) {
+        console.log('✅ [CallContext] Call connected — stopping ring');
+        stopRingback();
+        InCallManager.stopRingtone();
+        InCallManager.setKeepScreenOn(true);
+      }
 
-    // ✅ Caller: receiver rejected the call
-    if (status === CALL_STATUS.REJECTED) {
-      console.log('📵 [CallContext] REJECTED — stopping ringback');
-      stopRingback();
-      InCallManager.stopRingback();
-      InCallManager.stop();
-    }
+      if (status === CALL_STATUS.REJECTED) {
+        console.log('📵 [CallContext] REJECTED — stopping ringback');
+        stopRingback();
+        InCallManager.stopRingback();
+        InCallManager.stop();
+      }
 
-    // ✅ Receiver: caller cancelled before answer
-    if (status === CALL_STATUS.CANCELLED) {
-      await cancelCallNotification(); // ✅ caller cancelled — dismiss notification
-      console.log('📵 [CallContext] CANCELLED — stopping ringtone');
-      InCallManager.stopRingtone();
-      InCallManager.stop();
-    }
+      if (status === CALL_STATUS.CANCELLED) {
+        await cancelCallNotification(); // ✅ async — needs inner async function
+        console.log('📵 [CallContext] CANCELLED — stopping ringtone');
+        InCallManager.stopRingtone();
+        InCallManager.stop();
+      }
 
+      if (status === CALL_STATUS.USER_BUSY) {
+        console.log('📵 [CallContext] USER_BUSY — stopping ringback');
+        stopRingback();
+        InCallManager.stopRingback();
+        InCallManager.stop();
+      }
 
-    // After the CANCELLED block
-    if (status === CALL_STATUS.USER_BUSY) {
-      console.log('📵 [CallContext] USER_BUSY — stopping ringback');
-      stopRingback();
-      InCallManager.stopRingback();
-      InCallManager.stop();
-    }
+      if (status === CALL_STATUS.IDLE) {
+        console.log('🛑 [CallContext] IDLE — stopping InCallManager');
+        stopRingback();
+        InCallManager.stopRingtone();
+        InCallManager.setKeepScreenOn(false);
+        InCallManager.stop();
+      }
+    };
 
-
-    if (status === CALL_STATUS.IDLE) {
-      console.log('🛑 [CallContext] IDLE — stopping InCallManager');
-      stopRingback();
-      InCallManager.stopRingtone();
-      InCallManager.setKeepScreenOn(false);
-      InCallManager.stop();
-    }
-
-
-  }, [callState.status]);
+    handleStatusChange();
+  }, [callState.status]); // ✅ no return needed — nothing to clean up here
 
 
   // ─────────────────────────────────────────────────────────────────────────
