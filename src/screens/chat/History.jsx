@@ -10,9 +10,8 @@ import {
     Modal,
     Pressable,
     RefreshControl,
-    SafeAreaView,
     StatusBar,
-    StyleSheet,
+    StyleSheet
 } from 'react-native';
 import privateAPI from '../../api/privateAPI';
 import { CALL_STATUS } from '../../call/CallState';
@@ -496,7 +495,7 @@ const History = () => {
     }
 
     return (
-        <SafeAreaView style={styles.container}>
+        <View style={styles.container}>
             <StatusBar barStyle="dark-content" backgroundColor="#fff" />
 
             <View style={styles.header}>
@@ -530,7 +529,7 @@ const History = () => {
                     if (!groupCallLoading) setGroupModalVisible(false);
                 }}
             />
-        </SafeAreaView>
+        </View>
     );
 };
 
@@ -544,7 +543,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20, paddingVertical: 14,
          borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#C6C6C8',
     },
-    headerTitle: { fontSize: 28, fontWeight: '700', color: '#000', letterSpacing: 0.3 },
+    headerTitle: { fontSize: 28, fontWeight: '700', letterSpacing: 0.3 },
     callItem: { flexDirection: 'row', alignItems: 'center',  paddingHorizontal: 16, paddingVertical: 12 },
     avatarWrapper: { position: 'relative', marginRight: 14 },
     avatar: { width: 50, height: 50, borderRadius: 25 },
@@ -555,7 +554,7 @@ const styles = StyleSheet.create({
         alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#fff',
     },
     callInfo: { flex: 1, gap: 4 },
-    callName: { fontSize: 16, fontWeight: '500', color: '#000' },
+    callName: { fontSize: 16, fontWeight: '500' },
     missedText: { color: '#FF3B30' },
     callMeta: { flexDirection: 'row', alignItems: 'center' },
     callSubtitle: { fontSize: 13, color: '#8E8E93' },

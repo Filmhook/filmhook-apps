@@ -891,7 +891,30 @@ const ChatScreen = () => {
     setActionModalVisible(true);
   };
 
+  const handleReplyPress = () => {
+    if (!liveLongPressed) return;
+    setReplyingTo(liveLongPressed);       // ✅ sets the reply preview bar
+    setActionModalVisible(false);
+    setLongPressedItem(null);
+    setLongPressedMessage(null);
+  };
+
+
   const handleAction = (action) => {
+    if (action === 'Copy') {
+      handleCopyMessage();   // ✅ was missing entirely
+      return;
+    }
+    if (action === 'Reply') {
+      handleReplyPress();    // ✅ see fix #3 below
+      return;
+    }
+    if (action === 'Forward') {
+      handleSharePress();
+      setActionModalVisible(false);
+      setLongPressedItem(null);
+      return;
+    }
     if (action === 'Delete') {
       handleDeletePress();
       setActionModalVisible(false);
@@ -899,7 +922,6 @@ const ChatScreen = () => {
       return;
     }
     if (action === 'Edit') {
-      // ✅ guard against temp using liveLongPressed
       if (String(liveLongPressed?.chatId).startsWith('temp-')) {
         Alert.alert('Cannot edit', 'Message is still sending.');
         return;
@@ -912,7 +934,6 @@ const ChatScreen = () => {
       setLongPressedMessage(null);
       return;
     }
-    // ... rest of actions stay the same, but replace longPressedMessage with liveLongPressed
   };
 
   const scanFile = (filePath) => {
@@ -1259,15 +1280,11 @@ const ChatScreen = () => {
   ];
 
   const handleCopyMessage = () => {
-    if (!longPressedMessage) return;
-
-    if (longPressedMessage.message) {
-      Clipboard.setString(longPressedMessage.message);
-      ToastAndroid.show("Message copied to clipboard", ToastAndroid.SHORT);
-      setActionModalVisible(false);
-      setLongPressedItem(null);  // Reset
-
-    }
+    if (!liveLongPressed?.message) return;
+    Clipboard.setString(liveLongPressed.message);
+    ToastAndroid.show('Message copied to clipboard', ToastAndroid.SHORT);
+    setActionModalVisible(false);
+    setLongPressedItem(null);
   };
 
   const handleMessagePress = (item) => {
@@ -1300,11 +1317,12 @@ const ChatScreen = () => {
   };
 
   const handleSharePress = () => {
+    const target = selectedMessages.length > 0 ? null : liveLongPressed;
+
     if (selectedMessages.length > 0) {
       navigation.navigate('AllUserList', {
         forwardMessages: selectedMessages.map(msg => ({
           ...msg,
-          // 👈 Preserve ALL location fields
           latitude: msg.latitude,
           longitude: msg.longitude,
           locationAddress: msg.locationAddress || msg.message,
@@ -1312,19 +1330,20 @@ const ChatScreen = () => {
         })),
         sourceScreen: 'ChatScreen',
       });
-    } else if (longPressedMessage) {
+    } else if (liveLongPressed) {   // ✅ was longPressedMessage
       navigation.navigate('AllUserList', {
         forwardMessages: [{
-          ...longPressedMessage,
-          // 👈 Preserve ALL location fields
-          latitude: longPressedMessage.latitude,
-          longitude: longPressedMessage.longitude,
-          locationAddress: longPressedMessage.locationAddress || longPressedMessage.message,
-          chatType: longPressedMessage.messageType === 'location' ? 'LOCATION' : longPressedMessage.chatType,
+          ...liveLongPressed,
+          latitude: liveLongPressed.latitude,
+          longitude: liveLongPressed.longitude,
+          locationAddress: liveLongPressed.locationAddress || liveLongPressed.message,
+          chatType: liveLongPressed.messageType === 'location' ? 'LOCATION' : liveLongPressed.chatType,
         }],
         sourceScreen: 'ChatScreen',
       });
     }
+    setActionModalVisible(false);    // ✅ close modal after forwarding
+    setLongPressedItem(null);
   };
 
 
@@ -2172,6 +2191,8 @@ const ChatScreen = () => {
         transparent={true}
         animationType="fade"
         onRequestClose={() => setMediaModalVisible(false)}
+        style={{ margin: 0 }}
+
       >
         <View style={styles.mediaModalOverlay}>
           {/* Close Button */}
