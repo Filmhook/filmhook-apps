@@ -22,6 +22,7 @@ const VerifyIdentity = () => {
     const [failedQuestions, setFailedQuestions] = useState([]);
     const [correctQuestions, setCorrectQuestions] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [hasFetched, setHasFetched] = useState(false);
     const { backgroundColor } = useContext(ThemeContext)
     const remainingAttempts = 3 - attempts;
     const navigation = useNavigation()
@@ -45,6 +46,9 @@ const VerifyIdentity = () => {
             } catch (error) {
                 console.log(error);
                 setQuestions([]);
+            } finally {
+                setIsLoading(false)
+                setHasFetched(true);
             }
         };
         fetchQuestions();
@@ -119,6 +123,22 @@ const VerifyIdentity = () => {
         }
     };
 
+    useEffect(() => {
+        if (!hasFetched) return;
+        if (!isLoading && questions.length === 0 && email) {
+            Alert.alert(
+                'No Data Found',
+                'You have not set up any security questions for this account.',
+                [
+                    {
+                        text: 'OK',
+                        onPress: () => navigation.navigate('Login'),
+                    },
+                ]
+            );
+        }
+    }, [isLoading, questions]);
+
 
     const renderItem = ({ item }) => {
         const questionId = item.question.id;
@@ -190,25 +210,20 @@ const VerifyIdentity = () => {
                         <Text style={styles.securityPara}>If this occurs for three consecutive days, your account will be temporarily locked. In such cases, you will be required to contact Help & Support to restore access to your account.</Text>
                     </View>
 
-                    {questions.length > 0 && (
-                        <>
-                            <View style={styles.attemptBox}>
-                                <Feather name="alert-triangle" size={18} color="orange" />
-                                <Text style={styles.attemptText}>
-                                    Attempts Remaining Today <Text style={styles.attemptText1}>{remainingAttempts}</Text>/3
-                                </Text>
-                            </View>
+                    <View style={styles.attemptBox}>
+                        <Feather name="alert-triangle" size={18} color="orange" />
+                        <Text style={styles.attemptText}>
+                            Attempts Remaining Today <Text style={styles.attemptText1}>{remainingAttempts}</Text>/3
+                        </Text>
+                    </View>
 
-                            <TouchableOpacity style={styles.button} onPress={verifyQuestions}>
-                                <Text style={styles.buttonText}>Verify & Continue</Text>
-                            </TouchableOpacity>
-                        </>
-                    )}
+                    <TouchableOpacity style={styles.button} onPress={verifyQuestions}>
+                        <Text style={styles.buttonText}>Verify & Continue</Text>
+                    </TouchableOpacity>
 
                 </ScrollView>
             </KeyboardAvoidingView>
         </SafeAreaView>
-
     )
 }
 

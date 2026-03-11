@@ -1,18 +1,13 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
-import React, { useMemo, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 import {
     ActivityIndicator,
     Alert,
     Image,
     Platform,
     SafeAreaView,
-    ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
-    ToastAndroid,
-    TouchableOpacity,
-    View
+    ToastAndroid
 } from 'react-native';
 import {
     responsiveFontSize,
@@ -24,6 +19,8 @@ import { Images } from '../../constants/assetsImports';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
 import Feather from '@react-native-vector-icons/feather';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { ThemeContext } from '../../theme/ThemeProvider';
 const passwordRules = {
     length: pass => pass.length >= 8 && pass.length <= 15,
     lower: pass => /[a-z]/.test(pass),
@@ -47,6 +44,7 @@ const CredentialsScreen = () => {
     const [loadingSubmit, setLoadingSubmit] = useState(false);
     const [isBackupMode, setIsBackupMode] = useState(false);
     const [backupEmail, setBackupEmail] = useState('');
+    const { backgroundColor, color } = useContext(ThemeContext)
     const navigation = useNavigation()
     const handleGetOtp = async () => {
         try {
@@ -55,13 +53,13 @@ const CredentialsScreen = () => {
             let response;
 
             if (!isBackupMode) {
-                // Normal mode
+
                 response = await PublicAPI.post('/user/forgotPassword', {
                     email: email,
                 });
 
             } else {
-                // Backup mode
+
                 if (!backupEmail) {
                     showToast('Please enter backup email');
                     setLoadingOtp(false);
@@ -201,7 +199,7 @@ const CredentialsScreen = () => {
         navigation.navigate('ReportMailSignIn');
     };
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, { backgroundColor }]}>
             <ScrollView showsVerticalScrollIndicator={false}>
                 {/* Header */}
                 <View style={styles.header}>
@@ -222,6 +220,16 @@ const CredentialsScreen = () => {
 
                 <Text style={styles.heading}>Credentials Details</Text>
 
+
+                {!isBackupMode && (<View style={styles.securityCard}>
+                    <View style={styles.rowTwo}>
+                        <MaterialIcons name='security' color={"#00a2e8"} size={23} />
+                        <Text style={styles.securityPara}>Your answers are case-sensitive and must match</Text>
+                    </View>
+                    <Text style={styles.securityPara}>exactly. You are allowed a maximum of 3 attempts per day. If all 3 attempts fail, you will need to wait 24 hours before trying again.</Text>
+                    <Text style={styles.securityPara}>If this occurs for three consecutive days, your account will be temporarily locked. In such cases, you will be required to contact Help & Support to restore access to your account.</Text>
+                </View>)}
+
                 {/* Email + OTP */}
                 <View style={styles.row}>
                     {!isBackupMode ? (
@@ -233,7 +241,7 @@ const CredentialsScreen = () => {
                     ) : (
                         <TextInput
                             placeholder="Enter backup email"
-                            style={styles.backupInput}
+                            style={[styles.backupInput, { backgroundColor }]}
                             value={backupEmail}
                             onChangeText={setBackupEmail}
                             keyboardType="email-address"
@@ -260,13 +268,15 @@ const CredentialsScreen = () => {
 
                 {/* OTP */}
                 <View style={styles.row}>
+
                     <TextInput
                         placeholder="Enter OTP"
-                        style={[styles.input, { flex: 1 }]}
+                        style={[styles.backupInput, { backgroundColor }]}
                         value={otp}
                         onChangeText={setOtp}
                         keyboardType="numeric"
                     />
+
                     <TouchableOpacity
                         style={[
                             styles.smallButton,
@@ -411,52 +421,57 @@ const CredentialsScreen = () => {
                     )}
                 </TouchableOpacity>
 
-                <View style={styles.footerRow}>
+                <TouchableOpacity onPress={() => setIsBackupMode(false)} style={styles.backButton}>
+                    <Text style={styles.link}>← Back</Text>
+                </TouchableOpacity>
+
+                {/* <View style={styles.footerRow}>
                     {isBackupMode ? (
                         <>
-                            <TouchableOpacity onPress={() => setIsBackupMode(false)}>
-                                <Text style={styles.link}>← Back</Text>
-                            </TouchableOpacity>
 
-                            <TouchableOpacity onPress={getHelpReport}>
-                                <Text style={styles.link}>Help & Support</Text>
-                            </TouchableOpacity>
                         </>
                     ) : (
                         <>
-                            {/* <TouchableOpacity >
+                            <TouchableOpacity >
                                 <Text style={styles.link}>Help & Support</Text>
-                            </TouchableOpacity> */}
+                            </TouchableOpacity>
 
-                            {/* <TouchableOpacity >
+                            <TouchableOpacity >
                                 <Text style={styles.link}>Backup mail Support</Text>
-                            </TouchableOpacity> */}
+                            </TouchableOpacity>
                         </>
                     )}
-                </View>
+                </View> */}
 
-                <View style={styles.footer}>
-                    <TouchableOpacity style={styles.footerBox} onPress={() => setIsBackupMode(true)}>
-                        <Feather name='mail' color={'#00a2e8'} size={20} />
-                        <Text>Backup mail Support</Text>
-                        <FontAwesome name='angle-right' size={20} />
+                {!isBackupMode && <TouchableOpacity style={styles.needHelp}>
+                    <Text style={styles.needHelpText}>Need help?</Text>
+                </TouchableOpacity>}
+
+                {!isBackupMode && <View style={styles.footer}>
+
+                    <TouchableOpacity style={styles.inputContainer1} onPress={() => setIsBackupMode(true)}>
+                        <View style={styles.inputField1}>
+                            <Feather name='mail' color={'#00a2e8'} size={20} />
+                            <Text>Backup mail Support</Text>
+                            <FontAwesome name='angle-right' size={20} color={color} />
+                        </View>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.footerBox} onPress={() => navigation.navigate('VerifyIdentity', { email: email })}>
-                        <MaterialIcons name='security' color={'#00a2e8'} size={20} />
-                        <Text>Security Questions Support</Text>
-                        <FontAwesome name='angle-right' size={20} />
+                    <TouchableOpacity style={styles.inputContainer1} onPress={() => navigation.navigate('VerifyIdentity', { email: email })}>
+                        <View style={styles.inputField1}>
+                            <MaterialIcons name='security' color={'#00a2e8'} size={20} />
+                            <Text>Security Questions Support</Text>
+                            <FontAwesome name='angle-right' size={20} color={color} />
+                        </View>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.footerBox} onPress={getHelpReport}>
-                        <MaterialIcons name='support-agent' color={'#00a2e8'} size={20} />
-                        <Text>Help & Support</Text>
-                        <FontAwesome name='angle-right' size={20} />
+
+                    <TouchableOpacity style={styles.inputContainer1} onPress={getHelpReport}>
+                        <View style={styles.inputField1}>
+                            <MaterialIcons name='support-agent' color={'#00a2e8'} size={20} />
+                            <Text>Help & Support</Text>
+                            <FontAwesome name='angle-right' size={20} color={color} />
+                        </View>
                     </TouchableOpacity>
-                </View>
-                {!isBackupMode && (
-                    <TouchableOpacity onPress={() => navigation.goBack()}>
-                        <Text style={styles.backText}>← Back</Text>
-                    </TouchableOpacity>
-                )}
+                </View>}
 
             </ScrollView>
             <Text style={styles.copyright}>
@@ -471,9 +486,8 @@ export default CredentialsScreen;
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F5F6F8',
         paddingHorizontal: 20,
-        marginTop: 25,
+        paddingTop: 25,
     },
     header: {
         marginTop: 15,
@@ -507,33 +521,70 @@ const styles = StyleSheet.create({
         alignSelf: 'center',
     },
 
+    securityCard: {
+        backgroundColor: "#e1f2fa",
+        borderRadius: 14,
+        padding: 18,
+        marginBottom: 20,
+        position: "relative",
+        shadowColor: "#000",
+        shadowOpacity: 0.08,
+        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 4 },
+        elevation: 4,
+        marginTop: 10
+    },
+
+    rowTwo: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        columnGap: 6,
+        backgroundColor: 'transparent'
+    },
+
+    securityPara: {
+        marginTop: 5,
+        textAlign: 'justify',
+        color: 'black'
+    },
+
     row: {
         flexDirection: 'row',
         alignItems: 'center',
         marginBottom: 12,
     },
 
-    input: {
-        backgroundColor: '#fff',
-        borderRadius: 8,
-        paddingHorizontal: 12,
-        height: 48,
-        elevation: 2,
-    },
-
     inputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#fff',
         borderRadius: 8,
         elevation: 2,
         marginBottom: 12,
         paddingRight: 10,
     },
 
+    inputContainer1: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderRadius: 8,
+        elevation: 2,
+        width: '100%',
+        marginBottom: 12,
+        // paddingRight: 10,
+    },
+
     inputField: {
         flex: 1,
         height: 48,
+        paddingHorizontal: 12,
+    },
+
+    inputField1: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        height: 48,
+        width: '100%',
         paddingHorizontal: 12,
     },
 
@@ -582,10 +633,19 @@ const styles = StyleSheet.create({
     },
 
     passwordContainer: {
-        backgroundColor: '#F5FAFF',
         padding: 12,
         borderRadius: 8,
         marginBottom: 15,
+        elevation: 2
+    },
+
+    needHelp: {
+        marginBottom: 10
+    },
+
+    needHelpText: {
+        fontWeight: 600,
+        fontSize: 14
     },
 
     passwordText: {
@@ -621,6 +681,11 @@ const styles = StyleSheet.create({
         alignSelf: 'center',
     },
 
+    backButton: {
+        marginHorizontal: 'auto',
+
+    },
+
     submitText: {
         color: '#fff',
         fontSize: 16,
@@ -635,13 +700,10 @@ const styles = StyleSheet.create({
 
     link: {
         color: '#00a2e8',
-        fontSize: 13,
+        fontSize: 14,
+        fontWeight: 600
     },
 
-    backText: {
-        color: '#00a2e8',
-        marginBottom: 15,
-    },
     copyright: {
         textAlign: 'center',
         fontSize: 11,
@@ -651,7 +713,6 @@ const styles = StyleSheet.create({
     disabledInputContainer: {
         flex: 1,
         height: 48,
-        backgroundColor: '#fff',
         borderRadius: 8,
         justifyContent: 'center',
         paddingHorizontal: 12,
@@ -659,12 +720,10 @@ const styles = StyleSheet.create({
     },
     disabledText: {
         fontSize: 14,
-        color: '#000',
         fontWeight: "400"
     },
     backupInput: {
         flex: 1,
-        backgroundColor: '#fff',
         borderRadius: 8,
         paddingHorizontal: 12,
         height: 48,
@@ -672,19 +731,9 @@ const styles = StyleSheet.create({
     },
     footer: {
         flexDirection: 'column',
-
-    },
-    footerBox: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
+        justifyContent: 'center',
         alignItems: 'center',
-        paddingVertical: 15,
-        paddingHorizontal: 10,
-        backgroundColor: '#fff',
-        borderRadius: 8,
-        elevation: 2,
-        marginBottom: 12,
-        paddingRight: 10,
+        // backgroundColor: 'red'
+    },
 
-    }
 });

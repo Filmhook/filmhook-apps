@@ -54,6 +54,7 @@ const IndustryVerification = ({ navigation }) => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isMediaSaved, setIsMediaSaved] = useState(false);
     const [isDocumentSaved, setIsDocumentSaved] = useState(false);
+    const [isAlertVisible, setIsAlertVisible] = useState(false)
     const isStep1Valid = useMemo(() => {
         if (!value) return false;
         if (value === 'unionCard') return selectedMedia?.length === 1;
@@ -72,6 +73,20 @@ const IndustryVerification = ({ navigation }) => {
         { label: 'Driving License', value: 'dl' },
         { label: 'Voter ID', value: 'voter' },
     ]);
+
+    useEffect(() => {
+        const backAction = () => {
+            if (isAlertVisible) {
+                setIsAlertVisible(false);
+                return true;
+            }
+            return false;
+        };
+
+        const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+        return () => backHandler.remove();
+    }, [isAlertVisible]);
+
 
 
     useFocusEffect(
@@ -509,26 +524,34 @@ const IndustryVerification = ({ navigation }) => {
         }
 
         if (value === 'unionCard') {
-            // Only photo allowed
+            setIsAlertVisible(true); 
             Alert.alert(
                 'Select Option',
                 'Choose media source',
                 [
-                    { text: 'Take Photo', onPress: openPhotoCamera },
-                    { text: 'Choose from Gallery', onPress: pickMedia },
-                    { text: 'Cancel', style: 'cancel' },
+                    { text: 'Take Photo', onPress: () => { setIsAlertVisible(false); openPhotoCamera(); } },
+                    { text: 'Choose from Gallery', onPress: () => { setIsAlertVisible(false); pickMedia(); } },
+                    {
+                        text: 'Cancel',
+                        style: 'cancel',
+                        onPress: () => setIsAlertVisible(false), 
+                    },
                 ]
             );
         } else {
-            // Skills → allow both
+            setIsAlertVisible(true); 
             Alert.alert(
                 'Select Option',
                 'Choose media source',
                 [
-                    { text: 'Take Photo', onPress: openPhotoCamera },
-                    { text: 'Record Video', onPress: openVideoCamera },
-                    { text: 'Choose from Gallery', onPress: pickMedia },
-                    { text: 'Cancel', style: 'cancel' },
+                    { text: 'Take Photo', onPress: () => { setIsAlertVisible(false); openPhotoCamera(); } },
+                    { text: 'Record Video', onPress: () => { setIsAlertVisible(false); openVideoCamera(); } },
+                    { text: 'Choose from Gallery', onPress: () => { setIsAlertVisible(false); pickMedia(); } },
+                    {
+                        text: 'Cancel',
+                        style: 'cancel',
+                        onPress: () => setIsAlertVisible(false), 
+                    },
                 ]
             );
         }
@@ -953,7 +976,7 @@ const IndustryVerification = ({ navigation }) => {
                                 <Text style={styles.enableText}>Enable Permissions</Text>
                                 <View style={styles.imagesContainer}>
                                     <View style={styles.locationCircle}><MaterialIcons name="location-on" size={22} color="black" /></View>
-                                    <View style={styles.cameraCircle}> 
+                                    <View style={styles.cameraCircle}>
                                         <Image style={styles.cameraLightImg} source={Images.cameralight} /></View>
                                     <View style={styles.micCircle}><MaterialIcons name="mic" size={22} color="black" /></View>
                                 </View>
