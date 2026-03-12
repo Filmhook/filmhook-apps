@@ -17,7 +17,9 @@ import privateAPI from "../../api/privateAPI";
 import { Images } from "../../constants/assetsImports";
 import { getUserId } from "../../utils/utils";
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { useNavigation } from '@react-navigation/native';
 const BackupEmailScreen = () => {
+  const { navigation } = useNavigation();
   const [backupEmail, setBackupEmail] = useState("");
   const [backupOtp, setBackupOtp] = useState("");
   const [sendingOtp, setSendingOtp] = useState(false);
@@ -26,7 +28,6 @@ const BackupEmailScreen = () => {
   const [verified, setVerified] = useState(false);
   const [timer, setTimer] = useState(120);
   const [showResend, setShowResend] = useState(false);
-
   const [primaryOtp, setPrimaryOtp] = useState("");
   const [primarySending, setPrimarySending] = useState(false);
   const [primaryVerifying, setPrimaryVerifying] = useState(false);
@@ -35,17 +36,21 @@ const BackupEmailScreen = () => {
   const [primaryTimer, setPrimaryTimer] = useState(120);
   const [primaryShowResend, setPrimaryShowResend] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [isSelected, setIsSelected] = useState(false)
   const [secondaryVerified, setSecondaryVerified] = useState(false);
-  const [selectedMail, setSelectedMail] = useState('primary');
+  const [selectedMail, setSelectedMail] = useState(null);
   const [finalVerified, setFinalVerified] = useState(false);
   const [email, setEmail] = useState("");
   const [alreadyAdded, setAlreadyAdded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [emailExistsError, setEmailExistsError] = useState(false);
+  const [originalBackupEmail, setOriginalBackupEmail] = useState("");
+  const [emailErrorType, setEmailErrorType] = useState("");
+  const [backendError, setBackendError] = useState('')
+  const [saving, setSaving] = useState(false);
   const isPrimaryDisabled =
     primarySending || (primaryOtpSent && !primaryShowResend);
   const isGetOtpDisabled =
-    alreadyAdded || sendingOtp || (otpSent && !showResend);
+    sendingOtp || (otpSent && !showResend) || verified;
   useEffect(() => {
     if (!primaryOtpSent || primaryShowResend || primaryVerified) return;
 
@@ -81,6 +86,7 @@ const BackupEmailScreen = () => {
   const sendBackupOtp = async () => {
     try {
       setSendingOtp(true);
+      setBackendError("");
 
       const userId = await getUserId();
 
@@ -89,18 +95,28 @@ const BackupEmailScreen = () => {
         secondaryEmail: backupEmail,
       });
 
-      ToastAndroid.show(response.data.message, ToastAndroid.SHORT);
+      if (response.data.status === 1) {
+        ToastAndroid.show(response.data.message, ToastAndroid.SHORT);
 
-      setOtpSent(true);
-      setTimer(120);
-      setShowResend(false);
+        setOtpSent(true);
+        setTimer(120);
+        setShowResend(false);
+
+      } else {
+        setBackendError(response.data.message);
+      }
 
     } catch (error) {
-      ToastAndroid.show("Something went wrong", ToastAndroid.SHORT);
+      const msg =
+        error?.response?.data?.message || "Something went wrong";
+
+      setBackendError(msg);
+
     } finally {
       setSendingOtp(false);
     }
   };
+
   const verifyBackupOtp = async () => {
     try {
       if (!backupOtp) {
@@ -134,6 +150,33 @@ const BackupEmailScreen = () => {
       setVerifyingOtp(false);
     }
   };
+
+  const saveNotificationEmail = async () => {
+    try {
+      setSaving(true);
+
+      const userId = await getUserId();
+
+      const response = await privateAPI.put(
+        "/user/secondary-mail-permission",
+        {
+          userId: userId,
+          secondaryMailPermission: selectedMail === "secondary"
+        }
+      );
+
+      ToastAndroid.show(response.data.message, ToastAndroid.SHORT);
+
+    } catch (error) {
+      ToastAndroid.show(
+        error?.response?.data?.message || "Failed to save",
+        ToastAndroid.SHORT
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const sendPrimaryOtp = async () => {
     try {
       setPrimarySending(true);
@@ -157,6 +200,8 @@ const BackupEmailScreen = () => {
       setPrimarySending(false);
     }
   };
+
+
   const verifyPrimaryOtp = async () => {
     try {
       if (!primaryOtp) {
@@ -192,8 +237,7 @@ const BackupEmailScreen = () => {
       setPrimaryVerifying(false);
     }
   };
-  const isAllVerified =
-    secondaryVerified && primaryVerified;
+
   const maskEmail = (email) => {
     if (!email) return "";
 
@@ -220,6 +264,7 @@ const BackupEmailScreen = () => {
   useEffect(() => {
     const checkSecondaryStatus = async () => {
       try {
+        setIsEditing(false);
         const userId = await getUserId();
 
         const response = await privateAPI.get(
@@ -267,91 +312,29 @@ const BackupEmailScreen = () => {
             </View>
           </View>
 
-          {/* Backup Email Section */}
-          {/* <Text style={styles.sectionTitle}>
-            {alreadyAdded && !isEditing
-              ? ""
-              : "Add Backup Email "}
-            <Text style={styles.recommended}>(Recommended)</Text>
-          </Text> */}
+          {(!finalVerified || isEditing) && (
+            <>
+              <Text style={styles.sectionTitle}>
+                Add Backup Email <Text style={styles.recommended}>(Recommended)</Text>
+              </Text>
 
-          {/* {finalVerified && (
-            <View style={styles.inputRow}>
-
-              
-              <TouchableOpacity
-                style={styles.radioBtn}
-                onPress={() => setIsSelected(!isSelected)}
-              >
-                <View style={[styles.radioOuter, isSelected && styles.radioOuterActive]}>
-                  {isSelected && <View style={styles.radioInner} />}
-                </View>
-              </TouchableOpacity>
-
-             
-              <TextInput
-                placeholder="Enter Backup mail"
-                onChangeText={setBackupEmail}
-                style={[styles.input, { flex: 1 }]}
-                value={
-                  alreadyAdded && !isEditing
-                    ? maskEmail(backupEmail)
-                    : backupEmail
-                }
-                editable={!alreadyAdded || isEditing}
-              />
-
-            </View>
-          )} */}
-
-
-          {/* <View style={styles.card}>
-            {alreadyAdded && !isEditing && (
-              <TouchableOpacity
-                style={styles.editIcon}
-                onPress={() => {
-                  setIsEditing(true);
-
-                  // Reset backend states
-                  setAlreadyAdded(false);
-                  setFinalVerified(false);
-
-                  // Reset OTP flow
-                  setVerified(false);
-                  setOtpSent(false);
-                  setBackupOtp("");
-                  setTimer(120);
-                  setShowResend(false);
-
-                  setPrimaryVerified(false);
-                  setPrimaryOtp("");
-                  setPrimaryOtpSent(false);
-                  setPrimaryShowResend(false);
-                }}
-              >
-                <Feather name="edit" size={20} color="#00AEEF" />
-              </TouchableOpacity>
-            )}
-
-            <View style={styles.inputRow}>
-              <TextInput
-                placeholder="Enter Backup mail"
-                onChangeText={setBackupEmail}
-                style={styles.input}
-                value={
-                  alreadyAdded && !isEditing
-                    ? maskEmail(backupEmail)
-                    : backupEmail
-                }
-                editable={!alreadyAdded || isEditing}
-              />
-              {!(alreadyAdded && !isEditing) && (
+              <View style={styles.inputRow}>
+                <TextInput
+                  placeholder="Enter your BachUp mail"
+                  onChangeText={(text) => {
+                    setBackupEmail(text);
+                    setEmailExistsError(false);
+                    setEmailErrorType("");
+                  }}
+                  style={[styles.input, emailExistsError && { borderColor: 'red', borderWidth: 1 }]}
+                  value={backupEmail}
+                  editable={!verified}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
                 <TouchableOpacity
-                  style={[
-                    styles.button,
-                    (sendingOtp || (otpSent && !showResend)) && styles.disabledButton
-                  ]}
-                  disabled={sendingOtp || (otpSent && !showResend)}
+                  style={[styles.button, isGetOtpDisabled && styles.disabledButton]}
+                  disabled={isGetOtpDisabled}
                   onPress={sendBackupOtp}
                 >
                   {sendingOtp ? (
@@ -362,59 +345,152 @@ const BackupEmailScreen = () => {
                     </Text>
                   )}
                 </TouchableOpacity>
-              )}
-            </View>
+              </View>
 
-            {!(alreadyAdded && !isEditing) && <View style={styles.inputRow}>
-              <TextInput
-                placeholder="Enter OTP"
-                placeholderTextColor="#999"
-                style={styles.input}
-                value={
-                  alreadyAdded && !isEditing
-                    ? "******"
-                    : backupOtp
-                }
-                editable={!alreadyAdded || isEditing}
-                onChangeText={setBackupOtp}
-                keyboardType="number-pad"
-              />
+              {backendError !== "" && (
+                <Text style={{ fontSize: 11, color: 'red' }}>
+                  {backendError}
+                </Text>
+              )}
+
+
+              {!emailExistsError && otpSent && (
+                <Text style={{ fontSize: 11, color: '#555' }}>OTP sent to secondary email</Text>
+              )}
+
+
+              <View style={styles.inputRow}>
+                <TextInput
+                  placeholder="Enter OTP"
+                  placeholderTextColor="#999"
+                  style={styles.input}
+                  value={backupOtp}
+                  editable={!verified}
+                  onChangeText={setBackupOtp}
+                  keyboardType="number-pad"
+                />
+                <TouchableOpacity
+                  style={[
+                    styles.button,
+                    (verifyingOtp || verified) && styles.disabledButton
+                  ]}
+                  disabled={verifyingOtp || verified}
+                  onPress={verifyBackupOtp}
+                >
+                  {verifyingOtp ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <Text style={styles.verifyText}>{verified ? "Verified" : "Verify"}</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+
+              {otpSent && !verified && (
+                <Text style={styles.timerText}>
+                  Don't receive the code?{" "}
+                  {!showResend ? (
+                    <Text style={styles.link}>
+                      {`${Math.floor(timer / 60)}:${timer % 60 < 10 ? "0" : ""}${timer % 60}`}
+                    </Text>
+                  ) : (
+                    <Text style={[styles.link, { fontWeight: "bold" }]} onPress={sendBackupOtp}>
+                      Resend OTP
+                    </Text>
+                  )}
+                </Text>
+              )}
+
+
+              <View style={styles.inputRow}>
+                <TextInput
+                  placeholder="Enter Primary mail"
+                  style={[styles.input, { flex: 1 }]}
+                  value={maskEmail(email)}
+                  editable={false}
+                />
+                <TouchableOpacity
+                  style={[styles.button, isPrimaryDisabled && styles.disabledButton]}
+                  disabled={isPrimaryDisabled}
+                  onPress={sendPrimaryOtp}
+                >
+                  {primarySending ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <Text style={styles.verifyText}>
+                      {primaryOtpSent && !primaryShowResend ? "Sent" : "Get OTP"}
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.inputRow}>
+                <TextInput
+                  placeholder="Enter OTP"
+                  value={primaryOtp}
+                  onChangeText={setPrimaryOtp}
+                  keyboardType="number-pad"
+                  style={styles.input}
+                  editable={!primaryVerified}
+                />
+                <TouchableOpacity
+                  style={[styles.button, primaryVerified && { backgroundColor: "#03a9f4" }]}
+                  disabled={primaryVerifying || primaryVerified}
+                  onPress={verifyPrimaryOtp}
+                >
+                  {primaryVerifying ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <Text style={styles.verifyText}>
+                      {primaryVerified ? "Verified" : "Verify"}
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+
+              {primaryOtpSent && !primaryVerified && (
+                <Text style={styles.timerText}>
+                  Don't receive the code?{" "}
+                  {!primaryShowResend ? (
+                    <Text style={styles.link}>
+                      {`${Math.floor(primaryTimer / 60)}:${primaryTimer % 60 < 10 ? "0" : ""}${primaryTimer % 60}`}
+                    </Text>
+                  ) : (
+                    <Text style={[styles.link, { fontWeight: "bold" }]} onPress={sendPrimaryOtp}>
+                      Resend OTP
+                    </Text>
+                  )}
+                </Text>
+              )}
+
+              <View style={styles.infoCard}>
+                <View style={styles.infoRow}>
+                  <View style={styles.iconContainer}>
+                    <Ionicons name="information-circle" size={22} color="#00AEEF" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.infoTitle}>Why add a backup email?</Text>
+                    <Text style={styles.infoText}>
+                      A backup email provides additional access to your account
+                      if you forget your password or need to receive security alerts.
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
               <TouchableOpacity
                 style={[
-                  styles.button,
-                  (verified || alreadyAdded) && { backgroundColor: "#00a2e8" }
+                  styles.doneBtn,
+                  !(verified && primaryVerified) && styles.disabledButton
                 ]}
-                disabled={alreadyAdded || verifyingOtp || verified}
-                onPress={verifyBackupOtp}
+                disabled={!(verified && primaryVerified)}
+                onPress={() => { setShowSuccessModal(true), navigation.navigate('Settings') }}
               >
-                {verifyingOtp ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <Text style={styles.verifyText}>
-                    {(verified || alreadyAdded) ? "Verified" : "Verify"}
-                  </Text>
-                )}
+                <Text style={styles.doneText}>Done</Text>
               </TouchableOpacity>
-            </View>}
 
-            {otpSent && !verified && (
-              <Text style={styles.timerText}>
-                Don’t receive the code?{" "}
-                {!showResend ? (
-                  <Text style={styles.link}>
-                    {`${Math.floor(timer / 60)}:${timer % 60 < 10 ? "0" : ""}${timer % 60}`}
-                  </Text>
-                ) : (
-                  <Text
-                    style={[styles.link, { fontWeight: "bold" }]}
-                    onPress={sendBackupOtp}
-                  >
-                    Resend OTP
-                  </Text>
-                )}
-              </Text>
-            )}
-          </View> */}
+            </>
+          )}
+
 
           {finalVerified && !isEditing && (
             <View>
@@ -435,7 +511,7 @@ const BackupEmailScreen = () => {
           )}
 
           <View style={styles.card1}>
-            {alreadyAdded && !isEditing ? (
+            {finalVerified && !isEditing ? (
               <>
                 <View style={styles.cardHeader}>
                   <Text style={styles.verifiedEmailText}>Verified E-mails</Text>
@@ -443,22 +519,20 @@ const BackupEmailScreen = () => {
                     style={styles.editIcon}
                     onPress={() => {
                       setIsEditing(true);
-
-                      // Reset backend states
                       setAlreadyAdded(false);
                       setFinalVerified(false);
-
-                      // Reset OTP flow
                       setVerified(false);
                       setOtpSent(false);
                       setBackupOtp("");
                       setTimer(120);
+                      setOriginalBackupEmail('');
                       setShowResend(false);
-
                       setPrimaryVerified(false);
                       setPrimaryOtp("");
                       setPrimaryOtpSent(false);
                       setPrimaryShowResend(false);
+                      setEmailExistsError(false);
+                      setEmailErrorType("");
                     }}
                   >
                     <Feather name="edit" size={20} color="#00AEEF" />
@@ -475,35 +549,9 @@ const BackupEmailScreen = () => {
                   </View>
                 </View>
               </>
-            ) : (
-              // ✅ Normal input + Get OTP button when editing
-              <View style={styles.inputRow}>
-                <TextInput
-                  placeholder="Enter Backup mail"
-                  onChangeText={setBackupEmail}
-                  style={styles.input}
-                  value={backupEmail}
-                  editable={true}
-                />
-                <TouchableOpacity
-                  style={[
-                    styles.button,
-                    (sendingOtp || (otpSent && !showResend)) && styles.disabledButton
-                  ]}
-                  disabled={sendingOtp || (otpSent && !showResend)}
-                  onPress={sendBackupOtp}
-                >
-                  {sendingOtp ? (
-                    <ActivityIndicator size="small" color="#fff" />
-                  ) : (
-                    <Text style={styles.verifyText}>
-                      {otpSent && !showResend ? "Sent" : "Get OTP"}
-                    </Text>
-                  )}
-                </TouchableOpacity>
-              </View>
-            )}
+            ) : null}
           </View>
+
 
           {alreadyAdded && !isEditing && (
             <View>
@@ -512,7 +560,6 @@ const BackupEmailScreen = () => {
 
               <View style={styles.card}>
 
-                {/* Primary Mail Radio */}
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5 }}>
                   <TouchableOpacity
                     style={styles.radioBtn}
@@ -536,7 +583,6 @@ const BackupEmailScreen = () => {
                   editable={false}
                 />
 
-                {/* Secondary Mail Radio */}
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5 }}>
                   <TouchableOpacity
                     style={styles.radioBtn}
@@ -564,122 +610,25 @@ const BackupEmailScreen = () => {
             </View>
           )}
 
-          {alreadyAdded && !isEditing && <View style={{ width: '100%', alignItems: 'flex-end' }}>
-            <TouchableOpacity style={styles.saveBtn}>
-              <Text style={styles.saveText}>Save</Text>
-            </TouchableOpacity>
-          </View>}
-
-
-          {verified && !finalVerified && (
-            <>
-              <Text style={styles.sectionTitle}>Primary Email Verify</Text>
-
-              <View style={styles.card}>
-
-                {/* Email Row */}
-                <View style={styles.inputRow}>
-                  <View style={styles.emailBox}>
-                    <Text style={styles.maskedEmail}>
-                      {maskEmail(email)}
-                    </Text>
-                  </View>
-
-                  <TouchableOpacity
-                    style={[
-                      styles.button,
-                      isPrimaryDisabled && styles.disabledButton
-                    ]}
-                    disabled={isPrimaryDisabled}
-                    onPress={sendPrimaryOtp}
-                  >
-                    {primarySending ? (
-                      <ActivityIndicator size="small" color="#fff" />
-                    ) : (
-                      <Text style={styles.verifyText}>
-                        {primaryOtpSent && !primaryShowResend ? "OTP Sent" : "Get OTP"}
-                      </Text>
-                    )}
-                  </TouchableOpacity>
-                </View>
-
-                {/* OTP Row */}
-                <View style={styles.inputRow}>
-                  <TextInput
-                    placeholder="Enter OTP"
-                    value={primaryOtp}
-                    onChangeText={setPrimaryOtp}
-                    keyboardType="number-pad"
-                    style={styles.input}
-                  />
-
-                  <TouchableOpacity
-                    style={[
-                      styles.button,
-                      primaryVerified && { backgroundColor: "#00a2e8" }
-                    ]}
-                    disabled={primaryVerifying || primaryVerified}
-                    onPress={verifyPrimaryOtp}
-                  >
-                    {primaryVerifying ? (
-                      <ActivityIndicator size="small" color="#fff" />
-                    ) : (
-                      <Text style={styles.verifyText}>
-                        {primaryVerified ? "Verified" : "Verify"}
-                      </Text>
-                    )}
-                  </TouchableOpacity>
-                </View>
-
-                {/* Timer */}
-                {primaryOtpSent && !primaryVerified && (
-                  <Text style={styles.timerText}>
-                    Don’t receive the code?{" "}
-                    {!primaryShowResend ? (
-                      <Text style={styles.link}>
-                        {`${Math.floor(primaryTimer / 60)}:${primaryTimer % 60 < 10 ? "0" : ""}${primaryTimer % 60}`}
-                      </Text>
-                    ) : (
-                      <Text
-                        style={[styles.link, { fontWeight: "bold" }]}
-                        onPress={sendPrimaryOtp}
-                      >
-                        Resend OTP
-                      </Text>
-                    )}
-                  </Text>
+          {alreadyAdded && !isEditing && (
+            <View style={{ width: '100%', alignItems: 'flex-end' }}>
+              <TouchableOpacity
+                style={[
+                  styles.saveBtn,
+                  (!selectedMail || saving) && styles.disabledButton
+                ]}
+                disabled={!selectedMail || saving}
+                onPress={saveNotificationEmail}
+              >
+                {saving ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Text style={styles.saveText}>Save</Text>
                 )}
-              </View>
-            </>
+              </TouchableOpacity>
+            </View>
           )}
 
-          {!finalVerified && (
-            <>
-              <View style={styles.infoCard}>
-                <View style={styles.infoRow}>
-                  <View style={styles.iconContainer}>
-                    <Ionicons name="information-circle" size={22} color="#00AEEF" />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.infoTitle}>Why add a backup email?</Text>
-                    <Text style={styles.infoText}>
-                      A backup email provides additional access to your account
-                      if you forget your password or need to receive security alerts.
-                    </Text>
-                  </View>
-                </View>
-              </View>
-
-              {primaryVerified && !finalVerified && (
-                <TouchableOpacity
-                  style={styles.doneBtn}
-                  onPress={() => setShowSuccessModal(true)}
-                >
-                  <Text style={styles.doneText}>Done</Text>
-                </TouchableOpacity>
-              )}
-            </>
-          )}
           <Modal
             visible={showSuccessModal}
             transparent
@@ -716,6 +665,8 @@ const BackupEmailScreen = () => {
                       if (userData.verified === true) {
                         setFinalVerified(true);
                         setAlreadyAdded(true);
+                        setBackupEmail(userData.secondaryEmail);
+                        setOriginalBackupEmail(userData.secondaryEmail);
                       }
                     }
                   }}
@@ -725,7 +676,6 @@ const BackupEmailScreen = () => {
               </View>
             </View>
           </Modal>
-
 
         </ScrollView>
       </KeyboardAvoidingView>
@@ -765,7 +715,7 @@ const styles = StyleSheet.create({
   },
 
   saveBtn: {
-    backgroundColor: '#00a2e8',
+    backgroundColor: '#03a9f4',
     width: '30%',
     paddingVertical: 10,
     alignItems: 'center',
@@ -779,12 +729,14 @@ const styles = StyleSheet.create({
   userTypeText: {
     fontSize: responsiveFontSize(1.8),
     fontWeight: '600',
-    color: '#00a2e8',
+    color: '#03a9f4',
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: "600",
-    marginBottom: 10,
+  },
+  recommended: {
+    color: '#03a9f4'
   },
   emailDisplayBox: {
     justifyContent: "center",
@@ -821,6 +773,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 12,
+    marginTop: 10
   },
   input: {
     flex: 1,
@@ -843,7 +796,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#B0B0B0",
   },
   button: {
-    height: 40,
+    height: 48,
     minWidth: 90,
     paddingHorizontal: 18,
     justifyContent: "center",
@@ -891,13 +844,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   radioOuterActive: {
-    borderColor: '#00a2e8',
+    borderColor: '#03a9f4',
   },
   radioInner: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#00a2e8',
+    backgroundColor: '#03a9f4',
   },
   infoRow: {
     flexDirection: "row",
@@ -910,6 +863,7 @@ const styles = StyleSheet.create({
   infoTitle: {
     fontWeight: "600",
     marginBottom: 6,
+    fontSize: 16
   },
   infoText: {
     fontSize: 13,
