@@ -1,63 +1,21 @@
-import { useNavigation } from '@react-navigation/native';
-import React, {  useContext, useEffect, useRef, useState } from 'react';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   StyleSheet
 } from 'react-native';
 import privateAPI from '../../../api/privateAPI';
-import { ThemeContext } from '../../../theme/ThemeProvider';
 import { Text, TouchableOpacity, View } from '../../../components/themed';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
-
-
-// const labels = [
-//   "Agree",
-//   "Shooting Property",
-//   "Indoor/Outdoor",
-//   "Select City",
-//   "Upload Images",
-//   "Write Description",
-//   "Set Pricing",
-//   "Choose Schedule",
-//   "Confirm Dates",
-//   "Add Equipment",
-//   "Review",
-//   "Preview",
-//   "Post",
-//   "Done"
-// ];
-
-// const STEP_WIDTH = 100;
-// const screenWidth = Dimensions.get('window').width;
-
-// const StepItem = ({ label, index, isCurrent, isFinished }) => {
-//   return (
-//     <TouchableOpacity style={styles.stepItem}>
-//       <View style={styles.stepWrapper}>
-//         <View style={[
-//           styles.circle,
-//           isFinished && styles.finishedCircle,
-//           isCurrent && styles.currentCircle,
-//         ]}>
-//           <Text style={styles.circleText}>
-//             {isFinished ? '✓' : index + 1}
-//           </Text>
-//         </View>
-//       </View>
-//       <Text numberOfLines={2} style={[
-//         styles.label,
-//         isCurrent && styles.currentLabel
-//       ]}>
-//         {label}
-//       </Text>
-//     </TouchableOpacity>
-//   );
-// };
-
-
+import { ThemeContext } from '../../../theme/ThemeProvider';
+import { useDispatch, useSelector } from 'react-redux';
+import { nextStep, setStep } from '../../../state/redux/stepSlice';
+import { updateStepField } from '../../../state/redux/formSlice';
 const ShootingLocationPostNew = () => {
-  const navigation = useNavigation();
+ const navigation = useNavigation();
+  const dispatch = useDispatch();
   const flatListRef = useRef();
+  const currentStep = useSelector((state) => state.step.currentStep);
   const { backgroundColor, color, borderColor } = useContext(ThemeContext);
   const [locationTypes, setLocationTypes] = useState([]);
 
@@ -79,17 +37,29 @@ const ShootingLocationPostNew = () => {
   };
 
 
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(setStep(1));
+    }, [dispatch])
+  );
 
   useEffect(() => {
     if (flatListRef.current) {
       flatListRef.current.scrollToIndex({
+        index: currentStep,
         animated: true,
         viewPosition: 0.5,
       });
     }
-  }, []);
+  }, [currentStep]);
+
 
  const handleCardPress = (item) => {
+   dispatch(updateStepField({
+    step: 'shootingLocationType',
+    field: 'selectedTypeId',
+    value: item.id,
+  }));
   navigation.navigate(item.screen, { selectedTypeId: item.id });
 };
 

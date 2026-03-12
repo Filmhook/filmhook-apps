@@ -6,7 +6,7 @@ import { useCallback, useContext, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert, Dimensions, FlatList,
-  StyleSheet
+  StyleSheet, KeyboardAvoidingView, Platform
 } from 'react-native';
 import { default as ImageCropPicker, default as ImagePicker } from 'react-native-image-crop-picker';
 import { TextInput } from "react-native-paper";
@@ -354,7 +354,7 @@ const LocationInfoForm = ({ route }) => {
       Alert.alert('Success', 'Property details uploaded successfully!', [
         {
           text: 'OK',
-          onPress: () => navigation.navigate('ShootingLocationList', {
+          onPress: () => navigation.navigate('ShootingLocation', {
             selectedIndIds: industryId,
           }),
         },
@@ -369,8 +369,16 @@ const LocationInfoForm = ({ route }) => {
   };
 
   return (
-    <View>
-      <ScrollView contentContainerStyle={styles.container}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        keyboardDismissMode="on-drag"
+      >
 
         <Text style={styles.heading}>Profile Information</Text>
         <Text style={styles.subText}>
@@ -549,8 +557,8 @@ const LocationInfoForm = ({ route }) => {
         >
           <Text style={styles.submitText}>Submit</Text>
         </TouchableOpacity>
-      </ScrollView >
-    </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
 
   );
 };

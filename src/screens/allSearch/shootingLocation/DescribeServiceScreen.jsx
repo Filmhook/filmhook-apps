@@ -8,10 +8,9 @@ import { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import MaterialIcons from "@react-native-vector-icons/material-icons";
-import { nextStep, setStep } from "../../../state/redux/stepSlice";
+import { nextStep, setStep, setMaxCompletedStep } from "../../../state/redux/stepSlice";
 import { ThemeContext } from "../../../theme/ThemeProvider";
 import { setEntireStepData } from "../../../state/redux/formSlice";
-
 
 const labels = [
   "Property Information",
@@ -620,6 +619,7 @@ const DescribeServiceScreen = ({ navigation }) => {
               }
               saveStepData();
               dispatch(nextStep());
+              dispatch(setMaxCompletedStep(currentStep + 1));
               navigation.navigate("FacilitiesScreen");
             }}
           >
@@ -898,11 +898,11 @@ const styles = StyleSheet.create({
 const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
-    padding: 10,
+    width: '100%'
   },
   inputAndroid: {
     fontSize: 16,
-    padding: 10,
+    width: '100%'
   },
   placeholder: {
     color: "black", // Ensures placeholder text is also black

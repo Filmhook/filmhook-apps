@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     // backgroundColor: 'red'
   },
   contentBox: {
-    height: '31%',
+    height: '30%',
     width: '32%',
     marginTop: responsiveHeight(1),
     borderRadius: responsiveWidth(5),

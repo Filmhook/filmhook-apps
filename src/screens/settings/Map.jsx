@@ -198,13 +198,20 @@ const Map = () => {
 
   useFocusEffect(
     useCallback(() => {
-      setInitialLoading(true);
       const loadData = async () => {
-        await requestLocationPermission();
+        setInitialLoading(true);
+
+        const granted = await requestLocationPermission();
+
+        if (granted) {
+          await getLocation();
+        }
+
         setInitialLoading(false);
       };
+
       loadData();
-    }, [requestLocationPermission])
+    }, [requestLocationPermission, getLocation])
   );
 
   const focusOnUser = (user) => {
@@ -274,30 +281,37 @@ const Map = () => {
     }
   }, []);
   const isFetchingLocation = useRef(false);
-  const getLocation = useCallback(() => {
-    if (isFetchingLocation.current) return;
-
-    isFetchingLocation.current = true;
-
-    return new Promise((resolve, reject) => {
-      GetLocation.getCurrentPosition({
+  const getLocation = useCallback(async () => {
+    try {
+      const location = await GetLocation.getCurrentPosition({
         enableHighAccuracy: true,
-        timeout: 20000
-      })
-        .then(location => {
-          setCurrentLocation(location);
+        timeout: 20000,
+      });
+
+      setCurrentLocation(location);
+      setIsReady(true);
+      fetchAddress(location.latitude, location.longitude);
+
+    } catch (error) {
+      console.log("Location error:", error);
+
+      // Retry once after 2 seconds
+      setTimeout(async () => {
+        try {
+          const retryLocation = await GetLocation.getCurrentPosition({
+            enableHighAccuracy: true,
+            timeout: 20000,
+          });
+
+          setCurrentLocation(retryLocation);
           setIsReady(true);
-          fetchAddress(location.latitude, location.longitude);
-          resolve(location);
-        })
-        .catch(error => {
-          console.log('Location error:', error);
-          reject(error);
-        })
-        .finally(() => {
-          isFetchingLocation.current = false;
-        });
-    });
+          fetchAddress(retryLocation.latitude, retryLocation.longitude);
+
+        } catch (retryError) {
+          console.log("Retry location failed:", retryError);
+        }
+      }, 2000);
+    }
   }, [fetchAddress]);
 
   const requestLocationPermission = useCallback(async () => {
@@ -310,14 +324,16 @@ const Map = () => {
       const result = await request(permission);
 
       if (result === RESULTS.GRANTED) {
-        await getLocation();
+        return true;
       } else {
         console.log('Location permission denied:', result);
+        return false;
       }
     } catch (err) {
-      console.log('Error requesting location permission', err);
+      console.log('Permission error', err);
+      return false;
     }
-  }, [getLocation]);
+  }, []);
   const saveLocation = async (customVisibility = null) => {
     try {
       const userId = await getUserId();

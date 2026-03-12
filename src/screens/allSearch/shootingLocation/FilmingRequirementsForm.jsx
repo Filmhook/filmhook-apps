@@ -14,7 +14,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../../components/themed';
 import { Images } from '../../../constants/assetsImports';
 import { setEntireStepData } from '../../../state/redux/formSlice';
-import { nextStep, setStep } from '../../../state/redux/stepSlice';
+import { nextStep, setMaxCompletedStep, setStep } from '../../../state/redux/stepSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
 
 const labels = [
@@ -1414,6 +1414,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
 
               saveToRedux();
               dispatch(nextStep());
+              dispatch(setMaxCompletedStep(currentStep + 1));
               navigation.navigate("Pricing");
 
             }}
@@ -1812,12 +1813,15 @@ const styles = StyleSheet.create({
 const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
-    padding: 10,
+    width: '100%'
   },
   inputAndroid: {
     fontSize: 16,
-    padding: 10,
-  }
+    width: '100%'
+  },
+  placeholder: {
+    color: "black", // Ensures placeholder text is also black
+  },
 };
 
 

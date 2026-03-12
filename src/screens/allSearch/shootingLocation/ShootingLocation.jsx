@@ -20,6 +20,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { getUserId } from "../../../utils/utils";
 import { shootingLocationServices } from "../../../hooks/services";
 import { ThemeContext } from "../../../theme/ThemeProvider";
+import Feather from "@react-native-vector-icons/feather";
 
 const PriceRow = ({ label, hrs, discount, price, isLast }) => {
   const theme = useContext(ThemeContext);
@@ -490,11 +491,7 @@ const ShootingLocation = ({ route }) => {
               List New Property here!
             </Animated.Text>
             <View style={styles.writeIconWrapper}>
-              <FastImage
-                source={Images.write_icon_148501_removebg}
-                style={styles.floatingButtonIcon}
-                resizeMode='contain'
-              />
+              <Feather name="edit" size={20} color="#07a4f5" />
             </View>
           </TouchableOpacity>
           <TouchableOpacity
@@ -580,7 +577,7 @@ const ShootingLocation = ({ route }) => {
           >
             <View pointerEvents="none">
               <FastImage
-                source={Images.calander_icon}
+                source={Images.calander_new}
                 style={styles.icon}
               />
             </View>
@@ -645,7 +642,7 @@ const ShootingLocation = ({ route }) => {
 
           <TouchableOpacity
             style={[
-              styles.tabBtnOutline,
+              styles.tabBtnOutline, { backgroundColor: theme.backgroundColorSecondary },
               locationTypeFilter === 'INDOOR' && styles.tabActive,
             ]}
             onPress={() => setLocationTypeFilter('INDOOR')}

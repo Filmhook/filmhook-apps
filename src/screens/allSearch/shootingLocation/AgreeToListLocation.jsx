@@ -1,120 +1,23 @@
-import React, { useEffect, useRef, useState, useCallback, useContext } from "react";
+import React, { useContext, useState } from "react";
 import {
   StyleSheet
 } from "react-native";
-// import StepIndicator from 'react-native-step-indicator';
-import { useDispatch, useSelector } from 'react-redux';
-import { nextStep, setStep } from '../../../state/redux/stepSlice'; 
-// import { Dimensions } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { ThemeContext } from "../../../theme/ThemeProvider";
 import { ScrollView, Text, TouchableOpacity, View } from "../../../components/themed";
-// const labels = [
-//   "Agree",
-//   "Shooting Property",
-//   "Indoor/Outdoor",
-//   "Select City",
-//   "Upload Images",
-//   "Write Description",
-//   "Set Pricing",
-//   "Choose Schedule",
-//   "Confirm Dates",
-//   "Add Equipment",
-//   "Review",
-//   "Preview",
-//   "Post",
-//   "Done"
-// ];
-// const screenWidth = Dimensions.get('window').width;
-// const STEP_WIDTH = 100; 
-
-// const StepItem = ({ label, index, isCurrent, isFinished, isLast }) => {
-//   return (
-//     <TouchableOpacity style={styles.stepItem} >
-//       <View style={styles.stepWrapper}>
-//         <View style={[
-//           styles.circle,
-//           isFinished && styles.finishedCircle,
-//           isCurrent && styles.currentCircle,
-//         ]}>
-//           <Text style={styles.circleText}>
-//             {isFinished ? '✓' : index + 1}
-//           </Text>
-//         </View>
-//       </View>
-//       <Text numberOfLines={2} style={[styles.label, isCurrent && styles.currentLabel]}>
-//         {label}
-//       </Text>
-//     </TouchableOpacity>
-//   );
-// };
+import { ThemeContext } from "../../../theme/ThemeProvider";
 
 
 const ShootingLocationAgreement = ({ navigation }) => {
   const [agreed, setAgreed] = useState(false);
-  const dispatch = useDispatch();
-  const flatListRef = useRef();
-  const currentStep = useSelector((state) => state.step.currentStep);
-
-
-  useFocusEffect(
-    useCallback(() => {
-      dispatch(setStep(0)); // Reset step to 0 when this screen comes into focus
-      setAgreed(false);     // Optional: reset agreement if needed
-    }, [dispatch])
-  );
-
-
-  useEffect(() => {
-    if (flatListRef.current) {
-      flatListRef.current.scrollToIndex({
-        index: currentStep,
-        animated: true,
-        viewPosition: 0.5,
-      });
-    }
-  }, [currentStep]);
 
   const handleAgree = () => {
     setAgreed(true);
-    dispatch(nextStep()); // go to next step
     navigation.navigate("Shootinglocatiopostnew");
   };
-
-  // const handleStepPress = (index) => {
-  //   dispatch(setStep(index));
-  // };
 
   const { backgroundColor, color } = useContext(ThemeContext)
 
   return (
     <View style={styles.container}>
-      {/* <View style={{ backgroundColor: '#f8f8f8', paddingVertical: 10 }}>
-        <FlatList
-          ref={flatListRef}
-          horizontal
-          data={labels}
-          keyExtractor={(_, index) => index.toString()}
-          renderItem={({ item, index }) => (
-            <StepItem
-              label={item}
-              index={index}
-              isCurrent={index === currentStep}
-              isFinished={index === 0 ? agreed : index < currentStep}
-              isLast={index === labels.length - 1}
-              onPress={handleStepPress}
-            />
-          )}
-          showsHorizontalScrollIndicator={false}
-          getItemLayout={(_, index) => ({
-            length: STEP_WIDTH,
-            offset: STEP_WIDTH * index,
-            index,
-          })}
-          initialScrollIndex={currentStep}
-          contentContainerStyle={{ paddingHorizontal: screenWidth / 2 - STEP_WIDTH / 2 }}
-        />
-      </View> */}
 
       <ScrollView contentContainerStyle={[styles.scrollContent, { backgroundColor }]}>
         <Text style={[styles.header, { color }]}>AGREEMENT FOR SHOOTING LOCATION</Text>

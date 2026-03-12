@@ -5,21 +5,21 @@ import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    Image,
-    KeyboardAvoidingView,
-    Platform,
-    StyleSheet,
-    ToastAndroid,
+  ActivityIndicator,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  ToastAndroid,
 } from 'react-native';
 import GetLocation from 'react-native-get-location';
 import { PERMISSIONS, request } from 'react-native-permissions';
 import privateAPI from '../../api/privateAPI';
 import { SkeletonLoader } from '../../components/SkeletonLoader';
 import {
-    ScrollView,
-    Text, TextInput, TouchableOpacity, View
+  ScrollView,
+  Text, TextInput, TouchableOpacity, View
 } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
@@ -29,6 +29,7 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 const CreateLinkPost = ({ route }) => {
   const { selectedUsers = [], selectedUserNames = [] } = route.params || {};
   const [link, setLink] = useState('');
+  console.log("link=====",link)
   const [videoId, setVideoId] = useState(null);
   const [data, setData] = useState('');
   const navigation = useNavigation();
@@ -202,7 +203,7 @@ const CreateLinkPost = ({ route }) => {
 
   return (
     <KeyboardAvoidingView
-      style={[styles.container, {backgroundColor: theme.backgroundColor}]}
+      style={[styles.container, { backgroundColor: theme.backgroundColor }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={80}
     >
@@ -263,7 +264,7 @@ const CreateLinkPost = ({ route }) => {
         <TextInput
           style={styles.input}
           placeholder="Paste YouTube link..."
-           placeholderTextColor="rgb(145, 145, 145)"
+          placeholderTextColor="rgb(145, 145, 145)"
           multiline
           onChangeText={handleTextChange}
           value={link}
@@ -382,8 +383,13 @@ const styles = StyleSheet.create({
   thumbnail: { width: '100%', height: 220, borderRadius: 10 },
   playIconContainer: {
     position: 'absolute',
-    top: '40%',
-    left: '45%',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.25)'
   },
   visibilityRow: {
     flexDirection: 'row',

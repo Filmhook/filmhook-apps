@@ -6,10 +6,10 @@ import { Button, TextInput } from 'react-native-paper';
 import { responsiveWidth } from 'react-native-responsive-dimensions';
 import Toast from 'react-native-toast-message';
 import { useDispatch, useSelector } from 'react-redux';
-import { nextStep, setStep } from '../../../state/redux/stepSlice';
-import { setEntireStepData } from '../../../state/redux/formSlice';
-import { ThemeContext } from '../../../theme/ThemeProvider';
 import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
+import { setEntireStepData } from '../../../state/redux/formSlice';
+import { nextStep, setMaxCompletedStep, setStep } from '../../../state/redux/stepSlice';
+import { ThemeContext } from '../../../theme/ThemeProvider';
 const labels = [
   "Property Information",
   "Property Overview Tab",
@@ -158,7 +158,7 @@ const VerifyBankDetailsScreen = () => {
   const handleSubmit = () => {
     if (!validate()) return;
     saveBankDetailsToRedux();
-    // dispatch(setMaxCompletedStep(8));
+    dispatch(setMaxCompletedStep(currentStep + 1));
     dispatch(nextStep());
     Alert.alert('Submitted', 'Bank details submitted successfully!');
     navigation.navigate("PropertyDetails");
@@ -238,7 +238,7 @@ const VerifyBankDetailsScreen = () => {
         return;
       }
 
-      // dispatch(setMaxCompletedStep(5));
+      dispatch(setMaxCompletedStep(5));
     }
 
     if (index === 6) {
@@ -251,7 +251,7 @@ const VerifyBankDetailsScreen = () => {
         return;
       }
 
-      // dispatch(setMaxCompletedStep(6));
+      dispatch(setMaxCompletedStep(6));
     }
 
     // 5️⃣ Success → Navigate
@@ -263,7 +263,7 @@ const VerifyBankDetailsScreen = () => {
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(setStep(5));
+      dispatch(setStep(5 ));
       if (bankRedux) {
         setBeneficiaryName(bankRedux.beneficiaryName || "");
         setMobileNumber(bankRedux.mobileNumber || "");
@@ -272,7 +272,6 @@ const VerifyBankDetailsScreen = () => {
         setIfscCode(bankRedux.ifscCode || "");
         setBankDetails({ BRANCH: bankRedux.branch || "" });
       }
-      dispatch(setStep(8));
     }, [bankRedux, dispatch])
   );
 
@@ -459,7 +458,7 @@ const VerifyBankDetailsScreen = () => {
                   )}
 
                   <Button onPress={handleSubmit} mode="contained" style={styles.continueButton}>
-                    Continue
+                    <Text>Continue</Text>
                   </Button>
                 </View>
               </View>
@@ -470,7 +469,7 @@ const VerifyBankDetailsScreen = () => {
               onPress={handleValidatedIFSCSearch}
               style={styles.continueButton}
             >
-              Confirm
+              <Text>Confirm</Text>
             </Button>
           </ScrollView>
         </KeyboardAvoidingView>

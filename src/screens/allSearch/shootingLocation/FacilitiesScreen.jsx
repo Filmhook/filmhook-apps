@@ -7,7 +7,7 @@ import RNPickerSelect from "react-native-picker-select";
 import Toast from "react-native-toast-message";
 import { useDispatch, useSelector } from 'react-redux';
 import { setEntireStepData } from '../../../state/redux/formSlice';
-import { nextStep, setStep } from '../../../state/redux/stepSlice';
+import { nextStep, setStep,setMaxCompletedStep } from '../../../state/redux/stepSlice';
 import ThemeProvider, { ThemeContext } from "../../../theme/ThemeProvider";
 import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
 const labels = [
@@ -651,7 +651,7 @@ const FacilitiesScreen = ({ navigation }) => {
                 return;
               }
               saveFacilitiesToRedux();
-              // dispatch(setMaxCompletedStep(2));
+              dispatch(setMaxCompletedStep(currentStep + 1));
               dispatch(nextStep());
               navigation.navigate("FilmingRequirementsForm");
             }}
@@ -830,13 +830,17 @@ const styles = StyleSheet.create({
 const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
-    padding: 10,
+    width: '100%'
   },
   inputAndroid: {
     fontSize: 16,
-    padding: 10,
+    width: '100%'
+  },
+  placeholder: {
+    color: "black", // Ensures placeholder text is also black
   },
 };
+
 
 
 export default FacilitiesScreen;

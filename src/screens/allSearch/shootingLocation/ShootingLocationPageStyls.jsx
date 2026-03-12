@@ -30,9 +30,10 @@ export default StyleSheet.create({
   },
 
   headerRight: {
-    width: '100%',
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
+    flex: 1
   },
   listProperty: {
     color: "#ff8c00",
@@ -41,26 +42,21 @@ export default StyleSheet.create({
     fontWeight: "600",
   },
   iconHeart: {
-    padding: 6,
+    marginLeft: 5,
     alignItems: "center",
+    justifyContent: "center",
   },
   Favorite: {
     fontWeight: "600",
     fontSize: 12
   },
   floatingButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: responsiveWidth(2),
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: '80%',
-    flexDirection: 'row',
-    width: 155,
-    backgroundColor: 'white',
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 6,
   },
   floatingButtonIcon: {
     height: responsiveHeight(4),
@@ -123,7 +119,7 @@ export default StyleSheet.create({
 
   tabsRow: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
   tabBtnOutline: {
-    backgroundColor: "#fff",
+    // backgroundColor: "#fff",
     paddingHorizontal: 18,
     paddingVertical: 8,
     borderRadius: 18,
@@ -272,11 +268,9 @@ export default StyleSheet.create({
     textAlign: "center",
   },
   writeIconWrapper: {
-    height: responsiveHeight(4.5),
-    width: responsiveWidth(8),
+    marginLeft: 6,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: 'white'
   },
   emptyWrapper: {
     flex: 1,

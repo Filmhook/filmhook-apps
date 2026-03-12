@@ -1,3 +1,5 @@
+import CheckBox from '@react-native-community/checkbox';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Dimensions, FlatList, KeyboardAvoidingView, Platform, StyleSheet, Switch } from "react-native";
@@ -5,12 +7,10 @@ import { TextInput } from 'react-native-paper';
 import RNPickerSelect from "react-native-picker-select";
 import Toast from "react-native-toast-message";
 import { useDispatch, useSelector } from 'react-redux';
-import { setEntireStepData } from "../../../state/redux/formSlice";
-import { nextStep, setStep } from "../../../state/redux/stepSlice";
-import { ThemeContext } from "../../../theme/ThemeProvider";
-import CheckBox from '@react-native-community/checkbox';
 import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
-import FontAwesome from '@react-native-vector-icons/fontawesome';
+import { setEntireStepData } from "../../../state/redux/formSlice";
+import { nextStep, setMaxCompletedStep, setStep } from "../../../state/redux/stepSlice";
+import { ThemeContext } from "../../../theme/ThemeProvider";
 
 const labels = [
   "Property Information",
@@ -456,40 +456,53 @@ const Pricing = ({ navigation }) => {
 
 
   const savePricingData = () => {
+
     const formData = {
       overtime,
       hourRate,
       singleProperty,
       entireProperty,
-      spPerDayToggle,
-      spPerDayPrice,
-      spPerDayDiscount,
-      spPerDayDiscountValue,
-      spPerNightToggle,
-      spPerNightPrice,
-      spPerNightDiscount,
-      spPerNightDiscountValue,
-      spFullDayToggle,
-      spFullDayPrice,
-      spFullDayDiscount,
-      spFullDayDiscountValue,
+
+      // ENTIRE PROPERTY
       perDayToggle,
       perDayPrice,
       perDayDiscount,
-      perDayDiscountValue,
+      perDayDiscountValue: perDayDiscount ? perDayDiscountValue : 0,
+
       perNightToggle,
       perNightPrice,
       perNightDiscount,
-      perNightDiscountValue,
+      perNightDiscountValue: perNightDiscount ? perNightDiscountValue : 0,
+
       fullDayToggle,
       fullDayPrice,
       fullDayDiscount,
-      fullDayDiscountValue,
+      fullDayDiscountValue: fullDayDiscount ? fullDayDiscountValue : 0,
+
+
+      // SINGLE PROPERTY
+      spPerDayToggle,
+      spPerDayPrice,
+      spPerDayDiscount,
+      spPerDayDiscountValue: spPerDayDiscount ? spPerDayDiscountValue : 0,
+
+      spPerNightToggle,
+      spPerNightPrice,
+      spPerNightDiscount,
+      spPerNightDiscountValue: spPerNightDiscount ? spPerNightDiscountValue : 0,
+
+      spFullDayToggle,
+      spFullDayPrice,
+      spFullDayDiscount,
+      spFullDayDiscountValue: spFullDayDiscount ? spFullDayDiscountValue : 0,
+
+
       isBusiness,
       location,
       selectedType,
       description,
       panOrGSTNumber: showPanGst ? panOrGSTNumber : null,
+
       businessAddress: {
         sameAddress,
         address1,
@@ -582,6 +595,7 @@ const Pricing = ({ navigation }) => {
       return;
     }
     savePricingData();
+    dispatch(setMaxCompletedStep(currentStep + 1));
     dispatch(nextStep());           // ✅ advances currentStep + maxCompletedStep
     navigation.navigate("VerifyBankDetailsScreen");
   };
@@ -1618,13 +1632,14 @@ const styles = StyleSheet.create({
 const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
-    padding: 10,
-    backgroundColor: 'transparent',
+    width: '100%'
   },
   inputAndroid: {
     fontSize: 16,
-    padding: 10,
-    backgroundColor: 'transparent',
+    width: '100%'
+  },
+  placeholder: {
+    color: "black", // Ensures placeholder text is also black
   },
 };
 

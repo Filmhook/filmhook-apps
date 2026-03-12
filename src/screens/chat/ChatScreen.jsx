@@ -1619,7 +1619,7 @@ const ChatScreen = () => {
             </TouchableOpacity>
           </View>
         )}
-        <TouchableOpacity onPress={() => {
+        {/* <TouchableOpacity onPress={() => {
           setCallState({
             status: CALL_STATUS.ACCEPTED,
             type: 'audio',
@@ -1648,7 +1648,7 @@ const ChatScreen = () => {
           });
         }}>
           <Text>🎥 Join Test Video Call</Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
         <View
           style={[
             styles.inputBarContainer,

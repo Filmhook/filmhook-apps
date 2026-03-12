@@ -19,15 +19,31 @@ import IndustryScreen from '../screens/allSearch/IndustryScreen.jsx';
 import BuyProducts from '../screens/allSearch/marketplace/BuyProducts.jsx';
 import CartBuy from '../screens/allSearch/marketplace/cartBuy.jsx';
 import CartRental from '../screens/allSearch/marketplace/CartRental.jsx';
+import Chatbot from '../screens/allSearch/marketplace/Chatbot.jsx';
 import CheckOutBuy from '../screens/allSearch/marketplace/CheckOutBuy.jsx';
 import MarketPost from '../screens/allSearch/marketplace/MarketPost.jsx';
 import PostProdcuts from '../screens/allSearch/marketplace/PostProducts.jsx';
 import ProjectByUser from '../screens/allSearch/marketplace/ProjectByUser.jsx';
 import RentalProducts from '../screens/allSearch/marketplace/RentalProducts.jsx';
+import Accessibility from '../screens/allSearch/shootingLocation/Accessibility.jsx';
+import AgreeToListLocation from '../screens/allSearch/shootingLocation/AgreeToListLocation.jsx';
 import BookingSummaryScreen from '../screens/allSearch/shootingLocation/BookingSummaryScreen';
+import BusinessForm_Sh from '../screens/allSearch/shootingLocation/BusinessForm_Sh.jsx';
+import DescribeServiceScreen from '../screens/allSearch/shootingLocation/DescribeServiceScreen.jsx';
+import FacilitiesScreen from '../screens/allSearch/shootingLocation/FacilitiesScreen.jsx';
+import FilmingRequirementsForm from '../screens/allSearch/shootingLocation/FilmingRequirementsForm.jsx';
+import Pricing from '../screens/allSearch/shootingLocation/Pricing.jsx';
+import PropertyDetails from '../screens/allSearch/shootingLocation/PropertyDetails.jsx';
+import ServiceNameScreen from '../screens/allSearch/shootingLocation/ServiceNameScreen.jsx';
 import ShootingLocation from '../screens/allSearch/shootingLocation/ShootingLocation.jsx';
 import ShootingLocationDetail from '../screens/allSearch/shootingLocation/ShootingLocationDetail.jsx';
 import { ShootingLocationList } from '../screens/allSearch/shootingLocation/ShootingLocationList.jsx';
+import ShootingLocationScreen from '../screens/allSearch/shootingLocation/ShootingLocationScreen.jsx';
+import ShootingLocationScreen_outdoor from '../screens/allSearch/shootingLocation/ShootingLocationScreen_outdoor.jsx';
+import ShootingLocationPostNew from '../screens/allSearch/shootingLocation/Shootinglocatiopostnew.jsx';
+import SingleSelectList from '../screens/allSearch/shootingLocation/SingleSelectList.jsx';
+import SingleSelectList_outdoor from '../screens/allSearch/shootingLocation/SingleSelectList_outdoor.jsx';
+import VerifyBankDetailsScreen from '../screens/allSearch/shootingLocation/VerifyBankDetailsScreen.jsx';
 import SubProfession from '../screens/allSearch/SubProfession.jsx';
 import UserData from '../screens/allSearch/UserData.jsx';
 import UserProfileDetials from '../screens/allSearch/UserProfileDetials.jsx';
@@ -156,6 +172,7 @@ import NotificationScreen from './../screens/notifications/NotificationScreen.js
 import PaymentStatus from './../screens/promote/PaymentStatus.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
 import AppearanceMode from './../theme/AppearanceMode.jsx';
+import LocationInfoForm from '../screens/allSearch/shootingLocation//shootinglocationoutdoorpost';
 const Stack = createNativeStackNavigator();
 
 export default function Appnavigator() {
@@ -355,6 +372,23 @@ export default function Appnavigator() {
         <Stack.Screen name="GroupAudioCall" component={GroupAudioCall} />
         <Stack.Screen name="AudioCall" component={AudioCall} />
         <Stack.Screen name="VideoCall" component={VideoCall} />
+        <Stack.Screen name="AgreeToListLocation" component={AgreeToListLocation} />
+        <Stack.Screen name="Shootinglocatiopostnew" component={ShootingLocationPostNew} />
+        <Stack.Screen name="SingleSelectList" component={SingleSelectList} />
+        <Stack.Screen name="SingleSelectList_outdoor" component={SingleSelectList_outdoor} />
+        <Stack.Screen name="ShootingLocationScreen" component={ShootingLocationScreen} />
+        <Stack.Screen name="ServiceNameScreen" component={ServiceNameScreen} />
+        <Stack.Screen name="DescribeServiceScreen" component={DescribeServiceScreen} />
+        <Stack.Screen name="FacilitiesScreen" component={FacilitiesScreen} />
+        <Stack.Screen name="FilmingRequirementsForm" component={FilmingRequirementsForm} />
+        <Stack.Screen name="Accessibility" component={Accessibility} />
+        <Stack.Screen name="Pricing" component={Pricing} />
+        <Stack.Screen name="VerifyBankDetailsScreen" component={VerifyBankDetailsScreen} />
+        <Stack.Screen name="Chatbot" component={Chatbot} />
+        <Stack.Screen name="PropertyDetails" component={PropertyDetails} />
+        <Stack.Screen name="ShootingLocationScreen_outdoor" component={ShootingLocationScreen_outdoor} />
+        <Stack.Screen name="BusinessForm_Sh" component={BusinessForm_Sh} />
+        <Stack.Screen name='LocationInfoForm' component={LocationInfoForm} />
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -2,12 +2,12 @@ import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/nativ
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
+import { nextStep } from '../../../state/redux/stepSlice'; // adjust path
+import { setStep } from '../../../state/redux/stepSlice';
 import privateAPI from '../../../api/privateAPI';
-import { updateStepField } from '../../../state/redux/formSlice';
-import { nextStep, setStep } from '../../../state/redux/stepSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
 import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
-
+import { updateStepField } from '../../../state/redux/formSlice';
 const SingleSelectList = () => {
   const [selectedOption, setSelectedOption] = useState(null);
   const navigation = useNavigation();
@@ -16,8 +16,6 @@ const SingleSelectList = () => {
   const route = useRoute();
   const { selectedTypeId } = route.params;
   const dispatch = useDispatch();
-  const flatListRef = useRef();
-  const currentStep = useSelector((state) => state.step.currentStep);
   useEffect(() => {
     const fetchOptions = async () => {
       try {
@@ -37,26 +35,6 @@ const SingleSelectList = () => {
     fetchOptions();
   });
   const { backgroundColor } = useContext(ThemeContext)
-
-  useFocusEffect(
-    useCallback(() => {
-      dispatch(setStep(2));
-
-    }, [dispatch])
-  );
-
-
-  useEffect(() => {
-    if (flatListRef.current) {
-      flatListRef.current.scrollToIndex({
-        index: currentStep,
-        animated: true,
-        viewPosition: 0.5,
-      });
-    }
-  }, [currentStep]);
-
-
 
   return (
     <View style={[styles.wrapper, backgroundColor]}>
@@ -94,7 +72,6 @@ const SingleSelectList = () => {
               field: 'categoryId',
               value: selectedOption.id,
             }));
-            dispatch(nextStep());
             navigation.navigate('ShootingLocationScreen', { selectedId: selectedOption.id, });
           }
         }}
