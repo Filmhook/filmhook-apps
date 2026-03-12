@@ -1,6 +1,6 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
+import Feather from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
@@ -27,7 +27,7 @@ const UserData = ({ route }) => {
     selectedSubProfession,
   );
 
-  const { backgroundColor } = useContext(ThemeContext);
+  const { backgroundColor, cardShadow, cardBackground } = useContext(ThemeContext);
   const navigation = useNavigation();
   const [loading, setLoading] = useState(false);
   const [userData, setUserData] = useState([]);
@@ -105,7 +105,8 @@ const UserData = ({ route }) => {
     <View style={[styles.container, { backgroundColor }]}>
       {/* Search Bar */}
       <View style={styles.searchContainer}>
-        <MaterialIcons name="search" size={20} color="gray" style={styles.searchIcon} />
+        <Feather name="search" size={20} color="gray" />
+
         <TextInput
           style={styles.searchBar}
           placeholder="Search by name..."
@@ -113,7 +114,8 @@ const UserData = ({ route }) => {
           value={searchQuery}
           onChangeText={text => setSearchQuery(text)}
         />
-        <MaterialIcons name="filter" size={22} color="gray" style={styles.searchIcon} />
+
+        <Feather name="filter" size={20} color="gray" style={styles.searchIcon} />
       </View>
 
       {loading ? (
@@ -148,7 +150,13 @@ const UserData = ({ route }) => {
 
                       })
                     }
-                    style={styles.card}
+                    style={[
+                      styles.card,
+                      {
+                        backgroundColor: cardBackground,
+                        shadowColor: cardShadow
+                      }
+                    ]}
                   >
                     {/* Background Watermark */}
                     <Image source={Images.app_logo} style={styles.watermark} />
@@ -236,21 +244,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#E9E9E9',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#E9E9E9",
     borderRadius: 10,
     margin: 15,
-    paddingHorizontal: 5,
+    paddingHorizontal: 10,
   },
-  searchIcon: {
-    marginHorizontal: 10,
+  searchBar: {
     flex: 1,
     height: 40,
-    color: 'black',
+    marginHorizontal: 10,
+    color: "black",
     fontSize: 16,
   },
-
+  searchIcon: {
+    marginLeft: 5
+  },
   activityIndicator: {
     marginTop: 100
   },
@@ -267,21 +277,18 @@ const styles = StyleSheet.create({
   categoryTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#000',
   },
   gridContainer: {
     justifyContent: 'center',
   },
   card: {
     flex: 1 / 2,
-    backgroundColor: '#f9f9f9',
     margin: 5,
-    borderRadius: 12,
+    borderRadius: 10,
     paddingVertical: 10,
     alignItems: 'center',
     position: 'relative',
     elevation: 3,
-    shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowRadius: 4,
     shadowOffset: { width: 1, height: 1 },
@@ -309,7 +316,6 @@ const styles = StyleSheet.create({
     bottom: 5,
   },
   ratingTextInline: {
-    color: 'white',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -330,7 +336,6 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 12,
     fontWeight: 'bold',
-    color: '#000',
     marginTop: 4,
     textAlign: 'center',
   },
@@ -352,7 +357,6 @@ const styles = StyleSheet.create({
   },
   infoText: {
     fontSize: 11,
-    color: '#000',
     fontWeight: '500',
   },
 });

@@ -123,7 +123,7 @@ const FilmScreenModeling = ({ route }) => {
           )}
           keyExtractor={item => item.id}
           renderItem={({ item }) => (
-            <TouchableOpacity onPress={() => handleOnPress(item)} activeOpacity={0.7}>
+            <TouchableOpacity onPress={() => handleOnPress(item)} activeOpacity={1}>
               <JobCard
                 professionName={item.professionName}
                 isSelected={selectedItems.some(i => i.id === item.id)}
@@ -186,27 +186,19 @@ const styles = StyleSheet.create({
   card: {
     width: responsiveWidth(92),
     height: responsiveHeight(6),
-    backgroundColor: '#fff',
     borderRadius: responsiveWidth(3),
     justifyContent: 'center',
     alignItems: 'center',
     marginVertical: responsiveHeight(0.7),
     paddingHorizontal: responsiveWidth(5),
-    shadowColor: '#aaa',
     shadowOpacity: 0.8,
     shadowOffset: { width: 0, height: 1 },
     shadowRadius: 2,
     elevation: 2,
   },
-  selectedCard: {
-    backgroundColor: '#fff',
-    borderColor: '#fff',
-    borderWidth: 1,
-  },
   cardText: {
     fontSize: responsiveFontSize(2.3),
     fontWeight: 'bold',
-    color: 'black',
   },
   checkmark: {
     position: 'absolute',

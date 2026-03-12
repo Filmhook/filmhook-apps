@@ -52,7 +52,6 @@ const TopBar = () => {
           <Ionicons name="notifications-outline" size={30} color="#00a2e8" />
         </TouchableOpacity>
 
-        
       </View>
     </View>
   );
@@ -78,6 +77,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: 'bold',
     textAlign: 'right',
+    paddingHorizontal:35
   },
   rightSection: {
     width: responsiveWidth(25),

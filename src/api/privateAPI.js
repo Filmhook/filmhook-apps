@@ -53,6 +53,7 @@ privateAPI.interceptors.request.use(
 // REFRESH TOKEN FUNCTION
 const refreshToken = async () => {
   const sessionToken = await AsyncStorage.getItem('token');
+  console.log("token=======", sessionToken)
   if (!sessionToken) {
     console.log('No session token → user logged out');
     await AsyncStorage.removeItem('jwt');
@@ -70,8 +71,8 @@ const refreshToken = async () => {
         },
       }
     );
-
     return response.data.jwt;
+
   } catch (err) {
     console.log('Refresh failed', err?.response?.data);
     return null;

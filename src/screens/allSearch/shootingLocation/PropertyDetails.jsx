@@ -1,19 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Dimensions, FlatList, Linking, Platform, StyleSheet } from 'react-native';
-// import FileViewer from 'react-native-file-viewer';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { ActivityIndicator, Alert, Dimensions, FlatList, Image, Linking, Platform, StyleSheet } from 'react-native';
+import FileViewer from 'react-native-file-viewer';
 import RNFS from "react-native-fs";
-// import Carousel from 'react-native-snap-carousel';
+import Carousel from 'react-native-reanimated-carousel';
+import Toast from 'react-native-toast-message';
+import Video from 'react-native-video';
 import { useDispatch, useSelector } from 'react-redux';
 import privateAPI from '../../../api/privateAPI';
+import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
 import { resetForm } from '../../../state/redux/formSlice';
 import { resetStep, setStep } from '../../../state/redux/stepSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
-import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
-import Toast from 'react-native-toast-message';
-
 const labels = [
 
   "Property Information",
@@ -47,7 +47,7 @@ const StepItem = ({ label, index, isCurrent, isFinished, isLast, onPress }) => {
     </TouchableOpacity>
   );
 };
-// const { width } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 const PricingRow = ({ label, hours, discount, value }) => (
   <View style={styles.priceRow}>
@@ -69,9 +69,11 @@ const PropertyDetails = () => {
   const describeService = useSelector(state => state.form.describeService);
   const facilities = useSelector(state => state.form.facilities);
   const filmingRequirements = useSelector(state => state.form.filmingRequirements);
+ 
   // const accessibilityRequirements = useSelector(state => state.form.accessibilityRequirements);
   const pricingRequirements = useSelector(state => state.form.pricingRequirements);
-  // const [selectedMedia, setSelectedMedia] = useState([]);
+   console.log("formState.pricingRequirements========",pricingRequirements)
+  const [selectedMedia, setSelectedMedia] = useState([]);
   console.log("facilities.selectedNetural", propertyInfo.description)
   const extractPdfFile = (fileObj) => {
     if (!fileObj) return null;
@@ -103,7 +105,7 @@ const PropertyDetails = () => {
         uri = "file://" + dest;
       }
 
-      // await FileViewer.open(uri);
+      await FileViewer.open(uri);
 
     } catch (err) {
       console.log("Open PDF error:", err);
@@ -138,14 +140,18 @@ const PropertyDetails = () => {
           const fixedUri = await convertContentUri(file.uri || file.url);
           media.push({ ...file, uri: fixedUri });
         }
-        // setSelectedMedia(media);
+        setSelectedMedia(media);
       };
 
       convertMedia();
     }, [dispatch, mediaFromRedux])
   );
 
+  const images = selectedMedia.map(item => ({
+    url: item.uri || item.url,
+  }));
 
+  console.log("images", images)
 
 
   const [, setModalVisible] = useState(false);
@@ -216,21 +222,21 @@ const PropertyDetails = () => {
         availableDates.length ? availableDates[availableDates.length - 1] : null;
 
       const pausedDates = formState.filmingRequirements.pauseDates || [];
-      // console.log("formState.facilities.selectedNetural", formState.facilities.selectedNeutral)
+      console.log("formState.propertyInfo=======", formState.filmingRequirements.ownerDoc)
       const propertyDetails = {
-        fullName: formState.fullName,
-        middleName: formState.middleName,
-        lastName: formState.lastName,
-        dateOfBirth: formState.dob,
-        citizenship: formState.citizenship,
-        placeOfBirth: formState.placeOfBirth,
-        proofOfIdentity: formState.proofOfIdentity,
-        countryOfIssued: formState.countryOfIssued,
-        propertyName: formState.propertyName,
-        location: formState.propertyAddress,
-        industryId: formState.industryId,
-        idNumber: formState.number,
-        description: formState.description,
+        fullName: formState.propertyInfo.firstName,
+        middleName: formState.propertyInfo.middleName,
+        lastName: formState.propertyInfo.lastName,
+        dateOfBirth: formState.propertyInfo.dob,
+        citizenship: formState.propertyInfo.citizenship,
+        placeOfBirth: formState.propertyInfo.placeOfBirth,
+        proofOfIdentity: formState.propertyInfo.proofOfIdentity,
+        countryOfIssued: formState.propertyInfo.countryOfIssued,
+        propertyName: formState.propertyInfo.propertyName,
+        location: formState.propertyInfo.propertyAddress,
+        industryId: formState.propertyInfo.industryId,
+        idNumber: formState.propertyInfo.number,
+        description: formState.propertyInfo.description,
         numberOfPeopleAllowed: formState.describeService.crewSize || '',
         totalArea: formState.describeService.totalArea || '',
         selectedUnit: formState.describeService.selectedUnit || '',
@@ -349,9 +355,6 @@ const PropertyDetails = () => {
         locationLink: formState.propertyInfo.map,
       };
 
-      // console.log('FormState: ',formState)
-
-      // Create FormData
       const formData = new FormData();
 
       formData.append('propertyDetails', {
@@ -375,54 +378,79 @@ const PropertyDetails = () => {
       });
       const fixUri = (u) => Platform.OS === "ios" ? u.replace("file://", "") : u;
 
+      const prepareFile = (file, defaultName = "document.pdf") => {
+        if (!file?.uri) return null;
+
+        const fileName = file.name || defaultName;
+
+        const fileType =
+          file.type ||
+          (fileName.toLowerCase().endsWith(".pdf")
+            ? "application/pdf"
+            : "application/octet-stream");
+
+        const fileUri =
+          Platform.OS === "ios"
+            ? file.uri.replace("file://", "")
+            : file.uri.startsWith("file://")
+              ? file.uri
+              : "file://" + file.uri;
+
+        return {
+          uri: fileUri,
+          name: fileName,
+          type: fileType,
+        };
+      };
+
       // 1️⃣ SELF OWNED PROPERTY DOCUMENT
-      const selfOwned = formState.filmingRequirements.selfOwnedPropertyDocument;
-      if (selfOwned?.uri) {
-        formData.append("selfOwnedPropertyDocument", {
-          uri: fixUri(selfOwned.uri),
-          name: selfOwned.name,
-          type: selfOwned.type || "application/pdf",
-        });
+      const selfOwned = prepareFile(
+        formState.filmingRequirements.selfOwnedPropertyDocument,
+        "self_owned_property.pdf"
+      );
+
+      if (selfOwned) {
+        formData.append("selfOwnedPropertyDocument", selfOwned);
       }
 
       // 2️⃣ OWNER PERMITTED DOCUMENT
-      const ownerPermitted = formState.filmingRequirements.ownerDoc;
-      if (ownerPermitted?.uri) {
-        formData.append("ownerPermittedDocument", {
-          uri: fixUri(ownerPermitted.uri),
-          name: ownerPermitted.name,
-          type: ownerPermitted.type || "application/pdf",
-        });
+      const ownerPermitted = prepareFile(
+        formState.filmingRequirements.ownerDoc,
+        "owner_permission.pdf"
+      );
+
+      if (ownerPermitted) {
+        formData.append("ownerPermittedDocument", ownerPermitted);
       }
 
       // 3️⃣ MORTGAGE PROPERTY DOCUMENT
-      const mortgage = formState.filmingRequirements.mortgageDoc;
-      if (mortgage?.uri) {
-        formData.append("mortgagePropertyDocument", {
-          uri: fixUri(mortgage.uri),
-          name: mortgage.name,
-          type: mortgage.type || "application/pdf",
-        });
+      const mortgage = prepareFile(
+        formState.filmingRequirements.mortgageDoc,
+        "mortgage_property.pdf"
+      );
+
+      if (mortgage) {
+        formData.append("mortgagePropertyDocument", mortgage);
       }
 
-      // 4️⃣ PROPERTY DAMAGE
-      const propertyDamage = formState.filmingRequirements.insurance?.["Property Damage"]?.file;
-      if (propertyDamage?.uri) {
-        formData.append("propertyDamageDocument", {
-          uri: fixUri(propertyDamage.uri),
-          name: propertyDamage.name,
-          type: propertyDamage.type || "application/pdf",
-        });
+      // 4️⃣ PROPERTY DAMAGE DOCUMENT
+      const propertyDamage = prepareFile(
+        formState.filmingRequirements.insurance?.["Property Damage"]?.file,
+        "property_damage.pdf"
+      );
+
+      if (propertyDamage) {
+        formData.append("propertyDamageDocument", propertyDamage);
       }
 
-      // 5️⃣ CREW ACCIDENT
-      const crewAccident = formState.filmingRequirements.insurance?.["Crew Accident Liability"]?.file;
-      if (crewAccident?.uri) {
-        formData.append("crewAccidentDocument", {
-          uri: fixUri(crewAccident.uri),
-          name: crewAccident.name,
-          type: crewAccident.type || "application/pdf",
-        });
+      // 5️⃣ CREW ACCIDENT DOCUMENT
+      const crewAccident = prepareFile(
+        formState.filmingRequirements.insurance?.["Crew Accident Liability"]?.file,
+        "crew_accident.pdf"
+      );
+
+      if (crewAccident) {
+        formData.append("crewAccidentDocument", crewAccident);
       }
 
       const front = formState.propertyInfo.idCardDocs?.front;
@@ -450,7 +478,6 @@ const PropertyDetails = () => {
           console.log(`📌 Field ${key}:`, value);
         }
       });
-
       const response = await privateAPI.post(
         '/api/shooting-location/savePropertyDetails',
         formData,
@@ -462,7 +489,7 @@ const PropertyDetails = () => {
       Alert.alert('Success', 'Property details uploaded successfully!', [
         {
           text: 'OK',
-          onPress: () => navigation.navigate('ShootingLocationPage', {
+          onPress: () => navigation.navigate('ShootingLocation', {
             selectedIndIds: formState.propertyInfo.industryId,
           }),
         },
@@ -523,7 +550,37 @@ const PropertyDetails = () => {
       <ScrollView style={[styles.container, backgroundColor]}>
         {/* Image Slider */}
         <View>
-          {/* Instagram-style Options Button */}
+          <Carousel
+            width={width}
+            height={250}
+            data={images}
+            renderItem={({ item }) => {
+              const isVideo =
+                item.type?.includes("video") ||
+                item.url?.match(/\.(mp4|mov|mkv|webm)$/);
+
+              return (
+                <View style={{ width: '100%', height: '100%' }}>
+                  {isVideo ? (
+                    <Video
+                      source={{ uri: item.url }}
+                      style={{ width: '100%', height: '100%' }}
+                      resizeMode="cover"
+                      repeat
+                    />
+                  ) : (
+                    <Image
+                      source={{ uri: item.url }}
+                      style={{ width: '100%', height: '100%' }}
+                      resizeMode="cover"
+                    />
+                  )}
+                </View>
+              );
+            }}
+            loop
+            autoPlay
+          />
           <TouchableOpacity
             style={styles.optionsButton}
             onPress={() => setModalVisible(true)}

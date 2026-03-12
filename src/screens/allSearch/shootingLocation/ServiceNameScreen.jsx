@@ -1,23 +1,21 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Alert, Dimensions, FlatList, Image, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet } from 'react-native';
+import { Alert, Dimensions, FlatList, Image, KeyboardAvoidingView, Linking, PermissionsAndroid, Platform, Pressable, StyleSheet } from 'react-native';
 import { createThumbnail } from 'react-native-create-thumbnail';
+import { launchImageLibrary } from 'react-native-image-picker';
+import { TextInput } from 'react-native-paper';
 import RNPickerSelect from 'react-native-picker-select';
 import { responsiveHeight } from 'react-native-responsive-dimensions';
 import Toast from 'react-native-toast-message';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useDispatch, useSelector } from 'react-redux';
-import { Images } from '../../../constants/assetsImports';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { setStep, nextStep  } from '../../../state/redux/stepSlice';
-import { setEntireStepData } from '../../../state/redux/formSlice';
 import privateAPI from '../../../api/privateAPI';
-import { PermissionsAndroid } from 'react-native';
 import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
-import { TextInput } from 'react-native-paper';
-import { launchImageLibrary } from 'react-native-image-picker';
-
+import { Images } from '../../../constants/assetsImports';
+import { setEntireStepData } from '../../../state/redux/formSlice';
+import { setMaxCompletedStep, setStep } from '../../../state/redux/stepSlice';
+import { ThemeContext } from '../../../theme/ThemeProvider';
 
 const labels = [
   "Property Information",
@@ -506,7 +504,7 @@ const ServiceNameScreen = () => {
 
   const handleNext = () => {
     saveStepData();
-    dispatch(nextStep());                
+    dispatch(setMaxCompletedStep(currentStep + 1));
     navigation.navigate('DescribeServiceScreen');
   };
 
@@ -538,7 +536,9 @@ const ServiceNameScreen = () => {
       );
     });
   };
-
+  useEffect(() => {
+    dispatch(setStep(0));
+  }, []);
 
   const [industryList, setIndustryList] = useState([]);
   const [searchText, setSearchText] = useState('');
@@ -715,7 +715,7 @@ const ServiceNameScreen = () => {
               label={item}
               index={index}
               isCurrent={index === currentStep}
-              isFinished={index < currentStep}
+              isFinished={index <= maxCompleted && index !== currentStep}
               isLast={index === labels.length - 1}
               onPress={handleStepPress}
             />
@@ -1523,12 +1523,10 @@ const styles = StyleSheet.create({
 const pickerSelectStyles = {
   inputIOS: {
     fontSize: 16,
-    padding: 10,
     width: '100%'
   },
   inputAndroid: {
     fontSize: 16,
-    padding: 10,
     width: '100%'
   },
 

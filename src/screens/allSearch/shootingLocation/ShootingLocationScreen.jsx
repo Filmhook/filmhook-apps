@@ -1,76 +1,99 @@
 import FastImage from "@d11/react-native-fast-image";
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { useNavigation, useRoute } from "@react-navigation/native";
-import { useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, StyleSheet } from "react-native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, StyleSheet } from "react-native";
 import { responsiveHeight } from "react-native-responsive-dimensions";
+import { useDispatch, useSelector } from 'react-redux';
 import privateAPI from "../../../api/privateAPI";
-import { ThemeContext } from "../../../theme/ThemeProvider";
 import { Text, TouchableOpacity, View } from "../../../components/themed";
-
+import { updateStepField } from '../../../state/redux/formSlice';
+import { nextStep, setStep } from '../../../state/redux/stepSlice';
+import { ThemeContext } from "../../../theme/ThemeProvider";
 const ShootingLocationScreen = () => {
   const [selectedService, setSelectedService] = useState(false);
-  // const [, setSelectedOptions] = useState({});
   const navigation = useNavigation()
   const { backgroundColor, color } = useContext(ThemeContext)
 
   const route = useRoute();
   const { selectedId } = route.params;
+  console.log("selectedId", selectedId)
 
   const toggleService = (serviceId) => {
     setSelectedService((prev) => (prev === serviceId ? null : serviceId));
   };
 
-
   const handleAgree = () => {
-    if (!selectedService) {
-      Alert.alert("Please select one option before continuing.");
-      return;
-    }
+  if (selectedService) {
+    const selectedServiceData = data.find(service => service.id === selectedService);
 
-    const selectedServiceData = data.find(
-      service => service.id === selectedService
-    );
+    dispatch(updateStepField({
+      step: 'shootingLocationDetails',
+      field: 'subcategoryId',
+      value: selectedService,
+    }));
 
-    if (!selectedServiceData) {
-      Alert.alert("Something went wrong. Please try again.");
-      return;
-    }
-
+    dispatch(nextStep());
     navigation.navigate("ServiceNameScreen", {
-      subcategoryId: selectedService,
       name: selectedServiceData.name,
       image: selectedServiceData.imageUrl,
     });
-  };
+  } else {
+    alert("Please select one option before continuing.");
+  }
+};
 
+
+
+  const dispatch = useDispatch();
+  const flatListRef = useRef();
+  const currentStep = useSelector((state) => state.step.currentStep);
+
+
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(setStep(3));
+
+    }, [dispatch])
+  );
+
+
+  useEffect(() => {
+    if (flatListRef.current) {
+      flatListRef.current.scrollToIndex({
+        index: currentStep,
+        animated: true,
+        viewPosition: 0.5,
+      });
+    }
+  }, [currentStep]);
+  const handleStepPress = (index) => {
+    dispatch(setStep(index));
+  };
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchSubcategories = async () => {
-      try {
-        const response = await privateAPI.get(
-          `api/shooting-location/subcategories/${selectedId}`
-        );
-
-        if (response.data.status === 1) {
-          setData(response.data.data);
-        } else {
-          console.error('API returned status 0');
-        }
-      } catch (error) {
-        console.error('Error fetching subcategories:', error);
-      } finally {
-        setLoading(false);
+  const fetchSubcategories = async () => {
+    try {
+      const response = await privateAPI.get(
+        `api/shooting-location/subcategories/${selectedId}`
+      );
+      if (response.data.status === 1) {
+        setData(response.data.data);
+      } else {
+        console.error('API returned status 0');
       }
-    };
-
-    if (selectedId) {
-      fetchSubcategories();
+    } catch (error) {
+      console.error('Error fetching subcategories:', error);
+    } finally {
+      setLoading(false);
     }
-  }, [selectedId]);
+  };
+
+  useEffect(() => {
+    fetchSubcategories();
+  }, []);
 
   const renderServiceItem = ({ item }) => (
     <View style={styles.serviceContainer}>

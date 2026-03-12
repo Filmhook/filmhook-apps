@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
@@ -13,10 +14,9 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
-import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const SubProfessionCard = ({ subProfessionName, isSelected }) => (
   <View style={[styles.card, isSelected && styles.selectedCard]}>
@@ -115,7 +115,7 @@ const SubProfession = ({ route }) => {
         keyExtractor={item => item.id.toString()}
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => (
-          <TouchableOpacity onPress={() => handleOnPress(item)} activeOpacity={0.7}>
+          <TouchableOpacity onPress={() => handleOnPress(item)} activeOpacity={1}>
             <SubProfessionCard
               subProfessionName={item.subProfessionName}
               isSelected={selectedItems?.id === item.id}
@@ -189,27 +189,19 @@ const styles = StyleSheet.create({
   card: {
     width: responsiveWidth(92),
     height: responsiveHeight(6),
-    backgroundColor: '#fff',
     borderRadius: responsiveWidth(3),
     justifyContent: 'center',
     alignItems: 'center',
     marginVertical: responsiveHeight(0.7),
     paddingHorizontal: responsiveWidth(5),
-    shadowColor: '#aaa',
     shadowOpacity: 0.8,
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 2,
     elevation: 2,
   },
-  selectedCard: {
-    backgroundColor: '#fff',
-    borderColor: '#00A2E8',
-    borderWidth: 2,
-  },
   cardText: {
     fontSize: responsiveFontSize(2.3),
     fontWeight: 'bold',
-    color: 'black',
     textAlign: 'left',
   },
   checkmark: {

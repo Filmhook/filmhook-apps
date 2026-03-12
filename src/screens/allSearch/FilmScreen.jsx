@@ -149,7 +149,7 @@ const Timeline = ({ route }) => {
             keyExtractor={item => item.id}
             renderItem={({ item }) => (
               <TouchableOpacity
-                activeOpacity={0.6}
+                activeOpacity={1}
                 onPress={() => handleOnPress(item)}
                 style={styles.box}
               >
@@ -217,39 +217,13 @@ const styles = StyleSheet.create({
     width: '100%'
   },
 
-  // textInput: {
-  //   flex: 1,
-  //   height: '100%',
-  //   color: 'black',
-  //   fontSize: responsiveFontSize(2),
-  //   paddingHorizontal: responsiveWidth(2),
-  // },
-  // icon: {
-  //   marginLeft: responsiveWidth(5),
-  // },
-  // imageContainer: {
-  //   left: responsiveWidth(3),
-  //   width: responsiveWidth(17),
-  //   height: responsiveHeight(8),
-  //   borderRadius: responsiveWidth(35),
-
-  //   alignItems: 'center',
-  //   justifyContent: 'center',
-  // },
   checkmark: {
     width: '100%',
     height: '100%',
   },
-  // logowithText: {
-  //   flex: 1,
-  //   flexDirection: 'row',
-  //   alignItems: 'center',
-  //   width: responsiveWidth(75),
-  // },
   title: {
     fontSize: responsiveFontSize(2.3),
     fontWeight: 'bold',
-    color: 'black',
     left: responsiveWidth(6),
   },
   inputContainer: {
@@ -259,9 +233,6 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 7,
     paddingHorizontal: 10,
-    borderColor: '#ddd',
-    backgroundColor: '#fff',
-    shadowColor: '#aaa',
     shadowOpacity: 0.3,
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 3,

@@ -1439,11 +1439,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: "500"
   },
-  emptyContainer: {
-    height: responsiveHeight(50),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   mediaContainer: {
     width: responsiveWidth(100),
   },
