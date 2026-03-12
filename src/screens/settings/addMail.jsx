@@ -166,6 +166,7 @@ const BackupEmailScreen = () => {
       );
 
       ToastAndroid.show(response.data.message, ToastAndroid.SHORT);
+      navigation.navigate('Settings');
 
     } catch (error) {
       ToastAndroid.show(
@@ -583,7 +584,7 @@ const BackupEmailScreen = () => {
                   editable={false}
                 />
 
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5, marginTop: 10 }}>
                   <TouchableOpacity
                     style={styles.radioBtn}
                     onPress={() => setSelectedMail('secondary')}
@@ -777,20 +778,14 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    borderRadius: 5,
+    height: 48,
+    borderRadius: 8,
     paddingHorizontal: 14,
-    height: 50,
     marginRight: 10,
-    borderWidth: 1.5,
-    borderColor: '#E0E0E0',
-    backgroundColor: '#FFFF',
+    borderWidth: 1,
+    borderColor: '#D9D9D9',
     fontSize: 14,
-    color: '#333',
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 3,
+
   },
   disabledButton: {
     backgroundColor: "#B0B0B0",
@@ -818,7 +813,6 @@ const styles = StyleSheet.create({
   },
   maskedEmail: {
     fontWeight: "500",
-    color: "#333",
   },
   infoCard: {
     padding: 15,
