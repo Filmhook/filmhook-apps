@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Feather from '@react-native-vector-icons/feather';
 import { Ionicons } from "@react-native-vector-icons/ionicons";
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -18,6 +18,7 @@ import { Images } from "../../constants/assetsImports";
 import { getUserId } from "../../utils/utils";
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { useNavigation } from '@react-navigation/native';
+import { ThemeContext } from '../../theme/ThemeProvider';
 const BackupEmailScreen = () => {
   const { navigation } = useNavigation();
   const [backupEmail, setBackupEmail] = useState("");
@@ -47,6 +48,7 @@ const BackupEmailScreen = () => {
   const [emailErrorType, setEmailErrorType] = useState("");
   const [backendError, setBackendError] = useState('')
   const [saving, setSaving] = useState(false);
+  const { backgroundColor } = useContext(ThemeContext)
   const isPrimaryDisabled =
     primarySending || (primaryOtpSent && !primaryShowResend);
   const isGetOtpDisabled =
@@ -67,6 +69,8 @@ const BackupEmailScreen = () => {
 
     return () => clearInterval(interval);
   }, [primaryTimer, primaryOtpSent, primaryShowResend, primaryVerified]);
+
+  
   useEffect(() => {
     if (!otpSent || showResend || verified) return;
 
@@ -83,6 +87,8 @@ const BackupEmailScreen = () => {
 
     return () => clearInterval(interval);
   }, [timer, otpSent, showResend, verified]);
+
+
   const sendBackupOtp = async () => {
     try {
       setSendingOtp(true);
@@ -151,33 +157,6 @@ const BackupEmailScreen = () => {
     }
   };
 
-  const saveNotificationEmail = async () => {
-    try {
-      setSaving(true);
-
-      const userId = await getUserId();
-
-      const response = await privateAPI.put(
-        "/user/secondary-mail-permission",
-        {
-          userId: userId,
-          secondaryMailPermission: selectedMail === "secondary"
-        }
-      );
-
-      ToastAndroid.show(response.data.message, ToastAndroid.SHORT);
-      navigation.navigate('Settings');
-
-    } catch (error) {
-      ToastAndroid.show(
-        error?.response?.data?.message || "Failed to save",
-        ToastAndroid.SHORT
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const sendPrimaryOtp = async () => {
     try {
       setPrimarySending(true);
@@ -239,6 +218,33 @@ const BackupEmailScreen = () => {
     }
   };
 
+  const saveNotificationEmail = async () => {
+    try {
+      setSaving(true);
+
+      const userId = await getUserId();
+
+      const response = await privateAPI.put(
+        "/user/secondary-mail-permission",
+        {
+          userId: userId,
+          secondaryMailPermission: selectedMail === "secondary"
+        }
+      );
+
+      ToastAndroid.show(response.data.message, ToastAndroid.SHORT);
+      navigation.navigate('Settings');
+
+    } catch (error) {
+      ToastAndroid.show(
+        error?.response?.data?.message || "Failed to save",
+        ToastAndroid.SHORT
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const maskEmail = (email) => {
     if (!email) return "";
 
@@ -254,6 +260,8 @@ const BackupEmailScreen = () => {
 
     return `${first}${stars}${last}@${domain}`;
   };
+
+
   useEffect(() => {
     const getEmail = async () => {
       const storedEmail = await AsyncStorage.getItem("mail");
@@ -262,6 +270,8 @@ const BackupEmailScreen = () => {
 
     getEmail();
   }, []);
+
+
   useEffect(() => {
     const checkSecondaryStatus = async () => {
       try {
@@ -287,6 +297,8 @@ const BackupEmailScreen = () => {
     };
     checkSecondaryStatus();
   }, []);
+
+
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView
@@ -683,7 +695,7 @@ const BackupEmailScreen = () => {
 
         </ScrollView>
       </KeyboardAvoidingView>
-      <Text style={styles.footer}>
+      <Text style={[styles.footer, { backgroundColor }]}>
         Copyright © 2024 Film-hook. All rights reserved.@Copyrights Registered
       </Text>
     </SafeAreaView>
@@ -882,7 +894,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 11,
     color: "#999",
-    bottom: 10
+    paddingBottom: 10
   },
   modalOverlay: {
     flex: 1,
