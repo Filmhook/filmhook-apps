@@ -95,7 +95,7 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
             userId: localUid,
             channelName,
             status: 'rejected',
-            username,
+            userName: username,
           });
         }
         console.log('📵 Call declined');
@@ -116,7 +116,7 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
         userId: localUid,
         channelName,
         status: 'rejected',
-        username,  // ✅ added
+        userName: username,
       });
     } catch (e) {
       console.log('Reject API error', e);
@@ -171,7 +171,7 @@ setBackgroundMessageHandler(messagingInstance, async remoteMessage => {
       body: `You missed a call from ${data.callerName || 'Unknown'}`,
       android: {
         channelId: 'incoming_call',
-        smallIcon: 'ic_notification',
+        smallIcon: 'ic_launcher',  // ✅ same as showIncomingCallNotification
         importance: AndroidImportance.HIGH,
         pressAction: { id: 'default' },
         autoCancel: true,
@@ -180,14 +180,14 @@ setBackgroundMessageHandler(messagingInstance, async remoteMessage => {
   }
 
   // ── Missed call ────────────────────────────────────────────────────────
-  if (data?.type === 'missed_call') {
+  if (data?.type === 'missed_call' || data?.type === 'call_missed') {
     await notifee.displayNotification({
       id: 'missed_call',
       title: '📵 Missed Call',
       body: `You missed a call from ${data.callerName || 'Unknown'}`,
       android: {
         channelId: 'incoming_call',
-        smallIcon: 'ic_notification',    // ✅ fixed: ic_launcher → ic_notification
+        smallIcon: 'ic_launcher',  // ✅ same as showIncomingCallNotification
         importance: AndroidImportance.HIGH,
         pressAction: { id: 'default' },
         autoCancel: true,

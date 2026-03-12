@@ -1,4 +1,4 @@
-import notifee, { EventType } from '@notifee/react-native';
+import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, PermissionsAndroid, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -148,7 +148,12 @@ const MainApp = () => {
         const current = callStateRef.current;
 
         if (current.status === CALL_STATUS.INCOMING) {
-          console.log('📲 App backgrounded during INCOMING — showing Notifee notification');
+          console.log('📲 App backgrounded during INCOMING — handing off to Notifee');
+
+          // ✅ Stop InCallManager FIRST before Notifee takes over
+          InCallManager.stopRingtone();
+          InCallManager.stop();
+
           await showIncomingCallNotification({
             callerName: current.remoteName,
             callerAvatar: current.remoteAvatar,
@@ -165,6 +170,7 @@ const MainApp = () => {
 
     return () => subscription.remove();
   }, []);
+
 
   // ✅ Navigate to AudioCall when call is accepted/connected
   useEffect(() => {
@@ -273,29 +279,6 @@ const MainApp = () => {
         break;
       }
 
-      case 'CALL_CANCELLED': {
-        console.log('📵 CALL_CANCELLED received');
-        InCallManager.stopRingtone();
-        InCallManager.stop();
-
-        const missedChannel = data.data?.channelName;
-        const currentStatus = callStateRef.current.status;
-        const isActiveCall =
-          currentStatus === CALL_STATUS.ACCEPTED ||
-          currentStatus === CALL_STATUS.CONNECTED;
-
-        if (isActiveCall) {
-          // ✅ Only clear the waiting banner if it matches the cancelled channel
-          if (missedChannel && waitingCallRef.current?.channel === missedChannel) {
-            clearWaitingCall();
-          }
-        } else {
-          resetCall();
-          navigationRef.current?.goBack();
-        }
-        break;
-      }
-
       case 'CALL_ACCEPTED': {
         console.log('✅ CALL_ACCEPTED received');
         InCallManager.stopRingback();
@@ -304,26 +287,43 @@ const MainApp = () => {
 
       case 'CALL_MISSED': {
         console.log('📵 CALL_MISSED received');
+
+        // ✅ Set MISSED status first — triggers CallContext to stop ringtone immediately
+        setCallState(prev => ({ ...prev, status: CALL_STATUS.MISSED }));
+
+        const callerName = data.data?.userName
+          || callStateRef.current?.remoteName
+          || 'Someone';
+
         const currentStatus = callStateRef.current.status;
         const isActiveCall =
           currentStatus === CALL_STATUS.ACCEPTED ||
           currentStatus === CALL_STATUS.CONNECTED;
 
+        await cancelCallNotification();
+
         await notifee.displayNotification({
+          id: 'missed_call',
           title: '📵 Missed Call',
-          body: `${callStateRef.current?.remoteName || 'Someone'} didn't pick up`,
+          body: `You missed a call from ${callerName}`,
           android: {
-            channelId: 'default',
+            channelId: 'incoming_call',
             smallIcon: 'ic_launcher',
+            importance: AndroidImportance.HIGH,
             pressAction: { id: 'default' },
             autoCancel: true,
           },
         });
 
         if (!isActiveCall) {
-          resetCall();
+          setTimeout(() => {
+            resetCall();           // ✅ IDLE after MISSED, not directly
+            const currentRoute = navigationRef.current?.getCurrentRoute()?.name;
+            if (currentRoute === 'AudioCall') {
+              navigationRef.current?.goBack();
+            }
+          }, 400);                 // ✅ give CallContext time to stop ringtone first
         } else {
-          // ✅ Only clear waiting banner if the missed channel matches C's waiting call
           const missedChannel = data.data?.channelName;
           if (missedChannel && waitingCallRef.current?.channel === missedChannel) {
             clearWaitingCall();
@@ -368,7 +368,6 @@ const MainApp = () => {
         console.log(`👋 User ${data.data?.userId} left group call`);
         break;
 
-
       case 'CALL_REJECTED': {
         const isActiveCall =
           callStateRef.current.status === CALL_STATUS.ACCEPTED ||
@@ -379,16 +378,29 @@ const MainApp = () => {
         setCallState(prev => ({ ...prev, status: CALL_STATUS.REJECTED })); // ✅ triggers cleanup
         setTimeout(() => {
           resetCall();
-          navigationRef.current?.goBack();
-          setTimeout(() => Alert.alert('Call Declined', `${data.data?.userName || 'The user'} declined your call.`), 300);
+          const currentRoute = navigationRef.current?.getCurrentRoute()?.name;
+          if (currentRoute === 'AudioCall') {
+            navigationRef.current?.goBack();
+          } setTimeout(() => Alert.alert('Call Declined', `${data.data?.userName || 'The user'} declined your call.`), 300);
         }, 400); // ✅ give CallContext time to stop audio before full reset
         break;
       }
 
       case 'CALL_CANCELLED': {
+        console.log('📵 CALL_CANCELLED received');
+        InCallManager.stopRingtone();
+        InCallManager.stop();
+
+        await cancelCallNotification(); // ✅ dismiss incoming call UI
+
+        const callerName = data.data?.callerName
+          || callStateRef.current?.remoteName
+          || 'Someone';
+
+        const currentStatus = callStateRef.current.status;
         const isActiveCall =
-          callStateRef.current.status === CALL_STATUS.ACCEPTED ||
-          callStateRef.current.status === CALL_STATUS.CONNECTED;
+          currentStatus === CALL_STATUS.ACCEPTED ||
+          currentStatus === CALL_STATUS.CONNECTED;
 
         if (isActiveCall) {
           const missedChannel = data.data?.channelName;
@@ -398,29 +410,51 @@ const MainApp = () => {
           break;
         }
 
-        setCallState(prev => ({ ...prev, status: CALL_STATUS.CANCELLED })); // ✅ triggers cleanup
+        // ✅ Show missed call notification to B
+        await notifee.displayNotification({
+          id: 'missed_call',
+          title: '📵 Missed Call',
+          body: `You missed a call from ${callerName}`,
+          android: {
+            channelId: 'incoming_call',
+            smallIcon: 'ic_launcher',
+            importance: AndroidImportance.HIGH,
+            pressAction: { id: 'default' },
+            autoCancel: true,
+          },
+        });
+
         setTimeout(() => {
           resetCall();
-          navigationRef.current?.goBack();
+          const currentRoute = navigationRef.current?.getCurrentRoute()?.name;
+          if (currentRoute === 'AudioCall') {
+            navigationRef.current?.goBack();
+          }
         }, 400);
         break;
       }
 
       case 'USER_BUSY': {
         console.log('📵 USER_BUSY — callee is busy');
+        InCallManager.stopRingback();
+        InCallManager.stop();
+
         setCallState(prev => ({
           ...prev,
           status: CALL_STATUS.USER_BUSY,
+          isCaller: true,
         }));
-        // Auto-reset after 3s so caller doesn't get stuck
+
+        // ✅ Give AudioCall 3s to show the busy screen, THEN reset + go back
         setTimeout(() => {
-          resetCall();
-          navigationRef.current?.goBack();
+          // resetCall();
+          const currentRoute = navigationRef.current?.getCurrentRoute()?.name;
+          if (currentRoute === 'AudioCall') {
+            navigationRef.current?.goBack();
+          }
         }, 3000);
         break;
       }
-
-
       case 'CALL_ENDED': {
         console.log('📵 CALL_ENDED received | data:', JSON.stringify(data.data));
 
@@ -444,8 +478,10 @@ const MainApp = () => {
           InCallManager.stop();
           resetCall();
           setTimeout(() => {
-            navigationRef.current?.goBack();
-            setTimeout(() => Alert.alert(
+            const currentRoute = navigationRef.current?.getCurrentRoute()?.name;
+            if (currentRoute === 'AudioCall') {
+              navigationRef.current?.goBack();
+            } setTimeout(() => Alert.alert(
               '📵 User Busy',
               `${data.data?.userName || 'The user'} is currently on another call.`
             ), 300);
@@ -460,7 +496,10 @@ const MainApp = () => {
           currentStatus === CALL_STATUS.OUTGOING ||
           currentStatus === CALL_STATUS.INCOMING
         ) {
-          navigationRef.current?.goBack();
+          const currentRoute = navigationRef.current?.getCurrentRoute()?.name;
+          if (currentRoute === 'AudioCall') {
+            navigationRef.current?.goBack();
+          }
         }
         break;
       }
@@ -483,23 +522,47 @@ const MainApp = () => {
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async (nextState) => {
+      if (nextState === 'background' || nextState === 'inactive') {
+        const current = callStateRef.current;
+
+        if (current.status === CALL_STATUS.INCOMING) {
+          console.log('📲 App backgrounded during INCOMING — handing off to Notifee');
+
+          // ✅ Stop InCallManager FIRST — Notifee will restart it inside showIncomingCallNotification
+          InCallManager.stopRingtone();
+          InCallManager.stop();
+
+          await showIncomingCallNotification({
+            callerName: current.remoteName,
+            callerAvatar: current.remoteAvatar,
+            channelName: current.channel,
+            localUid: current.localUid,
+            token: current.token ?? '',
+            callType: current.type ?? 'audio',
+            isGroup: current.isGroupCall ?? false,
+            fromUserId: current.remoteUid ?? null,
+          });
+        }
+      }
+
+      // ✅ When app comes back to foreground — stop Notifee's InCallManager
+      // and let CallContext's ringtone take over only if still INCOMING
       if (nextState === 'active') {
         const current = callStateRef.current;
 
-        // ✅ If notification is showing but call is no longer INCOMING — dismiss it
         if (current.status !== CALL_STATUS.INCOMING) {
           await cancelCallNotification();
         }
+        // If still INCOMING, CallContext useEffect will re-fire and start ringtone
         checkPendingAcceptedCall();
 
         const token = await AsyncStorage.getItem('token');
         const userId = await getUserId();
         if (!token || !userId) return;
         SocketService.connect(token, userId, handleSocketMessage);
-
-        
       }
     });
+
     return () => subscription.remove();
   }, [handleSocketMessage]);
 
@@ -573,9 +636,13 @@ const MainApp = () => {
 
       if (data?.type === 'call_end') resetCall();
 
-      if (data?.status === 'cancelled') {
-        Alert.alert('Call cancelled');
-        resetCall();
+      // ✅ Caller cancelled before answer — silent dismiss, no alert
+      if (data?.status === 'cancelled' || data?.type === 'cancelled') {
+        await cancelCallNotification();
+        const isActiveCall =
+          callStateRef.current.status === CALL_STATUS.ACCEPTED ||
+          callStateRef.current.status === CALL_STATUS.CONNECTED;
+        if (!isActiveCall) resetCall();
       }
 
       if (data?.status === 'rejected') {
@@ -585,18 +652,6 @@ const MainApp = () => {
           currentStatus === CALL_STATUS.CONNECTED;
         if (!isActiveCall) {
           Alert.alert('Call rejected');
-          resetCall();
-        }
-      }
-
-      if (data?.status === 'missed') {
-        const currentStatus = callStateRef.current.status;
-        const isActiveCall =
-          currentStatus === CALL_STATUS.ACCEPTED ||
-          currentStatus === CALL_STATUS.CONNECTED;
-        // ✅ Don't reset if we're in an active call — C's missed FCM shouldn't wipe A+B
-        if (!isActiveCall) {
-          Alert.alert('Missed call');
           resetCall();
         }
       }
@@ -633,7 +688,7 @@ const MainApp = () => {
             userId: data.localUid,
             channelName: data.channelName,
             status: 'rejected',
-            username,  // ✅ added
+            userName: username,
           });
         } catch (e) {
           console.log('Reject error', e);

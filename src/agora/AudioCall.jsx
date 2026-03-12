@@ -29,11 +29,12 @@ import { Images } from '../constants/assetsImports';
 import { useCall } from '../context/CallContext';
 import { destroyAgoraEngine, initAgoraEngine } from './AgoraEngine';
 import { requestAgoraPermissions } from './requestPermissions';
+import { cancelCallNotification } from '../utils/callNotification';
 
 const { width: SW, height: SH } = Dimensions.get('window');
 
 export default function AudioCall() {
-  const { callState, resetCall, setCallState } = useCall();
+  const { callState, resetCall, setCallState, isBusy } = useCall();
   const {
     channel, token, isCaller, localUid,
     remoteName, remoteAvatar,
@@ -68,6 +69,10 @@ export default function AudioCall() {
   const [loadingContacts, setLoadingContacts] = useState(false);
   const [remoteUserMap, setRemoteUserMap] = useState({});
   const [showSelfVideoPreview, setShowSelfVideoPreview] = useState(false);
+  const [isUserBusy, setIsUserBusy] = useState(false);
+  const [busyCountdown, setBusyCountdown] = useState(5);
+  const isBusyLatchRef = useRef(false);       // ← never cleared mid-countdown
+  const busyDismissedRef = useRef(false);
 
   const wave1 = useRef(new Animated.Value(0)).current;
   const wave2 = useRef(new Animated.Value(0)).current;
@@ -106,11 +111,42 @@ export default function AudioCall() {
     }
   }, []);
 
+
   // ✅ Keep groupCallIdRef in sync
   useEffect(() => {
     groupCallIdRef.current = callState.groupCallId;
   }, [callState.groupCallId]);
 
+  useEffect(() => {
+    if (callState.status === CALL_STATUS.USER_BUSY || isBusy) {
+      isBusyLatchRef.current = true;   // latch it — never unlatched by context
+      busyDismissedRef.current = false;
+      setIsUserBusy(true);
+    }
+  }, [callState.status, isBusy]);
+
+  useEffect(() => {
+    if (!isUserBusy) return;           // only fires once when isUserBusy becomes true
+    setBusyCountdown(5);
+    const interval = setInterval(() => {
+      setBusyCountdown(prev => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          if (!busyDismissedRef.current) {
+            busyDismissedRef.current = true;
+            isBusyLatchRef.current = false;
+            resetCall();
+            navigation.goBack();
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isUserBusy]);
+
+  
   /* ── PiP DRAG ── */
   const pipPosition = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   const pipPanResponder = useRef(
@@ -545,11 +581,6 @@ export default function AudioCall() {
     setIsMuted(!isMuted);
   };
 
-  const toggleSpeaker = () => {
-    engineRef.current?.setEnableSpeakerphone(!speakerOn);
-    setSpeakerOn(!speakerOn);
-  };
-
   const switchCamera = () => engineRef.current?.switchCamera();
 
   /* ── END CALL ── */
@@ -560,29 +591,32 @@ export default function AudioCall() {
     engineRef.current = null;
     destroyAgoraEngine();
 
+    try { await cancelCallNotification(); } catch (_) { }
+
     try {
       if (isGroupCall) {
-        const endpoint = isCaller ? '/api/call/group/end' : '/api/call/group/leave'; // ✅ fixed path
+        const endpoint = isCaller ? '/api/call/group/end' : '/api/call/group/leave';
         await privateAPI.post(endpoint, {
           channelName: channel,
           userId: Number(localUid),
         });
       } else {
-        const username = await AsyncStorage.getItem('username') || '';
+        const userName = await AsyncStorage.getItem('username') || ''; // ✅ variable name doesn't matter
         await privateAPI.post('/api/call/end', {
           userId: localUid,
           channelName: channel,
-          status: isConnected ? 'ended' : isCaller ? 'cancelled' : 'rejected',
-          username,  // ✅ added
+          status: isConnected ? 'ended' : isCaller ? 'missed' : 'rejected',
+          userName,  // ✅ capital N — matches what backend expects
         });
       }
     } catch (e) {
-      console.log('endCall API error:', e);
+      console.log('endCall API error:', e?.response?.status, JSON.stringify(e?.response?.data));
     }
 
     resetCall();
     navigation.goBack();
   };
+
 
 
   const getAvatarSource = () => {
@@ -595,23 +629,95 @@ export default function AudioCall() {
   ══════════════════════════════ */
 
 
-  if (callState.status === CALL_STATUS.USER_BUSY) {
+  if (isUserBusy || isBusy) {
     return (
       <ImageBackground
-        source={Images.chat_bgdark}
+        source={Images.chatbgdark}
         style={{ flex: 1 }}
         resizeMode="cover"
       >
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Image source={getAvatarSource()} style={styles.avatar} />
-          <Text style={styles.name}>{frozenRemoteNameRef.current || 'User'}</Text>
-          <Text style={[styles.status, { color: '#f97316' }]}>
-            User is busy on another call
+        {/* dark overlay */}
+        <View style={{
+          flex: 1,
+          backgroundColor: 'rgba(0,0,0,0.55)',
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: 32,
+        }}>
+
+          {/* Avatar with red busy ring */}
+          <View style={{
+            borderWidth: 3,
+            borderColor: '#ef4444',
+            borderRadius: 80,
+            padding: 3,
+            marginBottom: 20,
+          }}>
+            <Image
+              source={getAvatarSource()}
+              style={styles.avatar}
+            />
+          </View>
+
+          {/* Name */}
+          <Text style={styles.name}>
+            {frozenRemoteNameRef.current || 'User'}
           </Text>
+
+          {/* Busy badge */}
+          <View style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: 'rgba(239,68,68,0.15)',
+            borderWidth: 1,
+            borderColor: '#ef4444',
+            borderRadius: 20,
+            paddingHorizontal: 16,
+            paddingVertical: 6,
+            marginTop: 12,
+            gap: 8,
+          }}>
+            <Ionicons name="call" size={14} color="#ef4444" />
+            <Text style={{ color: '#ef4444', fontSize: 14, fontWeight: '600' }}>
+              On another call
+            </Text>
+          </View>
+
+          {/* Subtext */}
+          <Text style={{
+            color: '#94a3b8',
+            fontSize: 14,
+            marginTop: 16,
+            textAlign: 'center',
+            lineHeight: 20,
+          }}>
+            {frozenRemoteNameRef.current || 'This user'} is currently busy.{'\n'}
+            Try again in a moment.
+          </Text>
+
+          {/* End / dismiss button */}
+          <TouchableOpacity
+            style={[styles.endBtn, { marginTop: 48 }]}
+            onPress={() => { resetCall(); navigation.goBack(); }}
+          >
+            <Ionicons
+              name="call"
+              size={30}
+              color="#fff"
+              style={{ transform: [{ rotate: '135deg' }] }}
+            />
+          </TouchableOpacity>
+
+          {/* Auto-dismiss countdown */}
+          <Text style={{ color: '#475569', fontSize: 13, marginTop: 16 }}>
+            Closing in {busyCountdown}s
+          </Text>
+
         </View>
       </ImageBackground>
     );
   }
+
 
   return (
     <View style={styles.root}>
