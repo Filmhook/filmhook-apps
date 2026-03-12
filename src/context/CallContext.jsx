@@ -6,7 +6,6 @@ import Sound from 'react-native-sound';
 import { CALL_STATUS } from '../call/CallState';
 import { cancelCallNotification } from '../utils/callNotification';
 
-// Required for react-native-sound to find files in the bundle
 Sound.setCategory('Playback');
 
 const CallContext = createContext(null);
@@ -30,14 +29,14 @@ const initialCallState = {
   autoStartVideo: false,
 };
 
-
 export const CallProvider = ({ children }) => {
   const [callState, setCallState] = useState(initialCallState);
   const [waitingCall, setWaitingCallState] = useState(null);
+  const [isBusy, setIsBusy] = useState(false); // ADD THIS
 
   const isSwitchingCallRef = useRef(false);
   const waitingCallRef = useRef(null);
-  const ringbackSoundRef = useRef(null); // holds the custom mp3 instance
+  const ringbackSoundRef = useRef(null);
 
   const stopRingback = useCallback(() => {
     if (ringbackSoundRef.current) {
@@ -48,7 +47,6 @@ export const CallProvider = ({ children }) => {
     }
   }, []);
 
-  // ── INCALL MANAGER — lives here so it's immune to Navigator re-renders ──
   useEffect(() => {
     const handleStatusChange = async () => {
       const { status, isCaller } = callState;
@@ -63,7 +61,6 @@ export const CallProvider = ({ children }) => {
             console.log('❌ [CallContext] Failed to load ringback.mp3:', err);
             return;
           }
-          console.log('✅ [CallContext] ringback.mp3 loaded — playing on loop');
           sound.setNumberOfLoops(-1);
           sound.setVolume(1.0);
           sound.play((success) => {
@@ -73,42 +70,52 @@ export const CallProvider = ({ children }) => {
         });
       }
 
-      if (status === CALL_STATUS.INCOMING && !isCaller) {
-        console.log('🔔 [CallContext] Starting ringtone');
-        InCallManager.start({ media: 'audio' });
-        InCallManager.startRingtone('_DEFAULT_');
+      // ✅ INCOMING — do nothing here, ringtone is fully owned by callNotification.js
+      if (status === CALL_STATUS.INCOMING) {
+        console.log('📞 [CallContext] INCOMING — ringtone managed by callNotification.js');
       }
 
       if (status === CALL_STATUS.CONNECTED) {
-        console.log('✅ [CallContext] Call connected — stopping ring');
+        console.log('✅ [CallContext] CONNECTED — stopping all ringing');
         stopRingback();
+        // ✅ Stop ringtone first, THEN restart InCallManager for the live call
         InCallManager.stopRingtone();
-        InCallManager.setKeepScreenOn(true);
+        InCallManager.stop();
+        // Small delay to let stop() complete before restarting
+        setTimeout(() => {
+          InCallManager.start({ media: 'audio' });
+          InCallManager.setKeepScreenOn(true);
+        }, 300);
       }
 
       if (status === CALL_STATUS.REJECTED) {
-        console.log('📵 [CallContext] REJECTED — stopping ringback');
+        console.log('📵 [CallContext] REJECTED — stopping all audio');
         stopRingback();
         InCallManager.stopRingback();
         InCallManager.stop();
       }
 
       if (status === CALL_STATUS.CANCELLED) {
-        await cancelCallNotification(); // ✅ async — needs inner async function
-        console.log('📵 [CallContext] CANCELLED — stopping ringtone');
-        InCallManager.stopRingtone();
-        InCallManager.stop();
+        console.log('📵 [CallContext] CANCELLED');
+        await cancelCallNotification(); // ✅ stops ringtone + InCallManager.stop() internally
       }
 
       if (status === CALL_STATUS.USER_BUSY) {
-        console.log('📵 [CallContext] USER_BUSY — stopping ringback');
+        console.log('📵 [CallContext] USER_BUSY');
+        setIsBusy(true);           // ← ADD THIS
         stopRingback();
         InCallManager.stopRingback();
         InCallManager.stop();
       }
 
+      if (status === CALL_STATUS.MISSED) {
+        console.log('📵 [CallContext] MISSED');
+        await cancelCallNotification(); // ✅ stops ringtone + InCallManager.stop() internally
+      }
+
       if (status === CALL_STATUS.IDLE) {
-        console.log('🛑 [CallContext] IDLE — stopping InCallManager');
+        console.log('💤 [CallContext] IDLE — full cleanup');
+        setIsBusy(false);          // ← ADD THIS
         stopRingback();
         InCallManager.stopRingtone();
         InCallManager.setKeepScreenOn(false);
@@ -117,12 +124,8 @@ export const CallProvider = ({ children }) => {
     };
 
     handleStatusChange();
-  }, [callState.status]); // ✅ no return needed — nothing to clean up here
+  }, [callState.status]);
 
-
-  // ─────────────────────────────────────────────────────────────────────────
-
-  // Keep waitingCallRef in sync
   useEffect(() => {
     waitingCallRef.current = waitingCall;
   }, [waitingCall]);
@@ -138,7 +141,7 @@ export const CallProvider = ({ children }) => {
   const clearWaitingCall = useCallback(() => setWaitingCallState(null), []);
 
   const resetCall = useCallback(() => {
-    setCallState(initialCallState);  // status → IDLE triggers InCallManager cleanup above
+    setCallState(initialCallState); // → triggers IDLE handler above
   }, []);
 
   const checkPendingAcceptedCall = async () => {
@@ -191,11 +194,9 @@ export const CallProvider = ({ children }) => {
 
   useEffect(() => {
     pollForPendingCall();
-
     const subscription = AppState.addEventListener('change', state => {
       if (state === 'active') pollForPendingCall();
     });
-
     return () => subscription.remove();
   }, []);
 
@@ -212,6 +213,7 @@ export const CallProvider = ({ children }) => {
         setWaitingCall,
         clearWaitingCall,
         isSwitchingCallRef,
+        isBusy,
       }}
     >
       {children}

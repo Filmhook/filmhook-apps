@@ -397,6 +397,24 @@ const ChatScreen = () => {
       });
 
       console.log("🔥 FULL BACKEND RESPONSE:", JSON.stringify(startRes.data, null, 2));
+      // ✅ If already flagged as busy by the WS event, don't proceed to OUTGOING
+      if (
+        data?.message === 'User is busy' ||
+        data?.data?.status?.toLowerCase().includes('busy')
+      ) {
+        // Set USER_BUSY with full remote info for the AudioCall screen to display
+        setCallState(prev => ({
+          ...prev,
+          status: CALL_STATUS.USER_BUSY,
+          isCaller: true,
+          remoteName: data.data?.receiverName,
+          remoteAvatar: data.data?.receiverPic,
+          channel: data.data?.channelName,
+          token: data.data?.rtcToken,
+        }));
+        return; // ← stop here, don't set OUTGOING
+      }
+
 
       if (!startRes?.data) {
         Alert.alert("Server Error", "No response from server");
@@ -408,10 +426,7 @@ const ChatScreen = () => {
         return;
       }
 
-      if (!startRes.data.data) {
-        Alert.alert("Call Failed", "Backend returned empty data");
-        return;
-      }
+
 
       const { channelName, receiverName, receiverPic, rtcToken } =
         startRes.data.data;
@@ -738,6 +753,10 @@ const ChatScreen = () => {
 
       setChatMessageStatus(prev => [optimisticMessage, ...prev]);
 
+      // ADD THIS:
+      setTimeout(() => {
+        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+      }, 100);
       // Reset inputs immediately so the user can type again
       setContent('');
       setSelectedMedia(null);

@@ -28,19 +28,18 @@ const formatDuration = (seconds) => {
     const s = seconds % 60;
     return m > 0 ? `${m}m ${s}s` : `${s}s`;
 };
-
 const formatTime = (isoString) => {
     if (!isoString) return '';
-    const date = new Date(isoString + 'Z');
-    const now = new Date();
-    const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const isToday = date.toDateString() === now.toDateString();
-    const yesterday = new Date();
-    yesterday.setDate(now.getDate() - 1);
-    const isYesterday = date.toDateString() === yesterday.toDateString();
-    if (isToday) return timeStr;
-    if (isYesterday) return `Yesterday, ${timeStr}`;
-    return `${date.toLocaleDateString([], { day: 'numeric', month: 'short' })}, ${timeStr}`;
+
+    const timePart = isoString.split('T')[1];
+    let [hours, minutes] = timePart.split(':');
+
+    hours = parseInt(hours, 10);
+
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    const displayHour = hours % 12 || 12;
+
+    return `${displayHour}:${minutes} ${ampm}`;
 };
 
 const getCallIcon = (direction, status, callType) => {
@@ -181,6 +180,7 @@ const CallItem = ({ item, onCallBack, onGroupCallPress }) => {
             <View style={styles.callRight}>
                 <Text style={styles.callTime}>{formatTime(item.startTime)}</Text>
 
+                {/* 1:1 call-back button — hidden for group calls */}
                 {canCallBack && (
                     <TouchableOpacity
                         style={styles.callBackBtn}
@@ -195,16 +195,9 @@ const CallItem = ({ item, onCallBack, onGroupCallPress }) => {
                     </TouchableOpacity>
                 )}
 
-                {isGroup && (
-                    <TouchableOpacity
-                        style={styles.callBackBtn}
-                        onPress={() => onGroupCallPress(item)}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    >
-                        <Ionicons name="call" size={18} color="#34C759" />
-                    </TouchableOpacity>
-                )}
+                {/* ✅ Group call button removed — no call-back for group history items */}
             </View>
+
         </TouchableOpacity>
     );
 };
@@ -541,10 +534,10 @@ const styles = StyleSheet.create({
     header: {
         flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
         paddingHorizontal: 20, paddingVertical: 14,
-         borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#C6C6C8',
+        borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#C6C6C8',
     },
     headerTitle: { fontSize: 28, fontWeight: '700', letterSpacing: 0.3 },
-    callItem: { flexDirection: 'row', alignItems: 'center',  paddingHorizontal: 16, paddingVertical: 12 },
+    callItem: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12 },
     avatarWrapper: { position: 'relative', marginRight: 14 },
     avatar: { width: 50, height: 50, borderRadius: 25 },
     avatarFallback: { backgroundColor: '#8E8E93', alignItems: 'center', justifyContent: 'center' },
@@ -575,7 +568,7 @@ const styles = StyleSheet.create({
 const gcStyles = StyleSheet.create({
     overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
     sheet: {
-         borderTopLeftRadius: 24, borderTopRightRadius: 24,
+        borderTopLeftRadius: 24, borderTopRightRadius: 24,
         paddingHorizontal: 20, paddingBottom: 36, paddingTop: 12,
     },
     handle: {
