@@ -373,15 +373,15 @@ const BackupEmailScreen = () => {
                 <TouchableOpacity
                   style={[
                     styles.button,
-                    (verifyingOtp || verified) && styles.disabledButton
+                    (!otpSent || verifyingOtp || verified) && styles.disabledButton
                   ]}
-                  disabled={verifyingOtp || verified}
+                  disabled={!otpSent || verifyingOtp || verified}
                   onPress={verifyBackupOtp}
                 >
                   {verifyingOtp ? (
                     <ActivityIndicator size="small" color="#fff" />
                   ) : (
-                    <Text style={styles.verifyText}>{verified ? "Verified" : "Verify"}</Text>
+                    <Text style={styles.verifyText} keyboardType="number-pad">{verified ? "Verified" : "Verify"}</Text>
                   )}
                 </TouchableOpacity>
               </View>
@@ -434,8 +434,11 @@ const BackupEmailScreen = () => {
                   editable={!primaryVerified}
                 />
                 <TouchableOpacity
-                  style={[styles.button, primaryVerified && { backgroundColor: "#03a9f4" }]}
-                  disabled={primaryVerifying || primaryVerified}
+                  style={[
+                    styles.button,
+                    (!primaryOtpSent || primaryVerifying || primaryVerified) && styles.disabledButton
+                  ]}
+                  disabled={!primaryOtpSent || primaryVerifying || primaryVerified}
                   onPress={verifyPrimaryOtp}
                 >
                   {primaryVerifying ? (
