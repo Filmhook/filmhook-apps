@@ -887,15 +887,6 @@ const styles = StyleSheet.create({
     color: "#999",
     bottom: 10
   },
-  emailBox: {
-    flex: 1,
-    backgroundColor: "#F7F8FA",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    height: 48,
-    justifyContent: "center",
-    marginRight: 10,
-  },
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
