@@ -2,6 +2,7 @@ import notifee from '@notifee/react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import React, { useEffect, useRef } from 'react';
 import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import InCallManager from 'react-native-incall-manager';
 import privateAPI from '../api/privateAPI';
 import { CALL_STATUS } from '../call/CallState';
 import { Images } from '../constants/assetsImports';
@@ -9,23 +10,40 @@ import { useCall } from '../context/CallContext';
 import { cancelCallNotification } from '../utils/callNotification';
 import { getUserId, getUserName } from '../utils/utils';
 
-// ✅ REMOVED InCallManager import — modal never touches audio directly
-
 export default function IncomingCallModal() {
   const { callState, setCallState, resetCall, waitingCall } = useCall();
   const autoRejectTimer = useRef(null);
+  const ringtoneActive = useRef(false); // ✅ guard against double-start
 
   const isVisible = callState.status === CALL_STATUS.INCOMING && !waitingCall;
 
   useEffect(() => {
     if (!isVisible) {
+      // ✅ Stop ringtone and cleanup when modal hides
+      if (ringtoneActive.current) {
+        InCallManager.stopRingtone();
+        ringtoneActive.current = false;
+      }
       clearTimeout(autoRejectTimer.current);
       return;
     }
 
+    // ✅ Start ringtone only when app is in foreground (modal visible)
+    if (!ringtoneActive.current) {
+      InCallManager.startRingtone('_DEFAULT_'); // swap '_BUNDLE_' for custom ringtone.mp3
+      ringtoneActive.current = true;
+    }
+
     autoRejectTimer.current = setTimeout(async () => {
       console.log('⏱️ Auto-rejected after 30s — missed call');
-      await cancelCallNotification(); // ✅ stops ringtone here too
+
+      // ✅ Stop ringtone before anything else
+      if (ringtoneActive.current) {
+        InCallManager.stopRingtone();
+        ringtoneActive.current = false;
+      }
+
+      await cancelCallNotification(); // stops background notification sound if any
 
       try {
         const username = await getUserName() || '';
@@ -45,7 +63,7 @@ export default function IncomingCallModal() {
         body: `You missed a call from ${callState.remoteName || 'Unknown'}`,
         android: {
           channelId: 'default',
-          smallIcon: 'ic_launcher',
+          smallIcon: 'ic_notification',
           pressAction: { id: 'default' },
           autoCancel: true,
         },
@@ -54,7 +72,14 @@ export default function IncomingCallModal() {
       resetCall(); // → IDLE → CallContext stops everything
     }, 30000);
 
-    return () => clearTimeout(autoRejectTimer.current);
+    return () => {
+      // ✅ Cleanup on unmount or isVisible flip
+      if (ringtoneActive.current) {
+        InCallManager.stopRingtone();
+        ringtoneActive.current = false;
+      }
+      clearTimeout(autoRejectTimer.current);
+    };
   }, [isVisible]);
 
   if (!isVisible) return null;
@@ -65,7 +90,13 @@ export default function IncomingCallModal() {
 
   const handleAccept = async () => {
     clearTimeout(autoRejectTimer.current);
-    await cancelCallNotification(); // ✅ stops ringtone, stops InCallManager
+
+    // ✅ Stop ringtone first, then cancel notification sound
+    if (ringtoneActive.current) {
+      InCallManager.stopRingtone();
+      ringtoneActive.current = false;
+    }
+    await cancelCallNotification();
 
     try {
       const freshUid = await getUserId();
@@ -104,8 +135,13 @@ export default function IncomingCallModal() {
 
   const handleReject = async () => {
     clearTimeout(autoRejectTimer.current);
-    await cancelCallNotification(); // ✅ stops ringtone + InCallManager — that's all we need
-    // ✅ REMOVED InCallManager.stopRingback() and InCallManager.stop() — cancelCallNotification handles it
+
+    // ✅ Stop ringtone first, then cancel notification sound
+    if (ringtoneActive.current) {
+      InCallManager.stopRingtone();
+      ringtoneActive.current = false;
+    }
+    await cancelCallNotification();
 
     try {
       const userName = await getUserName() || '';
@@ -122,7 +158,7 @@ export default function IncomingCallModal() {
       console.log('handleReject API error', e?.response?.data || e.message);
     }
 
-    resetCall(); // → IDLE → CallContext also cleans up (double safety)
+    resetCall(); // → IDLE → CallContext also cleans up
   };
 
   return (

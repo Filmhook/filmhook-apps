@@ -380,19 +380,30 @@ export const ChatServices = {
     }
   },
 
-  async saveMessage({ chatReceiverId, message, media, replyToMessageId }) {
+  async saveMessage({ chatReceiverId, message, media, replyToMessageId, chatType }) {
+    console.log('📤 saveMessage payload:', {
+      chatReceiverId,
+      message: message?.trim() ?? '',
+      mediaUri: media?.uri,
+      mediaType: media?.type,
+      mediaName: media?.name,
+      replyToMessageId,
+      chatType,
+    });
     try {
       const formData = new FormData();
-      formData.append('chatReceiverId', chatReceiverId);
 
-      if (message?.trim()) {
-        formData.append('message', message.trim());
+      formData.append('chatReceiverId', chatReceiverId);
+      formData.append('message', message?.trim() ?? '');
+
+      if (chatType) {
+        formData.append('chatType', chatType);             // ← added
       }
 
       if (media) {
         formData.append('files', {
           name: media.name,
-          type: media.type,
+          type: media.type ?? 'application/octet-stream',
           uri: media.uri.startsWith('file://') ? media.uri : `file://${media.uri}`,
         });
       }
@@ -402,17 +413,17 @@ export const ChatServices = {
       }
 
       const response = await privateAPI.post('/chat/saveMessage', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
 
       return response.data;
+
     } catch (error) {
       console.error('ChatServices.saveMessage Error:', error.response?.data || error.message);
       throw error;
     }
   },
+
   async getAllUsers() {
     try {
       const response = await privateAPI.get('chat/getAllUser');

@@ -146,7 +146,7 @@ export default function AudioCall() {
     return () => clearInterval(interval);
   }, [isUserBusy]);
 
-  
+
   /* ── PiP DRAG ── */
   const pipPosition = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   const pipPanResponder = useRef(
@@ -476,6 +476,7 @@ export default function AudioCall() {
             memberIds: [Number(userId)],
             channelName: channel,
             groupCallId,
+            type
           });
           return privateAPI.post('/api/call/group/invite', {
             hostUserId: Number(localUid),

@@ -14,7 +14,6 @@ import History from './../screens/chat/History.jsx';
 
 import FollowersList from '../legacy/Screens/FollowersList.jsx';
 import FollowingList from '../legacy/Screens/FollowingList.jsx';
-import UserProfile from './../../src/legacy/Screens/UserProfile.jsx';
 import BlockedProfiles from './../legacy/Screens/BlockedProfiles';
 import Tabbar from './../navigation/tabbar.jsx';
 
