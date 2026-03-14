@@ -282,7 +282,8 @@ const stateItems = [
 
 
 const Pricing = ({ navigation }) => {
-  const { backgroundColor, color, borderColor } = useContext(ThemeContext)
+  const theme = useContext(ThemeContext);
+  const { backgroundColor, color, borderColor } = theme;
   const [overtime, setOvertime] = useState(false);
   const [hourRate, setHourRate] = useState("");
 
@@ -723,6 +724,14 @@ const Pricing = ({ navigation }) => {
             onChangeText={setPrice}
             outlineColor="#007bff"
             activeOutlineColor="#007bff"
+            textColor={theme.color}
+            theme={{
+              colors: {
+                text: theme.color,
+                placeholder: theme.placeholderColor,
+                onSurfaceVariant: theme.placeholderColor, // label color
+              },
+            }}
           />
 
           <View style={styles.discountRow}>
@@ -741,7 +750,7 @@ const Pricing = ({ navigation }) => {
               <RNPickerSelect
                 onValueChange={(v) => setDiscountValue(v)}
                 value={discountValue}
-                placeholder={{ label: "Select", value: null }}
+                placeholder={{ label: "Select", value: null, color: theme.placeholderColor }}
                 items={[
                   { label: "5%", value: 5 },
                   { label: "10%", value: 10 },
@@ -754,7 +763,7 @@ const Pricing = ({ navigation }) => {
                   { label: "45%", value: 45 },
                   { label: "50%", value: 50 },
                 ]}
-                style={pickerSelectStyles}
+                style={pickerSelectStyles(theme)}
                 useNativeAndroidPickerStyle={false}
               />
             </View>
@@ -855,6 +864,7 @@ const Pricing = ({ navigation }) => {
                     style={styles.hourInput}
                     outlineColor="#ccc"
                     activeOutlineColor="#007bff"
+                    textColor={theme.color}
                   />
                 </View>
               </View>
@@ -1016,7 +1026,7 @@ const Pricing = ({ navigation }) => {
                   onValueChange={setLocation}
                   value={location}
                   items={countries}
-                  style={pickerSelectStyles}
+                  style={pickerSelectStyles(theme)}
                   placeholder={{ label: 'India', value: 'India' }}
                 />
               </View>
@@ -1064,6 +1074,7 @@ const Pricing = ({ navigation }) => {
                     activeOutlineColor="#00A2E8"
                     outlineColor={errors.description ? "red" : "gray"}
                     style={styles.postalCodeText}
+                    textColor={theme.color}
                   />
 
 
@@ -1094,6 +1105,7 @@ const Pricing = ({ navigation }) => {
                         activeOutlineColor="#00A2E8"
                         outlineColor={errors.panOrGSTNumber ? "red" : "gray"}
                         style={styles.postalCodeText}
+                        textColor={theme.color}
                       />
                     </>
                   )}
@@ -1127,6 +1139,7 @@ const Pricing = ({ navigation }) => {
                       activeOutlineColor="#00A2E8"
                       outlineColor={errors.address1 ? "red" : "gray"}
                       style={styles.postalCodeText1}
+                      textColor={theme.color}
                     />
 
                     {/* + icon */}
@@ -1149,6 +1162,7 @@ const Pricing = ({ navigation }) => {
                         multiline={true}
                         activeOutlineColor="#00A2E8"
                         style={styles.postalCodeText1}
+                        textColor={theme.color}
                       />
 
                       <TouchableOpacity
@@ -1173,6 +1187,7 @@ const Pricing = ({ navigation }) => {
                         multiline={true}
                         activeOutlineColor="#00A2E8"
                         style={styles.postalCodeText1}
+                        textColor={theme.color}
                       />
 
                       <TouchableOpacity
@@ -1199,7 +1214,7 @@ const Pricing = ({ navigation }) => {
                         items={stateItems}
                         onValueChange={setState}
                         placeholder={{ label: 'Select State *', value: null }}
-                        style={pickerSelectStyles}
+                        style={pickerSelectStyles(theme)}
                       />
                     </View>
                     <TextInput
@@ -1215,6 +1230,7 @@ const Pricing = ({ navigation }) => {
                       activeOutlineColor="#00A2E8"
                       outlineColor={errors.postalCode ? "red" : "gray"}
                       style={styles.postalCodeText2}
+                      textColor={theme.color}
                     />
                   </View>
                 </>
@@ -1629,18 +1645,20 @@ const styles = StyleSheet.create({
 });
 
 
-const pickerSelectStyles = {
+const pickerSelectStyles = (theme) => ({
   inputIOS: {
     fontSize: 16,
-    width: '100%'
+    width: '100%',
+    color: theme.color,
   },
   inputAndroid: {
     fontSize: 16,
-    width: '100%'
+    width: '100%',
+    color: theme.color,
   },
   placeholder: {
-    color: "black", // Ensures placeholder text is also black
+    color: theme.placeholderColor,
   },
-};
+});
 
 export default Pricing;

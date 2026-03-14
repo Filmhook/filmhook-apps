@@ -1,155 +1,58 @@
-import React, { useContext, useEffect } from 'react';
-import { Image, StyleSheet } from 'react-native';
-import Animated, {
-    Easing,
-    useAnimatedStyle,
-    useSharedValue,
-    withDelay,
-    withTiming,
-} from 'react-native-reanimated';
-import { Images } from '../constants/assetsImports';
-import { ThemeContext } from '../theme/ThemeProvider';
-import { View } from './themed';
-const WORD = 'ilmhook'; 
-const SUBWORD = 'Connects Anyone to Anywhere';
-const STAGGER_DELAY = 80;
-const ANIMATION_DURATION = 60;
+import LottieView from "lottie-react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Dimensions, Image, StyleSheet } from "react-native";
+import { responsiveHeight, responsiveWidth } from "react-native-responsive-dimensions";
+import { Images } from "../constants/assetsImports";
+import { View } from "./themed";
 
-const SUBWORD_START_DELAY = (WORD.length + 1) * STAGGER_DELAY + ANIMATION_DURATION; 
-
-const AnimatedLetter = ({ letter, index, isSubtitle }) => {
-    const opacity = useSharedValue(0);
-    const translateY = useSharedValue(30);
-
-    useEffect(() => {
-        const baseDelay = isSubtitle ? SUBWORD_START_DELAY : 0;
-        const delay = baseDelay + index * STAGGER_DELAY;
-
-        opacity.value = withDelay(
-            delay,
-            withTiming(1, {
-                duration: ANIMATION_DURATION,
-                easing: Easing.out(Easing.cubic),
-            })
-        );
-
-        translateY.value = withDelay(
-            delay,
-            withTiming(0, {
-                duration: ANIMATION_DURATION,
-                easing: Easing.out(Easing.cubic),
-            })
-        );
-    }, []);
-
-    const animatedStyle = useAnimatedStyle(() => ({
-        opacity: opacity.value,
-        transform: [{ translateY: translateY.value }],
-    }));
-
-    const theme = useContext(ThemeContext);
-
-    return (
-        <Animated.Text
-            style={[
-                isSubtitle ? styles.subletter : styles.letter,
-                animatedStyle,
-                { color: isSubtitle ? '#00a2e8' : theme.color },
-            ]}>
-            {letter}
-        </Animated.Text>
-    );
-};
-
-// Animated image wrapper for the logo
-const AnimatedLogoF = () => {
-    const opacity = useSharedValue(0);
-    const translateY = useSharedValue(30);
-
-    useEffect(() => {
-        opacity.value = withTiming(1, {
-            duration: ANIMATION_DURATION,
-            easing: Easing.out(Easing.cubic),
-        });
-        translateY.value = withTiming(0, {
-            duration: ANIMATION_DURATION,
-            easing: Easing.out(Easing.cubic),
-        });
-    }, []);
-
-    const animatedStyle = useAnimatedStyle(() => ({
-        opacity: opacity.value,
-        transform: [{ translateY: translateY.value }],
-    }));
-
-    return (
-        <Animated.View style={animatedStyle}>
-            <Image
-                source={Images.FH_logos_cropped}
-                style={styles.logoImage}
-                resizeMode="contain"
-            />
-        </Animated.View>
-    );
-};
+const { width } = Dimensions.get("window");
 
 const FilmhookAnimation = () => {
-    return (
-        <View style={styles.container}>
-            <View style={styles.row}>
-                <AnimatedLogoF />
 
-                {WORD.split('').map((letter, index) => (
-                    <AnimatedLetter
-                        key={index}
-                        letter={letter}
-                        index={index + 1} 
-                    />
-                ))}
-            </View>
-            <View style={styles.row}>
-                {SUBWORD.split('').map((letter, index) => (
-                    <AnimatedLetter
-                        key={index}
-                        letter={letter}
-                        index={index}
-                        isSubtitle
-                    />
-                ))}
-            </View>
-        </View>
-    );
+  const animationRef = useRef(null);
+  const [showImage, setShowImage] = useState(false);
+
+  useEffect(() => {
+    animationRef.current?.play();
+  }, []);
+
+  return (
+    <View style={styles.container}>
+
+      {!showImage ? (
+        <LottieView
+          ref={animationRef}
+          source={require("../constants/figma-loader.json")}
+          autoPlay
+          loop={false}
+          onAnimationFinish={() => setShowImage(true)}
+          style={styles.animation}
+        />
+      ) : (
+        <Image
+          style={{
+            height: responsiveHeight(17),
+            width: responsiveWidth(87),
+          }}
+          source={Images.loginfilmhook}
+          resizeMode="contain"
+        />
+      )}
+
+    </View>
+  );
 };
 
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    row: {
-        flexDirection: 'row',
-        alignItems: 'flex-end',
-        justifyContent: 'center',
-    },
-    logoImage: {
-        width: 80,
-        height: 80,
-        marginBottom: 20,
-        marginRight: -10 
-    },
-    letter: {
-        fontSize: 80,
-        letterSpacing: 2,
-        fontFamily: 'Eastman-Grotesque-Alt-Demi-Bold-trial',
-    },
-    subletter: {
-        fontSize: 12,
-        letterSpacing: 1.5,
-        fontFamily: 'Eastman-Grotesque-Alt-Demi-Bold-trial',
-        color: '#00A2E8',
-        textAlign: 'right',
-    },
-});
-
 export default FilmhookAnimation;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  animation: {
+    width: width * 0.95,
+    height: width * 0.95,
+  },
+});

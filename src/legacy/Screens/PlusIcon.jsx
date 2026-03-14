@@ -17,10 +17,11 @@ import { ThemeContext } from "../../theme/ThemeProvider";
 const PlusIcon = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor, color,backgroundColorSecondary } = useContext(ThemeContext);
 
   const menuItems = useMemo(
     () => [
+       { id: "pinned", title: "Dashboard", icon: Images.pin },
       { id: "pinned", title: "Pinned Profiles", icon: Images.pin },
       { id: "blocked", title: "Blocked Profiles", icon: Images.blockNew },
       { id: "booking", title: "Booking List", icon: Images.BookingNew },
@@ -109,7 +110,7 @@ const PlusIcon = () => {
                 renderItem={({ item }) => (
                   <TouchableOpacity
                     activeOpacity={0.8}
-                    style={[styles.menuButton, { backgroundColor }]}
+                    style={[styles.menuButton, { backgroundColor:backgroundColorSecondary }]}
                     onPress={() => {
                       setModalVisible(false);
                       navigation.navigate(item.title);
@@ -189,7 +190,7 @@ const styles = StyleSheet.create({
 
   menuButton: {
     width: "100%",
-    paddingVertical: 12,
+    paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 5,
     marginBottom: 12,
@@ -206,9 +207,9 @@ const styles = StyleSheet.create({
   },
 
   menuIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 8,
+    width: 35,
+    height: 35,
+    borderRadis: 2,
     resizeMode: "center",
     marginRight: 3,
   },

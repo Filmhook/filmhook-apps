@@ -1854,7 +1854,7 @@ export default function Postfeedcontainor() {
           if (!item) return null;
           return (
             <PostContainer
-              isPaused={{ currentIndex, index }}
+              isVisible={currentIndex === index}
               item={item}
               onPostDeleted={handlePostDeleted}
             />

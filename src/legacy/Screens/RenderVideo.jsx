@@ -24,7 +24,10 @@ const RenderVideo = ({
   const [fullView, setFullView] = useState(false);
   const [muted, setMuted] = useState(true);
   const [videoError, setVideoError] = useState(false);
-
+  const [paused, setPaused] = useState(!play);  
+  useEffect(() => {
+    setPaused(!play);
+  }, [play]);
   if (videoError) {
     return (
       <View style={[style, styles.videoError]}>
@@ -42,8 +45,8 @@ const RenderVideo = ({
             style={StyleSheet.absoluteFill}
             resizeMode={resizeMode}
             repeat={repeat}
-            paused={!play}
-            muted={muted}  
+            paused={paused}
+            muted={muted}
             onError={() => setVideoError(true)}
           />
 

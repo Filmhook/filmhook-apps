@@ -1,28 +1,32 @@
-import { StyleSheet } from 'react-native';
+import { Feather } from '@react-native-vector-icons/feather';
+import { useNavigation } from '@react-navigation/native';
 import React, { useContext } from 'react';
+import { StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
-import { useNavigation } from '@react-navigation/native';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { securityQuestionsServices } from '../../hooks/services';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
-const OptionItem = ({ title, onPress, color, backgroundColor }) => (
-  <TouchableOpacity style={[styles.option, { backgroundColor }]} onPress={onPress}>
-    <Text style={[styles.optionText, { color }]}>{title}</Text>
-    <View style={styles.iconContainer}>
-      <Feather name="chevron-right" color={color} size={30} />
-    </View>
+const OptionItem = ({ title, onPress, color, backgroundColorSecondary }) => (
+  <TouchableOpacity
+    style={[styles.option, { backgroundColor: backgroundColorSecondary }]}
+    onPress={onPress}
+  >
+    <Text style={[styles.optionText, { color }]} numberOfLines={1}>
+      {title}
+    </Text>
+
+    <Feather name="chevron-right" color={color} size={26} />
   </TouchableOpacity>
 );
 
 const Settings = () => {
   const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColorSecondary, color } = useContext(ThemeContext);
 
   const handleSecurityQuestions = async () => {
     try {
@@ -34,21 +38,21 @@ const Settings = () => {
       }
     } catch (error) {
       console.log(error);
-      navigation.navigate('SecurityQuestion'); 
+      navigation.navigate('SecurityQuestion');
     }
   };
 
   const options = [
     { title: 'App Language', onPress: () => navigation.navigate('App_language') },
-    { title: 'Profile Details', onPress: () => navigation.navigate('ProfileDetails') },
+    { title: 'My Profile Details', onPress: () => navigation.navigate('ProfileDetails') },
     { title: 'Pinned Post', onPress: () => navigation.navigate('PinnedPost') },
     { title: 'Audition', onPress: () => navigation.navigate('AuditionCompanyDetail') },
     {
       title: 'Shooting Location Info',
       onPress: () => navigation.navigate('ShootingLocationSetting'),
     },
-    { title: 'Add Mail', onPress: () => navigation.navigate('Addmail') },
-    { title: 'Security Questions', onPress: handleSecurityQuestions },
+    { title: 'Add Backup Mail', onPress: () => navigation.navigate('Addmail') },
+    { title: 'Add Security Questions', onPress: handleSecurityQuestions },
     { title: 'Change Password', onPress: () => navigation.navigate('ChangePasswordScreen') },
     { title: 'Change Mobile Number', onPress: () => navigation.navigate('AddSecondMobileNumber') },
     { title: 'Delete Account', onPress: () => navigation.navigate('DeleteAccount') },
@@ -67,7 +71,7 @@ const Settings = () => {
             title={option.title}
             onPress={option.onPress}
             color={color}
-            backgroundColor={backgroundColor}
+            backgroundColorSecondary={backgroundColorSecondary}
           />
         ))}
       </ScrollView>
@@ -96,26 +100,26 @@ const styles = StyleSheet.create({
     paddingVertical: responsiveHeight(1),
   },
   option: {
-    width: '97%',
-    height: responsiveHeight(6),
-    backgroundColor: 'white',
+    width: "97%",
+    minHeight: responsiveHeight(6),
     borderRadius: responsiveHeight(1),
     marginTop: responsiveHeight(1),
-    alignSelf: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-    alignItems: 'center',
+    alignSelf: "center",
+
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: responsiveWidth(4),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 4,
   },
+
   optionText: {
-    color: 'black',
-    fontSize: responsiveFontSize(2.5),
-    fontWeight: '700',
-    flex: 1,
-    marginLeft: responsiveWidth(3),
-  },
-  iconContainer: {
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
-    paddingRight: responsiveWidth(3),
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: "700",
+    flexShrink: 1,
   },
 });

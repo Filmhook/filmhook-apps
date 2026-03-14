@@ -6,10 +6,10 @@ import { TextInput } from 'react-native-paper';
 import RNPickerSelect from "react-native-picker-select";
 import Toast from "react-native-toast-message";
 import { useDispatch, useSelector } from 'react-redux';
-import { setEntireStepData } from '../../../state/redux/formSlice';
-import { nextStep, setStep,setMaxCompletedStep } from '../../../state/redux/stepSlice';
-import ThemeProvider, { ThemeContext } from "../../../theme/ThemeProvider";
 import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
+import { setEntireStepData } from '../../../state/redux/formSlice';
+import { nextStep, setMaxCompletedStep, setStep } from '../../../state/redux/stepSlice';
+import { ThemeContext } from "../../../theme/ThemeProvider";
 const labels = [
   "Property Information",
   "Property Overview Tab",
@@ -350,12 +350,13 @@ const FacilitiesScreen = ({ navigation }) => {
             placeholder={{
               label: 'Select *',
               value: '',
+              color: theme.placeholderColor
             }}
             items={[
               { label: 'Available', value: 'Available' },
               { label: 'Not Available', value: 'Not Available' },
             ]}
-            style={pickerSelectStyles}
+            style={pickerSelectStyles(theme)}
           />
         </View>
         <Text style={[styles.label, { color }]}>Backup Generators *</Text>
@@ -371,12 +372,13 @@ const FacilitiesScreen = ({ navigation }) => {
             placeholder={{
               label: 'Select *',
               value: '',
+              color: theme.placeholderColor
             }}
             items={[
               { label: 'Available', value: 'Available' },
               { label: 'Not Available', value: 'Not Available' },
             ]}
-            style={pickerSelectStyles}
+            style={pickerSelectStyles(theme)}
           />
         </View>
 
@@ -393,12 +395,13 @@ const FacilitiesScreen = ({ navigation }) => {
             placeholder={{
               label: 'Select *',
               value: '',
+              color: theme.placeholderColor
             }}
             items={[
               { label: 'Available', value: 'Available' },
               { label: 'Not Available', value: 'Not Available' },
             ]}
-            style={pickerSelectStyles}
+            style={pickerSelectStyles(theme)}
           />
         </View>
         <Text style={[styles.label, { color }]}>Air Conditioning & Heating *</Text>
@@ -414,12 +417,13 @@ const FacilitiesScreen = ({ navigation }) => {
             placeholder={{
               label: 'Select *',
               value: '',
+              color: theme.placeholderColor
             }}
             items={[
               { label: 'Available', value: 'Available' },
               { label: 'Not Available', value: 'Not Available' },
             ]}
-            style={pickerSelectStyles}
+            style={pickerSelectStyles(theme)}
           />
         </View>
         <Text style={[styles.label, { color }]}>Restrooms *</Text>
@@ -434,6 +438,7 @@ const FacilitiesScreen = ({ navigation }) => {
           activeOutlineColor='#00A2E8'
           outlineColor={errors.numWashrooms ? "red" : "gray"}
           onChangeText={(text) => setNumWashrooms(text.replace(/[^0-9]/g, ""))}
+          textColor={theme.color}
         />
 
         <Text style={[
@@ -827,19 +832,21 @@ const styles = StyleSheet.create({
   }
 });
 
-const pickerSelectStyles = {
+const pickerSelectStyles = (theme) => ({
   inputIOS: {
     fontSize: 16,
-    width: '100%'
+    width: '100%',
+    color: theme.color,
   },
   inputAndroid: {
     fontSize: 16,
-    width: '100%'
+    width: '100%',
+    color: theme.color,
   },
   placeholder: {
-    color: "black", // Ensures placeholder text is also black
+    color: theme.placeholderColor,
   },
-};
+});
 
 
 

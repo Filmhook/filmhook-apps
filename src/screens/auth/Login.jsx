@@ -15,10 +15,10 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
-import { ScrollView, Text, TouchableOpacity, View, TextInput } from '../../components/themed';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-import FilmHookanimation from './../../components/FilmHookanimation';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import FilmHookanimation from './../../components/FilmHookanimation';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -94,17 +94,17 @@ export default function Login() {
       if (!processedEmail.endsWith('@gmail.com')) {
         processedEmail += '@gmail.com';
       }
-
       const response = await PublicAPI.post('/user/login', {
         email: processedEmail,
         password: password,
         firebaseDeviceToken: token,
       });
-
       const emailId = response.data.email;
       const jwt = response.data.jwt;
       const refreshToken = response.data.token;
       await AsyncStorage.setItem('token', refreshToken);
+      const testToken = await AsyncStorage.getItem('token');
+      console.log("Stored token:=======================", testToken);
       await AsyncStorage.setItem('jwt', jwt);
       await AsyncStorage.setItem('mail', emailId);
       await AsyncStorage.setItem('userId', response.data.id.toString());
@@ -231,7 +231,7 @@ export default function Login() {
         {/* Copyright */}
         <View style={styles.footer}>
           <Text style={styles.footerText}>
-            Copyright © 2024 Film-hook - All rights reserved. ©Copyright Registered
+            Copyright © 2026 Film-hook - All rights reserved. ©Copyright Registered
           </Text>
         </View>
       </View>
@@ -256,8 +256,10 @@ const styles = StyleSheet.create({
   inputGroup: {
     width: responsiveWidth(85),
     marginTop: responsiveHeight(2),
-    borderRadius: 10,
+    borderRadius: 5,
     marginVertical: 7,
+    // borderWidth: 1,
+    // borderColor: "gray",
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -268,19 +270,15 @@ const styles = StyleSheet.create({
   passwordBox: {
     position: 'relative',
     width: '100%',
-    borderRadius: 10
+    borderRadius: 5,
+    borderColor: "gray",
   },
 
   input: {
     height: responsiveHeight(5),
     fontSize: responsiveFontSize(2),
     fontFamily: 'Quicksand-Medium',
-  },
-
-  inputOutline: {
-    borderRadius: 10,
-    borderColor: 'transparent',
-
+    paddingHorizontal: 10
   },
 
   errorInput: {
@@ -290,7 +288,7 @@ const styles = StyleSheet.create({
   eyeIcon: {
     position: 'absolute',
     right: responsiveWidth(4),
-    top: responsiveHeight(1.8),
+    top: responsiveHeight(1.2),
     width: responsiveWidth(6),
     height: responsiveHeight(3),
   },
@@ -329,7 +327,7 @@ const styles = StyleSheet.create({
   },
 
   loginButton: {
-    marginTop: responsiveHeight(4),
+    marginTop: responsiveHeight(10),
     width: responsiveWidth(50),
     height: responsiveHeight(4.5),
     backgroundColor: '#00A2E8',
@@ -347,7 +345,7 @@ const styles = StyleSheet.create({
   },
 
   footer: {
-    marginTop: responsiveHeight(26),
+    marginTop: responsiveHeight(24),
     width: responsiveWidth(100),
     alignItems: 'center',
   },
@@ -355,7 +353,7 @@ const styles = StyleSheet.create({
   footerText: {
     textAlign: 'center',
     fontSize: responsiveFontSize(1.2),
-    color: 'gray',
+    color: '#afb1b9',
     lineHeight: responsiveHeight(2),
     fontWeight: "600"
   },

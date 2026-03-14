@@ -1,7 +1,7 @@
 // ==================== components/CustomTabBar.jsx ====================
 import { CommonActions } from '@react-navigation/native';
 import React, { useCallback, useContext, useRef } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, } from 'react-native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 
 import { useProfilePicture } from '../hooks/useProfilePicture';
@@ -9,6 +9,7 @@ import { ThemeContext } from '../theme/ThemeProvider';
 import { getUserId } from '../utils/utils';
 import ProfileTab from './ProfileTab';
 import TabIcon from './TabIcon';
+import { TouchableOpacity, View } from '../components/themed';
 
 const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
     const { backgroundColor, color, borderColor } = useContext(ThemeContext);
@@ -86,7 +87,7 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
                         style={[
                             styles.tabIconContainer,
                             isFocused && {
-                                backgroundColor: backgroundColor === 'red' ? 'gray' : 'white',
+                                backgroundColor: backgroundColor === 'red' ? 'gray' : '#f9f9f9',
                                 borderRadius: 10,
                             },
                         ]}
@@ -105,7 +106,7 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
                                 animationRef={(ref) => (animationRefs.current[index] = ref)}
                             />
                         )}
-                        {isFocused && <View style={styles.underline} />}
+                        {/* {isFocused && <View style={styles.underline} />} */}
                     </TouchableOpacity>
                 );
             })}
@@ -119,18 +120,10 @@ const getStyles = (backgroundColor, color, borderColor) =>
     StyleSheet.create({
         tabBar: {
             height: responsiveHeight(7.5),
-            backgroundColor: "white",
-            borderTopLeftRadius: responsiveWidth(5),
-            borderTopRightRadius: responsiveWidth(5),
             flexDirection: 'row',
             justifyContent: 'space-around',
             alignItems: 'center',
-            overflow: 'hidden',
-            elevation: 8,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: -2 },
-            shadowOpacity: 0.1,
-            shadowRadius: 4,
+            overflow: 'hidden'
         },
         tabIconContainer: {
             width: responsiveWidth(15.5),

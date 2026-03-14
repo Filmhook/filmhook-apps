@@ -2,23 +2,19 @@ import Feather from '@react-native-vector-icons/feather';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
 import FontAwesome5 from '@react-native-vector-icons/fontawesome5';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useContext, useState } from 'react';
 import {
   Alert,
-  FlatList,
   Image,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
 } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import Toast from 'react-native-toast-message';
 import privateAPI from '../../api/privateAPI';
 import { SkeletonList } from '../../components/SkeletonLoader';
+import { FlatList, ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { NOTIFICATION_PAGE_SIZE } from '../../constants/constants';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from './../../constants/assetsImports';
 const tabs = ['All', 'Unread', 'Industry User', 'Public User'];
 
@@ -81,7 +77,7 @@ const NotificationItem = ({
   );
 
   const isReportConfirmation = item?.type === 'report_confirmation';
-
+  const theme = useContext(ThemeContext);
   return (
     <Swipeable renderRightActions={!multiSelectMode ? rightActions : undefined}>
       <TouchableOpacity
@@ -90,13 +86,17 @@ const NotificationItem = ({
         }}
         onLongPress={() => onSelect(item.id)}
         activeOpacity={0.8}
-        style={[styles.notificationItem, isSelected && styles.selectedItem]}
+        style={[
+          styles.notificationItem,
+          { borderColor: theme.borderColor },
+          isSelected && styles.selectedItem
+        ]}
       >
-        <View style={styles.notificationWrapper}>
-          <View style={styles.rowWrapper}>
-            <View style={styles.rowCenter}>
+        <View themed={false} style={styles.notificationWrapper}>
+          <View themed={false} style={styles.rowWrapper}>
+            <View themed={false} style={styles.rowCenter}>
               {item?.type?.toLowerCase() === 'post_report' ? (
-                <View style={styles.reportIconWrapper}>
+                <View themed={false} style={styles.reportIconWrapper}>
                   <FontAwesome name='warning' size={20} color='#D32F2F' />
                 </View>
               ) : (
@@ -110,10 +110,10 @@ const NotificationItem = ({
                           : item.avatar && item.avatar.trim() !== ''
                             ? { uri: item.avatar }
                             : Images.profile3d
-                          ? Images.FH_logos
-                          : item.avatar && item.avatar.trim() !== ''
-                            ? { uri: item.avatar }
-                            : Images.profile3d
+                              ? Images.FH_logos
+                              : item.avatar && item.avatar.trim() !== ''
+                                ? { uri: item.avatar }
+                                : Images.profile3d
                     }
                     style={styles.avatar}
                   />
@@ -177,8 +177,8 @@ const NotificationItem = ({
         </View>
 
         {/* Notification text */}
-        <View style={styles.notificationTextContainer}>
-          <View style={styles.textRow}>
+        <View themed={false} style={styles.notificationTextContainer}>
+          <View themed={false} style={styles.textRow}>
             {/* 🧩 Hide senderName for REPORT_CONFIRMATION */}
             {item?.type?.toLowerCase() !== 'post_report' && !isReportConfirmation && (
               <Text style={styles.userName}>
@@ -191,7 +191,7 @@ const NotificationItem = ({
             </Text>
           </View>
 
-          <View style={styles.metaRow}>
+          <View themed={false} style={styles.metaRow}>
             <Text style={styles.timeText}>{item.time}</Text>
             {item.unread && <View style={styles.unreadDot} />}
           </View>
@@ -232,7 +232,7 @@ export default function NotificationScreen() {
     await fetchNotifications(0, false);
     setRefreshing(false);
   };
-
+  const theme = useContext(ThemeContext);
   const fetchNotifications = async (pageNum = 0, append = false) => {
     if (isLoading || !hasMore) return;
 
@@ -532,7 +532,7 @@ export default function NotificationScreen() {
 
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: theme.backgroundColor }]}>
       <View style={styles.searchContainer}>
         {searchOpen && (
           <TextInput
@@ -552,15 +552,15 @@ export default function NotificationScreen() {
 
       <Text style={styles.header}>Notifications</Text>
 
-      <ScrollView style={styles.tabsRow} horizontal>
+      <ScrollView themed={false} style={styles.tabsRow} horizontal>
         {tabs.map(tab => (
-          <TouchableOpacity
+          <TouchableOpacity themed={false}
             key={tab}
             onPress={() => setActiveTab(tab)}
             style={[styles.tabButton, activeTab === tab && styles.activeTab]}
           >
-            <View style={styles.tabRow}>
-              <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>{tab}</Text>
+            <View themed={false} style={styles.tabRow}>
+              <Text themed={false} style={[styles.tabText, activeTab === tab && styles.activeTabText]}>{tab}</Text>
               {tab === 'Unread' && unreadCount > 0 && (
                 <View style={styles.unreadBadge}>
                   <Text style={styles.unreadBadgeText}>{unreadCount}</Text>
@@ -570,27 +570,34 @@ export default function NotificationScreen() {
           </TouchableOpacity>
         ))}
       </ScrollView>
-
-      <FlatList
-        data={filtered}
-        keyExtractor={item => item.id}
-        renderItem={({ item }) => (
-          <NotificationItem
-            item={item}
-            onDelete={handleDelete}
-            onPress={() => handleNotificationPress(item.inAppNotificationId, item)}
-            onSelect={onSelect}
-            multiSelectMode={multiSelectMode}
-            selectedItems={selectedItems}
-          />
-        )}
-        refreshing={refreshing}
-        onRefresh={onRefresh}
-        onEndReached={() => fetchNotifications(page, true)}
-        onEndReachedThreshold={0.5}
-        ListFooterComponent={isLoading && renderSkeletonLoader()}
-        contentContainerStyle={styles.listContent}
-      />
+        <FlatList
+          data={filtered}
+          keyExtractor={item => item.id}
+          renderItem={({ item }) => (
+            <NotificationItem
+              item={item}
+              onDelete={handleDelete}
+              onPress={() => handleNotificationPress(item.inAppNotificationId, item)}
+              onSelect={onSelect}
+              multiSelectMode={multiSelectMode}
+              selectedItems={selectedItems}
+            />
+          )}
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          onEndReached={() => fetchNotifications(page, true)}
+          onEndReachedThreshold={0.5}
+          ListEmptyComponent={
+            !isLoading ? (
+              <View style={styles.emptyStateContainer}>
+                <Text style={styles.emptyStateText}>No notifications yet.</Text>
+              </View>
+            ) : (
+              renderSkeletonLoader()
+            )
+          }
+          contentContainerStyle={styles.listContent}
+        />
       {multiSelectMode && (
         <View style={styles.bulkActionRow}>
           <TouchableOpacity
@@ -613,18 +620,19 @@ export default function NotificationScreen() {
           </TouchableOpacity>
         </View>
       )}
-
+      {/* 
       {data.length === 0 && (
         <View style={styles.emptyStateContainer}>
           <Text style={styles.emptyStateText}>No notifications yet.</Text>
         </View>
-      )}
+      )} */}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
     paddingTop: 14,
     paddingHorizontal: 16,
   },
@@ -655,12 +663,12 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: 'bold',
     marginBottom: 10,
-    color: 'gray',
   },
   tabsRow: {
     flexDirection: 'row',
     marginBottom: 20,
     flexWrap: 'wrap',
+    flexShrink: 0
   },
   tabRow: {
     flexDirection: 'row',
@@ -679,25 +687,25 @@ const styles = StyleSheet.create({
     backgroundColor: '#00A2E8',
   },
   tabText: {
-    color: '#333',
     fontSize: 11.5,
+    color: '#333',
   },
   activeTabText: {
-    color: 'white',
     fontWeight: 'bold',
+    color: '#fff',
   },
   notificationItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'white',
     padding: 12,
     marginBottom: 10,
-    borderRadius: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 2,
+    borderRadius: 6,
+    // shadowColor: 'white',
+    // shadowOffset: { width: 0, height: 1 },
+    // shadowOpacity: 0.1,
+    // shadowRadius: 3,
+    // elevation: 2,
+    borderWidth: 1,
   },
   avatar: {
     width: 45,
@@ -722,13 +730,11 @@ const styles = StyleSheet.create({
   },
   notificationText: {
     fontSize: 14,
-    color: '#333',
     writingDirection: 'ltr'
   },
   userName: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#333',
     writingDirection: 'rtl'
   },
   metaRow: {
@@ -738,7 +744,6 @@ const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 12,
-    color: '#777',
   },
   selectionIcon: {
     marginLeft: 10,
@@ -828,7 +833,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   listContent: {
-    paddingBottom: 10,
+    paddingBottom: 10
   },
   bulkActionRow: {
     flexDirection: 'row',

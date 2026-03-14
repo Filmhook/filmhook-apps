@@ -2,10 +2,10 @@ import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Picker } from '@react-native-picker/picker';
 import { Feather } from '@react-native-vector-icons/feather';
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useContext, useEffect, useState } from 'react';
 import {
   Alert,
+  Image,
   StyleSheet,
   ToastAndroid
 } from 'react-native';
@@ -135,17 +135,17 @@ const BodyMeasurement = ({ userId }) => {
         <View style={[styles.bio_title, { backgroundColor: theme.backgroundColorSecondary }]}>
           <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleExpanded}>
             <View style={[globals.fdRow, globals.align_center]} themed={false}>
-              <MaterialDesignIcons name="human-male" size={30} color={theme.color} />
+              <Image
+                source={Images.BodyMeasurement}
+                style={{ width: 20, height: 20, resizeMode: 'contain' }}
+              />
               <Text style={styles.bio_title_text}>BODY MEASUREMENT</Text>
             </View>
             <Feather
-              name="chevron-down"
+              name={expanded ? "chevron-up" : "chevron-down"}
               size={22}
               color={theme.color}
-              style={[
-                styles.downArrow,
-                !expanded && { transform: [{ rotate: '-90deg' }] },
-              ]}
+              style={styles.downArrow}
             />
           </TouchableOpacity>
         </View>
@@ -401,7 +401,7 @@ const BodyMeasurement = ({ userId }) => {
 };
 
 const styles = StyleSheet.create({
-    infoRowChildContainer: { width: "70%" },
+  infoRowChildContainer: { width: "70%" },
   smallBoldText: {
     fontSize: responsiveFontSize(1.8),
     fontWeight: '800',
@@ -491,12 +491,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: 'Cochin',
     textAlign: 'left',
-    right: 2,
+    paddingHorizontal: 10
   },
 
   downArrow: {
     width: 20,
     height: 20,
+    right: 2
   },
 
   innerShadowBox: {

@@ -1,16 +1,14 @@
-import React, { useEffect, useState, useRef, useContext } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Alert, FlatList, Modal } from "react-native";
+import MaterialIcons from "@react-native-vector-icons/material-icons";
+import { useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Alert, Dimensions, FlatList, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { TextInput } from 'react-native-paper';
 import RNPickerSelect from "react-native-picker-select";
-import { Dimensions } from 'react-native';
-import { useDispatch, useSelector } from 'react-redux';
-import { useCallback } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
-import MaterialIcons from "@react-native-vector-icons/material-icons";
-import { nextStep, setStep, setMaxCompletedStep } from "../../../state/redux/stepSlice";
-import { ThemeContext } from "../../../theme/ThemeProvider";
+import { useDispatch, useSelector } from 'react-redux';
 import { setEntireStepData } from "../../../state/redux/formSlice";
+import { nextStep, setMaxCompletedStep, setStep } from "../../../state/redux/stepSlice";
+import { ThemeContext } from "../../../theme/ThemeProvider";
 
 const labels = [
   "Property Information",
@@ -357,6 +355,7 @@ const DescribeServiceScreen = ({ navigation }) => {
             placeholder={{
               label: 'Select *',
               value: '',
+              color: theme.placeholderColor
             }}
             items={[
               { label: 'Less than 50 People', value: 'Less than 50 People' },
@@ -364,7 +363,7 @@ const DescribeServiceScreen = ({ navigation }) => {
               { label: '100 to 200 People', value: '100 to 200 People' },
               { label: 'More than 200 People', value: 'More than 200 People' }
             ]}
-            style={pickerSelectStyles}
+            style={pickerSelectStyles(theme)}
           />
         </View>
 
@@ -387,7 +386,7 @@ const DescribeServiceScreen = ({ navigation }) => {
               setTotalArea(filteredText);
             }}
             keyboardType="numeric"
-
+            textColor={theme.color}
           />
 
           <View style={[
@@ -401,13 +400,14 @@ const DescribeServiceScreen = ({ navigation }) => {
               placeholder={{
                 label: 'Select *',
                 value: '',
+                color: theme.placeholderColor
               }}
               items={capitalizeDropdownItems([
                 { label: 'square feet', value: 'square feet' },
                 { label: 'acres', value: 'acres' },
                 { label: 'hectares', value: 'hectares' },
               ])}
-              style={pickerSelectStyles}
+              style={pickerSelectStyles(theme)}
             />
           </View>
         </View>
@@ -424,8 +424,8 @@ const DescribeServiceScreen = ({ navigation }) => {
           <RNPickerSelect
             onValueChange={handleSelect}
             items={pickerItems}
-            placeholder={{ label: "Select *", value: null }}
-            style={pickerSelectStyles}
+            placeholder={{ label: "Select *", value: null, color: theme.placeholderColor }}
+            style={pickerSelectStyles(theme)}
             value={selectedValue}
           />
         </View>
@@ -461,7 +461,7 @@ const DescribeServiceScreen = ({ navigation }) => {
                   value={customValueInput}
                   onChangeText={setCustomValueInput}
                   activeOutlineColor='#00A2E8'
-
+                  textColor={theme.color}
                 />
 
                 <View style={styles.modalButtons}>
@@ -491,13 +491,14 @@ const DescribeServiceScreen = ({ navigation }) => {
             placeholder={{
               label: 'Select *',
               value: null,
+              color: theme.placeholderColor
             }}
             items={[
               { label: 'Single-Story', value: 'Single-Story' },
               { label: 'Duplex', value: 'Duplex' },
               { label: 'Multiple-Story', value: 'Multiple-Story' },
             ]}
-            style={pickerSelectStyles}
+            style={pickerSelectStyles(theme)}
           />
         </View>
 
@@ -509,13 +510,14 @@ const DescribeServiceScreen = ({ navigation }) => {
             placeholder={{
               label: 'Select *',
               value: '',
+              color: theme.placeholderColor
             }}
             items={[
               { label: 'Available For lighting setups', value: 'Available For lighting setups' },
               { label: 'Ideal Height is 10ft+ for Filming', value: 'Ideal Height is 10ft+ for Filming' },
               { label: 'Not Available', value: 'Not Available' },
             ]}
-            style={pickerSelectStyles}
+            style={pickerSelectStyles(theme)}
           />
         </View>
 
@@ -895,19 +897,20 @@ const styles = StyleSheet.create({
 });
 
 
-const pickerSelectStyles = {
+const pickerSelectStyles = (theme) => ({
   inputIOS: {
     fontSize: 16,
-    width: '100%'
+    width: '100%',
+    color: theme.color, // text color
   },
   inputAndroid: {
     fontSize: 16,
-    width: '100%'
+    width: '100%',
+    color: theme.color, // text color
   },
   placeholder: {
-    color: "black", // Ensures placeholder text is also black
+    color: theme.placeholderColor, // placeholder color
   },
-};
-
+});
 
 export default DescribeServiceScreen;

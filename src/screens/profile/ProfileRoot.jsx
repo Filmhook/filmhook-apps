@@ -187,7 +187,7 @@ const ProfileStats = ({ userId, followerCount, followingCount }) => {
   const navigation = useNavigation();
 
   return (
-    <View style={globals.fdRow}>
+    <View style={styles.followercontainer}>
       <TouchableOpacity
         style={styles.followers}
         onPress={() => navigation.navigate('FollowersList', { userId })}
@@ -1276,7 +1276,7 @@ export default function ProfileRoot() {
           <View
             style={{
               marginTop: responsiveHeight(-18),
-              marginLeft: responsiveWidth(44),
+              marginLeft: responsiveWidth(40),
             }}
           >
             <EditNameModal
@@ -1322,10 +1322,13 @@ export default function ProfileRoot() {
             <Bodymeasurement userId={userId} />
             <Education userId={userId} />
             <TouchableOpacity onPress={() => navigation.navigate('Myactive', { userId: userId })} style={[styles.bio_title, { backgroundColor: theme.backgroundColorSecondary }]}>
+              <Image
+                source={Images.MyActivity}
+                style={{ width: 20, height: 20, resizeMode: 'contain', right: 2 }}
+              />
               <Text style={styles.bio_title_text}>MY ACTIVITIES</Text>
             </TouchableOpacity>
           </View>
-
         </ScrollView>
         <Modal
           visible={showRequestModal}
@@ -1591,20 +1594,24 @@ const styles = StyleSheet.create({
     left: responsiveWidth(8),
     top: responsiveHeight(0.5),
   },
+  followercontainer: {
+    flexDirection: "row",
+    width:"90%"
+  },
   followers: {
     borderWidth: 1,
-    height: responsiveHeight(4.8),
+    height: responsiveHeight(4.4),
     width: responsiveWidth(26),
     borderRadius: responsiveWidth(2),
     marginTop: responsiveHeight(2),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#949EE9',
+    backgroundColor: '#07a4f5',
   },
 
   followings: {
     borderWidth: 1,
-    height: responsiveHeight(4.8),
+    height: responsiveHeight(4.4),
     width: responsiveWidth(26),
     borderRadius: responsiveWidth(2),
     marginLeft: responsiveWidth(2),
@@ -1614,12 +1621,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#999999',
   },
   followers_text: {
-    fontSize: responsiveFontSize(1.8),
+    fontSize: responsiveFontSize(1.5),
     fontWeight: 'bold',
     color: '#001AD9',
   },
   followings_text: {
-    fontSize: responsiveFontSize(1.8),
+    fontSize: responsiveFontSize(1.5),
     fontWeight: 'bold',
   },
   profileImage: {
@@ -1682,7 +1689,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Cochin',
     width: responsiveWidth(70),
     textAlign: 'left',
-    right: 2
+    paddingHorizontal: 8
   },
   profilecontainer: {
     height: "100%",

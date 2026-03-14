@@ -398,7 +398,7 @@ const MainApp = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#00a2e8',
+    backgroundColor: "trasperant",
   },
   GestureHandlerRootView: {
     flex: 1,

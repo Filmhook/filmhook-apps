@@ -1,13 +1,12 @@
-import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import FastImage from '@d11/react-native-fast-image';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import React, { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
-import { useDispatch, useSelector } from 'react-redux';
-import { nextStep } from '../../../state/redux/stepSlice'; // adjust path
-import { setStep } from '../../../state/redux/stepSlice';
+import { useDispatch } from 'react-redux';
 import privateAPI from '../../../api/privateAPI';
-import { ThemeContext } from '../../../theme/ThemeProvider';
 import { ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
 import { updateStepField } from '../../../state/redux/formSlice';
+import { ThemeContext } from '../../../theme/ThemeProvider';
 const SingleSelectList = () => {
   const [selectedOption, setSelectedOption] = useState(null);
   const navigation = useNavigation();
@@ -22,7 +21,8 @@ const SingleSelectList = () => {
         const response = await privateAPI.get(`api/shooting-location/categories/${selectedTypeId}`);
         const data = response.data.data.map(item => ({
           id: item.id,
-          name: item.name.trim()
+          name: item.name.trim(),
+          imageUrl: item.imageUrl
         }));
         setOptions(data);
       } catch (error) {
@@ -33,7 +33,7 @@ const SingleSelectList = () => {
     };
 
     fetchOptions();
-  });
+  }, [selectedTypeId]);
   const { backgroundColor } = useContext(ThemeContext)
 
   return (
@@ -48,15 +48,13 @@ const SingleSelectList = () => {
             <TouchableOpacity
               key={option.id}
               onPress={() => setSelectedOption(option)}
-              style={[
-                styles.optionCard,
-                { backgroundColor },
-                selectedOption?.id === option.id && styles.optionCardVisible
-              ]}
-            >
-              <Text style={[styles.optionName, selectedOption?.id === option.id && styles.optionName2]}>
-                {option.name}
-              </Text>
+           style={[ styles.optionCard, { backgroundColor }, selectedOption?.id === option.id && styles.optionCardVisible ]} >
+              <FastImage source={{ uri: option.imageUrl }} style={styles.icon} />
+              <View style={{ flex: 1 }} themed={false}>
+                <Text style={[styles.optionName, selectedOption?.id === option.id && styles.optionName2]}>
+                  {option.name}
+                </Text>
+              </View>
 
             </TouchableOpacity>
           ))}
@@ -97,7 +95,6 @@ const styles = StyleSheet.create({
   optionCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     padding: 15,
     marginVertical: 5,
     borderRadius: 10,
@@ -125,7 +122,6 @@ const styles = StyleSheet.create({
     fontStyle: "normal",
     fontWeight: "bold",
     fontSize: 18,
-    // color: 'black'
   },
   optionName2: {
     fontStyle: "normal",
@@ -155,5 +151,11 @@ const styles = StyleSheet.create({
   nextText: {
     fontSize: 16,
     color: 'white'
-  }
+  },
+  icon: {
+    width: 40,
+    height: 40,
+    borderRadius: 25,
+    marginRight: 12,
+  },
 });

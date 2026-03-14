@@ -1,14 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Feather from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useState } from 'react';
-import { Alert, Image, StyleSheet } from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
+import { Alert, Image, Modal, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import { Text, TouchableOpacity, View, TextInput } from '../../components/themed';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
@@ -18,8 +19,11 @@ const ChangePasswordScreen = () => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const { backgroundColor, color } = useContext(ThemeContext);
-
+  const { backgroundColor, color, backgroundColorSecondary } = useContext(ThemeContext);
+  const [showCurrent, setShowCurrent] = useState(true);
+  const [showNew, setShowNew] = useState(true);
+  const [showConfirm, setShowConfirm] = useState(true);
+  const [successModal, setSuccessModal] = useState(false);
   const handleChangePassword = async () => {
     try {
       const email = await AsyncStorage.getItem('mail');
@@ -41,88 +45,162 @@ const ChangePasswordScreen = () => {
       });
 
       console.log('Password changed', response.data);
-      Alert.alert('Success', 'Password changed successfully.');
-      navigation.navigate('Tabbar');
+      setSuccessModal(true);
     } catch (error) {
       console.log('Error:', error);
       Alert.alert('Error', 'An error occurred while changing password.');
     }
   };
 
+  const [userType, setUserType] = useState('');
+
+  useEffect(() => {
+    const fetchUserType = async () => {
+      const storedUserType = await AsyncStorage.getItem('userType');
+      if (storedUserType) {
+        setUserType(storedUserType);
+      }
+    };
+
+    fetchUserType();
+  }, []);
+
   return (
     <>
       <View style={styles.container}>
         <View style={styles.formContainer}>
-          <View style={styles.headerImgContainer}>
-            <Image style={{ height: responsiveHeight(12), width: responsiveWidth(87) }} source={Images.filmhook} resizeMode="stretch" />
+          <View style={styles.header}>
+            <View style={styles.headerImgContainer}>
+              <Image
+                style={{
+                  height: responsiveHeight(17),
+                  width: responsiveWidth(87),
+                }}
+                source={Images.filmhook}
+                resizeMode="stretch"
+              />
+            </View>
+            <View style={styles.userTypeContainer}>
+              <Text style={styles.userTypeText}>{userType}</Text>
+            </View>
           </View>
-          <View style={styles.boxContent}>
+          <View style={styles.headerContainer}>
+            <View style={styles.textContainer}>
 
-            {/* <TextInput
-              style={styles.input}
-              placeholder="Current Password"
-              placeholderTextColor="black"
-              value={currentPassword}
-              onChangeText={text => setCurrentPassword(text)}
-            /> */}
+              <View style={styles.passwordTitleRow}>
+                <Feather name="lock" size={20} color="#00A2E8" />
+                <Text style={styles.securityHeader}>
+                  Change Your Password
+                </Text>
+              </View>
 
-            <TextInput
-              mode="outlined"
-              placeholder="Current Password"
-              activeOutlineColor="gray"
-              placeholderTextColor="gray"
-              value={currentPassword}
-              onChangeText={text => setCurrentPassword(text)}
-              autoCapitalize="none"
-              style={[styles.input, { backgroundColor }]}
-            />
+              <Text style={styles.subHeader}>
+                Protect your account by updating your password regularly.
+                A strong password keeps your data safe from unauthorized access.
+              </Text>
+
+            </View>
           </View>
+          <View style={[styles.boxContent, { backgroundColor: backgroundColorSecondary }]}>
 
-          <View style={styles.boxContent}>
-            {/* <TextInput
-              style={styles.input}
-              placeholder="New Password"
-              placeholderTextColor="black"
-              value={newPassword}
-              onChangeText={text => setNewPassword(text)}
-            /> */}
+            <View style={styles.inputRow}>
+              <Feather name="lock" size={20} color="#00A2E8" />
 
-            <TextInput
-              mode="outlined"
-              placeholder="New Password"
-              activeOutlineColor="gray"
-              placeholderTextColor="gray"
-              value={newPassword}
-              onChangeText={text => setNewPassword(text)}
-              style={[styles.input, { backgroundColor }]}
-              autoCapitalize="none"
-              theme={{ colors: { outline: 'transparent' } }}
-            />
+              <TextInput
+                placeholder="Current Password"
+                secureTextEntry={showCurrent}
+                value={currentPassword}
+                onChangeText={setCurrentPassword}
+                style={[styles.input, { backgroundColor }]}
+              />
+
+              <TouchableOpacity onPress={() => setShowCurrent(!showCurrent)} style={styles.eyeIcon}>
+                <Image
+                  source={showCurrent ? Images.password_eye : Images.eye}
+                  style={styles.eyeImage}
+                />
+              </TouchableOpacity>
+
+            </View>
           </View>
-          <View style={styles.boxContent}>
+          <View style={[styles.boxContent, { backgroundColor: backgroundColorSecondary }]}>
 
-            <TextInput
-              mode="outlined"
-              placeholder="Confirm Password"
-              activeOutlineColor="gray"
-              placeholderTextColor="gray"
-              value={confirmPassword}
-              onChangeText={text => setConfirmPassword(text)}
-              style={[styles.input, { backgroundColor }]}
-              autoCapitalize="none"
-              theme={{
-                colors: {
-                  outline: 'transparent',
-                  onSurfaceVariant: 'white',
-                  placeholder: color,
-                  primary: 'gray',
-                }
-              }}
-            />
+            <View style={styles.inputRow}>
+              <Feather name="lock" size={20} color="#00A2E8" />
+
+              <TextInput
+                placeholder="New Password"
+                secureTextEntry={showNew}
+                value={newPassword}
+                onChangeText={setNewPassword}
+                style={[styles.input, { backgroundColor }]}
+              />
+
+              <TouchableOpacity onPress={() => setShowNew(!showNew)} style={styles.eyeIcon}>
+                <Image
+                  source={showNew ? Images.password_eye : Images.eye}
+                  style={styles.eyeImage}
+                />
+              </TouchableOpacity>
+
+            </View>
           </View>
+          <View style={[styles.boxContent, { backgroundColor: backgroundColorSecondary }]}>
 
+            <View style={styles.inputRow}>
+              <Feather name="lock" size={20} color="#00A2E8" />
+
+              <TextInput
+                placeholder="Confirm Password"
+                secureTextEntry={showConfirm}
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                style={[styles.input, { backgroundColor }]}
+              />
+
+              <TouchableOpacity onPress={() => setShowConfirm(!showConfirm)} style={styles.eyeIcon}>
+                <Image
+                  source={showConfirm ? Images.password_eye : Images.eye}
+                  style={styles.eyeImage}
+                />
+              </TouchableOpacity>
+
+            </View>
+          </View>
+          <Modal
+            visible={successModal}
+            transparent
+            animationType="fade"
+          >
+            <View style={styles.modalOverlay}>
+              <View style={styles.modalBox}>
+
+                <Feather name="check-circle" size={60} color="#4CAF50" />
+
+                <Text style={styles.modalTitle}>
+                  New Password Created Successfully
+                </Text>
+
+                <Text style={styles.modalDesc}>
+                  Your new password has been created successfully.
+                  You can now log in using your updated credentials.
+                </Text>
+
+                <TouchableOpacity
+                  style={styles.modalButton}
+                  onPress={() => {
+                    setSuccessModal(false);
+                    navigation.navigate("Settings");
+                  }}
+                >
+                  <Text style={styles.modalButtonText}>OK</Text>
+                </TouchableOpacity>
+
+              </View>
+            </View>
+          </Modal>
           <TouchableOpacity style={styles.resetButton} onPress={handleChangePassword}>
-            <Text style={styles.resetButtonText}>Change Password</Text>
+            <Text style={styles.resetButtonText}>Update Password</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -152,20 +230,18 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 4,
     borderRadius: 10,
-    alignItems: 'center'
+    alignItems: 'center',
   },
-
-  input: {
-    height: responsiveHeight(4.1),
-    borderColor: 'none',
-    width: 350,
-    fontSize: responsiveFontSize(1.7),
-    fontWeight: '500',
-    fontFamily: 'Quicksand-Medium',
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    width: "100%",
     paddingHorizontal: 12,
-    borderRadius: 20,
-    justifyContent: 'center',
-    // outlineStyle: { borderRadius: 8 },
+  },
+  input: {
+    flex: 1,
+    fontSize: responsiveFontSize(1.7),
+    paddingHorizontal: 10,
   },
   formContainer: {
     width: '100%',
@@ -173,6 +249,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: responsiveHeight(3),
+  },
+  header: {
+    marginTop: 15,
+  },
+  userTypeContainer: {
+    position: 'absolute',
+    top: '63%',
+    width: '83%',
+    alignItems: 'flex-end',
+  },
+  userTypeText: {
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '600',
+    color: '#00a2e8',
   },
   resetButton: {
     backgroundColor: '#00A2E8',
@@ -188,6 +278,88 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: responsiveFontSize(2.2),
     fontWeight: 'bold',
+  },
+  headerContainer: {
+    flexDirection: "row",
+    alignItems: "flex-start",   // ⭐ aligns image with header text top
+    padding: 20,
+  },
+
+  textContainer: {
+    flex: 1,
+  },
+
+  subHeader: {
+    marginTop: 5,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  passwordTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    alignSelf: "center"
+  },
+
+  securityHeader: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: "#00A2E8",
+  },
+  eyeIcon: {
+    position: 'absolute',
+    right: responsiveWidth(4),
+    top: responsiveHeight(1.2),
+    width: responsiveWidth(6),
+    height: responsiveHeight(3),
+  },
+  eyeImage: {
+    width: '100%',
+    height: '100%',
+    tintColor: '#00A2E8',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  modalBox: {
+    width: "85%",
+    backgroundColor: "white",
+    borderRadius: 8,
+    padding: 20,
+    alignItems: "center",
+    elevation: 10,
+  },
+
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    marginTop: 10,
+    textAlign: "center",
+  },
+
+  modalDesc: {
+    fontSize: 13,
+    color: "#666",
+    textAlign: "center",
+    marginVertical: 10,
+  },
+
+  modalButton: {
+    backgroundColor: "#00A2E8",
+    paddingVertical: 10,
+    paddingHorizontal: 40,
+    borderRadius: 4,
+    marginTop: 10,
+  },
+
+  modalButtonText: {
+    color: "white",
+    fontWeight: "bold",
+    fontSize: 16,
   },
 });
 export default ChangePasswordScreen;

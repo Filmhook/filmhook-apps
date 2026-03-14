@@ -127,7 +127,7 @@ export default function Profilephoto() {
 
 const styles = StyleSheet.create({
   mainContainer: {
-    width: 135,
+    width: 155,
     height: 155,
     justifyContent: 'center',
     backgroundColor: '#07a4f5',
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   userImg: {
-    width: 130,
+    width: 150,
     height: 150,
     borderRadius: 10
   },

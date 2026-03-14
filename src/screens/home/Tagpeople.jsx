@@ -3,20 +3,18 @@ import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useRoute } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 
+import Ionicons from '@react-native-vector-icons/ionicons';
 import {
   FlatList,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
 } from 'react-native';
 import {
   responsiveHeight,
   responsiveWidth
 } from 'react-native-responsive-dimensions';
 import { SkeletonList } from '../../components/SkeletonLoader';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { HomescreenServices } from '../../hooks/services';
 import globals from '../../styles/globalStyles';
@@ -105,7 +103,7 @@ const TagPeople = ({ navigation }) => {
         onPress={() => handleSelectUser(item.userId, item.name)}
       >
         {/* LEFT: Profile + Rating */}
-        <View style={styles.avatarContainer}>
+        <View style={styles.avatarContainer} themed={false}>
           <FastImage
             style={styles.icon}
             source={
@@ -124,7 +122,7 @@ const TagPeople = ({ navigation }) => {
         </View>
 
         {/* RIGHT: Name + Type */}
-        <View style={styles.userInfo}>
+        <View style={styles.userInfo} >
           <Text style={[styles.username, { color }]}>{item.name}</Text>
           <Text style={styles.userType}>{item.userType}</Text>
         </View>
@@ -134,17 +132,17 @@ const TagPeople = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.searchBar}>
+      <View style={[styles.searchBar, { backgroundColor: theme.backgroundColorSecondary }]}>
+        <MaterialIcons name="search" size={30} color="#00a2e8" style={styles.icon1} />
         <TextInput
           style={styles.searchInput}
           placeholder="Search by user..."
           placeholderTextColor="gray"
           value={searchText}
           onChangeText={handleSearch}
-          editable={!isLoading} // 👈 Disable input while loading
-
+          editable={!isLoading}
         />
-        <MaterialIcons name="search" size={30} color="gray" style={styles.icon1} />
+        <Ionicons name="funnel-outline" size={20} color="#00a2e8" />
       </View>
 
       <FlatList
@@ -228,14 +226,12 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 12,
     paddingVertical: 16,
-    backgroundColor: "white"
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     width: '98%',
     height: responsiveHeight(5.4),
-    backgroundColor: 'lightgray',
     borderRadius: responsiveWidth(3),
     paddingHorizontal: responsiveWidth(2),
   },
@@ -246,13 +242,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 10,
+    borderBottomWidth: 1
   },
-  selectedUserItem: {
-    backgroundColor: '#e0e0e0',
-  },
+  // selectedUserItem: {
+  //   // backgroundColor: '#e0e0e0',
+  //   borderColor:"#1e88e5",
+  //   borderWidth:1
+  // },
   username: {
     fontSize: 16,
-    color: 'black',
   },
   icon: {
     width: 50,
@@ -284,8 +282,8 @@ const styles = StyleSheet.create({
   searchInput: {
     borderRadius: responsiveWidth(2),
     margin: 4,
-    backgroundColor: 'lightgray',
-    color: 'black',
+    // backgroundColor: 'lightgray',
+    // color: 'black',
     fontSize: 16,
     fontWeight: '400',
     width: "80%"
@@ -317,7 +315,6 @@ const styles = StyleSheet.create({
 
   userType: {
     fontSize: 13,
-    color: '#888',
     marginTop: 2,
   },
 

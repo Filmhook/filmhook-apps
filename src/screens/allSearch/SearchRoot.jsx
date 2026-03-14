@@ -53,7 +53,6 @@ export default function SearchRoot() {
       <Stack.Screen name="SingleSelectList" component={SingleSelectList} />
       <Stack.Screen name="ServiceNameScreen" component={ServiceNameScreen} />
       <Stack.Screen name="Pricing" component={Pricing} />
-
       <Stack.Screen name="MarketPlaceCatagory" component={MarketPlaceCatagory} />
       <Stack.Screen name="MarketPlaceSubCategory" component={MarketPlaceSubCategory} />
     </Stack.Navigator>
