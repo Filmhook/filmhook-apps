@@ -1,6 +1,6 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import moment from 'moment';
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   AppState,
@@ -23,6 +23,15 @@ import eventEmitter from '../../legacy/Screens/EventEmitter';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import ChatSocketService from '../../utils/ChatSocketService';
 import { getUserId } from '../../utils/utils';
+
+const MessageTick = ({ status }) => {
+  if (!status) return null;
+  if (status === 'READ')
+    return <Ionicons name="checkmark-done" size={16} color="#00a2e8" style={{ marginTop: 3 }} />;
+  if (status === 'DELIVERED')
+    return <Ionicons name="checkmark-done" size={16} color="#888" style={{ marginTop: 3 }} />;
+  return <Ionicons name="checkmark" size={16} color="#888" style={{ marginTop: 3 }} />;
+};
 
 export default function Chatprofiles() {
   const [items, setItems] = useState([]);
@@ -288,13 +297,18 @@ export default function Chatprofiles() {
         console.log('⚠️ [Chatprofiles] Socket already active — skipping connect');
       }
 
+      // Change the cleanup inside useFocusEffect return:
       return () => {
         console.log('👋 [Chatprofiles] Screen BLURRED — clearing chatProfiles callback only');
         ChatSocketService.clearChatCallback('chatProfiles');
         Object.values(typingTimeoutsRef.current).forEach(clearTimeout);
-        clearSearch();
+        typingTimeoutsRef.current = {};
+        setItems(prev => prev.map(u => ({ ...u, isTyping: false }))); // this is fine
+        setSearch('');           // ← replace clearSearch() with these two lines
+        setShowClearButton(false); // ← to avoid the dependency loop
+        isSearchingRef.current = false;
       };
-    }, [userId, sessionToken, clearSearch])
+    }, [userId, sessionToken])
   );
 
   const updateOnlineStatus = async onlineStatus => {
@@ -479,16 +493,21 @@ export default function Chatprofiles() {
                       <FontAwesome name="photo" size={20} color="black" />
                     </View>
                   ) : (
-                    <TruncateText
-                      text={item.latestMessage || ''}
-                      clickable={false}
-                      maxLength={30}
-                      fontSize={12}
-                      style={[
-                        styles.messageText,
-                        item.receiverUnreadCount > 0 && styles.latestmessagebold,
-                      ]}
-                    />
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      {item.receiverUnreadCount === 0 && (
+                        <MessageTick status={item.MessageStatus} />
+                      )}
+                      <TruncateText
+                        text={item.latestMessage || ''}
+                        clickable={false}
+                        maxLength={30}
+                        fontSize={12}
+                        style={[
+                          styles.messageText,
+                          item.receiverUnreadCount > 0 && styles.latestmessagebold,
+                        ]}
+                      />
+                    </View>
                   )}
                 </View>
               </View>

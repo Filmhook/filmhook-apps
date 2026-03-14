@@ -70,7 +70,7 @@ class ChatSocketService {
             // ── ChatProfiles ONLY ─────────────────────────────────────────────
             // CHAT_LIST_UPDATE → reorder list, update latest message preview
             // ONLINE_STATUS    → show/hide green dot
-            if (event === 'CHAT_LIST_UPDATE' || event === 'ONLINE_STATUS') {
+            if (event === 'CHAT_LIST_UPDATE') {
                 this._dispatch('chatProfiles', parsedData);
                 return;
             }
@@ -95,10 +95,28 @@ class ChatSocketService {
                 return;
             }
 
+            if (event === 'MESSAGE_STATUS') {
+                this._dispatch('chatScreen', parsedData);
+                return;
+            }
+
+            // After MESSAGE_STATUS handler
+            if (event === 'MESSAGE_DELIVERED') {
+                this._dispatch('chatScreen', parsedData);
+                return;
+            }
+
+
             if (event === 'DELETE_MESSAGE') {
                 this._dispatch('chatScreen', parsedData);
                 return;
             }
+            // After MESSAGE_STATUS handler
+            if (event === 'MESSAGE_DELIVERED') {
+                this._dispatch('chatScreen', parsedData);
+                return;
+            }
+
 
             // ── Call events ───────────────────────────────────────────────────
             const isCallEvent = [

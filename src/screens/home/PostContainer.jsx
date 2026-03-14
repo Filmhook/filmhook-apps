@@ -31,10 +31,10 @@ import Entypo from '@react-native-vector-icons/entypo';
 import Feather from '@react-native-vector-icons/feather';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import Sound from 'react-native-nitro-sound';
 import { TextInput } from 'react-native-paper';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import Share from 'react-native-share';
-import Sound from "react-native-sound";
 import Toast from 'react-native-toast-message';
 import MediaViewer from '../../../src/legacy/Screens/MediaViewer';
 import privateAPI from '../../api/privateAPI';
@@ -53,6 +53,37 @@ import PostActions from './../home/PostActions';
 const { width, } = Dimensions.get('window');
 
 LogBox.ignoreLogs(["Failed to get size for image"]);
+
+
+// ✅ NEW — nitro-sound version
+const useLikeSound = () => {
+  const isPlayingRef = useRef(false);
+
+  const playLikeSound = useCallback(async () => {
+    if (isPlayingRef.current) {
+      // Stop current playback and restart
+      try {
+        await Sound.stopPlayer();
+      } catch (_) { }
+    }
+    try {
+      isPlayingRef.current = true;
+      // Put like_sound.mp3 in android/app/src/main/res/raw/like_sound.mp3
+      await Sound.startPlayer('like_sound');
+      await Sound.setVolume(1.0);
+      Sound.addPlaybackEndListener(() => {
+        isPlayingRef.current = false;
+        Sound.removePlaybackEndListener();
+      });
+    } catch (e) {
+      isPlayingRef.current = false;
+      console.log('Failed to play like sound:', e?.message);
+    }
+  }, []);
+
+  return playLikeSound;
+};
+
 const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, }) => {
   const { isUploading } = item;
   const navigation = useNavigation();
@@ -143,37 +174,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     fetchInitialData();
   }, [item.id, item.postFiles, item.postId, item.userId]);
 
-  Sound.setCategory('Playback');
-
-  const useLikeSound = () => {
-    const likeSoundRef = useRef(null);
-    useEffect(() => {
-      likeSoundRef.current = new Sound(
-        './../../assets/like_sound.mp3',
-        Sound.MAIN_BUNDLE,
-        error => {
-          if (error) {
-            console.log('Failed to load the like sound', error);
-            return;
-          }
-        }
-      );
-      return () => {
-        likeSoundRef.current?.release();
-      };
-    }, []);
-
-    const playLikeSound = () => {
-      if (!likeSoundRef.current) return;
-      likeSoundRef.current.stop(() => {
-        likeSoundRef.current.play();
-      });
-    };
-    return playLikeSound;
-  };
-
   const playLikeSound = useLikeSound();
-
   const handleLikePress = async (id, likeIds, reactionType = 'like') => {
     try {
       const response = await ReactServices.addLike("Post", postId, likeIds, loginUserId, reactionType);

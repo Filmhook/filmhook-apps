@@ -14,7 +14,6 @@ import History from './../screens/chat/History.jsx';
 
 import FollowersList from '../legacy/Screens/FollowersList.jsx';
 import FollowingList from '../legacy/Screens/FollowingList.jsx';
-import UserProfile from './../../src/legacy/Screens/UserProfile.jsx';
 import BlockedProfiles from './../legacy/Screens/BlockedProfiles';
 import Tabbar from './../navigation/tabbar.jsx';
 
@@ -257,7 +256,6 @@ export default function Appnavigator() {
         <Stack.Screen component={Logout} name="Logout" />
         <Stack.Screen component={PinnedProfile} name="Pinned Profiles" />
         <Stack.Screen component={BlockedProfiles} name="Blocked Profiles" />
-        <Stack.Screen component={UserProfile} name="UserProfile" />
         <Stack.Screen component={HelpAndSupport} name="Help & Support" />
         <Stack.Screen component={TermsAndLegalPolicies} name="Terms of Legal Policies" />
         <Stack.Screen component={Settings} name="Settings" />
