@@ -40,7 +40,7 @@ const AudioMessageBubble = ({
     const [currentSec, setCurrentSec] = useState(0);
     const [totalSec, setTotalSec] = useState(initialDuration ?? 0);
     const [loadError, setLoadError] = useState(false);
-    const [playedIconColor, setPlayedIconColor] = useState(null); // ✅ NEW: turns 'red' on API success
+    const [playedIconColor, setPlayedIconColor] = useState(null); // ✅ NEW: turns '#00a2e8' on API success
 
     const waveAnim = useRef([...Array(20)].map(() => new Animated.Value(0.3))).current;
     const waveLoop = useRef(null);
@@ -51,7 +51,7 @@ const AudioMessageBubble = ({
     useEffect(() => {
         return () => {
             if (activeRef.current) {
-                Sound.stopPlayer().catch(() => {});
+                Sound.stopPlayer().catch(() => { });
                 Sound.removePlayBackListener();
                 Sound.removePlaybackEndListener?.();
             }
@@ -86,21 +86,19 @@ const AudioMessageBubble = ({
         return `${m}:${(s % 60).toString().padStart(2, '0')}`;
     };
 
-    // ── ✅ NEW: Call /chat/voiceChatPlayed/:chatId, set icon red on success ──
     const callVoicePlayedApi = async () => {
         if (!chatId) return;
         try {
-            const res = await privateAPI.post(`/chat/voiceChatPlayed/${chatId}`, {
-            });
-            if (res.ok) {
-                setPlayedIconColor('red'); // ✅ switch icon to red on success
-            } else {
-                console.warn('[AudioBubble] voiceChatPlayed API returned:', res.status);
+            const res = await privateAPI.post(`/chat/voiceChatPlayed/${chatId}`);
+            if (res.status === 200) {
+                setPlayedIconColor('#00a2e8'); // local — survives until unmount
+                onPlayed?.();              // ✅ also tell parent to update messageStatus
             }
         } catch (e) {
             console.warn('[AudioBubble] voiceChatPlayed API error:', e?.message ?? e);
         }
     };
+
 
     // ── Play ─────────────────────────────────────────────────────────────
     const play = async () => {
@@ -143,7 +141,7 @@ const AudioMessageBubble = ({
             if (!onPlayedFiredRef.current) {
                 onPlayedFiredRef.current = true;
                 onPlayed?.();              // notify parent
-                await callVoicePlayedApi(); // hit the API → sets icon red on success
+                await callVoicePlayedApi(); // hit the API → sets icon #00a2e8 on success
             }
         } catch (e) {
             console.warn('[AudioBubble] play error:', e?.message ?? e);
@@ -191,12 +189,12 @@ const AudioMessageBubble = ({
         playState === 'loading'
             ? 'hourglass-outline'
             : playState === 'playing'
-            ? 'pause'
-            : 'play';
+                ? 'pause'
+                : 'play';
 
-    // ✅ Priority: API-success red → iconColor prop → original defaults
+    // ✅ Priority: API-success #00a2e8 → iconColor prop → original defaults
     const resolvedIconColor =
-        playedIconColor              // 'red' once API call succeeds
+        playedIconColor              // '#00a2e8' once API call succeeds
         ?? iconColor                 // prop override (e.g. '#00a2e8')
         ?? (isSender ? '#333' : '#0a5d82'); // original default
 
@@ -229,10 +227,10 @@ const AudioMessageBubble = ({
                                                     playState === 'playing'
                                                         ? anim
                                                         : new Animated.Value(
-                                                              [0.4, 0.7, 1, 0.6, 0.9, 0.5, 0.8, 0.4,
-                                                               0.7, 0.6, 0.9, 0.5, 0.8, 0.4, 0.7, 0.6,
-                                                               0.9, 0.5, 0.8, 0.4][i]
-                                                          ),
+                                                            [0.4, 0.7, 1, 0.6, 0.9, 0.5, 0.8, 0.4,
+                                                                0.7, 0.6, 0.9, 0.5, 0.8, 0.4, 0.7, 0.6,
+                                                                0.9, 0.5, 0.8, 0.4][i]
+                                                        ),
                                             },
                                         ],
                                     },
