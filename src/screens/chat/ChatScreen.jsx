@@ -572,19 +572,29 @@ const ChatScreen = () => {
           return;
         }
 
+        // ── VOICECHAT_PLAYED ─────────────────────────────────────────────────
+        if (parsedData.event === 'VOICECHAT_PLAYED') {
+          const { chatId, messageStatus } = parsedData.data;
+          console.log('⚠️ [VOICECHAT_PLAYED] chatId:', chatId, '| messageStatus:', messageStatus);
+          setChatMessageStatus(prev =>
+            prev.map(m =>
+              String(m.chatId) === String(chatId)
+                ? { ...m, messageStatus }
+                : m
+            )
+          );
+          return;
+        }
+
         // ── MESSAGE_DELIVERED ────────────────────────────────────────────────
-        // ✅ FIX 2: Handle race condition where MESSAGE_DELIVERED fires before
-        // the API response patches the temp bubble to the real chatId.
         if (parsedData.event === 'MESSAGE_DELIVERED') {
           const { chatId } = parsedData.data;
           console.log('📦 [MESSAGE_DELIVERED] chatId:', chatId);
 
           setChatMessageStatus(prev => {
-            // Check if the real chatId already exists in state
             const exactMatch = prev.some(m => String(m.chatId) === String(chatId));
 
             if (exactMatch) {
-              // Normal case: patch directly by chatId
               return prev.map(m =>
                 String(m.chatId) === String(chatId)
                   ? { ...m, messageStatus: 'DELIVERED' }
@@ -592,9 +602,6 @@ const ChatScreen = () => {
               );
             }
 
-            // Race condition case: API response hasn't patched the temp bubble yet.
-            // Find temp bubbles from this sender to this receiver and mark delivered.
-            // The real chatId patch in saveMessages will preserve this status.
             console.log('⚠️ [MESSAGE_DELIVERED] No exact match — applying to temp bubble (race condition)');
             return prev.map(m => {
               if (
@@ -1924,9 +1931,18 @@ const ChatScreen = () => {
             isSender={isSender}
             timestamp={moment(item.chatCreatedOn || item.timeStamp).format('h:mm A')}
             ticks={renderTicks(item)}
-            chatId={item.chatId}                         
-            onPlayed={() => console.log('Voice played')}
-          />
+            chatId={!isSender ? item.chatId : undefined}
+            onPlayed={() => {
+              // ✅ Immediately mark as PLAYED in local state for receiver's own view
+              setChatMessageStatus(prev =>
+                prev.map(m =>
+                  String(m.chatId) === String(item.chatId)
+                    ? { ...m, messageStatus: 'PLAYED' }
+                    : m
+                )
+              );
+            }}
+            iconColor={isSender && item.messageStatus === 'PLAYED' ? '#00a2e8' : undefined} />
 
         </Pressable>
       </View>

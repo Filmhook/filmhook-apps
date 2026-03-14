@@ -106,6 +106,10 @@ class ChatSocketService {
                 return;
             }
 
+            if (event === 'VOICECHAT_PLAYED') {
+                this._dispatch('chatScreen', parsedData);
+                return;
+            }
 
             if (event === 'DELETE_MESSAGE') {
                 this._dispatch('chatScreen', parsedData);
