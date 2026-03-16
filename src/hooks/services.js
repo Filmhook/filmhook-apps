@@ -1292,9 +1292,7 @@ export const securityQuestionsServices = {
       throw error;
     }
   },
-
 };
-
 
 
 export const logoutService = {

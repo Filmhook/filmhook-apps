@@ -27,11 +27,11 @@ const SecurityQuestionEdit = () => {
     const [focusedIndex, setFocusedIndex] = useState(null);
     const [isVerifying, setIsVerifying] = useState(false)
     const [lastUpdated, setLastUpdated] = useState(null);
+    const [isResending, setIsResending] = useState(false);
     const { color, backgroundColor } = useContext(ThemeContext)
     const changedIds = useRef(new Set());
 
     const toggleEye = (id) => {
-        // ✅ clear placeholder when user taps eye to edit
         if (answers[id] === '......') {
             setAnswers(prev => ({ ...prev, [id]: '' }));
         }
@@ -120,6 +120,7 @@ const SecurityQuestionEdit = () => {
     };
 
     const handleResendOtp = async () => {
+        setIsResending(true)
         try {
             await securityQuestionsServices.sendSecurityEmailOtp();
             Alert.alert("OTP sent again");
@@ -127,7 +128,6 @@ const SecurityQuestionEdit = () => {
             console.log(error);
         }
     };
-
 
     const handleEdit = async () => {
         setIsSendingOtp(true);
@@ -142,7 +142,6 @@ const SecurityQuestionEdit = () => {
             setIsSendingOtp(false);
         }
     };
-
 
     const verifyOtp = async () => {
         const otpCode = otp.join('');
@@ -159,7 +158,7 @@ const SecurityQuestionEdit = () => {
             if (res?.data?.status === 1) {
                 const prefilled = {};
                 questions.forEach((item) => {
-                    prefilled[item.question.id] = '....';
+                    prefilled[item.question.id] = '......';
                 });
                 setAnswers(prefilled);
                 closeIdentityModal();
@@ -175,7 +174,6 @@ const SecurityQuestionEdit = () => {
             setIsVerifying(false);
         }
     };
-
 
     const handleSave = async () => {
         try {
@@ -234,7 +232,6 @@ const SecurityQuestionEdit = () => {
         }
     };
 
-
     const formatDate = (dateStr) => {
         if (!dateStr) return '';
 
@@ -256,8 +253,6 @@ const SecurityQuestionEdit = () => {
             });
     };
 
-
-
     const closeIdentityModal = () => {
         setShowIdentityModal(false);
         setOtp(['', '', '', '', '', '']);
@@ -270,7 +265,7 @@ const SecurityQuestionEdit = () => {
         return (
             <View style={styles.questionBox}>
                 <Text style={styles.questionText}>
-                    Question {questionId}. <Text>{item.question.questionText}</Text>
+                    <Text>{item.question.questionText}</Text>
                 </Text>
 
                 <View style={styles.rowBox}>
@@ -285,12 +280,10 @@ const SecurityQuestionEdit = () => {
 
                                     placeholderTextColor='#999'
                                     onChangeText={(text) => handleTextChange(text, questionId)}
-                                    // ✅ only editable after eye tap (placeholder cleared)
                                     editable={answers[questionId] !== '......'}
                                     secureTextEntry={!showAnswer[questionId]}
                                 />
 
-                                {/* ✅ eye always visible after verify */}
                                 <TouchableOpacity
                                     style={styles.eyeIcon}
                                     onPress={() => toggleEye(questionId)}
@@ -311,7 +304,6 @@ const SecurityQuestionEdit = () => {
             </View>
         );
     };
-
 
 
     return (
@@ -434,7 +426,7 @@ const SecurityQuestionEdit = () => {
                                 </Text>
 
                                 <TouchableOpacity style={styles.button}
-                                    onPress={() => { setShowSuccessModal(false); setIsValidate(true); }}>
+                                    onPress={() => { setShowSuccessModal(false) }}>
                                     <Text style={styles.buttonText}>Done</Text>
                                 </TouchableOpacity>
 

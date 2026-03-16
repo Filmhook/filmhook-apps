@@ -1,4 +1,4 @@
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native'
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import React, { useContext, useEffect, useState } from 'react'
 import { FlatList } from 'react-native-gesture-handler'
@@ -12,7 +12,6 @@ import { ThemeContext } from '../../theme/ThemeProvider'
 
 
 const VerifyIdentity = () => {
-
     const [questions, setQuestions] = useState([]);
     const [answers, setAnswers] = useState({});
     const route = useRoute();
@@ -23,7 +22,7 @@ const VerifyIdentity = () => {
     const [correctQuestions, setCorrectQuestions] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [hasFetched, setHasFetched] = useState(false);
-    const { backgroundColor } = useContext(ThemeContext)
+    const { backgroundColor } = useContext(ThemeContext);
     const remainingAttempts = 3 - attempts;
     const navigation = useNavigation()
 
@@ -66,7 +65,13 @@ const VerifyIdentity = () => {
     const incrementAttempts = async () => {
         const newVal = attempts + 1;
         setAttempts(newVal);
-        await AsyncStorage.setItem('securityAttempts', String(newVal));
+        await AsyncStorage.setItem(
+            'securityAttempts',
+            JSON.stringify({
+                date: new Date().toDateString(),
+                count: newVal
+            })
+        );
     };
 
     const verifyQuestions = async () => {
@@ -137,16 +142,16 @@ const VerifyIdentity = () => {
                 ]
             );
         }
-    }, [isLoading, questions]);
+    }, [isLoading, questions, isLoading, email]);
 
 
-    const renderItem = ({ item }) => {
-        const questionId = item.question.id;
+    const renderItem = ({ item, index }) => {
+        const questionId = item?.question?.id;
         const isFailed = failedQuestions.includes(questionId);
         const isCorrect = correctQuestions.includes(questionId);
         return (
             <View style={styles.questionBox}>
-                <Text style={styles.questionText}>Question {item.question.id}</Text>
+                <Text style={styles.questionText}>Question {index + 1}</Text>
                 <Text style={styles.questionText1}>{item.question.questionText}</Text>
 
                 <View style={styles.rowBox}>
@@ -187,19 +192,20 @@ const VerifyIdentity = () => {
                     <Text style={styles.verifyText}>Verify Your Identity</Text>
                     <Text>Please answer your selected security questions to continue</Text>
 
-                    {isLoading &&
-                        // <ActivityIndicator size="large" color="#00a2e8" style={{ marginTop: 30 }} />
-                        questions.length === 0 ? (
-                        <Text style={styles.noDataText}>No security questions found for this account.</Text>
-                    ) : (
-                        <FlatList
-                            data={questions}
-                            keyExtractor={(item) => item.question.id.toString()}
-                            renderItem={renderItem}
-                            contentContainerStyle={styles.paddingBox}
-                            scrollEnabled={false}
-                        />
-                    )}
+                    {isLoading ?
+                        (
+                            <ActivityIndicator size="large" color="#00a2e8" />
+                        ) : questions.length === 0 ? (
+                            <Text style={styles.noDataText}>No security questions found for this account.</Text>
+                        ) : (
+                            <FlatList
+                                data={questions}
+                                keyExtractor={(item) => item?.question?.id?.toString()}
+                                renderItem={renderItem}
+                                contentContainerStyle={styles.paddingBox}
+                                scrollEnabled={false}
+                            />
+                        )}
 
                     <View style={styles.securityCard}>
                         <View style={styles.rowTwo}>

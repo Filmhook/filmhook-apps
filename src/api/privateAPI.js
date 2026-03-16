@@ -3,15 +3,13 @@ import axios from 'axios';
 import { getUserId } from '../utils/utils';
 
 const privateAPI = axios.create({
-  // baseURL: 'https://filmhookapps.com',
-  baseURL: 'http://192.168.0.21:8080',
+  baseURL: 'https://filmhookapps.com',
+  // baseURL: 'http://192.168.0.21:8080',
 });
 
-// REQUEST INTERCEPTOR
 privateAPI.interceptors.request.use(async config => {
   const jwt = await AsyncStorage.getItem('jwt');
 
-  // ✅ If no JWT → user is logged out → don't attach null token
   if (!jwt) {
     console.log('No JWT → skipping request');
     return config;
@@ -22,7 +20,6 @@ privateAPI.interceptors.request.use(async config => {
 });
 
 
-// USERID INTERCEPTOR - BETTER VERSION
 // USERID INTERCEPTOR - BETTER VERSION
 privateAPI.interceptors.request.use(
   async config => {

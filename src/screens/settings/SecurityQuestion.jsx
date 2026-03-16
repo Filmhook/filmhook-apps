@@ -134,7 +134,7 @@ const SecurityQuestion = () => {
 
 
     return (
-        <SafeAreaView style={[styles.safe, {backgroundColor}]}>
+        <SafeAreaView style={[styles.safe, { backgroundColor }]}>
             <KeyboardAvoidingView
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
                 style={styles.flexContainer}
@@ -210,7 +210,7 @@ const SecurityQuestion = () => {
                                     Your account recovery setup is now complete.
                                 </Text>
 
-                                <TouchableOpacity style={styles.button} onPress={() => { setShowModal(false); navigation.navigate('SecurityQuestionEdit') }}>
+                                <TouchableOpacity style={styles.button} onPress={() => { setShowModal(false); navigation.navigate('Settings') }}>
                                     <Text style={styles.buttonText}>Done</Text>
                                 </TouchableOpacity>
 
