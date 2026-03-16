@@ -2,7 +2,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import moment from 'moment';
-import { DeviceEventEmitter, Dimensions, Image, Linking, PermissionsAndroid, Platform } from 'react-native';
+import { DeviceEventEmitter, Dimensions, Image, PermissionsAndroid, Platform } from 'react-native';
 import GetLocation from 'react-native-get-location';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { MULTI_MEDIA_ASPECT_RATIO, SINGLE_MEDIA_ASPECT_RATIO } from '../constants/constants';
@@ -183,6 +183,15 @@ export const getUserId = async () => {
     return userId;
   } catch (error) {
     console.error('Failed to get userId:', error);
+    return null;
+  }
+};
+export const getUserName = async () => {
+  try {
+    const username = await AsyncStorage.getItem('username');
+    return username;
+  } catch (error) {
+    console.error('Failed to get username:', error);
     return null;
   }
 };

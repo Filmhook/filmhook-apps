@@ -6,7 +6,7 @@ import notifee, {
 import { NativeEventEmitter, NativeModules } from 'react-native';
 import InCallManager from 'react-native-incall-manager';
 
-let volumeListener = null; // ✅ Keep reference to clean up
+let volumeListener = null;
 
 export async function showIncomingCallNotification({
   callerName,
@@ -16,30 +16,39 @@ export async function showIncomingCallNotification({
   token,
   callType,
 }) {
+  // ✅ Skip if already showing
+  const displayed = await notifee.getDisplayedNotifications();
+  const alreadyShowing = displayed.some(n => n.id === 'incoming_call');
+  if (alreadyShowing) {
+    console.log('🔕 Notifee: incoming_call already displayed — skipping');
+    return;
+  }
+
   const channelId = await notifee.createChannel({
     id: 'incoming_call',
     name: 'Incoming Calls',
     importance: AndroidImportance.HIGH,
     vibration: true,
+    // ✅ SECRET = hide notification completely on lock screen
+    // Phone rings but nothing shows until unlocked — exactly like WhatsApp
+    visibility: AndroidVisibility.SECRET,
   });
 
-  // ✅ Start ringtone + vibration via InCallManager
+  // ✅ Start ringtone + audio session
   InCallManager.start({ media: 'audio' });
   InCallManager.startRingtone('_DEFAULT_');
 
-  // ✅ Listen for volume button press to silence
-  const emitter = new NativeEventEmitter(NativeModules.InCallManager);
-
-  // Clean up previous listener if any
+  // ✅ Clean up previous volume listener if any
   if (volumeListener) {
     volumeListener.remove();
     volumeListener = null;
   }
 
+  // ✅ Silence on volume button press
+  const emitter = new NativeEventEmitter(NativeModules.InCallManager);
   volumeListener = emitter.addListener('onEndCallAction', () => {
-    console.log('🔇 Volume button pressed — silencing notification ring');
+    console.log('🔇 Volume button pressed — silencing ringtone');
     InCallManager.stopRingtone();
-    InCallManager.stop();
     if (volumeListener) {
       volumeListener.remove();
       volumeListener = null;
@@ -53,11 +62,16 @@ export async function showIncomingCallNotification({
     android: {
       channelId,
       category: AndroidCategory.CALL,
-      visibility: AndroidVisibility.PUBLIC,
+      // ✅ SECRET here too for devices without channel support (Android < 8)
+      visibility: AndroidVisibility.SECRET,
       importance: AndroidImportance.HIGH,
       autoCancel: false,
       ongoing: true,
-      fullScreenAction: { id: 'default' },
+      pressAction: {
+        id: 'default',
+        launchActivity: 'default',
+      },
+      // ✅ Both Accept + Decline — safe now since notification is hidden on lock screen
       actions: [
         {
           title: '✅ Accept',
@@ -81,7 +95,6 @@ export async function showIncomingCallNotification({
 }
 
 export async function cancelCallNotification() {
-  // ✅ Also stop InCallManager and clean up listener
   InCallManager.stopRingtone();
   InCallManager.stop();
 

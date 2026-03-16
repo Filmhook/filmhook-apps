@@ -87,6 +87,13 @@ export function setupNotificationListeners() {
     async remoteMessage => {
       console.log('📥 Foreground notification:', remoteMessage);
 
+      // ✅ Skip call notifications — IncomingCallModal banner handles them
+      const type = remoteMessage.data?.type?.toLowerCase();
+      if (type === 'incoming_call' || type === 'cancelled' || type === 'missed_call') {
+        console.log('📵 Foreground call notification suppressed:', type);
+        return;
+      }
+
       await createNotificationChannel();
 
       await notifee.displayNotification({

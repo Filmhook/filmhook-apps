@@ -1,11 +1,15 @@
+// CallState.js
+
 export const CALL_STATUS = {
-  IDLE: 'IDLE',
-  OUTGOING: 'OUTGOING',
-  INCOMING: 'INCOMING',
-  RINGING: 'RINGING',
-  CONNECTED: 'CONNECTED',
-  ENDED: 'ENDED',
-  ACCEPTED: 'ACCEPTED',  // ✅ Must exist
-  isGroup: false,       // ✅ Add this
-  participants: [],     // ✅ List of participant IDs for group call
+    IDLE: 'IDLE',
+    OUTGOING: 'OUTGOING',
+    INCOMING: 'INCOMING',
+    RINGING: 'RINGING',
+    CONNECTED: 'CONNECTED',
+    ENDED: 'CALL_ENDED',
+    ACCEPTED: 'CALL_ACCEPTED',
+    REJECTED: 'CALL_REJECTED',
+    CANCELLED: 'CALL_CANCELLED',
+    MISSED: 'CALL_MISSED',
+    USER_BUSY: 'USER_BUSY',   // ✅ add
 };

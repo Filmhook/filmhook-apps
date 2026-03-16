@@ -15,8 +15,7 @@ export default function CallRouter() {
       callState.status === CALL_STATUS.OUTGOING ||
       callState.status === CALL_STATUS.CONNECTED
     ) {
-      const routeName =
-        callState.type === 'video' ? 'VideoCall' : 'AudioCall';
+      const routeName = 'AudioCall'; // Always use AudioCall - it handles both audio and video
 
       if (currentRoute !== routeName) {
         navigation.navigate(routeName);

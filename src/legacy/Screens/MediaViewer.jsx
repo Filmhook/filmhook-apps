@@ -11,12 +11,12 @@ const MediaViewer = ({ visible, onClose, media }) => {
 
   if (media.type === 'image') {
     return (
-      <Modal visible={visible} transparent={false} animationType="fade" onRequestClose={onClose}  
-      statusBarTranslucent={true}
+      <Modal visible={visible} transparent={false} animationType="fade" onRequestClose={onClose}
+        statusBarTranslucent={true}
         windowSoftInputMode="adjustNothing"
-        >
-        <TouchableOpacity 
-          style={styles.closeButton} 
+      >
+        <TouchableOpacity
+          style={styles.closeButton}
           onPress={onClose}
           activeOpacity={0.7}
         >
@@ -28,7 +28,13 @@ const MediaViewer = ({ visible, onClose, media }) => {
           onSwipeDown={onClose}
           backgroundColor="black"
           renderIndicator={() => null}
+          renderHeader={() => (
+            <TouchableOpacity style={styles.closeButton} onPress={onClose} activeOpacity={0.7}>
+              <Feather name="x" size={25} color="#00a2e8" />
+            </TouchableOpacity>
+          )}
         />
+
       </Modal>
     );
   }
@@ -43,7 +49,6 @@ const MediaViewer = ({ visible, onClose, media }) => {
           style={styles.renderVideo}
           resizeMode="contain"
           repeat
-          play
         />
       </TouchableOpacity>
     </Modal>

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 
 import RNFS from 'react-native-fs';
+import privateAPI from '../../api/privateAPI'; // 👈 ADD THIS for FormData
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ChatServices } from '../../hooks/services';
@@ -47,7 +48,9 @@ const AllUserList = () => {
       hideSub.remove();
     };
   }, []);
+
   const theme = useContext(ThemeContext);
+
   useEffect(() => {
     const fetchUsers = async () => {
       try {
@@ -117,6 +120,7 @@ const AllUserList = () => {
     });
   };
 
+  // 👈 FULLY FIXED: Location + Text + Media forwarding
   const sendMessageToSelectedUsers = async () => {
     if (selectedUsers.length === 0) {
       ToastAndroid.show(
@@ -132,11 +136,56 @@ const AllUserList = () => {
 
       for (const message of messagesToForward) {
         const actualMessage = message.originalMessage || message;
+        let captionSent = false;
         let mediaUriCache = {};
 
-        for (const user of selectedUsers) {
-          let captionSent = false;
+        console.log('🔍 Forwarding message:', {
+          messageType: actualMessage.messageType,
+          chatType: actualMessage.chatType,
+          latitude: actualMessage.latitude,
+          longitude: actualMessage.longitude,
+          locationAddress: actualMessage.locationAddress,
+          message: actualMessage.message,
+        });
 
+        for (const user of selectedUsers) {
+          // 👈 FIXED LOCATION HANDLING - FormData like native send
+          if (actualMessage.messageType === 'location' || actualMessage.chatType === 'LOCATION') {
+            if (!actualMessage.latitude || !actualMessage.longitude) {
+              console.warn('⚠️ Missing lat/lng, sending as text');
+              allPromises.push(
+                ChatServices.saveMessage({
+                  chatReceiverId: user.userId,
+                  message: actualMessage.locationAddress || actualMessage.message || '📍 Location',
+                })
+              );
+              continue;
+            }
+
+            const formData = new FormData();
+            formData.append('chatReceiverId', user.userId);
+            formData.append('chatType', 'LOCATION');
+            formData.append('latitude', actualMessage.latitude.toString());
+            formData.append('longitude', actualMessage.longitude.toString());
+            formData.append('locationAddress', actualMessage.locationAddress || actualMessage.message || 'Location');
+
+            if (!captionSent && forwardCaption.trim()) {
+              formData.append('message', forwardCaption.trim());
+            }
+
+            allPromises.push(
+              privateAPI.post('/chat/saveMessage', formData, {
+                headers: {
+                  'Content-Type': 'multipart/form-data',
+                },
+              })
+            );
+
+            captionSent = true;
+            continue;
+          }
+
+          // 👈 TEXT HANDLING
           if (
             actualMessage.message &&
             actualMessage.message.trim() &&
@@ -151,6 +200,8 @@ const AllUserList = () => {
             );
             captionSent = true;
           }
+
+          // 👈 MEDIA HANDLING (unchanged)
           if (actualMessage.chatFiles?.length > 0) {
             for (const file of actualMessage.chatFiles) {
               if (file.filePath) {
@@ -223,12 +274,18 @@ const AllUserList = () => {
   const isUserSelected = userId => {
     return selectedUsers.find(u => u.userId === userId) !== undefined;
   };
+
+  // 👈 UPDATED: Location preview
   const getForwardPreview = () => {
     if (messagesToForward.length === 0) return '';
 
     if (messagesToForward.length === 1) {
       const message = messagesToForward[0];
       const actualMessage = message.originalMessage || message;
+
+      if (actualMessage.messageType === 'location' || actualMessage.chatType === 'LOCATION') {
+        return '📍 Location';
+      }
 
       if (actualMessage.message && actualMessage.message.trim()) {
         return actualMessage.message.length > 50
@@ -242,6 +299,7 @@ const AllUserList = () => {
     return `${messagesToForward.length} messages`;
   };
 
+  // 👈 REST OF YOUR UI (unchanged)
   return (
     <KeyboardAvoidingView
       style={[styles.keyboardAvoidingView, { backgroundColor: theme.backgroundColor }]}

@@ -1549,6 +1549,7 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
         visible={showCameraModal}
         onClose={() => setShowCameraModal(false)}
         onMediaSelected={handleMediaSelected}
+        headerTitle="Add Story"
       />
       <Modal
         visible={modalVisible}
@@ -1702,37 +1703,69 @@ export default function Postfeedcontainor() {
   }, [setUserPost]);
 
   const fetchStories = useCallback(async () => {
+    setLoading(true);        // optional loading state
+    setError(null);          // optional error state reset
+
     try {
       const userId = await getUserId();
+
+      if (!userId) {
+        throw new Error("User ID not found");
+      }
+
       const response = await StoryServices.getUserStories(userId);
 
+      // Validate response
+      if (!Array.isArray(response)) {
+        throw new Error("Invalid stories response format");
+      }
+
       const transformedStories = response.map(user => ({
-        userId: user.userId.toString(),
-        username: user.userName,
-        profileImage: user.profileUrl,
-        stories: user.fileOutputWebModel.map(file => ({
-          id: file.storyId || file.fileId,
-          storyId: file.storyId,
-          mediaFileId: file.id,
-          fileId: file.fileId,
-          url: file.filePath,
-          type: file.type,
-          timestamp: file.elapsedTime,
-          text: file.description || null,
-          isSeen: file.isSeen || false, // FIXED: Use backend isSeen field
-          viewCount: file.viewCount || 0,
-          likedCount: file.likedCount || 0,
-          isStoryLiked: file.isStoryLiked || false,
-          viewedBy: file.viewedBy || [],
-        }))
+        userId: String(user?.userId ?? ""),
+        username: user?.userName ?? "",
+        profileImage: user?.profileUrl ?? "",
+        stories: Array.isArray(user?.fileOutputWebModel)
+          ? user.fileOutputWebModel.map(file => ({
+            id: file?.storyId || file?.fileId || "",
+            storyId: file?.storyId ?? null,
+            mediaFileId: file?.id ?? null,
+            fileId: file?.fileId ?? null,
+            url: file?.filePath ?? "",
+            type: file?.type ?? "image",
+            timestamp: file?.elapsedTime ?? null,
+            text: file?.description ?? null,
+            isSeen: Boolean(file?.isSeen),
+            viewCount: file?.viewCount ?? 0,
+            likedCount: file?.likedCount ?? 0,
+            isStoryLiked: Boolean(file?.isStoryLiked),
+            viewedBy: Array.isArray(file?.viewedBy) ? file.viewedBy : [],
+          }))
+          : [],
       }));
 
       setStories(transformedStories);
+
     } catch (err) {
-      console.error('Error fetching stories:', err);
+      console.error("❌ Error fetching stories:", err);
+
+      // Axios specific handling (if you're using axios inside StoryServices)
+      if (err.response) {
+        console.error("Server Error:", err.response.data);
+        setError(err.response.data?.message || "Server error occurred");
+      } else if (err.request) {
+        console.error("Network Error:", err.request);
+        setError("Network error. Please check your internet connection.");
+      } else {
+        setError(err.message || "Something went wrong");
+      }
+
+      // Optional fallback
+      setStories([]);
+
+    } finally {
+      setLoading(false);
     }
   }, []);
-
   const fetchPosts = useCallback(async (page = 1, append = false) => {
     const userId = await getUserId();
     try {

@@ -72,6 +72,32 @@ import Subcategory from '../screens/auditions/Subcategory';
 import ViewCart from '../screens/auditions/ViewCart';
 import ChatScreen from '../screens/chat/ChatScreen.jsx';
 import ChatuserRoot from '../screens/chat/ChatUserRoot.jsx';
+import AllUserList from './../screens/chat/AllUserList';
+import History from './../screens/chat/History.jsx';
+
+import BlockedProfiles from './../legacy/Screens/BlockedProfiles';
+import Tabbar from './../navigation/tabbar.jsx';
+
+import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
+import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
+import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
+import SignUpCountry from './../../src/screens/auth/G_S_Country.jsx';
+import LoadingScreen from './../../src/screens/auth/LoadinScreen.jsx';
+import Logout from './../../src/screens/auth/Logout.jsx';
+import Otp from './../../src/screens/auth/otp.jsx';
+import Otp_GS from './../../src/screens/auth/otp_gs.jsx';
+import ProfilePicture from './../../src/screens/auth/ProfilePicture.jsx';
+import ProfilePictureIndustryUser from './../../src/screens/auth/ProfilePictureIU.jsx';
+import SignUpThree from './../../src/screens/auth/RegisterProfilePic.jsx';
+import ReportMailSignIn from './../../src/screens/auth/ReportMailSignIn.jsx';
+import SignOut_Login from './../../src/screens/auth/signout_login.jsx';
+import SignUp_Login from './../../src/screens/auth/signup_login.jsx';
+import SignUpRoot from './../../src/screens/auth/signUpRoot.jsx';
+import Subscription from './../../src/screens/auth/Subscription.jsx';
+import Terms_Conditions_Industry from './../../src/screens/auth/Term_Condition_Industry.jsx';
+import Terms_Conditions from './../../src/screens/auth/TermsAndConditions.jsx';
+
+import LocationInfoForm from '../screens/allSearch/shootingLocation//shootinglocationoutdoorpost';
 import ActionButton from '../screens/home/Actionbutton.jsx';
 import CreateLinkPost from '../screens/home/CreatelinkPost';
 import GoLive from '../screens/home/GoLive';
@@ -144,35 +170,13 @@ import TermsAndLegalPolicies from '../screens/settings/TermsAndLegalPolicies';
 import Termsofservice from '../screens/settings/Termsofservice';
 import TermsofUse from '../screens/settings/TermsofUse';
 import MyCompanies from "./../../src/screens/auditions/MyCompanies";
-import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
-import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
-import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
-import SignUpCountry from './../../src/screens/auth/G_S_Country.jsx';
-import LoadingScreen from './../../src/screens/auth/LoadinScreen.jsx';
-import Logout from './../../src/screens/auth/Logout.jsx';
-import Otp from './../../src/screens/auth/otp.jsx';
-import Otp_GS from './../../src/screens/auth/otp_gs.jsx';
-import ProfilePicture from './../../src/screens/auth/ProfilePicture.jsx';
-import ProfilePictureIndustryUser from './../../src/screens/auth/ProfilePictureIU.jsx';
-import SignUpThree from './../../src/screens/auth/RegisterProfilePic.jsx';
-import ReportMailSignIn from './../../src/screens/auth/ReportMailSignIn.jsx';
-import SignOut_Login from './../../src/screens/auth/signout_login.jsx';
-import SignUp_Login from './../../src/screens/auth/signup_login.jsx';
-import SignUpRoot from './../../src/screens/auth/signUpRoot.jsx';
-import Subscription from './../../src/screens/auth/Subscription.jsx';
-import Terms_Conditions_Industry from './../../src/screens/auth/Term_Condition_Industry.jsx';
-import Terms_Conditions from './../../src/screens/auth/TermsAndConditions.jsx';
 import GroupAudioCall from "./../agora/GroupCall.jsx";
-import BlockedProfiles from './../legacy/Screens/BlockedProfiles.jsx';
 import RetryPaymentScreen from './../legacy/Screens/RetryPaymentScreen.jsx';
-import Tabbar from './../navigation/tabbar.jsx';
-import AllUserList from './../screens/chat/AllUserList';
 import PostDetails from './../screens/home/PostDetails';
 import NotificationScreen from './../screens/notifications/NotificationScreen.jsx';
 import PaymentStatus from './../screens/promote/PaymentStatus.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
 import AppearanceMode from './../theme/AppearanceMode.jsx';
-import LocationInfoForm from '../screens/allSearch/shootingLocation//shootinglocationoutdoorpost';
 const Stack = createNativeStackNavigator();
 
 export default function Appnavigator() {
@@ -367,6 +371,7 @@ export default function Appnavigator() {
         <Stack.Screen name="AuditionPostCard" component={AuditionPostCard} />
         <Stack.Screen name="AuditionPayment" component={AuditionPayment} />
         <Stack.Screen name="BillSummary" component={BillSummary} />
+        <Stack.Screen name="History" component={History} />
         <Stack.Screen name='ClientOrdersScreen' component={ClientOrdersScreen} />
         <Stack.Screen name="PaymentStatus" component={PaymentStatus} />
         <Stack.Screen name="GroupAudioCall" component={GroupAudioCall} />

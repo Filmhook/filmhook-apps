@@ -14,7 +14,7 @@ class SocketService {
 
     this.stompClient = new Client({
       webSocketFactory: () =>
-        new SockJS('https://www.filmhookapps.com/ws'),
+        new SockJS('http://192.168.0.21:8080/ws'),
       connectHeaders: {
         sessionToken: sessionToken,
         userId: userId,

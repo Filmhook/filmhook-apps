@@ -1,7 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
+import InCallManager from 'react-native-incall-manager';
+import Sound from 'react-native-nitro-sound';
 import { CALL_STATUS } from '../call/CallState';
+import { cancelCallNotification } from '../utils/callNotification';
 
 const CallContext = createContext(null);
 
@@ -17,20 +20,153 @@ const initialCallState = {
   localName: null,
   localAvatar: null,
   isCaller: false,
+  isGroupCall: false,
+  groupCallId: null,
+  groupName: null,
+  memberIds: [],
+  autoStartVideo: false,
 };
+
+// ── Resolve the bundled asset path ──────────────────────────────────────────
+// Place zego_outgoing.mp3 in android/app/src/main/res/raw/zego_outgoing.mp3
+// and reference it like this:
+const RINGBACK_PATH = 'zego_outgoing'; // filename without extension from res/raw
 
 export const CallProvider = ({ children }) => {
   const [callState, setCallState] = useState(initialCallState);
+  const [waitingCall, setWaitingCallState] = useState(null);
+  const [isBusy, setIsBusy] = useState(false);
 
-  // ✅ Call waiting state
-  const [waitingCall, setWaitingCall] = useState(null);
-  const clearWaitingCall = () => setWaitingCall(null);
+  const isSwitchingCallRef = useRef(false);
+  const waitingCallRef = useRef(null);
+  const isRingbackPlaying = useRef(false); // guard against double-play
 
-  // ✅ Update resetCall to also clear waitingCall
-  const resetCall = () => {
+  // ── Stop ringback ──────────────────────────────────────────────────────────
+  const stopRingback = useCallback(async () => {
+    if (!isRingbackPlaying.current) return;
+    try {
+      Sound.removePlaybackEndListener();
+      await Sound.stopPlayer();
+      isRingbackPlaying.current = false;
+      console.log('🛑 [CallContext] Ringback stopped');
+    } catch (e) {
+      console.log('⚠️ [CallContext] stopRingback error (safe to ignore):', e?.message);
+    }
+  }, []);
+
+  // ── Start ringback with looping ────────────────────────────────────────────
+  const startRingback = useCallback(async () => {
+    if (isRingbackPlaying.current) return; // already playing
+    try {
+      isRingbackPlaying.current = true;
+
+      const playOnce = async () => {
+        await Sound.startPlayer(RINGBACK_PATH);
+        await Sound.setVolume(1.0);
+      };
+
+      // Loop: restart on each completion
+      Sound.addPlaybackEndListener(async () => {
+        if (!isRingbackPlaying.current) return;
+        try {
+          await playOnce();
+        } catch (e) {
+          console.log('⚠️ Ringback loop error:', e?.message);
+        }
+      });
+
+      await playOnce();
+      console.log('🔔 [CallContext] Ringback started');
+    } catch (e) {
+      isRingbackPlaying.current = false;
+      console.log('❌ [CallContext] Failed to start ringback:', e?.message);
+    }
+  }, []);
+
+  // ── React to call status changes ───────────────────────────────────────────
+  useEffect(() => {
+    const handleStatusChange = async () => {
+      const { status, isCaller } = callState;
+      console.log('📞 [CallContext] status changed:', status, '| isCaller:', isCaller);
+
+      if (status === CALL_STATUS.OUTGOING && isCaller) {
+        console.log('🔔 [CallContext] Starting ringback...');
+        InCallManager.start({ media: 'audio' });
+        await startRingback();
+      }
+
+      if (status === CALL_STATUS.INCOMING) {
+        console.log('📞 [CallContext] INCOMING — ringtone managed by callNotification.js');
+      }
+
+      if (status === CALL_STATUS.CONNECTED) {
+        console.log('✅ [CallContext] CONNECTED — stopping all ringing');
+        await stopRingback();
+        InCallManager.stopRingtone();
+        InCallManager.stop();
+        setTimeout(() => {
+          InCallManager.start({ media: 'audio' });
+          InCallManager.setKeepScreenOn(true);
+        }, 300);
+      }
+
+      if (status === CALL_STATUS.REJECTED) {
+        console.log('📵 [CallContext] REJECTED — stopping all audio');
+        await stopRingback();
+        InCallManager.stopRingback();
+        InCallManager.stop();
+      }
+
+      if (status === CALL_STATUS.CANCELLED) {
+        console.log('📵 [CallContext] CANCELLED');
+        await stopRingback();
+        await cancelCallNotification();
+      }
+
+      if (status === CALL_STATUS.USER_BUSY) {
+        console.log('📵 [CallContext] USER_BUSY');
+        setIsBusy(true);
+        await stopRingback();
+        InCallManager.stopRingback();
+        InCallManager.stop();
+      }
+
+      if (status === CALL_STATUS.MISSED) {
+        console.log('📵 [CallContext] MISSED');
+        await stopRingback();
+        await cancelCallNotification();
+      }
+
+      if (status === CALL_STATUS.IDLE) {
+        console.log('💤 [CallContext] IDLE — full cleanup');
+        setIsBusy(false);
+        await stopRingback();
+        InCallManager.stopRingtone();
+        InCallManager.setKeepScreenOn(false);
+        InCallManager.stop();
+      }
+    };
+
+    handleStatusChange();
+  }, [callState.status]);
+
+  useEffect(() => {
+    waitingCallRef.current = waitingCall;
+  }, [waitingCall]);
+
+  const setWaitingCall = useCallback((callOrUpdater) => {
+    if (typeof callOrUpdater === 'function') {
+      setWaitingCallState(prev => callOrUpdater(prev));
+    } else {
+      setWaitingCallState(callOrUpdater);
+    }
+  }, []);
+
+  const clearWaitingCall = useCallback(() => setWaitingCallState(null), []);
+
+  const resetCall = useCallback(() => {
     setCallState(initialCallState);
-    setWaitingCall(null); // ✅ clear waiting call too
-  };
+  }, []);
 
   const checkPendingAcceptedCall = async () => {
     try {
@@ -41,19 +177,15 @@ export const CallProvider = ({ children }) => {
       const parsed = JSON.parse(raw);
 
       console.log('📲 pending_call_accept:', JSON.stringify(parsed));
-      console.log('🔑 Token:', parsed.token);
-      console.log('📡 Channel:', parsed.channelName);
 
       if (!parsed.token || !parsed.channelName) {
         console.warn('⚠️ Missing token or channelName');
         return false;
       }
 
-      const resolvedType = parsed.callType === 'video' ? 'video' : 'audio';
-
       setCallState({
         status: CALL_STATUS.ACCEPTED,
-        type: resolvedType,
+        type: parsed.callType === 'video' ? 'video' : 'audio',
         channel: parsed.channelName,
         token: parsed.token,
         localUid: parsed.localUid,
@@ -63,6 +195,8 @@ export const CallProvider = ({ children }) => {
         localName: null,
         localAvatar: null,
         isCaller: false,
+        isGroupCall: parsed.isGroup === true,
+        groupCallId: null,
       });
 
       return true;
@@ -84,13 +218,9 @@ export const CallProvider = ({ children }) => {
 
   useEffect(() => {
     pollForPendingCall();
-
     const subscription = AppState.addEventListener('change', state => {
-      if (state === 'active') {
-        pollForPendingCall();
-      }
+      if (state === 'active') pollForPendingCall();
     });
-
     return () => subscription.remove();
   }, []);
 
@@ -102,9 +232,12 @@ export const CallProvider = ({ children }) => {
         resetCall,
         checkPendingAcceptedCall,
         pollForPendingCall,
-        waitingCall,        // ✅ expose waitingCall
-        setWaitingCall,     // ✅ expose setter
-        clearWaitingCall,   // ✅ expose clear helper
+        waitingCall,
+        waitingCallRef,
+        setWaitingCall,
+        clearWaitingCall,
+        isSwitchingCallRef,
+        isBusy,
       }}
     >
       {children}

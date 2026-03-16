@@ -1,10 +1,11 @@
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import privateAPI from '../api/privateAPI';
-import { Images } from '../constants/assetsImports';
 import { CALL_STATUS } from '../call/CallState';
+import { Images } from '../constants/assetsImports';
 import { useCall } from '../context/CallContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function CallWaitingBanner() {
   const {
@@ -13,136 +14,142 @@ export default function CallWaitingBanner() {
     resetCall,
     waitingCall,
     clearWaitingCall,
+    isSwitchingCallRef,
   } = useCall();
 
-  // ✅ Don't render if no waiting call
+  const autoDeclineTimer = useRef(null);
+  const waitingCallRef = useRef(waitingCall);
+  useEffect(() => {
+    waitingCallRef.current = waitingCall;
+  }, [waitingCall]);
+
+  useEffect(() => {
+    if (!waitingCall) return;
+    autoDeclineTimer.current = setTimeout(async () => {
+      console.log('⏱️ Waiting call auto-declined after 30s');
+      try {
+        const username = await AsyncStorage.getItem('username') || '';
+        await privateAPI.post('/api/call/end', {
+          userId: callState.localUid,
+          channelName: waitingCall.channel,
+          status: 'missed',
+          username,  // ✅ added
+        });
+      } catch (e) {
+        console.log('auto-decline API error', e);
+      }
+      clearWaitingCall();
+    }, 30000);
+
+
+    return () => clearTimeout(autoDeclineTimer.current);
+  }, [waitingCall]);
+
   if (!waitingCall) return null;
 
-  const avatarSource =
-    waitingCall.callerAvatar
-      ? { uri: waitingCall.callerAvatar }
-      : Images.profile3d;
+  const avatarSource = waitingCall.remoteAvatar
+    ? { uri: waitingCall.remoteAvatar }
+    : Images.profile3d;
 
-  /* ==============================
-     CASE 1: Hold current, accept C
-  ============================== */
-  const holdAndAccept = () => {
-    setCallState({
-      status: CALL_STATUS.ACCEPTED,
-      type: waitingCall.callType || 'audio',
-      channel: waitingCall.channelName,
-      token: waitingCall.token,
-      localUid: callState.localUid,
-      remoteUid: waitingCall.callerId,
-      remoteName: waitingCall.callerName,
-      remoteAvatar: waitingCall.callerAvatar,
-      localName: callState.localName,
-      localAvatar: callState.localAvatar,
-      isCaller: false,
-    });
+  const handleAccept = async () => {
+    clearTimeout(autoDeclineTimer.current);
+    const pendingCall = { ...waitingCallRef.current };
+
+    console.log('🟡 handleAccept triggered');
+    console.log('📦 pendingCall:', JSON.stringify(pendingCall));
+
+    let token = pendingCall.token;
+
+    console.log('🔑 Token fetching from API...');
+    try {
+      const res = await privateAPI.post('/agora/rtc-token', {
+        userId: callState.localUid,
+        channelName: pendingCall.channel,
+        expirationTimeInSeconds: 3600,
+      });
+      token = res?.data?.data;
+      console.log('✅ Token fetched:', token);
+    } catch (e) {
+      console.log('❌ Token fetch failed:', e?.response?.data || e.message);
+      return;
+    }
+
+    if (!token) {
+      console.warn('❌ Token still null after API call — aborting');
+      return;
+    }
+
+    if (isSwitchingCallRef) isSwitchingCallRef.current = true;
+
+    try {
+      const username = await AsyncStorage.getItem('username') || '';
+      await privateAPI.post('/api/call/end', {
+        userId: callState.localUid,
+        channelName: callState.channel,
+        status: 'ended',
+        username,  // ✅ added
+      });
+    } catch (e) {
+      console.log('End old call error:', e);
+    }
+
+    clearWaitingCall();
+    resetCall();
+
+    setTimeout(() => {
+      setCallState({
+        status: CALL_STATUS.ACCEPTED,
+        type: pendingCall.type || 'audio',
+        channel: pendingCall.channel,
+        token: token,
+        localUid: callState.localUid,
+        remoteUid: pendingCall.fromUserId,
+        remoteName: pendingCall.remoteName,
+        remoteAvatar: pendingCall.remoteAvatar,
+        isCaller: false,
+        isGroupCall: false,
+      });
+      if (isSwitchingCallRef) isSwitchingCallRef.current = false;
+    }, 400);
+  };
+
+  const handleDecline = async () => {
+    clearTimeout(autoDeclineTimer.current);
+    try {
+      const username = await AsyncStorage.getItem('username') || '';
+      await privateAPI.post('/api/call/end', {
+        userId: callState.localUid,
+        channelName: waitingCall.channel,
+        status: 'rejected',
+        username,  // ✅ added
+      });
+    } catch (e) {
+      console.log('Decline error:', e);
+    }
     clearWaitingCall();
   };
 
-  /* ==============================
-     CASE 2: End current, accept C
-  ============================== */
-  const endAndAccept = () => {
-    // ✅ End current call on backend
-    privateAPI.post('/api/call/end', {
-      userId: callState.localUid,
-      channelName: callState.channel,
-      status: 'ended',
-    }).catch(e => console.log('End call error:', e));
-
-    // ✅ Switch to new caller
-    setCallState({
-      status: CALL_STATUS.ACCEPTED,
-      type: waitingCall.callType || 'audio',
-      channel: waitingCall.channelName,
-      token: waitingCall.token,
-      localUid: callState.localUid,
-      remoteUid: waitingCall.callerId,
-      remoteName: waitingCall.callerName,
-      remoteAvatar: waitingCall.callerAvatar,
-      localName: callState.localName,
-      localAvatar: callState.localAvatar,
-      isCaller: false,
-    });
-    clearWaitingCall();
-  };
-
-  /* ==============================
-     CASE 3: Merge — C joins A+B channel
-  ============================== */
-  const mergeToGroup = () => {
-    // ✅ Tell backend to send C an FCM with A's existing channelName
-    privateAPI.post('/api/call/invite', {
-      callerId: callState.localUid,
-      receiverId: waitingCall.callerId,
-      channelName: callState.channel,   // ✅ A's existing channel
-      callType: callState.type,
-    }).catch(e => console.log('Merge invite error:', e));
-
-    // ✅ A stays in current call — no navigation needed
-    clearWaitingCall();
-  };
-
-  /* ==============================
-     Decline — reject C
-  ============================== */
-  const declineWaiting = () => {
-    privateAPI.post('/api/call/end', {
-      userId: callState.localUid,
-      channelName: waitingCall.channelName,
-      status: 'rejected',
-    }).catch(e => console.log('Decline error:', e));
-    clearWaitingCall();
-  };
 
   return (
     <View style={styles.banner}>
-
-      {/* Caller info */}
       <View style={styles.callerInfo}>
         <Image source={avatarSource} style={styles.avatar} />
         <View>
-          <Text style={styles.callerName}>{waitingCall.callerName}</Text>
+          <Text style={styles.callerName}>{waitingCall.remoteName}</Text>
           <Text style={styles.callerSubtext}>Incoming call while in call</Text>
         </View>
       </View>
 
-      {/* Action buttons */}
       <View style={styles.actions}>
-
-        {/* Decline */}
-        <TouchableOpacity style={styles.declineBtn} onPress={declineWaiting}>
-          <Ionicons
-            name="call"
-            size={18}
-            color="#fff"
-            style={{ transform: [{ rotate: '135deg' }] }}
-          />
+        <TouchableOpacity style={styles.declineBtn} onPress={handleDecline}>
+          <Ionicons name="call" size={18} color="#fff" style={{ transform: [{ rotate: '135deg' }] }} />
           <Text style={styles.btnLabel}>Decline</Text>
         </TouchableOpacity>
 
-        {/* Case 1: Hold & Accept */}
-        <TouchableOpacity style={styles.holdBtn} onPress={holdAndAccept}>
-          <Ionicons name="pause" size={18} color="#fff" />
-          <Text style={styles.btnLabel}>Hold</Text>
-        </TouchableOpacity>
-
-        {/* Case 2: End & Accept */}
-        <TouchableOpacity style={styles.endBtn} onPress={endAndAccept}>
+        <TouchableOpacity style={styles.acceptBtn} onPress={handleAccept}>
           <Ionicons name="call" size={18} color="#fff" />
-          <Text style={styles.btnLabel}>End & Accept</Text>
+          <Text style={styles.btnLabel}>Accept</Text>
         </TouchableOpacity>
-
-        {/* Case 3: Merge */}
-        <TouchableOpacity style={styles.mergeBtn} onPress={mergeToGroup}>
-          <Ionicons name="people" size={18} color="#fff" />
-          <Text style={styles.btnLabel}>Merge</Text>
-        </TouchableOpacity>
-
       </View>
     </View>
   );
@@ -185,44 +192,30 @@ const styles = StyleSheet.create({
   },
   actions: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
     alignItems: 'center',
   },
   declineBtn: {
     backgroundColor: '#ef4444',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 20,
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    borderRadius: 24,
     alignItems: 'center',
-    gap: 4,
+    flexDirection: 'row',
+    gap: 6,
   },
-  holdBtn: {
-    backgroundColor: '#f97316',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 20,
+  acceptBtn: {
+    backgroundColor: '#22c55e',
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    borderRadius: 24,
     alignItems: 'center',
-    gap: 4,
-  },
-  endBtn: {
-    backgroundColor: '#7c3aed',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 20,
-    alignItems: 'center',
-    gap: 4,
-  },
-  mergeBtn: {
-    backgroundColor: '#16a34a',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 20,
-    alignItems: 'center',
-    gap: 4,
+    flexDirection: 'row',
+    gap: 6,
   },
   btnLabel: {
     color: '#fff',
-    fontSize: 10,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: '700',
   },
 });

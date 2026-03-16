@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import { memo, useContext, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -28,10 +28,10 @@ import {
 
 import Feather from '@react-native-vector-icons/feather';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import Sound from 'react-native-nitro-sound';
 import { TextInput } from 'react-native-paper';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import Share from 'react-native-share';
-import Sound from "react-native-sound";
 import Toast from 'react-native-toast-message';
 import MediaViewer from '../../../src/legacy/Screens/MediaViewer';
 import privateAPI from '../../api/privateAPI';
@@ -50,40 +50,39 @@ import PostActions from './../home/PostActions';
 const { width, } = Dimensions.get('window');
 
 LogBox.ignoreLogs(["Failed to get size for image"]);
-Sound.setCategory('Playback');
 
+
+// ✅ NEW — nitro-sound version
 const useLikeSound = () => {
-  const likeSoundRef = useRef(null);
-  useEffect(() => {
-    likeSoundRef.current = new Sound(
-      'like_sound.wav',   // just filename, no path, no subdirectory
-      Sound.MAIN_BUNDLE,
-      (error) => {
-        if (error) {
-          console.log('Failed to load the like sound', error);
-          return;
-        }
-        console.log('Sound loaded successfully');
-      }
-    );
-    return () => {
-      likeSoundRef.current?.release();
-    };
+  const isPlayingRef = useRef(false);
+
+  const playLikeSound = useCallback(async () => {
+    if (isPlayingRef.current) {
+      // Stop current playback and restart
+      try {
+        await Sound.stopPlayer();
+      } catch (_) { }
+    }
+    try {
+      isPlayingRef.current = true;
+      // Put like_sound.mp3 in android/app/src/main/res/raw/like_sound.mp3
+      await Sound.startPlayer('like_sound');
+      await Sound.setVolume(1.0);
+      Sound.addPlaybackEndListener(() => {
+        isPlayingRef.current = false;
+        Sound.removePlaybackEndListener();
+      });
+    } catch (e) {
+      isPlayingRef.current = false;
+      console.log('Failed to play like sound:', e?.message);
+    }
   }, []);
 
-  const playLikeSound = () => {
-    if (!likeSoundRef.current) return;
-    likeSoundRef.current.stop(() => {
-      likeSoundRef.current.play();
-    });
-  };
   return playLikeSound;
 };
 
-
-const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, isVisible = false }) => {
+const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist,  isVisible = false}) => {
   const { isUploading } = item;
-  const playLikeSound = useLikeSound();
 
   const navigation = useNavigation();
   const [likeCount, setLikeCount] = useState(item.likeCount);
@@ -167,7 +166,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     fetchInitialData();
   }, [item.id, item.postFiles, item.postId, item.userId]);
 
-
+  const playLikeSound = useLikeSound();
   const handleLikePress = async (id, likeIds, reactionType = 'like') => {
     try {
       const response = await ReactServices.addLike("Post", postId, likeIds, loginUserId, reactionType);
