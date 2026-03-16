@@ -24,8 +24,11 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 import ChatSocketService from '../../utils/ChatSocketService';
 import { getUserId } from '../../utils/utils';
 
-const MessageTick = ({ status }) => {
-  if (!status) return null;
+
+const MessageTick = ({ status, isSender }) => {
+  if (!isSender) return null;
+
+
   if (status === 'READ')
     return <Ionicons name="checkmark-done" size={16} color="#00a2e8" style={{ marginTop: 3 }} />;
   if (status === 'DELIVERED')
@@ -33,6 +36,7 @@ const MessageTick = ({ status }) => {
   return <Ionicons name="checkmark" size={16} color="#888" style={{ marginTop: 3 }} />;
 };
 
+// ─── Chatprofiles ─────────────────────────────────────────────────────────────
 export default function Chatprofiles() {
   const [items, setItems] = useState([]);
   const [filteredItems, setFilteredItems] = useState([]);
@@ -51,7 +55,16 @@ export default function Chatprofiles() {
   const [refreshing, setRefreshing] = useState(false);
 
   const typingTimeoutsRef = useRef({});
+  // ✅ FIX 4: Track readiness separately to avoid useFocusEffect race condition
+  const isReadyRef = useRef(false);
+  const userIdRef = useRef(null);
 
+  // ✅ Keep it in sync whenever userId changes
+  useEffect(() => {
+    if (userId) userIdRef.current = userId;
+  }, [userId]);
+
+  // ─── Init: load userId, token, profilePic ────────────────────────────────
   useEffect(() => {
     const init = async () => {
       try {
@@ -72,6 +85,16 @@ export default function Chatprofiles() {
     return () => eventEmitter.removeListener('updateProfilePic', listener);
   }, []);
 
+
+  // ✅ FIX 4: Set isReadyRef once userId + sessionToken are both available
+  useEffect(() => {
+    if (userId && sessionToken) {
+      isReadyRef.current = true;
+    }
+  }, [userId, sessionToken]);
+
+
+  // ─── Fetch user details once userId is available ──────────────────────────
   useEffect(() => {
     if (!userId || isNaN(Number(userId))) return;
 
@@ -89,34 +112,47 @@ export default function Chatprofiles() {
     fetchUserDetails();
   }, [userId]);
 
-  const loadChatList = async () => {
+
+  // ─── Shared fetch + filter helper (FIX 6: DRY) ───────────────────────────
+  const applyAndSetChatList = useCallback((chatList) => {
+    const normalized = chatList.map(item => ({
+      ...item,
+      MessageStatus: item.MessageStatus ?? item.messageStatus ?? null,
+      latestMsgSenderId: item.latestMsgSenderId ??
+        (item.receiverUnreadCount > 0 ? item.userId : userId),
+    }));
+
+    setItems(normalized);
+    if (isSearchingRef.current && search.trim()) {
+      const lower = search.toLowerCase();
+      setFilteredItems(
+        normalized.filter(item =>
+          item.userName?.toLowerCase().includes(lower) ||
+          item.userType?.toLowerCase().includes(lower),
+        ),
+      );
+    } else {
+      setFilteredItems(normalized);
+    }
+  }, [search, userId]);
+  // ─── Load chat list from API ──────────────────────────────────────────────
+  const loadChatList = useCallback(async () => {
     try {
       const response = await privateAPI.get('/chat/getAllUser');
-      const chatList = response.data || [];
-      setItems(chatList);
-
-      if (isSearchingRef.current && search.trim()) {
-        const lowerText = search.toLowerCase();
-        const filtered = chatList.filter(item =>
-          item.userName?.toLowerCase().includes(lowerText) ||
-          item.userType?.toLowerCase().includes(lowerText)
-        );
-        setFilteredItems(filtered);
-      } else {
-        setFilteredItems(chatList);
-      }
-
-      setLoading(false);
+      applyAndSetChatList(response.data || []);
     } catch (error) {
       console.log('Error fetching chat list', error);
+    } finally {
       setLoading(false);
     }
-  };
+  }, [applyAndSetChatList]);
 
   useEffect(() => {
     loadChatList();
   }, []);
 
+
+  // ─── Search helpers ───────────────────────────────────────────────────────
   const clearSearch = useCallback(() => {
     setSearch('');
     setShowClearButton(false);
@@ -126,8 +162,8 @@ export default function Chatprofiles() {
 
   const handleLocalSearch = useCallback((text) => {
     setSearch(text);
-
     const trimmed = text.trim();
+
     if (!trimmed) {
       setShowClearButton(false);
       isSearchingRef.current = false;
@@ -139,121 +175,161 @@ export default function Chatprofiles() {
     isSearchingRef.current = true;
 
     const lowerText = trimmed.toLowerCase();
-    const filtered = items.filter(item =>
-      item.userName?.toLowerCase().includes(lowerText) ||
-      item.userType?.toLowerCase().includes(lowerText)
+    setFilteredItems(
+      items.filter(item =>
+        item.userName?.toLowerCase().includes(lowerText) ||
+        item.userType?.toLowerCase().includes(lowerText),
+      ),
     );
-
-    setFilteredItems(filtered);
   }, [items]);
 
+  // Keep filteredItems in sync when items or search changes
   useEffect(() => {
     if (isSearchingRef.current && search.trim()) {
       const lowerText = search.toLowerCase();
-      const filtered = items.filter(item =>
-        item.userName?.toLowerCase().includes(lowerText) ||
-        item.userType?.toLowerCase().includes(lowerText)
+      setFilteredItems(
+        items.filter(item =>
+          item.userName?.toLowerCase().includes(lowerText) ||
+          item.userType?.toLowerCase().includes(lowerText),
+        ),
       );
-      setFilteredItems(filtered);
     } else {
       setFilteredItems(items);
     }
   }, [items, search]);
 
+
+  // ─── Pull-to-refresh ──────────────────────────────────────────────────────
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
       const response = await privateAPI.get('/chat/getAllUser');
-      const chatList = response.data || [];
-      setItems(chatList);
-
-      if (isSearchingRef.current && search.trim()) {
-        const lowerText = search.toLowerCase();
-        const filtered = chatList.filter(item =>
-          item.userName?.toLowerCase().includes(lowerText) ||
-          item.userType?.toLowerCase().includes(lowerText)
-        );
-        setFilteredItems(filtered);
-      } else {
-        setFilteredItems(chatList);
-      }
+      applyAndSetChatList(response.data || []);
     } catch (error) {
       console.log('Error refreshing chat list', error);
     } finally {
       setRefreshing(false);
     }
-  }, [search]);
+  }, [applyAndSetChatList]);
 
+
+  // ─── Socket + focus lifecycle ─────────────────────────────────────────────
   useFocusEffect(
     useCallback(() => {
-      if (!userId || !sessionToken) {
-        console.log('⏳ [Chatprofiles] Focus fired but userId/sessionToken not ready — skipping');
+      // ✅ FIX 4: Use ref instead of state to avoid race with async init
+      if (!isReadyRef.current) {
+        console.log('⏳ [Chatprofiles] Focus fired but not ready — skipping');
+        loadChatList();
         return;
       }
 
       console.log('👁️ [Chatprofiles] Screen FOCUSED — uid:', userId);
-
       ChatSocketService.cancelDisconnect();
 
       ChatSocketService.setChatCallback('chatProfiles', parsedData => {
         const { event, data } = parsedData;
+        const currentUserId = userIdRef.current; // ✅ Always fresh, never stale
 
+        // ── TYPING ──────────────────────────────────────────────────────────
         if (event === 'TYPING') {
           const { fromUserId, toUserId, isTyping } = data;
-          if (String(toUserId) === String(userId)) {
-            setItems(prev => {
-              const updated = prev.map(u =>
-                String(u.userId) === String(fromUserId)
-                  ? { ...u, isTyping }
-                  : u,
+          if (String(toUserId) === String(currentUserId)) {
+            if (String(toUserId) === String(userId)) {
+              setItems(prev =>
+                prev.map(u =>
+                  String(u.userId) === String(fromUserId) ? { ...u, isTyping } : u,
+                ),
               );
-              return updated;
-            });
 
-            if (isTyping) {
-              clearTimeout(typingTimeoutsRef.current[fromUserId]);
-              typingTimeoutsRef.current[fromUserId] = setTimeout(() => {
-                setItems(prev =>
-                  prev.map(u =>
-                    String(u.userId) === String(fromUserId)
-                      ? { ...u, isTyping: false }
-                      : u,
-                  ),
-                );
-              }, 3000);
-            } else {
-              clearTimeout(typingTimeoutsRef.current[fromUserId]);
+              if (isTyping) {
+                clearTimeout(typingTimeoutsRef.current[fromUserId]);
+                typingTimeoutsRef.current[fromUserId] = setTimeout(() => {
+                  setItems(prev =>
+                    prev.map(u =>
+                      String(u.userId) === String(fromUserId)
+                        ? { ...u, isTyping: false }
+                        : u,
+                    ),
+                  );
+                }, 3000);
+              } else {
+                clearTimeout(typingTimeoutsRef.current[fromUserId]);
+              }
             }
           }
+
         }
 
+        // ── CHAT_LIST_UPDATE ─────────────────────────────────────────────────
         if (event === 'CHAT_LIST_UPDATE') {
+          console.log('📨 CHAT_LIST_UPDATE messageStatus:', data.messageStatus, 'for userId:', data.userId);
+
           setItems(prev => {
             const exists = prev.find(u => u.userId === data.userId);
+
+            if (
+              exists?.latestMessage === 'This message was deleted' &&
+              exists?.latestMsgTime === data.latestMsgTime
+            ) {
+              return prev;
+            }
+
+            // ✅ Infer who sent the latest message
+            const inferredSenderId = data.receiverUnreadCount > 0
+              ? data.userId              // other person sent it
+              : userIdRef.current;       // you sent it
+
             const updated = exists
               ? prev.map(u =>
-                u.userId === data.userId ? { ...u, ...data } : u,
+                u.userId === data.userId
+                  ? {
+                    ...u,
+                    ...data,
+                    MessageStatus: data.messageStatus,        // ✅ normalize casing
+                    latestMsgSenderId: inferredSenderId,       // ✅ track sender
+                  }
+                  : u,
               )
-              : [{ ...data }, ...prev];
+              : [{
+                ...data,
+                MessageStatus: data.messageStatus,
+                latestMsgSenderId: inferredSenderId,
+              }, ...prev];
 
             return [...updated].sort(
               (a, b) => new Date(b.latestMsgTime) - new Date(a.latestMsgTime),
             );
           });
         }
+        if (event === 'CHAT_LIST_MSG_STATUS') {
+          console.log('📨 CHAT_LIST_MSG_STATUS full data:', JSON.stringify(data, null, 2));
 
+          const { chatSenderId, chatReceiverId, status } = data;
+
+          const otherUserId =
+            String(chatSenderId) === String(currentUserId)
+              ? String(chatReceiverId)
+              : String(chatSenderId);
+
+          setItems(prev =>
+            prev.map(u =>
+              String(u.userId) === otherUserId
+                ? { ...u, MessageStatus: status }   // ✅ uppercase
+                : u,
+            ),
+          );
+        }
+
+        // ── NEW_MESSAGE ──────────────────────────────────────────────────────
         if (event === 'NEW_MESSAGE') {
-          const isIncoming = String(data.chatReceiverId) === String(userId);
+          const isIncoming = String(data.chatReceiverId) === String(currentUserId); // ✅
           const otherUserId = isIncoming
             ? String(data.chatSenderId)
             : String(data.chatReceiverId);
 
           setItems(prev => {
             const exists = prev.find(u => String(u.userId) === otherUserId);
-            if (!exists) {
-              loadChatList();
-              return prev;
-            }
+            if (!exists) return prev; // return unchanged; loadChatList called below
 
             const latestMessage =
               data.chatType === 'LOCATION'
@@ -269,25 +345,54 @@ export default function Chatprofiles() {
                     ...u,
                     latestMessage,
                     latestMsgTime: data.chatCreatedOn || data.timeStamp,
+                    latestMsgSenderId: data.chatSenderId, // ✅ Track sender for tick
+                    MessageStatus: isIncoming ? 'DELIVERED' : 'SENT',
                   }
                   : u,
               )
               .sort((a, b) => new Date(b.latestMsgTime) - new Date(a.latestMsgTime));
           });
+
+          setItems(prev => {
+            const exists = prev.find(u => String(u.userId) === otherUserId);
+            if (!exists) loadChatList();
+            return prev;
+          });
         }
 
+        // ── MESSAGE_READ / MESSAGE_READ_BULK ─────────────────────────────────
         if (event === 'MESSAGE_READ' || event === 'MESSAGE_READ_BULK') {
           const senderId = data?.chatSenderId || data?.senderId;
           if (senderId) {
             setItems(prev =>
               prev.map(u =>
                 String(u.userId) === String(senderId)
-                  ? { ...u, receiverUnreadCount: 0 }
+                  ? { ...u, receiverUnreadCount: 0, MessageStatus: 'READ' }
                   : u,
               ),
             );
           }
         }
+
+        // ── DELETE_MESSAGE ───────────────────────────────────────────────────
+        if (event === 'DELETE_MESSAGE') {
+          const { deletedForEveryone, chatSenderId, chatReceiverId } = data;
+          const otherUserId =
+            String(chatSenderId) === String(currentUserId)  // ✅ No longer stale
+              ? String(chatReceiverId)
+              : String(chatSenderId);
+
+          if (deletedForEveryone) {
+            setItems(prev =>
+              prev.map(u =>
+                String(u.userId) === otherUserId
+                  ? { ...u, latestMessage: 'This message was deleted', MessageStatus: null }
+                  : u,
+              ),
+            );
+          }
+        }
+
       });
 
       if (!ChatSocketService.isConnected()) {
@@ -297,20 +402,21 @@ export default function Chatprofiles() {
         console.log('⚠️ [Chatprofiles] Socket already active — skipping connect');
       }
 
-      // Change the cleanup inside useFocusEffect return:
       return () => {
         console.log('👋 [Chatprofiles] Screen BLURRED — clearing chatProfiles callback only');
         ChatSocketService.clearChatCallback('chatProfiles');
         Object.values(typingTimeoutsRef.current).forEach(clearTimeout);
         typingTimeoutsRef.current = {};
-        setItems(prev => prev.map(u => ({ ...u, isTyping: false }))); // this is fine
-        setSearch('');           // ← replace clearSearch() with these two lines
-        setShowClearButton(false); // ← to avoid the dependency loop
+        setItems(prev => prev.map(u => ({ ...u, isTyping: false })));
+        setSearch('');
+        setShowClearButton(false);
         isSearchingRef.current = false;
       };
-    }, [userId, sessionToken])
+    }, [userId, sessionToken, loadChatList]),
   );
 
+
+  // ─── Online status via AppState ───────────────────────────────────────────
   const updateOnlineStatus = async onlineStatus => {
     try {
       await privateAPI.post('/chat/updateOnlineStatus', { userId, onlineStatus });
@@ -332,6 +438,8 @@ export default function Chatprofiles() {
     return () => subscription?.remove();
   }, [userId]);
 
+
+  // ─── Helpers ──────────────────────────────────────────────────────────────
   const getChatTime = date => {
     const messageTime = moment(date);
     const now = moment();
@@ -352,13 +460,13 @@ export default function Chatprofiles() {
       if (!isSearchingRef.current) {
         setFilteredItems(updatedItems);
       } else {
-        setFilteredItems(updatedItems.filter(item => {
-          const lowerText = search.toLowerCase();
-          return (
+        const lowerText = search.toLowerCase();
+        setFilteredItems(
+          updatedItems.filter(item =>
             item.userName?.toLowerCase().includes(lowerText) ||
-            item.userType?.toLowerCase().includes(lowerText)
-          );
-        }));
+            item.userType?.toLowerCase().includes(lowerText),
+          ),
+        );
       }
     } catch (error) {
       console.error('Delete chat error:', error);
@@ -369,8 +477,12 @@ export default function Chatprofiles() {
     if (userId) navigation.navigate('ProfileRoot', { userId });
   };
 
+
+  // ─── Render ───────────────────────────────────────────────────────────────
   return (
     <View style={styles.screen}>
+
+      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <FontAwesome name="arrow-left" size={22} color={theme.color} />
@@ -378,10 +490,12 @@ export default function Chatprofiles() {
         <Text style={[styles.headerTitle, { color: theme.color }]}>Converse</Text>
       </View>
 
+      {/* Call History */}
       <TouchableOpacity onPress={() => navigation.navigate('History')} style={styles.historyBtn}>
         <Text style={styles.historyText}>Call History</Text>
       </TouchableOpacity>
 
+      {/* Profile + Search bar */}
       <View style={styles.container}>
         <TouchableOpacity
           activeOpacity={1}
@@ -402,7 +516,6 @@ export default function Chatprofiles() {
           )}
         </TouchableOpacity>
 
-
         <View style={styles.inputField}>
           <TextInput
             placeholder="Search chats..."
@@ -412,7 +525,6 @@ export default function Chatprofiles() {
             onChangeText={handleLocalSearch}
           />
           <FontAwesome name="search" size={20} color={theme.iconColor} style={styles.searchIcon} />
-
           {showClearButton && (
             <TouchableOpacity onPress={clearSearch} style={styles.clearButton}>
               <Ionicons name="close-circle" size={22} color="#666" />
@@ -421,6 +533,7 @@ export default function Chatprofiles() {
         </View>
       </View>
 
+      {/* Chat List */}
       <FlatList
         data={filteredItems}
         refreshing={refreshing}
@@ -457,6 +570,8 @@ export default function Chatprofiles() {
             }
           >
             <View style={[styles.avatarcontainer, { borderBottomColor: theme.borderBottomColor }]}>
+
+              {/* Left: avatar + name + message preview */}
               <View style={styles.avatarWrapper}>
                 <View>
                   <FastImage
@@ -484,6 +599,7 @@ export default function Chatprofiles() {
 
                 <View>
                   <Text style={styles.name}>{item.userName}</Text>
+
                   {item.isTyping ? (
                     <Text style={[styles.messageText, { color: 'green', fontStyle: 'italic' }]}>
                       Typing...
@@ -492,11 +608,19 @@ export default function Chatprofiles() {
                     <View style={styles.messageRow}>
                       <FontAwesome name="photo" size={20} color="black" />
                     </View>
+                  ) : item?.latestMessage === 'This message was deleted' ? (
+                    // ✅ FIX 2: Render deleted message preview with italic style
+                    <Text style={[styles.messageText, { color: '#888', fontStyle: 'italic' }]}>
+                      🚫 This message was deleted
+                    </Text>
                   ) : (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                      {item.receiverUnreadCount === 0 && (
-                        <MessageTick status={item.MessageStatus} />
-                      )}
+                      {console.log('🎯 RENDER TICK:', item.userName, '| MessageStatus:', item.MessageStatus, '| latestMsgSenderId:', item.latestMsgSenderId, '| myId:', userId)}
+
+                      <MessageTick
+                        status={item.MessageStatus}
+                        isSender={String(item.latestMsgSenderId) === String(userId)}
+                      />
                       <TruncateText
                         text={item.latestMessage || ''}
                         clickable={false}
@@ -512,16 +636,18 @@ export default function Chatprofiles() {
                 </View>
               </View>
 
+              {/* Right: time + unread badge */}
               <View>
                 {item.latestMsgTime != null && (
                   <View style={styles.timeColumn}>
                     <Text style={styles.time}>{getChatTime(item.latestMsgTime)}</Text>
-                    {item.receiverUnreadCount > 0 ? (
+                    {item.receiverUnreadCount > 0 && (
                       <Text style={styles.unreadBadge}>{item.receiverUnreadCount}</Text>
-                    ) : null}
+                    )}
                   </View>
                 )}
               </View>
+
             </View>
           </TouchableOpacity>
         )}
@@ -530,6 +656,7 @@ export default function Chatprofiles() {
   );
 }
 
+// ─── Styles ──────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -611,10 +738,10 @@ const styles = StyleSheet.create({
   },
   container: {
     flexDirection: 'row',
-    justifyContent: "space-between",
-    alignItems: "center",
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginTop: 10,
-    paddingHorizontal: 12
+    paddingHorizontal: 12,
   },
   profileContainer: {
     width: 50,

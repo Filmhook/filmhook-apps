@@ -50,19 +50,11 @@ class ChatSocketService {
             // ChatProfiles:  updates latest message preview + unread badge
             if (event === 'NEW_MESSAGE') {
                 const chatScreenFn = this._chatCallbacks.get('chatScreen');
-                const chatProfilesFn = this._chatCallbacks.get('chatProfiles');
-
                 if (chatScreenFn) {
                     try { chatScreenFn(parsedData); }
                     catch (err) { console.error('❌ Chat callback error [chatScreen]:', err); }
                 } else {
                     console.log('⚠️ [Socket] chatScreen not registered — NEW_MESSAGE skipped for chat view (user not in chat)');
-                }
-                if (chatProfilesFn) {
-                    try { chatProfilesFn(parsedData); }
-                    catch (err) { console.error('❌ Chat callback error [chatProfiles]:', err); }
-                } else {
-                    console.log('⚠️ [Socket] chatProfiles not registered — NEW_MESSAGE skipped for list view');
                 }
                 return;
             }
@@ -71,6 +63,14 @@ class ChatSocketService {
             // CHAT_LIST_UPDATE → reorder list, update latest message preview
             // ONLINE_STATUS    → show/hide green dot
             if (event === 'CHAT_LIST_UPDATE') {
+                console.log('🔍 CHAT_LIST_UPDATE full data:', JSON.stringify(parsedData.data, null, 2));
+                this._dispatch('chatProfiles', parsedData);
+                this._dispatch('chatScreen', parsedData);    // ✅ also update tick in chat screen
+                return;
+            }
+
+
+            if (event === 'CHAT_LIST_MSG_STATUS') {
                 this._dispatch('chatProfiles', parsedData);
                 return;
             }
@@ -110,17 +110,26 @@ class ChatSocketService {
                 this._dispatch('chatScreen', parsedData);
                 return;
             }
-
+            // ✅ Fix — dispatch to BOTH, same pattern as NEW_MESSAGE and TYPING
             if (event === 'DELETE_MESSAGE') {
-                this._dispatch('chatScreen', parsedData);
-                return;
-            }
-            // After MESSAGE_STATUS handler
-            if (event === 'MESSAGE_DELIVERED') {
-                this._dispatch('chatScreen', parsedData);
-                return;
-            }
+                const chatScreenFn = this._chatCallbacks.get('chatScreen');
+                const chatProfilesFn = this._chatCallbacks.get('chatProfiles');
 
+                if (chatScreenFn) {
+                    try { chatScreenFn(parsedData); }
+                    catch (err) { console.error('❌ Chat callback error [chatScreen]:', err); }
+                } else {
+                    console.log('⚠️ [Socket] chatScreen not registered — DELETE_MESSAGE skipped for chat view');
+                }
+
+                if (chatProfilesFn) {
+                    try { chatProfilesFn(parsedData); }
+                    catch (err) { console.error('❌ Chat callback error [chatProfiles]:', err); }
+                } else {
+                    console.log('⚠️ [Socket] chatProfiles not registered — DELETE_MESSAGE skipped for list view');
+                }
+                return;
+            }
 
             // ── Call events ───────────────────────────────────────────────────
             const isCallEvent = [
