@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Feather from '@react-native-vector-icons/feather';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
@@ -10,11 +11,13 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   StyleSheet,
   ToastAndroid,
 } from 'react-native';
 import GetLocation from 'react-native-get-location';
 import { PERMISSIONS, request } from 'react-native-permissions';
+import { responsiveHeight } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { SkeletonLoader } from '../../components/SkeletonLoader';
 import {
@@ -29,7 +32,7 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 const CreateLinkPost = ({ route }) => {
   const { selectedUsers = [], selectedUserNames = [] } = route.params || {};
   const [link, setLink] = useState('');
-  console.log("link=====",link)
+  console.log("link=====", link)
   const [videoId, setVideoId] = useState(null);
   const [data, setData] = useState('');
   const navigation = useNavigation();
@@ -115,7 +118,18 @@ const CreateLinkPost = ({ route }) => {
     requestLocationPermission();
   }, [requestLocationPermission]);
 
+  const handleRemoveTaggedUser = (index) => {
+    const updatedUserNames = [...selectedUserNames];
+    const updatedUsers = [...selectedUsers];
 
+    updatedUserNames.splice(index, 1);
+    updatedUsers.splice(index, 1);
+
+    navigation.setParams({
+      selectedUsers: updatedUsers,
+      selectedUserNames: updatedUserNames,
+    });
+  };
   const getLocation = useCallback(async () => {
     setLoading(true);
 
@@ -248,16 +262,20 @@ const CreateLinkPost = ({ route }) => {
           </View>
         )}
 
-        <View
-          style={styles.selectedUserContainer}
-        >
+        <View style={styles.taggedUserNamesContainerMain}>
           {selectedUserNames.map((name, index) => (
-            <Text
+            <View
               key={index}
-              style={styles.usernameContainer}
-            >
-              @{name}
-            </Text>
+              style={styles.taggedUserNamesContainer}>
+              <Text
+                style={styles.taggedUsers}>
+                @{name.trim()}
+              </Text>
+
+              <Pressable onPress={() => handleRemoveTaggedUser(index)}>
+                <Feather name='x' size={20} color="red" />
+              </Pressable>
+            </View>
           ))}
         </View>
         {/* Input */}
@@ -284,7 +302,18 @@ const CreateLinkPost = ({ route }) => {
 
         <View style={styles.visibilityRow}>
           <TouchableOpacity
-            onPress={() => navigation.navigate('Tagpeople', { fromScreen: 'CreateLinkPost' })}
+            onPress={() =>
+              navigation.navigate('Tagpeople', {
+                currentTaggedUsers: selectedUsers,
+                currentTaggedUserNames: selectedUserNames,
+                onDone: ({ taggedUsers, taggedUserNames }) => {
+                  navigation.setParams({
+                    selectedUsers: taggedUsers,
+                    selectedUserNames: taggedUserNames,
+                  });
+                },
+              })
+            }
           >
             <FontAwesome name="tag" size={30} color="#00a2e8" />
           </TouchableOpacity>
@@ -332,17 +361,26 @@ const CreateLinkPost = ({ route }) => {
 export default CreateLinkPost;
 
 const styles = StyleSheet.create({
-  usernameContainer: {
-    color: '#00a2e8',
-    fontSize: 18,
-    fontWeight: '400',
-  },
-  selectedUserContainer: {
-    flexDirection: 'row',
-    width: '100%',
-    flexWrap: 'wrap',
+  taggedUserNamesContainerMain: {
+    flexDirection: "row",
+    width: "100%",
+    flexWrap: "wrap",
     marginLeft: 6,
-    marginTop: 5,
+  },
+  taggedUserNamesContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    margin: 4,
+    backgroundColor: "#E0F7FA",
+    borderRadius: 10,
+    columnGap: 6
+  },
+  taggedUsers: {
+    color: 'blue',
+    fontSize: responsiveHeight(2),
+    fontWeight: '500',
   },
   innerContainer: { flex: 1, marginLeft: 10 },
   loaderContainer: { flexDirection: 'row', alignItems: 'center' },
@@ -374,6 +412,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 10,
     textAlignVertical: 'top',
+    color:"#00a2e8"
   },
   videoPreview: {
     borderRadius: 10,

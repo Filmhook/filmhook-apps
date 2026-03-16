@@ -1,6 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
 import Feather from '@react-native-vector-icons/feather';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useState } from 'react';
 import {
@@ -12,7 +11,6 @@ import {
   ToastAndroid
 } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
-import ImageViewer from 'react-native-image-zoom-viewer';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -48,10 +46,7 @@ export default function Profession({
   const [modalVisible, setModalVisible] = useState(false);
   const [description, setDescription] = useState('');
   const [platformId, setPlatformId] = useState(null);
-  const [imageViewerVisible, setImageViewerVisible] = useState(false);
-  const [selectedViewImage, setSelectedViewImage] = useState(null);
-  const [imageViewerIndex, setImageViewerIndex] = useState(0);
-  const [imageViewerUrls, setImageViewerUrls] = useState([]);
+
   const theme = useContext(ThemeContext);
 
   const generateYearOptions = () => {
@@ -137,7 +132,7 @@ export default function Profession({
       setDailySalaryInput('');
       setEditingPlatformId(null);
       setEditingYears({});
-      await fetchData();
+      fetchData();
       ToastAndroid.show('Updated successfully!', ToastAndroid.SHORT);
 
     } catch (error) {
@@ -153,10 +148,10 @@ export default function Profession({
       Alert.alert('No image selected', 'Please select an image first.');
       return;
     }
-    // if (!description.trim()) {
-    //   Alert.alert('No description', 'Please enter a description.');
-    //   return;
-    // }
+    if (!description.trim()) {
+      Alert.alert('No description', 'Please enter a description.');
+      return;
+    }
 
     try {
       const formData = new FormData();
@@ -180,7 +175,10 @@ export default function Profession({
       console.log(response, "-----------response--------------")
       if (response.data.status === 1) {
         fetchData();
-        ToastAndroid.show('Your project has been uploaded and sent to admin for review.', ToastAndroid.LONG);
+        Alert.alert(
+          'Sent for Review!',
+          'Your project has been uploaded and sent to admin for review. You can see your projects once they are approved. ',
+        );
       } else {
         Alert.alert('Upload failed', `Server returned status: ${response.data.status}`);
       }
@@ -192,6 +190,7 @@ export default function Profession({
     setDescription('');
     setModalVisible(false);
   };
+
   const fetchData = useCallback(async () => {
     const ownId = await getUserId();
     setOwnerId(ownId);
@@ -330,18 +329,18 @@ export default function Profession({
       <View style={[styles.bio_title, { backgroundColor: theme.backgroundColorSecondary }]}>
         <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleExpanded}>
           <View style={[globals.fdRow, globals.align_center, globals.gap_10]} themed={false}>
-            <MaterialDesignIcons name="briefcase" size={20} color={theme.color} />
+            <Image
+              source={Images.Profession}
+              style={{ width: 20, height: 20, resizeMode: 'contain' }}
+            />
             <Text style={styles.bio_title_text}>PROFESSION</Text>
           </View>
           {showArrow &&
             <Feather
-              name="chevron-down"
+              name={expanded ? "chevron-up" : "chevron-down"}
               size={22}
               color={theme.color}
-              style={[
-                styles.downArrow,
-                !expanded && { transform: [{ rotate: '-90deg' }] },
-              ]}
+              style={styles.downArrow}
             />
           }
         </TouchableOpacity>
@@ -362,7 +361,6 @@ export default function Profession({
             <Text style={styles.loader}>Loading...</Text>
           ) : (
             platformData.map((platform, index) => {
-              console.log('platform:', platform.platformName, 'projects:', platform.outputWebModelList);
               const hasProducer = platform.professions.some(
                 profession => profession.professionName === 'PRODUCER',
               );
@@ -448,7 +446,7 @@ export default function Profession({
                                   {subProfession.subProfessionName}
                                 </Text>
                               </View>
-                              <View style={styles.editContainer}>
+                              <View style={{ width: responsiveWidth(20) }}>
                                 {editingPlatformId === platform.platformPermanentId ? (
                                   <View style={styles.view9} >
                                     {/* Starting Year Dropdown */}
@@ -524,69 +522,82 @@ export default function Profession({
                     </View>
                   </View>
 
-                  {(ownerId === userId || (platform.outputWebModelList ?? []).length > 0) && (
+                  {ownerId === userId && (
                     <>
                       <View style={styles.w100}>
-                        <Text style={styles.text}>Projects</Text>
+                        <Text
+                          style={styles.text}
+                        >
+                          Projects
+                        </Text>
                       </View>
-
                       <ScrollView
                         horizontal
                         contentContainerStyle={styles.margin1}
                         style={styles.scrollView}
                       >
-                        {ownerId === userId && (
-                          <View style={{ marginRight: responsiveWidth(2) }}>
-                            <TouchableOpacity
-                              onPress={() => openImagePicker(platform.platformPermanentId)}
-                              style={styles.touchableOpacity}
-                            >
-                              <FastImage
-                                source={Images.postlight}
-                                style={styles.fastImage}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        )}
-
-                        {(platform.outputWebModelList ?? []).map((file, fileIndex) => (
+                        <View style={{ marginRight: responsiveWidth(2) }}>
                           <TouchableOpacity
-                            key={file.id}
-                            activeOpacity={0.85}
-                            onPress={() => {
-                              const urls = (platform.outputWebModelList ?? []).map(f => ({
-                                url: f.filePath,
-                                props: {
-                                  fileStatus: f.fileStatus,
-                                  description: f.description,
-                                },
-                              }));
-                              setImageViewerUrls(urls);
-                              setImageViewerIndex(fileIndex);
-                              setImageViewerVisible(true);
+                            onPress={() => openImagePicker(platform.platformPermanentId)}
+                            style={styles.touchableOpacity}
+                          >
+                            <FastImage
+                              source={Images.postlight}
+                              style={styles.fastImage}
+                            />
+                          </TouchableOpacity>
+                          <Modal
+                            animationType="slide"
+                            transparent={true}
+                            visible={modalVisible}
+                            onRequestClose={() => {
+                              setModalVisible(!modalVisible);
                             }}
                           >
-                            <View style={styles.view3}>
-                              <FastImage
-                                source={{
-                                  uri: file.filePath,
-                                  priority: FastImage.priority.normal,
-                                }}
-                                style={globals.width_height_full}
-                                resizeMode={FastImage.resizeMode.cover}
-                              />
-                              {file.fileStatus === 'PENDING' && (
-                                <View style={styles.statusBadge}>
-                                  <Text style={styles.badgeText}>⏳ Pending</Text>
-                                </View>
-                              )}
-                              {file.description ? (
-                                <View style={styles.view5}>
-                                  <Text style={styles.fileDescription}>{file.description}</Text>
-                                </View>
-                              ) : null}
+                            <View style={styles.modalView}>
+                              <View style={styles.modalContent} >
+                                {selectedImage && (
+                                  <FastImage
+                                    source={{ uri: selectedImage.uri }}
+                                    style={[globals.width_height_full, { borderRadius: 6 }]}
+                                    resizeMode={FastImage.resizeMode.contain}
+                                  />
+                                )}
+                                <TextInput
+                                  style={styles.textInput}
+                                  placeholder="Enter description"
+                                  value={description}
+                                  onChangeText={setDescription}
+                                  placeholderTextColor={theme.color}
+                                />
+                                <TouchableOpacity style={styles.uploadButton} onPress={uploadImage}>
+                                  <Text style={styles.textStyle}>Upload Image</Text>
+                                </TouchableOpacity>
+                                <TouchableOpacity
+                                  style={styles.cancelButton}
+                                  onPress={() => setModalVisible(!modalVisible)}
+                                >
+                                  <Text style={styles.textStyle}>Cancel</Text>
+                                </TouchableOpacity>
+                              </View>
                             </View>
-                          </TouchableOpacity>
+                          </Modal>
+                        </View>
+
+                        {platform.outputWebModelList.map((file, index) => (
+                          <View
+                            style={styles.view3}
+                          >
+                            <FastImage
+                              key={index}
+                              source={{ uri: file.filePath }}
+                              style={globals.width_height_full}
+                              resizeMode="stretch"
+                            />
+                            <View style={styles.view5}>
+                              <Text style={styles.fileDescription}>{file.description}</Text>
+                            </View>
+                          </View>
                         ))}
                       </ScrollView>
                     </>
@@ -598,42 +609,6 @@ export default function Profession({
           )}
         </ScrollView>
       )}
-
-
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={modalVisible}
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <View style={styles.modalView}>
-          <View style={styles.modalContent}>
-            {selectedImage && (
-              <FastImage
-                source={{ uri: selectedImage.uri }}
-                style={[globals.width_height_full, { borderRadius: 6 }]}
-                resizeMode={FastImage.resizeMode.contain}
-              />
-            )}
-            <TextInput
-              style={styles.textInput}
-              placeholder="Enter description"
-              value={description}
-              onChangeText={setDescription}
-              placeholderTextColor={theme.color}
-            />
-            <TouchableOpacity style={styles.uploadButton} onPress={uploadImage}>
-              <Text style={styles.textStyle}>Upload Image</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.cancelButton}
-              onPress={() => setModalVisible(false)}
-            >
-              <Text style={styles.textStyle}>Cancel</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
       <Modal
         animationType="slide"
         transparent={true}
@@ -718,48 +693,6 @@ export default function Profession({
             </TouchableOpacity>
           </View>
         </View>
-      </Modal>
-      <Modal
-        visible={imageViewerVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setImageViewerVisible(false)}
-      >
-        <ImageViewer
-          imageUrls={imageViewerUrls}
-          index={imageViewerIndex}
-          enableSwipeDown={true}
-          onSwipeDown={() => setImageViewerVisible(false)}
-          onCancel={() => setImageViewerVisible(false)}
-          saveToLocalByLongPress={false}
-          useNativeDriver={true}
-          renderHeader={() => (
-            <TouchableOpacity
-              style={styles.imageViewerClose}
-              onPress={() => setImageViewerVisible(false)}
-            >
-              <Feather name="x" size={26} color="#fff" />
-            </TouchableOpacity>
-          )}
-          renderFooter={(currentIndex) => {
-            const current = imageViewerUrls[currentIndex];
-            const desc = current?.props?.description;
-            const isPending = current?.props?.fileStatus === 'PENDING';
-            return (
-              <View style={styles.imageViewerFooter}>
-                {isPending && (
-                  <View style={styles.imageViewerBadge}>
-                    <Text style={styles.badgeText}>⏳ Pending Review</Text>
-                  </View>
-                )}
-                {desc ? (
-                  <Text style={styles.imageViewerDesc}>{desc}</Text>
-                ) : null}
-              </View>
-            );
-          }}
-          footerContainerStyle={styles.imageViewerFooterContainer}
-        />
       </Modal>
     </View>
   );
@@ -854,7 +787,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#00A2E8',
     marginTop: responsiveHeight(1),
   },
-  platformDetailsText: { fontSize: responsiveFontSize(1.8), fontWeight: '500', },
+  platformDetailsText: { flex: 1, },
+
   editingTxtInput: {
     flex: 1,
     fontSize: responsiveFontSize(1.8),
@@ -943,7 +877,7 @@ const styles = StyleSheet.create({
   downArrow: {
     width: 20,
     height: 20,
-    marginRight: responsiveWidth(2),
+    right: 2
   },
   bio_title_text: {
     fontWeight: 'bold',
@@ -959,6 +893,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     marginTop: 12
   },
+
   platformName: {
     fontWeight: '700',
     fontSize: responsiveFontSize(1.6),
@@ -967,10 +902,10 @@ const styles = StyleSheet.create({
   },
 
   industry: {
-    fontWeight: '500',
     fontSize: responsiveFontSize(1.8),
-    textAlign: 'left',
-    width: '100%',
+    fontWeight: "500",
+    flexShrink: 1,
+    flexWrap: "wrap",
   },
   professionContainer: {
     marginBottom: 5,
@@ -990,13 +925,15 @@ const styles = StyleSheet.create({
   },
   boxCommon: {
     width: responsiveWidth(60),
-    height: responsiveHeight(5),
+    minHeight: responsiveHeight(5),
     marginBottom: responsiveHeight(1),
   },
+
   iconBox: {
     width: 40,
     height: 40,
-    marginRight: responsiveWidth(2),
+    justifyContent: "center",
+    alignItems: "center",
   },
   textInput: {
     width: '100%',
@@ -1044,53 +981,5 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     width: '100%',
   },
-  margin1: { margin: 1 },
-  statusBadge: {
-    position: 'absolute',
-    top: responsiveHeight(0.8),
-    left: responsiveWidth(1.5),
-    paddingHorizontal: responsiveWidth(2),
-    paddingVertical: responsiveHeight(0.4),
-    borderRadius: 20,
-    backgroundColor: '#e67e22', 
-    zIndex: 10,
-  },
-  badgeText: {
-    color: '#fff',
-    fontSize: responsiveFontSize(1.2),
-    fontWeight: '600',
-  },
-  imageViewerClose: {
-    position: 'absolute',
-    top: responsiveHeight(5),
-    right: responsiveWidth(4),
-    zIndex: 20,
-    padding: 6,
-  },
-  imageViewerFooterContainer: {
-    bottom: responsiveHeight(4),
-    width: responsiveWidth(100),
-    alignItems: 'center',
-  },
-  imageViewerFooter: {
-    alignItems: 'center',
-    gap: 6,
-    paddingBottom: responsiveHeight(1),
-  },
-  imageViewerBadge: {
-    paddingHorizontal: responsiveWidth(3),
-    paddingVertical: responsiveHeight(0.5),
-    backgroundColor: '#e67e22',
-    borderRadius: 20,
-  },
-  imageViewerDesc: {
-    color: '#fff',
-    fontSize: responsiveFontSize(1.6),
-    textAlign: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    paddingHorizontal: responsiveWidth(3),
-    paddingVertical: responsiveHeight(0.5),
-    borderRadius: 8,
-  },
-
+  margin1: { margin: 1 }
 });

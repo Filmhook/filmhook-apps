@@ -1,6 +1,10 @@
 // ShootingLocationPage.js
+import FastImage from "@d11/react-native-fast-image";
 import MasonryList from "@react-native-seoul/masonry-list";
-import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import Feather from "@react-native-vector-icons/feather";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import MaterialIcons from "@react-native-vector-icons/material-icons";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -10,17 +14,13 @@ import {
   TouchableWithoutFeedback,
 } from "react-native";
 import { Calendar } from 'react-native-calendars';
-import styles from "./ShootingLocationPageStyls";
-import { Text, TextInput, TouchableOpacity, View } from "../../../components/themed";
-import Ionicons from "@react-native-vector-icons/ionicons";
-import FastImage from "@d11/react-native-fast-image";
-import MaterialIcons from "@react-native-vector-icons/material-icons";
-import { Images } from "../../../constants/assetsImports";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { getUserId } from "../../../utils/utils";
+import { Text, TextInput, TouchableOpacity, View } from "../../../components/themed";
+import { Images } from "../../../constants/assetsImports";
 import { shootingLocationServices } from "../../../hooks/services";
 import { ThemeContext } from "../../../theme/ThemeProvider";
-import Feather from "@react-native-vector-icons/feather";
+import { getUserId } from "../../../utils/utils";
+import styles from "./ShootingLocationPageStyls";
 
 const PriceRow = ({ label, hrs, discount, price, isLast }) => {
   const theme = useContext(ThemeContext);
@@ -394,7 +394,7 @@ const ShootingLocation = ({ route }) => {
 
   const color = colorAnimation.interpolate({
     inputRange: [0, 1],
-    outputRange: ['#FF0000', '#0000FF'],
+    outputRange: ['#FF0000', '#07a4f5'],
   });
 
   const handleToggleFav = useCallback(async (propertyId) => {
@@ -825,7 +825,12 @@ const ShootingLocation = ({ route }) => {
           </View>
         </Modal>
 
-        {!loading && filteredProperties.length === 0 ? (
+        {loading ? (
+          <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+            <ActivityIndicator size="large" color="#00A2E8" />
+            <Text style={{ marginTop: 10 }}>Loading properties...</Text>
+          </View>
+        ) : filteredProperties.length === 0 ? (
           <EmptyState />
         ) : (
           <MasonryList

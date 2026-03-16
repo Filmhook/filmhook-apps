@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Feather from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
-import { Alert, Image, StyleSheet } from 'react-native';
+import { Alert, Image, Modal, StyleSheet } from 'react-native';
 import { CountryPicker } from 'react-native-country-codes-picker';
 import {
   responsiveFontSize,
@@ -9,7 +10,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import { Text, TouchableOpacity, View, TextInput } from '../../components/themed';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
@@ -21,7 +22,8 @@ const AddSecondMobileNumber = () => {
   const [phoneNumber, setPhoneNumber] = useState('+91');
   const [code, setCode] = useState('');
   const { backgroundColor, color } = useContext(ThemeContext);
-
+  const [flag, setFlag] = useState("🇮🇳");
+  const [successModal, setSuccessModal] = useState(false);
   const fetchNumber = async () => {
     const userId = await AsyncStorage.getItem('userId');
     try {
@@ -54,35 +56,76 @@ const AddSecondMobileNumber = () => {
         countryCode: countryCode,
       });
 
-      Alert.alert(
-        'Success',
-        'New Mobile Number update successfully',
-        [
-          { text: 'OK', onPress: () => console.log('OK Pressed') },
-        ],
-        { cancelable: false },
-      );
+      setSuccessModal(true);
       fetchNumber();
-      navigation.navigate("Settings")
     } catch (error) {
       console.log('Error:', error);
       Alert.alert('Error', 'An error occurred while changing the number.');
     }
   };
+  const [userType, setUserType] = useState('');
 
+  useEffect(() => {
+    const fetchUserType = async () => {
+      const storedUserType = await AsyncStorage.getItem('userType');
+      if (storedUserType) {
+        setUserType(storedUserType);
+      }
+    };
+    fetchUserType();
+  }, []);
+  const maskedNumber =
+    phoneNumber
+      ? phoneNumber.charAt(0) + "*".repeat(phoneNumber.length - 1) + phoneNumber.slice(-2)
+      : "";
 
   return (
     <View style={styles.container}>
       <View style={styles.formContainer}>
-        <View style={styles.headerImgContainer}>
-          <Image style={{ height: responsiveHeight(12), width: responsiveWidth(87) }} source={Images.filmhook} resizeMode="stretch" />
+        <View style={styles.header}>
+          <View style={styles.headerImgContainer}>
+            <Image
+              style={{
+                height: responsiveHeight(17),
+                width: responsiveWidth(87),
+              }}
+              source={Images.filmhook}
+              resizeMode="stretch"
+            />
+          </View>
+          <View style={styles.userTypeContainer}>
+            <Text style={styles.userTypeText}>{userType}</Text>
+          </View>
+        </View>
+        <View style={styles.headerContainer}>
+          <View style={styles.textContainer}>
+
+            <View style={styles.passwordTitleRow}>
+              <Feather name="phone-call" size={20} color="#00A2E8" />
+              <Text style={styles.securityHeader}>
+                Change Your Mobile Number
+              </Text>
+            </View>
+
+            <Text style={styles.subHeader}>
+              Keep your Film-hook account secure by updating your mobile number.
+              If you change your number, update it here to continue receiving
+              important security alerts and notifications.
+            </Text>
+
+          </View>
         </View>
         <View style={[styles.boxContent1, color]}>
-
+          <Feather
+            name="phone"
+            size={20}
+            color="#00A2E8"
+            style={{ marginRight: 10 }}
+          />
           <Text
             style={styles.codeText}
           >
-            {code + ' ' + phoneNumber}
+            {code + ' ' + maskedNumber}
           </Text>
         </View>
 
@@ -90,12 +133,13 @@ const AddSecondMobileNumber = () => {
           style={styles.countryCode}
         >
           <View style={styles.boxContent3}>
-            <TouchableOpacity  onPress={() => setShow(true)}>
-              <Text
-                style={[styles.countryCodeText, color]}
-              >
-                {countryCode || `+${countryCode}`}
-              </Text>
+            <TouchableOpacity onPress={() => setShow(true)}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Text style={{ fontSize: 18 }}>{flag}</Text>
+                <Text style={[styles.countryCodeText, color]}>
+                  {countryCode}
+                </Text>
+              </View>
             </TouchableOpacity>
           </View>
 
@@ -103,7 +147,7 @@ const AddSecondMobileNumber = () => {
 
             <TextInput
               mode="outlined"
-              placeholder="Enter New Number"
+              placeholder="Enter Your New Mobile Number"
               activeOutlineColor="gray"
               value={newPhoneNumber}
               onChangeText={text => setNewPhoneNumber(text)}
@@ -121,7 +165,39 @@ const AddSecondMobileNumber = () => {
             />
           </View>
         </View>
+        <Modal
+          visible={successModal}
+          transparent
+          animationType="fade"
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalBox}>
 
+              <Feather name="check-circle" size={60} color="#4CAF50" />
+
+              <Text style={styles.modalTitle}>
+                Mobile Number Updated Successfully
+              </Text>
+
+              <Text style={styles.modalDesc}>
+                Your mobile number has been updated successfully.
+                All future account notifications and security alerts
+                will be sent to your new mobile number.
+              </Text>
+
+              <TouchableOpacity
+                style={styles.modalButton}
+                onPress={() => {
+                  setSuccessModal(false);
+                  navigation.navigate("Settings");
+                }}
+              >
+                <Text style={styles.modalButtonText}>OK</Text>
+              </TouchableOpacity>
+
+            </View>
+          </View>
+        </Modal>
 
         <View>
           <CountryPicker
@@ -129,14 +205,17 @@ const AddSecondMobileNumber = () => {
             style={styles.countryPickerContainer}
             pickerButtonOnPress={item => {
               setCountryCode(item.dial_code);
+              setFlag(item.flag);
               setShow(false);
             }}
           />
           <TouchableOpacity style={styles.resetButton} onPress={ChangeNumberNew}>
-            <Text style={styles.resetButtonText}>Change Number</Text>
+            <Text style={styles.resetButtonText}>Update Number</Text>
           </TouchableOpacity>
         </View>
+
       </View>
+
     </View>
   );
 };
@@ -149,8 +228,6 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   codeText: {
-    borderColor: 'black',
-    width: '90%',
     fontSize: responsiveFontSize(2),
     fontWeight: '500',
   },
@@ -177,22 +254,21 @@ const styles = StyleSheet.create({
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
-    shadowRadius: 4,
     elevation: 4,
-    borderRadius: 10,
-    alignItems: 'center'
+    alignItems: 'center',
+    paddingVertical: 3
   },
   boxContent1: {
     marginVertical: 7,
-    width: 350,
+    width: 360,
     paddingVertical: 10,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
-    shadowRadius: 4,
     elevation: 4,
-    borderRadius: 10,
-    alignItems: 'center'
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 12,
   },
   boxContent3: {
     marginVertical: 7,
@@ -201,9 +277,7 @@ const styles = StyleSheet.create({
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
-    shadowRadius: 4,
     elevation: 4,
-    borderRadius: 10,
     alignItems: 'center'
   },
   countryCodeText: {
@@ -211,41 +285,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     fontWeight: '500',
   },
-  flagContainer: {
-    width: responsiveWidth(20),
-    height: 40,
-    borderWidth: 0,
-    borderColor: 'transparent',
-    backgroundColor: 'transparent',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: responsiveWidth(1),
-    marginRight: responsiveWidth(2),
-    marginLeft: 1,
-    flexDirection: 'row',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 4,
-  },
-
-  input1: {
-    backgroundColor: 'transparent',
-    borderRadius: 5,
-    marginVertical: 7,
-    width: 250,
-    height: 40,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 4,
-    alignSelf: 'center',
-    justifyContent: 'center',
-    paddingLeft: 25
-  },
-
   countryPickerContainer: {
     height: 20,
     paddingLeft: 5,
@@ -261,12 +300,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: responsiveHeight(3),
   },
+  header: {
+    marginTop: 15,
+  },
   headerImgContainer: {
     height: responsiveHeight(7.5),
     width: responsiveWidth(85),
     marginBottom: responsiveHeight(5),
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  userTypeContainer: {
+    position: 'absolute',
+    top: '63%',
+    width: '83%',
+    alignItems: 'flex-end',
+  },
+  userTypeText: {
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '600',
+    color: '#00a2e8',
   },
   resetButton: {
     backgroundColor: '#00A2E8',
@@ -282,6 +335,73 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: responsiveFontSize(2.2),
     fontWeight: 'bold',
+  },
+  headerContainer: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    padding: 25,
+  },
+
+  textContainer: {
+    flex: 1,
+  },
+
+  subHeader: {
+    marginTop: 5,
+    fontSize: 13,
+    lineHeight: 20,
+  },
+  passwordTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    alignSelf: "center"
+  },
+  securityHeader: {
+    fontSize: 19,
+    fontWeight: "800",
+    color: "#00A2E8",
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  modalBox: {
+    width: "85%",
+    backgroundColor: "white",
+    borderRadius: 8,
+    padding: 20,
+    alignItems: "center",
+    elevation: 10,
+  },
+
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    marginTop: 10,
+    textAlign: "center",
+  },
+
+  modalDesc: {
+    fontSize: 13,
+    color: "#666",
+    textAlign: "center",
+    marginVertical: 10,
+  },
+  modalButton: {
+    backgroundColor: "#00A2E8",
+    paddingVertical: 10,
+    paddingHorizontal: 40,
+    borderRadius: 4,
+    marginTop: 10,
+  },
+  modalButtonText: {
+    color: "white",
+    fontWeight: "bold",
+    fontSize: 16,
   },
 });
 

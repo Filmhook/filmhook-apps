@@ -1,18 +1,18 @@
-import { KeyboardAvoidingView, Platform, StyleSheet, Image, Modal, Alert } from 'react-native'
-import React, { useContext, useEffect, useState } from 'react'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions'
-import { Images } from '../../constants/assetsImports'
-import Ionicons from '@react-native-vector-icons/ionicons'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import Feather from '@react-native-vector-icons/feather'
 import FontAwesome from '@react-native-vector-icons/fontawesome'
+import Ionicons from '@react-native-vector-icons/ionicons'
 import MaterialIcons from '@react-native-vector-icons/material-icons'
 import { useNavigation } from '@react-navigation/native'
+import React, { useContext, useEffect, useState } from 'react'
+import { Alert, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native'
 import { FlatList, TextInput } from 'react-native-gesture-handler'
-import { securityQuestionsServices } from '../../hooks/services'
+import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed'
+import { Images } from '../../constants/assetsImports'
+import { securityQuestionsServices } from '../../hooks/services'
 import { ThemeContext } from '../../theme/ThemeProvider'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 
 
 const SecurityQuestion = () => {
@@ -96,6 +96,18 @@ const SecurityQuestion = () => {
         }
     };
 
+    const [userType, setUserType] = useState('');
+
+    useEffect(() => {
+        const fetchUserType = async () => {
+            const storedUserType = await AsyncStorage.getItem('userType');
+            if (storedUserType) {
+                setUserType(storedUserType);
+            }
+        };
+
+        fetchUserType();
+    }, []);
 
     const renderItem = ({ item }) => {
         const isSelected = selected.includes(item.id);
@@ -159,7 +171,7 @@ const SecurityQuestion = () => {
                             />
                         </View>
                         <View style={styles.userTypeContainer}>
-                            <Text style={styles.userTypeText}>Public User</Text>
+                            <Text style={styles.userTypeText}>{userType}</Text>
                         </View>
                     </View>
 

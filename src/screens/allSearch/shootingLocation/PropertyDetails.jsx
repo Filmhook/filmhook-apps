@@ -211,6 +211,7 @@ const PropertyDetails = () => {
       const storedUserId = await AsyncStorage.getItem('userId');
       const userId = storedUserId ? parseInt(storedUserId, 10) : null;
       if (!userId) throw new Error('User ID not found in AsyncStorage');
+      console.log("userId =============",)
 
       const availableDates = [...(formState.filmingRequirements.availableDates || [])]
         .sort((a, b) => new Date(a) - new Date(b));

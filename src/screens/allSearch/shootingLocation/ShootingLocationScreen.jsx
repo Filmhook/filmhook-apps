@@ -98,7 +98,6 @@ const ShootingLocationScreen = () => {
   const renderServiceItem = ({ item }) => (
     <View style={styles.serviceContainer}>
       <View style={[styles.itemContainer, { backgroundColor }]}>
-        <FastImage source={{ uri: item.imageUrl }} style={styles.icon} />
         <View style={styles.textContainer}>
           <Text style={[styles.title, { color }]}>{item.name}</Text>
           <Text style={[styles.description, { color }]}>{item.description}</Text>
@@ -169,12 +168,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 12,
   },
-  icon: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    marginRight: 12,
-  },
+
   textContainer: {
     flex: 1,
   },

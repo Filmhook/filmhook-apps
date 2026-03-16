@@ -1,44 +1,38 @@
-import React, { useEffect } from 'react';
-import { StatusBar, StyleSheet } from 'react-native';
+import LottieView from "lottie-react-native";
+import React from "react";
+import { Dimensions, StatusBar, StyleSheet } from "react-native";
+import { View } from "../../components/themed";
 
-// import Video from 'react-native-fast-video';
-import Video from 'react-native-video';
-import { View } from '../../components/themed';
-import { Images } from '../../constants/assetsImports';
+const { width } = Dimensions.get("window");
+
 const LoadingScreen = ({ navigation }) => {
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      navigation.navigate('SignUpRoot');
-    }, 3500);
-
-    return () => clearTimeout(timeout);
-  }, [navigation]);
   return (
     <View style={styles.container}>
       <StatusBar hidden />
-      <Video
-        source={Images.splashVideo}
-        style={styles.video}
-        resizeMode="stretch"
-        repeat={false}
-        onError={error => console.log(error)}
-        onBuffer={buffer => console.log(buffer)}
+
+      <LottieView
+        source={require("../../constants/filmhook-loader.json")}
+        autoPlay
+        loop={false}
+        onAnimationFinish={() => navigation.navigate("SignUpRoot")}
+        style={styles.animation}
       />
+
     </View>
   );
 };
 
+export default LoadingScreen;
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'white',
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "white",
   },
-  video: {
-    width: '100%',
-    height: '100%',
+  animation: {
+    width: width * 0.9,
+    height: width * 0.9,
   },
 });
-
-export default LoadingScreen;

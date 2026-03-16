@@ -753,7 +753,11 @@ const ServiceNameScreen = () => {
             }}
             activeOutlineColor="#00A2E8"
             outlineColor={validationErrors.propertyName ? "red" : "gray"}
-            style={[styles.textinputstyle, { color: theme.color, backgroundColor: theme.backgroundColorSecondary }]}
+            textColor={theme.color}
+            style={[
+              styles.textinputstyle,
+              { backgroundColor: theme.backgroundColorSecondary }
+            ]}
           />
           <Text style={styles.exampleText}>For Example: "XYZ Shooting House"</Text>
           <Text style={[styles.label, { color }]}>List the full address of your property? *</Text>
@@ -767,6 +771,7 @@ const ServiceNameScreen = () => {
             }}
             activeOutlineColor='#00A2E8'
             outlineColor={validationErrors.propertyAddress ? "red" : "gray"}
+            textColor={theme.color}
             style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
           />
           <Text style={styles.exampleText}>For Example: "Chennai, Tamil Nadu, India"</Text>
@@ -788,6 +793,7 @@ const ServiceNameScreen = () => {
             multiline={true}
             activeOutlineColor="#00A2E8"
             outlineColor={validationErrors.map ? "red" : "gray"}
+            textColor={theme.color}
             style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
           />
           {validationErrors.map && (
@@ -804,6 +810,7 @@ const ServiceNameScreen = () => {
             onChangeText={handleSearch}
             activeOutlineColor='#00A2E8'
             outlineColor={validationErrors.searchText ? "red" : "gray"}
+            textColor={theme.color}
             style={[
               styles.textinputstyle,
               { backgroundColor: theme.backgroundColorSecondary }
@@ -860,14 +867,15 @@ const ServiceNameScreen = () => {
                 <TouchableOpacity
                   onPress={handleFrontUpload}
                   style={styles.uploadInnerColumn}
-                  activeOpacity={0.8}
+                  activeOpacity={0.8} themed={false}
+                  
                 >
                   <Image
                     source={Images.id_front}
                     style={styles.previewImageLarge}
                     resizeMode="contain"
                   />
-                  <View style={styles.uploaddemo}>
+                  <View style={styles.uploaddemo}  themed={false}>
                     <Image
                       source={Images.frontside}
                       style={styles.uploadIcondemo}
@@ -876,7 +884,7 @@ const ServiceNameScreen = () => {
                   </View>
                   <Text style={styles.labelText}>Front Side ID Card</Text>
 
-                  <View style={styles.uploadButton}>
+                  <View style={styles.uploadButton} themed={false}>
                     <Image
                       source={Images.pixelcut_export}
                       style={styles.uploadIcon}
@@ -908,14 +916,14 @@ const ServiceNameScreen = () => {
                 <TouchableOpacity
                   onPress={handleBackUpload}
                   style={styles.uploadInnerColumn}
-                  activeOpacity={0.8}
+                  activeOpacity={0.8} 
                 >
                   <Image
                     source={Images.id_back}
                     style={styles.previewImageLarge}
                     resizeMode="contain"
                   />
-                  <View style={styles.uploaddemo}>
+                  <View style={styles.uploaddemo} themed={false}>
                     <Image
                       source={Images.backside}
                       style={styles.uploadIcondemo}
@@ -924,7 +932,7 @@ const ServiceNameScreen = () => {
                   </View>
                   <Text style={styles.labelText}>Back Side ID Card</Text>
 
-                  <View style={styles.uploadButton}>
+                  <View style={styles.uploadButton} themed={false} >
                     <Image
                       source={Images.pixelcut_export}
                       style={styles.uploadIcon}
@@ -949,6 +957,7 @@ const ServiceNameScreen = () => {
             }}
             activeOutlineColor="#00A2E8"
             outlineColor={validationErrors.firstName ? "red" : "gray"}
+            textColor={theme.color}
             style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
           />
 
@@ -977,6 +986,7 @@ const ServiceNameScreen = () => {
             }}
             value={number}
             activeOutlineColor="#00A2E8"
+            textColor={theme.color}
             outlineColor={validationErrors.number ? "red" : "gray"}
             style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
           />
@@ -1082,6 +1092,7 @@ const ServiceNameScreen = () => {
                 const formatted = text.charAt(0).toUpperCase() + text.slice(1);
                 setDescription(formatted);
               }}
+              textColor={theme.color}
               outlineColor={validationErrors.number ? "red" : "gray"}
               activeOutlineColor='#00A2E8'
             />

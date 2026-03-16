@@ -325,7 +325,8 @@ const FilmingRequirementsForm = ({ navigation }) => {
     return ranges.join(", ");
   };
 
-  const { backgroundColor, color } = useContext(ThemeContext)
+  const theme = useContext(ThemeContext);
+  const { backgroundColor, color } = theme;
   const toggleFeature = (feature) => {
     setSelectedFeatures((prevSelected) =>
       prevSelected.includes(feature)
@@ -720,12 +721,13 @@ const FilmingRequirementsForm = ({ navigation }) => {
             placeholder={{
               label: 'Select *',
               value: '',
+              color: theme.placeholderColor
             }}
             items={[
               { label: 'Allowed', value: 'Allowed' },
               { label: 'Not Allowed', value: 'Not Allowed' },
             ]}
-            style={pickerSelectStyles}
+            style={pickerSelectStyles(theme)}
           />
         </View>
         <Text style={[styles.label, { color }]}>Firearms & Explosives *</Text>
@@ -741,12 +743,13 @@ const FilmingRequirementsForm = ({ navigation }) => {
             placeholder={{
               label: 'Select *',
               value: '',
+              color: theme.placeholderColor
             }}
             items={[
               { label: 'Available', value: 'Available' },
               { label: 'Not Available', value: 'Not Available' },
             ]}
-            style={pickerSelectStyles}
+             style={pickerSelectStyles(theme)}
           />
         </View>
 
@@ -763,12 +766,13 @@ const FilmingRequirementsForm = ({ navigation }) => {
             placeholder={{
               label: 'Select *',
               value: '',
+              color: theme.placeholderColor
             }}
             items={[
               { label: 'Available', value: 'Available' },
               { label: 'Not Available', value: 'Not Available' },
             ]}
-            style={pickerSelectStyles}
+             style={pickerSelectStyles(theme)}
           />
         </View>
 
@@ -805,12 +809,12 @@ const FilmingRequirementsForm = ({ navigation }) => {
                 <RNPickerSelect
                   onValueChange={(value) => updatePickerValue(feature, value)}
                   value={pickerValues[feature] || ""}
-                  placeholder={{ label: "Select *", value: "" }}
+                  placeholder={{ label: "Select *", value: "" ,color: theme.placeholderColor }}
                   items={[
                     { label: "Allow", value: "Allowed" },
                     { label: "Not Allow", value: "Not Allowed" }
                   ]}
-                  style={pickerSelectStyles}
+                   style={pickerSelectStyles(theme)}
                 />
               </View>
             )}
@@ -861,12 +865,12 @@ const FilmingRequirementsForm = ({ navigation }) => {
                     updatePickerValue(feature, value)
                   }
                   value={pickerValues[feature] || ""}
-                  placeholder={{ label: "Select *", value: "" }}
+                  placeholder={{ label: "Select *", value: "",color: theme.placeholderColor }}
                   items={[
                     { label: "Allow", value: "Allowed" },
                     { label: "Not Allow", value: "Not Allowed" }
                   ]}
-                  style={pickerSelectStyles}
+                  style={pickerSelectStyles(theme)}
                 />
               </View>
 
@@ -1786,7 +1790,7 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
 
-  infoText: { fontSize: 13, color: "#555", marginBottom: 20 },
+  infoText: { fontSize: 13, marginBottom: 20 },
   closeBtn: {
     backgroundColor: "#f0f0f0",
     paddingVertical: 8,
@@ -1810,19 +1814,21 @@ const styles = StyleSheet.create({
 
 });
 
-const pickerSelectStyles = {
+const pickerSelectStyles = (theme) => ({
   inputIOS: {
     fontSize: 16,
-    width: '100%'
+    width: '100%',
+    color: theme.color,
   },
   inputAndroid: {
     fontSize: 16,
-    width: '100%'
+    width: '100%',
+    color: theme.color,
   },
   placeholder: {
-    color: "black", // Ensures placeholder text is also black
+    color: theme.placeholderColor,
   },
-};
+});
 
 
 

@@ -569,6 +569,27 @@ export const advTypeItems = [
 ];
 
 
-// export const visitTypeData = [
+export const skinToneOptions = [
+  'Asian Skin Color',
+  'Arab Skin Color',
+  'Black Skin Color',
+  'Latine Skin Color',
+  'Indian Skin Color',
+  'White Skin Color',
+  'Other Mixed Skin Color',
+];
 
-// ],
+
+export const hairColorOptions = [
+  'Blonde',
+  'Black',
+  'Brunette',
+  'Red',
+  'White',
+  'Gold',
+  'Silver',
+  'Brown',
+  'Purple',
+  'Blue',
+  'Other',
+];

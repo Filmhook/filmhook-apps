@@ -263,7 +263,7 @@ const VerifyBankDetailsScreen = () => {
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(setStep(5 ));
+      dispatch(setStep(5));
       if (bankRedux) {
         setBeneficiaryName(bankRedux.beneficiaryName || "");
         setMobileNumber(bankRedux.mobileNumber || "");
@@ -275,8 +275,8 @@ const VerifyBankDetailsScreen = () => {
     }, [bankRedux, dispatch])
   );
 
-
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const theme = useContext(ThemeContext);
+  const { backgroundColor, color } = theme;
 
   return (
     <>
@@ -332,6 +332,14 @@ const VerifyBankDetailsScreen = () => {
                 error={!!errors.beneficiaryName}
                 activeOutlineColor='#00A2E8'
                 style={styles.textInput}
+                textColor={theme.color}
+                theme={{
+                  colors: {
+                    text: theme.color,
+                    placeholder: theme.placeholderColor,
+                    onSurfaceVariant: theme.placeholderColor, // label color
+                  },
+                }}
               />
               {errors.beneficiaryName && <Text style={styles.error}>{errors.beneficiaryName}</Text>}
             </View>
@@ -365,6 +373,14 @@ const VerifyBankDetailsScreen = () => {
                 error={!!errors.accountNumber}
                 activeOutlineColor="#00A2E8"
                 style={styles.textInput}
+                textColor={theme.color}
+                theme={{
+                  colors: {
+                    text: theme.color,
+                    placeholder: theme.placeholderColor,
+                    onSurfaceVariant: theme.placeholderColor, // label color
+                  },
+                }}
               />
               {errors.accountNumber && <Text style={styles.error}>{errors.accountNumber}</Text>}
             </View>
@@ -378,6 +394,14 @@ const VerifyBankDetailsScreen = () => {
                 error={!!errors.confirmAccountNumber}
                 activeOutlineColor='#00A2E8'
                 style={styles.textInput}
+                textColor={theme.color}
+                theme={{
+                  colors: {
+                    text: theme.color,
+                    placeholder: theme.placeholderColor,
+                    onSurfaceVariant: theme.placeholderColor, // label color
+                  },
+                }}
               />
               {errors.confirmAccountNumber && <Text style={styles.error}>{errors.confirmAccountNumber}</Text>}
             </View>
@@ -393,6 +417,14 @@ const VerifyBankDetailsScreen = () => {
                   error={!!errors.ifscCode}
                   activeOutlineColor='#00A2E8'
                   style={styles.textInput}
+                  textColor={theme.color}
+                  theme={{
+                    colors: {
+                      text: theme.color,
+                      placeholder: theme.placeholderColor,
+                      onSurfaceVariant: theme.placeholderColor, // label color
+                    },
+                  }}
                 />
                 {errors.ifscCode && <Text style={styles.error}>{errors.ifscCode}</Text>}
               </View>

@@ -1,8 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Entypo from '@react-native-vector-icons/entypo';
 import Feather from '@react-native-vector-icons/feather';
 import { useContext, useEffect, useState } from 'react';
-import { Alert, StyleSheet } from 'react-native';
+import { Alert, Image, StyleSheet } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {
   responsiveFontSize,
@@ -12,6 +11,7 @@ import {
 import privateAPI from '../../api/privateAPI';
 import PublicAPI from '../../api/publicAPI';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
@@ -91,17 +91,17 @@ export default function Education({ userId }) {
       <View style={[style.bio_title, { backgroundColor: theme.backgroundColorSecondary }]}>
         <TouchableOpacity style={style.bio_title_touchable} onPress={toggleExpanded}>
           <View style={[globals.fdRow, globals.align_center, { gap: 10 }]} themed={false}>
-            <Entypo name="graduation-cap" size={20} color={theme.color} />
+            <Image
+              source={Images.Education}
+              style={{ width: 20, height: 20, resizeMode: 'contain' }}
+            />
             <Text style={style.bio_title_text}>EDUCATION</Text>
           </View>
           <Feather
-            name="chevron-down"
+            name={expanded ? "chevron-up" : "chevron-down"}
             size={22}
             color={theme.color}
-            style={[
-              style.downArrow,
-              !expanded && { transform: [{ rotate: '-90deg' }] },
-            ]}
+            style={style.downArrow}
           />
         </TouchableOpacity>
       </View>
@@ -222,12 +222,12 @@ const style = StyleSheet.create({
     fontFamily: 'Cochin',
     width: responsiveWidth(70),
     textAlign: 'left',
-    right: 2,
   },
 
   downArrow: {
     width: 20,
     height: 20,
+    right: 2
   },
   row: {
     flexDirection: 'row',

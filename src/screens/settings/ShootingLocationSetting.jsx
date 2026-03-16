@@ -12,7 +12,7 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 
 const ShootingLocationSetting = () => {
   const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor, color,backgroundColorSecondary } = useContext(ThemeContext);
 
   return (
     <View style={styles.container}>
@@ -21,30 +21,30 @@ const ShootingLocationSetting = () => {
       </View>
       <ScrollView contentContainerStyle={styles.scrollViewContainer}>
         <TouchableOpacity
-          style={[styles.option, { backgroundColor }]}
+          style={[styles.option, { backgroundColor:backgroundColorSecondary }]}
           onPress={() => navigation.navigate('ShootingLocationUserId')}
         >
           <Text style={[styles.optionText, { color: color }]}>Post Info</Text>
-          <View style={styles.iconContainer}>
+          <View style={styles.iconContainer} themed={false}>
             <Feather name="chevron-right" color={color} size={30} />
           </View>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.option, { backgroundColor }]}
+          style={[styles.option, { backgroundColor:backgroundColorSecondary }]}
           onPress={() => navigation.navigate('ShootingLocationRequest')}
         >
           <Text style={[styles.optionText, { color: color }]}>Owner</Text>
-          <View style={styles.iconContainer}>
+          <View style={styles.iconContainer} themed={false}>
             <Feather name="chevron-right" color={color} size={30} />
           </View>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.option, { backgroundColor }]}
+          style={[styles.option, { backgroundColor:backgroundColorSecondary }]}
           onPress={() => navigation.navigate('ClientOrdersScreen')}
         >
           <Text style={[styles.optionText, { color: color }]}>Client</Text>
-          <View style={styles.iconContainer}>
+          <View style={styles.iconContainer} themed={false}>
             <Feather name="chevron-right" color={color} size={30} />
           </View>
         </TouchableOpacity>
@@ -79,7 +79,6 @@ const styles = StyleSheet.create({
   option: {
     width: '97%',
     height: responsiveHeight(6),
-    backgroundColor: 'white',
     borderRadius: responsiveHeight(1),
     marginTop: responsiveHeight(1),
     alignSelf: 'center',

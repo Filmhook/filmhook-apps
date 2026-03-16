@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Image,
   StyleSheet
 } from 'react-native';
 import ModalLib from 'react-native-modal';
@@ -19,6 +20,7 @@ import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { MARITAL_OPTIONS, RELIGIONS } from '../../utils/data';
 import { getUserId } from '../../utils/utils';
+import { Images } from '../../constants/assetsImports';
 
 
 // ---------- Small reusable UI pieces ----------
@@ -467,17 +469,17 @@ export default function Professionalinfo({ userId }) {
       <View style={[styles.bio_title, { backgroundColor: theme.backgroundColorSecondary }]}>
         <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleExpanded}>
           <View style={[globals.fdRow, globals.align_center, globals.gap_10]} themed={false}>
-            <Entypo name="user" size={20} color={theme.color} />
+            <Image
+              source={Images.PersonalInformation}
+              style={{ width: 20, height: 20, resizeMode: 'contain' }}
+            />
             <Text style={styles.bio_title_text}>PERSONAL INFORMATION</Text>
           </View>
           <Feather
-            name="chevron-down"
+            name={expanded ? "chevron-up" : "chevron-down"}
             size={22}
             color={theme.color}
-            style={[
-              styles.downArrow,
-              !expanded && { transform: [{ rotate: '-90deg' }] },
-            ]}
+            style={styles.downArrow}
           />
         </TouchableOpacity>
       </View>
@@ -577,7 +579,7 @@ export default function Professionalinfo({ userId }) {
           {/* Spouse (if married) */}
           {marital === 'Married' && (isEditing || spouse.trim() !== '') && (
             <View style={styles.row}>
-              <Label>Spouse</Label>
+              <Label><Text>Spouse</Text></Label>
               <RightBox>
                 {isEditing ? (
                   <TextInput

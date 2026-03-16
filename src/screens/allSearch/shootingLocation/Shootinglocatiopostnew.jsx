@@ -83,7 +83,7 @@ const ShootingLocationPostNew = () => {
               handleCardPress({
                 ...item,
                 screen: item.id === 2 ? 'SingleSelectList_outdoor' : 'SingleSelectList',
-                icon: item.id === 2 ? 'image-filter-hdr' : 'home-outline', // Assign icon based on ID
+                icon: item.id === 2 ? 'image-filter-hdr' : 'home-outline', 
               })
             }
           >

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { memo, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { memo, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -15,7 +15,6 @@ import {
   ActivityIndicator,
   Alert,
   Dimensions,
-  FlatList,
   Image,
   KeyboardAvoidingView,
   Linking,
@@ -24,12 +23,10 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  ToastAndroid,
+  ToastAndroid
 } from 'react-native';
 
-import Entypo from '@react-native-vector-icons/entypo';
 import Feather from '@react-native-vector-icons/feather';
-import FontAwesome from '@react-native-vector-icons/fontawesome';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { TextInput } from 'react-native-paper';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
@@ -84,7 +81,7 @@ const useLikeSound = () => {
 };
 
 
-const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, }) => {
+const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, isVisible = false }) => {
   const { isUploading } = item;
   const playLikeSound = useLikeSound();
 
@@ -101,7 +98,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [isEditing, setIsEditing] = useState(false);
   const [replyToCommentId, setReplyToCommentId] = useState(null);
   const [childCommentsVisibility, setChildCommentsVisibility] = useState({});
-  const [paused, setPaused] = useState(true);
   const [postId, setPostId] = useState(null);
   const [postIdUd, setpostIdUd] = useState(null);
   const [userId, setUserId] = useState(null);
@@ -112,8 +108,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [selectedFileType, setSelectedFileType] = useState('');
   const [carouselHeight, setCarouselHeight] = useState(responsiveWidth(100) * SINGLE_MEDIA_ASPECT_RATIO);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [playingIndex, setPlayingIndex] = useState(0);
-  const [lastPlayingIndex, setLastPlayingIndex] = useState(null);
   const [taggedUsernames, setTaggedUsernames] = useState([]);
   const [selectedReaction, setSelectedReaction] = useState(likeStatus ? "like" : null);
   const [selectedCommentId, setSelectedCommentId] = useState(null);
@@ -124,7 +118,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [PostFile, setPostFile] = useState([])
   const [commentActionButton, setCommentActionButton] = useState(false)
   const theme = useContext(ThemeContext);
-
+  const [activePostIndex, setActivePostIndex] = useState(null);
   const view = item.viewsCount
   const usertype = item.userType;
   const privateOrPublic = item.privateOrPublic;
@@ -132,9 +126,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const commentInputRef = useRef(null);
   const flatListRef = useRef(null);
-  const viewabilityConfig = useRef({
-    itemVisiblePercentThreshold: 80,
-  });
 
   (prevProps, nextProps) => {
     return prevProps.item === nextProps.item;
@@ -679,56 +670,30 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     });
   }, [item]);
 
-  const viewIntervalRef = useRef(null);
 
-  const startViewing = (postId) => {
-    if (viewIntervalRef.current) {
-      clearInterval(viewIntervalRef.current);
-    }
-    viewIntervalRef.current = setInterval(() => {
-      if (userId && postId) {
-        viewPost(postId, userId);
-      }
-    }, 5000);
-  };
-
-  const stopViewing = () => {
-    if (viewIntervalRef.current) {
-      clearInterval(viewIntervalRef.current);
-      viewIntervalRef.current = null;
-    }
-  };
+  const viewabilityConfig = useRef({
+    itemVisiblePercentThreshold: 80,
+    minimumViewTime: 300,
+  }).current;
 
   const onViewableItemsChanged = useRef(({ viewableItems }) => {
-    if (viewableItems.length > 0) {
-      const viewablePost = viewableItems[0].item;
-      const postId = viewablePost.postId;
-      const newPlayingIndex = viewableItems[0].index;
-
-      if (postId) {
-        viewPost(postId);
-      }
-      if (newPlayingIndex !== playingIndex) {
-        setPlayingIndex(newPlayingIndex);
-        setLastPlayingIndex(newPlayingIndex);
-        startViewing(postId);
-      }
-    } else {
-      setPlayingIndex(null);
-      stopViewing();
+    if (!viewableItems || viewableItems.length === 0) {
+      // Don't set null! Keep whatever was active
+      return;
     }
-  });
 
-  useFocusEffect(
-    useCallback(() => {
-      if (lastPlayingIndex !== null) {
-        setPlayingIndex(lastPlayingIndex);
-      }
-      return () => {
-        setPlayingIndex(null);
-      };
-    }, [lastPlayingIndex])
-  );
+    const firstVisible = viewableItems[0];
+    console.log('Setting active index:', firstVisible.index);
+
+    setActivePostIndex(firstVisible.index);
+
+    const postId = firstVisible.item.postId;
+    if (postId) {
+      viewPost(postId);
+    }
+  }).current;
+
+
 
   const renderItem = ({ item: file, index }) => (
     <View style={styles.slide} key={file.id}>
@@ -739,13 +704,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
             style={styles.renderVideo}
             resizeMode="cover"
             repeat={true}
-            play={index === playingIndex}
-            videoIndex={index}
-            onEnd={() => {
-              if (index === playingIndex) {
-                setPlayingIndex(null);
-              }
-            }}
+            play={index === activePostIndex}
             view={view}
             showEye={true}
           />
@@ -773,10 +732,12 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     </View>
   );
 
+
   const handleMomentumScrollEnd = (event) => {
     const contentOffsetX = event.nativeEvent.contentOffset.x;
     const newIndex = Math.round(contentOffsetX / responsiveWidth(100));
     setCurrentIndex(newIndex);
+    setActivePostIndex(newIndex);
   };
 
   const viewPost = async (postId) => {
@@ -954,20 +915,20 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     handleLikePress(item.id, item.likeId, newReaction);
   };
 
- const getLikeIcon = () => {
-  const isLiked = selectedReaction === 'like';
+  const getLikeIcon = () => {
+    const isLiked = selectedReaction === 'like';
 
-  return (
-    <Image
-      source={isLiked ? Images.likedlight : Images.likelight} 
-      style={{
-        width: 35,
-        height: 35,
-        resizeMode: 'contain'
-      }}
-    />
-  );
-};
+    return (
+      <Image
+        source={isLiked ? Images.likedlight : Images.likelight}
+        style={{
+          width: 35,
+          height: 35,
+          resizeMode: 'contain'
+        }}
+      />
+    );
+  };
 
   const getLikeTextColor = () => {
     if (selectedReaction && selectedReaction !== "Like") {
@@ -1020,7 +981,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
             </View>
           </View>
         )}
-        <View>
+        <View style={{ color: "green" }}>
           {/* Post Header */}
           <View style={styles.postHeaderContainer}>
             <View style={styles.postHeaderLeft}>
@@ -1070,19 +1031,21 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                       ? Images.lock
                       : Images.worldlight
                   }
-                  style={{ width: 25, height: 25,
-                }}
-                resizeMode='cover'
+                  style={{
+                    width: 25, height: 25,
+                  }}
+                  resizeMode='cover'
                 />
               </View>
               <TouchableOpacity style={styles.followersContainer} onPress={() => navigation.navigate('FollowersList', { userId: item.userId })}>
                 <Text style={styles.elapsedtime}>{item.followersCount}</Text>
-            <FastImage
-            source={Images.followerslight}
-            style={{ width: 29, height: 29,
-                }}
-            resizeMode='contain'
-            />
+                <FastImage
+                  source={Images.followerslight}
+                  style={{
+                    width: 29, height: 29,
+                  }}
+                  resizeMode='contain'
+                />
               </TouchableOpacity>
               <PostActions
                 visible={visible}
@@ -1144,7 +1107,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
             }
           </View>
 
-          <Pressable onPress={() => setPaused(!paused)}>
+          {/* <Pressable>
             {item?.postFiles && item.postFiles.length > 0 ? (
               <View style={styles.mediaContainer}>
                 {item.postFiles.length > 1 && (
@@ -1171,8 +1134,8 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   showsHorizontalScrollIndicator={false}
                   onMomentumScrollEnd={handleMomentumScrollEnd}
                   scrollEventThrottle={16}
-                  onViewableItemsChanged={onViewableItemsChanged.current}
-                  viewabilityConfig={viewabilityConfig.current}
+                  onViewableItemsChanged={onViewableItemsChanged}
+                  viewabilityConfig={viewabilityConfig}
                   showsVerticalScrollIndicator={false}
                   renderIndicator={() => null}
                 />
@@ -1193,7 +1156,87 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 </View>
               </TouchableOpacity>
             ) : null}
-          </Pressable>
+          </Pressable> */}
+
+          <View style={styles.mediaContainer}>
+            {item?.postFiles && item.postFiles.length > 0 ? (
+              <>
+                {item.postFiles.length > 1 && (
+                  <View style={styles.imageCountContainer}>
+                    <Text style={styles.imageCountText}>
+                      {currentIndex + 1}/{item.postFiles.length}
+                    </Text>
+                  </View>
+                )}
+
+                <ScrollView
+                  ref={flatListRef}
+                  horizontal
+                  pagingEnabled
+                  showsHorizontalScrollIndicator={false}
+                  scrollEventThrottle={16}
+                  onMomentumScrollEnd={(event) => {
+                    const contentOffsetX = event.nativeEvent.contentOffset.x;
+                    const newIndex = Math.round(contentOffsetX / responsiveWidth(100));
+                    setCurrentIndex(newIndex);
+                  }}
+                >
+                  {item.postFiles.map((file, index) => (
+                    <View style={styles.slide} key={file.id}>
+                      {file.filePath.endsWith('.webm') || file.filePath.endsWith('.mov') ? (
+                        <View style={styles.videoContainer}>
+                          <RenderVideo
+                            itemFile={file}
+                            style={styles.renderVideo}
+                            resizeMode="cover"
+                            repeat={true}
+                            play={isVisible && index === currentIndex}
+                            view={view}
+                            showEye={true}
+                          />
+                          <View style={styles.eyeViewContainer}>
+                            <Text style={globals.textWhite}>{view}</Text>
+                            <Image source={Images.password_eye} style={styles.password_eye} />
+                          </View>
+                        </View>
+                      ) : (
+                        <Pressable
+                          style={styles.videoContainer}
+                          onPress={() => openModal(file.filePath)}
+                        >
+                          <FastImage
+                            source={{ uri: file.filePath }}
+                            style={globals.width_height_full}
+                            resizeMode={FastImage.resizeMode.cover}
+                          />
+                          <View style={styles.eyeViewContainer}>
+                            <Text style={globals.textWhite}>{view}</Text>
+                            <Image source={Images.password_eye} style={styles.password_eye} />
+                          </View>
+                        </Pressable>
+                      )}
+                    </View>
+                  ))}
+                </ScrollView>
+              </>
+            ) : isYouTubeLink(item?.postLinkUrl) ? (
+              <TouchableOpacity
+                onPress={() => Linking.openURL(item.postLinkUrl)}
+                activeOpacity={0.8}
+                style={styles.videoPreview}
+              >
+                <Image
+                  source={{
+                    uri: `https://img.youtube.com/vi/${getYouTubeVideoId(item.postLinkUrl)}/hqdefault.jpg`,
+                  }}
+                  style={styles.thumbnail}
+                />
+                <View style={styles.playIconContainer}>
+                  <Ionicons name="play-circle" size={50} color="white" />
+                </View>
+              </TouchableOpacity>
+            ) : null}
+          </View>
 
           <View>
             {item.postFiles.length > 1 && (
@@ -1246,11 +1289,12 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
               <View>
                 <TouchableOpacity onPress={() => onCommentPress(item.id)} style={styles.buttonContent} >
                   <FastImage
-                  source={Images.messagelight}
-                  style={{
-        width: 35,
-        height: 35,}}
-                  resizeMode='contain'
+                    source={Images.messagelight}
+                    style={{
+                      width: 35,
+                      height: 35,
+                    }}
+                    resizeMode='contain'
                   />
                 </TouchableOpacity>
               </View>
@@ -1262,12 +1306,13 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   onPress={() => handleShareOption(item)}
                   style={styles.buttonContent}
                 >
-                   <FastImage
-                  source={Images.sharelight}
-                  style={{
-        width: 35,
-        height: 35,}}
-                  resizeMode='contain'
+                  <FastImage
+                    source={Images.sharelight}
+                    style={{
+                      width: 35,
+                      height: 35,
+                    }}
+                    resizeMode='contain'
                   />
                 </TouchableOpacity>
               </View>
@@ -1626,7 +1671,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: "center",
-    paddingVertical: 8
+    paddingVertical: 2,
   },
 
   roundProImg: {
@@ -1679,8 +1724,7 @@ const styles = StyleSheet.create({
     alignItems: "row",
     justifyContent: "space-between",
     paddingHorizontal: 12,
-    paddingVertical: 8,
-
+    paddingVertical: 2,
   },
   postHeaderLeft: {
     flexDirection: "row",
