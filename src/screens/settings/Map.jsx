@@ -407,9 +407,12 @@ const Map = () => {
         `/user/nearby?userId=${userId}&pageNo=${page}&pageSize=${size}`
       );
 
+      console.log("NEARBY USERS RESPONSE:", res.data);
+
       const users = res?.data || [];
 
       const myUser = users.find(u => u.userId === Number(userId));
+      console.log("MY USER OBJECT:", myUser);
 
       if (myUser) {
         setCurrentUserType(myUser.userType);

@@ -181,7 +181,7 @@ const SecurityQuestion = () => {
                     <View style={styles.card}>
                         <View style={styles.row}><Ionicons name='key' color={'#fab140'} size={23} style={styles.boxIcon} /><Text>Change your password</Text></View>
                         <View style={styles.row}><Feather name='refresh-ccw' color={'#3bb44b'} size={23} style={styles.boxIcon} /><Text>Recover a forgotten password</Text></View>
-                        <View style={[styles.row, { borderBottomWidth: 0 }]}><FontAwesome name='mobile-phone' color={'#00a2e8'} size={23} style={styles.boxIcon} /><Text>Access your account from a new device</Text></View>
+                        <View style={[styles.row, styles.rorBorder]}><FontAwesome name='mobile-phone' color={'#00a2e8'} size={23} style={styles.boxIcon} /><Text>Access your account from a new device</Text></View>
                     </View>
                     <View style={styles.securityCard}>
                         <View style={styles.rowTwo}><MaterialIcons name='security' color={'#00a2e8'} size={23} /><Text style={styles.securityText}>Security Requirment</Text></View>
@@ -317,6 +317,9 @@ const styles = StyleSheet.create({
         borderBottomColor: '#e0e0e0',
         borderWidth: 2,
         paddingVertical: 5
+    },
+    rorBorder: {
+        borderWidth: 2
     },
     textBox: {
         flexDirection: 'row',

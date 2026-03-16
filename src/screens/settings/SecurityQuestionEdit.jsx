@@ -28,7 +28,7 @@ const SecurityQuestionEdit = () => {
     const [isVerifying, setIsVerifying] = useState(false)
     const [lastUpdated, setLastUpdated] = useState(null);
     const [isResending, setIsResending] = useState(false);
-    const { color, backgroundColor } = useContext(ThemeContext)
+    const { backgroundColor } = useContext(ThemeContext)
     const changedIds = useRef(new Set());
 
     const toggleEye = (id) => {
@@ -349,7 +349,7 @@ const SecurityQuestionEdit = () => {
                     </Text>
 
 
-                    <TouchableOpacity style={[styles.saveBtn, !isValidate && { opacity: 0.5 }]} disabled={!isValidate} onPress={handleSave}>
+                    <TouchableOpacity style={[styles.saveBtn, !isValidate && styles.saveDisable]} disabled={!isValidate} onPress={handleSave}>
                         <Text style={styles.saveText}>Done</Text>
                     </TouchableOpacity>
 
@@ -488,7 +488,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        // columnGap: 5,
         marginHorizontal: 'auto',
         paddingHorizontal: 20,
         marginTop: 10,
@@ -525,14 +524,19 @@ const styles = StyleSheet.create({
         marginHorizontal: 'auto',
         borderRadius: 5
     },
+
+    saveDisable: {
+        opacity: 0.5
+    },
+
     textInputBox: {
         flexDirection: 'row',
         alignItems: 'center',
         borderColor: '#ccc',
-        borderWidth: 1,           // ✅ keep border ONLY here
+        borderWidth: 1,         
         width: '75%',
         height: 35,
-        paddingHorizontal: 8,     // ✅ inner breathing room
+        paddingHorizontal: 8,  
     },
     saveText: {
         color: 'white',

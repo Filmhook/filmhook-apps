@@ -3,8 +3,8 @@ import axios from 'axios';
 import { getUserId } from '../utils/utils';
 
 const privateAPI = axios.create({
-  baseURL: 'https://filmhookapps.com',
-  // baseURL: 'http://192.168.0.21:8080',
+  // baseURL: 'https://filmhookapps.com',
+  baseURL: 'http://192.168.0.21:8080',
 });
 
 privateAPI.interceptors.request.use(async config => {
@@ -20,22 +20,17 @@ privateAPI.interceptors.request.use(async config => {
 });
 
 
-// USERID INTERCEPTOR - BETTER VERSION
 privateAPI.interceptors.request.use(
   async config => {
     const loggedInUserId = await getUserId();
 
     if (loggedInUserId) {
-      // Always add logged-in user as header
       config.headers['X-USER-ID'] = loggedInUserId;
 
-      // Only add to body if explicitly needed AND not already present
       if (config.data && typeof config.data === 'object') {
-        // Add as separate field so it doesn't conflict
         if (!config.data.currentUserId && !config.data.userId) {
           config.data.currentUserId = loggedInUserId;
         }
-        // Add as separate field so it doesn't conflict
         if (!config.data.currentUserId && !config.data.userId) {
           config.data.currentUserId = loggedInUserId;
         }
