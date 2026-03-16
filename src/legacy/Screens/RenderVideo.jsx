@@ -138,7 +138,7 @@ const FullScreenVideo = ({ filePath, fullView, setFullView, muted, setMuted }) =
           resizeMode={'contain'}
           repeat={true}
           muted={muted}
-          controls={true}  // 👈 CHANGE THIS FROM `false` to `true`
+          controls={true} 
         />
       </View>
     </Modal>
@@ -148,7 +148,7 @@ const FullScreenVideo = ({ filePath, fullView, setFullView, muted, setMuted }) =
 const styles = StyleSheet.create({
   mute: {
     position: 'absolute',
-    bottom: 100,
+    bottom: 20,
     right: 20,
     zIndex: 10,
     padding: 10,

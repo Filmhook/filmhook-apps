@@ -21,7 +21,7 @@ const PlusIcon = () => {
 
   const menuItems = useMemo(
     () => [
-       { id: "pinned", title: "Dashboard", icon: Images.pin },
+       { id: "dashboard", title: "Dashboard", icon: Images.pin },
       { id: "pinned", title: "Pinned Profiles", icon: Images.pin },
       { id: "blocked", title: "Blocked Profiles", icon: Images.blockNew },
       { id: "booking", title: "Booking List", icon: Images.BookingNew },
