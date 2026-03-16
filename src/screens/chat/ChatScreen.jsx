@@ -616,29 +616,28 @@ const ChatScreen = () => {
           });
           return;
         }
+
+
+        if (parsedData.event === 'CHAT_LIST_UPDATE') {
+          const { messageStatus } = parsedData.data;  // ✅ use parsedData.data, not data
+          if (!messageStatus) return;
+
+          setChatMessageStatus(prev =>
+            prev.map(msg =>
+              String(msg.chatSenderId) === String(uid)  // ✅ use uid, not myUserId
+                ? { ...msg, messageStatus }
+                : msg,
+            ),
+          );
+          return;
+        }
       });
 
       console.log('🔌 [ChatScreen] Calling ChatSocketService.connect()');
       ChatSocketService.connect(sessionToken, uid);
 
-      ChatSocketService.onReady(() => {
-        console.log('📖 [ChatScreen] Socket ready — calling markAllAsRead');
-        privateAPI.post('/chat/markAllRead', {
-          senderId: Number(username),
-          receiverId: uid,
-        })
-          .then(() => {
-            console.log('✅ [markAllAsRead] Success');
-            setChatMessageStatus(prev =>
-              prev.map(m =>
-                String(m.chatSenderId) === String(username)
-                  ? { ...m, receiverRead: true }
-                  : m
-              )
-            );
-          })
-          .catch(e => console.log('❌ [markAllAsRead] Error:', e?.response?.data || e));
-      });
+
+
 
       return () => {
         console.log('👋 [ChatScreen] Screen BLURRED — disconnecting socket & clearing callback');
@@ -653,6 +652,25 @@ const ChatScreen = () => {
       };
     }, [uid, sessionToken, username])
   );
+
+  useEffect(() => {
+    console.log('📖 [ChatScreen] Socket ready — calling markAllAsRead');
+    privateAPI.post('/chat/markAllRead', {
+      senderId: Number(username),
+      receiverId: uid,
+    })
+      .then(() => {
+        console.log('✅ [markAllAsRead] Success');
+        setChatMessageStatus(prev =>
+          prev.map(m =>
+            String(m.chatSenderId) === String(username)
+              ? { ...m, receiverRead: true }
+              : m
+          )
+        );
+      })
+      .catch(e => console.log('❌ [markAllAsRead] Error:', e?.response?.data || e));
+  }, [])
 
   // Separate effect: sync receiverRead from REST periodically
   useEffect(() => {
@@ -1102,12 +1120,19 @@ const ChatScreen = () => {
       // correctly transition the tick from single grey → double grey.
       // Without this, the bubble has no messageStatus after isSending clears,
       // causing it to fall through to the fallback single blue tick.
+      // AFTER — preserves higher status (DELIVERED/READ) if WS beat the API response
+      const STATUS_RANK = { SENT: 1, DELIVERED: 2, READ: 3, PLAYED: 4 };
       setChatMessageStatus(prev =>
-        prev.map(m =>
-          m.chatId === tempId
-            ? { ...m, chatId: realChatId || tempId, isSending: false, messageStatus: 'SENT' }
-            : m
-        )
+        prev.map(m => {
+          if (m.chatId !== tempId) return m;
+          const existingRank = STATUS_RANK[m.messageStatus] ?? 0;
+          return {
+            ...m,
+            chatId: realChatId || tempId,
+            isSending: false,
+            messageStatus: existingRank >= STATUS_RANK.SENT ? m.messageStatus : 'SENT',
+          };
+        })
       );
 
     } catch (err) {
@@ -1942,7 +1967,8 @@ const ChatScreen = () => {
                 )
               );
             }}
-            iconColor={isSender && item.messageStatus === 'PLAYED' ? '#00a2e8' : undefined} />
+            iconColor={isSender && item.messageStatus === 'PLAYED' ? '#00a2e8' : undefined}
+          />
 
         </Pressable>
       </View>
@@ -2323,7 +2349,12 @@ const ChatScreen = () => {
               ) : (
                 <VoiceRecorderButton
                   onSend={handleVoiceSend}
-                  onCancel={() => console.log('Voice recording cancelled')}
+                  onCancel={() => {
+                    // Nothing extra needed here unless you want a toast or UI reset.
+                    // VoiceRecorderButton handles its own internal state reset.
+                    // Optionally show a toast:
+                    ToastAndroid.show('Recording cancelled', ToastAndroid.SHORT);
+                  }}
                 />
               )}
             </View>

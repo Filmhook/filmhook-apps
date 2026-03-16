@@ -13,15 +13,16 @@ import {
 import RNFS from 'react-native-fs';
 import Sound from 'react-native-nitro-sound';
 
-// Android's MediaRecorder needs at least ~500ms of data before stop() is safe.
+
 const MIN_RECORD_MS = 500;
+
 
 /**
  * Tap-to-start / tap-to-stop voice recorder mic button.
  *
  * Props:
  *   onSend(filePath: string) — called after stopping (clean send)
- *   onCancel()               — called if recording is discarded (too short)
+ *   onCancel()               — called if recording is discarded (too short OR cancelled)
  */
 const VoiceRecorderButton = ({ onSend, onCancel }) => {
     const [isRecording, setIsRecording] = useState(false);
@@ -29,9 +30,11 @@ const VoiceRecorderButton = ({ onSend, onCancel }) => {
 
     const recordedPath    = useRef(null);
     const pulseAnim       = useRef(new Animated.Value(1)).current;
+    const cancelSlideAnim = useRef(new Animated.Value(0)).current;  // ✅ NEW: slide-in for cancel btn
     const recordingRef    = useRef(false);
     const pulseLoopRef    = useRef(null);
     const recordStartedAt = useRef(null);
+
 
     useEffect(() => {
         return () => {
@@ -41,6 +44,7 @@ const VoiceRecorderButton = ({ onSend, onCancel }) => {
             pulseLoopRef.current?.stop();
         };
     }, []);
+
 
     // ── Permission ───────────────────────────────────────────────────────
     const requestMicPermission = async () => {
@@ -55,6 +59,7 @@ const VoiceRecorderButton = ({ onSend, onCancel }) => {
         );
         return result === PermissionsAndroid.RESULTS.GRANTED;
     };
+
 
     // ── Pulse animation ──────────────────────────────────────────────────
     const startPulse = () => {
@@ -72,6 +77,25 @@ const VoiceRecorderButton = ({ onSend, onCancel }) => {
         Animated.spring(pulseAnim, { toValue: 1, useNativeDriver: true }).start();
     };
 
+    // ── Cancel button slide-in / slide-out ───────────────────────────────
+    const showCancelBtn = () => {
+        Animated.spring(cancelSlideAnim, {
+            toValue: 1,
+            useNativeDriver: true,
+            tension: 80,
+            friction: 10,
+        }).start();
+    };
+
+    const hideCancelBtn = () => {
+        Animated.timing(cancelSlideAnim, {
+            toValue: 0,
+            duration: 150,
+            useNativeDriver: true,
+        }).start();
+    };
+
+
     // ── Timer ────────────────────────────────────────────────────────────
     const mmss = (secs) => {
         const m = Math.floor(secs / 60);
@@ -79,15 +103,14 @@ const VoiceRecorderButton = ({ onSend, onCancel }) => {
         return `${m}:${s.toString().padStart(2, '0')}`;
     };
 
+
     // ── Safe stop ────────────────────────────────────────────────────────
     const safeStop = async () => {
         const elapsed = Date.now() - (recordStartedAt.current ?? Date.now());
         const remaining = MIN_RECORD_MS - elapsed;
-
         if (remaining > 0) {
             await new Promise(resolve => setTimeout(resolve, remaining));
         }
-
         try {
             await Sound.stopRecorder();
         } catch (e) {
@@ -97,6 +120,7 @@ const VoiceRecorderButton = ({ onSend, onCancel }) => {
         }
     };
 
+
     // ── Toggle handler ───────────────────────────────────────────────────
     const handleToggle = async () => {
         if (!recordingRef.current) {
@@ -105,6 +129,7 @@ const VoiceRecorderButton = ({ onSend, onCancel }) => {
             await stopRecording();
         }
     };
+
 
     const startRecording = async () => {
         const hasPermission = await requestMicPermission();
@@ -127,6 +152,7 @@ const VoiceRecorderButton = ({ onSend, onCancel }) => {
             setIsRecording(true);
             setRecordTime('0:00');
             startPulse();
+            showCancelBtn();    // ✅ slide in cancel button
         } catch (e) {
             console.warn('[VoiceRecorder] startRecorder failed:', e?.message ?? e);
             Sound.removeRecordBackListener();
@@ -134,12 +160,14 @@ const VoiceRecorderButton = ({ onSend, onCancel }) => {
         }
     };
 
+
     const stopRecording = async () => {
         if (!recordingRef.current) return;
 
         recordingRef.current = false;
         setIsRecording(false);
         stopPulse();
+        hideCancelBtn();    // ✅ slide out cancel button
 
         const pathToSend = recordedPath.current;
         const elapsed = Date.now() - (recordStartedAt.current ?? 0);
@@ -157,9 +185,72 @@ const VoiceRecorderButton = ({ onSend, onCancel }) => {
         }
     };
 
+
+    // ── ✅ Cancel handler ─────────────────────────────────────────────────
+    // Stops the recorder, physically deletes the temp file, notifies parent.
+    const handleCancel = async () => {
+        if (!recordingRef.current) return;
+
+        recordingRef.current = false;
+        setIsRecording(false);
+        stopPulse();
+        hideCancelBtn();
+
+        const pathToDelete = recordedPath.current;
+        recordedPath.current = null;
+        setRecordTime('0:00');
+
+        // Must stop recorder BEFORE touching the file (OS write-lock)
+        try {
+            Sound.removeRecordBackListener();
+            await safeStop();
+        } catch (e) {
+            console.warn('[VoiceRecorder] cancel safeStop error:', e?.message ?? e);
+        }
+
+        // Delete the temp file so it doesn't accumulate in cache
+        if (pathToDelete) {
+            try {
+                const normalised = pathToDelete.replace(/^file:\/\//, '');
+                const exists = await RNFS.exists(normalised);
+                if (exists) await RNFS.unlink(normalised);
+            } catch (e) {
+                console.warn('[VoiceRecorder] file delete error:', e?.message ?? e);
+            }
+        }
+
+        onCancel?.();   // ✅ tell ChatScreen — it shows toast / resets UI
+    };
+
+
     // ── Render ───────────────────────────────────────────────────────────
+
+    // Cancel button slides in from the left
+    const cancelTranslateX = cancelSlideAnim.interpolate({
+        inputRange: [0, 1],
+        outputRange: [-40, 0],
+    });
+    const cancelOpacity = cancelSlideAnim;
+
     return (
         <View style={styles.wrapper}>
+
+            {/* ✅ Cancel button — appears while recording, slides in from left */}
+            <Animated.View
+                style={[
+                    styles.cancelBtnWrapper,
+                    {
+                        opacity: cancelOpacity,
+                        transform: [{ translateX: cancelTranslateX }],
+                    },
+                ]}
+                pointerEvents={isRecording ? 'auto' : 'none'}
+            >
+                <Pressable onPress={handleCancel} hitSlop={8} style={styles.cancelBtn}>
+                    <Ionicons name="close-circle" size={24} color="#ff3b30" />
+                </Pressable>
+            </Animated.View>
+
             {/* Timer — only visible while recording */}
             {isRecording && (
                 <View style={styles.timerRow}>
@@ -190,7 +281,9 @@ const VoiceRecorderButton = ({ onSend, onCancel }) => {
     );
 };
 
+
 export default VoiceRecorderButton;
+
 
 const styles = StyleSheet.create({
     wrapper: {
@@ -199,6 +292,16 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'flex-end',
     },
+    // ── ✅ Cancel button ─────────────────────────────────────────────────
+    cancelBtnWrapper: {
+        marginRight: 4,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    cancelBtn: {
+        padding: 4,
+    },
+    // ── Timer ────────────────────────────────────────────────────────────
     timerRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -218,6 +321,7 @@ const styles = StyleSheet.create({
         fontFamily: Platform.OS === 'ios' ? 'Courier New' : 'monospace',
         minWidth: 36,
     },
+    // ── Mic button ───────────────────────────────────────────────────────
     micButtonWrapper: {
         padding: 2,
     },
