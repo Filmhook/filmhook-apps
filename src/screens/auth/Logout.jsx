@@ -3,42 +3,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, StyleSheet, ToastAndroid } from 'react-native';
-import Modal from 'react-native-modal';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { useDispatch } from 'react-redux';
-import privateAPI from '../../api/privateAPI';
 import { Text, TouchableOpacity, View } from '../../components/themed';
-import { Images } from '../../constants/assetsImports';
-import { AuthenticationServices, logoutService, UserServices } from '../../hooks/services';
 import { resetAll } from '../../state/redux/store';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { getUserId } from '../../utils/utils';
-
-// Reusable Modal Component
-const ConfirmModal = ({ isVisible, title, message, subtitle, onConfirm, onCancel }) => (
-  <Modal isVisible={isVisible}>
-    <View style={styles.confirmModalContainer}>
-      <Text style={styles.confirmModalTitle}>{title}</Text>
-      <Text style={styles.confirmModalText}>{message}</Text>
-      {subtitle && <Text style={styles.confirmModalSubtext}>{subtitle}</Text>}
-
-      <View style={styles.confirmModalButtons}>
-        <TouchableOpacity
-          onPress={onConfirm}
-          style={[styles.confirmButton, styles.confirmYesButton]}
-        >
-          <Text style={styles.confirmButtonText}>Yes, Logout</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={onCancel}
-          style={[styles.confirmButton, styles.confirmCancelButton]}
-        >
-          <Text style={styles.confirmCancelText}>Cancel</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  </Modal>
-);
 
 export default function Logout() {
   const navigation = useNavigation();
@@ -119,8 +87,7 @@ export default function Logout() {
   // Handle Main Logout
   const handleConfirmLogout = async () => {
     try {
-      setShowConfirmModal(false);
-      await AuthenticationServices.sessionLogout();
+      setModalVisible(false);
       await AsyncStorage.clear();
       dispatch(resetAll());
       navigation.replace('SignUpRoot');
