@@ -3,10 +3,9 @@ import moment from 'moment';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   Alert,
-  AppState,
   FlatList,
   Image,
-  StyleSheet,
+  StyleSheet
 } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -18,6 +17,7 @@ import { SkeletonList } from '../../components/SkeletonLoader';
 import TruncateText from '../../components/TruncateText';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
+import { useOnlineStatus } from '../../context/OnlineStatusContext';
 import { ChatServices, UserServices } from '../../hooks/services';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -27,7 +27,6 @@ import { getUserId } from '../../utils/utils';
 
 const MessageTick = ({ status, isSender }) => {
   if (!isSender) return null;
-
 
   if (status === 'READ')
     return <Ionicons name="checkmark-done" size={16} color="#00a2e8" style={{ marginTop: 3 }} />;
@@ -44,7 +43,6 @@ export default function Chatprofiles() {
   const [showClearButton, setShowClearButton] = useState(false);
   const isSearchingRef = useRef(false);
   const navigation = useNavigation();
-  const appState = useRef(AppState.currentState);
   const theme = useContext(ThemeContext);
   const [loading, setLoading] = useState(true);
   const [profilepic, setProfilepic] = useState(undefined);
@@ -55,11 +53,12 @@ export default function Chatprofiles() {
   const [refreshing, setRefreshing] = useState(false);
 
   const typingTimeoutsRef = useRef({});
-  // ✅ FIX 4: Track readiness separately to avoid useFocusEffect race condition
   const isReadyRef = useRef(false);
   const userIdRef = useRef(null);
+  const hasMountedRef = useRef(false); // ✅ Prevents double fetch on first focus
+  const { updateOnlineStatus } = useOnlineStatus();
 
-  // ✅ Keep it in sync whenever userId changes
+  // ✅ Keep userIdRef in sync whenever userId changes
   useEffect(() => {
     if (userId) userIdRef.current = userId;
   }, [userId]);
@@ -85,14 +84,12 @@ export default function Chatprofiles() {
     return () => eventEmitter.removeListener('updateProfilePic', listener);
   }, []);
 
-
-  // ✅ FIX 4: Set isReadyRef once userId + sessionToken are both available
+  // ✅ Set isReadyRef once userId + sessionToken are both available
   useEffect(() => {
     if (userId && sessionToken) {
       isReadyRef.current = true;
     }
   }, [userId, sessionToken]);
-
 
   // ─── Fetch user details once userId is available ──────────────────────────
   useEffect(() => {
@@ -112,45 +109,49 @@ export default function Chatprofiles() {
     fetchUserDetails();
   }, [userId]);
 
-
-  // ─── Shared fetch + filter helper (FIX 6: DRY) ───────────────────────────
-  const applyAndSetChatList = useCallback((chatList) => {
+  // ─── applyAndSetChatList stored in ref so loadChatList stays stable ───────
+  const applyAndSetChatListRef = useRef(null);
+  applyAndSetChatListRef.current = (chatList) => {
     const normalized = chatList.map(item => ({
       ...item,
       MessageStatus: item.MessageStatus ?? item.messageStatus ?? null,
-      latestMsgSenderId: item.latestMsgSenderId ??
+      latestMsgSenderId:
+        item.latestMsgSenderId ??
         (item.receiverUnreadCount > 0 ? item.userId : userId),
     }));
 
     setItems(normalized);
+
     if (isSearchingRef.current && search.trim()) {
       const lower = search.toLowerCase();
       setFilteredItems(
-        normalized.filter(item =>
-          item.userName?.toLowerCase().includes(lower) ||
-          item.userType?.toLowerCase().includes(lower),
+        normalized.filter(
+          item =>
+            item.userName?.toLowerCase().includes(lower) ||
+            item.userType?.toLowerCase().includes(lower),
         ),
       );
     } else {
       setFilteredItems(normalized);
     }
-  }, [search, userId]);
-  // ─── Load chat list from API ──────────────────────────────────────────────
+  };
+
+  // ─── Load chat list from API — stable, no deps ───────────────────────────
   const loadChatList = useCallback(async () => {
     try {
       const response = await privateAPI.get('/chat/getAllUser');
-      applyAndSetChatList(response.data || []);
+      applyAndSetChatListRef.current?.(response.data || []);
     } catch (error) {
       console.log('Error fetching chat list', error);
     } finally {
       setLoading(false);
     }
-  }, [applyAndSetChatList]);
+  }, []); // ✅ Stable — never recreated
 
+  // ─── Initial load on mount ────────────────────────────────────────────────
   useEffect(() => {
     loadChatList();
   }, []);
-
 
   // ─── Search helpers ───────────────────────────────────────────────────────
   const clearSearch = useCallback(() => {
@@ -160,37 +161,42 @@ export default function Chatprofiles() {
     setFilteredItems(items);
   }, [items]);
 
-  const handleLocalSearch = useCallback((text) => {
-    setSearch(text);
-    const trimmed = text.trim();
+  const handleLocalSearch = useCallback(
+    (text) => {
+      setSearch(text);
+      const trimmed = text.trim();
 
-    if (!trimmed) {
-      setShowClearButton(false);
-      isSearchingRef.current = false;
-      setFilteredItems(items);
-      return;
-    }
+      if (!trimmed) {
+        setShowClearButton(false);
+        isSearchingRef.current = false;
+        setFilteredItems(items);
+        return;
+      }
 
-    setShowClearButton(true);
-    isSearchingRef.current = true;
+      setShowClearButton(true);
+      isSearchingRef.current = true;
 
-    const lowerText = trimmed.toLowerCase();
-    setFilteredItems(
-      items.filter(item =>
-        item.userName?.toLowerCase().includes(lowerText) ||
-        item.userType?.toLowerCase().includes(lowerText),
-      ),
-    );
-  }, [items]);
+      const lowerText = trimmed.toLowerCase();
+      setFilteredItems(
+        items.filter(
+          item =>
+            item.userName?.toLowerCase().includes(lowerText) ||
+            item.userType?.toLowerCase().includes(lowerText),
+        ),
+      );
+    },
+    [items],
+  );
 
   // Keep filteredItems in sync when items or search changes
   useEffect(() => {
     if (isSearchingRef.current && search.trim()) {
       const lowerText = search.toLowerCase();
       setFilteredItems(
-        items.filter(item =>
-          item.userName?.toLowerCase().includes(lowerText) ||
-          item.userType?.toLowerCase().includes(lowerText),
+        items.filter(
+          item =>
+            item.userName?.toLowerCase().includes(lowerText) ||
+            item.userType?.toLowerCase().includes(lowerText),
         ),
       );
     } else {
@@ -198,29 +204,34 @@ export default function Chatprofiles() {
     }
   }, [items, search]);
 
-
   // ─── Pull-to-refresh ──────────────────────────────────────────────────────
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
       const response = await privateAPI.get('/chat/getAllUser');
-      applyAndSetChatList(response.data || []);
+      applyAndSetChatListRef.current?.(response.data || []);
     } catch (error) {
       console.log('Error refreshing chat list', error);
     } finally {
       setRefreshing(false);
     }
-  }, [applyAndSetChatList]);
-
+  }, []);
 
   // ─── Socket + focus lifecycle ─────────────────────────────────────────────
   useFocusEffect(
     useCallback(() => {
-      // ✅ FIX 4: Use ref instead of state to avoid race with async init
+      // ✅ Skip if userId/sessionToken not ready yet
       if (!isReadyRef.current) {
         console.log('⏳ [Chatprofiles] Focus fired but not ready — skipping');
-        loadChatList();
         return;
+      }
+
+      // ✅ Skip reload on very first focus — useEffect already called loadChatList on mount
+      if (!hasMountedRef.current) {
+        hasMountedRef.current = true;
+      } else {
+        // Only reload when navigating BACK to the screen
+        loadChatList();
       }
 
       console.log('👁️ [Chatprofiles] Screen FOCUSED — uid:', userId);
@@ -228,13 +239,28 @@ export default function Chatprofiles() {
 
       ChatSocketService.setChatCallback('chatProfiles', parsedData => {
         const { event, data } = parsedData;
-        const currentUserId = userIdRef.current; // ✅ Always fresh, never stale
+        const currentUserId = userIdRef.current; // ✅ Always fresh
 
-        // ── TYPING ──────────────────────────────────────────────────────────
+        // ── USER_ONLINE_STATUS ──────────────────────────────────────────────
+        if (event === 'USER_ONLINE_STATUS') {
+          const { userId: changedUserId, onlineStatus } = data;
+
+          updateOnlineStatus(changedUserId, onlineStatus);
+
+          setItems(prev =>
+            prev.map(u =>
+              String(u.userId) === String(changedUserId)
+                ? { ...u, onlineStatus }
+                : u,
+            ),
+          );
+        }
+
+        // ── TYPING ─────────────────────────────────────────────────────────
         if (event === 'TYPING') {
           const { fromUserId, toUserId, isTyping } = data;
           if (String(toUserId) === String(currentUserId)) {
-            if (String(toUserId) === String(userId)) {
+            if (String(toUserId) === String(userIdRef.current)) {
               setItems(prev =>
                 prev.map(u =>
                   String(u.userId) === String(fromUserId) ? { ...u, isTyping } : u,
@@ -257,10 +283,9 @@ export default function Chatprofiles() {
               }
             }
           }
-
         }
 
-        // ── CHAT_LIST_UPDATE ─────────────────────────────────────────────────
+        // ── CHAT_LIST_UPDATE ────────────────────────────────────────────────
         if (event === 'CHAT_LIST_UPDATE') {
           console.log('📨 CHAT_LIST_UPDATE messageStatus:', data.messageStatus, 'for userId:', data.userId);
 
@@ -274,93 +299,91 @@ export default function Chatprofiles() {
               return prev;
             }
 
-            // ✅ Infer who sent the latest message
-            const inferredSenderId = data.receiverUnreadCount > 0
-              ? data.userId              // other person sent it
-              : userIdRef.current;       // you sent it
+            const inferredSenderId =
+              data.receiverUnreadCount > 0
+                ? data.userId
+                : userIdRef.current;
 
             const updated = exists
               ? prev.map(u =>
-                u.userId === data.userId
-                  ? {
-                    ...u,
+                  u.userId === data.userId
+                    ? {
+                        ...u,
+                        ...data,
+                        MessageStatus: data.messageStatus,
+                        latestMsgSenderId: inferredSenderId,
+                      }
+                    : u,
+                )
+              : [
+                  {
                     ...data,
-                    MessageStatus: data.messageStatus,        // ✅ normalize casing
-                    latestMsgSenderId: inferredSenderId,       // ✅ track sender
-                  }
-                  : u,
-              )
-              : [{
-                ...data,
-                MessageStatus: data.messageStatus,
-                latestMsgSenderId: inferredSenderId,
-              }, ...prev];
+                    MessageStatus: data.messageStatus,
+                    latestMsgSenderId: inferredSenderId,
+                  },
+                  ...prev,
+                ];
 
             return [...updated].sort(
               (a, b) => new Date(b.latestMsgTime) - new Date(a.latestMsgTime),
             );
           });
         }
+
+        // ── CHAT_LIST_MSG_STATUS ────────────────────────────────────────────
         if (event === 'CHAT_LIST_MSG_STATUS') {
           console.log('📨 CHAT_LIST_MSG_STATUS full data:', JSON.stringify(data, null, 2));
 
-          const { chatSenderId, chatReceiverId, status } = data;
-
-          const otherUserId =
-            String(chatSenderId) === String(currentUserId)
-              ? String(chatReceiverId)
-              : String(chatSenderId);
+          const { messageStatus, userId: targetUserId } = data;
+          if (!targetUserId || !messageStatus) return;
 
           setItems(prev =>
             prev.map(u =>
-              String(u.userId) === otherUserId
-                ? { ...u, MessageStatus: status }   // ✅ uppercase
+              String(u.userId) === String(targetUserId)
+                ? { ...u, MessageStatus: messageStatus.toUpperCase() }
                 : u,
             ),
           );
         }
 
-        // ── NEW_MESSAGE ──────────────────────────────────────────────────────
+        // ── NEW_MESSAGE ─────────────────────────────────────────────────────
         if (event === 'NEW_MESSAGE') {
-          const isIncoming = String(data.chatReceiverId) === String(currentUserId); // ✅
+          const isIncoming = String(data.chatReceiverId) === String(currentUserId);
           const otherUserId = isIncoming
             ? String(data.chatSenderId)
             : String(data.chatReceiverId);
 
           setItems(prev => {
             const exists = prev.find(u => String(u.userId) === otherUserId);
-            if (!exists) return prev; // return unchanged; loadChatList called below
+            if (!exists) {
+              loadChatList(); // fetch fresh list if user not found
+              return prev;
+            }
 
             const latestMessage =
               data.chatType === 'LOCATION'
-                ? (data.locationAddress || data.message || 'Location')
+                ? data.locationAddress || data.message || 'Location'
                 : data.mediaUrl
-                  ? 'Photo'
-                  : data.message;
+                ? 'Photo'
+                : data.message;
 
             return prev
               .map(u =>
                 String(u.userId) === otherUserId
                   ? {
-                    ...u,
-                    latestMessage,
-                    latestMsgTime: data.chatCreatedOn || data.timeStamp,
-                    latestMsgSenderId: data.chatSenderId, // ✅ Track sender for tick
-                    MessageStatus: isIncoming ? 'DELIVERED' : 'SENT',
-                  }
+                      ...u,
+                      latestMessage,
+                      latestMsgTime: data.chatCreatedOn || data.timeStamp,
+                      latestMsgSenderId: data.chatSenderId,
+                      MessageStatus: isIncoming ? 'DELIVERED' : 'SENT',
+                    }
                   : u,
               )
               .sort((a, b) => new Date(b.latestMsgTime) - new Date(a.latestMsgTime));
           });
-
-          setItems(prev => {
-            const exists = prev.find(u => String(u.userId) === otherUserId);
-            if (!exists) loadChatList();
-            return prev;
-          });
         }
 
-        // ── MESSAGE_READ / MESSAGE_READ_BULK ─────────────────────────────────
+        // ── MESSAGE_READ / MESSAGE_READ_BULK ────────────────────────────────
         if (event === 'MESSAGE_READ' || event === 'MESSAGE_READ_BULK') {
           const senderId = data?.chatSenderId || data?.senderId;
           if (senderId) {
@@ -374,11 +397,11 @@ export default function Chatprofiles() {
           }
         }
 
-        // ── DELETE_MESSAGE ───────────────────────────────────────────────────
+        // ── DELETE_MESSAGE ──────────────────────────────────────────────────
         if (event === 'DELETE_MESSAGE') {
           const { deletedForEveryone, chatSenderId, chatReceiverId } = data;
           const otherUserId =
-            String(chatSenderId) === String(currentUserId)  // ✅ No longer stale
+            String(chatSenderId) === String(currentUserId)
               ? String(chatReceiverId)
               : String(chatSenderId);
 
@@ -392,7 +415,6 @@ export default function Chatprofiles() {
             );
           }
         }
-
       });
 
       if (!ChatSocketService.isConnected()) {
@@ -414,30 +436,6 @@ export default function Chatprofiles() {
       };
     }, [userId, sessionToken, loadChatList]),
   );
-
-
-  // ─── Online status via AppState ───────────────────────────────────────────
-  const updateOnlineStatus = async onlineStatus => {
-    try {
-      await privateAPI.post('/chat/updateOnlineStatus', { userId, onlineStatus });
-    } catch (error) {
-      console.error('API Error:', error);
-    }
-  };
-
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', nextAppState => {
-      if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
-        updateOnlineStatus(true);
-      } else if (nextAppState.match(/inactive|background/)) {
-        updateOnlineStatus(false);
-      }
-      appState.current = nextAppState;
-    });
-
-    return () => subscription?.remove();
-  }, [userId]);
-
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
   const getChatTime = date => {
@@ -462,9 +460,10 @@ export default function Chatprofiles() {
       } else {
         const lowerText = search.toLowerCase();
         setFilteredItems(
-          updatedItems.filter(item =>
-            item.userName?.toLowerCase().includes(lowerText) ||
-            item.userType?.toLowerCase().includes(lowerText),
+          updatedItems.filter(
+            item =>
+              item.userName?.toLowerCase().includes(lowerText) ||
+              item.userType?.toLowerCase().includes(lowerText),
           ),
         );
       }
@@ -476,7 +475,6 @@ export default function Chatprofiles() {
   const handleProfilePress = () => {
     if (userId) navigation.navigate('ProfileRoot', { userId });
   };
-
 
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
@@ -609,14 +607,11 @@ export default function Chatprofiles() {
                       <FontAwesome name="photo" size={20} color="black" />
                     </View>
                   ) : item?.latestMessage === 'This message was deleted' ? (
-                    // ✅ FIX 2: Render deleted message preview with italic style
                     <Text style={[styles.messageText, { color: '#888', fontStyle: 'italic' }]}>
                       🚫 This message was deleted
                     </Text>
                   ) : (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                      {console.log('🎯 RENDER TICK:', item.userName, '| MessageStatus:', item.MessageStatus, '| latestMsgSenderId:', item.latestMsgSenderId, '| myId:', userId)}
-
                       <MessageTick
                         status={item.MessageStatus}
                         isSender={String(item.latestMsgSenderId) === String(userId)}

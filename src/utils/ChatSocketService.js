@@ -68,7 +68,11 @@ class ChatSocketService {
                 this._dispatch('chatScreen', parsedData);    // ✅ also update tick in chat screen
                 return;
             }
-
+            if (event === 'USER_ONLINE_STATUS') {
+                console.log('🔍 USER_ONLINE_STATUS full data:', JSON.stringify(parsedData.data, null, 2));
+                this._dispatch('chatProfiles', parsedData);
+                return;
+            }
 
             if (event === 'CHAT_LIST_MSG_STATUS') {
                 this._dispatch('chatProfiles', parsedData);
@@ -174,7 +178,7 @@ class ChatSocketService {
         this._connectedSessionToken = sessionToken;
 
         this.stompClient = new Client({
-            webSocketFactory: () => new SockJS('http://192.168.0.21:8080/ws'),
+            webSocketFactory: () => new SockJS('https://filmhookapps.com/ws'),
             connectHeaders: { sessionToken, userId },
             debug: (str) => console.log('🔧 [STOMP]', str),
             reconnectDelay: 5000,

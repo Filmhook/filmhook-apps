@@ -107,7 +107,6 @@ const ChatScreen = () => {
     return (
       t.includes('audio') ||
       t.includes('mp3') ||
-      t.includes('mp4') ||
       t.includes('m4a') ||
       t.includes('ogg') ||
       t.includes('wav') ||
