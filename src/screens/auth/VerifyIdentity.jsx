@@ -24,7 +24,7 @@ const VerifyIdentity = () => {
     const [hasFetched, setHasFetched] = useState(false);
     const { backgroundColor } = useContext(ThemeContext);
     const remainingAttempts = 3 - attempts;
-    const navigation = useNavigation()
+    const navigation = useNavigation();
 
 
     useEffect(() => {
@@ -105,6 +105,13 @@ const VerifyIdentity = () => {
                 payload
             );
 
+            console.log("==== VERIFY RESPONSE ====");
+            console.log("Full response:", response);
+            console.log("Response data:", response.data);
+            console.log("Status:", response.data.status);
+            console.log("Wrong IDs (if any):", response.data.wrongQuestionIds);
+            console.log("========================");
+
             if (response.data.status === 1) {
                 setCorrectQuestions(questions.map(item => item.question.id));
                 setFailedQuestions([]);
@@ -114,8 +121,20 @@ const VerifyIdentity = () => {
                 }, 800);
             } else {
                 await incrementAttempts();
-                setFailedQuestions(questions.map(item => item.question.id));
-                setCorrectQuestions([]);
+
+                const resultData = response.data.data || [];
+
+                const failedIds = resultData
+                    .filter(item => item.status === "INCORRECT")
+                    .map(item => item.questionId);
+
+                const correctIds = resultData
+                    .filter(item => item.status === "CORRECT")
+                    .map(item => item.questionId);
+
+                setFailedQuestions(failedIds);
+                setCorrectQuestions(correctIds);
+
                 Alert.alert(
                     "Verification Failed",
                     `Incorrect answers. Attempts left: ${3 - (attempts + 1)}`
@@ -192,20 +211,18 @@ const VerifyIdentity = () => {
                     <Text style={styles.verifyText}>Verify Your Identity</Text>
                     <Text>Please answer your selected security questions to continue</Text>
 
-                    {isLoading ?
-                        (
-                            <ActivityIndicator size="large" color="#00a2e8" />
-                        ) : questions.length === 0 ? (
-                            <Text style={styles.noDataText}>No security questions found for this account.</Text>
-                        ) : (
-                            <FlatList
-                                data={questions}
-                                keyExtractor={(item) => item?.question?.id?.toString()}
-                                renderItem={renderItem}
-                                contentContainerStyle={styles.paddingBox}
-                                scrollEnabled={false}
-                            />
-                        )}
+                    {isLoading &&
+                        questions.length === 0 ? (
+                        <Text style={styles.noDataText}>No security questions found for this account.</Text>
+                    ) : (
+                        <FlatList
+                            data={questions}
+                            keyExtractor={(item) => item?.question?.id?.toString()}
+                            renderItem={renderItem}
+                            contentContainerStyle={styles.paddingBox}
+                            scrollEnabled={false}
+                        />
+                    )}
 
                     <View style={styles.securityCard}>
                         <View style={styles.rowTwo}>

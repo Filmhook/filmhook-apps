@@ -231,7 +231,7 @@ const CredentialsScreen = () => {
                 </View>)}
 
                 {/* Email + OTP */}
-                <View style={styles.row}>
+                {!isBackupMode && (<View style={styles.row}>
                     {!isBackupMode ? (
                         <View style={styles.disabledInputContainer}>
                             <Text style={styles.disabledText}>
@@ -264,10 +264,10 @@ const CredentialsScreen = () => {
                             </Text>
                         )}
                     </TouchableOpacity>
-                </View>
+                </View>)}
 
                 {/* OTP */}
-                <View style={styles.row}>
+                {!isBackupMode && (<View style={styles.row}>
 
                     <TextInput
                         placeholder="Enter OTP"
@@ -294,7 +294,7 @@ const CredentialsScreen = () => {
                             </Text>
                         )}
                     </TouchableOpacity>
-                </View>
+                </View>)}
 
                 {otpSent && !otpVerified && !loadingOtp && (
                     <TouchableOpacity onPress={handleGetOtp}>
@@ -569,8 +569,7 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         elevation: 2,
         width: '100%',
-        marginBottom: 12,
-        // paddingRight: 10,
+        marginBottom: 12
     },
 
     inputField: {
@@ -690,12 +689,6 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 16,
         fontWeight: '600',
-    },
-
-    footerRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginBottom: 10,
     },
 
     link: {

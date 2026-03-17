@@ -463,13 +463,31 @@ const Map = () => {
   };
 
   useEffect(() => {
-    if (!search) { setFilteredSearch(nearbyUsers); return; }
-    const filtered = nearbyUsers.filter(
-      u => u.userName?.toLowerCase().includes(search.toLowerCase()) ||
-        (Array.isArray(u.professionNames) && u.professionNames.some(p => p.toLowerCase().includes(search.toLowerCase())))
+    if (!search) {
+      setFilteredSearch(nearbyUsers);
+      return;
+    }
+
+    const searchText = search.toLowerCase();
+
+    const filtered = nearbyUsers.filter(u =>
+   
+      u.userName?.toLowerCase().includes(searchText) ||
+
+      (Array.isArray(u.professionNames) &&
+        u.professionNames.some(p =>
+          p.toLowerCase().includes(searchText)
+        )) ||
+
+      u.locationName?.toLowerCase().includes(searchText) ||
+
+      u.address?.toLowerCase().includes(searchText)
     );
+
     setFilteredSearch(filtered);
   }, [search, nearbyUsers]);
+
+
   useEffect(() => {
     if (selectedFilter === 'All') {
       setFilteredSearch(nearbyUsers);

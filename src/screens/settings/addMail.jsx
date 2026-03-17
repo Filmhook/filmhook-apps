@@ -70,7 +70,7 @@ const BackupEmailScreen = () => {
     return () => clearInterval(interval);
   }, [primaryTimer, primaryOtpSent, primaryShowResend, primaryVerified]);
 
-  
+
   useEffect(() => {
     if (!otpSent || showResend || verified) return;
 
@@ -91,6 +91,25 @@ const BackupEmailScreen = () => {
 
   const sendBackupOtp = async () => {
     try {
+
+      const isValidEmail = (email) => {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      };
+
+      if (!backupEmail) {
+        setBackendError("Email is required");
+        return;
+      }
+
+      if (!isValidEmail(backupEmail)) {
+        setBackendError("Enter valid email");
+        return;
+      }
+
+      if (backupEmail === email) {
+        setBackendError("Backup email cannot be same as primary email");
+        return;
+      }
       setSendingOtp(true);
       setBackendError("");
 
@@ -110,6 +129,7 @@ const BackupEmailScreen = () => {
 
       } else {
         setBackendError(response.data.message);
+        setOtpSent(false);
       }
 
     } catch (error) {
@@ -306,14 +326,15 @@ const BackupEmailScreen = () => {
         style={{ flex: 1 }}
       >
         <ScrollView
-          contentContainerStyle={styles.container}
+          contentContainerStyle={[styles.container, { flexGrow: 1 }]}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
           <View style={styles.header}>
             <View style={styles.headerImgContainer}>
               <Image
                 style={{
-                  height: responsiveHeight(17),
+                  height: responsiveHeight(20),
                   width: responsiveWidth(87),
                 }}
                 source={Images.filmhook}
@@ -499,7 +520,7 @@ const BackupEmailScreen = () => {
                   !(verified && primaryVerified) && styles.disabledButton
                 ]}
                 disabled={!(verified && primaryVerified)}
-                onPress={() => { setShowSuccessModal(true), navigation.navigate('Settings') }}
+                onPress={() => setShowSuccessModal(true)}
               >
                 <Text style={styles.doneText}>Done</Text>
               </TouchableOpacity>
@@ -540,6 +561,7 @@ const BackupEmailScreen = () => {
                       setVerified(false);
                       setOtpSent(false);
                       setBackupOtp("");
+                      setBackupEmail("");
                       setTimer(120);
                       setOriginalBackupEmail('');
                       setShowResend(false);
@@ -677,7 +699,7 @@ const BackupEmailScreen = () => {
 
                     if (response.data.status === 1) {
                       const userData = response.data.data;
-
+                      navigation.navigate('Settings');
                       if (userData.verified === true) {
                         setFinalVerified(true);
                         setAlreadyAdded(true);
@@ -717,7 +739,7 @@ const styles = StyleSheet.create({
     marginTop: 15,
   },
   headerImgContainer: {
-    height: responsiveHeight(7.5),
+    height: responsiveHeight(8.0),
     width: responsiveWidth(85),
     marginBottom: responsiveHeight(5),
     justifyContent: 'center',
