@@ -88,7 +88,7 @@ export default function FollowersList({ route }) {
     <View style={styles.headerContainer}>
       <View style={styles.header}>
         <Text style={styles.headerLabel}>
-          Following List
+          Followers List
         </Text>
       </View>
 

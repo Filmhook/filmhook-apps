@@ -85,10 +85,23 @@ export const HomescreenServices = {
   },
   getPostsByUserId: async (userId, pageNo, pageSize) => {
     try {
+
       const response = await privateAPI.get(
-        `/user/post/getPostsByUserId?userId=${userId}&pageNo=${pageNo}&pageSize=${pageSize}`,
+        `/user/post/getPostsByUserId`,
+        {
+          params: {
+            userId,
+            pageNo,
+            pageSize
+          },
+          skipUserHeader: true
+        }
       );
+
+      console.log("response.data-------", response.data);
+
       return response.data;
+
     } catch (error) {
       throw new Error(error.response?.data?.message || 'Failed to fetch posts');
     }

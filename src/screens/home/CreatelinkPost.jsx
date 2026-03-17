@@ -196,8 +196,6 @@ const CreateLinkPost = ({ route }) => {
 
         setIsLoading(false);
         eventEmitter.emit('refreshPostfeedContainer');
-
-        // Small delay ensures Toast finishes and navigation context is ready
         setTimeout(() => {
           navigation.reset({
             index: 0,
@@ -240,9 +238,11 @@ const CreateLinkPost = ({ route }) => {
                 }
                 style={styles.avatar}
               />
-              <View style={styles.ratingBadge}>
-                <Text style={styles.ratingText}>{review}⭐</Text>
-              </View>
+              {data?.userType === "Industry User" && (
+                <View style={styles.ratingBadge}>
+                  <Text style={styles.ratingText}>{review}⭐</Text>
+                </View>
+              )}
             </View>
             <View style={styles.innerContainer}>
               <Text style={styles.userName}>{data.userName}</Text>
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 10,
     textAlignVertical: 'top',
-    color:"#00a2e8"
+    color: "#00a2e8"
   },
   videoPreview: {
     borderRadius: 10,

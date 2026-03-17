@@ -8,8 +8,8 @@ import {
 import { Images } from '../../../src/constants/assetsImports';
 import { UserServices } from '../../../src/hooks/services';
 import privateAPI from '../../api/privateAPI';
-import { getUserId } from '../../utils/utils';
 import { Text, TouchableOpacity, View } from '../../components/themed';
+import { getUserId } from '../../utils/utils';
 
 export default function Profilephoto() {
   const [userName, setUsername] = useState('');
@@ -71,19 +71,16 @@ export default function Profilephoto() {
     <View style={styles.container}>
       <View style={styles.mainContainer}>
         <TouchableOpacity onPress={handleProfileNavigation}>
-          {filePath ? (
-            <FastImage
-              source={{ uri: filePath }}
-              style={styles.userImg}
-              resizeMode={FastImage.resizeMode.cover}
-            />
-          ) : (
-            <FastImage
-              source={Images.Filmhook_UserProfileNew}
-              resizeMode={FastImage.resizeMode.stretch}
-              style={styles.userProfile}
-            />
-          )}
+          <FastImage
+            source={
+              filePath && filePath.trim() !== ""
+                ? { uri: filePath }
+                : Images.profile3d
+            }
+            style={styles.userImg}
+            resizeMode={FastImage.resizeMode.cover}
+            onError={() => setFilePath(null)}  
+          />
         </TouchableOpacity>
       </View>
 

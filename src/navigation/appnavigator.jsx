@@ -177,6 +177,7 @@ import NotificationScreen from './../screens/notifications/NotificationScreen.js
 import PaymentStatus from './../screens/promote/PaymentStatus.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
 import AppearanceMode from './../theme/AppearanceMode.jsx';
+import Login from '../screens/auth/Login.jsx';
 const Stack = createNativeStackNavigator();
 
 export default function Appnavigator() {
@@ -394,6 +395,7 @@ export default function Appnavigator() {
         <Stack.Screen name="ShootingLocationScreen_outdoor" component={ShootingLocationScreen_outdoor} />
         <Stack.Screen name="BusinessForm_Sh" component={BusinessForm_Sh} />
         <Stack.Screen name='LocationInfoForm' component={LocationInfoForm} />
+         <Stack.Screen name="Login" component={Login}  />
       </Stack.Navigator>
     </NavigationContainer>
   );
