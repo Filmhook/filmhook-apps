@@ -29,6 +29,7 @@ import SocketService from './src/agora/SocketService';
 import privateAPI from './src/api/privateAPI';
 import { CALL_STATUS } from './src/call/CallState';
 import { CallProvider, useCall } from './src/context/CallContext';
+import { OnlineStatusProvider } from './src/context/OnlineStatusContext';
 import { getUserId } from './src/utils/utils';
 
 export const navigationRef = createNavigationContainerRef();
@@ -112,9 +113,11 @@ export default function App() {
       <SafeAreaProvider>
         <Provider store={store}>
           <ThemeProvider>
-            <CallProvider>
-              <MainApp />
-            </CallProvider>
+            <OnlineStatusProvider>
+              <CallProvider>
+                <MainApp />
+              </CallProvider>
+            </OnlineStatusProvider>
           </ThemeProvider>
         </Provider>
       </SafeAreaProvider>
@@ -124,6 +127,44 @@ export default function App() {
 
 
 const MainApp = () => {
+
+  const [localUserId, setLocalUserId] = useState(null);
+  const appStateRef = useRef(AppState.currentState);
+
+  useEffect(() => {
+    const loadUserId = async () => {
+      const id = await getUserId();
+      setLocalUserId(id);
+    };
+    loadUserId();
+  }, []);
+
+  const updateOnlineStatus = useCallback(async (onlineStatus) => {
+    try {
+      const id = localUserId || await getUserId(); // fallback if state not ready
+      if (!id) return;
+      await privateAPI.post('/chat/updateOnlineStatus', { userId: id, onlineStatus });
+      console.log('🟢 Online status updated:', onlineStatus);
+    } catch (error) {
+      console.error('Online status API error:', error);
+    }
+  }, [localUserId]);
+
+  useEffect(() => {
+    if (!localUserId) return;
+
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      if (appStateRef.current.match(/inactive|background/) && nextAppState === 'active') {
+        updateOnlineStatus(true);
+      } else if (nextAppState.match(/inactive|background/)) {
+        updateOnlineStatus(false);
+      }
+      appStateRef.current = nextAppState;
+    });
+
+    return () => subscription.remove();
+  }, [localUserId, updateOnlineStatus]);
+
   const insets = useSafeAreaInsets();
   const {
     callState,

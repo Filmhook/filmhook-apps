@@ -14,7 +14,7 @@ class SocketService {
 
     this.stompClient = new Client({
       webSocketFactory: () =>
-        new SockJS('http://192.168.0.21:8080/ws'),
+        new SockJS('https://filmhookapps.com/ws'),
       connectHeaders: {
         sessionToken: sessionToken,
         userId: userId,
@@ -37,7 +37,7 @@ class SocketService {
     };
 
     this.stompClient.onStompError = (frame) => {
-      console.log("❌ Broker error:", frame.headers['message']);
+      console.log("❌ Broker error:", frame.headers.message);
     };
 
     this.stompClient.onWebSocketError = (error) => {
