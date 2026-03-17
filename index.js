@@ -1,3 +1,8 @@
+
+import { TextEncoder, TextDecoder } from 'text-encoding';
+global.TextEncoder = TextEncoder;
+global.TextDecoder = TextDecoder;
+
 import 'react-native-gesture-handler';
 import 'react-native-reanimated'; // MUST BE FIRST
 
@@ -157,7 +162,7 @@ setBackgroundMessageHandler(messagingInstance, async remoteMessage => {
 AppRegistry.registerComponent(appName, () => App);
 
 if (!__DEV__) {
-  console.log = () => {};
-  console.warn = () => {};
-  console.error = () => {};
+  console.log = () => { };
+  console.warn = () => { };
+  console.error = () => { };
 }

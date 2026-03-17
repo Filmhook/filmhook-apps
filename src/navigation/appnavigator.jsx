@@ -5,106 +5,48 @@ import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
 import CallRouter from "../../src/call/CallRouter.jsx";
 import { setNavigationReady, setupNotificationListeners } from '../../src/legacy/Screens/notificationHandler.jsx';
-import linking from '../legacy/Screens/linking';
-
-import ChatScreen from '../screens/chat/ChatScreen.jsx';
-import ChatuserRoot from '../screens/chat/ChatUserRoot.jsx';
-import AllUserList from './../screens/chat/AllUserList';
-import History from './../screens/chat/History.jsx';
-
+import AudioCall from '../agora/AudioCall.jsx';
+import VideoCall from "../agora/VideoCall.jsx";
 import FollowersList from '../legacy/Screens/FollowersList.jsx';
 import FollowingList from '../legacy/Screens/FollowingList.jsx';
-import BlockedProfiles from './../legacy/Screens/BlockedProfiles';
-import Tabbar from './../navigation/tabbar.jsx';
-
-import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
-import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
-import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
-import SignUpCountry from './../../src/screens/auth/G_S_Country.jsx';
-import LoadingScreen from './../../src/screens/auth/LoadinScreen.jsx';
-import Logout from './../../src/screens/auth/Logout.jsx';
-import Otp from './../../src/screens/auth/otp.jsx';
-import Otp_GS from './../../src/screens/auth/otp_gs.jsx';
-import ProfilePicture from './../../src/screens/auth/ProfilePicture.jsx';
-import ProfilePictureIndustryUser from './../../src/screens/auth/ProfilePictureIU.jsx';
-import SignUpThree from './../../src/screens/auth/RegisterProfilePic.jsx';
-import ReportMailSignIn from './../../src/screens/auth/ReportMailSignIn.jsx';
-import SignOut_Login from './../../src/screens/auth/signout_login.jsx';
-import SignUp_Login from './../../src/screens/auth/signup_login.jsx';
-import SignUpRoot from './../../src/screens/auth/signUpRoot.jsx';
-import Subscription from './../../src/screens/auth/Subscription.jsx';
-import Terms_Conditions_Industry from './../../src/screens/auth/Term_Condition_Industry.jsx';
-import Terms_Conditions from './../../src/screens/auth/TermsAndConditions.jsx';
-
-import ActionButton from '../screens/home/Actionbutton.jsx';
-import CreateLinkPost from '../screens/home/CreatelinkPost';
-import GoLive from '../screens/home/GoLive';
-import GoLiveAudience from '../screens/home/GoLiveAudience';
-import GoLiveHost from '../screens/home/GoLiveHost';
-import HomeRoot from '../screens/home/HomeRoot';
-import LinkPost from '../screens/home/LinkPost';
-import PaymentHome from '../screens/home/PaymentHome';
-import Postcontainer from '../screens/home/Postcontainer.js';
-import Postfeedcontainor from '../screens/home/postfeedcontainor';
-import Postinputnew from '../screens/home/postinputnew';
-import PromatePhoto from '../screens/home/PromatePhoto';
-import PromoteObjective from '../screens/home/PromoteObjective';
-import Selectyourgoal from '../screens/home/Selectyourgoal';
-import SocialMediaOptions from '../screens/home/SocialMediaOptions';
-import TagPeople from '../screens/home/Tagpeople';
-import WatchLater from '../screens/home/WatchLater';
-import PostDetails from './../screens/home/PostDetails';
-
-import CoverPicFullView from '../screens/profile/coverpicfullview';
-import Myactive from '../screens/profile/Myactive';
-import ProfilePicFullView from '../screens/profile/profilepicfullview.jsx';
-import ProfileRoot from '../screens/profile/ProfileRoot.jsx';
-
-import AboutContent from '../screens/settings/AboutContent';
-import Account_Settings from '../screens/settings/Account_Settings';
-import Addmail from '../screens/settings/addMail';
-import AddSecondMobileNumber from '../screens/settings/addSecondMobileNum';
-import App_language from '../screens/settings/App_language';
-import AuditionPostUserId from '../screens/settings/AuditionPostUserId';
-import AuditionRequest from '../screens/settings/AuditionRequest';
-import AuditionSetting from '../screens/settings/AuditionSetting';
-import ChangePasswordScreen from '../screens/settings/ChangePasswordScreen';
-import CookiesPolicy from '../screens/settings/CookiesPolicy';
-import DeleteAccount from '../screens/settings/DeleteAccount';
-import DeleteAccountReason from '../screens/settings/DeleteAccountReason';
-import Help_Department from '../screens/settings/Help_Department';
-import HelpAndSupport from '../screens/settings/Help_Support';
-import Login_and_Password from '../screens/settings/Login_and_Password';
-import Map from '../screens/settings/Map';
-import Market_Place from '../screens/settings/Market_Place';
-import MarketPlace from '../screens/settings/MarketPlace';
-import MarketPlacePostByUser from '../screens/settings/MarketPlacePostByUser';
-import MarketPlaceRequest from '../screens/settings/MarketPlaceRequest';
-import MarketTermCondition from '../screens/settings/MarketTermCondition';
-import PinnedPost from '../screens/settings/PinnedPost';
-import PinnedProfile from '../screens/settings/PinnedProfile';
-import PrivacyPolicyScreen from '../screens/settings/PrivacyPolicyScreen';
-import ProfileDetails from '../screens/settings/ProfileDetails';
-import PromotionTerms from '../screens/settings/PromotionTerms';
-import ReportMail from '../screens/settings/ReportMail';
-import Settings from '../screens/settings/Settings';
-import Shooting_location from '../screens/settings/Shooting_location';
-import ShootingLocationRentalTerms from '../screens/settings/ShootingLocationRentalTerms';
-import ShootingLocationRequest from '../screens/settings/ShootingLocationRequest';
-import ShootingLocationSetting from '../screens/settings/ShootingLocationSetting';
-import {
-  ShootingLocationUserId,
-  ShootingLocationUserIdFullView,
-} from '../screens/settings/ShootingLocationUserId';
-import ShootingLocationUseridCardFullView from '../screens/settings/ShootingLocationUseridCardFullView';
-import TaggedPost from '../screens/settings/TaggedPost';
-import TermsAndLegalPolicies from '../screens/settings/TermsAndLegalPolicies';
-import Termsofservice from '../screens/settings/Termsofservice';
-import TermsofUse from '../screens/settings/TermsofUse';
-
-import NotificationScreen from './../screens/notifications/NotificationScreen.jsx';
-import SearchScreen from './../screens/shared/SearchScreen.jsx';
-
+import GetBookingList from '../legacy/Screens/GetBookingList.jsx';
+import linking from '../legacy/Screens/linking';
+import { navigationRef } from '../legacy/Screens/navigationService';
+import ProjectByUserHomePage from '../legacy/Screens/RetryPaymentScreen.jsx';
+import CountryPage from '../screens/allSearch/CountryPage.jsx';
+import India from '../screens/allSearch/Industry.jsx';
+import IndustryScreen from '../screens/allSearch/IndustryScreen.jsx';
+import BuyProducts from '../screens/allSearch/marketplace/BuyProducts.jsx';
+import CartBuy from '../screens/allSearch/marketplace/cartBuy.jsx';
+import CartRental from '../screens/allSearch/marketplace/CartRental.jsx';
+import Chatbot from '../screens/allSearch/marketplace/Chatbot.jsx';
+import CheckOutBuy from '../screens/allSearch/marketplace/CheckOutBuy.jsx';
+import MarketPost from '../screens/allSearch/marketplace/MarketPost.jsx';
+import PostProdcuts from '../screens/allSearch/marketplace/PostProducts.jsx';
+import ProjectByUser from '../screens/allSearch/marketplace/ProjectByUser.jsx';
+import RentalProducts from '../screens/allSearch/marketplace/RentalProducts.jsx';
+import Accessibility from '../screens/allSearch/shootingLocation/Accessibility.jsx';
+import AgreeToListLocation from '../screens/allSearch/shootingLocation/AgreeToListLocation.jsx';
+import BookingSummaryScreen from '../screens/allSearch/shootingLocation/BookingSummaryScreen';
+import BusinessForm_Sh from '../screens/allSearch/shootingLocation/BusinessForm_Sh.jsx';
+import DescribeServiceScreen from '../screens/allSearch/shootingLocation/DescribeServiceScreen.jsx';
+import FacilitiesScreen from '../screens/allSearch/shootingLocation/FacilitiesScreen.jsx';
+import FilmingRequirementsForm from '../screens/allSearch/shootingLocation/FilmingRequirementsForm.jsx';
+import Pricing from '../screens/allSearch/shootingLocation/Pricing.jsx';
+import PropertyDetails from '../screens/allSearch/shootingLocation/PropertyDetails.jsx';
+import ServiceNameScreen from '../screens/allSearch/shootingLocation/ServiceNameScreen.jsx';
+import ShootingLocation from '../screens/allSearch/shootingLocation/ShootingLocation.jsx';
+import ShootingLocationDetail from '../screens/allSearch/shootingLocation/ShootingLocationDetail.jsx';
+import { ShootingLocationList } from '../screens/allSearch/shootingLocation/ShootingLocationList.jsx';
+import ShootingLocationScreen from '../screens/allSearch/shootingLocation/ShootingLocationScreen.jsx';
+import ShootingLocationScreen_outdoor from '../screens/allSearch/shootingLocation/ShootingLocationScreen_outdoor.jsx';
+import ShootingLocationPostNew from '../screens/allSearch/shootingLocation/Shootinglocatiopostnew.jsx';
+import SingleSelectList from '../screens/allSearch/shootingLocation/SingleSelectList.jsx';
+import SingleSelectList_outdoor from '../screens/allSearch/shootingLocation/SingleSelectList_outdoor.jsx';
+import VerifyBankDetailsScreen from '../screens/allSearch/shootingLocation/VerifyBankDetailsScreen.jsx';
+import SubProfession from '../screens/allSearch/SubProfession.jsx';
+import UserData from '../screens/allSearch/UserData.jsx';
+import UserProfileDetials from '../screens/allSearch/UserProfileDetials.jsx';
 import AssignedUsers from '../screens/auditions/AssignedUsers';
 import AudditionPostView from '../screens/auditions/AudditionPostView';
 import AuditionCart from '../screens/auditions/AuditionCart';
@@ -231,6 +173,7 @@ import PaymentStatus from './../screens/promote/PaymentStatus.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
 import AppearanceMode from './../theme/AppearanceMode.jsx';
 import LocationInfoForm from '../screens/allSearch/shootingLocation//shootinglocationoutdoorpost';
+import History from '../screens/chat/History.jsx';
 const Stack = createNativeStackNavigator();
 
 export default function Appnavigator() {
@@ -447,6 +390,7 @@ export default function Appnavigator() {
         <Stack.Screen name="ShootingLocationScreen_outdoor" component={ShootingLocationScreen_outdoor} />
         <Stack.Screen name="BusinessForm_Sh" component={BusinessForm_Sh} />
         <Stack.Screen name='LocationInfoForm' component={LocationInfoForm} />
+        <Stack.Screen name='History' component={History} />
       </Stack.Navigator>
     </NavigationContainer>
   );

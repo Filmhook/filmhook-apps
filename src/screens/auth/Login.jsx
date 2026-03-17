@@ -19,6 +19,7 @@ import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../compo
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import FilmHookanimation from './../../components/FilmHookanimation';
+import privateAPI from '../../api/privateAPI';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -94,7 +95,7 @@ export default function Login() {
       if (!processedEmail.endsWith('@gmail.com')) {
         processedEmail += '@gmail.com';
       }
-      const response = await PublicAPI.post('/user/login', {
+      const response = await privateAPI.post('/user/login', {
         email: processedEmail,
         password: password,
         firebaseDeviceToken: token,

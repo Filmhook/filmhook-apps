@@ -29,10 +29,10 @@ const MessageTick = ({ status, isSender }) => {
   if (!isSender) return null;
 
   if (status === 'READ')
-    return <Ionicons name="checkmark-done" size={16} color="#00a2e8" style={{ marginTop: 3 }} />;
+    return <Ionicons name="checkmark-done" size={20} color="#00a2e8" style={{ marginTop: 3 }} />;
   if (status === 'DELIVERED')
-    return <Ionicons name="checkmark-done" size={16} color="#888" style={{ marginTop: 3 }} />;
-  return <Ionicons name="checkmark" size={16} color="#888" style={{ marginTop: 3 }} />;
+    return <Ionicons name="checkmark-done" size={20} color="#888" style={{ marginTop: 3 }} />;
+  return <Ionicons name="checkmark" size={20} color="#888" style={{ marginTop: 3 }} />;
 };
 
 // ─── Chatprofiles ─────────────────────────────────────────────────────────────

@@ -355,17 +355,17 @@ const ChatScreen = () => {
 
     // Blue double tick — receiver has read it
     if (item.receiverRead === true) {
-      return <Ionicons name="checkmark-done-sharp" color="#00a2e8" size={15} />;
+      return <Ionicons name="checkmark-done-sharp" color="#00a2e8" size={20} />;
     }
 
     // Grey double tick — server confirmed DELIVERED
     if (item.messageStatus === 'DELIVERED') {
-      return <Ionicons name="checkmark-done" color="grey" size={15} />;
+      return <Ionicons name="checkmark-done" color="grey" size={20} />;
     }
 
     // Single grey tick — server confirmed SENT
     if (item.messageStatus === 'SENT') {
-      return <Ionicons name="checkmark" color="grey" size={15} />;
+      return <Ionicons name="checkmark" color="grey" size={20} />;
     }
 
     // Clock/spinner — still sending optimistically
