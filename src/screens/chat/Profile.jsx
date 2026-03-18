@@ -26,13 +26,13 @@ import { getUserId } from '../../utils/utils';
 
 
 const MessageTick = ({ status, isSender }) => {
+  console.log(status, isSender, "+++++++++++++++MessageTick++++++++++++++++++")
   if (!isSender) return null;
-
   if (status === 'READ')
-    return <Ionicons name="checkmark-done" size={20} color="#00a2e8" style={{ marginTop: 3 }} />;
+    return <Ionicons name="checkmark-done" size={18} color="#00a2e8" style={{ marginTop: 3 }} />;
   if (status === 'DELIVERED')
-    return <Ionicons name="checkmark-done" size={20} color="#888" style={{ marginTop: 3 }} />;
-  return <Ionicons name="checkmark" size={20} color="#888" style={{ marginTop: 3 }} />;
+    return <Ionicons name="checkmark-done" size={18} color="#888" style={{ marginTop: 3 }} />;
+  return <Ionicons name="checkmark" size={18} color="#888" style={{ marginTop: 3 }} />;
 };
 
 // ─── Chatprofiles ─────────────────────────────────────────────────────────────
@@ -306,23 +306,23 @@ export default function Chatprofiles() {
 
             const updated = exists
               ? prev.map(u =>
-                  u.userId === data.userId
-                    ? {
-                        ...u,
-                        ...data,
-                        MessageStatus: data.messageStatus,
-                        latestMsgSenderId: inferredSenderId,
-                      }
-                    : u,
-                )
-              : [
-                  {
+                u.userId === data.userId
+                  ? {
+                    ...u,
                     ...data,
                     MessageStatus: data.messageStatus,
                     latestMsgSenderId: inferredSenderId,
-                  },
-                  ...prev,
-                ];
+                  }
+                  : u,
+              )
+              : [
+                {
+                  ...data,
+                  MessageStatus: data.messageStatus,
+                  latestMsgSenderId: inferredSenderId,
+                },
+                ...prev,
+              ];
 
             return [...updated].sort(
               (a, b) => new Date(b.latestMsgTime) - new Date(a.latestMsgTime),
@@ -364,19 +364,19 @@ export default function Chatprofiles() {
               data.chatType === 'LOCATION'
                 ? data.locationAddress || data.message || 'Location'
                 : data.mediaUrl
-                ? 'Photo'
-                : data.message;
+                  ? 'Photo'
+                  : data.message;
 
             return prev
               .map(u =>
                 String(u.userId) === otherUserId
                   ? {
-                      ...u,
-                      latestMessage,
-                      latestMsgTime: data.chatCreatedOn || data.timeStamp,
-                      latestMsgSenderId: data.chatSenderId,
-                      MessageStatus: isIncoming ? 'DELIVERED' : 'SENT',
-                    }
+                    ...u,
+                    latestMessage,
+                    latestMsgTime: data.chatCreatedOn || data.timeStamp,
+                    latestMsgSenderId: data.chatSenderId,
+                    MessageStatus: isIncoming ? 'DELIVERED' : 'SENT',
+                  }
                   : u,
               )
               .sort((a, b) => new Date(b.latestMsgTime) - new Date(a.latestMsgTime));
@@ -597,7 +597,6 @@ export default function Chatprofiles() {
 
                 <View>
                   <Text style={styles.name}>{item.userName}</Text>
-
                   {item.isTyping ? (
                     <Text style={[styles.messageText, { color: 'green', fontStyle: 'italic' }]}>
                       Typing...
@@ -614,7 +613,7 @@ export default function Chatprofiles() {
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                       <MessageTick
                         status={item.MessageStatus}
-                        isSender={String(item.latestMsgSenderId) === String(userId)}
+                        isSender={String(item.senderId) === String(userId)}
                       />
                       <TruncateText
                         text={item.latestMessage || ''}
@@ -626,6 +625,7 @@ export default function Chatprofiles() {
                           item.receiverUnreadCount > 0 && styles.latestmessagebold,
                         ]}
                       />
+
                     </View>
                   )}
                 </View>
