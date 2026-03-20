@@ -1,12 +1,5 @@
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
-import Geolocation from '@react-native-community/geolocation';
-import {
-  errorCodes,
-  isErrorWithCode,
-  keepLocalCopy,
-  pick,
-  types
-} from '@react-native-documents/picker'; // ✅ no isCancel — doesn't exist
+import GetLocation from 'react-native-get-location'; // ✅ Replaced @react-native-community/geolocation
 import Ionicons from '@react-native-vector-icons/ionicons';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
@@ -23,23 +16,18 @@ import {
   Pressable,
   StyleSheet,
   ToastAndroid,
-  View,
+  View
 } from 'react-native';
 import RNFS from 'react-native-fs';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { ThemeContext } from '../theme/ThemeProvider';
-import { getCurrentAddress } from '../utils/utils';
 import { Text } from './themed';
+import { getCurrentAddress } from '../utils/utils';
 
 
 const { width } = Dimensions.get('window');
 const THUMBNAIL_SIZE = (width - 40) / 3;
 
-Geolocation.setRNConfiguration({
-  skipPermissionRequests: false,
-  authorizationLevel: 'whenInUse',
-  locationProvider: 'android',
-});
 
 const StoryUploadCamera = ({
   visible,
@@ -48,18 +36,17 @@ const StoryUploadCamera = ({
   headerTitle,
   showLocationOption = false,
   onLocationSelected,
-  showFilesOption = false,   // 👈 NEW PROP — false by default
-  onFileSelected,            // 👈 NEW PROP — callback(fileData[])
 }) => {
   const [recentPhotos, setRecentPhotos] = useState([]);
   const [isLoadingGallery, setIsLoadingGallery] = useState(true);
   const [showCameraOptions, setShowCameraOptions] = useState(false);
   const [isFetchingLocation, setIsFetchingLocation] = useState(false);
-  const [isPickingFile, setIsPickingFile] = useState(false); // 👈 NEW STATE
   const theme = useContext(ThemeContext);
 
 
+
   // ─── Permissions ────────────────────────────────────────────────────────────
+
 
   const hasAndroidGalleryPermission = async () => {
     if (Platform.OS !== 'android') return true;
@@ -103,20 +90,30 @@ const StoryUploadCamera = ({
     return await getRequestPermissionPromise();
   };
 
+
   const hasCameraPermission = async () => {
     if (Platform.OS !== 'android') return true;
-    const hasPermission = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.CAMERA);
+
+    const hasPermission = await PermissionsAndroid.check(
+      PermissionsAndroid.PERMISSIONS.CAMERA
+    );
     if (hasPermission) return true;
-    const status = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA);
+
+    const status = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.CAMERA
+    );
     return status === PermissionsAndroid.RESULTS.GRANTED;
   };
 
+
   const hasLocationPermission = async () => {
     if (Platform.OS !== 'android') return true;
+
     const hasPermission = await PermissionsAndroid.check(
       PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
     );
     if (hasPermission) return true;
+
     const status = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
       {
@@ -131,17 +128,24 @@ const StoryUploadCamera = ({
   };
 
 
+
   // ─── Camera ─────────────────────────────────────────────────────────────────
+
 
   const openCameraPhoto = async () => {
     setShowCameraOptions(false);
+
     const hasCameraAccess = await hasCameraPermission();
     if (!hasCameraAccess) {
       Alert.alert('Permission Required', 'Camera permission is required to take photos');
       return;
     }
+
     try {
-      const image = await ImageCropPicker.openCamera({ mediaType: 'photo', cropping: false });
+      const image = await ImageCropPicker.openCamera({
+        mediaType: 'photo',
+        cropping: false,
+      });
       if (image) await processAndSendMedia(image);
     } catch (error) {
       if (!error.message?.includes('cancelled')) {
@@ -151,13 +155,16 @@ const StoryUploadCamera = ({
     }
   };
 
+
   const openCameraVideo = async () => {
     setShowCameraOptions(false);
+
     const hasCameraAccess = await hasCameraPermission();
     if (!hasCameraAccess) {
       Alert.alert('Permission Required', 'Camera permission is required to record videos');
       return;
     }
+
     try {
       const video = await ImageCropPicker.openCamera({ mediaType: 'video' });
       if (video) {
@@ -180,9 +187,13 @@ const StoryUploadCamera = ({
   };
 
 
+
   // ─── Location ────────────────────────────────────────────────────────────────
 
+
   const handleSendLocation = async () => {
+    console.log('🟡 [1] handleSendLocation called');
+
     const granted = await hasLocationPermission();
     if (!granted) {
       Alert.alert(
@@ -197,115 +208,42 @@ const StoryUploadCamera = ({
     }
 
     setIsFetchingLocation(true);
-    let fired = false;
 
     try {
-      const address = await getCurrentAddress();
-      if (!address) {
-        Alert.alert('Location Unavailable', 'Could not fetch your current location.');
-        setIsFetchingLocation(false);
-        return;
-      }
-
-      Geolocation.getCurrentPosition(
-        (position) => {
-          if (fired) return;
-          fired = true;
-          const { latitude, longitude } = position.coords;
-          if (onLocationSelected) onLocationSelected({ latitude, longitude, address });
-          setIsFetchingLocation(false);
-        },
-        (error) => {
-          if (fired) return;
-          fired = true;
-          if (onLocationSelected) onLocationSelected({ latitude: null, longitude: null, address });
-          setIsFetchingLocation(false);
-        },
-        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
-      );
-    } catch (error) {
-      Alert.alert('Location Error', 'Failed to get your location. Please try again.');
-      setIsFetchingLocation(false);
-    }
-  };
-
-
-  // ─── Files ───────────────────────────────────────────────────────────────────
-
-  const handlePickFile = async () => {
-    if (isPickingFile) return;
-    setIsPickingFile(true);
-
-    try {
-      const results = await pick({
-        type: [
-          types.pdf,
-          types.doc,
-          types.docx,
-          types.xls,
-          types.xlsx,
-          types.ppt,
-          types.pptx,
-          types.zip,
-          types.csv,
-          types.plainText,
-        ],
-        allowMultiSelection: false,
+      // ✅ react-native-get-location: Promise-based, no callbacks needed
+      const location = await GetLocation.getCurrentPosition({
+        enableHighAccuracy: false,
+        timeout: 10000,
       });
 
-      if (!results || results.length === 0) return;
+      console.log('🟡 [2] location fetched:', location);
 
-      const picked = results[0];
+      const { latitude, longitude } = location;
 
-      // Warn if Android provider ignored the type filter
-      if (picked.hasRequestedType === false) {
-        Alert.alert(
-          'Unsupported File',
-          'Please select a supported file type (PDF, DOC, XLS, PPT, ZIP, CSV, TXT).'
-        );
-        return;
+      const address = await getCurrentAddress(latitude, longitude);
+      console.log('🟡 [3] address fetched:', address);
+
+      if (onLocationSelected) {
+        onLocationSelected({ latitude, longitude, address });
       }
-
-      // content:// URIs need to be copied to a local cache so upload works reliably
-      let fileUri = picked.uri;
-      if (fileUri.startsWith('content://')) {
-        const copyResult = await keepLocalCopy({
-          files: [{ uri: picked.uri, fileName: picked.name ?? `file_${Date.now()}` }],
-          destination: 'cachesDirectory',
-        });
-        if (copyResult[0].status === 'success') {
-          fileUri = copyResult[0].localUri;
-        } else {
-          console.warn('keepLocalCopy failed:', copyResult[0].copyError);
-          // fall back to original uri — fetch() can handle content:// anyway
-        }
-      }
-
-      const fileData = {
-        uri: fileUri,
-        type: picked.type ?? 'application/octet-stream',
-        name: picked.name ?? fileUri.split('/').pop() ?? `file_${Date.now()}`,
-        size: picked.size ?? null,
-      };
-
-      if (onFileSelected) onFileSelected([fileData]);
-      onClose();
-
     } catch (error) {
-      if (isErrorWithCode(error)) {
-        // User pressed back/cancel — silently ignore
-        if (error.code === errorCodes.OPERATION_CANCELED) return;
+      const { code, message } = error;
+      console.log('🔴 [ERR] handleSendLocation error:', code, message);
 
-        // Another picker is already open
-        if (error.code === errorCodes.IN_PROGRESS) {
-          Alert.alert('Please wait', 'A file picker is already open.');
-          return;
-        }
+      // ✅ react-native-get-location error codes
+      if (code === 'CANCELLED') {
+        // User cancelled — silently ignore
+      } else if (code === 'UNAVAILABLE') {
+        Alert.alert('Location Unavailable', 'Location services are disabled on this device.');
+      } else if (code === 'TIMEOUT') {
+        Alert.alert('Location Timeout', 'Could not fetch your location in time. Please try again.');
+      } else if (code === 'UNAUTHORIZED') {
+        Alert.alert('Location Permission Required', 'Please enable location permission in app settings.');
+      } else {
+        Alert.alert('Location Error', 'Failed to get your location. Please try again.');
       }
-      console.error('File picker error:', error);
-      Alert.alert('Error', 'Failed to pick file. Please try again.');
     } finally {
-      setIsPickingFile(false);
+      setIsFetchingLocation(false);
     }
   };
 
@@ -313,19 +251,23 @@ const StoryUploadCamera = ({
 
   // ─── Gallery ─────────────────────────────────────────────────────────────────
 
+
   const loadRecentPhotos = useCallback(async () => {
     try {
       setIsLoadingGallery(true);
+
       const hasGalleryPermission = await hasAndroidGalleryPermission();
       if (!hasGalleryPermission) {
         ToastAndroid.show('Gallery permission required', ToastAndroid.SHORT);
         return;
       }
+
       const photos = await CameraRoll.getPhotos({
         first: 50,
         assetType: 'All',
         include: ['filename', 'fileSize', 'imageSize', 'playableDuration'],
       });
+
       setRecentPhotos(photos.edges);
     } catch (error) {
       console.error('Error loading photos:', error);
@@ -335,12 +277,14 @@ const StoryUploadCamera = ({
     }
   }, []);
 
+
   useEffect(() => {
     if (visible) {
       loadRecentPhotos();
       setShowCameraOptions(false);
     }
   }, [visible, loadRecentPhotos]);
+
 
   const processAndSendMedia = async (media) => {
     try {
@@ -350,6 +294,7 @@ const StoryUploadCamera = ({
         const extension = media.mime?.includes('video') ? 'mp4' : 'jpg';
         const fileName = `story_${Date.now()}.${extension}`;
         const destPath = `${RNFS.TemporaryDirectoryPath}${fileName}`;
+
         await RNFS.copyFile(finalUri, destPath);
         finalUri = Platform.OS === 'ios' ? destPath : `file://${destPath}`;
       } else if (!finalUri.startsWith('file://')) {
@@ -359,10 +304,7 @@ const StoryUploadCamera = ({
       const mediaData = {
         uri: finalUri,
         type: media.mime || (media.mime?.includes('video') ? 'video/mp4' : 'image/jpeg'),
-        name:
-          media.filename ||
-          finalUri.split('/').pop() ||
-          `story_${Date.now()}.${media.mime?.includes('video') ? 'mp4' : 'jpg'}`,
+        name: media.filename || finalUri.split('/').pop() || `story_${Date.now()}.${media.mime?.includes('video') ? 'mp4' : 'jpg'}`,
       };
 
       onMediaSelected([mediaData]);
@@ -372,6 +314,7 @@ const StoryUploadCamera = ({
       Alert.alert('Error', 'Failed to process media');
     }
   };
+
 
   const selectPhoto = async (item) => {
     const uri = item.node.image.uri;
@@ -384,6 +327,7 @@ const StoryUploadCamera = ({
         const extension = isVideo ? 'mp4' : 'jpg';
         const fileName = `story_${Date.now()}.${extension}`;
         const destPath = `${RNFS.TemporaryDirectoryPath}${fileName}`;
+
         await RNFS.copyFile(finalUri, destPath);
         finalUri = Platform.OS === 'ios' ? destPath : `file://${destPath}`;
       }
@@ -391,9 +335,7 @@ const StoryUploadCamera = ({
       const mediaData = {
         uri: finalUri,
         type: isVideo ? item.node.type : 'image/jpeg',
-        name:
-          finalUri.split('/').pop() ||
-          `story_${Date.now()}.${isVideo ? 'mp4' : 'jpg'}`,
+        name: finalUri.split('/').pop() || `story_${Date.now()}.${isVideo ? 'mp4' : 'jpg'}`,
       };
 
       onMediaSelected([mediaData]);
@@ -405,11 +347,12 @@ const StoryUploadCamera = ({
   };
 
 
+
   // ─── Grid ────────────────────────────────────────────────────────────────────
 
+
   const renderGridItem = ({ item, index }) => {
-    // ── Camera tile ────────────────────────────────────────────────────────
-    if (item.id === 'camera') {
+    if (index === 0) {
       return (
         <Pressable
           style={styles.cameraGridItem}
@@ -423,12 +366,11 @@ const StoryUploadCamera = ({
       );
     }
 
-    // ── Location tile ──────────────────────────────────────────────────────
-    if (item.id === 'location') {
+    if (index === 1 && showLocationOption) {
       return (
         <Pressable
           style={[styles.cameraGridItem, styles.locationGridItem]}
-          onPress={handleSendLocation}
+          onPress={handleSendLocation} // ✅ Re-enabled with new handler
           disabled={isFetchingLocation}
         >
           <View style={[styles.cameraIconCircle, styles.locationIconCircle]}>
@@ -445,35 +387,7 @@ const StoryUploadCamera = ({
       );
     }
 
-    // ── Files tile ─────────────────────────────────────────────────────────
-    if (item.id === 'files') {
-      return (
-        <Pressable
-          style={[styles.cameraGridItem, styles.filesGridItem]}
-          onPress={handlePickFile}
-          disabled={isPickingFile}
-        >
-          <View style={[styles.cameraIconCircle, styles.filesIconCircle]}>
-            {isPickingFile ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <MaterialIcons name="attach-file" size={36} color="#fff" />
-            )}
-          </View>
-          <Text style={styles.cameraGridText}>
-            {isPickingFile ? 'Opening...' : 'Files'}
-          </Text>
-        </Pressable>
-      );
-    }
-
-    // ── Photo / Video tiles ────────────────────────────────────────────────
-    const specialTileCount =
-      1 +
-      (showLocationOption ? 1 : 0) +
-      (showFilesOption ? 1 : 0);
-
-    const photoIndex = index - specialTileCount;
+    const photoIndex = showLocationOption ? index - 2 : index - 1;
     const photo = recentPhotos[photoIndex];
     if (!photo) return null;
 
@@ -484,7 +398,10 @@ const StoryUploadCamera = ({
         style={styles.thumbnailContainer}
         onPress={() => selectPhoto(photo)}
       >
-        <Image source={{ uri: photo.node.image.uri }} style={styles.thumbnail} />
+        <Image
+          source={{ uri: photo.node.image.uri }}
+          style={styles.thumbnail}
+        />
         {isVideo && (
           <View style={styles.videoIndicator}>
             <Ionicons name="play-circle" size={32} color="#fff" />
@@ -499,15 +416,15 @@ const StoryUploadCamera = ({
     );
   };
 
+
   if (!visible) return null;
 
-  // Build grid data: special tiles first, then photos
   const gridData = [
     { id: 'camera' },
     ...(showLocationOption ? [{ id: 'location' }] : []),
-    ...(showFilesOption ? [{ id: 'files' }] : []),   // 👈 NEW
     ...recentPhotos.map((_, idx) => ({ id: `photo-${idx}` })),
   ];
+
 
   return (
     <Modal
@@ -531,7 +448,9 @@ const StoryUploadCamera = ({
         {isLoadingGallery ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#00a2e8" />
-            <Text style={[styles.loadingText, { color: theme.color }]}>Loading gallery...</Text>
+            <Text style={[styles.loadingText, { color: theme.color }]}>
+              Loading gallery...
+            </Text>
           </View>
         ) : (
           <FlatList
@@ -597,7 +516,6 @@ const StoryUploadCamera = ({
   );
 };
 
-
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
@@ -626,11 +544,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
   },
-  locationGridItem: { backgroundColor: '#34C759' },
-  locationIconCircle: { backgroundColor: 'rgba(255, 255, 255, 0.2)' },
   // 👇 NEW
-  filesGridItem: { backgroundColor: '#FF9500' },
-  filesIconCircle: { backgroundColor: 'rgba(255, 255, 255, 0.2)' },
+  locationGridItem: {
+    backgroundColor: '#34C759',
+  },
+  locationIconCircle: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+  },
   cameraIconCircle: {
     width: 60,
     height: 60,

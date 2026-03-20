@@ -23,7 +23,6 @@ import { createNavigationContainerRef } from '@react-navigation/native';
 import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import InCallManager from 'react-native-incall-manager';
-import CallWaitingBanner from './src/agora/CallWaitingBanner';
 import IncomingCallModal from './src/agora/IncomingCallModal';
 import SocketService from './src/agora/SocketService';
 import privateAPI from './src/api/privateAPI';
@@ -38,23 +37,6 @@ const app = getApp();
 const messagingInstance = getMessaging(app);
 
 export default function App() {
-  const requestAppPermission = async () => {
-    try {
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.READ_PHONE_STATE);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CALL_PHONE);
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE);
-    } catch (err) {
-      console.warn(err);
-    }
-  };
-
-  useEffect(() => {
-    requestAppPermission();
-  }, []);
-
   const requestNotificationPermission = async () => {
     try {
       if (Platform.OS === 'android' && Platform.Version >= 33) {
@@ -743,7 +725,7 @@ const MainApp = () => {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-      <CallWaitingBanner />
+      {/* <CallWaitingBanner /> */}
       <IncomingCallModal />
       <NetworkBanner />
       <Appnavigator />

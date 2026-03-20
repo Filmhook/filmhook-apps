@@ -16,7 +16,7 @@ export default function IncomingCallModal() {
   const ringtoneActive = useRef(false); // ✅ guard against double-start
 
   const isVisible = callState.status === CALL_STATUS.INCOMING && !waitingCall;
-
+console.log("call status    =====", callState)
   useEffect(() => {
     if (!isVisible) {
       // ✅ Stop ringtone and cleanup when modal hides
@@ -89,6 +89,8 @@ export default function IncomingCallModal() {
     : Images.profile3d;
 
   const handleAccept = async () => {
+    console.log("call picked up!")
+    console.log("call status  after accept  =====", callState)
     clearTimeout(autoRejectTimer.current);
 
     // ✅ Stop ringtone first, then cancel notification sound
@@ -102,32 +104,38 @@ export default function IncomingCallModal() {
       const freshUid = await getUserId();
 
       if (callState.token) {
+        console.log("Token     true")
         setCallState({
           ...callState,
           status: CALL_STATUS.ACCEPTED,
+          
           localUid: Number(freshUid),
           autoStartVideo: callState.type === 'video',
         });
         return;
       }
 
-      const res = await privateAPI.post('/agora/rtc-token', {
-        userId: String(freshUid),
-        channelName: callState.channel,
-        expirationTimeInSeconds: 3600,
-      });
-
-      const token = res?.data?.data;
-      if (!token) { Alert.alert('Error', 'Could not connect'); return; }
-
-      setCallState({
-        ...callState,
-        status: CALL_STATUS.ACCEPTED,
-        token,
-        localUid: Number(freshUid),
-        autoStartVideo: callState.type === 'video',
-      });
-
+      const respose = await privateAPI.post('/api/call/accept/OneToOne', {
+        channelName: callState.channel
+      })
+      console.log(respose, "++++++++++++++response+++++++++++++++++")
+      if (respose.status === 200) {
+        const res = await privateAPI.post('/agora/rtc-token', {
+          userId: String(freshUid),
+          channelName: callState.channel,
+          expirationTimeInSeconds: 3600,
+        });
+        const token = res?.data?.data;
+        if (!token) { Alert.alert('Error', 'Could not connect'); return; }
+        console.log("Calllll   trigger true", callState)
+        setCallState({
+          ...callState,
+          status: CALL_STATUS.ACCEPTED,
+          token,
+          localUid: Number(freshUid),
+          autoStartVideo: callState.type === 'video',
+        });
+      }
     } catch (e) {
       console.log('❌ handleAccept error:', e?.response?.data || e.message);
     }

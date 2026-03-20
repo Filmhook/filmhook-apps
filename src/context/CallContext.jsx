@@ -2,11 +2,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import InCallManager from 'react-native-incall-manager';
+import RNFS from 'react-native-fs';
 import Sound from 'react-native-nitro-sound';
 import { CALL_STATUS } from '../call/CallState';
 import { cancelCallNotification } from '../utils/callNotification';
 
+
 const CallContext = createContext(null);
+
 
 const initialCallState = {
   status: CALL_STATUS.IDLE,
@@ -27,10 +30,6 @@ const initialCallState = {
   autoStartVideo: false,
 };
 
-// ── Resolve the bundled asset path ──────────────────────────────────────────
-// Place zego_outgoing.mp3 in android/app/src/main/res/raw/zego_outgoing.mp3
-// and reference it like this:
-const RINGBACK_PATH = 'zego_outgoing'; // filename without extension from res/raw
 
 export const CallProvider = ({ children }) => {
   const [callState, setCallState] = useState(initialCallState);
@@ -39,7 +38,22 @@ export const CallProvider = ({ children }) => {
 
   const isSwitchingCallRef = useRef(false);
   const waitingCallRef = useRef(null);
-  const isRingbackPlaying = useRef(false); // guard against double-play
+  const isRingbackPlaying = useRef(false);
+  const ringbackPathRef = useRef(null); // cache resolved path after first copy
+
+
+  // ── Copy res/raw asset to cache and return absolute path ──────────────────
+  const resolveRingbackPath = async () => {
+    if (ringbackPathRef.current) return ringbackPathRef.current;
+    const dest = `${RNFS.CachesDirectoryPath}/call_outgoing.mp3`;
+    const exists = await RNFS.exists(dest);
+    if (!exists) {
+      await RNFS.copyFileRes('call_outgoing.mp3', dest);
+    }
+    ringbackPathRef.current = dest;
+    return dest;
+  };
+
 
   // ── Stop ringback ──────────────────────────────────────────────────────────
   const stopRingback = useCallback(async () => {
@@ -54,24 +68,25 @@ export const CallProvider = ({ children }) => {
     }
   }, []);
 
+
   // ── Start ringback with looping ────────────────────────────────────────────
   const startRingback = useCallback(async () => {
-    if (isRingbackPlaying.current) return; // already playing
+    if (isRingbackPlaying.current) return;
     try {
       isRingbackPlaying.current = true;
+      const path = await resolveRingbackPath();
 
       const playOnce = async () => {
-        await Sound.startPlayer(RINGBACK_PATH);
+        await Sound.startPlayer(path);
         await Sound.setVolume(1.0);
       };
 
-      // Loop: restart on each completion
       Sound.addPlaybackEndListener(async () => {
         if (!isRingbackPlaying.current) return;
         try {
           await playOnce();
         } catch (e) {
-          console.log('⚠️ Ringback loop error:', e?.message);
+          console.log('⚠️ [CallContext] Ringback loop error:', e?.message);
         }
       });
 
@@ -82,6 +97,7 @@ export const CallProvider = ({ children }) => {
       console.log('❌ [CallContext] Failed to start ringback:', e?.message);
     }
   }, []);
+
 
   // ── React to call status changes ───────────────────────────────────────────
   useEffect(() => {
@@ -150,9 +166,11 @@ export const CallProvider = ({ children }) => {
     handleStatusChange();
   }, [callState.status]);
 
+
   useEffect(() => {
     waitingCallRef.current = waitingCall;
   }, [waitingCall]);
+
 
   const setWaitingCall = useCallback((callOrUpdater) => {
     if (typeof callOrUpdater === 'function') {
@@ -167,6 +185,7 @@ export const CallProvider = ({ children }) => {
   const resetCall = useCallback(() => {
     setCallState(initialCallState);
   }, []);
+
 
   const checkPendingAcceptedCall = async () => {
     try {
@@ -206,6 +225,7 @@ export const CallProvider = ({ children }) => {
     }
   };
 
+
   const pollForPendingCall = async () => {
     const maxAttempts = 10;
     for (let i = 0; i < maxAttempts; i++) {
@@ -216,6 +236,7 @@ export const CallProvider = ({ children }) => {
     console.log('⏱️ No pending call found after polling');
   };
 
+
   useEffect(() => {
     pollForPendingCall();
     const subscription = AppState.addEventListener('change', state => {
@@ -223,6 +244,7 @@ export const CallProvider = ({ children }) => {
     });
     return () => subscription.remove();
   }, []);
+
 
   return (
     <CallContext.Provider
@@ -244,6 +266,7 @@ export const CallProvider = ({ children }) => {
     </CallContext.Provider>
   );
 };
+
 
 export const useCall = () => {
   const context = useContext(CallContext);

@@ -1,74 +1,155 @@
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 
+const CALL_EVENTS = [
+    'CALL_INITIATED', 'CALL_ACCEPTED',
+    'CALL_REJECTED', 'CALL_ENDED', 'CALL_MISSED',
+];
+
 class SocketService {
-  constructor() {
-    this.stompClient = null;
-  }
+    constructor() {
+        this.stompClient = null;
+        this._connectedSessionToken = null;
+        this._isSubscribed = false;
+        this._onReadyCallback = null;
 
-  connect(sessionToken, userId, onMessageCallback) {
-    if (this.stompClient && this.stompClient.active) {
-      console.log("⚠️ WebSocket already connected");
-      return;
+        this._callCallbacks = new Map();
+
+        this._handleFrame = this._handleFrame.bind(this);
     }
 
-    this.stompClient = new Client({
-      webSocketFactory: () =>
-        new SockJS('https://filmhookapps.com/ws'),
-      connectHeaders: {
-        sessionToken: sessionToken,
-        userId: userId,
-      },
-      debug: (str) => console.log("STOMP:", str),
-      reconnectDelay: 5000,
-    });
-
-    this.stompClient.onConnect = () => {
-      console.log("✅ WebSocket Connected");
-      this.stompClient.subscribe('/user/queue/call', (message) => {
+    _handleFrame(message) {
+        console.log('📩 [CallSocket] RAW FRAME — active callbacks:', [...this._callCallbacks.keys()]);
         try {
-          const parsedData = JSON.parse(message.body);
-          console.log("📩 WS MESSAGE:", parsedData);
-          if (onMessageCallback) onMessageCallback(parsedData);
+            const parsedData = JSON.parse(message.body);
+            const { event } = parsedData;
+
+            if (CALL_EVENTS.includes(event)) {
+                this._callCallbacks.forEach((fn, name) => {
+                    try { fn(parsedData); }
+                    catch (err) { console.error(`❌ [CallSocket] Call callback error [${name}]:`, err); }
+                });
+                return;
+            }
+
+            console.log('⚠️ [CallSocket] Unknown or non-call event ignored:', event);
+
         } catch (error) {
-          console.log("❌ Message parse error:", error);
+            console.error('❌ [CallSocket] Parse error:', error);
         }
-      });
-    };
-
-    this.stompClient.onStompError = (frame) => {
-      console.log("❌ Broker error:", frame.headers.message);
-    };
-
-    this.stompClient.onWebSocketError = (error) => {
-      console.log("❌ WebSocket error:", error);
-    };
-
-    this.stompClient.activate();
-  }
-
-  // ✅ Add this method
-  sendMessage(destination, body) {
-    if (!this.stompClient || !this.stompClient.active) {
-      console.log("❌ Cannot send — socket not connected");
-      return;
     }
 
-    this.stompClient.publish({
-      destination: destination,
-      body: JSON.stringify(body),
-    });
+    connect(sessionToken, userId) {
+        if (!sessionToken) {
+            console.log('❌ [CallSocket] Cannot connect — no sessionToken');
+            return;
+        }
+        if (this.stompClient?.active && this._connectedSessionToken === sessionToken) {
+            console.log('⚠️ [CallSocket] Already connected with same token — skipping');
+            return;
+        }
+        if (this.stompClient) {
+            console.log('🔄 [CallSocket] Killing old connection before reconnect');
+            this.stompClient.deactivate();
+            this.stompClient = null;
+            this._connectedSessionToken = null;
+            this._isSubscribed = false;
+        }
 
-    console.log("📤 Sent to", destination, body);
-  }
+        console.log('🔌 [CallSocket] Initiating connection for userId:', userId);
+        this._connectedSessionToken = sessionToken;
 
-  disconnect() {
-    if (this.stompClient) {
-      this.stompClient.deactivate();
-      this.stompClient = null;
-      console.log("🔌 WebSocket Disconnected");
+        this.stompClient = new Client({
+            webSocketFactory: () => new SockJS('https://filmhookapps.com/ws'),
+            connectHeaders: { sessionToken, userId },
+            debug: (str) => console.log('🔧 [CallSTOMP]', str),
+            reconnectDelay: 5000,
+        });
+
+        this.stompClient.onConnect = () => {
+            console.log('✅ [CallSocket] Connected — userId:', userId);
+            this.stompClient.subscribe('/user/queue/call', this._handleFrame);
+            console.log('📡 [CallSocket] Subscribed to /user/queue/call');
+            this._isSubscribed = true;
+
+            if (this._onReadyCallback) {
+                console.log('🚀 [CallSocket] Firing onReady callback');
+                this._onReadyCallback();
+                this._onReadyCallback = null;
+            }
+        };
+
+        this.stompClient.onDisconnect = () => {
+            this._isSubscribed = false;
+            console.log('🔴 [CallSocket] Disconnected — userId:', userId);
+        };
+
+        this.stompClient.onStompError = (f) =>
+            console.log('❌ [CallSocket] STOMP error:', f.headers['message']);
+        this.stompClient.onWebSocketError = (e) =>
+            console.log('❌ [CallSocket] WS error:', e);
+
+        this.stompClient.activate();
     }
-  }
+
+    isConnected() {
+        return !!this.stompClient?.connected;
+    }
+
+    onReady(cb) {
+        if (this._isSubscribed) {
+            console.log('🚀 [CallSocket] Already subscribed — firing onReady immediately');
+            cb();
+        } else {
+            console.log('⏳ [CallSocket] Queuing onReady until subscription confirmed');
+            this._onReadyCallback = cb;
+        }
+    }
+
+    setCallCallback(nameOrFn, fn) {
+        if (typeof nameOrFn === 'function') {
+            this._callCallbacks.set('__default__', nameOrFn);
+            console.log('🔁 [CallSocket] Call callback registered [legacy/default]');
+        } else {
+            this._callCallbacks.set(nameOrFn, fn);
+            console.log(`🔁 [CallSocket] Call callback registered [${nameOrFn}]`);
+        }
+    }
+
+    clearCallCallback(name) {
+        if (name) {
+            this._callCallbacks.delete(name);
+            console.log(`🧹 [CallSocket] Call callback cleared [${name}]`);
+        } else {
+            this._callCallbacks.delete('__default__');
+            console.log('🧹 [CallSocket] Call callback cleared [legacy/default]');
+        }
+    }
+
+    clearAllCallCallbacks() {
+        this._callCallbacks.clear();
+        console.log('🧹 [CallSocket] All call callbacks cleared');
+    }
+
+    sendMessage(destination, body) {
+        if (!this.stompClient || !this.stompClient.connected) {
+            console.log('❌ [CallSocket] Cannot send — STOMP not connected');
+            return;
+        }
+        this.stompClient.publish({ destination, body: JSON.stringify(body) });
+        console.log('📤 [CallSocket] Sent to', destination, body);
+    }
+
+    disconnect() {
+        if (this.stompClient) {
+            this.stompClient.deactivate();
+            this.stompClient = null;
+            this._connectedSessionToken = null;
+            this._isSubscribed = false;
+            this._onReadyCallback = null;
+            console.log('🔌 [CallSocket] Disconnected');
+        }
+    }
 }
 
 export default new SocketService();
