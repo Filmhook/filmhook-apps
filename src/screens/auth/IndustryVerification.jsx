@@ -652,7 +652,7 @@ const IndustryVerification = ({ navigation }) => {
                     <View>
                         <View style={styles.headerContainer}>
                             <View style={styles.headerImageContainer}>
-                                <Image style={{ height: responsiveHeight(15), width: responsiveWidth(87) }} source={Images.filmhook} resizeMode="stretch" />
+                                <Image style={{ height: responsiveHeight(15), width: responsiveWidth(87) }} source={Images.loginfilmhook} resizeMode="stretch" />
                             </View>
                             <View style={styles.industryUserTextContainer}>
                                 <Text style={styles.industryUserText}>Industry User</Text>
@@ -1499,7 +1499,7 @@ const styles = StyleSheet.create({
     },
     industryUserTextContainer: {
         position: 'absolute',
-        top: '70%',
+        top: '78%',
         right: '9%',
         width: '100%',
         justifyContent: 'flex-end',

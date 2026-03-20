@@ -28,6 +28,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
+import UserHeader from '../../components/profiledata/UserHeader';
 import { Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { UserServices } from '../../hooks/services';
@@ -692,37 +693,26 @@ const Postcontainer = ({ route }) => {
     );
   };
 
+  const normalizedData = {
+    ...data,
+    adminReview: review || data?.adminRating || 0,
+    address: address || data?.address || '',
+    professionNames: Array.isArray(data?.professionNames)
+      ? data.professionNames
+      : data?.professionNames
+        ? [data.professionNames]
+        : [],
+  };
+
   const filteredMedia = selectedMedia.filter(item => item.uri);
   return (
     <ScrollView style={[globals.flex_1, { padding: 12 }]}>
       <View style={styles.containerMain}>
-        <View style={styles.container}>
-          <TouchableOpacity style={styles.imageWrapper}>
-            <FastImage
-              source={data?.userProfilePic ? { uri: data.userProfilePic } : Images.profile3d}
-              style={styles.profileImage}
-              resizeMode={FastImage.resizeMode.cover}
-            />
-
-            {userType === 'Industry User' && (
-              <View style={styles.ratingContainer}>
-                <Text style={styles.ratingText}>
-                  {Number(review).toFixed(1)}
-                </Text>
-                <FastImage
-                  source={Images.star}
-                  style={styles.starIcon}
-                  resizeMode="contain"
-                />
-              </View>
-            )}
-          </TouchableOpacity>
-          <View style={styles.userInfo}>
-            <Text style={[styles.userName, { color: color }]}>{data.userName}</Text>
-            <Text style={[styles.userProfession, { color: color }]}>{data.professionNames}</Text>
-            <Text style={{ color: color }}>{address}</Text>
-          </View>
-        </View>
+        <UserHeader
+          item={normalizedData}
+          usertype={normalizedData?.userType}
+          showProfession={true}
+        />
 
         <View style={styles.taggedUserNamesContainerMain}>
           {taggedUserNames.map((name, index) => (
@@ -779,10 +769,11 @@ const Postcontainer = ({ route }) => {
             onPress={() => handlePickImage('camera')}
           >
             <FastImage
-            source={Images.cameralight}
-            style={{ width: 35, height: 35,
-                }}
-            resizeMode='contain'
+              source={Images.cameralight}
+              style={{
+                width: 35, height: 35,
+              }}
+              resizeMode='contain'
             />
           </TouchableOpacity>
           <TouchableOpacity
@@ -790,10 +781,11 @@ const Postcontainer = ({ route }) => {
             onPress={() => handlePickImage("gallery")}
           >
             <FastImage
-            source={Images.gallery}
-            style={{ width: 35, height: 35,
-                }}
-            resizeMode='contain'
+              source={Images.gallery}
+              style={{
+                width: 35, height: 35,
+              }}
+              resizeMode='contain'
             />
           </TouchableOpacity>
 
@@ -821,10 +813,11 @@ const Postcontainer = ({ route }) => {
             }
           >
             <FastImage
-            source={Images.tag}
-            style={{ width: 37, height: 37,
-                }}
-            resizeMode='contain'
+              source={Images.tag}
+              style={{
+                width: 37, height: 37,
+              }}
+              resizeMode='contain'
             />
 
           </TouchableOpacity>
@@ -834,18 +827,18 @@ const Postcontainer = ({ route }) => {
               style={styles.dropdownButton}
               onPress={() => setIsVisibilityDropdownOpen(!isVisibilityDropdownOpen)}>
               <View style={styles.dropdownButtonIcon}>
-             <FastImage
-  source={
-    postVisibility === "Private"
-      ? Images.lock
-      : Images.worldlight
-  }
-  style={{
-    width: 33,
-    height: 33,
-    resizeMode: 'contain'
-  }}
-/>
+                <FastImage
+                  source={
+                    postVisibility === "Private"
+                      ? Images.lock
+                      : Images.worldlight
+                  }
+                  style={{
+                    width: 33,
+                    height: 33,
+                    resizeMode: 'contain'
+                  }}
+                />
 
                 <FontAwesome name={isVisibilityDropdownOpen ? "chevron-up" : "chevron-down"} size={12} color="#00A2E8" />
               </View>
@@ -858,12 +851,13 @@ const Postcontainer = ({ route }) => {
                     setPostVisibility('Public');
                     setIsVisibilityDropdownOpen(false);
                   }}>
-                   <FastImage
-            source={Images.worldlight}
-            style={{ width: 30, height: 30,
-                }}
-            resizeMode='contain'
-            />
+                  <FastImage
+                    source={Images.worldlight}
+                    style={{
+                      width: 30, height: 30,
+                    }}
+                    resizeMode='contain'
+                  />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.dropdownItem}
@@ -871,12 +865,13 @@ const Postcontainer = ({ route }) => {
                     setPostVisibility('Private');
                     setIsVisibilityDropdownOpen(false);
                   }}>
-                   <FastImage
-            source={Images.lock}
-            style={{ width: 33, height: 33,
-                }}
-            resizeMode='contain'
-            />
+                  <FastImage
+                    source={Images.lock}
+                    style={{
+                      width: 33, height: 33,
+                    }}
+                    resizeMode='contain'
+                  />
                 </TouchableOpacity>
               </View>
             )}
@@ -939,18 +934,7 @@ const styles = StyleSheet.create({
   containerMain: {
     flex: 1,
   },
-  userInfo: {
-    flexDirection: 'column',
-    width: "80%",
-    marginLeft: 10
-  },
-  userName: {
-    fontSize: responsiveHeight(2),
-    fontWeight: '600',
-  },
-  userProfession: {
-    fontWeight: '400',
-  },
+
   textInput: {
     marginTop: 30,
   },
@@ -1100,15 +1084,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-
-  ratingText: {
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  starIcon: {
-    width: 12,
-    height: 12,
-  },
   taggedUserNamesContainerMain: {
     flexDirection: "row",
     width: "100%",
@@ -1122,39 +1097,12 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     margin: 4,
     backgroundColor: "#E0F7FA",
-    borderRadius:10
+    borderRadius: 10
   },
   taggedUsers: {
     color: 'blue',
     fontSize: responsiveHeight(2),
     fontWeight: '500',
-  },
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  imageWrapper: {
-    position: 'relative',
-  },
-
-  profileImage: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-  },
-
-  ratingContainer: {
-    position: 'absolute',
-    bottom: -5,
-    left: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "black"
   },
 
 });

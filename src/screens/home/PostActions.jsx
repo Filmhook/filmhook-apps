@@ -273,7 +273,7 @@ const PostActions = ({
   return (
     <View>
       <TouchableOpacity ref={iconRef} onPress={handleIconPress} style={styles.iconMoreContainer}>
-        <FastImage source={Images.see_morelight} style={styles.iconImage} resizeMode="contain" />
+        <FastImage source={Images.see_morelight} style={styles.iconImage} resizeMode="cover" />
       </TouchableOpacity>
 
       <Modal animationType="fade" transparent visible={visible} onRequestClose={closeDropdown}>
@@ -637,8 +637,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   iconMoreContainer: {
-    width: 20,
-    height: 20,
+    width: 18,
+    height: 18,
     alignItems: 'flex-end',
     justifyContent: 'center',
     marginRight: -5,

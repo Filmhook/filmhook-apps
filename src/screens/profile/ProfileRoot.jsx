@@ -176,6 +176,7 @@ const ProfileHeader = ({ imageURL, onPress, isLoading, userType, loginUserReview
           <FastImage
             source={Images.star}
             style={styles.review_img}
+            resizeMode="cover"
           />
         </View>
       )}
@@ -1472,11 +1473,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -10,
     zIndex: 999,
-    width: responsiveWidth(12),
-    height: responsiveHeight(3.3),
-    borderColor: "black",
-    borderWidth: 1,
-    borderRadius: 10
+    borderRadius: 3,
+    paddingHorizontal: 15,
+    backgroundColor: "#545454",
   },
   container: {
     flex: 1,
@@ -1583,20 +1582,21 @@ const styles = StyleSheet.create({
 
   review_num: {
     fontSize: responsiveFontSize(1.8),
-    marginLeft: responsiveWidth(1.5),
     marginTop: responsiveHeight(0.4),
     fontWeight: 'bold',
+    right: 10,
+    color: "white"
   },
   review_img: {
     position: 'absolute',
-    width: responsiveWidth(3),
-    height: responsiveHeight(2),
+    width: 12,
+    height: 12,
     left: responsiveWidth(8),
-    top: responsiveHeight(0.5),
+    top: responsiveHeight(0.8),
   },
   followercontainer: {
     flexDirection: "row",
-    width:"90%"
+    width: "90%"
   },
   followers: {
     borderWidth: 1,

@@ -15,7 +15,6 @@ import {
   ActivityIndicator,
   Alert,
   Dimensions,
-  FlatList,
   Image,
   KeyboardAvoidingView,
   Linking,
@@ -24,12 +23,10 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  ToastAndroid,
+  ToastAndroid
 } from 'react-native';
 
-import Entypo from '@react-native-vector-icons/entypo';
 import Feather from '@react-native-vector-icons/feather';
-import FontAwesome from '@react-native-vector-icons/fontawesome';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import Sound from 'react-native-nitro-sound';
 import { TextInput } from 'react-native-paper';
@@ -38,7 +35,6 @@ import Share from 'react-native-share';
 import Toast from 'react-native-toast-message';
 import MediaViewer from '../../../src/legacy/Screens/MediaViewer';
 import privateAPI from '../../api/privateAPI';
-import TruncateText from '../../components/TruncateText';
 import { Images } from '../../constants/assetsImports';
 import { MULTI_MEDIA_ASPECT_RATIO, SINGLE_MEDIA_ASPECT_RATIO } from '../../constants/constants';
 import RenderVideo from '../../legacy/Screens/RenderVideo';
@@ -46,6 +42,7 @@ import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
 
+import UserHeader from "../../components/profiledata/UserHeader";
 import { CommentServices, PostManagementServices, ReactServices, ShareServices } from '../../hooks/services';
 import LongTextComponent from './../../components/LongTextComponent';
 import './../../legacy/Screens/i18n';
@@ -84,8 +81,9 @@ const useLikeSound = () => {
   return playLikeSound;
 };
 
-const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, }) => {
+const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, isVisible = false }) => {
   const { isUploading } = item;
+
   const navigation = useNavigation();
   const [likeCount, setLikeCount] = useState(item.likeCount);
   const [likeStatus, setLikeStatus] = useState(item.likeStatus);
@@ -847,18 +845,14 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     const isLiked = selectedReaction === 'like';
 
     return (
-      <FontAwesome
-        name={isLiked ? "thumbs-up" : "thumbs-o-up"}
-        size={30}
-        color="#00a2e8"
+      <Image
+        source={isLiked ? Images.likedlight : Images.likelight}
+        style={styles.icon}
       />
     );
   };
 
   const getLikeTextColor = () => {
-    if (selectedReaction && selectedReaction !== "like") {
-      return "#007BFF";
-    }
     if (selectedReaction === "like" || likeStatus) {
       return "#007BFF";
     }
@@ -909,7 +903,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         <View>
           {/* Post Header */}
           <View style={styles.postHeaderContainer}>
-            <View style={styles.postHeaderLeft}>
+            {/* <View style={styles.postHeaderLeft}>
               <View style={styles.profileImageButton}>
                 <TouchableOpacity onPress={() => navigateToUserProfile(item)} >
                   <Image source={item?.userProfilePic?.length > 0 ? { uri: item.userProfilePic } : Images.profile3d}
@@ -933,7 +927,13 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 <Text style={styles.elapsedtime}>{item.professionNames.join(',')}</Text>
                 {item.address && <TruncateText text={item.address} maxLength={25} />}
               </View>
-            </View>
+            </View> */}
+            <UserHeader
+              item={item}
+              usertype={usertype}
+              onPress={() => navigateToUserProfile(item)}
+              showProfession={true}
+            />
             <View style={styles.postHeaderRight}>
               <View style={styles.pinStatusContainer} >
                 {pinStatus === true ? (
@@ -950,18 +950,26 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 </Text>
               )}
               <View style={styles.privacyIconContainer}>
-                <Entypo
-                  name={privateOrPublic ? "lock" : "globe"}
-                  size={20}
-                  color="#00a2e8"
+                <Image
+                  source={
+                    isPrivate
+                      ? Images.lock
+                      : Images.worldlight
+                  }
+                  style={{
+                    width: 20, height: 20,
+                  }}
+                  resizeMode='cover'
                 />
               </View>
               <TouchableOpacity style={styles.followersContainer} onPress={() => navigation.navigate('FollowersList', { userId: item.userId })}>
                 <Text style={styles.elapsedtime}>{item.followersCount}</Text>
-                <FontAwesome
-                  name="users"
-                  size={20}
-                  color="#00a2e8"
+                <FastImage
+                  source={Images.followerslight}
+                  style={{
+                    width: 20, height: 20,
+                  }}
+                  resizeMode='cover'
                 />
               </TouchableOpacity>
               <PostActions
@@ -1024,44 +1032,72 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
             }
           </View>
 
-          <Pressable onPress={() => setPaused(!paused)}>
+          <View style={styles.mediaContainer}>
             {item?.postFiles && item.postFiles.length > 0 ? (
-              <View style={styles.mediaContainer}>
+              <>
                 {item.postFiles.length > 1 && (
                   <View style={styles.imageCountContainer}>
                     <Text style={styles.imageCountText}>
-                      {currentIndex + 1}/{item?.postFiles.length}
+                      {currentIndex + 1}/{item.postFiles.length}
                     </Text>
                   </View>
                 )}
-                <FlatList
+                <ScrollView
                   ref={flatListRef}
-                  data={
-                    item?.postFiles
-                      ? item.postFiles.map((file) => ({
-                        ...file,
-                        postId: item.id,
-                      }))
-                      : []
-                  }
-                  renderItem={renderItem}
-                  keyExtractor={(file) => file.id.toString()}
                   horizontal
                   pagingEnabled
                   showsHorizontalScrollIndicator={false}
-                  onMomentumScrollEnd={handleMomentumScrollEnd}
                   scrollEventThrottle={16}
-                  onViewableItemsChanged={onViewableItemsChanged.current}
-                  viewabilityConfig={viewabilityConfig.current}
-                  showsVerticalScrollIndicator={false}
-                  renderIndicator={() => null}
-                />
-              </View>
+                  onMomentumScrollEnd={(event) => {
+                    const contentOffsetX = event.nativeEvent.contentOffset.x;
+                    const newIndex = Math.round(contentOffsetX / responsiveWidth(100));
+                    setCurrentIndex(newIndex);
+                  }}
+                >
+                  {item.postFiles.map((file, index) => (
+                    <View style={styles.slide} key={file.id}>
+                      {file.filePath.endsWith('.webm') || file.filePath.endsWith('.mov') ? (
+                        <View style={styles.videoContainer}>
+                          <RenderVideo
+                            itemFile={file}
+                            style={styles.renderVideo}
+                            resizeMode="cover"
+                            repeat={true}
+                            play={isVisible && index === currentIndex}
+                            view={view}
+                            showEye={true}
+                          />
+                          <View style={styles.eyeViewContainer}>
+                            <Text style={globals.textWhite}>{view}</Text>
+                            <Image source={Images.password_eye} style={styles.password_eye} />
+                          </View>
+                        </View>
+                      ) : (
+                        <Pressable
+                          style={styles.videoContainer}
+                          onPress={() => openModal(file.filePath)}
+                        >
+                          <FastImage
+                            source={{ uri: file.filePath }}
+                            style={globals.width_height_full}
+                            resizeMode={FastImage.resizeMode.cover}
+                          />
+                          <View style={styles.eyeViewContainer}>
+                            <Text style={globals.textWhite}>{view}</Text>
+                            <Image source={Images.password_eye} style={styles.password_eye} />
+                          </View>
+                        </Pressable>
+                      )}
+                    </View>
+                  ))}
+                </ScrollView>
+              </>
             ) : isYouTubeLink(item?.postLinkUrl) ? (
               <TouchableOpacity
                 onPress={() => Linking.openURL(item.postLinkUrl)}
                 activeOpacity={0.8}
-                style={styles.videoPreview}>
+                style={styles.videoPreview}
+              >
                 <Image
                   source={{
                     uri: `https://img.youtube.com/vi/${getYouTubeVideoId(item.postLinkUrl)}/hqdefault.jpg`,
@@ -1072,12 +1108,8 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   <Ionicons name="play-circle" size={50} color="white" />
                 </View>
               </TouchableOpacity>
-            ) : (
-              <View style={styles.emptyContainer}>
-                <Text>No post</Text>
-              </View>
-            )}
-          </Pressable>
+            ) : null}
+          </View>
 
           <View>
             {item.postFiles.length > 1 && (
@@ -1114,7 +1146,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
           )}
 
           <View style={styles.postFooterButtonContainer}>
-            {/* Likes Section */}
+            {/* Likes */}
             <View style={styles.layoutView}>
               <Text
                 style={[
@@ -1122,38 +1154,47 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   { color: getLikeTextColor() },
                 ]}
               >
-                {likeCount} {t(`Like${likeCount !== 0 || 1 ? "" : "s"}`)}
+                {likeCount}
               </Text>
 
-              <TouchableOpacity onPress={handleLikeToggle} style={styles.buttonContent}>{getLikeIcon()}</TouchableOpacity>
+              <TouchableOpacity onPress={handleLikeToggle} style={styles.buttonContent}>
+                {getLikeIcon()}
+              </TouchableOpacity>
             </View>
 
+            {/* Comments */}
             <View style={styles.layoutView}>
-              <Text style={styles.postFooterButtonTitle}>{commentCount} {t(`Comment${commentCount !== 0 || 1 ? "" : "s"}`)} </Text>
-              <View>
-                <TouchableOpacity onPress={() => onCommentPress(item.id)} style={styles.buttonContent} >
-                  <FontAwesome
-                    name="comment"
-                    size={30}
-                    color="#00a2e8"
-                  />
-                </TouchableOpacity>
-              </View>
+              <Text style={styles.postFooterButtonTitle}>
+                {commentCount}
+              </Text>
+              <TouchableOpacity
+                onPress={() => onCommentPress(item.id)}
+                style={styles.buttonContent}
+              >
+                <FastImage
+                  source={Images.messagelight}
+                  style={styles.icon}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
             </View>
+
+            {/* Shares */}
             <View style={styles.layoutView}>
-              <Text style={styles.postFooterButtonTitle}>{shareCount} {t(`Share${shareCount !== 0 || 1 ? "" : "s"}`)} </Text>
-              <View>
-                <TouchableOpacity
-                  onPress={() => handleShareOption(item)}
-                  style={styles.buttonContent}
-                >
-                  <Feather
-                    name="share"
-                    size={30}
-                    color="#00a2e8"
-                  />
-                </TouchableOpacity>
-              </View>
+              <Text style={styles.postFooterButtonTitle}>
+                {shareCount}
+              </Text>
+
+              <TouchableOpacity
+                onPress={() => handleShareOption(item)}
+                style={styles.buttonContent}
+              >
+                <FastImage
+                  source={Images.sharelight}
+                  style={styles.icon}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
             </View>
           </View>
         </View>
@@ -1279,10 +1320,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 );
 
 const styles = StyleSheet.create({
-  layoutView: { width: "30%", alignItems: "center" },
-  chevron_rightContainer: {
-    translateY: -responsiveWidth(1)
-  },
+  callToActionBtn: { flexDirection: "row", backgroundColor: "#00a2e8", justifyContent: "space-between", alignItems: "center" },
   visitPageData: {
     fontSize: responsiveFontSize(2),
     backgroundColor: 'gray',
@@ -1295,11 +1333,9 @@ const styles = StyleSheet.create({
     width: responsiveWidth(94),
     padding: responsiveWidth(1),
     left: responsiveWidth(2),
-    marginTop: responsiveWidth(2),
   },
-  pinStatusContainer: { width: 30, height: 30 },
-  userProfilePic: { width: "100%", height: "100%", borderRadius: 12 },
-  password_eye: { width: 20, height: 20, tintColor: "white" },
+  pinStatusContainer: { width: 20, height: 20 },
+  password_eye: { width: 15, height: 15, tintColor: "white" },
   eyeViewContainer: {
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     position: "absolute",
@@ -1307,7 +1343,7 @@ const styles = StyleSheet.create({
     left: 10,
     flexDirection: "row",
     gap: 7,
-    padding: 5,
+    padding: 3,
     borderRadius: 7
   },
   renderVideo: { width: '100%', height: '100%' },
@@ -1377,10 +1413,9 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   usernameText: {
-    fontSize: 16,
+    fontSize: 12,
     fontWeight: '800',
   },
-
   modalContainer: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -1415,7 +1450,6 @@ const styles = StyleSheet.create({
   },
   commentActionText: {
     fontSize: responsiveFontSize(1.5),
-
     fontWeight: '600',
   },
   viewRepliesButton: {
@@ -1432,26 +1466,42 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 5,
   },
+  postFooterButtonContainer: {
+    width: "100%",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: "center",
+    paddingVertical: 2,
+    paddingHorizontal: 18,
+    marginBottom: 16,
+  },
   postFooterButtonTitle: {
-    textAlign: 'center',
     fontWeight: '500',
     fontSize: 11,
+    marginRight: 6,
   },
-
+  layoutView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minWidth: 70,
+  },
+  icon: {
+    width: 25,
+    height: 25,
+  },
   linkText: {
     left: responsiveWidth(1),
     textDecorationLine: 'underline',
+    fontSize: 10
   },
   divider: {
-    borderBottomWidth: 10,
+    borderBottomWidth: 5,
     borderBottomColor: '#D7D7D7',
-    marginVertical: 5,
+    height: 8,
   },
   elapsedtime: {
     fontWeight: '500',
-
-    fontSize: 14,
-    marginRight: 7
+    fontSize: 12,
   },
   smallElapsedTime: {
     fontWeight: "400",
@@ -1463,40 +1513,6 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     marginRight: 10,
   },
-  profileImageButton: {
-    width: 60,
-    height: 60,
-    borderWidth: 2,
-    borderColor: "#00a2e8",
-    borderRadius: 14
-  },
-  ratingContainer: {
-    position: "absolute",
-    bottom: -5,
-    left: 4,
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    borderColor: "black",
-    borderWidth: 1
-  },
-  ratingText: {
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  starIcon: {
-    width: 12,
-    height: 12,
-  },
-  userNameText: {
-    fontSize: 16,
-    fontWeight: '600',
-
-    letterSpacing: 0.5,
-    textAlign: "left",
-  },
-
   privacyIconContainer: {
     width: responsiveWidth(6),
     height: responsiveHeight(3),
@@ -1508,15 +1524,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-
-  postFooterButtonContainer: {
-    width: "100%",
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: "center",
-    paddingVertical: 8
-  },
-
   roundProImg: {
     width: responsiveWidth(10),
     height: responsiveWidth(10),
@@ -1540,15 +1547,12 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     textAlign: 'center',
     lineHeight: 18,
-
     marginRight: 5,
   },
   commentContent: {
     fontSize: 16,
-
     textAlign: "left"
   },
-
   actionSheetContainer: {
     paddingVertical: 20,
     borderTopLeftRadius: 20,
@@ -1560,7 +1564,6 @@ const styles = StyleSheet.create({
   },
   actionSheetText: {
     fontSize: 16,
-
   },
   postHeaderContainer: {
     flexDirection: "row",
@@ -1569,11 +1572,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
 
-  },
-  postHeaderLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    width: "60%",
   },
   postHeaderRight: {
     flexDirection: "row",

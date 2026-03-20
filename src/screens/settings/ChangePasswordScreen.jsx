@@ -69,104 +69,84 @@ const ChangePasswordScreen = () => {
     <>
       <View style={styles.container}>
         <View style={styles.formContainer}>
+
+          {/* HEADER */}
           <View style={styles.header}>
-            <View style={styles.headerImgContainer}>
-              <Image
-                style={{
-                  height: responsiveHeight(17),
-                  width: responsiveWidth(87),
-                }}
-                source={Images.filmhook}
-                resizeMode="stretch"
-              />
-            </View>
-            <View style={styles.userTypeContainer}>
+            <Image
+              style={styles.logo}
+              source={Images.loginfilmhook}
+              resizeMode="stretch"
+            />
+
+            <View style={styles.userTypeRow}>
               <Text style={styles.userTypeText}>{userType}</Text>
             </View>
           </View>
-          <View style={styles.headerContainer}>
-            <View style={styles.textContainer}>
 
-              <View style={styles.passwordTitleRow}>
-                <Feather name="lock" size={20} color="#00A2E8" />
-                <Text style={styles.securityHeader}>
-                  Change Your Password
-                </Text>
-              </View>
-
-              <Text style={styles.subHeader}>
-                Protect your account by updating your password regularly.
-                A strong password keeps your data safe from unauthorized access.
+          {/* TITLE */}
+          <View style={styles.textContainer}>
+            <View style={styles.passwordTitleRow}>
+              <Feather name="lock" size={20} color="#00A2E8" />
+              <Text style={styles.securityHeader}>
+                Change Your Password
               </Text>
-
             </View>
+
+            <Text style={styles.subHeader}>
+              Protect your account by updating your password regularly.
+              A strong password keeps your data safe from unauthorized access.
+            </Text>
           </View>
-          <View style={[styles.boxContent, { backgroundColor: backgroundColorSecondary }]}>
 
-            <View style={styles.inputRow}>
-              <Feather name="lock" size={20} color="#00A2E8" />
+          {/* INPUTS */}
+          {[
+            {
+              placeholder: "Current Password",
+              value: currentPassword,
+              setValue: setCurrentPassword,
+              show: showCurrent,
+              setShow: setShowCurrent,
+            },
+            {
+              placeholder: "New Password",
+              value: newPassword,
+              setValue: setNewPassword,
+              show: showNew,
+              setShow: setShowNew,
+            },
+            {
+              placeholder: "Confirm Password",
+              value: confirmPassword,
+              setValue: setConfirmPassword,
+              show: showConfirm,
+              setShow: setShowConfirm,
+            },
+          ].map((item, index) => (
+            <View
+              key={index}
+              style={[styles.boxContent, { backgroundColor: backgroundColorSecondary }]}
+            >
+              <View style={styles.inputRow}>
+                <Feather name="lock" size={20} color="#00A2E8" />
 
-              <TextInput
-                placeholder="Current Password"
-                secureTextEntry={showCurrent}
-                value={currentPassword}
-                onChangeText={setCurrentPassword}
-                style={[styles.input, { backgroundColor }]}
-              />
-
-              <TouchableOpacity onPress={() => setShowCurrent(!showCurrent)} style={styles.eyeIcon}>
-                <Image
-                  source={showCurrent ? Images.password_eye : Images.eye}
-                  style={styles.eyeImage}
+                <TextInput
+                  placeholder={item.placeholder}
+                  secureTextEntry={item.show}
+                  value={item.value}
+                  onChangeText={item.setValue}
+                  style={[styles.input, { backgroundColor }]}
                 />
-              </TouchableOpacity>
 
+                <TouchableOpacity onPress={() => item.setShow(!item.show)}>
+                  <Image
+                    source={item.show ? Images.password_eye : Images.eye}
+                    style={styles.eyeImage}
+                  />
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
-          <View style={[styles.boxContent, { backgroundColor: backgroundColorSecondary }]}>
+          ))}
 
-            <View style={styles.inputRow}>
-              <Feather name="lock" size={20} color="#00A2E8" />
-
-              <TextInput
-                placeholder="New Password"
-                secureTextEntry={showNew}
-                value={newPassword}
-                onChangeText={setNewPassword}
-                style={[styles.input, { backgroundColor }]}
-              />
-
-              <TouchableOpacity onPress={() => setShowNew(!showNew)} style={styles.eyeIcon}>
-                <Image
-                  source={showNew ? Images.password_eye : Images.eye}
-                  style={styles.eyeImage}
-                />
-              </TouchableOpacity>
-
-            </View>
-          </View>
-          <View style={[styles.boxContent, { backgroundColor: backgroundColorSecondary }]}>
-
-            <View style={styles.inputRow}>
-              <Feather name="lock" size={20} color="#00A2E8" />
-
-              <TextInput
-                placeholder="Confirm Password"
-                secureTextEntry={showConfirm}
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                style={[styles.input, { backgroundColor }]}
-              />
-
-              <TouchableOpacity onPress={() => setShowConfirm(!showConfirm)} style={styles.eyeIcon}>
-                <Image
-                  source={showConfirm ? Images.password_eye : Images.eye}
-                  style={styles.eyeImage}
-                />
-              </TouchableOpacity>
-
-            </View>
-          </View>
           <Modal
             visible={successModal}
             transparent
@@ -210,95 +190,49 @@ const ChangePasswordScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    width: '100%',
-    height: '100%',
+    backgroundColor: "#fff",
   },
-  headerImgContainer: {
-    height: responsiveHeight(7.5),
-    width: responsiveWidth(85),
-    marginBottom: responsiveHeight(5),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  boxContent: {
-    marginVertical: 7,
-    width: 350,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 4,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  inputRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    width: "100%",
-    paddingHorizontal: 12,
-  },
-  input: {
-    flex: 1,
-    fontSize: responsiveFontSize(1.7),
-    paddingHorizontal: 10,
-  },
+
   formContainer: {
-    width: '100%',
-    borderRadius: responsiveWidth(5),
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: responsiveHeight(3),
+    flex: 1,
+    paddingHorizontal: 20,
   },
+
+  /* HEADER */
   header: {
-    marginTop: 15,
+    width: "100%",
+    marginTop: 20,
+    alignItems: "center",
   },
-  userTypeContainer: {
-    position: 'absolute',
-    top: '63%',
-    width: '83%',
-    alignItems: 'flex-end',
+
+  logo: {
+    height: responsiveHeight(17),
+    width: responsiveWidth(87),
   },
+
+  userTypeRow: {
+    width: "100%",
+    alignItems: "flex-end",
+    marginTop: -35,
+    paddingRight: 20,
+  },
+
   userTypeText: {
     fontSize: responsiveFontSize(1.8),
-    fontWeight: '600',
-    color: '#00a2e8',
-  },
-  resetButton: {
-    backgroundColor: '#00A2E8',
-    padding: responsiveWidth(2),
-    justifyContent: 'center',
-    alignItems: 'center',
-    top: responsiveHeight(2),
-    marginTop: responsiveHeight(2),
-    width: responsiveWidth(45),
-    borderRadius: responsiveWidth(3),
-  },
-  resetButtonText: {
-    color: 'white',
-    fontSize: responsiveFontSize(2.2),
-    fontWeight: 'bold',
-  },
-  headerContainer: {
-    flexDirection: "row",
-    alignItems: "flex-start",   // ⭐ aligns image with header text top
-    padding: 20,
+    fontWeight: "600",
+    color: "#00a2e8",
   },
 
+  /* TEXT */
   textContainer: {
-    flex: 1,
+    marginTop: 10,
   },
 
-  subHeader: {
-    marginTop: 5,
-    fontSize: 14,
-    lineHeight: 20,
-  },
   passwordTitleRow: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 6,
-    alignSelf: "center"
   },
 
   securityHeader: {
@@ -306,18 +240,63 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#00A2E8",
   },
-  eyeIcon: {
-    position: 'absolute',
-    right: responsiveWidth(4),
-    top: responsiveHeight(1.2),
-    width: responsiveWidth(6),
-    height: responsiveHeight(3),
+
+  subHeader: {
+    marginTop: 8,
+    fontSize: 14,
+    lineHeight: 20,
   },
+
+  /* INPUT BOX */
+  boxContent: {
+    width: "100%",
+    marginTop: 12,
+    borderRadius: 10,
+
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    height: 50,
+    paddingHorizontal: 12,
+  },
+
+  input: {
+    flex: 1,
+    marginHorizontal: 10,
+    fontSize: responsiveFontSize(1.7),
+  },
+
   eyeImage: {
-    width: '100%',
-    height: '100%',
-    tintColor: '#00A2E8',
+    width: 20,
+    height: 20,
+    tintColor: "#00A2E8",
   },
+
+  /* BUTTON */
+  resetButton: {
+    marginTop: 30,
+    alignSelf: "center",
+    width: "60%",
+    height: 45,
+    backgroundColor: "#00A2E8",
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 8,
+  },
+
+  resetButtonText: {
+    color: "#fff",
+    fontSize: responsiveFontSize(2),
+    fontWeight: "bold",
+  },
+
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.4)",
@@ -328,10 +307,9 @@ const styles = StyleSheet.create({
   modalBox: {
     width: "85%",
     backgroundColor: "white",
-    borderRadius: 8,
+    borderRadius: 10,
     padding: 20,
     alignItems: "center",
-    elevation: 10,
   },
 
   modalTitle: {
@@ -352,7 +330,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#00A2E8",
     paddingVertical: 10,
     paddingHorizontal: 40,
-    borderRadius: 4,
+    borderRadius: 6,
     marginTop: 10,
   },
 

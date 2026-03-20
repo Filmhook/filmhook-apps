@@ -62,7 +62,7 @@ const RenderVideo = ({
             >
               <Feather
                 name={muted ? 'volume-x' : 'volume-2'}
-                size={20}
+                size={15}
                 color="white"
               />
             </Pressable>
@@ -138,7 +138,7 @@ const FullScreenVideo = ({ filePath, fullView, setFullView, muted, setMuted }) =
           resizeMode={'contain'}
           repeat={true}
           muted={muted}
-          controls={true}  // 👈 CHANGE THIS FROM `false` to `true`
+          controls={true} 
         />
       </View>
     </Modal>
@@ -148,10 +148,10 @@ const FullScreenVideo = ({ filePath, fullView, setFullView, muted, setMuted }) =
 const styles = StyleSheet.create({
   mute: {
     position: 'absolute',
-    bottom: 100,
+    bottom: 10,
     right: 20,
     zIndex: 10,
-    padding: 10,
+    padding: 4,
     backgroundColor: 'rgba(0,0,0,0.6)',
     borderRadius: 50,
   },

@@ -15,7 +15,7 @@ const ThemeProvider = ({ children }) => {
     light: {
       backgroundColor: '#FFFFFF',
       backgroundColorSecondary: "#ebebebff",
-      color: '#1e1f25',
+      color: '#212121',
       borderColor: '#1e1f25',
       buttonColor: '#333333',
       iconColor: '#00a2e8',
@@ -30,7 +30,7 @@ const ThemeProvider = ({ children }) => {
     dark: {
       backgroundColor: '#262729',
       backgroundColorSecondary: "#494949ff",
-      color: '#ffffff',
+      color: '#f5f5f5',
       borderColor: '#ffffff',
       buttonColor: '#433A3F',
       iconColor: 'white',

@@ -46,7 +46,8 @@ const globals = StyleSheet.create({
     },
     flex_1: { flex: 1 },
     textWhite: {
-        color: "white"
+        color: "white",
+        fontSize:12
     },
     textRed: {
         color: "red"

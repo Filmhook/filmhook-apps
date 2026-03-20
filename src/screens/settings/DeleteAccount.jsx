@@ -34,15 +34,10 @@ const DeleteAccountScreen = () => {
     try {
 
       const response = await privateAPI.delete(
-        `/user/confirmdeleteUserId?userId=${userId}&password=${password}`,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        },
+        `/user/confirmdeleteUserId?userId=${userId}&password=${password}`
       );
 
-      if (response.data.data.status === 1) {
+      if (response.data.status === 1) {
 
         Alert.alert(
           'Success',
@@ -50,20 +45,23 @@ const DeleteAccountScreen = () => {
           [
             {
               text: 'OK',
-              onPress: () => navigation.replace('Login'),
+              onPress: () => navigation.navigate('Login'),
             },
           ],
         );
 
       } else {
-
-        Alert.alert('Error', 'Failed to delete account');
-
+        Alert.alert('Error', response.data.message || 'Failed to delete account');
       }
 
     } catch (error) {
 
-      Alert.alert('Error', 'Something went wrong. Please try again later.');
+      console.log("Delete Error:", error.response?.data || error.message);
+
+      Alert.alert(
+        'Error',
+        error.response?.data?.message || 'Something went wrong. Please try again later.'
+      );
 
     } finally {
       setLoading(false);

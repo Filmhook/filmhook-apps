@@ -1,5 +1,4 @@
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
-import GetLocation from 'react-native-get-location'; // ✅ Replaced @react-native-community/geolocation
 import Ionicons from '@react-native-vector-icons/ionicons';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
@@ -19,10 +18,11 @@ import {
   View
 } from 'react-native';
 import RNFS from 'react-native-fs';
+import GetLocation from 'react-native-get-location'; // ✅ Replaced @react-native-community/geolocation
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { ThemeContext } from '../theme/ThemeProvider';
-import { Text } from './themed';
 import { getCurrentAddress } from '../utils/utils';
+import { Text } from './themed';
 
 
 const { width } = Dimensions.get('window');
@@ -155,7 +155,6 @@ const StoryUploadCamera = ({
     }
   };
 
-
   const openCameraVideo = async () => {
     setShowCameraOptions(false);
 
@@ -255,7 +254,6 @@ const StoryUploadCamera = ({
   const loadRecentPhotos = useCallback(async () => {
     try {
       setIsLoadingGallery(true);
-
       const hasGalleryPermission = await hasAndroidGalleryPermission();
       if (!hasGalleryPermission) {
         ToastAndroid.show('Gallery permission required', ToastAndroid.SHORT);
@@ -267,7 +265,6 @@ const StoryUploadCamera = ({
         assetType: 'All',
         include: ['filename', 'fileSize', 'imageSize', 'playableDuration'],
       });
-
       setRecentPhotos(photos.edges);
     } catch (error) {
       console.error('Error loading photos:', error);
@@ -276,7 +273,6 @@ const StoryUploadCamera = ({
       setIsLoadingGallery(false);
     }
   }, []);
-
 
   useEffect(() => {
     if (visible) {

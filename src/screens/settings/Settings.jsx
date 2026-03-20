@@ -47,10 +47,10 @@ const Settings = () => {
     { title: 'My Profile Details', onPress: () => navigation.navigate('ProfileDetails') },
     { title: 'Pinned Post', onPress: () => navigation.navigate('PinnedPost') },
     { title: 'Audition', onPress: () => navigation.navigate('AuditionCompanyDetail') },
-    {
-      title: 'Shooting Location Info',
-      onPress: () => navigation.navigate('ShootingLocationSetting'),
-    },
+    // {
+    //   title: 'Shooting Location Info',
+    //   onPress: () => navigation.navigate('ShootingLocationSetting'),
+    // },
     { title: 'Add Backup Mail', onPress: () => navigation.navigate('Addmail') },
     { title: 'Add Security Questions', onPress: handleSecurityQuestions },
     { title: 'Change Password', onPress: () => navigation.navigate('ChangePasswordScreen') },

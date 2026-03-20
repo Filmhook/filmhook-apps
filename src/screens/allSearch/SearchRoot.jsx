@@ -26,7 +26,6 @@ import UserData from './UserData';
 import UserProfileDetials from './UserProfileDetials';
 
 
-
 const Stack = createNativeStackNavigator();
 export default function SearchRoot() {
   return (

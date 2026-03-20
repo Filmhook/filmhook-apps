@@ -40,7 +40,40 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- ✅ CORRECT PLACEMENT — direct child of <manifest> -->
+    <queries>
+        <!-- Dialer -->
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
+
+        <!-- Email -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+
+        <!-- WhatsApp -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="whatsapp" />
+        </intent>
+
+        <!-- Browser -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+
+        <!-- Play Store -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="market" />
+        </intent>
+    </queries>
+    <!-- android:usesCleartextTraffic="${usesCleartextTraffic}" -->
     <application
         android:name=".MainApplication"
         android:label="@string/app_name"
@@ -52,10 +85,6 @@
         android:supportsRtl="true"
         tools:replace="android:theme"
     >
-        <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE"
-        />
 
         <activity
             android:name=".MainActivity"
@@ -79,6 +108,8 @@
             android:name="app.notifee.core.ForegroundService"
             android:foregroundServiceType="phoneCall"
             android:exported="false" />
-
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyBgODGGAZDPgnGCEG31x3kOEtYaTTMz9rE" />
     </application>
 </manifest>
