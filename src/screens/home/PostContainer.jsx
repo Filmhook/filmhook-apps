@@ -889,6 +889,8 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     return match && match[2].length === 11 ? match[2] : null;
   };
 
+  const isPrivate = privateOrPublic;
+
   return (
     <>
       <View>

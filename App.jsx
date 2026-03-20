@@ -1,6 +1,6 @@
 import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, AppState, PermissionsAndroid, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, AppState, NativeModules, PermissionsAndroid, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { Provider } from 'react-redux';
@@ -26,9 +26,6 @@ import InCallManager from 'react-native-incall-manager';
 import IncomingCallModal from './src/agora/IncomingCallModal';
 import SocketService from './src/agora/SocketService';
 import privateAPI from './src/api/privateAPI';
-import CallWaitingBanner from './src/agora/CallWaitingBanner';
-import IncomingCallModal from './src/agora/IncomingCallModal';
-import SocketService from './src/agora/SocketService';
 import { CALL_STATUS } from './src/call/CallState';
 import { CallProvider, useCall } from './src/context/CallContext';
 import { OnlineStatusProvider } from './src/context/OnlineStatusContext';
