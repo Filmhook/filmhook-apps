@@ -178,6 +178,7 @@ import PaymentStatus from './../screens/promote/PaymentStatus.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
 import AppearanceMode from './../theme/AppearanceMode.jsx';
 import Login from '../screens/auth/Login.jsx';
+import FavoriteDetails from '../screens/allSearch/shootingLocation/FavoriteDetails.jsx';
 const Stack = createNativeStackNavigator();
 
 export default function Appnavigator() {
@@ -332,6 +333,7 @@ export default function Appnavigator() {
         <Stack.Screen name="CheckOutBuy" component={CheckOutBuy} />
         <Stack.Screen name="CartBuy" component={CartBuy} />
         <Stack.Screen name="ShootingLocation" component={ShootingLocation} />
+          <Stack.Screen name='FavoriteDetails' component={FavoriteDetails} />
         <Stack.Screen component={UserProfileDetials} name="UserProfileDetials" />
         <Stack.Screen component={ProjectByUser} name="ProjectByuser" />
         <Stack.Screen component={BlockedProfiles} name="BlockedProfiles" />

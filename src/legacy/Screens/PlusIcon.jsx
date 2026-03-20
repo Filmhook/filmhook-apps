@@ -17,51 +17,86 @@ import { ThemeContext } from "../../theme/ThemeProvider";
 const PlusIcon = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const navigation = useNavigation();
-  const { backgroundColor, color,backgroundColorSecondary } = useContext(ThemeContext);
+  const { backgroundColor, color, backgroundColorSecondary } = useContext(ThemeContext);
 
+  // const menuItems = useMemo(
+  //   () => [
+  //     { id: "dashboard", title: "My Dashboard & Wallet", icon: Images.Fh_Dashboard_Icon_2026 },
+  //     { id: "pinned", title: "Pinned Profiles", icon: Images.pin },
+  //     { id: "blocked", title: "Blocked Profiles", icon: Images.blockNew },
+  //     { id: "booking", title: "Booking List", icon: Images.BookingNew },
+  //     { id: "near", title: "Near to Me", icon: Images.pin_location_icon },
+  //     { id: "ssdsadettings", title: "Settings", icon: Images.setting_new },
+  //     { id: "help", title: "Help & Support", icon: Images.handshake },
+  //     { id: "terms", title: "Terms of Policies", icon: Images.Termsofpolicy },
+  //     { id: "logout", title: "Logout", icon: Images.logouticon },
+  //   ],
+  //   []
+  // );
   const menuItems = useMemo(
     () => [
-       { id: "dashboard", title: "Dashboard", icon: Images.pin },
-      { id: "pinned", title: "Pinned Profiles", icon: Images.pin },
-      { id: "blocked", title: "Blocked Profiles", icon: Images.blockNew },
-      { id: "booking", title: "Booking List", icon: Images.BookingNew },
-      { id: "near", title: "Near to Me", icon: Images.pin_location_icon },
-      { id: "settings", title: "Settings", icon: Images.setting_new },
-      { id: "help", title: "Help & Support", icon: Images.handshake },
-      { id: "terms", title: "Terms of Policies", icon: Images.Termsofpolicy },
-      { id: "logout", title: "Logout", icon: Images.logouticon },
+      {
+        id: "dashboard",
+        title: "My Dashboard",
+        icon: Images.Fh_Dashboard_Icon_2026,
+        screen: "ShootingLocationSetting",
+      },
+      {
+        id: "pinned",
+        title: "Pinned Profiles",
+        icon: Images.pin,
+        screen: "Pinned Profiles",
+      },
+      {
+        id: "blocked",
+        title: "Blocked Profiles",
+        icon: Images.blockNew,
+        screen: "Blocked Profiles",
+      },
+      {
+        id: "booking",
+        title: "Booking List",
+        icon: Images.BookingNew,
+        screen: "Booking List",
+      },
+      {
+        id: "near",
+        title: "Near to Me",
+        icon: Images.pin_location_icon,
+        screen: "Near to Me",
+      },
+      {
+        id: "ssdsadettings",
+        title: "Settings",
+        icon: Images.setting_new,
+        screen: "Settings",
+      },
+      {
+        id: "help",
+        title: "Help & Support",
+        icon: Images.handshake,
+        screen: "Help & Support",
+      },
+      {
+        id: "terms",
+        title: "Terms of Policies",
+        icon: Images.Termsofpolicy,
+        screen: "Terms of Policies",
+      },
+      {
+        id: "logout",
+        title: "Logout",
+        icon: Images.logouticon,
+        screen: "Logout",
+      },
     ],
     []
   );
-
   const handlePress = (item) => {
     setModalVisible(false);
     navigation.navigate(item.title);
   };
 
-  const renderItem = ({ item, index }) => {
-    const isProfile = item.isProfile;
-
-    return (
-      <>
-        <TouchableOpacity
-          style={[
-            styles.button,
-            isProfile && styles.profileButton,
-            { backgroundColor },
-          ]}
-          onPress={() => handlePress(item)}
-        >
-          <View style={styles.menuItemContent}>
-            <Image source={item.icon} style={styles.iconImg} />
-            <Text style={styles.text}>{item.title}</Text>
-            <Feather name="chevron-right" size={22} color={color} />
-          </View>
-
-        </TouchableOpacity>
-      </>
-    );
-  };
 
   return (
     <View style={styles.container}>
@@ -70,8 +105,8 @@ const PlusIcon = () => {
         style={styles.iconWrapper}
         onPress={() => setModalVisible(true)}
       >
-        {/* <Feather name="plus" size={30} color="#3f48cc" /> */}
-                              <Image style={styles.menuIcon} source={Images.Fh_Menu_Icon} />
+
+        <Image style={styles.menuIcon} source={Images.Fh_Menu_Icon} />
 
       </TouchableOpacity>
       <Modal
@@ -110,10 +145,10 @@ const PlusIcon = () => {
                 renderItem={({ item }) => (
                   <TouchableOpacity
                     activeOpacity={0.8}
-                    style={[styles.menuButton, { backgroundColor:backgroundColorSecondary }]}
+                    style={[styles.menuButton, { backgroundColor: backgroundColorSecondary }]}
                     onPress={() => {
                       setModalVisible(false);
-                      navigation.navigate(item.title);
+                      navigation.navigate(item.screen); 
                     }}
                   >
                     <View style={styles.menuInner}>
@@ -218,6 +253,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "600",
     flexShrink: 1,
+    paddingHorizontal: 6
   },
   arrowRight: {
     marginLeft: 'auto'

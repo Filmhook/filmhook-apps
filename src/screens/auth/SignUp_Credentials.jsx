@@ -347,7 +347,7 @@ const Signup_Credentials = ({ navigation }) => {
                     <View style={styles.formContainer}>
                         <View style={styles.header}>
                             <View style={styles.headerImgContainer}>
-                                <Image style={{ height: responsiveHeight(17), width: responsiveWidth(87) }} source={Images.filmhook} resizeMode="stretch" />
+                                <Image style={{ height: responsiveHeight(17), width: responsiveWidth(87) }} source={Images.loginfilmhook} resizeMode="stretch" />
                             </View>
                             <View style={styles.userTypeContainer}>
                                 <Text style={styles.userTypeText}>Public User</Text>
@@ -757,8 +757,8 @@ const styles = StyleSheet.create({
     },
     userTypeContainer: {
         position: 'absolute',
-        top: '63%',
-        width: '82%',
+        top: '70%',
+        width: '83%',
         justifyContent: 'flex-end',
         alignItems: 'flex-end',
     },

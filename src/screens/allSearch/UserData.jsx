@@ -318,6 +318,7 @@ const styles = StyleSheet.create({
   ratingTextInline: {
     fontSize: 12,
     fontWeight: '700',
+    color:"white"
   },
   starInline: {
     color: '#FFD700',

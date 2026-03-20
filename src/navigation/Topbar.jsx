@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: 'bold',
     textAlign: 'right',
-    paddingHorizontal:35
+    paddingHorizontal: 35
   },
   rightSection: {
     width: responsiveWidth(25),
@@ -91,10 +91,14 @@ const styles = StyleSheet.create({
     width: responsiveWidth(9),
     height: responsiveWidth(9),
     borderRadius: responsiveWidth(9),
-    elevation: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    
+    shadowColor: '#d1cfcf',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
+
   },
 });
 

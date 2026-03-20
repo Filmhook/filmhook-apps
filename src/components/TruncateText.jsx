@@ -6,13 +6,13 @@ import { Text, TouchableOpacity } from '../components/themed';
 const TruncateText = ({
   text,
   maxLength,
-  fontSize = responsiveFontSize(1.2),
+  fontSize = responsiveFontSize(1),
   clickable = true,
 }) => {
   const [isTruncated, setIsTruncated] = useState(true);
 
   const handlePress = () => {
-    if (!clickable) return; // ✅ block press when disabled
+    if (!clickable) return;
     setIsTruncated(!isTruncated);
   };
 

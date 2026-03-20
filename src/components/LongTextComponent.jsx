@@ -31,9 +31,9 @@ const LongTextComponent = ({ text }) => {
 export default LongTextComponent;
 
 const styles = StyleSheet.create({
-  view: { paddingVertical: 5, paddingLeft: 10 },
+  view: { paddingLeft: 10 },
   text: {
-    fontSize: 16,
+    fontSize: 12,
     textAlign: 'left',
   },
 });

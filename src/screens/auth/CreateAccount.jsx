@@ -178,7 +178,7 @@ const CreatAccount = () => {
                             style={styles.form}>
                             <Text style={styles.header}>Welcome to </Text>
                             <View style={styles.header2} >
-                                <Image style={styles.headerImg} source={Images.filmhook} resizeMode="stretch" />
+                                <Image style={styles.headerImg}  source={Images.loginfilmhook} resizeMode="stretch" />
                             </View>
                             <View style={styles.headerBottom}>
                                 <Text style={styles.headerBottomText}>Connect to Anyone to Anywhere</Text>
@@ -433,11 +433,11 @@ const styles = StyleSheet.create({
         width: '100%',
     },
     form: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.22,
-        shadowRadius: 3.80,
-        elevation: 4,
+        // shadowColor: '#000',
+        // shadowOffset: { width: 0, height: 2 },
+        // shadowOpacity: 0.22,
+        // shadowRadius: 3.80,
+        // elevation: 4,
         width: '100%',
         justifyContent: 'center',
         paddingTop: 16
@@ -480,7 +480,7 @@ const styles = StyleSheet.create({
         color: '#00A2E8',
         fontFamily: 'ArianaVioleta-dz2K',
         // marginTop: 10,
-        marginBottom: 13,
+        marginBottom: 2,
         marginLeft: 38,
         alignSelf: 'left'
     },
@@ -492,14 +492,14 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     headerImg: {
-        height: responsiveHeight(20),
+        height: responsiveHeight(17),
         width: responsiveWidth(87),
         top:10
     },
     headerBottom: {
         position: 'absolute',
         top: '93%',
-        right: '9%',
+        right: '10%',
         width: '100%',
         justifyContent: 'flex-end',
         alignItems: 'flex-end'

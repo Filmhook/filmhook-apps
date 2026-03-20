@@ -79,7 +79,7 @@ export default function Profilephoto() {
             }
             style={styles.userImg}
             resizeMode={FastImage.resizeMode.cover}
-            onError={() => setFilePath(null)}  
+            onError={() => setFilePath(null)}
           />
         </TouchableOpacity>
       </View>
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     height: '100%'
   },
   reviewContainer: {
-    backgroundColor: "black",
+    backgroundColor: "#545454",
     flexDirection: "row",
     justifyContent: 'center',
     alignItems: 'center',

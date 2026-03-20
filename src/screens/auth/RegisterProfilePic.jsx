@@ -193,7 +193,7 @@ const RegisterProfilePic = ({ route }) => {
                     <View
                         style={styles.header}>
                         <View style={styles.headerImgContainer}>
-                            <Image style={styles.headerImg} source={Images.filmhook} resizeMode="stretch" />
+                            <Image style={styles.headerImg} source={Images.loginfilmhook} resizeMode="stretch" />
                         </View>
                         <View style={styles.userTypeContainer}>
                             <Text style={styles.labelText}>{label}</Text>
@@ -345,12 +345,12 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     headerImg: {
-        height: responsiveHeight(18),
+        height: responsiveHeight(17),
         width: responsiveWidth(87)
     },
     userTypeContainer: {
         position: 'absolute',
-        top: '76%',
+        top: '80%',
         right: '10%',
         width: '100%',
         justifyContent: 'flex-end',

@@ -17,29 +17,44 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 const AddSecondMobileNumber = () => {
   const navigation = useNavigation();
   const [newPhoneNumber, setNewPhoneNumber] = useState('');
-  const [countryCode, setCountryCode] = useState('+91');
+  const [countryCode, setCountryCode] = useState('');
   const [show, setShow] = useState(false);
-  const [phoneNumber, setPhoneNumber] = useState('+91');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [code, setCode] = useState('');
   const { backgroundColor, color } = useContext(ThemeContext);
-  const [flag, setFlag] = useState("🇮🇳");
+  const [flag, setFlag] = useState(" ");
   const [successModal, setSuccessModal] = useState(false);
   const fetchNumber = async () => {
     const userId = await AsyncStorage.getItem('userId');
     try {
       const response = await privateAPI.get(`/user/getUserByUserId?userId=${userId}`);
+
       if (response.data.status === 1) {
+        const apiCode = response.data.data.countryCode;
+
         setPhoneNumber(response.data.data.phoneNumber);
-        setCode(response.data.data.countryCode);
-        setCountryCode(response.data.data.countryCode);
+        setCode(apiCode);
+        setCountryCode(apiCode);
+        //   console.log("API Code:", apiCode);
+        //   console.log("Matched Country:", country);
+        //   const country = CountryPicker.getAllCountries().find(
+        //     item => item.code === response.data.data.countryIso
+        //   );
+
+        //   if (country) {
+        //     setFlag(country.flag);
+        //   } else {
+        //     setFlag("🌍"); 
+        //   }
       }
+
     } catch (error) {
       console.error('fetchMobile number ', error);
     }
   };
   useEffect(() => {
     fetchNumber();
-  }, [phoneNumber, code]);
+  }, []);
 
   const ChangeNumberNew = async () => {
     try {
@@ -89,7 +104,7 @@ const AddSecondMobileNumber = () => {
                 height: responsiveHeight(17),
                 width: responsiveWidth(87),
               }}
-              source={Images.filmhook}
+              source={Images.loginfilmhook}
               resizeMode="stretch"
             />
           </View>
@@ -312,7 +327,7 @@ const styles = StyleSheet.create({
   },
   userTypeContainer: {
     position: 'absolute',
-    top: '63%',
+    top: '70%',
     width: '83%',
     alignItems: 'flex-end',
   },

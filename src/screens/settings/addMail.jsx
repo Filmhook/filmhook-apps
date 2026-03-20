@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Feather from '@react-native-vector-icons/feather';
 import { Ionicons } from "@react-native-vector-icons/ionicons";
+import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -14,11 +15,10 @@ import {
 } from "react-native";
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from "react-native-responsive-dimensions";
 import privateAPI from "../../api/privateAPI";
-import { Images } from "../../constants/assetsImports";
-import { getUserId } from "../../utils/utils";
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
-import { useNavigation } from '@react-navigation/native';
+import { Images } from "../../constants/assetsImports";
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { getUserId } from "../../utils/utils";
 const BackupEmailScreen = () => {
   const { navigation } = useNavigation();
   const [backupEmail, setBackupEmail] = useState("");
@@ -70,7 +70,7 @@ const BackupEmailScreen = () => {
     return () => clearInterval(interval);
   }, [primaryTimer, primaryOtpSent, primaryShowResend, primaryVerified]);
 
-  
+
   useEffect(() => {
     if (!otpSent || showResend || verified) return;
 
@@ -298,6 +298,17 @@ const BackupEmailScreen = () => {
     checkSecondaryStatus();
   }, []);
 
+  const [userType, setUserType] = useState('');
+
+  useEffect(() => {
+    const fetchUserType = async () => {
+      const storedUserType = await AsyncStorage.getItem('userType');
+      if (storedUserType) {
+        setUserType(storedUserType);
+      }
+    };
+    fetchUserType();
+  }, []);
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -316,12 +327,12 @@ const BackupEmailScreen = () => {
                   height: responsiveHeight(17),
                   width: responsiveWidth(87),
                 }}
-                source={Images.filmhook}
+                source={Images.loginfilmhook}
                 resizeMode="stretch"
               />
             </View>
             <View style={styles.userTypeContainer}>
-              <Text style={styles.userTypeText}>Public User</Text>
+              <Text style={styles.userTypeText}>{userType}</Text>
             </View>
           </View>
 
@@ -725,7 +736,7 @@ const styles = StyleSheet.create({
   },
   userTypeContainer: {
     position: 'absolute',
-    top: '63%',
+    top: '70%',
     width: '92%',
     alignItems: 'flex-end',
   },
