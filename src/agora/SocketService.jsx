@@ -2,9 +2,11 @@ import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 
 const CALL_EVENTS = [
-    'CALL_INITIATED', 'CALL_ACCEPTED',
-    'CALL_REJECTED', 'CALL_ENDED', 'CALL_MISSED',
+    'NEW_CALL_INCOMING',  // ✅ Added
+    'CALL_REJECTED', 'CALL_CANCELLED',
+    'CALL_ACCEPTED', 'CALL_ENDED', 'CALL_MISSED',
 ];
+
 
 class SocketService {
     constructor() {
@@ -39,7 +41,7 @@ class SocketService {
         }
     }
 
-    connect(sessionToken, userId) {
+    connect(sessionToken, userId, onCallEvent) {
         if (!sessionToken) {
             console.log('❌ [CallSocket] Cannot connect — no sessionToken');
             return;
@@ -71,6 +73,12 @@ class SocketService {
             this.stompClient.subscribe('/user/queue/call', this._handleFrame);
             console.log('📡 [CallSocket] Subscribed to /user/queue/call');
             this._isSubscribed = true;
+
+            // ✅ Register the callback passed from App.js
+            if (onCallEvent) {
+                this._callCallbacks.set('__app__', onCallEvent);
+                console.log('🔁 [CallSocket] App callback registered');
+            }
 
             if (this._onReadyCallback) {
                 console.log('🚀 [CallSocket] Firing onReady callback');

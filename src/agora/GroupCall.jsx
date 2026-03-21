@@ -19,6 +19,7 @@ import { Images } from '../constants/assetsImports';
 import { useCall } from '../context/CallContext';
 import { destroyAgoraEngine, initAgoraEngine } from './AgoraEngine';
 import { requestAgoraPermissions } from './requestPermissions';
+import { getUserName } from '../utils/utils';
 
 export default function GroupAudioCall() {
   const { callState, resetCall } = useCall();
@@ -169,16 +170,17 @@ export default function GroupAudioCall() {
     setSpeakerOn(!speakerOn);
   };
 
-  const leaveCall = () => {
+  const leaveCall = async () => {
     InCallManager.stop();
     engineRef.current?.leaveChannel();
     resetCall();
     navigation.goBack();
-
+    const userName = await getUserName();
     privateAPI.post('/api/call/end', {
       userId: localUid,
       channelName: channel,
       status: 'ended',
+      userName
     }).catch(err => console.log('Leave call API failed:', err));
   };
 

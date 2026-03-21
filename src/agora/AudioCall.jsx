@@ -30,6 +30,7 @@ import { useCall } from '../context/CallContext';
 import { destroyAgoraEngine, initAgoraEngine } from './AgoraEngine';
 import { requestAgoraPermissions } from './requestPermissions';
 import { cancelCallNotification } from '../utils/callNotification';
+import { getUserName } from '../utils/utils';
 
 const { width: SW, height: SH } = Dimensions.get('window');
 
@@ -206,23 +207,37 @@ export default function AudioCall() {
 
   /* ── 30s TIMEOUT — only for 1-to-1 caller ── */
   useEffect(() => {
-    if (isGroupCall) return;
-    const timeout = setTimeout(() => {
-      if (remoteUids.length === 0) {
-        Alert.alert('No Answer', `${frozenRemoteNameRef.current || 'The user'} didn't pick up.`);
-        privateAPI.post('/api/call/end', {
-          userId: localUid,
-          channelName: channel,
-          status: 'missed',
-        }).catch(console.log);
-        InCallManager.stopRingback();
-        InCallManager.stop();
-        engineRef.current?.leaveChannel();
-        resetCall();
-        navigation.goBack();
-      }
-    }, 30000);
-    return () => clearTimeout(timeout);
+    const handleCallTimeout = async () => {
+      const userName = await getUserName();
+
+      if (isGroupCall) return;
+
+      const timeout = setTimeout(() => {
+        if (remoteUids.length === 0) {
+          Alert.alert(
+            'No Answer',
+            `${frozenRemoteNameRef.current || 'The user'} didn't pick up.`
+          );
+
+          privateAPI.post('/api/call/end', {
+            userId: localUid,
+            channelName: channel,
+            status: 'missed',
+            userName,
+          }).catch(console.log);
+
+          InCallManager.stopRingback();
+          InCallManager.stop();
+          engineRef.current?.leaveChannel();
+          resetCall();
+          navigation.goBack();
+        }
+      }, 30000);
+
+      return () => clearTimeout(timeout);
+    };
+
+    handleCallTimeout();
   }, [remoteUids]);
 
   /* ── AGORA SETUP ── */
@@ -602,12 +617,12 @@ export default function AudioCall() {
           userId: Number(localUid),
         });
       } else {
-        const userName = await AsyncStorage.getItem('username') || ''; // ✅ variable name doesn't matter
+        const userName = await getUserName(); // ✅ variable name doesn't matter
         await privateAPI.post('/api/call/end', {
           userId: localUid,
           channelName: channel,
           status: isConnected ? 'ended' : isCaller ? 'missed' : 'rejected',
-          userName,  // ✅ capital N — matches what backend expects
+          userName,  
         });
       }
     } catch (e) {

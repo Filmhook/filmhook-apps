@@ -111,7 +111,6 @@ const ChatScreen = () => {
       t.includes('ogg') ||
       t.includes('wav') ||
       t.includes('aac') ||
-      t.includes('webm') ||
       t.includes('voicechat')
     );
   };
@@ -1108,10 +1107,7 @@ const ChatScreen = () => {
         media: mediaToSend,
         replyToMessageId: replyToSend?.chatId || null,
       });
-      console.log('🟡 selectedMedia at send time:', JSON.stringify(mediaToSend));
-      console.log('🟡 isDocument:', isDocument);
-      console.log('🟡 messageType:', messageType);
-      console.log('📦 saveMessage response:', JSON.stringify(response?.data));
+
       const realChatId = response?.data?.data?.chatId ?? response?.data?.chatId;
       console.log('📦 realChatId from API:', realChatId);
 
@@ -1791,7 +1787,6 @@ const ChatScreen = () => {
               <Text style={styles.timestamp}>
                 {moment(item.chatCreatedOn || item.timeStamp).format('h:mm A')}
               </Text>
-              {renderTicks(item)}
             </View>
           </View>
         </View>
