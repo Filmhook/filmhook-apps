@@ -364,8 +364,7 @@ const Signup_Credentials = ({ navigation }) => {
                                     <TextInput
                                         mode="outlined"
                                         label="Enter Your Email ID"
-                                        activeOutlineColor="gray"
-                                        placeholderTextColor="red"
+                                        activeOutlineColor="#07a4f5"
                                         value={email}
                                         onChangeText={handleEmailChange}
                                         style={styles.input}
@@ -403,7 +402,7 @@ const Signup_Credentials = ({ navigation }) => {
                                         keyboardType="number-pad"
                                         maxLength={15}
                                         outlineColor="transparent"
-                                        activeOutlineColor="gray"
+                                        activeOutlineColor="#07a4f5"
                                         theme={{
                                             colors: {
                                                 outline: 'transparent',
@@ -440,8 +439,7 @@ const Signup_Credentials = ({ navigation }) => {
                                     <TextInput
                                         mode="outlined"
                                         label="Create Password"
-                                        activeOutlineColor="gray"
-                                        placeholderTextColor="gray"
+                                        activeOutlineColor="#07a4f5"
                                         outlineColor={validationErrors.propertyName ? 'red' : 'transparent'}
                                         value={password}
                                         onChangeText={setPassword}
@@ -517,8 +515,7 @@ const Signup_Credentials = ({ navigation }) => {
                                     <TextInput
                                         mode="outlined"
                                         label="Confirm Password"
-                                        activeOutlineColor="gray"
-                                        placeholderTextColor="gray"
+                                        activeOutlineColor="#07a4f5"
                                         outlineColor={!passwordsMatch ? 'red' : 'transparent'}
                                         value={confirmPassword}
                                         onChangeText={(text) => {
@@ -925,7 +922,7 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.15,
         shadowRadius: 4,
         elevation: 4,
-        marginTop:5
+        marginTop: 5
     },
     countryContainer: {
         flexDirection: 'row',

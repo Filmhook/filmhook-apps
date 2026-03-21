@@ -170,7 +170,7 @@ export default function StatusPost() {
             )}
           </View>
 
-          {userType === 'Industry User' && (
+          {/* {userType === 'Industry User' && (
             <View style={styles.ratingContainer}>
               <Text style={styles.ratingText}>
                 {parseFloat(review).toFixed(1)}
@@ -184,7 +184,7 @@ export default function StatusPost() {
                 />
               </View>
             </View>
-          )}
+          )} */}
           <Postinputnew />
         </View>
 

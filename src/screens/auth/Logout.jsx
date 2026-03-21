@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     height: 150,
     justifyContent: 'center',
     backgroundColor: 'black',
-    borderRadius: 100,
+    borderRadius: 5,
     alignItems: 'center'
   },
   profilePhoto: {
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   userImg: {
     width: 140,
     height: 140,
-    borderRadius: 100
+    borderRadius: 5
   },
   userProfile: {
     width: '100%',

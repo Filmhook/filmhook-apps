@@ -89,20 +89,20 @@ const styles = StyleSheet.create({
     right: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 0, // 👈 lower
+    zIndex: 0, 
   },
 
   sideContainer: {
     width: responsiveWidth(10),
     alignItems: 'flex-start',
-    zIndex: 1, // 👈 higher
+    zIndex: 1, 
   },
 
   rightSection: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: responsiveWidth(2),
-    zIndex: 1, // 👈 higher
+    zIndex: 1, 
   },
   logo: {
     height: responsiveHeight(5),

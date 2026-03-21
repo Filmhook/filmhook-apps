@@ -219,7 +219,7 @@ const RegisterProfilePic = ({ route }) => {
                         </View>
 
                         {showCover && (
-                            <TouchableOpacity style={styles.coverContainer}  onPress={pickCoverImage}>
+                            <TouchableOpacity style={styles.coverContainer} onPress={pickCoverImage}>
                                 {coverUri ? (
                                     <Image
                                         style={styles.coverSelectedPic}

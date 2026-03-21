@@ -361,13 +361,13 @@ const SearchScreen = () => {
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={handlePin} style={styles.modalOption}>
-              <MaterialIcons name="pin" size={18} color="#00A2E8" style={styles.modalIcon} />
-              <Text style={styles.modalOptionText}>Pin User Search</Text>
+              {/* <MaterialIcons name="push-pin" size={18} color="#00A2E8" style={styles.modalIcon} /> */}
+              <Text style={styles.modalOptionText}>Pin Profile</Text>
             </TouchableOpacity>
           )}
 
           <TouchableOpacity onPress={handleDelete} style={styles.modalOption}>
-            <MaterialIcons name="trash-can" size={18} color="red" style={styles.modalIcon} />
+            {/* <MaterialIcons name="trash-can" size={18} color="red" style={styles.modalIcon} /> */}
             <Text style={styles.modalOptionText}>Delete</Text>
           </TouchableOpacity>
         </View>
