@@ -144,7 +144,8 @@ const useImageSelection = () => {
     resetSelections,
   };
 };
-const ProfileHeader = ({ imageURL, onPress, isLoading, userType, loginUserReview }) => {
+const ProfileHeader = ({ imageURL, onPress, isLoading, userType, loginUserReview, userId, ownerId}) => {
+
   return (
     <View style={styles.profilPic}>
       <Pressable
@@ -169,18 +170,20 @@ const ProfileHeader = ({ imageURL, onPress, isLoading, userType, loginUserReview
           />
         )}
       </Pressable>
-      {userType === 'Industry User' && parseFloat(loginUserReview) > 0 && (
-        <View style={styles.reviewBoxContainer} >
-          <Text style={styles.review_num}>
-            {parseFloat(loginUserReview || 0).toFixed(1)}
-          </Text>
-          <FastImage
-            source={Images.star}
-            style={styles.review_img}
-            resizeMode="cover"
-          />
-        </View>
-      )}
+      {userId !== ownerId &&
+        userType?.trim() === 'Industry User' &&
+        Number(loginUserReview) > 0 && (
+          <View style={styles.reviewBoxContainer}>
+            <Text style={styles.review_num}>
+              {Number(loginUserReview).toFixed(1)}
+            </Text>
+            <FastImage
+              source={Images.star}
+              style={styles.review_img}
+              resizeMode="cover"
+            />
+          </View>
+        )}
     </View>
   );
 };
@@ -876,44 +879,26 @@ export default function ProfileRoot() {
       ? [{ id: 'booking', image: Images.BookingNew }]
       : []),
   ];
-  const handleIconClick = (icon) => {
-    setShowIcons(false);
-
-    switch (icon) {
-      case 'Icon 1':
-        handleFollow();
-        break;
-
-      case 'Icon 2':
-        handleUnFollow(userId);
-        break;
-
-      case 'Icon 3':
-        pinProfile(userId);
-        break;
-
-      case 'Icon 4':
-        handleChat(
-          userId,
-          userDetails.name,
-          route.params.profilePic,
-          route.params.review,
-          route.params.userType
-        );
-        break;
-
-      case 'Icon 5':
-        handlePressBlock(userId);
-        break;
-
-      case 'Icon 6':
-        setShowRequestModal(true);
-        break;
-
-      default:
-    }
+  const actions = {
+    follow: () => handleFollow(),
+    unfollow: () => handleUnFollow(userId),
+    pin: () => pinProfile(userId),
+    chat: () =>
+      handleChat(
+        userId,
+        userDetails.name,
+        route.params.profilePic,
+        route.params.review,
+        route.params.userType
+      ),
+    block: () => handlePressBlock(userId),
+    booking: () => setShowRequestModal(true),
   };
 
+  const handleIconClick = (icon) => {
+    setShowIcons(false);
+    actions[icon]?.();
+  };
 
 
   const openGallery = useCallback(() => {
@@ -1242,6 +1227,7 @@ export default function ProfileRoot() {
             userType={CurrentUserType || userDetails.userType}
             loginUserReview={userId === ownerId ? loginReview : (currentReview || route.params.review)}
             userId={userId}
+            ownerId={ownerId}
           />
 
           <GalleryModal

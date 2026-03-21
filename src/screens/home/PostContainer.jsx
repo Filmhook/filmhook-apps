@@ -99,6 +99,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [childCommentsVisibility, setChildCommentsVisibility] = useState({});
   const [paused, setPaused] = useState(true);
   const [postId, setPostId] = useState(null);
+  console.log("================postId", postId)
   const [postIdUd, setpostIdUd] = useState(null);
   const [userId, setUserId] = useState(null);
   const [visible, setVisible] = useState(false);
@@ -695,26 +696,18 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     }
   };
 
-  const onViewableItemsChanged = useRef(({ viewableItems }) => {
-    if (viewableItems.length > 0) {
-      const viewablePost = viewableItems[0].item;
-      const postId = viewablePost.postId;
-      const newPlayingIndex = viewableItems[0].index;
+  useEffect(() => {
+    if (isVisible && item?.id) {
+      console.log("👁️ Viewing post:", item.id); // ✅ now 1897
 
-      if (postId) {
-        viewPost(postId);
-      }
-      if (newPlayingIndex !== playingIndex) {
-        setPlayingIndex(newPlayingIndex);
-        setLastPlayingIndex(newPlayingIndex);
-        startViewing(postId);
-      }
+      viewPost(item.id);        // ✅ FIXED
+      startViewing(item.id);    // ✅ FIXED
     } else {
-      setPlayingIndex(null);
       stopViewing();
     }
-  });
 
+    return () => stopViewing();
+  }, [isVisible]);
   useFocusEffect(
     useCallback(() => {
       if (lastPlayingIndex !== null) {
@@ -725,64 +718,25 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
       };
     }, [lastPlayingIndex])
   );
-
-  const renderItem = ({ item: file, index }) => (
-    <View style={styles.slide} key={file.id}>
-      {file.filePath.endsWith('.webm') || file.filePath.endsWith('.mov') ? (
-        <View style={styles.videoContainer}>
-          <RenderVideo
-            itemFile={file}
-            style={styles.renderVideo}
-            resizeMode="cover"
-            repeat={true}
-            play={index === playingIndex}
-            videoIndex={index}
-            onEnd={() => {
-              if (index === playingIndex) {
-                setPlayingIndex(null);
-              }
-            }}
-            view={view}
-            showEye={true}
-          />
-          <View style={styles.eyeViewContainer}>
-            <Text style={globals.textWhite}>{view}</Text>
-            <Image source={Images.password_eye} style={styles.password_eye} />
-          </View>
-        </View>
-      ) : (
-        <Pressable
-          style={styles.videoContainer}
-          onPress={() => openModal(file.filePath)}
-        >
-          <FastImage
-            source={{ uri: file.filePath }}
-            style={globals.width_height_full}
-            resizeMode={FastImage.resizeMode.cover}
-          />
-          <View style={styles.eyeViewContainer}>
-            <Text style={globals.textWhite}>{view}</Text>
-            <Image source={Images.password_eye} style={styles.password_eye} />
-          </View>
-        </Pressable>
-      )}
-    </View>
-  );
-
-  const handleMomentumScrollEnd = (event) => {
-    const contentOffsetX = event.nativeEvent.contentOffset.x;
-    const newIndex = Math.round(contentOffsetX / responsiveWidth(100));
-    setCurrentIndex(newIndex);
-  };
-
   const viewPost = async (postId) => {
     try {
       const userId = await getUserId();
+
       if (!userId) {
-        console.error("⚠️ Cannot send viewPost — no userId found");
+        console.error("No userId");
         return;
       }
-      await privateAPI.post(`/user/post/posts/${postId}/view`, {}, { params: { userId } });
+
+      console.log("Sending userId:", userId);
+      console.log("Sending postid", postId)
+      await privateAPI.post(
+        `/user/post/posts/${postId}/view`,
+        {},
+        {
+          params: { userId },
+          skipUserHeader: true, 
+        }
+      );
     } catch (error) {
       console.error('❌ Error viewing post:', error?.response?.data || error);
     }
@@ -905,31 +859,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         <View>
           {/* Post Header */}
           <View style={styles.postHeaderContainer}>
-            {/* <View style={styles.postHeaderLeft}>
-              <View style={styles.profileImageButton}>
-                <TouchableOpacity onPress={() => navigateToUserProfile(item)} >
-                  <Image source={item?.userProfilePic?.length > 0 ? { uri: item.userProfilePic } : Images.profile3d}
-                    style={styles.userProfilePic} />
-                </TouchableOpacity>
-                {usertype === 'Industry User' && (
-                  <View style={styles.ratingContainer}>
-                    <Text style={styles.ratingText}>{parseFloat(item.adminReview).toFixed(1)} </Text>
-                    <View style={styles.starIcon}>
-                      <FastImage source={Images.star} style={globals.width_height_full} resizeMode="cover" />
-                    </View>
-                  </View>
-                )}
-              </View>
-              <View style={globals.ml_8}>
-                <TouchableOpacity
-                  onPress={() => navigateToUserProfile(item)}
-                >
-                  <Text style={styles.userNameText}>{item.userName}</Text>
-                </TouchableOpacity>
-                <Text style={styles.elapsedtime}>{item.professionNames.join(',')}</Text>
-                {item.address && <TruncateText text={item.address} maxLength={25} />}
-              </View>
-            </View> */}
             <UserHeader
               item={item}
               usertype={usertype}
@@ -1362,11 +1291,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: "500"
   },
-  emptyContainer: {
-    height: responsiveHeight(50),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   mediaContainer: {
     width: responsiveWidth(100),
   },
@@ -1489,7 +1413,7 @@ const styles = StyleSheet.create({
   },
   icon: {
     width: 35,
-    height: 35, 
+    height: 35,
   },
   linkText: {
     left: responsiveWidth(1),

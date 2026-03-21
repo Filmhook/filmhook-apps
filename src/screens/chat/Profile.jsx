@@ -505,12 +505,12 @@ export default function Chatprofiles() {
               style={styles.profileImage}
             />
           )}
-          {userType === 'Industry User' && (
+          {/* {userType === 'Industry User' && (
             <View style={styles.reviewBox}>
               <Text style={styles.reviewText}>{review?.toFixed(1) || '0.0'}</Text>
               <FastImage source={Images.star} style={styles.starIcon} resizeMode="contain" />
             </View>
-          )}
+          )} */}
         </TouchableOpacity>
 
         <View style={styles.inputField}>
