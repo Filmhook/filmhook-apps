@@ -20,12 +20,7 @@ const UserInfo = ({
         <View style={{ marginLeft: 8 }}>
             <TouchableOpacity onPress={onPress}>
                 <Text
-                    style={{
-                        fontSize: 12,
-                        fontWeight: '600',
-                        // color: '#545454',
-                    }}
-                >
+                    style={styles.username}>
                     {name}
                 </Text>
             </TouchableOpacity>
@@ -76,4 +71,9 @@ const styles = StyleSheet.create({
         height: 10,
         marginLeft: 2,
     },
+    username:{
+        fontSize: 12,
+        fontWeight: '600',
+    }
+    
 })
