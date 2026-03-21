@@ -1369,13 +1369,13 @@ export const logoutService = {
 // ==================
 
 export const CallServices = {
-  endCall: async ({ userId, channelName, status, username }) => {
+  endCall: async ({ userId, channelName, status, userName }) => {
     try {
       const response = await privateAPI.post('/api/call/end', {
         userId,
         channelName,
         status,
-        username: username || '',
+        userName: userName,
       });
       return response;
     } catch (error) {

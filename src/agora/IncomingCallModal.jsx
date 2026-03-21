@@ -16,7 +16,6 @@ export default function IncomingCallModal() {
   const ringtoneActive = useRef(false); // ✅ guard against double-start
 
   const isVisible = callState.status === CALL_STATUS.INCOMING && !waitingCall;
-console.log("call status    =====", callState)
   useEffect(() => {
     if (!isVisible) {
       // ✅ Stop ringtone and cleanup when modal hides
@@ -46,13 +45,13 @@ console.log("call status    =====", callState)
       await cancelCallNotification(); // stops background notification sound if any
 
       try {
-        const username = await getUserName() || '';
+        const userName = await getUserName() || '';
         const userId = await getUserId();
         await privateAPI.post('/api/call/end', {
           userId,
           channelName: callState.channel,
-          status: 'rejected',
-          username,
+          status: 'missed',
+          userName,
         });
       } catch (e) {
         console.log('auto-reject API error:', e?.response?.data || e.message);
@@ -108,7 +107,7 @@ console.log("call status    =====", callState)
         setCallState({
           ...callState,
           status: CALL_STATUS.ACCEPTED,
-          
+
           localUid: Number(freshUid),
           autoStartVideo: callState.type === 'video',
         });
@@ -118,7 +117,6 @@ console.log("call status    =====", callState)
       const respose = await privateAPI.post('/api/call/accept/OneToOne', {
         channelName: callState.channel
       })
-      console.log(respose, "++++++++++++++response+++++++++++++++++")
       if (respose.status === 200) {
         const res = await privateAPI.post('/agora/rtc-token', {
           userId: String(freshUid),
@@ -141,6 +139,8 @@ console.log("call status    =====", callState)
     }
   };
 
+
+
   const handleReject = async () => {
     clearTimeout(autoRejectTimer.current);
 
@@ -152,7 +152,7 @@ console.log("call status    =====", callState)
     await cancelCallNotification();
 
     try {
-      const userName = await getUserName() || '';
+      const userName = await getUserName();
       const userId = await getUserId();
       const payload = {
         userId,

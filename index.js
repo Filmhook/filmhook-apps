@@ -16,6 +16,7 @@ import { getApp } from '@react-native-firebase/app';
 import { getMessaging, setBackgroundMessageHandler } from '@react-native-firebase/messaging';
 import privateAPI from './src/api/privateAPI';
 import { cancelCallNotification, showIncomingCallNotification } from './src/utils/callNotification';
+import { getUserName } from './src/utils/utils';
 
 const app = getApp();
 const messagingInstance = getMessaging(app);
@@ -67,12 +68,13 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
 
       try {
         const { localUid, channelName } = notification.data;
+        const userName = await getUserName();  // ✅ added
         privateAPI.post('/api/call/end',
           {
             userId: localUid,
             channelName: channelName,
             status: 'rejected',
-
+            userName
           });
         console.log('📵 Call rejected');
       } catch (e) {
@@ -87,12 +89,13 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
   if (type === EventType.DISMISSED) {
     try {
       const { localUid, channelName } = notification.data;
+      const userName = await getUserName();  // ✅ added
       privateAPI.post('/api/call/end',
         {
           userId: localUid,
           channelName: channelName,
           status: 'rejected',
-
+          userName
         });
       console.log('📵 Call rejected');
     } catch (e) {

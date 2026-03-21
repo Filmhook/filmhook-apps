@@ -6,7 +6,6 @@ import { Linking } from 'react-native';
 import CallRouter from "../../src/call/CallRouter.jsx";
 import { setNavigationReady, setupNotificationListeners } from '../../src/legacy/Screens/notificationHandler.jsx';
 import AudioCall from '../agora/AudioCall.jsx';
-import VideoCall from "../agora/VideoCall.jsx";
 import FollowersList from '../legacy/Screens/FollowersList.jsx';
 import FollowingList from '../legacy/Screens/FollowingList.jsx';
 import GetBookingList from '../legacy/Screens/GetBookingList.jsx';
@@ -378,7 +377,6 @@ export default function Appnavigator() {
         <Stack.Screen name="PaymentStatus" component={PaymentStatus} />
         <Stack.Screen name="GroupAudioCall" component={GroupAudioCall} />
         <Stack.Screen name="AudioCall" component={AudioCall} />
-        <Stack.Screen name="VideoCall" component={VideoCall} />
         <Stack.Screen name="AgreeToListLocation" component={AgreeToListLocation} />
         <Stack.Screen name="Shootinglocatiopostnew" component={ShootingLocationPostNew} />
         <Stack.Screen name="SingleSelectList" component={SingleSelectList} />

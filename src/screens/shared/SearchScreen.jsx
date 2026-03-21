@@ -65,18 +65,10 @@ const SearchScreen = () => {
   };
   const saveSearchToAPI = async searchedUserId => {
     if (!userId) return;
+    console.log(userId, searchedUserId, "++++++++++++++++")
     try {
       await privateAPI.post(
-        `/api/user/recent/search/save`,
-        {
-          params: {
-            userId,
-            searchedUserId,
-            source: 'search',
-          },
-        },
-      );
-
+        `/api/user/recent/search/save?userId=${userId}&searchedUserId=${searchedUserId}&source=search`);
       fetchRecentSearchesFromAPI(userId);
     } catch (error) {
       console.error('Error saving search to API:', error);

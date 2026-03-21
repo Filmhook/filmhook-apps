@@ -245,8 +245,8 @@ const CallItem = ({ item, onCallBack, onGroupCallPress, onDeleteSingle, isSelect
                     <View style={styles.callMeta}>
                         <Ionicons name={arrowIcon} size={13} color={arrowColor} />
                         <Text style={[styles.callSubtitle, isMissed && styles.missedSubtitle]}>
-                            {'  '}{callTypeLabel} ·{' '}
-                            {isMissed ? 'Missed' : item.status === 'completed' ? 'Completed' : item.status}
+                            {'  '}{callTypeLabel}
+                            {/* {isMissed ? 'Missed' : item.status === 'completed' ? 'Completed' : item.status} */}
                             {duration ? ` · ${duration}` : ''}
                         </Text>
                     </View>
@@ -875,7 +875,7 @@ const clearStyles = StyleSheet.create({
     overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
     dialog: {
         width: '100%', borderRadius: 20, paddingHorizontal: 24, paddingVertical: 28, alignItems: 'center',
-        shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.15, shadowRadius: 24, elevation: 10,
+        shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.15, shadowRadius: 24, elevation: 10, backgroundColor: "white"
     },
     iconWrap: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#FFF0EF', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
     title: { fontSize: 18, fontWeight: '700', color: '#000', marginBottom: 8, textAlign: 'center' },

@@ -6,6 +6,7 @@ import { CALL_STATUS } from '../call/CallState';
 import { Images } from '../constants/assetsImports';
 import { useCall } from '../context/CallContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getUserName } from '../utils/utils';
 
 export default function CallWaitingBanner() {
   const {
@@ -28,12 +29,12 @@ export default function CallWaitingBanner() {
     autoDeclineTimer.current = setTimeout(async () => {
       console.log('⏱️ Waiting call auto-declined after 30s');
       try {
-        const username = await AsyncStorage.getItem('username') || '';
+        const userName = await getUserName();
         await privateAPI.post('/api/call/end', {
           userId: callState.localUid,
           channelName: waitingCall.channel,
           status: 'missed',
-          username,  // ✅ added
+          userName,
         });
       } catch (e) {
         console.log('auto-decline API error', e);
@@ -82,12 +83,12 @@ export default function CallWaitingBanner() {
     if (isSwitchingCallRef) isSwitchingCallRef.current = true;
 
     try {
-      const username = await AsyncStorage.getItem('username') || '';
+      const userName = await getUserName();
       await privateAPI.post('/api/call/end', {
         userId: callState.localUid,
         channelName: callState.channel,
         status: 'ended',
-        username,  // ✅ added
+        userName
       });
     } catch (e) {
       console.log('End old call error:', e);
@@ -116,12 +117,12 @@ export default function CallWaitingBanner() {
   const handleDecline = async () => {
     clearTimeout(autoDeclineTimer.current);
     try {
-      const username = await AsyncStorage.getItem('username') || '';
+      const userName = await getUserName();
       await privateAPI.post('/api/call/end', {
         userId: callState.localUid,
         channelName: waitingCall.channel,
         status: 'rejected',
-        username,  // ✅ added
+        userName,  // ✅ added
       });
     } catch (e) {
       console.log('Decline error:', e);
