@@ -32,10 +32,6 @@ const PayUScreen = ({ route, navigation }) => {
     productinfo,
     hash,
     key,
-    savedProjectId,
-    userId,
-    liveDays,
-    teamNeed,
   } = route.params;
 
   const [htmlForm, setHtmlForm] = useState('');
@@ -45,10 +41,11 @@ const PayUScreen = ({ route, navigation }) => {
   const processingRef = useRef(false);
 
   useEffect(() => {
+    console.log(txnid,"+++++++++++++++++++++++++++++++++++++++++++++++++++++")
     const buildForm = () => {
       const payuUrl = 'https://test.payu.in/_payment';
-      const successUrl = `https://filmhookapps.com/audition/payment-success?txnid=${txnid}`;
-      const failureUrl = `https://filmhookapps.com/audition/payment-failure?txnid=${txnid}`;
+      const successUrl = `http://192.168.0.21:8080/audition/payment-success?txnid=${txnid}`;
+      const failureUrl = `http://192.168.0.21:8080/audition/payment-failure?txnid=${txnid}`;
 
       setSurl(successUrl);
       setFurl(failureUrl);
@@ -85,7 +82,7 @@ const PayUScreen = ({ route, navigation }) => {
 
     try {
       console.log('❌ Payment failed - preserving form data');
-      
+
       // Notify backend about failure
       await privateAPI.post('/audition/payment-failure', null, {
         params: { txnid, errorMessage },
@@ -93,7 +90,7 @@ const PayUScreen = ({ route, navigation }) => {
 
       // Navigate back WITHOUT clearing form - go directly to the previous screen
       navigation.goBack();
-      
+
       // Set params after navigation
       setTimeout(() => {
         navigation.setParams({
@@ -107,7 +104,7 @@ const PayUScreen = ({ route, navigation }) => {
       navigation.goBack();
     }
   };
-  
+
   // ✅ Handle payment success - CLEAR form data IMMEDIATELY
   const successPayment = async () => {
     if (processingRef.current) return;
@@ -115,18 +112,18 @@ const PayUScreen = ({ route, navigation }) => {
 
     try {
       console.log('✅ Payment successful - CLEARING form data NOW');
-      
+
       // 1. IMMEDIATELY Clear AsyncStorage FIRST
       await AsyncStorage.removeItem(FORM_DATA_KEY);
       console.log('🔥 AsyncStorage cleared with key:', FORM_DATA_KEY);
-      
+
       // 2. Also clear any other potential keys
       await AsyncStorage.removeItem('PROJECTFORMDATA');
       await AsyncStorage.removeItem('projectFormData');
-      
+
       // 3. Notify backend about success
-      await privateAPI.post('/audition/payment-success', null, { 
-        params: { txnid } 
+      await privateAPI.post('/audition/payment-success', null, {
+        params: { txnid }
       });
 
       console.log('✅ Backend notified, AsyncStorage cleared');
@@ -135,7 +132,7 @@ const PayUScreen = ({ route, navigation }) => {
       navigation.reset({
         index: 0,
         routes: [
-          { 
+          {
             name: 'SearchBars' // Or your main screen
           }
         ],
@@ -152,7 +149,7 @@ const PayUScreen = ({ route, navigation }) => {
 
     } catch (error) {
       console.error('❌ Error in success payment:', error);
-      
+
       // Still try to clear and navigate even on error
       await AsyncStorage.removeItem(FORM_DATA_KEY);
       navigation.reset({
@@ -170,14 +167,14 @@ const PayUScreen = ({ route, navigation }) => {
       if (surl && lowerUrl.startsWith(surl.toLowerCase())) {
         setAlertShown(true);
         console.log('🎉 SUCCESS URL DETECTED');
-        
+
         Alert.alert(
-          'Payment Successful', 
-          '🎉 Your payment was successful!', 
+          'Payment Successful',
+          '🎉 Your payment was successful!',
           [
-            { 
-              text: 'OK', 
-              onPress: () => successPayment() 
+            {
+              text: 'OK',
+              onPress: () => successPayment()
             }
           ],
           { cancelable: false }
@@ -194,8 +191,8 @@ const PayUScreen = ({ route, navigation }) => {
         const errorMessage = params.errorMessage || 'Payment failed';
 
         Alert.alert(
-          'Payment Failed', 
-          errorMessage, 
+          'Payment Failed',
+          errorMessage,
           [
             {
               text: 'OK',
@@ -218,8 +215,8 @@ const PayUScreen = ({ route, navigation }) => {
         console.log('❌ CANCEL/FAIL KEYWORD DETECTED');
 
         Alert.alert(
-          'Payment Cancelled', 
-          '⚠️ Transaction was cancelled or failed.', 
+          'Payment Cancelled',
+          '⚠️ Transaction was cancelled or failed.',
           [
             {
               text: 'OK',

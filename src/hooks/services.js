@@ -644,6 +644,17 @@ export const AuditionServices = {
     }
   },
 
+
+  deleteCompany: async (id) => {
+    try {
+      const res = await privateAPI.delete(`/api/companies/deleteCompany/${id}`);
+      return res.data
+    } catch (error) {
+      console.error('deleteCompany error', error)
+      throw error;
+    }
+  },
+
   getAuditionCompany: async companyId => {
     try {
       const res = await privateAPI.get(`/api/companies/Auditioncompany/${companyId}`);

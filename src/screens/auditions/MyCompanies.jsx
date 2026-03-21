@@ -3,11 +3,11 @@ import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { memo, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
-    Alert,
-    FlatList,
-    Image,
-    RefreshControl,
-    StyleSheet
+  Alert,
+  FlatList,
+  Image,
+  RefreshControl,
+  StyleSheet
 } from 'react-native';
 import { AuditionServices } from '../../../src/hooks/services';
 import { Pressable, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
@@ -55,7 +55,7 @@ const ListFooter = memo(
           ref={designationRef}
           style={[styles.textInput, { backgroundColor: selectedCompany ? theme.backgroundColorSecondary : theme.backgroundColor }]}
           placeholder="Enter your Designation"
-           placeholderTextColor="rgb(145, 145, 145)"
+          placeholderTextColor="rgb(145, 145, 145)"
           value={designation}
           onFocus={handleTextInputFocus}
           onChangeText={setDesignation}
@@ -68,7 +68,7 @@ const ListFooter = memo(
           value={accessCode}
           onFocus={handleTextInputFocus}
           onChangeText={setAccessCode}
-           placeholderTextColor="rgb(145, 145, 145)"
+          placeholderTextColor="rgb(145, 145, 145)"
         />
 
         <TouchableOpacity onPress={() => navigate.navigate('RegisterCompany')}>

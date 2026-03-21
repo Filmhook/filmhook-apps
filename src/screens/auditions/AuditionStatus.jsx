@@ -5,15 +5,17 @@ import {
   Alert,
   Modal,
   StyleSheet,
+  ToastAndroid,
   TouchableWithoutFeedback,
 } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SkeletonList } from '../../../src/components/SkeletonLoader';
 import { AuditionServices } from '../../../src/hooks/services';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import Toast from 'react-native-toast-message';
 
 const AuditionStatus = () => {
   const [projects, setProjects] = useState([]);
@@ -249,7 +251,7 @@ const AuditionStatus = () => {
       });
 
       console.log('✅ Upload successful:', response.data);
-      Alert.alert('Success', 'Audition details saved successfully!');
+      ToastAndroid.show('Audition details saved successfully!', ToastAndroid.LONG);
 
       setCurrentEditingProfession(null);
       setProfessionFormData({});
@@ -414,7 +416,6 @@ const AuditionStatus = () => {
                           <TextInput
                             style={styles.input}
                             placeholder="MM-DD-YYYY"
-                            placeholderTextColor={'black'}
                             value={projectFormData.shootStartDate || ''}
                             onChangeText={val => handleProjectFieldChange('shootStartDate', val)}
                           />
@@ -425,7 +426,7 @@ const AuditionStatus = () => {
                           <TextInput
                             style={styles.input}
                             placeholder="MM-DD-YYYY"
-                            placeholderTextColor={'black'}
+
                             value={projectFormData.shootEndDate || ''}
                             onChangeText={val => handleProjectFieldChange('shootEndDate', val)}
                           />
@@ -436,7 +437,7 @@ const AuditionStatus = () => {
                           <TextInput
                             style={styles.input2}
                             placeholder="Project Description"
-                            placeholderTextColor={'black'}
+
                             multiline
                             value={projectFormData.projectDescription || ''}
                             onChangeText={val =>
@@ -472,7 +473,7 @@ const AuditionStatus = () => {
                                       <TextInput
                                         style={styles.input}
                                         placeholder="Character Name"
-                                        placeholderTextColor={'black'}
+
                                         value={professionFormData.characterName || ''}
                                         onChangeText={val =>
                                           handleProfessionFieldChange('characterName', val)
@@ -485,7 +486,7 @@ const AuditionStatus = () => {
                                       <TextInput
                                         style={styles.input}
                                         placeholder="Age From"
-                                        placeholderTextColor={'black'}
+
                                         value={String(professionFormData.ageFrom || '')}
                                         onChangeText={val =>
                                           handleProfessionFieldChange('ageFrom', val)
@@ -498,7 +499,7 @@ const AuditionStatus = () => {
                                       <TextInput
                                         style={styles.input}
                                         placeholder="Age To"
-                                        placeholderTextColor={'black'}
+
                                         value={String(professionFormData.ageTo || '')}
                                         onChangeText={val =>
                                           handleProfessionFieldChange('ageTo', val)
@@ -511,7 +512,7 @@ const AuditionStatus = () => {
                                       <TextInput
                                         style={styles.input}
                                         placeholder="Ethnicity"
-                                        placeholderTextColor={'black'}
+
                                         value={professionFormData.ethnicity || ''}
                                         onChangeText={val =>
                                           handleProfessionFieldChange('ethnicity', val)
@@ -524,7 +525,7 @@ const AuditionStatus = () => {
                                       <TextInput
                                         style={styles.input}
                                         placeholder="Height Min"
-                                        placeholderTextColor={'black'}
+
                                         value={String(professionFormData.heightMin || '')}
                                         onChangeText={val =>
                                           handleProfessionFieldChange('heightMin', val)
@@ -537,7 +538,7 @@ const AuditionStatus = () => {
                                       <TextInput
                                         style={styles.input}
                                         placeholder="Height Max"
-                                        placeholderTextColor={'black'}
+
                                         value={String(professionFormData.heightMax || '')}
                                         onChangeText={val =>
                                           handleProfessionFieldChange('heightMax', val)
@@ -550,7 +551,7 @@ const AuditionStatus = () => {
                                       <TextInput
                                         style={styles.input}
                                         placeholder="Body Type"
-                                        placeholderTextColor={'black'}
+
                                         value={professionFormData.bodyType || ''}
                                         onChangeText={val =>
                                           handleProfessionFieldChange('bodyType', val)
@@ -566,7 +567,7 @@ const AuditionStatus = () => {
                                   <TextInput
                                     style={styles.input}
                                     placeholder="Opportunity"
-                                    placeholderTextColor={'black'}
+
                                     value={professionFormData.opportunity || ''}
                                     onChangeText={val =>
                                       handleProfessionFieldChange('opportunity', val)
@@ -579,7 +580,7 @@ const AuditionStatus = () => {
                                   <TextInput
                                     style={styles.input}
                                     placeholder="Experience (Years)"
-                                    placeholderTextColor={'black'}
+
                                     value={String(professionFormData.experienceYears || '')}
                                     onChangeText={val =>
                                       handleProfessionFieldChange('experienceYears', val)
@@ -595,7 +596,7 @@ const AuditionStatus = () => {
                                       {},
                                     ]}
                                     placeholder="Roles & Responsibilities"
-                                    placeholderTextColor={'black'}
+
                                     multiline
                                     value={
                                       professionFormData.rolesResponsibilities?.join(', ') || ''
@@ -611,7 +612,7 @@ const AuditionStatus = () => {
                                   <TextInput
                                     style={styles.input}
                                     placeholder="Salary"
-                                    placeholderTextColor={'black'}
+
                                     value={String(professionFormData.salary || '')}
                                     onChangeText={val =>
                                       handleProfessionFieldChange('salary', val)
@@ -624,7 +625,7 @@ const AuditionStatus = () => {
                                   <TextInput
                                     style={styles.input}
                                     placeholder="Days of Shoot"
-                                    placeholderTextColor={'black'}
+
                                     value={String(professionFormData.workDays || '')}
                                     onChangeText={val =>
                                       handleProfessionFieldChange('workDays', val)
@@ -872,8 +873,8 @@ const styles = StyleSheet.create({
   modalOptionText: { fontSize: 16 },
   paymentStatus: { fontSize: 16, fontWeight: '500' },
   greenText: { color: 'green' },
-  redText: {color: 'red'},
-  orangeText: {color: 'orange'}
+  redText: { color: 'red' },
+  orangeText: { color: 'orange' }
 });
 
 export default AuditionStatus;

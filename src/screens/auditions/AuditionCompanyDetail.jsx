@@ -1,9 +1,12 @@
+import Feather from '@react-native-vector-icons/feather';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import {
+  Alert,
   FlatList,
   Image,
+  Pressable,
   StyleSheet,
 } from 'react-native';
 import { SkeletonList } from '../../components/SkeletonLoader';
@@ -47,8 +50,51 @@ const AuditionCompanyDetail = () => {
     fetchCompanies();
   }, []);
 
+
+  const deleteHandler = async (id) => {
+    Alert.alert(
+      "Delete Company",
+      "Are you sure you want to delete this company?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await AuditionServices.deleteCompany(id);
+              setData(prev => prev.filter(item => item.id !== id));
+            } catch (error) {
+              console.error("Error deleting company:", error);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+
+
   const companyDetails = (id) => {
     navigation.navigate("AuditionStatus", { id });
+  };
+  const renderVerificationStatus = (status) => {
+    switch (status?.toUpperCase()) {
+      case 'SUCCESS':
+      case 'VERIFIED':
+      case 'APPROVED':
+        return <Feather name="check-circle" size={18} color="#22c55e" />;
+      case 'PENDING':
+        return <Feather name="clock" size={18} color="#f59e0b" />;
+      case 'REJECTED':
+      case 'FAILED':
+        return <Feather name="x-circle" size={18} color="#ef4444" />;
+      default:
+        return <Feather name="help-circle" size={18} color="#9ca3af" />;
+    }
   };
 
   const renderUserItem = ({ item }) => {
@@ -65,38 +111,22 @@ const AuditionCompanyDetail = () => {
               <MaterialIcons name="person" size={24} color="#666" />
             </View>
           )}
-
           <View style={styles.userDetails}>
             <Text style={styles.userName}>{item.companyName}</Text>
+
+            {/* ✅ Status icon with label */}
+            <View style={styles.statusRow}>
+              {renderVerificationStatus(item.verificationStatus)}
+              <Text style={styles.statusText}>{item.verificationStatus}</Text>
+            </View>
+
           </View>
         </View>
-      </TouchableOpacity>
-    );
-  };
 
-  const renderSkeleton = () => {
-    return (
-      <SkeletonList borderRadius={8}>
-        {[1, 2, 3, 4, 5].map((_, index) => (
-          <View
-            key={index}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              marginBottom: 12,
-              padding: 16,
-              borderRadius: 8,
-              borderColor: 'white'
-            }}
-          >
-            <View style={{ width: 50, height: 50, borderRadius: 25 }} />
-            <View style={{ marginLeft: 16 }}>
-              <View style={{ width: 120, height: 20, borderRadius: 4 }} />
-              <View style={{ width: 80, height: 15, borderRadius: 4, marginTop: 6 }} />
-            </View>
-          </View>
-        ))}
-      </SkeletonList>
+        <Pressable onPress={() => deleteHandler(item.id)}>
+          <Feather name='trash' size={25} color="red" />
+        </Pressable>
+      </TouchableOpacity>
     );
   };
 
@@ -122,7 +152,7 @@ const AuditionCompanyDetail = () => {
 
       {/* Loader, No Data, or List */}
       {loading ? (
-        renderSkeleton()
+        <SkeletonList />
       ) : data.length === 0 ? (
         <View style={styles.noDataContainer}>
           <Text style={styles.noDataText}>No data found</Text>
@@ -224,6 +254,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#888',
   },
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 2,
+  },
+  statusText: {
+    fontSize: 13,
+    color: '#666',
+    textTransform: 'capitalize',
+  },
+
 });
 
 export default AuditionCompanyDetail;

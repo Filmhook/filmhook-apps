@@ -1,6 +1,6 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -22,19 +22,15 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
   const [typingTimeout, setTypingTimeout] = useState(null);
   const { backgroundColor } = useContext(ThemeContext);
 
+  const hasMounted = useRef(false);
+
   // ✅ Fetch Bill Summary on mount
   useEffect(() => {
-    const fetchBillSummary = async () => {
-      if (!savedProjectId || !userId) return;
+    if (!savedProjectId || !userId || hasMounted.current) return;
+    hasMounted.current = true;
 
-      // If default is empty → do not fetch automatically
-      if (liveDays === '') {
-        setBillData(null);
-        return;
-      }
-
+    const fetchInitial = async () => {
       setLoading(true);
-
       try {
         const data = await AuditionServices.billPayment(savedProjectId, userId, liveDays);
         setBillData(data?.data || data);
@@ -44,47 +40,40 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
         setLoading(false);
       }
     };
-    fetchBillSummary()
-  }, [liveDays, savedProjectId, userId]);
 
+    fetchInitial();
+  }, [savedProjectId, userId]); // ✅ No liveDays here
 
 
   const handleDaysChange = text => {
     if (!/^\d*$/.test(text)) return;
-
     setLiveDays(text);
 
-    // Clear existing timeout
-    if (typingTimeout) {
-      clearTimeout(typingTimeout);
-    }
+    if (typingTimeout) clearTimeout(typingTimeout);
 
-    // 1️⃣ If empty → clear billData and stop
     if (text === '') {
       setBillData(null);
       return;
     }
 
-    // 2️⃣ Debounce API call when user stops typing
+    // ✅ Only one fetch path
     const timeout = setTimeout(async () => {
       if (savedProjectId && userId) {
         try {
           setLoading(true);
-
           const data = await AuditionServices.billPayment(savedProjectId, userId, text);
-
-          const processedData = data?.data || data;
-          setBillData(processedData);
+          setBillData(data?.data || data);
         } catch (error) {
           console.error('Error updating bill:', error);
         } finally {
           setLoading(false);
         }
       }
-    }, 600);
+    }, 1000);
 
     setTypingTimeout(timeout);
   };
+
 
   // ✅ Generate Transaction ID
   const generateTransactionId = () => {
@@ -259,7 +248,6 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
                     value={liveDays}
                     onChangeText={handleDaysChange}
                     style={styles.inputSmall2}
-                    placeholderTextColor="black"
                   />
                 </View>
               </View>
