@@ -305,148 +305,7 @@ export const AuditionSubCategories = [
   { subid: 3, text: 'DIRECTOR3', iconUri: 'dummy_icon_uri' },
 ];
 
-export const AuditionRoles = {
-  roles: [
-    {
-      id: 1,
-      category: 'DIRECTOR',
-      role: 'ASSISTANT DIRECTOR',
-      count: 1,
-      shortCategory: 'DIR',
-    },
-    {
-      id: 2,
-      category: 'DIRECTOR',
-      role: 'ASSOCIATE DIRECTOR',
-      count: 2,
-      shortCategory: 'DIR',
-    },
-    {
-      id: 3,
-      category: 'DIRECTOR',
-      role: 'CO DIRECTOR',
-      count: 1,
-      shortCategory: 'DIR',
-    },
-    {
-      id: 4,
-      category: 'CAMERAMEN',
-      role: 'DOP',
-      count: 1,
-      shortCategory: 'CAM',
-    },
-    {
-      id: 5,
-      category: 'CAMERAMEN',
-      role: 'ASSISTANT CAMERAMAN',
-      count: 1,
-      shortCategory: 'CAM',
-    },
-    {
-      id: 6,
-      category: 'CAMERAMEN',
-      role: 'ASSISTANT DOP',
-      count: 1,
-      shortCategory: 'CAM',
-    },
-    {
-      id: 7,
-      category: 'ACTOR',
-      role: 'HERO',
-      count: 1,
-      shortCategory: 'ACT',
-    },
-    {
-      id: 8,
-      category: 'ACTOR',
-      role: 'HEROINE',
-      count: 1,
-      shortCategory: 'ACT',
-    },
-    {
-      id: 9,
-      category: 'ACTOR',
-      role: 'CHARACTOR ARTIST',
-      count: 1,
-      shortCategory: 'ACT',
-    },
-  ],
-};
-
-export const movieTypes = [
-  {
-    id: 6,
-    name: 'Concept Movies',
-  },
-  {
-    id: 4,
-    name: 'Industry Type',
-  },
-  {
-    id: 2,
-    name: 'Mood Movies',
-  },
-  {
-    id: 5,
-    name: 'Region Movies',
-  },
-  {
-    id: 3,
-    name: 'Target Audience',
-  },
-  {
-    id: 1,
-    name: 'Theme Movies',
-  },
-];
-
-export const subMovies = [
-  {
-    id: 1,
-    name: 'Horror',
-  },
-  {
-    id: 2,
-    name: 'Action',
-  },
-  {
-    id: 3,
-    name: 'Horror',
-  },
-  {
-    id: 4,
-    name: 'Action',
-  },
-  {
-    id: 5,
-    name: 'Horror',
-  },
-  {
-    id: 6,
-    name: 'Action',
-  },
-  {
-    id: 7,
-    name: 'Horror',
-  },
-];
-
 export const options = ['Public User', 'Industrial User', 'Both'];
-
-export const experience = [
-  {
-    id: 1,
-    name: '0-5yrs',
-  },
-  {
-    id: 2,
-    name: '5-9yrs',
-  },
-  {
-    id: 3,
-    name: '9-12yrs',
-  },
-];
 
 export const promoteObjectives = [
   {
@@ -474,43 +333,6 @@ export const promoteObjectives = [
       'An Individual = A single person acting independently, not representing a company or partnership.',
   },
 ];
-
-
-
-export const promoteData = [
-  {
-    key: 'Whatsapp Business Number',
-    label: 'Whatsapp Business Number',
-    description: 'A dedicated page explaning your service / app with a strong call to action (Download, signup,contact us)'
-  },
-  {
-    key: 'Whatsapp Business Chat Link',
-    label: 'Whatsapp Business Chat Link',
-    description: 'A Corporation = A business that exists as an independent legal entity, owned by shareholders, managed by directors, with limited liability for its owners.'
-  },
-  {
-    key: 'Official Business Website',
-    label: 'Official Business Website',
-    description: '(Home or service page) Use a Specific page, not just the home page. to avoid confusion.'
-  },
-  {
-    key: 'Business Contact / E-mail Enquiry',
-    label: 'Business Contact / E-mail Enquiry',
-    description: 'If your goals is calls or business enquiries. A simple form to collect name, phone, email for follow-up.'
-  },
-  {
-    key: 'Social Media advertisement',
-    label: 'Social Media advertisement',
-    description: 'facebook, instagram, linkedin ,youtube etc..'
-  },
-  {
-    key: 'App Download',
-    label: 'App Download',
-    description: 'Google Play Store (Android) Apple App Store (IOS)'
-  }
-];
-
-
 
 
 export const advTypeItems = [
@@ -592,4 +414,45 @@ export const hairColorOptions = [
   'Purple',
   'Blue',
   'Other',
+];
+
+
+export const RELIGIONS = [
+  'Christianity',
+  'Islam',
+  'Hinduism',
+  'Buddhism',
+  'Sikhism',
+  'Judaism',
+  'Jainism',
+  'Atheist',
+  'Agnostic',
+  'Shinto',
+  "Baha'i Faith",
+  'Zoroastrianism',
+  'Taoism',
+  'Confucianism',
+  'Yoruba Religion',
+  'Spiritism',
+  'Mu-ism',
+  'Cheondoism',
+  'Hoahaoism',
+  'Caodaism',
+  'Tenriism',
+  'Druze',
+  'Spiritual but not Religious',
+  'Other',
+];
+
+export const MARITAL_OPTIONS = [
+  'Single',
+  'In a relationship',
+  'Engaged',
+  'Married',
+  'In a civil union',
+  'Live-in together',
+  'Relationship with openness',
+  'Separated',
+  'Divorced',
+  'Widowed',
 ];

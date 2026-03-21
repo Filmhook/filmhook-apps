@@ -42,8 +42,8 @@ const PayUScreen = ({ route, navigation }) => {
   useEffect(() => {
     const buildForm = () => {
       const payuUrl = 'https://test.payu.in/_payment';
-      const successUrl = `https://filmhookapps.com/audition/payment-success?txnid=${txnid}`;
-      const failureUrl = `https://filmhookapps.com/audition/payment-failure?txnid=${txnid}`;
+      const successUrl = `http://192.168.0.21:8080/audition/payment-success?txnid=${txnid}`;
+      const failureUrl = `http://192.168.0.21:8080/audition/payment-failure?txnid=${txnid}`;
 
       setSurl(successUrl);
       setFurl(failureUrl);

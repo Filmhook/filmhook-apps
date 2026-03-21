@@ -119,7 +119,7 @@ export default function Profession({
         subProfession: subProfessionPayload,
       };
 
-      const response = await privateAPI.post(
+      await privateAPI.post(
         '/industryUser/updateIndustryUserPermanentDetails',
         payload,
         {
@@ -243,7 +243,7 @@ export default function Profession({
             value={filmCountInput}
             onChangeText={text => setFilmCountInput(text)}
             keyboardType="numeric"
-            placeholderTextColor={theme.color}
+            placeholderTextColor="gray"
             style={styles.editingTxtInput}
           />
         ) : (
@@ -273,7 +273,7 @@ export default function Profession({
             value={netWorthInput}
             onChangeText={text => setNetWorthInput(text)}
             keyboardType="numeric"
-            placeholderTextColor={theme.color}
+            placeholderTextColor="gray"
             style={styles.editingTxtInput}
           />
         ) : (
@@ -303,7 +303,7 @@ export default function Profession({
             value={dailySalaryInput}
             onChangeText={text => setDailySalaryInput(text)}
             keyboardType="numeric"
-            placeholderTextColor={theme.color}
+            placeholderTextColor="gray"
             style={styles.editingTxtInput}
           />
         ) : (
@@ -331,7 +331,7 @@ export default function Profession({
           <View style={[globals.fdRow, globals.align_center, globals.gap_10]} themed={false}>
             <Image
               source={Images.Profession}
-              style={{ width: 20, height: 20, resizeMode: 'contain' }}
+              style={styles.professionImage}
             />
             <Text style={styles.bio_title_text}>PROFESSION</Text>
           </View>
@@ -564,11 +564,11 @@ export default function Profession({
                                   />
                                 )}
                                 <TextInput
-                                  style={styles.textInput}
+                                  style={[styles.textInput, {backgroundColor: theme.backgroundColorSecondary}]}
                                   placeholder="Enter description"
                                   value={description}
                                   onChangeText={setDescription}
-                                  placeholderTextColor={theme.color}
+                                  placeholderTextColor="gray"
                                 />
                                 <TouchableOpacity style={styles.uploadButton} onPress={uploadImage}>
                                   <Text style={styles.textStyle}>Upload Image</Text>
@@ -699,6 +699,7 @@ export default function Profession({
 }
 
 const styles = StyleSheet.create({
+  professionImage: { width: 20, height: 20, resizeMode: 'contain' },
   text1: {
 
     fontSize: responsiveFontSize(1.5),
@@ -946,7 +947,7 @@ const styles = StyleSheet.create({
   },
   modalView: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: 'rgba(0,0,0,0.3)',
     alignItems: 'center',
     justifyContent: 'center',
   },
