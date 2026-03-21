@@ -14,7 +14,6 @@ import { Images } from '../../constants/assetsImports';
 
 const IndustryVerification = ({ navigation }) => {
     const route = useRoute();
-    console.log('Route:', route);
     // const navigation = useNavigation();
     const [docType, setDocType] = useState(null);
     const [open, setOpen] = useState(false);
@@ -36,7 +35,7 @@ const IndustryVerification = ({ navigation }) => {
     const [professionData, setProfessionData] = useState([]);
     const [, setOriginalProfessionData] = useState([]);
     const [subProfession, setSubProfession] = useState(null);
-    const { userId: paramUserId, email, password } = route?.params || {};
+    const { userId: paramUserId, email, password, fromInsideApp } = route?.params || {};
     const [subProfessionData, setSubProfessionData] = useState([]);
     const [, setOriginalSubProfessionData] = useState([]);
     const [country, setCountry] = useState(null);
@@ -524,7 +523,7 @@ const IndustryVerification = ({ navigation }) => {
         }
 
         if (value === 'unionCard') {
-            setIsAlertVisible(true); 
+            setIsAlertVisible(true);
             Alert.alert(
                 'Select Option',
                 'Choose media source',
@@ -534,12 +533,12 @@ const IndustryVerification = ({ navigation }) => {
                     {
                         text: 'Cancel',
                         style: 'cancel',
-                        onPress: () => setIsAlertVisible(false), 
+                        onPress: () => setIsAlertVisible(false),
                     },
                 ]
             );
         } else {
-            setIsAlertVisible(true); 
+            setIsAlertVisible(true);
             Alert.alert(
                 'Select Option',
                 'Choose media source',
@@ -550,7 +549,7 @@ const IndustryVerification = ({ navigation }) => {
                     {
                         text: 'Cancel',
                         style: 'cancel',
-                        onPress: () => setIsAlertVisible(false), 
+                        onPress: () => setIsAlertVisible(false),
                     },
                 ]
             );
@@ -1402,7 +1401,8 @@ const IndustryVerification = ({ navigation }) => {
                                         navigation.navigate('VideoVerificationPage', {
                                             userId: paramUserId,
                                             email,
-                                            password
+                                            password,
+                                            fromInsideApp
                                         })
                                     }
                                 >
@@ -1451,8 +1451,17 @@ const IndustryVerification = ({ navigation }) => {
                             </TouchableOpacity>
                         </View> */}
                         <View style={styles.backBtn}>
-                            <TouchableOpacity activeOpacity={0.7} style={styles.backBtnTouch}>
-                                <Feather name="arrow-left" size={25} color="#00a2e8" style={styles.arrowBack} />
+                            <TouchableOpacity
+                                activeOpacity={0.7}
+                                style={styles.backBtnTouch}
+                                onPress={() => navigation.goBack()} // ✅ ADD THIS
+                            >
+                                <Feather
+                                    name="arrow-left"
+                                    size={25}
+                                    color="#00a2e8"
+                                    style={styles.arrowBack}
+                                />
                                 <Text style={styles.skipText}>
                                     Skip for now
                                 </Text>

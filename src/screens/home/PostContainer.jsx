@@ -1063,16 +1063,14 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
           {item.promoteFlag && (
             <TouchableOpacity
               onPress={() => handlePressNavigate(item.webSiteLink, item.whatsAppNumber, item.visitPage)}
-              style={globals.position_relative}
+               style={styles.callToActionBtn}
             >
               <Text
                 style={styles.visitPageData}
               >
                 {item.visitPageData}
               </Text>
-              <View style={styles.chevron_rightContainer}>
                 <Feather name='chevron-right' color='white' size={20} />
-              </View>
             </TouchableOpacity>
           )}
 
@@ -1251,7 +1249,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 );
 
 const styles = StyleSheet.create({
-  callToActionBtn: { flexDirection: "row", backgroundColor: "#00a2e8", justifyContent: "space-between", alignItems: "center" },
+  callToActionBtn: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: 'gray', },
   visitPageData: {
     fontSize: responsiveFontSize(2),
     backgroundColor: 'gray',

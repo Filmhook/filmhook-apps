@@ -138,7 +138,7 @@ export default function Education({ userId }) {
                   placeholderTextColor="gray"
                   value={school}
                   onChangeText={setSchool}
-                  placeholder="Enter Name"
+                  placeholder="Enter School Name"
                 />
               ) : (
                 <Text style={style.displayText}>{school}</Text>
@@ -156,7 +156,7 @@ export default function Education({ userId }) {
                   placeholderTextColor="gray"
                   value={collage}
                   onChangeText={setCollege}
-                  placeholder="Enter Name"
+                  placeholder="Enter College Name"
                 />
               ) : (
                 <Text style={style.displayText}>{collage}</Text>
@@ -174,7 +174,7 @@ export default function Education({ userId }) {
                   placeholderTextColor="gray"
                   value={qualification}
                   onChangeText={setQualification}
-                  placeholder="Enter Name"
+                  placeholder="Enter Graduated Name"
                 />
               ) : (
                 <Text style={style.displayText}>{qualification}</Text>

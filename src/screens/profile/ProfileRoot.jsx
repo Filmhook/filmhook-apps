@@ -44,8 +44,6 @@ import Professionalinfo from './Professional_Info';
 import ProfessionAtIndustry from './ProfessionAtIndustry';
 const { width, height } = Dimensions.get('window');
 
-// Constants
-// ---------- CONSTANTS ----------
 const IMAGE_PICKER_OPTIONS = {
   cropping: true,
   hideBottomControls: false,
@@ -70,9 +68,6 @@ const COVER_IMAGE_PICKER_OPTIONS = {
 };
 
 
-
-
-// Custom Hook for Profile Data
 const useProfileData = () => {
   const [profileState, setProfileState] = useState({
     imageURL: '',

@@ -16,7 +16,7 @@ const VideoVerificationScreen = ({ route, navigation }) => {
     const [position, setPosition] = useState('front');
     const [showGuide, setShowGuide] = useState(false);
 
-    const { email, password, userId } = route?.params || {};
+    const { email, password, userId, fromInsideApp } = route?.params || {};
 
     useFocusEffect(
         useCallback(() => {
@@ -115,6 +115,7 @@ const VideoVerificationScreen = ({ route, navigation }) => {
             userId,
             email,
             password,
+            fromInsideApp
         });
     };
 

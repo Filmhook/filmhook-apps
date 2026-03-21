@@ -1,16 +1,16 @@
 import { Entypo } from '@react-native-vector-icons/entypo';
+import Feather from '@react-native-vector-icons/feather';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
 import React, { useCallback, useContext, useState } from 'react';
 import { ActivityIndicator, Alert, BackHandler, Image, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import Video from 'react-native-video';
+import PublicAPI from '../../api/publicAPI';
 import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-import Feather from '@react-native-vector-icons/feather';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import FontAwesome from '@react-native-vector-icons/fontawesome';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
-import PublicAPI from '../../api/publicAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 
@@ -24,10 +24,11 @@ const RetakePage = ({ navigation }) => {
     const userId = route.params?.userId;
     const email = route.params?.email;
     const password = route.params?.password;
+    const fromInsideApp = route.params?.fromInsideApp;
     const videoSource = videoUri ? { uri: videoUri } : null;
     const [isFinishing, setIsFinishing] = useState(false);
     const { color } = useContext(ThemeContext)
-
+    const [isUploading, setIsUploading] = useState(false);
     const toggleExpanded = () => {
         setExpanded(prev => !prev);
     };
@@ -66,6 +67,8 @@ const RetakePage = ({ navigation }) => {
         });
 
         try {
+            setIsUploading(true);
+
             await PublicAPI.post(
                 '/industryUser/saveOneMinuteVideo',
                 formData,
@@ -80,13 +83,15 @@ const RetakePage = ({ navigation }) => {
         } catch (err) {
             console.log('UPLOAD ERROR FULL:', err);
             Alert.alert('Upload Error', err.message);
+        } finally {
+            setIsUploading(false);
         }
     };
 
     const pickImage = () => {
         const options = {
             mediaType: 'photo',
-            selectionLimit: 0, // 0 = unlimited (multiple select)
+            selectionLimit: 0,
             quality: 1,
         };
 
@@ -142,16 +147,23 @@ const RetakePage = ({ navigation }) => {
 
     const handleFinish = async () => {
         setIsFinishing(true);
+
         await uploadOneMinuteVideo();
         await saveMoviePosters(userId);
 
-        navigation.navigate('SignUpThree', {
-            userType: 'Industry',
-            userId,
-            email,
-            password,
-        })
-    }
+        if (fromInsideApp) {
+            navigation.replace('Tabbar');
+        } else {
+            navigation.navigate('SignUpThree', {
+                userType: 'Industry',
+                userId,
+                email,
+                password,
+            });
+        }
+
+        setIsFinishing(false);
+    };
 
     return (
         <KeyboardAvoidingView
@@ -239,9 +251,19 @@ const RetakePage = ({ navigation }) => {
                             <Ionicons name='reload' color='#fff' size={20} />
                             <Text style={styles.retakeText}>Retake</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.retakeBtn} onPress={uploadOneMinuteVideo}>
-                            <Entypo name='circular-graph' color='#fff' size={20} />
-                            <Text style={styles.retakeText}>Upload</Text>
+                        <TouchableOpacity
+                            style={styles.retakeBtn}
+                            onPress={uploadOneMinuteVideo}
+                            disabled={isUploading}
+                        >
+                            {isUploading ? (
+                                <ActivityIndicator color="#fff" />
+                            ) : (
+                                <>
+                                    <Entypo name="circular-graph" color="#fff" size={20} />
+                                    <Text style={styles.retakeText}>Upload</Text>
+                                </>
+                            )}
                         </TouchableOpacity>
                     </View>
 
