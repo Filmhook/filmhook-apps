@@ -19,8 +19,12 @@ import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../compo
 import { Images } from "../../constants/assetsImports";
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from "../../utils/utils";
+
+const NOTIFICATION_MAIL_KEY = 'notificationMailPreference';
+
+
 const BackupEmailScreen = () => {
-  const { navigation } = useNavigation();
+  const navigation = useNavigation();
   const [backupEmail, setBackupEmail] = useState("");
   const [backupOtp, setBackupOtp] = useState("");
   const [sendingOtp, setSendingOtp] = useState(false);
@@ -49,13 +53,27 @@ const BackupEmailScreen = () => {
   const [backendError, setBackendError] = useState('')
   const [saving, setSaving] = useState(false);
   const { backgroundColor } = useContext(ThemeContext)
+
   const isPrimaryDisabled =
     primarySending || (primaryOtpSent && !primaryShowResend);
   const isGetOtpDisabled =
     sendingOtp || (otpSent && !showResend) || verified;
+
+  useEffect(() => {
+    const loadMailPreference = async () => {
+      const saved = await AsyncStorage.getItem(NOTIFICATION_MAIL_KEY);
+      if (saved) {
+        setSelectedMail(saved); // 'primary' or 'secondary'
+      } else {
+        setSelectedMail('primary'); // default to primary if nothing saved
+      }
+    };
+    loadMailPreference();
+  }, []);
+
+
   useEffect(() => {
     if (!primaryOtpSent || primaryShowResend || primaryVerified) return;
-
     const interval = setInterval(() => {
       setPrimaryTimer(prev => {
         if (prev <= 1) {
@@ -91,53 +109,42 @@ const BackupEmailScreen = () => {
 
   const sendBackupOtp = async () => {
     try {
-
-      const isValidEmail = (email) => {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      };
+      const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
       if (!backupEmail) {
         setBackendError("Email is required");
         return;
       }
-
       if (!isValidEmail(backupEmail)) {
-        setBackendError("Enter valid email");
+        setBackendError("Enter a valid email");
         return;
       }
-
       if (backupEmail === email) {
         setBackendError("Backup email cannot be same as primary email");
         return;
       }
+
       setSendingOtp(true);
-      setBackendError("");
+      setBackendError("");  // clear before request
 
       const userId = await getUserId();
 
       const response = await privateAPI.post("/user/addSecondaryEmail", {
-        userId: userId,
+        userId,
         secondaryEmail: backupEmail,
       });
 
       if (response.data.status === 1) {
-        ToastAndroid.show(response.data.message, ToastAndroid.SHORT);
-
+        ToastAndroid.show(response.data.message, ToastAndroid.SHORT);  // ✅ toast for success
         setOtpSent(true);
         setTimer(120);
         setShowResend(false);
-
       } else {
-        setBackendError(response.data.message);
+        setBackendError(response.data.message);  // ✅ error below input
         setOtpSent(false);
       }
-
     } catch (error) {
-      const msg =
-        error?.response?.data?.message || "Something went wrong";
-
-      setBackendError(msg);
-
+      setBackendError(error?.response?.data?.message || "Something went wrong");
     } finally {
       setSendingOtp(false);
     }
@@ -155,19 +162,18 @@ const BackupEmailScreen = () => {
       const userId = await getUserId();
 
       const response = await privateAPI.post("/user/verifynewEmailOtps", {
-        userId: userId,
+        userId,
         secondaryemailOtp: backupOtp,
       });
 
       if (response.data.status === 1) {
         ToastAndroid.show(response.data.message, ToastAndroid.SHORT);
-        setVerified(true);
+        setVerified(true);   // ✅ this is all you need here
       } else {
         ToastAndroid.show(response.data.message, ToastAndroid.SHORT);
       }
 
     } catch (error) {
-      console.log("Verify Error:", error?.response?.data || error);
       ToastAndroid.show(
         error?.response?.data?.message || "Invalid OTP",
         ToastAndroid.SHORT
@@ -251,6 +257,9 @@ const BackupEmailScreen = () => {
           secondaryMailPermission: selectedMail === "secondary"
         }
       );
+
+      // ✅ persist selection locally
+      await AsyncStorage.setItem(NOTIFICATION_MAIL_KEY, selectedMail);
 
       ToastAndroid.show(response.data.message, ToastAndroid.SHORT);
       navigation.navigate('Settings');
@@ -393,7 +402,7 @@ const BackupEmailScreen = () => {
               </View>
 
               {backendError !== "" && (
-                <Text style={{ fontSize: 11, color: 'red' }}>
+                <Text style={{ fontSize: 11, color: "red", marginBottom: 6 }}>
                   {backendError}
                 </Text>
               )}
@@ -417,19 +426,19 @@ const BackupEmailScreen = () => {
                 <TouchableOpacity
                   style={[
                     styles.button,
-                    (!otpSent || verifyingOtp || verified) && styles.disabledButton
+                    (backupOtp.length < 6 || verifyingOtp || verified) && styles.disabledButton,
                   ]}
-                  disabled={!otpSent || verifyingOtp || verified}
+                  disabled={backupOtp.length < 6 || verifyingOtp || verified}
                   onPress={verifyBackupOtp}
                 >
                   {verifyingOtp ? (
                     <ActivityIndicator size="small" color="#fff" />
                   ) : (
-                    <Text style={styles.verifyText} keyboardType="number-pad">{verified ? "Verified" : "Verify"}</Text>
+                    <Text style={styles.verifyText}>{verified ? "Verified" : "Verify"}</Text>
                   )}
                 </TouchableOpacity>
-              </View>
 
+              </View>
               {otpSent && !verified && (
                 <Text style={styles.timerText}>
                   Don't receive the code?{" "}
@@ -582,7 +591,10 @@ const BackupEmailScreen = () => {
                       setPrimaryShowResend(false);
                       setEmailExistsError(false);
                       setEmailErrorType("");
+                      setSelectedMail('primary');                              // reset state
+                      AsyncStorage.removeItem(NOTIFICATION_MAIL_KEY);         // ✅ clear persisted value
                     }}
+
                   >
                     <Feather name="edit" size={20} color="#00AEEF" />
                   </TouchableOpacity>
