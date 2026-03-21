@@ -183,5 +183,9 @@ export const Images = {
   Filmhook_o2: require("../../src/assets/Filmhook-o2.png"),
   Filmhook_k: require("../../src/assets/Filmhook-k.png"),
   updateicon: require("../../src/assets/updateicon.png"),
-  Fh_Dashboard_Icon_2026: require("../../src/assets/Fh_Dashboard_Icon_2026.png")
+  Fh_Dashboard_Icon_2026: require("../../src/assets/Fh_Dashboard_Icon_2026.png"),
+  Fh_Follow_Icon_26: require("../../src/assets/Fh_Follow_Icon_26.png"),
+  Fh_UnFollow_Icon_26: require("../../src/assets/Fh_UnFollow_Icon_26.png"),
+  Fh_Call_Icon_2026: require("../../src/assets/Fh_Call_Icon_2026.png"),
+  Fh_VideoCall_Icon_2026: require("../../src/assets/Fh_VideoCall_Icon_2026.png")
 };

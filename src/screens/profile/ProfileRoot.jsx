@@ -1,8 +1,9 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
+import LottieView from 'lottie-react-native';
 import moment from 'moment';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -372,7 +373,7 @@ export default function ProfileRoot() {
   const [endPickerVisible, setEndPickerVisible] = useState(false);
   const [loginUserType, setloginUserType] = useState();
   const [loginReview, setloginReview] = useState(0.0);
-
+  const animationRef = useRef(null);
   const navigation = useNavigation();
   const route = useRoute();
   const theme = useContext(ThemeContext)
@@ -732,23 +733,15 @@ export default function ProfileRoot() {
     if (!userId) return;
 
     const apiUrl = 'block/addBlock';
-
     try {
       const userLoginId = await getUserId();
-
       const { status, data } = await privateAPI.post(
         apiUrl,
         {
           blockedBy: userLoginId,
           blockedUser: userId,
         },
-        {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        }
       );
-
       if (status === 200) {
         ToastAndroid.show(
           data?.message || 'User blocked successfully',
@@ -833,31 +826,56 @@ export default function ProfileRoot() {
         Alert.alert('Please fill in all fields');
         return;
       }
+
       const formattedStartDate = moment(startDate).format('DD-MM-YYYY');
       const formattedEndDate = moment(endDate).format('DD-MM-YYYY');
       const userIdLogin = await getUserId();
-      const response = await privateAPI.post('user/booking/saveBookingRequest', {
-        currentUserId: userIdLogin,
-        bookingUserId: userId,
-        projectName: projectName,
-        fromDate: formattedStartDate,
-        toDate: formattedEndDate,
-        bookingStatus: 'Pending'
-      });
-      ToastAndroid.show(response?.data?.message, ToastAndroid.LONG)
+
+      const response = await privateAPI.post(
+        'user/booking/saveBookingRequest',
+        {
+          currentUserId: userIdLogin,
+          bookingUserId: userId,
+          projectName: projectName,
+          fromDate: formattedStartDate,
+          toDate: formattedEndDate,
+          bookingStatus: 'Pending',
+        }
+      );
+
+      ToastAndroid.show(response?.data?.message, ToastAndroid.LONG);
+      setProjectName('');
+      setStartDate(new Date());
+      setEndDate(new Date());
+
+      setShowRequestModal(false);
+
     } catch (error) {
       console.error('Error:', error);
     }
   };
 
   const handleFormCancel = () => {
+    setProjectName('');
+    setStartDate(new Date());
+    setEndDate(new Date());
     setShowRequestModal(false);
   };
 
   const handleFloatingButtonClick = () => {
     setShowIcons(!showIcons);
   };
+  const menuIcons = [
+    { id: 'follow', image: Images.Fh_Follow_Icon_26 },
+    { id: 'unfollow', image: Images.Fh_UnFollow_Icon_26 },
+    { id: 'pin', image: Images.pin },
+    { id: 'chat', image: Images.chaticonlight },
+    { id: 'block', image: Images.blockNew },
 
+    ...(CurrentUserType !== 'Public User'
+      ? [{ id: 'booking', image: Images.BookingNew }]
+      : []),
+  ];
   const handleIconClick = (icon) => {
     setShowIcons(false);
 
@@ -865,30 +883,38 @@ export default function ProfileRoot() {
       case 'Icon 1':
         handleFollow();
         break;
+
       case 'Icon 2':
         handleUnFollow(userId);
         break;
+
       case 'Icon 3':
         pinProfile(userId);
         break;
+
       case 'Icon 4':
-        handleChat(userId, userDetails.name, route.params.profilePic, route.params.review, route.params.userType);
+        handleChat(
+          userId,
+          userDetails.name,
+          route.params.profilePic,
+          route.params.review,
+          route.params.userType
+        );
         break;
+
       case 'Icon 5':
-        navigation.navigate('ProjectByUserHomePage', { userId: userId, userName: userDetails.name });
-        break;
-      case 'Icon 6':
         handlePressBlock(userId);
         break;
-      case 'Icon 7':
+
+      case 'Icon 6':
         setShowRequestModal(true);
         break;
-      case 'Icon 8':
-        navigation.navigate('BuyRental', { userId: userId });
-        break;
+
       default:
     }
   };
+
+
 
   const openGallery = useCallback(() => {
     ImagePicker.openPicker(IMAGE_PICKER_OPTIONS)
@@ -1102,12 +1128,18 @@ export default function ProfileRoot() {
     <>
       {ownerId !== userId &&
         <TouchableOpacity
-          style={[styles.floatingButton, { backgroundColor: theme.backgroundColorSecondary }]}
-          onPress={handleFloatingButtonClick}>
-          <FastImage
-            source={Images.Chats_MenuNew}
-            style={styles.floatingButtonImage}
-            resizeMode={FastImage.resizeMode.stretch}
+          style={[
+            styles.floatingButton,
+            { backgroundColor: theme.backgroundColorSecondary },
+          ]}
+          onPress={handleFloatingButtonClick}
+        >
+          <LottieView
+            ref={animationRef}
+            source={require("../../constants/menu.json")}
+            autoPlay
+            loop={false}
+            style={styles.lottie}
           />
         </TouchableOpacity>
       }
@@ -1117,47 +1149,17 @@ export default function ProfileRoot() {
           <View style={styles.iconGridOverlay}>
             <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
               <View style={styles.iconGrid}>
-                {Array.from({ length: 8 }, (_, index) => (
+                {menuIcons.map((icon) => (
                   <TouchableOpacity
-                    key={index}
+                    key={icon.id}
                     style={styles.iconContainer}
-                    onPress={() => handleIconClick(`Icon ${index + 1}`)}>
-                    {index === 0 && (
-                      <FastImage
-                        source={Images.hireNew}
-                        style={styles.iconImage}
-                      />
-                    )}
-                    {index === 1 && (
-                      <FastImage
-                        source={Images.removeNew}
-                        style={styles.iconImage}
-                      />
-                    )}
-                    {index === 2 && (
-                      <FastImage source={Images.pinNew} style={styles.iconImage}
-                      />
-                    )}
-                    {index === 3 && (
-                      <FastImage source={Images.chatNew} style={styles.iconImage}
-                      />
-                    )}
-                    {index === 4 && (
-                      <FastImage source={Images.projectNew} style={styles.iconImage}
-                      />
-                    )}
-                    {index === 5 && (
-                      <FastImage source={Images.blockNew} style={styles.iconImage}
-                      />
-                    )}
-                    {index === 6 && (
-                      <FastImage source={Images.calander_icon} style={styles.iconImage}
-                      />
-                    )}
-                    {/* {index === 7 && (
-                      <FastImage source={Images.market} style={styles.iconImage}
-                      />
-                    )} */}
+                    onPress={() => handleIconClick(icon.id)}
+                  >
+                    <FastImage
+                      source={icon.image}
+                      style={styles.iconImage}
+                      resizeMode="contain"
+                    />
                   </TouchableOpacity>
                 ))}
               </View>
@@ -1196,7 +1198,7 @@ export default function ProfileRoot() {
               <Carousel
                 loop={profileState.coverPics.length > 1}
                 width={width}
-                height={300}
+                height={200}
                 autoPlay={profileState.coverPics.length > 1}
                 data={profileState.coverPics}
                 scrollAnimationDuration={1000}
@@ -1539,16 +1541,14 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   profilPic: {
-    height: responsiveHeight(20),
-    width: responsiveWidth(35),
+    height: responsiveHeight(17),
+    width: responsiveWidth(30),
     borderRadius: responsiveWidth(6),
     bottom: 100,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 9999,
-    borderWidth: 1,
   },
-
   fullScreenOverlay: {
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
     justifyContent: 'center',
@@ -1633,8 +1633,8 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: responsiveWidth(5),
-    borderColor: 'black',
-    borderWidth: responsiveWidth(0.7),
+    borderColor: '#545454',
+    borderWidth: 1,
   },
 
   cancelButton: {
@@ -1703,7 +1703,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: "center",
     flexWrap: 'wrap',
-    width: 180,
+    width: 130,
     borderRadius: 20,
     padding: 8,
     elevation: 2,
@@ -1712,6 +1712,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 6,
     zIndex: 999,
+    height: 90
   },
 
   iconContainer: {
@@ -1727,8 +1728,8 @@ const styles = StyleSheet.create({
   },
 
   iconImage: {
-    width: 35,
-    height: 35,
+    width: 25,
+    height: 25,
   },
 
   floatingButton: {
@@ -1747,12 +1748,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 5,
   },
-
-  floatingButtonImage: {
+  lottie: {
     width: 50,
     height: 50,
   },
-
   centered: {
     flex: 1,
     justifyContent: 'center',
@@ -1768,14 +1767,14 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 1000,
   },
   coverCarouselContainer: {
     width: width,
-    height: 300,
+    height: 200,
     marginBottom: responsiveHeight(2),
   },
   coverSlide: {

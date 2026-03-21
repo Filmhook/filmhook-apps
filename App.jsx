@@ -30,6 +30,7 @@ import { CALL_STATUS } from './src/call/CallState';
 import { CallProvider, useCall } from './src/context/CallContext';
 import { OnlineStatusProvider } from './src/context/OnlineStatusContext';
 import { getUserId } from './src/utils/utils';
+import GetLocation from 'react-native-get-location';
 
 export const navigationRef = createNavigationContainerRef();
 
@@ -879,7 +880,7 @@ const MainApp = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#00a2e8',
+    backgroundColor: "trasperant",
   },
   GestureHandlerRootView: {
     flex: 1,

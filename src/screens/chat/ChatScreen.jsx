@@ -2222,10 +2222,18 @@ const ChatScreen = () => {
       </View>
       <View style={styles.topBarRight}>
         <Pressable onPress={startVoiceCall} style={styles.callIconBtn}>
-          <Ionicons name="call-outline" size={22} color={theme.color} />
+          <Image
+            source={Images.Fh_Call_Icon_2026}
+            style={styles.icon}
+            resizeMode="cover"
+          />
         </Pressable>
         <Pressable onPress={startVideoCall} style={styles.callIconBtn}>
-          <Ionicons name="videocam-outline" size={24} color={theme.color} />
+          <Image
+            source={Images.Fh_VideoCall_Icon_2026}
+            style={styles.icon}
+            resizeMode="cover"
+          />
         </Pressable>
       </View>
     </View>
@@ -2724,6 +2732,10 @@ const styles = StyleSheet.create({
   callIconBtn: {
     marginLeft: 16,
     padding: 6,
+  },
+  icon: {
+    width: 30,
+    height: 30
   },
   backButton: {
     right: 10,

@@ -486,12 +486,11 @@ export default function Chatprofiles() {
           <FontAwesome name="arrow-left" size={22} color={theme.color} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.color }]}>Converse</Text>
-      </View>
-
-      {/* Call History */}
-      <TouchableOpacity onPress={() => navigation.navigate('History')} style={styles.historyBtn}>
-        <Text style={styles.historyText}>Call History</Text>
+        <TouchableOpacity onPress={() => navigation.navigate('History')} style={styles.iconMoreContainer}>
+        <FastImage source={Images.see_morelight} style={styles.iconImage} resizeMode="cover" />
       </TouchableOpacity>
+      </View>
+      
 
       {/* Profile + Search bar */}
       <View style={styles.container}>
@@ -730,6 +729,7 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 20,
     overflow: 'hidden',
+    marginLeft:30
   },
   container: {
     flexDirection: 'row',
@@ -823,6 +823,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
+    justifyContent:"space-between"
   },
   backBtn: {
     padding: 6,
@@ -830,17 +831,17 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: '800',
-    marginLeft: 12,
+    marginRight:200
   },
-  historyBtn: {
-    padding: 12,
-    alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+   iconMoreContainer: {
+    width: 18,
+    height: 18,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    marginRight: -5,
   },
-  historyText: {
-    fontSize: 16,
-    color: '#00a2e8',
-    fontWeight: '500',
+  iconImage: {
+    width: '100%',
+    height: '100%',
   },
 });

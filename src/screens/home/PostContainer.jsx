@@ -1381,7 +1381,7 @@ const styles = StyleSheet.create({
   },
   imageCountText: {
     color: 'white',
-    fontSize: 14,
+    fontSize: 10,
   },
   dotsContainer: {
     position: 'absolute',
@@ -1488,8 +1488,8 @@ const styles = StyleSheet.create({
     minWidth: 70,
   },
   icon: {
-    width: 25,
-    height: 25,
+    width: 35,
+    height: 35, 
   },
   linkText: {
     left: responsiveWidth(1),
