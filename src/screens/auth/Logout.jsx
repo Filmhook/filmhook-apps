@@ -14,7 +14,6 @@ import { resetAll } from '../../state/redux/store';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
 
-// Reusable Modal Component
 const ConfirmModal = ({ isVisible, title, message, subtitle, onConfirm, onCancel }) => (
   <Modal isVisible={isVisible}>
     <View style={styles.confirmModalContainer}>
@@ -27,7 +26,7 @@ const ConfirmModal = ({ isVisible, title, message, subtitle, onConfirm, onCancel
           onPress={onConfirm}
           style={[styles.confirmButton, styles.confirmYesButton]}
         >
-          <Text style={styles.confirmButtonText}>Yes, Logout</Text>
+          <Text style={styles.confirmButtonText}>Logout</Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={onCancel}
@@ -44,8 +43,6 @@ export default function Logout() {
   const navigation = useNavigation();
   const dispatch = useDispatch();
   const { backgroundColor } = useContext(ThemeContext);
-
-  // State
   const [deviceList, setDeviceList] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [filePath, setFilePath] = useState(null);
@@ -55,7 +52,9 @@ export default function Logout() {
   const [showDeviceLogoutModal, setShowDeviceLogoutModal] = useState(false);
   const [expandedDeviceId, setExpandedDeviceId] = useState(null);
   const [selectedDeviceToken, setSelectedDeviceToken] = useState(null);
-
+  const [userType, setUserType] = useState('');
+  const [review, setReview] = useState();
+  const [filmCode, setFilmCode] = useState('');
   // Fetch Devices
   useEffect(() => {
     const fetchDevices = async () => {
@@ -80,20 +79,24 @@ export default function Logout() {
     fetchDevices();
   }, []);
 
-  // Fetch User Info
   useEffect(() => {
     const fetchUserName = async () => {
       const userId = await AsyncStorage.getItem('userId');
       const response = await UserServices.getUsersById(userId);
       const sessionToken = await AsyncStorage.getItem('token');
+      const value = await AsyncStorage.getItem('userType');
+      const review = await AsyncStorage.getItem('review');
       const name = response.data?.name;
       setUsername(name);
+      setUserType(value);
+      setReview(review);
+      const type = await AsyncStorage.getItem('FhCode');
+      setFilmCode(type);
       setSessionToken(sessionToken);
     };
     fetchUserName();
   }, []);
 
-  // Fetch Profile Picture
   useEffect(() => {
     const fetchProfilePicture = async () => {
       try {
@@ -116,7 +119,6 @@ export default function Logout() {
     fetchProfilePicture();
   }, []);
 
-  // Handle Main Logout
   const handleConfirmLogout = async () => {
     try {
       setShowConfirmModal(false);
@@ -130,13 +132,10 @@ export default function Logout() {
     }
   };
 
-  // Handle Device Logout
   const handleDeviceLogout = async () => {
     try {
-      // console.log('🔐 Logging out device with token:', selectedDeviceToken);
       setShowDeviceLogoutModal(false);
       await logoutService.logoutFromDevice(selectedDeviceToken);
-      // Refresh device list
       const userId = await getUserId();
       const devices = await logoutService.getDeviceList(userId);
       setDeviceList(devices);
@@ -153,45 +152,29 @@ export default function Logout() {
     navigation.goBack();
   };
 
-  // Render Device Item
+
   const renderDeviceItem = ({ item }) => {
-    const isExpanded = expandedDeviceId === item.sessionToken;
+  return (
+    <TouchableOpacity
+      style={styles.deviceCard}
+      onPress={() => {
+        setSelectedDeviceToken(item.sessionToken);   
+        setShowDeviceLogoutModal(true);              
+      }}
+    >
+      <Text style={styles.deviceName}>
+        📱 {item.deviceName || 'Unknown Device'}
+      </Text>
 
-    return (
-      <View>
-        <TouchableOpacity
-          style={styles.deviceCard}
-          onPress={() => {
-            setExpandedDeviceId(isExpanded ? null : item.sessionToken);
-          }}
-        >
-          <Text style={styles.deviceName}>📱 {item.deviceName || 'Unknown Device'}</Text>
-          <Text style={styles.deviceIP}>
-            Last Active: {item.lastSeen === 'Active yesterday' ? 'Yesterday' : item.lastSeen || 'N/A'}
-          </Text>
-        </TouchableOpacity>
-
-        {isExpanded && (
-          <View style={styles.logoutCard}>
-            <Text style={styles.deviceName}>{item.deviceName || 'Unknown Device'}</Text>
-            <Text>{item.lastSeen || 'N/A'}</Text>
-            <View style={styles.cardLogout}>
-              <TouchableOpacity
-                style={styles.logoutCardButton}
-                onPress={() => {
-                  setSelectedDeviceToken(item.sessionToken);
-                  setShowDeviceLogoutModal(true);
-                  setExpandedDeviceId(null);
-                }}
-              >
-                <Text style={styles.logoutCardButtonText}>Logout</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-      </View>
-    );
-  };
+      <Text style={styles.deviceIP}>
+        Last Active:{' '}
+        {item.lastSeen === 'Active yesterday'
+          ? 'Yesterday'
+          : item.lastSeen || 'N/A'}
+      </Text>
+    </TouchableOpacity>
+  );
+};
 
   if (filePath === undefined) {
     return null;
@@ -200,7 +183,6 @@ export default function Logout() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor }]}>
       <View style={styles.contentContainer}>
-        {/* Profile Section */}
         <View style={styles.profilePhoto}>
           <View style={styles.mainContainer}>
             {filePath ? (
@@ -217,7 +199,38 @@ export default function Logout() {
               />
             )}
           </View>
-          <Text style={styles.userName}>{userName}</Text>
+          {userType === 'Industry User' && (
+            <View style={styles.reviewContainer}>
+              <Text style={styles.reviewText}>{parseFloat(review).toFixed(1)}</Text>
+              <FastImage
+                source={Images.star}
+                style={styles.starIcon}
+              />
+            </View>
+          )}
+          {userType === 'Industry User' && (
+            <>
+              <View style={styles.userType}>
+                <Text style={styles.userName}>{userName}</Text>
+                <Text style={styles.userTypeText}>
+                  {userType}
+                </Text>
+                <Text style={styles.filmCodeText}>{filmCode}</Text>
+              </View>
+            </>
+          )}
+
+          {userType === 'Public User' && (
+            <>
+              <View style={styles.userType}>
+                <Text style={styles.userName}>{userName}</Text>
+                <Text style={styles.userTypeText}>
+                  {userType}
+                </Text>
+                <Text style={styles.filmCodeText}>{filmCode}</Text>
+              </View>
+            </>
+          )}
           <TouchableOpacity onPress={() => setShowConfirmModal(true)} style={styles.button}>
             <Text style={styles.buttonText}>Logout</Text>
           </TouchableOpacity>
@@ -232,6 +245,7 @@ export default function Logout() {
         ) : deviceList.length > 0 ? (
           <View style={styles.deviceListContainer}>
             <Text style={styles.deviceListTitle}>Connected Devices ({deviceList.length}):</Text>
+            <Text style={styles.subtitle}>Manage your connected devices</Text>
             <FlatList
               data={deviceList}
               keyExtractor={(item, index) => item.sessionToken || index.toString()}
@@ -240,8 +254,6 @@ export default function Logout() {
           </View>
         ) : null}
       </View>
-
-      {/* Main Logout Modal */}
       <ConfirmModal
         isVisible={showConfirmModal}
         title="⚠️ Final Confirmation"
@@ -250,8 +262,6 @@ export default function Logout() {
         onConfirm={handleConfirmLogout}
         onCancel={handleCancelLogout}
       />
-
-      {/* Device Logout Modal */}
       <ConfirmModal
         isVisible={showDeviceLogoutModal}
         title="⚠️ Device Logout"
@@ -271,10 +281,10 @@ const styles = StyleSheet.create({
     height: 700,
   },
   mainContainer: {
-    width: 150,
-    height: 150,
+    width: 148,
+    height: 148,
     justifyContent: 'center',
-    backgroundColor: 'black',
+    backgroundColor: '#07a4f5',
     borderRadius: 5,
     alignItems: 'center'
   },
@@ -298,10 +308,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%'
   },
-  cardLogout: {
-    width: '100%',
-    alignItems: 'flex-end'
-  },
   userName: {
     fontSize: 20,
     fontWeight: 800,
@@ -316,15 +322,8 @@ const styles = StyleSheet.create({
     borderColor: '#ddd',
   },
   contentContainer: {
-    // backgroundColor: 'white',
     padding: 20,
     height: '100%',
-    // borderRadius: 10,
-    // shadowColor: '#000',
-    // shadowOffset: { width: 0, height: 2 },
-    // shadowOpacity: 0.1,
-    // shadowRadius: 4,
-    // elevation: 3,
   },
   confirmModalContainer: {
     position: 'absolute',
@@ -332,21 +331,22 @@ const styles = StyleSheet.create({
     left: '10%',
     right: '10%',
     borderRadius: 10,
-    padding: 20,
+    padding: 25,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 5,
+    width:"86%",
   },
   confirmModalTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',
     marginBottom: 10,
   },
   confirmModalText: {
-    fontSize: 15,
+    fontSize: 18,
     fontWeight: 'bold',
     textAlign: 'center',
     marginBottom: 20,
@@ -376,18 +376,18 @@ const styles = StyleSheet.create({
   deviceListContainer: {
     maxHeight: '75%',
     marginBottom: 20,
-    // backgroundColor: '#f9f9f9',
     borderRadius: 8,
     padding: 12,
   },
   deviceListTitle: {
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: '600',
-    marginBottom: 12,
-    // color: '#333',
+    marginBottom: 1,
+  },
+  subtitle:{
+   marginBottom:5
   },
   deviceCard: {
-    // backgroundColor: 'white',
     padding: 12,
     borderRadius: 6,
     marginBottom: 8,
@@ -398,67 +398,66 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     marginBottom: 4,
-    // color: '#333',
   },
   deviceIP: {
     fontSize: 13,
-    // color: '#666',
     marginBottom: 2,
   },
-  lastLogin: {
-    fontSize: 12,
-    color: '#999',
-  },
   button: {
-    padding: 5,
-    width: 70,
+    padding: 7,
     borderRadius: 5,
     backgroundColor: '#00A2E8',
     alignItems: 'center',
-    marginTop: 10
+    marginTop: 15,
+    paddingHorizontal: 45
   },
   buttonText: {
     color: 'white',
     fontWeight: 'bold',
   },
-  logoutCard: {
-    borderLeftWidth: 3,
-    borderLeftColor: '#00A2E8',
-    padding: 12,
-    marginTop: 5,
-    marginBottom: 8,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#e0e0e0',
-    flexDirection: 'column',
-  },
-  logoutCardButton: {
-    backgroundColor: '#00a2e8',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 6,
+  reviewContainer: {
+    backgroundColor: "#545454",
+    flexDirection: "row",
+    justifyContent: 'center',
     alignItems: 'center',
-    width: '40%'
+    position: 'absolute',
+    paddingHorizontal: 12,
+    columnGap: 2,
+    borderRadius: 5,
+    zIndex: 999
   },
-  logoutCardButtonText: {
+  reviewText: {
     color: 'white',
     fontWeight: '600',
-    fontSize: 15,
+    fontSize: 20,
   },
-  cancelCardButton: {
-    backgroundColor: '#f0f0f0',
-    padding: 10,
-    borderRadius: 6,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#ddd',
-    width: '40%'
+  userType: {
+    flexDirection: 'column',
+    alignItems: 'center'
   },
-  cancelCardButtonText: {
-    color: '#333',
-    fontWeight: '600',
-    fontSize: 14,
-
+  userTypeText: {
+    color: '#00a2e8',
+    fontWeight: 600,
+    fontSize: 16
   },
-
+  starIcon: {
+    width: 20,
+    height: 20
+  },
+  filmCodeText: {
+    fontWeight: '500',
+    fontSize: 16,
+    textAlign: 'center',
+    display: 'flex',
+    flexDirection: 'row',
+  },
+  confirmButtonText:{
+    color:"white",
+    fontWeight:"bold",
+    fontSize:17
+  },
+  confirmModalSubtext:{
+    fontSize:15,
+    fontWeight:"400"
+  }
 });

@@ -18,21 +18,7 @@ const PlusIcon = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const navigation = useNavigation();
   const { backgroundColor, color, backgroundColorSecondary } = useContext(ThemeContext);
-
-  // const menuItems = useMemo(
-  //   () => [
-  //     { id: "dashboard", title: "My Dashboard & Wallet", icon: Images.Fh_Dashboard_Icon_2026 },
-  //     { id: "pinned", title: "Pinned Profiles", icon: Images.pin },
-  //     { id: "blocked", title: "Blocked Profiles", icon: Images.blockNew },
-  //     { id: "booking", title: "Booking List", icon: Images.BookingNew },
-  //     { id: "near", title: "Near to Me", icon: Images.pin_location_icon },
-  //     { id: "ssdsadettings", title: "Settings", icon: Images.setting_new },
-  //     { id: "help", title: "Help & Support", icon: Images.handshake },
-  //     { id: "terms", title: "Terms of Policies", icon: Images.Termsofpolicy },
-  //     { id: "logout", title: "Logout", icon: Images.logouticon },
-  //   ],
-  //   []
-  // );
+  
   const menuItems = useMemo(
     () => [
       {
@@ -92,15 +78,9 @@ const PlusIcon = () => {
     ],
     []
   );
-  const handlePress = (item) => {
-    setModalVisible(false);
-    navigation.navigate(item.title);
-  };
-
 
   return (
     <View style={styles.container}>
-      {/* Floating Button */}
       <TouchableOpacity
         style={styles.iconWrapper}
         onPress={() => setModalVisible(true)}
@@ -127,10 +107,7 @@ const PlusIcon = () => {
           >
             <Feather name="arrow-left-circle" color={color} size={30} />
           </TouchableOpacity>
-
-
           <View style={styles.mainContainer}>
-
             <ScrollView
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.profileContainer}
@@ -164,7 +141,6 @@ const PlusIcon = () => {
                   </TouchableOpacity>
                 )}
               />
-
             </ScrollView>
           </View>
         </View >
@@ -257,15 +233,5 @@ const styles = StyleSheet.create({
   },
   arrowRight: {
     marginLeft: 'auto'
-  },
-
-  profileButton: {
-    width: 150,
-    height: 150,
-    borderRadius: 100,
-    alignSelf: "center",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 20,
   },
 });

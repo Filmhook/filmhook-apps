@@ -11,8 +11,8 @@ export const TextInput = forwardRef((props, ref) => {
     borderColor: theme.borderColor,
   } : {};
   
-  // Auto-theme placeholder if not specified
-  const themedPlaceholder = placeholderTextColor || (themed ? theme.color + '80' : undefined);
+ const themedPlaceholder =
+  placeholderTextColor || (themed ? theme.placeholderColor : undefined);
   
   return (
     <RNTextInput 

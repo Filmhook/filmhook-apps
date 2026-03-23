@@ -9,11 +9,6 @@ import {
   StyleSheet,
   ToastAndroid
 } from 'react-native';
-import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
@@ -164,102 +159,108 @@ export default function Login() {
   };
 
   return (
-    <ScrollView>
+    <ScrollView
+      contentContainerStyle={{ flexGrow: 1 }}
+      keyboardShouldPersistTaps="handled"
+    >
       <View style={styles.container}>
-        <View style={styles.logoWrapper}>
-          {/* <Video
-            source={Images.loginvideoanimation}
-            style={styles.video}
-            resizeMode="contain"
-            repeat={false}
-          /> */}
-          <FilmHookanimation />
-        </View>
 
-        {/* Email */}
-        <View style={styles.inputGroup}>
-          <TextInput
-            ref={emailRef}
-            placeholder="Email Address"
-            value={email}
-            onChangeText={handleEmailChange}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            style={[styles.input, emailError && styles.errorInput, color]}
-          />
-        </View>
-        {emailError && <Text style={styles.errorText}>{emailError}</Text>}
+        {/* TOP SECTION */}
+        <View style={styles.topSection}>
+          <View style={styles.logoWrapper}>
+            <FilmHookanimation />
+          </View>
 
-        <View style={styles.inputGroup}>
-          <View style={styles.passwordBox}>
+          {/* Email */}
+          <View style={styles.inputGroup}>
             <TextInput
-              value={password}
-              onChangeText={handlePasswordChange}
-              secureTextEntry={!showPassword}
-              placeholder="Password"
-              style={[styles.input, passwordError && styles.errorInput]}
+              ref={emailRef}
+              placeholder="Email Address"
+              value={email}
+              onChangeText={handleEmailChange}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              style={[styles.input, emailError && styles.errorInput]}
             />
-            <TouchableOpacity onPress={toggleShowPassword} style={styles.eyeIcon}>
-              <Image
-                source={showPassword ? Images.password_eye : Images.eye}
-                style={styles.eyeImage}
+          </View>
+          {emailError && <Text style={styles.errorText}>{emailError}</Text>}
+
+          {/* Password */}
+          <View style={styles.inputGroup}>
+            <View style={styles.passwordBox}>
+              <TextInput
+                value={password}
+                onChangeText={handlePasswordChange}
+                secureTextEntry={!showPassword}
+                placeholder="Password"
+                style={[styles.input, passwordError && styles.errorInput]}
               />
+              <TouchableOpacity onPress={toggleShowPassword} style={styles.eyeIcon}>
+                <Image
+                  source={showPassword ? Images.password_eye : Images.eye}
+                  style={styles.eyeImage}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+          {passwordError && <Text style={styles.errorText}>{passwordError}</Text>}
+
+          {/* Links */}
+          <View style={styles.linkRow}>
+            <TouchableOpacity onPress={() => navigation.navigate('SignUpRoot', { screen: 'SignUpOne' })}>
+              <Text style={styles.linkText}>Register New Account</Text>
+            </TouchableOpacity>
+            <View style={styles.separator} />
+            <TouchableOpacity onPress={handle_forgotpass}>
+              <Text style={styles.linkText}>Forgot Password</Text>
             </TouchableOpacity>
           </View>
-        </View>
-        {passwordError && <Text style={styles.errorText}>{passwordError}</Text>}
-        {/* Register / Forgot Password */}
-        <View style={styles.linkRow}>
-          <TouchableOpacity onPress={() => navigation.navigate('SignUpRoot', {
-            screen: 'SignUpOne',
-          })}>
-            <Text style={styles.linkText}>Register New Acoount</Text>
-          </TouchableOpacity>
-          <View style={styles.separator} />
-          <TouchableOpacity onPress={handle_forgotpass}>
-            <Text style={styles.linkText}>Forgot Password</Text>
+
+          {/* Button */}
+          <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
+            {isLoading ? (
+              <ActivityIndicator size="small" color="white" />
+            ) : (
+              <Text style={styles.loginButtonText}>Login</Text>
+            )}
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
-          {isLoading ? (
-            <ActivityIndicator size="small" color="white" />
-          ) : (
-            <Text style={styles.loginButtonText}>Login</Text>
-          )}
-        </TouchableOpacity>
-        {/* Copyright */}
+        {/* FOOTER */}
         <View style={styles.footer}>
           <Text style={styles.footerText}>
-            Copyright © 2026 Film-hook - All rights reserved. ©Copyright Registered
+            Copyright © 2026 Film-hook - All rights reserved.
           </Text>
         </View>
+
       </View>
-    </ScrollView >
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
+    justifyContent: 'space-between', 
     alignItems: 'center',
-    paddingVertical: responsiveHeight(4),
+    paddingVertical: 20,
+    marginTop:80
   },
-
+  topSection: {
+    width: '100%',
+    alignItems: 'center',
+  },
   logoWrapper: {
-    width: "80%",
-    height: responsiveHeight(25),
-    marginTop: responsiveHeight(5),
+    width: '80%',
+    height: 150,
     justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: 20,
   },
-
   inputGroup: {
-    width: responsiveWidth(85),
-    marginTop: responsiveHeight(2),
-    borderRadius: 5,
-    marginVertical: 7,
-    // borderWidth: 1,
-    // borderColor: "gray",
+    width: '85%',
+    borderRadius: 8,
+    marginVertical: 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -268,17 +269,14 @@ const styles = StyleSheet.create({
   },
 
   passwordBox: {
-    position: 'relative',
     width: '100%',
-    borderRadius: 5,
-    borderColor: "gray",
+    justifyContent: 'center',
   },
 
   input: {
-    height: responsiveHeight(5),
-    fontSize: responsiveFontSize(2),
-    fontFamily: 'Quicksand-Medium',
-    paddingHorizontal: 10
+    height: 45,
+    fontSize: 14,
+    paddingHorizontal: 12,
   },
 
   errorInput: {
@@ -287,10 +285,10 @@ const styles = StyleSheet.create({
 
   eyeIcon: {
     position: 'absolute',
-    right: responsiveWidth(4),
-    top: responsiveHeight(1.2),
-    width: responsiveWidth(6),
-    height: responsiveHeight(3),
+    right: 12,
+    top: 10,
+    width: 24,
+    height: 24,
   },
 
   eyeImage: {
@@ -301,60 +299,59 @@ const styles = StyleSheet.create({
 
   errorText: {
     color: 'red',
-    fontSize: responsiveFontSize(1.5),
-    marginTop: responsiveHeight(0.5),
+    fontSize: 12,
+    marginTop: 4,
+    width: '85%',
   },
 
   linkRow: {
-    width: responsiveWidth(85),
+    width: '85%',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: responsiveHeight(2),
+    marginTop: 15,
   },
 
   linkText: {
     color: '#00A2E8',
-    fontSize: responsiveFontSize(1.8),
+    fontSize: 13,
     fontWeight: '500',
   },
 
   separator: {
     width: 1,
-    height: responsiveHeight(2),
-    marginHorizontal: responsiveWidth(5),
+    height: 20,
+    marginHorizontal: 15,
     backgroundColor: '#c4c4c4',
   },
 
   loginButton: {
-    marginTop: responsiveHeight(10),
-    width: responsiveWidth(50),
-    height: responsiveHeight(4.5),
+    marginTop: 25,
+    width: '50%',
+    height: 45,
     backgroundColor: '#00A2E8',
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: responsiveWidth(2),
+    borderRadius: 8,
     elevation: 5,
   },
 
   loginButtonText: {
     color: '#fff',
-    fontSize: responsiveFontSize(2.3),
+    fontSize: 16,
     fontWeight: 'bold',
-    fontFamily: 'Oswald-Bold',
   },
 
   footer: {
-    marginTop: responsiveHeight(24),
-    width: responsiveWidth(100),
+    width: '100%',
     alignItems: 'center',
+    paddingBottom: 10,
   },
 
   footerText: {
     textAlign: 'center',
-    fontSize: responsiveFontSize(1.2),
+    fontSize: 11,
     color: '#afb1b9',
-    lineHeight: responsiveHeight(2),
-    fontWeight: "600"
+    fontWeight: '600',
   },
 });
