@@ -71,11 +71,11 @@ import Subcategory from '../screens/auditions/Subcategory';
 import ViewCart from '../screens/auditions/ViewCart';
 import ChatScreen from '../screens/chat/ChatScreen.jsx';
 import ChatuserRoot from '../screens/chat/ChatUserRoot.jsx';
-import AllUserList from './../screens/chat/AllUserList';
-import History from './../screens/chat/History.jsx';
-
 import BlockedProfiles from './../legacy/Screens/BlockedProfiles';
 import Tabbar from './../navigation/tabbar.jsx';
+import CreatePassword from './../screens/auth/CreatePassword.jsx';
+import AllUserList from './../screens/chat/AllUserList';
+import History from './../screens/chat/History.jsx';
 
 import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
 import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
@@ -96,6 +96,8 @@ import Subscription from './../../src/screens/auth/Subscription.jsx';
 import Terms_Conditions_Industry from './../../src/screens/auth/Term_Condition_Industry.jsx';
 import Terms_Conditions from './../../src/screens/auth/TermsAndConditions.jsx';
 
+import IndustryUpdateOne from "../navigation/IndustryUpdateOne";
+import IndustryUpdateTwo from "../navigation/IndustryUpdateTwo";
 import LocationInfoForm from '../screens/allSearch/shootingLocation//shootinglocationoutdoorpost';
 import FavoriteDetails from '../screens/allSearch/shootingLocation/FavoriteDetails.jsx';
 import ActionButton from '../screens/home/Actionbutton.jsx';
@@ -172,13 +174,14 @@ import TermsofUse from '../screens/settings/TermsofUse';
 import MyCompanies from "./../../src/screens/auditions/MyCompanies";
 import GroupAudioCall from "./../agora/GroupCall.jsx";
 import RetryPaymentScreen from './../legacy/Screens/RetryPaymentScreen.jsx';
+import Forgotpasswordscreen from './../screens/auth/Forgotpasswordscreen.jsx';
+import Login from './../screens/auth/Login.jsx';
+import VerifyIdentity from './../screens/auth/VerifyIdentity.jsx';
 import PostDetails from './../screens/home/PostDetails';
 import NotificationScreen from './../screens/notifications/NotificationScreen.jsx';
 import PaymentStatus from './../screens/promote/PaymentStatus.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
 import AppearanceMode from './../theme/AppearanceMode.jsx';
-import IndustryUpdateOne from "../navigation/IndustryUpdateOne"
-import IndustryUpdateTwo from "../navigation/IndustryUpdateTwo"
 const Stack = createNativeStackNavigator();
 
 export default function Appnavigator() {
@@ -227,6 +230,9 @@ export default function Appnavigator() {
       <CallRouter />
       <Stack.Navigator initialRouteName={initialRoute} screenOptions={{ headerShown: false }}>
         <Stack.Screen name="PostDetails" component={PostDetails} />
+        <Stack.Screen name="Login" component={Login} />
+        <Stack.Screen name="Forgotpasswordscreen" component={Forgotpasswordscreen} />
+        <Stack.Screen name="VerifyIdentity" component={VerifyIdentity} />
         <Stack.Screen component={LoadingScreen} name="LoadingScreen" />
         <Stack.Screen name="RetryPaymentScreen" component={RetryPaymentScreen} />
         <Stack.Screen name="HomeRoot" component={HomeRoot} />
@@ -333,7 +339,7 @@ export default function Appnavigator() {
         <Stack.Screen name="CheckOutBuy" component={CheckOutBuy} />
         <Stack.Screen name="CartBuy" component={CartBuy} />
         <Stack.Screen name="ShootingLocation" component={ShootingLocation} />
-          <Stack.Screen name='FavoriteDetails' component={FavoriteDetails} />
+        <Stack.Screen name='FavoriteDetails' component={FavoriteDetails} />
         <Stack.Screen component={UserProfileDetials} name="UserProfileDetials" />
         <Stack.Screen component={ProjectByUser} name="ProjectByuser" />
         <Stack.Screen component={BlockedProfiles} name="BlockedProfiles" />
@@ -398,6 +404,7 @@ export default function Appnavigator() {
         <Stack.Screen name='LocationInfoForm' component={LocationInfoForm} />
         <Stack.Screen name='IndustryUpdateOne' component={IndustryUpdateOne} />
         <Stack.Screen name='IndustryUpdateTwo' component={IndustryUpdateTwo} />
+        <Stack.Screen name='CreatePassword' component={CreatePassword} />
       </Stack.Navigator>
     </NavigationContainer>
   );

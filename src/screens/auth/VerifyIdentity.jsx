@@ -1,12 +1,12 @@
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import React, { useContext, useEffect, useState } from 'react'
-import { FlatList } from 'react-native-gesture-handler'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
-import PublicAPI from '../../api/publicAPI'
-import { useNavigation, useRoute } from '@react-navigation/native'
-import Feather from '@react-native-vector-icons/feather'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import Feather from '@react-native-vector-icons/feather'
+import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { useNavigation, useRoute } from '@react-navigation/native'
+import React, { useContext, useEffect, useState } from 'react'
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native'
+import { FlatList } from 'react-native-gesture-handler'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import PublicAPI from '../../api/publicAPI'
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed'
 import { ThemeContext } from '../../theme/ThemeProvider'
 
@@ -35,7 +35,7 @@ const VerifyIdentity = () => {
                 const response = await PublicAPI.get(`/api/security/myQuestions`, { params: { email } });
 
                 const data = response.data?.data;
-
+                console.log(data, "-------------------")
                 setQuestions(Array.isArray(data) ? data : []);
 
                 const fetchedUserId = data?.[0]?.userId;
@@ -117,7 +117,7 @@ const VerifyIdentity = () => {
                 setFailedQuestions([]);
                 await AsyncStorage.removeItem('securityAttempts');
                 setTimeout(() => {
-                    navigation.navigate('Forgotpasswordscreen');
+                    navigation.navigate('CreatePassword', { userId });
                 }, 800);
             } else {
                 await incrementAttempts();
