@@ -3,13 +3,19 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import UserAvatar from './UserAvatar';
 import UserInfo from './UserInfo';
 
-const UserHeader = ({ item, usertype, onPress, showProfession = true }) => {
+const UserHeader = ({
+  item,
+  usertype,
+  onPress,
+  showProfession = true,
+  showAddress = true,
+  isAddressLoading = false,   // ✅ new prop
+}) => {
   return (
     <View style={styles.container}>
       <TouchableOpacity onPress={onPress}>
         <UserAvatar
           image={item?.userProfilePic}
-
         />
       </TouchableOpacity>
 
@@ -20,7 +26,8 @@ const UserHeader = ({ item, usertype, onPress, showProfession = true }) => {
             ? item?.professionNames
             : item?.userType
         }
-        address={item?.address}
+        address={showAddress ? item?.address : undefined}
+        isAddressLoading={showAddress && isAddressLoading}  // ✅ pass down
         onPress={onPress}
         rating={item?.adminReview}
         showRating={usertype === 'Industry User'}

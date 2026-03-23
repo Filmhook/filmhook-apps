@@ -594,7 +594,6 @@ const BackupEmailScreen = () => {
                       setSelectedMail('primary');                              // reset state
                       AsyncStorage.removeItem(NOTIFICATION_MAIL_KEY);         // ✅ clear persisted value
                     }}
-
                   >
                     <Feather name="edit" size={20} color="#00AEEF" />
                   </TouchableOpacity>

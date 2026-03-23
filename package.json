@@ -71,6 +71,7 @@
     "react-native": "^0.82.1",
     "react-native-agora": "^4.5.3",
     "react-native-calendars": "^1.1313.0",
+    "react-native-compressor": "^1.16.0",
     "react-native-config": "^1.6.1",
     "react-native-country-codes-picker": "^2.3.5",
     "react-native-create-thumbnail": "^2.2.0",

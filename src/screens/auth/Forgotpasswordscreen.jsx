@@ -1,9 +1,13 @@
+import Feather from '@react-native-vector-icons/feather';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useContext, useMemo, useState } from 'react';
 import {
     ActivityIndicator,
     Alert,
     Image,
+    KeyboardAvoidingView,
     Platform,
     SafeAreaView,
     StyleSheet,
@@ -15,11 +19,8 @@ import {
     responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
-import { Images } from '../../constants/assetsImports';
-import FontAwesome from '@react-native-vector-icons/fontawesome';
-import Feather from '@react-native-vector-icons/feather';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 const passwordRules = {
     length: pass => pass.length >= 8 && pass.length <= 15,
@@ -142,11 +143,11 @@ const CredentialsScreen = () => {
             }
 
             setLoadingVerify(true);
-
+            console.log(otp, "____otp____")
             const response = await PublicAPI.post('/user/verifyForgotOtp', {
-                forgotOtp: Number(otp),
+                forgotOtp: otp,
             });
-
+            console.log(response, "+++++++++++++++++++++++++++++++++++++++++++")
             if (response?.data?.status === 1) {
                 setOtpVerified(true);
                 showToast(response?.data?.message);
@@ -200,232 +201,240 @@ const CredentialsScreen = () => {
     };
     return (
         <SafeAreaView style={[styles.container, { backgroundColor }]}>
-            <ScrollView showsVerticalScrollIndicator={false}>
-                {/* Header */}
-                <View style={styles.header}>
-                    <View style={styles.headerImgContainer}>
-                        <Image
-                            style={{
-                                height: responsiveHeight(17),
-                                width: responsiveWidth(87),
-                            }}
-                            source={Images.filmhook}
-                            resizeMode="stretch"
-                        />
-                    </View>
-                    <View style={styles.userTypeContainer}>
-                        <Text style={styles.userTypeText}>Public User</Text>
-                    </View>
-                </View>
-
-                <Text style={styles.heading}>Credentials Details</Text>
-
-
-                {!isBackupMode && (<View style={styles.securityCard}>
-                    <View style={styles.rowTwo}>
-                        <MaterialIcons name='security' color={"#00a2e8"} size={23} />
-                        <Text style={styles.securityPara}>Your answers are case-sensitive and must match</Text>
-                    </View>
-                    <Text style={styles.securityPara}>exactly. You are allowed a maximum of 3 attempts per day. If all 3 attempts fail, you will need to wait 24 hours before trying again.</Text>
-                    <Text style={styles.securityPara}>If this occurs for three consecutive days, your account will be temporarily locked. In such cases, you will be required to contact Help & Support to restore access to your account.</Text>
-                </View>)}
-
-                {/* Email + OTP */}
-                {!isBackupMode && (<View style={styles.row}>
-                    {!isBackupMode ? (
-                        <View style={styles.disabledInputContainer}>
-                            <Text style={styles.disabledText}>
-                                {maskEmail(email)}
-                            </Text>
+            <KeyboardAvoidingView
+                style={{ flex: 1 }}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+            >
+                <ScrollView showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                    contentContainerStyle={{ paddingBottom: 40 }}
+                >
+                    {/* Header */}
+                    <View style={styles.header}>
+                        <View style={styles.headerImgContainer}>
+                            <Image
+                                style={{
+                                    height: responsiveHeight(17),
+                                    width: responsiveWidth(87),
+                                }}
+                                source={Images.filmhook}
+                                resizeMode="stretch"
+                            />
                         </View>
-                    ) : (
-                        <TextInput
-                            placeholder="Enter backup email"
-                            style={[styles.backupInput, { backgroundColor }]}
-                            value={backupEmail}
-                            onChangeText={setBackupEmail}
-                            keyboardType="email-address"
-                        />
-                    )}
-
-                    <TouchableOpacity
-                        style={[
-                            styles.smallButton,
-                            (otpVerified || loadingOtp) && { opacity: 0.6 }
-                        ]}
-                        disabled={otpVerified || loadingOtp}
-                        onPress={handleGetOtp}
-                    >
-                        {loadingOtp ? (
-                            <ActivityIndicator size="small" color="#fff" />
-                        ) : (
-                            <Text style={styles.smallButtonText}>
-                                {otpSent ? 'Resend' : 'Get OTP'}
-                            </Text>
-                        )}
-                    </TouchableOpacity>
-                </View>)}
-
-                {/* OTP */}
-                {!isBackupMode && (<View style={styles.row}>
-
-                    <TextInput
-                        placeholder="Enter OTP"
-                        style={[styles.backupInput, { backgroundColor }]}
-                        value={otp}
-                        onChangeText={setOtp}
-                        keyboardType="numeric"
-                    />
-
-                    <TouchableOpacity
-                        style={[
-                            styles.smallButton,
-                            otpVerified && { backgroundColor: '#00A651' },
-                            loadingVerify && { opacity: 0.6 }
-                        ]}
-                        onPress={handleVerifyOtp}
-                        disabled={otpVerified || loadingVerify}
-                    >
-                        {loadingVerify ? (
-                            <ActivityIndicator size="small" color="#fff" />
-                        ) : (
-                            <Text style={styles.smallButtonText}>
-                                {otpVerified ? 'Verified' : 'Verify'}
-                            </Text>
-                        )}
-                    </TouchableOpacity>
-                </View>)}
-
-                {otpSent && !otpVerified && !loadingOtp && (
-                    <TouchableOpacity onPress={handleGetOtp}>
-                        <Text style={styles.resendText}>Resend OTP</Text>
-                    </TouchableOpacity>
-                )}
-                {/* 🔐 Create Password */}
-                <View style={styles.inputContainer}>
-                    <TextInput
-                        placeholder="Create Password"
-                        style={styles.inputField}
-                        secureTextEntry={!showPassword}
-                        value={password}
-                        onChangeText={setPassword}
-                    />
-                    <TouchableOpacity
-                        onPress={() => setShowPassword(!showPassword)}
-                        style={styles.eyeContainer}
-                    >
-                        <Image
-                            source={
-                                showPassword ? Images.password_eye : Images.eye
-                            }
-                            style={styles.eyeIcon}
-                        />
-                    </TouchableOpacity>
-                </View>
-
-                {/* Password Rules */}
-                {password.length > 0 && (
-                    <View style={styles.passwordContainer}>
-                        <Text style={styles.passwordText}>
-                            Your password must include:
-                        </Text>
-
-                        {[
-                            { key: 'length', label: '8–15 Characters' },
-                            { key: 'lower', label: 'At least one lowercase (a–z)' },
-                            { key: 'upper', label: 'At least one uppercase (A–Z)' },
-                            { key: 'number', label: 'At least one number (0–9)' },
-                            { key: 'special', label: 'At least one special (@#$!%)' },
-                        ].map(item => {
-                            const valid = passwordRules[item.key](password);
-
-                            return (
-                                <View key={item.key} style={styles.ruleRow}>
-                                    <Text
-                                        style={[
-                                            styles.ruleIcon,
-                                            {
-                                                color: valid ? '#00A651' : '#D32F2F',
-                                            },
-                                        ]}
-                                    >
-                                        {valid ? '✓' : '✗'}
-                                    </Text>
-
-                                    <Text
-                                        style={[
-                                            styles.ruleText,
-                                            {
-                                                color: valid ? '#00A651' : '#D32F2F',
-                                            },
-                                        ]}
-                                    >
-                                        {item.label}
-                                    </Text>
-                                </View>
-                            );
-                        })}
+                        <View style={styles.userTypeContainer}>
+                            <Text style={styles.userTypeText}>Public User</Text>
+                        </View>
                     </View>
-                )}
 
-                {/* Confirm Password */}
-                <View
-                    style={[
-                        styles.inputContainer,
-                        errors.confirmPassword && styles.errorBorder,
-                    ]}
-                >
-                    <TextInput
-                        placeholder="Confirm Password"
-                        style={styles.inputField}
-                        secureTextEntry={!showConfirmPassword}
-                        value={confirmPassword}
-                        onChangeText={validateConfirmPassword}
-                    />
-                    <TouchableOpacity
-                        onPress={() =>
-                            setShowConfirmPassword(!showConfirmPassword)
-                        }
-                        style={styles.eyeContainer}
-                    >
-                        <Image
-                            source={
-                                showConfirmPassword
-                                    ? Images.password_eye
-                                    : Images.eye
-                            }
-                            style={styles.eyeIcon}
+                    <Text style={styles.heading}>Credentials Details</Text>
+
+
+                    {!isBackupMode && (<View style={styles.securityCard}>
+                        <View style={styles.rowTwo}>
+                            <MaterialIcons name='security' color={"#00a2e8"} size={23} />
+                            <Text style={styles.securityPara}>Your answers are case-sensitive and must match</Text>
+                        </View>
+                        <Text style={styles.securityPara}>exactly. You are allowed a maximum of 3 attempts per day. If all 3 attempts fail, you will need to wait 24 hours before trying again.</Text>
+                        <Text style={styles.securityPara}>If this occurs for three consecutive days, your account will be temporarily locked. In such cases, you will be required to contact Help & Support to restore access to your account.</Text>
+                    </View>)}
+
+                    {/* Email + OTP */}
+                    <View style={styles.row}>
+                        {!isBackupMode ? (
+                            <View style={styles.disabledInputContainer}>
+                                <Text style={styles.disabledText}>
+                                    {maskEmail(email)}
+                                </Text>
+                            </View>
+                        ) : (
+                            <TextInput
+                                placeholder="Enter backup email"
+                                style={[styles.backupInput, { backgroundColor }]}
+                                value={backupEmail}
+                                onChangeText={setBackupEmail}
+                                keyboardType="email-address"
+                            />
+                        )}
+
+                        <TouchableOpacity
+                            style={[
+                                styles.smallButton,
+                                (otpVerified || loadingOtp) && { opacity: 0.6 }
+                            ]}
+                            disabled={otpVerified || loadingOtp}
+                            onPress={handleGetOtp}
+                        >
+                            {loadingOtp ? (
+                                <ActivityIndicator size="small" color="#fff" />
+                            ) : (
+                                <Text style={styles.smallButtonText}>
+                                    {otpSent ? 'Resend' : 'Get OTP'}
+                                </Text>
+                            )}
+                        </TouchableOpacity>
+                    </View>
+
+                    {/* OTP */}
+                    <View style={styles.row}>
+
+                        <TextInput
+                            placeholder="Enter OTP"
+                            style={[styles.backupInput, { backgroundColor }]}
+                            value={otp}
+                            onChangeText={setOtp}
+                            keyboardType="numeric"
                         />
-                    </TouchableOpacity>
-                </View>
 
-                {errors.confirmPassword ? (
-                    <Text style={styles.errorMessage}>
-                        {errors.confirmPassword}
-                    </Text>
-                ) : null}
+                        <TouchableOpacity
+                            style={[
+                                styles.smallButton,
+                                otpVerified && { backgroundColor: '#00A651' },
+                                loadingVerify && { opacity: 0.6 }
+                            ]}
+                            onPress={handleVerifyOtp}
+                            disabled={otpVerified || loadingVerify}
+                        >
+                            {loadingVerify ? (
+                                <ActivityIndicator size="small" color="#fff" />
+                            ) : (
+                                <Text style={styles.smallButtonText}>
+                                    {otpVerified ? 'Verified' : 'Verify'}
+                                </Text>
+                            )}
+                        </TouchableOpacity>
+                    </View>
 
-                {/* Submit */}
-                <TouchableOpacity
-                    style={[
-                        styles.submitButton,
-                        (isSubmitDisabled || loadingSubmit) && { opacity: 0.6 },
-                    ]}
-                    disabled={isSubmitDisabled || loadingSubmit}
-                    onPress={handleChangePassword}
-                >
-                    {loadingSubmit ? (
-                        <ActivityIndicator size="small" color="#fff" />
-                    ) : (
-                        <Text style={styles.submitText}>Submit</Text>
+                    {otpSent && !otpVerified && !loadingOtp && (
+                        <TouchableOpacity onPress={handleGetOtp}>
+                            <Text style={styles.resendText}>Resend OTP</Text>
+                        </TouchableOpacity>
                     )}
-                </TouchableOpacity>
+                    {/* 🔐 Create Password */}
+                    <View style={styles.inputContainer}>
+                        <TextInput
+                            placeholder="Create Password"
+                            style={styles.inputField}
+                            secureTextEntry={!showPassword}
+                            value={password}
+                            onChangeText={setPassword}
+                        />
+                        <TouchableOpacity
+                            onPress={() => setShowPassword(!showPassword)}
+                            style={styles.eyeContainer}
+                        >
+                            <Image
+                                source={
+                                    showPassword ? Images.password_eye : Images.eye
+                                }
+                                style={styles.eyeIcon}
+                            />
+                        </TouchableOpacity>
+                    </View>
 
-                <TouchableOpacity onPress={() => setIsBackupMode(false)} style={styles.backButton}>
-                    <Text style={styles.link}>← Back</Text>
-                </TouchableOpacity>
+                    {/* Password Rules */}
+                    {password.length > 0 && (
+                        <View style={styles.passwordContainer}>
+                            <Text style={styles.passwordText}>
+                                Your password must include:
+                            </Text>
 
-                {/* <View style={styles.footerRow}>
+                            {[
+                                { key: 'length', label: '8–15 Characters' },
+                                { key: 'lower', label: 'At least one lowercase (a–z)' },
+                                { key: 'upper', label: 'At least one uppercase (A–Z)' },
+                                { key: 'number', label: 'At least one number (0–9)' },
+                                { key: 'special', label: 'At least one special (@#$!%)' },
+                            ].map(item => {
+                                const valid = passwordRules[item.key](password);
+
+                                return (
+                                    <View key={item.key} style={styles.ruleRow}>
+                                        <Text
+                                            style={[
+                                                styles.ruleIcon,
+                                                {
+                                                    color: valid ? '#00A651' : '#D32F2F',
+                                                },
+                                            ]}
+                                        >
+                                            {valid ? '✓' : '✗'}
+                                        </Text>
+
+                                        <Text
+                                            style={[
+                                                styles.ruleText,
+                                                {
+                                                    color: valid ? '#00A651' : '#D32F2F',
+                                                },
+                                            ]}
+                                        >
+                                            {item.label}
+                                        </Text>
+                                    </View>
+                                );
+                            })}
+                        </View>
+                    )}
+
+                    {/* Confirm Password */}
+                    <View
+                        style={[
+                            styles.inputContainer,
+                            errors.confirmPassword && styles.errorBorder,
+                        ]}
+                    >
+                        <TextInput
+                            placeholder="Confirm Password"
+                            style={styles.inputField}
+                            secureTextEntry={!showConfirmPassword}
+                            value={confirmPassword}
+                            onChangeText={validateConfirmPassword}
+                        />
+                        <TouchableOpacity
+                            onPress={() =>
+                                setShowConfirmPassword(!showConfirmPassword)
+                            }
+                            style={styles.eyeContainer}
+                        >
+                            <Image
+                                source={
+                                    showConfirmPassword
+                                        ? Images.password_eye
+                                        : Images.eye
+                                }
+                                style={styles.eyeIcon}
+                            />
+                        </TouchableOpacity>
+                    </View>
+
+                    {errors.confirmPassword ? (
+                        <Text style={styles.errorMessage}>
+                            {errors.confirmPassword}
+                        </Text>
+                    ) : null}
+
+                    {/* Submit */}
+                    <TouchableOpacity
+                        style={[
+                            styles.submitButton,
+                            (isSubmitDisabled || loadingSubmit) && { opacity: 0.6 },
+                        ]}
+                        disabled={isSubmitDisabled || loadingSubmit}
+                        onPress={handleChangePassword}
+                    >
+                        {loadingSubmit ? (
+                            <ActivityIndicator size="small" color="#fff" />
+                        ) : (
+                            <Text style={styles.submitText}>Submit</Text>
+                        )}
+                    </TouchableOpacity>
+
+                    <TouchableOpacity onPress={() => setIsBackupMode(false)} style={styles.backButton}>
+                        <Text style={styles.link}>← Back</Text>
+                    </TouchableOpacity>
+
+                    {/* <View style={styles.footerRow}>
                     {isBackupMode ? (
                         <>
 
@@ -443,41 +452,42 @@ const CredentialsScreen = () => {
                     )}
                 </View> */}
 
-                {!isBackupMode && <TouchableOpacity style={styles.needHelp}>
-                    <Text style={styles.needHelpText}>Need help?</Text>
-                </TouchableOpacity>}
+                    {!isBackupMode && <TouchableOpacity style={styles.needHelp}>
+                        <Text style={styles.needHelpText}>Need help?</Text>
+                    </TouchableOpacity>}
 
-                {!isBackupMode && <View style={styles.footer}>
+                    {!isBackupMode && <View style={styles.footer}>
 
-                    <TouchableOpacity style={styles.inputContainer1} onPress={() => setIsBackupMode(true)}>
-                        <View style={styles.inputField1}>
-                            <Feather name='mail' color={'#00a2e8'} size={20} />
-                            <Text>Backup mail Support</Text>
-                            <FontAwesome name='angle-right' size={20} color={color} />
-                        </View>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.inputContainer1} onPress={() => navigation.navigate('VerifyIdentity', { email: email })}>
-                        <View style={styles.inputField1}>
-                            <MaterialIcons name='security' color={'#00a2e8'} size={20} />
-                            <Text>Security Questions Support</Text>
-                            <FontAwesome name='angle-right' size={20} color={color} />
-                        </View>
-                    </TouchableOpacity>
+                        <TouchableOpacity style={styles.inputContainer1} onPress={() => setIsBackupMode(true)}>
+                            <View style={styles.inputField1}>
+                                <Feather name='mail' color={'#00a2e8'} size={20} />
+                                <Text>Backup mail Support</Text>
+                                <FontAwesome name='angle-right' size={20} color={color} />
+                            </View>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.inputContainer1} onPress={() => navigation.navigate('VerifyIdentity', { email: email })}>
+                            <View style={styles.inputField1}>
+                                <MaterialIcons name='security' color={'#00a2e8'} size={20} />
+                                <Text>Security Questions Support</Text>
+                                <FontAwesome name='angle-right' size={20} color={color} />
+                            </View>
+                        </TouchableOpacity>
 
-                    <TouchableOpacity style={styles.inputContainer1} onPress={getHelpReport}>
-                        <View style={styles.inputField1}>
-                            <MaterialIcons name='support-agent' color={'#00a2e8'} size={20} />
-                            <Text>Help & Support</Text>
-                            <FontAwesome name='angle-right' size={20} color={color} />
-                        </View>
-                    </TouchableOpacity>
-                </View>}
+                        <TouchableOpacity style={styles.inputContainer1} onPress={getHelpReport}>
+                            <View style={styles.inputField1}>
+                                <MaterialIcons name='support-agent' color={'#00a2e8'} size={20} />
+                                <Text>Help & Support</Text>
+                                <FontAwesome name='angle-right' size={20} color={color} />
+                            </View>
+                        </TouchableOpacity>
+                    </View>}
 
-            </ScrollView>
-            <Text style={styles.copyright}>
-                Copyright © 2024 Film-Hook Media Apps. All Rights Reserved
-            </Text>
-        </SafeAreaView>
+                </ScrollView>
+                <Text style={styles.copyright}>
+                    Copyright © 2024 Film-Hook Media Apps. All Rights Reserved
+                </Text>
+            </KeyboardAvoidingView>
+        </SafeAreaView >
     );
 };
 
@@ -639,7 +649,8 @@ const styles = StyleSheet.create({
     },
 
     needHelp: {
-        marginBottom: 10
+        marginBottom: 10,
+        marginTop: 40
     },
 
     needHelpText: {

@@ -6,7 +6,7 @@ import FontAwesome from '@react-native-vector-icons/fontawesome';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { getVideoMetaData } from 'expo-video-metadata';
+import axios from 'axios';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -24,6 +24,7 @@ import {
   StyleSheet,
   ToastAndroid
 } from 'react-native';
+import { Video as VideoCompressor, getVideoMetaData } from 'react-native-compressor'; //import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import RNFS from 'react-native-fs';
 import Video from 'react-native-video';
 import Seperator from '../../../src/components/Seperator.jsx';
@@ -44,6 +45,7 @@ const { width, height } = Dimensions.get('window');
 const SEEN_STORIES_KEY = '@seen_stories';
 const app = getApp();
 const messagingInstance = getMessaging(app);
+const SPLIT_DURATION = 10; // seconds
 
 const getSeenStories = async () => {
   try {
@@ -1285,31 +1287,10 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
       });
     });
   };
-  const validateVideoDuration = async (videoUri) => {
-    try {
-      const metadata = await getVideoMetaData(videoUri);
-      const durationInSeconds = metadata.duration;
-
-      if (durationInSeconds > MAX_VIDEO_DURATION) {
-        Alert.alert(
-          'Video Too Long',
-          `This video is ${Math.round(durationInSeconds)} seconds long. Stories must be ${MAX_VIDEO_DURATION} seconds or less.`,
-          [{ text: 'OK' }]
-        );
-        return false;
-      }
-
-      return true;
-    } catch (error) {
-      console.error('❌ Error validating video duration:', error);
-      ToastAndroid.show('Error processing video', ToastAndroid.SHORT);
-      return false;
-    }
-  };
 
   const handleVideoValidation = (data) => {
     if (data.duration) {
-      if (data.duration > MAX_VIDEO_DURATION) {
+      if (data.duration > 500) {
         setModalVisible(false);
         setSelectedMedia([]);
         setIsValidatingVideo(false);
@@ -1352,6 +1333,36 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
     setRefreshKey(prev => prev + 1);
   };
 
+  const splitAndCompressVideo = async (videoUri, totalDuration, onPartProgress) => {
+    const parts = Math.ceil(totalDuration / SPLIT_DURATION);
+    const compressedParts = [];
+
+    for (let i = 0; i < parts; i++) {
+      const startTime = i * SPLIT_DURATION;
+      const endTime = Math.min(startTime + SPLIT_DURATION, totalDuration);
+
+      const outputUri = await VideoCompressor.compress(
+        videoUri,
+        {
+          compressionMethod: 'auto',
+          startTime,   // in seconds
+          endTime,     // in seconds
+        },
+        (progress) => {
+          // Progress for the current part (0 to 1)
+          onPartProgress?.(i, parts, progress);
+        }
+      );
+
+      compressedParts.push({
+        uri: outputUri,
+        type: 'video/mp4',
+        name: `story_part_${i}_${Date.now()}.mp4`,
+      });
+    }
+
+    return compressedParts;
+  };
 
   const uploadStory = async (media, description) => {
     if (!media || media.length === 0) {
@@ -1359,101 +1370,126 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
       return;
     }
 
-    // Close the preview modal FIRST
     setModalVisible(false);
-
-    // Now start uploading
     setIsUploading(true);
     setUploadProgress(0);
 
     try {
       const id = await getUserId();
       const jwt = await AsyncStorage.getItem('jwt');
-
-      if (!jwt) {
-        throw new Error('Authentication required');
-      }
+      if (!jwt) throw new Error('Authentication required');
 
       const mediaType = media[0]?.type.startsWith('image') ? 'image' : 'video';
-      const formData = new FormData();
+      let filesToUpload = [...media];
 
-      formData.append('userId', id);
-      formData.append('type', mediaType);
-      formData.append('fileInputWebModel.description', description);
+      // ─── Split + compress if video > 30s ────────────────────────────────────
+      if (mediaType === 'video') {
+        const metadata = await getVideoMetaData(media[0].uri);
+        const durationInSeconds = metadata.duration;
 
-      media.forEach((file, index) => {
-        formData.append(`fileInputWebModel.files[${index}]`, {
+        if (durationInSeconds > SPLIT_DURATION) {
+          ToastAndroid.show(
+            `Video is ${Math.round(durationInSeconds)}s — splitting into ${Math.ceil(durationInSeconds / SPLIT_DURATION)} parts...`,
+            ToastAndroid.LONG
+          );
+
+          filesToUpload = await splitAndCompressVideo(
+            media[0].uri,
+            durationInSeconds,
+            (partIndex, totalParts, partProgress) => {
+              // Show compression progress per part
+              const overall = Math.round(
+                ((partIndex / totalParts) * 100) + ((partProgress / totalParts) * 100)
+              );
+              setUploadProgress(Math.min(overall, 99)); // reserve 100% for final done
+            }
+          );
+        }
+      }
+      // ─────────────────────────────────────────────────────────────────────────
+
+      const totalParts = filesToUpload.length;
+
+      for (let i = 0; i < totalParts; i++) {
+        const file = filesToUpload[i];
+
+        const formData = new FormData();
+        formData.append('userId', id);
+        formData.append('type', mediaType);
+        formData.append('fileInputWebModel.description', description);
+        formData.append('fileInputWebModel.files[0]', {
           uri: file.uri,
           type: file.type,
-          name: file.name || `story_${Date.now()}.${mediaType === 'image' ? 'jpg' : 'mp4'}`,
+          name: file.name,
         });
-      });
 
-      const xhr = new XMLHttpRequest();
-
-      return new Promise((resolve, reject) => {
-        xhr.upload.onprogress = (event) => {
-          if (event.lengthComputable && event.total > 0) {
-            const percentComplete = Math.min(
-              Math.round((event.loaded / event.total) * 100),
-              100
-            );
-            setUploadProgress(percentComplete);
+        const response = await axios.post(
+          'http://192.168.0.21:8080/user/stories/uploadStory',
+          formData,
+          {
+            headers: {
+              Authorization: `Bearer ${jwt}`,
+              'Content-Type': 'multipart/form-data',
+            },
+            timeout: 60000,
+            onUploadProgress: (event) => {
+              if (event.lengthComputable && event.total > 0) {
+                const partProgress = event.loaded / event.total;
+                const overall = Math.round(
+                  ((i / totalParts) + (partProgress / totalParts)) * 100
+                );
+                setUploadProgress(Math.min(overall, 100));
+              }
+            },
           }
-        };
+        );
 
-        xhr.onload = async () => {
-          setIsUploading(false);
-          setUploadProgress(0);
-          setSelectedMedia([]);
-          setDescription('');
+        const data = response.data;
 
-          try {
-            const response = JSON.parse(xhr.response);
+        if (data.status !== 1) {
+          const errorMessage = data.message || 'Something went wrong. Please try again.';
+          Alert.alert(`Upload Failed (Part ${i + 1})`, errorMessage);
+          throw new Error(errorMessage);
+        }
 
-            if (response.status === 1) {
-              ToastAndroid.show('Story uploaded successfully!', ToastAndroid.LONG);
-              await onStoriesRefresh();
-              resolve(response);
-            } else {
-              const errorMessage = response.message || 'Something went wrong. Please try again.';
-              Alert.alert('Upload Failed', errorMessage);
-              reject(new Error(errorMessage));
-            }
-          } catch (err) {
-            console.error('Failed to parse story upload response:', err);
-            Alert.alert('Error', 'Failed to process server response');
-            reject(err);
-          }
-        };
+        if (totalParts > 1) {
+          ToastAndroid.show(`Part ${i + 1}/${totalParts} uploaded ✓`, ToastAndroid.SHORT);
+        }
+      }
 
-        xhr.onerror = (error) => {
-          setIsUploading(false);
-          setUploadProgress(0);
-          console.error('Upload error:', error);
-          Alert.alert('Upload failed', 'Network error. Please check your connection and try again.');
-          reject(error);
-        };
+      setIsUploading(false);
+      setUploadProgress(0);
+      setSelectedMedia([]);
+      setDescription('');
 
-        xhr.ontimeout = () => {
-          setIsUploading(false);
-          setUploadProgress(0);
-          Alert.alert('Upload failed', 'Request timed out. Please try again.');
-          reject(new Error('Timeout'));
-        };
+      ToastAndroid.show(
+        totalParts > 1
+          ? `Story uploaded in ${totalParts} parts successfully!`
+          : 'Story uploaded successfully!',
+        ToastAndroid.LONG
+      );
 
-        xhr.open('POST', 'https://filmhookapps.com/user/stories/uploadStory');
-        xhr.setRequestHeader('Authorization', `Bearer ${jwt}`);
-        xhr.timeout = 60000;
-        xhr.send(formData);
-      });
+      await onStoriesRefresh();
+
     } catch (error) {
       setIsUploading(false);
       setUploadProgress(0);
-      console.error('Upload story error:', error);
-      Alert.alert('Error', error.message || 'Failed to upload story');
+
+      if (axios.isAxiosError(error)) {
+        if (error.code === 'ECONNABORTED') {
+          Alert.alert('Upload failed', 'Request timed out. Please try again.');
+        } else if (!error.response) {
+          Alert.alert('Upload failed', 'Network error. Please check your connection and try again.');
+        } else {
+          Alert.alert('Upload Failed', error.response?.data?.message || 'Something went wrong.');
+        }
+      } else {
+        console.error('Upload story error:', error);
+        Alert.alert('Error', error.message || 'Failed to upload story');
+      }
     }
   };
+
   const handleStoryPress = async (index) => {
     const selectedStory = allStories[index];
 

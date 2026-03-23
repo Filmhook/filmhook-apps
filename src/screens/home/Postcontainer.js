@@ -14,6 +14,7 @@ import {
   PermissionsAndroid,
   Platform,
   StyleSheet,
+  Switch,
   ToastAndroid
 } from 'react-native';
 import { createThumbnail } from 'react-native-create-thumbnail';
@@ -69,6 +70,7 @@ const Postcontainer = ({ route }) => {
   const [review, setReview] = useState(null);
   const [userType, setUserType] = useState('')
   const [playingVideoIndex, setPlayingVideoIndex] = useState(null);
+  const [includeLocation, setIncludeLocation] = useState(false);
 
 
   const filePath = '';
@@ -288,11 +290,6 @@ const Postcontainer = ({ route }) => {
   };
 
   useEffect(() => {
-    requestLocationPermission();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
     console.log(route.params, "---Route params---")
     if (route.params?.selectedMedia) {
       setSelectedMedia(route.params.selectedMedia);
@@ -323,6 +320,32 @@ const Postcontainer = ({ route }) => {
       }
     } catch (err) {
       console.log('Error requesting location permission', err);
+    }
+  };
+
+  const handleLocationToggle = async (value) => {
+    if (value) {
+      try {
+        let permission;
+        if (Platform.OS === 'ios') {
+          permission = PERMISSIONS.IOS.LOCATION_WHEN_IN_USE;
+        } else {
+          permission = PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+        }
+        const result = await request(permission);
+        if (result === 'granted') {
+          setIncludeLocation(true);
+          getLocation();
+        } else {
+          Alert.alert('Permission Denied', 'Location permission is required to tag your location.');
+        }
+      } catch (err) {
+        console.log('Error requesting location permission', err);
+      }
+    } else {
+      setIncludeLocation(false);
+      setLocation(null);
+      setAddress(null);
     }
   };
 
@@ -415,9 +438,8 @@ const Postcontainer = ({ route }) => {
     }
 
     formData.append('postLinkUrl', link.trim());
-    formData.append('address', address || '');
-
-    if (location) {
+    formData.append('address', includeLocation ? (address || '') : '');
+    if (includeLocation && location) {
       formData.append('latitude', location.latitude);
       formData.append('longitude', location.longitude);
     }
@@ -708,12 +730,24 @@ const Postcontainer = ({ route }) => {
   return (
     <ScrollView style={[globals.flex_1, { padding: 12 }]}>
       <View style={styles.containerMain}>
-        <UserHeader
-          item={normalizedData}
-          usertype={normalizedData?.userType}
-          showProfession={true}
-        />
-
+        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+          <UserHeader
+            item={normalizedData}
+            usertype={normalizedData?.userType}
+            showProfession={true}
+            showAddress={includeLocation}
+            isAddressLoading={includeLocation && !address}
+          />
+          {/* Location Toggle Row */}
+          <View style={styles.locationToggleRow}>
+            <Switch
+              value={includeLocation}
+              onValueChange={handleLocationToggle}
+              trackColor={{ false: '#ccc', true: '#b3e5fc' }}
+              thumbColor={includeLocation ? '#00A2E8' : '#f4f3f4'}
+            />
+          </View>
+        </View>
         <View style={styles.taggedUserNamesContainerMain}>
           {taggedUserNames.map((name, index) => (
             <View
@@ -762,6 +796,7 @@ const Postcontainer = ({ route }) => {
             showsHorizontalScrollIndicator={false}
           />
         </View>
+
 
         <View style={styles.iconRow}>
           <TouchableOpacity
@@ -877,6 +912,7 @@ const Postcontainer = ({ route }) => {
             )}
           </View>
         </View>
+
 
         <TouchableOpacity style={styles.postButton} onPress={handlePost}>
           {isLoading ? (
@@ -1103,6 +1139,36 @@ const styles = StyleSheet.create({
     color: 'blue',
     fontSize: responsiveHeight(2),
     fontWeight: '500',
+  },
+  locationToggle: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#00A2E8',
+    borderRadius: 8,
+    backgroundColor: 'transparent',
+  },
+  locationToggleActive: {
+    backgroundColor: '#00A2E8',
+    borderColor: '#00A2E8',
+  },
+  locationPreview: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 6,
+    marginHorizontal: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    backgroundColor: '#E8F7FF',
+    borderRadius: 8,
+    alignSelf: 'flex-start',
+    maxWidth: '90%',
+  },
+  locationText: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#00A2E8',
+    flexShrink: 1,
   },
 
 });
