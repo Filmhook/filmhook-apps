@@ -145,10 +145,10 @@ const styles = StyleSheet.create({
     // backgroundColor: '#fff',
 
     shadowColor: '#d1cfcf',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 4,
+    // shadowOffset: { width: 0, height: 2 },
+    // shadowOpacity: 0.15,
+    // shadowRadius: 4,
+    // elevation: 4,
   },
 });
 

@@ -9,6 +9,7 @@ import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-nat
 import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
+import AuthHeader from './AuthHeader';
 
 const Signup_Credentials = ({ navigation }) => {
     const route = useRoute();
@@ -67,7 +68,6 @@ const Signup_Credentials = ({ navigation }) => {
                 navigation.goBack();
                 return true;
             };
-
             const subscription = BackHandler.addEventListener(
                 'hardwareBackPress',
                 onBackPress
@@ -345,14 +345,11 @@ const Signup_Credentials = ({ navigation }) => {
             >
                 <View style={styles.container}>
                     <View style={styles.formContainer}>
-                        <View style={styles.header}>
-                            <View style={styles.headerImgContainer}>
-                                <Image style={{ height: responsiveHeight(17), width: responsiveWidth(87) }} source={Images.loginfilmhook} resizeMode="stretch" />
-                            </View>
-                            <View style={styles.userTypeContainer}>
-                                <Text style={styles.userTypeText}>Public User</Text>
-                            </View>
-                        </View>
+                            <AuthHeader
+                              showTitle={false}  
+                                subtitle="Public User"
+                                image={Images.loginfilmhook}
+                            />
                         <View style={styles.credentialContainer}>
                             <Text style={styles.detailsText}>Credentials Details</Text>
 
@@ -412,8 +409,6 @@ const Signup_Credentials = ({ navigation }) => {
                                         style={styles.input}
                                     />
                                 </View>
-
-
                                 <TouchableOpacity
                                     style={[
                                         styles.otpButton,
@@ -551,8 +546,6 @@ const Signup_Credentials = ({ navigation }) => {
                             )}
 
                             {errors.confirmPassword ? <Text style={styles.errorMessage}>{errors.confirmPassword}</Text> : null}
-
-
                             <View style={styles.countryContainer}>
                                 <TouchableOpacity
                                     onPress={() => setShow(true)}
@@ -659,7 +652,6 @@ const Signup_Credentials = ({ navigation }) => {
                             </View>
 
                             <View style={styles.backBtnContainer}>
-                                {/* Back Button */}
                                 <TouchableOpacity
                                     onPress={() => navigation.navigate('SignUpOne')}
                                     activeOpacity={0.7}
@@ -671,7 +663,6 @@ const Signup_Credentials = ({ navigation }) => {
                                     </Text>
                                 </TouchableOpacity>
 
-                                {/* Verify Button (Right Side) */}
                                 <TouchableOpacity
                                     onPress={handlePressVerifyIndustry}
                                     disabled={industryLoading}
@@ -703,9 +694,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         width: '100%',
         height: '100%',
-    },
-    header: {
-        marginTop: 15,
     },
     passwordText2: {
         color: 'red',
@@ -744,25 +732,6 @@ const styles = StyleSheet.create({
         width: '100%',
         height: '100%',
         tintColor: '#00a2e8'
-    },
-    headerImgContainer: {
-        height: responsiveHeight(7.5),
-        width: responsiveWidth(85),
-        marginBottom: responsiveHeight(5),
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    userTypeContainer: {
-        position: 'absolute',
-        top: '70%',
-        width: '83%',
-        justifyContent: 'flex-end',
-        alignItems: 'flex-end',
-    },
-    userTypeText: {
-        fontSize: responsiveFontSize(1.8),
-        fontWeight: '600',
-        color: '#00a2e8',
     },
     credentialContainer: {
         justifyContent: 'center',
@@ -826,9 +795,9 @@ const styles = StyleSheet.create({
     },
     otpButton: {
         marginLeft: 8,
-        paddingHorizontal: 20,
+        paddingHorizontal: 10,
         height: 38,
-        width: 90,
+        minWidth: 70,
         borderRadius: 6,
         backgroundColor: '#00a2e8',
         justifyContent: 'center',
@@ -851,21 +820,14 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
+        width: '100%',
         paddingHorizontal: 16,
-        marginTop: 10
     },
     input: {
+        width: '100%',
         height: responsiveHeight(4.1),
-        borderColor: 'none',
-        width: 250,
         fontSize: responsiveFontSize(1.7),
-        fontWeight: '500',
-        fontFamily: 'Quicksand-Medium',
-        color: 'red',
         paddingHorizontal: 12,
-        borderRadius: 20,
-        justifyContent: 'center',
-        outlineStyle: { borderRadius: 8 },
     },
     input1: {
         height: responsiveHeight(4.5),
@@ -926,9 +888,10 @@ const styles = StyleSheet.create({
     },
     countryContainer: {
         flexDirection: 'row',
-        justifyContent: 'center',
         alignItems: 'center',
-        marginTop: 10
+        justifyContent: 'center',
+        width: '92%',
+        marginTop: 10,
     },
     flag: {
         fontSize: responsiveFontSize(2.3),
@@ -961,26 +924,30 @@ const styles = StyleSheet.create({
         borderRadius: 3,
     },
     boxContent: {
+        flex: 1,
+        maxWidth: 250,
         marginVertical: 7,
-        width: 250,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.15,
-        shadowRadius: 4,
-        elevation: 4,
         borderRadius: 10,
         alignItems: 'center',
-    },
-    boxContent1: {
-        marginVertical: 7,
-        width: 345,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.15,
         shadowRadius: 4,
         elevation: 4,
+    },
+    boxContent1: {
+        width: '100%',
+        maxWidth: 345,
+        alignSelf: 'center',
+        marginVertical: 7,
         borderRadius: 10,
-        alignItems: 'center'
+        alignItems: 'center',
+
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.15,
+        shadowRadius: 4,
+        elevation: 4,
     },
     nextButton: {
         backgroundColor: '#00a2e8',

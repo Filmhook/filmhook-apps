@@ -32,10 +32,8 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 const CreateLinkPost = ({ route }) => {
   const { selectedUsers = [], selectedUserNames = [] } = route.params || {};
   const [link, setLink] = useState('');
-  console.log("link=====", link)
   const [videoId, setVideoId] = useState(null);
   const [data, setData] = useState('');
-  console.log("data=====", data)
   const navigation = useNavigation();
   const [selectedVisibility, setSelectedVisibility] = useState('public');
   const [isLoading, setIsLoading] = useState(false);
