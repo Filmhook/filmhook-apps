@@ -1,6 +1,6 @@
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { useState } from 'react';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, BackHandler, StyleSheet } from 'react-native';
 import { AuditionServices } from '../../../src/hooks/services';
 import { Pressable, Text, View } from '../../components/themed';
 
@@ -9,6 +9,31 @@ export default function ConfirmationScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { id, verificationStatus, userId, isOwner } = route.params;
+
+
+  // ✅ Intercept Android hardware back button
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        navigation.navigate('MyCompanies');
+        return true; // prevents default back behavior
+      };
+
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [navigation])
+  );
+
+  // ✅ Intercept gesture swipe-back / header back arrow
+  useFocusEffect(
+    useCallback(() => {
+      const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+        e.preventDefault(); // block the default pop
+        navigation.navigate('MyCompanies');
+      });
+      return unsubscribe;
+    }, [navigation])
+  );
 
   const handleStatusChange = async () => {
     try {

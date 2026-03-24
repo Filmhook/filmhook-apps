@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
     fullNameContainer: {
         width: '90%',
         paddingHorizontal: 10,
-        marginBottom:10
+        marginBottom: 10
     },
     fullName: {
         fontSize: 14,
@@ -543,14 +543,16 @@ const styles = StyleSheet.create({
 
     backdrop: {
         flex: 1,
-        justifyContent: 'center',
+        justifyContent: 'flex-end',
         alignItems: 'center',
+        backgroundColor: 'rgba(0,0,0,0.3)'
     },
 
     modalBox: {
-        width: '80%',
+        width: '100%',
         borderRadius: 8,
         paddingVertical: 16,
+        
     },
 
     modalTitle: {
@@ -570,7 +572,7 @@ const styles = StyleSheet.create({
     },
 
     countryModalBox: {
-        width: '85%',
+        width: '100%',
         maxHeight: '70%',
         borderRadius: 12,
         padding: 16,

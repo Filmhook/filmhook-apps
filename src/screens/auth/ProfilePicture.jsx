@@ -4,17 +4,17 @@ import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import React, { useContext, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Image,
-  StyleSheet,
+    ActivityIndicator,
+    Alert,
+    FlatList,
+    Image,
+    StyleSheet,
 } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+    responsiveFontSize,
+    responsiveHeight,
+    responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
@@ -101,7 +101,7 @@ export default function ProfilePicture({ route }) {
       coverPhotosData.append('coverPhoto.description', 'Cover photo description');
 
       const profilePhotoResponse = await axios.post(
-        'https://filmhookapps.com/user/saveProfilePhotos',
+        'http://192.168.0.21:8080/user/saveProfilePhotos',
         profilePhotoData,
         {
           headers: {
@@ -111,7 +111,7 @@ export default function ProfilePicture({ route }) {
       );
 
       const coverPhotosResponse = await axios.post(
-        'https://filmhookapps.com/user/saveCoverPhotos',
+        'http://192.168.0.21:8080/user/saveCoverPhotos',
         coverPhotosData,
         {
           headers: {

@@ -26,7 +26,6 @@ const AuditionCompanyDetail = () => {
   const fetchCompanies = async () => {
     try {
       setLoading(true);
-
       const res = await AuditionServices.auditionLogin();
       console.log("API Response:", res);
 
@@ -66,6 +65,7 @@ const AuditionCompanyDetail = () => {
           onPress: async () => {
             try {
               await AuditionServices.deleteCompany(id);
+              console.log(id, "==============")
               setData(prev => prev.filter(item => item.id !== id));
             } catch (error) {
               console.error("Error deleting company:", error);

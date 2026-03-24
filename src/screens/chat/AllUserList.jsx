@@ -97,8 +97,13 @@ const AllUserList = () => {
       '.mp4': 'video/mp4',
       '.mov': 'video/quicktime',
       '.avi': 'video/x-msvideo',
+      // ✅ audio types
+      '.mp3': 'audio/mpeg',
+      '.m4a': 'audio/mp4',
+      '.aac': 'audio/aac',
+      '.ogg': 'audio/ogg',
+      '.wav': 'audio/wav',
     };
-
     return typeMap[fileType] || 'application/octet-stream';
   };
 
@@ -201,7 +206,7 @@ const AllUserList = () => {
             captionSent = true;
           }
 
-          // 👈 MEDIA HANDLING (unchanged)
+          // 👈 MEDIA HANDLING
           if (actualMessage.chatFiles?.length > 0) {
             for (const file of actualMessage.chatFiles) {
               if (file.filePath) {
@@ -235,22 +240,45 @@ const AllUserList = () => {
                   }
                 }
 
-                allPromises.push(
-                  ChatServices.saveMessage({
-                    chatReceiverId: user.userId,
-                    message: !captionSent && forwardCaption ? forwardCaption : '',
-                    media: {
-                      uri: mediaUri,
-                      name: file.fileName || 'forwarded_media',
-                      type: getMediaType(file.fileType),
-                    },
-                  }),
-                );
+                // ✅ Detect voice message and send with VOICECHAT chatType
+                const isVoice =
+                  actualMessage.chatType === 'VOICECHAT' ||
+                  file.fileType?.toLowerCase().includes('audio') ||
+                  file.fileName?.toLowerCase().includes('voicechat');
+
+                if (isVoice) {
+                  // ✅ Use same logic as handleVoiceSend in ChatScreen
+                  allPromises.push(
+                    ChatServices.saveMessage({
+                      chatReceiverId: user.userId,
+                      message: '',
+                      chatType: 'VOICECHAT',
+                      media: {
+                        uri: mediaUri,
+                        name: file.fileName || 'voice.mp4',
+                        type: 'audio/mp4',
+                      },
+                    })
+                  );
+                } else {
+                  allPromises.push(
+                    ChatServices.saveMessage({
+                      chatReceiverId: user.userId,
+                      message: !captionSent && forwardCaption ? forwardCaption : '',
+                      media: {
+                        uri: mediaUri,
+                        name: file.fileName || 'forwarded_media',
+                        type: getMediaType(`.${file.filePath.split('.').pop()}`), // ✅ extract ext with dot
+                      },
+                    })
+                  );
+                }
 
                 captionSent = true;
               }
             }
           }
+
         }
       }
 
@@ -283,21 +311,35 @@ const AllUserList = () => {
       const message = messagesToForward[0];
       const actualMessage = message.originalMessage || message;
 
+      // ✅ Voice message
+      if (actualMessage.chatType === 'VOICECHAT') {
+        return '🎤 Voice Message';
+      }
+
+      // ✅ Location
       if (actualMessage.messageType === 'location' || actualMessage.chatType === 'LOCATION') {
         return '📍 Location';
       }
 
+      // ✅ Text message
       if (actualMessage.message && actualMessage.message.trim()) {
         return actualMessage.message.length > 50
           ? actualMessage.message.substring(0, 50) + '...'
           : actualMessage.message;
-      } else if (actualMessage.chatFiles && actualMessage.chatFiles.length > 0) {
-        return actualMessage.chatFiles[0].fileType === '.webm' ? '📹 Video' : '📷 Photo';
+      }
+
+      // ✅ Media
+      if (actualMessage.chatFiles && actualMessage.chatFiles.length > 0) {
+        const fileType = actualMessage.chatFiles[0].fileType?.toLowerCase() ?? '';
+        if (fileType.includes('webm') || fileType.includes('video')) return '📹 Video';
+        if (fileType.includes('audio')) return '🎤 Voice Message';
+        return '📷 Photo';
       }
     }
 
     return `${messagesToForward.length} messages`;
   };
+
 
   // 👈 REST OF YOUR UI (unchanged)
   return (

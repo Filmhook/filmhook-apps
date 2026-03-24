@@ -1602,7 +1602,7 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
         }}
       >
         <View style={styles.uploadModalContainer}>
-          <View style={[styles.uploadTopBar, { backgroundColor: theme.backgroundColorSecondary }]}>
+          <View style={styles.uploadTopBar}>
             <TouchableOpacity
               onPress={() => {
                 if (!isUploading) {
@@ -1616,7 +1616,7 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
               disabled={isUploading}
               style={[styles.topIconButton, { backgroundColor: theme.backgroundColorSecondary }]}
             >
-              <AntDesign name="close" size={28} color="#fff" />
+              <AntDesign name="close" size={28} color={theme.color} />
             </TouchableOpacity>
           </View>
 
@@ -2117,7 +2117,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: 8,
     fontSize: 14,
     color: '#00a2e8',
   },
@@ -2145,13 +2144,9 @@ const styles = StyleSheet.create({
   },
   uploadTopBar: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
+    top: 10,
+    right: 10,
     zIndex: 10,
-    paddingTop: 50,
-    paddingHorizontal: 20,
-    paddingBottom: 20,
   },
   topIconButton: {
     width: 50,

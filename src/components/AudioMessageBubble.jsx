@@ -8,31 +8,35 @@ import {
     Text,
     View,
 } from 'react-native';
+import RNFS from 'react-native-fs';
 import Sound from 'react-native-nitro-sound';
-import RNFS from 'react-native-fs';  // ✅ NEW: needed to delete cancelled recording
 import privateAPI from '../api/privateAPI';
 
 
-/**
- * WhatsApp-style audio message bubble — with recording + cancel support.
- *
- * Props:
- *   filePath        — remote URL or local file:// URI  (playback mode)
- *   duration        — optional pre-known duration in seconds
- *   isSender        — bool, controls bubble colour
- *   timestamp       — formatted string e.g. "3:45 PM"
- *   ticks           — ReactNode (checkmark icons)
- *   iconColor       — optional override for the play/pause icon color
- *   onPlayed        — optional callback fired once when receiver starts playing
- *   chatId          — required to call /chat/voiceChatPlayed/:chatId
- *
- *   -- Recording props (pass these to enable record mode) --
- *   recordMode      — bool: if true, renders a recorder instead of a player
- *   onSend          — (filePath: string, durationSec: number) => void
- *   onCancelRecord  — () => void  — called after cancel is confirmed & file deleted
- */
+// ─────────────────────────────────────────────────────────────────────────────
+//  Module-level singleton — ensures only ONE bubble plays at a time.
+// ─────────────────────────────────────────────────────────────────────────────
+let _currentStopFn = null;
+
+const AudioPlayerManager = {
+    requestPlay(stopFn) {
+        if (_currentStopFn && _currentStopFn !== stopFn) {
+            _currentStopFn();
+        }
+        _currentStopFn = stopFn;
+    },
+    release(stopFn) {
+        if (_currentStopFn === stopFn) {
+            _currentStopFn = null;
+        }
+    },
+};
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  AudioMessageBubble
+// ─────────────────────────────────────────────────────────────────────────────
 const AudioMessageBubble = ({
-    // ── playback props ───────────────────────────────────────────────────
     filePath,
     duration: initialDuration,
     isSender,
@@ -41,7 +45,6 @@ const AudioMessageBubble = ({
     iconColor,
     onPlayed,
     chatId,
-    // ── recording props ──────────────────────────────────────────────────
     recordMode = false,
     onSend,
     onCancelRecord,
@@ -63,7 +66,8 @@ const AudioMessageBubble = ({
     const waveLoop = useRef(null);
     const activeRef = useRef(false);
     const onPlayedFiredRef = useRef(false);
-    const cancelledRef = useRef(false); // ✅ tracks whether stop was a cancel
+    const cancelledRef = useRef(false);
+    const stopSelfRef = useRef(null); // ✅ declared first
 
 
     // ── Cleanup on unmount ───────────────────────────────────────────────
@@ -71,16 +75,16 @@ const AudioMessageBubble = ({
         return () => {
             if (activeRef.current) {
                 Sound.stopPlayer().catch(() => { });
-                Sound.removePlayBackListener();
+                Sound.removePlayBackListener?.();
                 Sound.removePlaybackEndListener?.();
             }
+            AudioPlayerManager.release(stopSelfRef.current);
             waveLoop.current?.stop();
-            // Safety: if unmounted mid-recording, stop & clean up
             if (recState === 'recording' || recState === 'paused') {
                 Sound.stopRecorder()
                     .then((path) => RNFS.unlink(path).catch(() => { }))
                     .catch(() => { });
-                Sound.removeRecordBackListener();
+                Sound.removeRecordBackListener?.();
             }
         };
     }, [recState]);
@@ -114,6 +118,132 @@ const AudioMessageBubble = ({
 
 
     // ════════════════════════════════════════════════════════════════════
+    //  PLAYBACK LOGIC  (order: cleanup → stopSelf → play → pause)
+    // ════════════════════════════════════════════════════════════════════
+
+    // ✅ 1. cleanup — no deps on stopSelf/play
+    const cleanup = () => {
+        Sound.removePlayBackListener?.();
+        Sound.removePlaybackEndListener?.();
+        activeRef.current = false;
+        stopWave();
+    };
+
+    // ✅ 2. stopSelf — uses cleanup
+    const stopSelf = () => {
+        Sound.stopPlayer().catch(() => { });
+        cleanup();
+        setCurrentSec(0);
+        setPlayState('idle');
+    };
+
+    // ✅ 3. keep ref in sync every render
+    stopSelfRef.current = stopSelf;
+
+    // ✅ 4. normaliseUri helper
+    const normaliseUri = (path) => {
+        if (!path) return null;
+        if (path.startsWith('http://') || path.startsWith('https://')) return path;
+        const stripped = path.replace(/^file:\/\//, '');
+        return `file://${stripped}`;
+    };
+
+    const callVoicePlayedApi = async () => {
+        if (!chatId) return;
+        try {
+            const res = await privateAPI.post(`/chat/voiceChatPlayed/${chatId}`);
+            if (res.status === 200) {
+                setPlayedIconColor('#00a2e8'); // ✅ only reaches here when !isSender
+                onPlayed?.();
+            }
+        } catch (e) {
+            console.warn('[AudioBubble] voiceChatPlayed API error:', e?.message ?? e);
+        }
+    };
+
+
+
+    // ✅ 5. play — uses stopSelfRef, cleanup, normaliseUri
+    const play = async () => {
+        if (loadError) return;
+        setPlayState('loading');
+
+        try {
+            if (playState === 'paused') {
+                AudioPlayerManager.requestPlay(stopSelfRef.current);
+                await new Promise(resolve => setTimeout(resolve, 100));
+                await Sound.resumePlayer();
+                setPlayState('playing');
+                startWave();
+                return;
+            }
+
+            // Stop any currently playing bubble, wait for native release
+            AudioPlayerManager.requestPlay(stopSelfRef.current);
+            await new Promise(resolve => setTimeout(resolve, 100));
+
+            const uri = normaliseUri(filePath);
+            if (!uri) throw new Error('Invalid file path');
+
+            console.log('[AudioBubble] playing URI:', uri);
+
+            Sound.addPlayBackListener((e) => {
+                const pos = e.currentPosition / 1000;
+                const dur = e.duration / 1000;
+                setCurrentSec(pos);
+                if (dur > 0 && totalSec === 0) setTotalSec(dur);
+            });
+
+            Sound.addPlaybackEndListener?.(() => {
+                cleanup();
+                setCurrentSec(0);
+                setPlayState('idle');
+                AudioPlayerManager.release(stopSelfRef.current);
+            });
+
+            await Sound.startPlayer(uri);
+            await Sound.setVolume(1.0);
+            activeRef.current = true;
+            setPlayState('playing');
+            startWave();
+
+            if (!onPlayedFiredRef.current) {
+                onPlayedFiredRef.current = true;
+                // ✅ Only call API + change color if THIS user is the receiver
+                if (!isSender) {
+                    onPlayed?.();
+                    await callVoicePlayedApi();
+                }
+            }
+
+        } catch (e) {
+            console.warn('[AudioBubble] play error:', e?.message ?? e);
+            setLoadError(true);
+            setPlayState('idle');
+            cleanup();
+            AudioPlayerManager.release(stopSelfRef.current);
+        }
+    };
+
+    // ✅ 6. pause — uses stopSelfRef
+    const pause = async () => {
+        try {
+            await Sound.pausePlayer();
+            setPlayState('paused');
+            stopWave();
+            AudioPlayerManager.release(stopSelfRef.current);
+        } catch (e) {
+            console.warn('[AudioBubble] pause error:', e?.message ?? e);
+        }
+    };
+
+    const handleToggle = () => {
+        if (playState === 'playing') pause();
+        else play();
+    };
+
+
+    // ════════════════════════════════════════════════════════════════════
     //  RECORDING LOGIC
     // ════════════════════════════════════════════════════════════════════
 
@@ -126,7 +256,7 @@ const AudioMessageBubble = ({
                 setRecSecs(e.currentPosition / 1000);
             });
 
-            const path = await Sound.startRecorder(); // returns file URI
+            const path = await Sound.startRecorder();
             setRecFilePath(path);
             setRecState('recording');
             startWave();
@@ -155,18 +285,13 @@ const AudioMessageBubble = ({
         }
     };
 
-    /**
-     * ✅ CANCEL RECORDING
-     * Stops the recorder, deletes the temp file, then notifies the parent.
-     * No file is sent — the recording is fully discarded.
-     */
     const cancelRecording = async () => {
         try {
-            cancelledRef.current = true;            // mark as cancelled before stopRecorder
+            cancelledRef.current = true;
             stopWave();
-            Sound.removeRecordBackListener();
+            Sound.removeRecordBackListener?.();
 
-            const path = await Sound.stopRecorder(); // must stop before deleting
+            const path = await Sound.stopRecorder();
             const fileToDel = path ?? recFilePath;
 
             if (fileToDel) {
@@ -178,10 +303,9 @@ const AudioMessageBubble = ({
             setRecState('idle');
             setRecSecs(0);
             setRecFilePath(null);
-            onCancelRecord?.();                     // ✅ tell parent bubble was cancelled
+            onCancelRecord?.();
         } catch (e) {
             console.warn('[AudioBubble] cancelRecording error:', e?.message ?? e);
-            // Still reset UI even if file deletion fails
             setRecState('idle');
             setRecSecs(0);
             setRecFilePath(null);
@@ -189,112 +313,20 @@ const AudioMessageBubble = ({
         }
     };
 
-    /**
-     * Stop recording and hand the file off to the parent via onSend.
-     */
     const stopAndSend = async () => {
         try {
             stopWave();
-            Sound.removeRecordBackListener();
+            Sound.removeRecordBackListener?.();
 
             const path = await Sound.stopRecorder();
             const finalPath = path ?? recFilePath;
             const finalDuration = recSecs;
 
             setRecState('stopped');
-            onSend?.(finalPath, Math.round(finalDuration)); // ✅ parent handles upload + bubble creation
+            onSend?.(finalPath, Math.round(finalDuration));
         } catch (e) {
             console.warn('[AudioBubble] stopAndSend error:', e?.message ?? e);
         }
-    };
-
-
-    // ════════════════════════════════════════════════════════════════════
-    //  PLAYBACK LOGIC  (unchanged)
-    // ════════════════════════════════════════════════════════════════════
-
-    const callVoicePlayedApi = async () => {
-        if (!chatId) return;
-        try {
-            const res = await privateAPI.post(`/chat/voiceChatPlayed/${chatId}`);
-            if (res.status === 200) {
-                setPlayedIconColor('#00a2e8');
-                onPlayed?.();
-            }
-        } catch (e) {
-            console.warn('[AudioBubble] voiceChatPlayed API error:', e?.message ?? e);
-        }
-    };
-
-    const play = async () => {
-        if (loadError) return;
-        setPlayState('loading');
-
-        try {
-            if (playState === 'paused') {
-                await Sound.resumePlayer();
-                setPlayState('playing');
-                startWave();
-                return;
-            }
-
-            Sound.addPlayBackListener((e) => {
-                const pos = e.currentPosition / 1000;
-                const dur = e.duration / 1000;
-                setCurrentSec(pos);
-                if (dur > 0 && totalSec === 0) setTotalSec(dur);
-            });
-
-            Sound.addPlaybackEndListener?.(() => {
-                cleanup();
-                setCurrentSec(0);
-                setPlayState('idle');
-            });
-
-            const uri =
-                filePath.startsWith('file://') || filePath.startsWith('http')
-                    ? filePath
-                    : `file://${filePath}`;
-
-            await Sound.startPlayer(uri);
-            await Sound.setVolume(1.0);
-            activeRef.current = true;
-            setPlayState('playing');
-            startWave();
-
-            if (!onPlayedFiredRef.current) {
-                onPlayedFiredRef.current = true;
-                onPlayed?.();
-                await callVoicePlayedApi();
-            }
-        } catch (e) {
-            console.warn('[AudioBubble] play error:', e?.message ?? e);
-            setLoadError(true);
-            setPlayState('idle');
-            cleanup();
-        }
-    };
-
-    const pause = async () => {
-        try {
-            await Sound.pausePlayer();
-            setPlayState('paused');
-            stopWave();
-        } catch (e) {
-            console.warn('[AudioBubble] pause error:', e?.message ?? e);
-        }
-    };
-
-    const cleanup = () => {
-        Sound.removePlayBackListener?.();
-        Sound.removePlaybackEndListener?.();
-        activeRef.current = false;
-        stopWave();
-    };
-
-    const handleToggle = () => {
-        if (playState === 'playing') pause();
-        else play();
     };
 
 
@@ -314,12 +346,11 @@ const AudioMessageBubble = ({
                 : 'play';
 
     const resolvedIconColor =
-        playedIconColor
-        ?? iconColor
-        ?? (isSender ? '#333' : '#0a5d82');
+        (!isSender && playedIconColor)
+            ? playedIconColor
+            : iconColor ?? (isSender ? '#555' : '#0a5d82');
 
-    const bubbleColor = isSender ? '#e0e0e0' : '#91d8f8';
-
+    const bubbleColor = isSender ? '#e0e0e0' : '#91d8f8'; // ✅ add this back
 
     // ════════════════════════════════════════════════════════════════════
     //  RENDER — RECORD MODE
@@ -333,7 +364,7 @@ const AudioMessageBubble = ({
         return (
             <View style={[styles.bubble, styles.recorderBubble]}>
 
-                {/* ── Cancel button ──────────────────────────────────────── */}
+                {/* Cancel button */}
                 <Pressable
                     onPress={isIdle ? onCancelRecord : cancelRecording}
                     style={styles.cancelBtn}
@@ -342,7 +373,7 @@ const AudioMessageBubble = ({
                     <Ionicons name="close-circle" size={26} color="#e53935" />
                 </Pressable>
 
-                {/* ── Waveform (animates while recording) ───────────────── */}
+                {/* Waveform */}
                 <View style={styles.middle}>
                     <View style={styles.waveform}>
                         {waveAnim.map((anim, i) => (
@@ -367,7 +398,6 @@ const AudioMessageBubble = ({
                         ))}
                     </View>
 
-                    {/* Recording timer */}
                     <Text style={styles.recTimer}>
                         {isRecording || isPaused ? fmt(recSecs) : '0:00'}
                         {isPaused && (
@@ -376,7 +406,7 @@ const AudioMessageBubble = ({
                     </Text>
                 </View>
 
-                {/* ── Pause / Resume while recording ────────────────────── */}
+                {/* Pause / Resume */}
                 {(isRecording || isPaused) && (
                     <Pressable
                         onPress={isRecording ? pauseRecording : resumeRecording}
@@ -391,7 +421,7 @@ const AudioMessageBubble = ({
                     </Pressable>
                 )}
 
-                {/* ── Start recording (idle state) ──────────────────────── */}
+                {/* Start recording (idle) */}
                 {isIdle && (
                     <Pressable
                         onPress={startRecording}
@@ -402,7 +432,7 @@ const AudioMessageBubble = ({
                     </Pressable>
                 )}
 
-                {/* ── Send button (only once recording has started) ─────── */}
+                {/* Send button */}
                 {(isRecording || isPaused) && (
                     <Pressable
                         onPress={stopAndSend}
@@ -418,7 +448,7 @@ const AudioMessageBubble = ({
 
 
     // ════════════════════════════════════════════════════════════════════
-    //  RENDER — PLAYBACK MODE  (original, unchanged)
+    //  RENDER — PLAYBACK MODE
     // ════════════════════════════════════════════════════════════════════
 
     return (
@@ -462,7 +492,7 @@ const AudioMessageBubble = ({
                             styles.progressFill,
                             {
                                 width: `${progress * 100}%`,
-                                backgroundColor: isSender ? '#555' : '#0a5d82',
+                                backgroundColor: '#0a5d82',
                             },
                         ]}
                     />
@@ -470,7 +500,7 @@ const AudioMessageBubble = ({
             </View>
 
             <View style={styles.right}>
-                <Text style={[styles.duration, { color: isSender ? '#555' : '#0a5d82' }]}>
+                <Text style={[styles.duration, { color: '#0a5d82' }]}>
                     {displayTime}
                 </Text>
                 <View style={styles.footer}>
@@ -481,7 +511,6 @@ const AudioMessageBubble = ({
         </View>
     );
 };
-
 
 export default AudioMessageBubble;
 
@@ -498,7 +527,6 @@ const styles = StyleSheet.create({
         marginVertical: 4,
         gap: 8,
     },
-    // ── recorder-specific overrides ──────────────────────────────────────
     recorderBubble: {
         backgroundColor: '#f5f5f5',
         borderWidth: 1,
@@ -538,7 +566,6 @@ const styles = StyleSheet.create({
         color: '#888',
         fontWeight: '400',
     },
-    // ── shared ───────────────────────────────────────────────────────────
     playBtn: {
         width: 36,
         height: 36,

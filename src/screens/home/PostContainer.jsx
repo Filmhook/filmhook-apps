@@ -187,7 +187,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   };
 
   const onSharePress = async (id, loginUserId, postId) => {
-    const deepLink = `https://filmhookapps.com/media/${postId}`;
+    const deepLink = `http://192.168.0.21:8080/media/${postId}`;
     const shareOptions = {
       title: 'Check out this post!',
       message: `Check out this post on Filmhook:\n${deepLink}`,
@@ -222,7 +222,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   };
 
   const handleShareOption = (item) => {
-    const deepLink = `https://filmhookapps.com/media/${item.postId}`;
+    const deepLink = `http://192.168.0.21:8080/media/${item.postId}`;
 
     if (onlyExternalShare) {
       onSharePress(item.id, item.userId, item.postId);
@@ -727,14 +727,14 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         return;
       }
 
-      console.log("Sending userId:", userId);
-      console.log("Sending postid", postId)
+      // console.log("Sending userId:", userId);
+      // console.log("Sending postid", postId)
       await privateAPI.post(
         `/user/post/posts/${postId}/view`,
         {},
         {
           params: { userId },
-          skipUserHeader: true, 
+          skipUserHeader: true,
         }
       );
     } catch (error) {
@@ -1063,14 +1063,14 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
           {item.promoteFlag && (
             <TouchableOpacity
               onPress={() => handlePressNavigate(item.webSiteLink, item.whatsAppNumber, item.visitPage)}
-               style={styles.callToActionBtn}
+              style={styles.callToActionBtn}
             >
               <Text
                 style={styles.visitPageData}
               >
                 {item.visitPageData}
               </Text>
-                <Feather name='chevron-right' color='white' size={20} />
+              <Feather name='chevron-right' color='white' size={20} />
             </TouchableOpacity>
           )}
 

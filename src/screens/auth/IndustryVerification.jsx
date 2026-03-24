@@ -54,11 +54,13 @@ const IndustryVerification = ({ navigation }) => {
     const [isMediaSaved, setIsMediaSaved] = useState(false);
     const [isDocumentSaved, setIsDocumentSaved] = useState(false);
     const [isAlertVisible, setIsAlertVisible] = useState(false)
-    const isStep1Valid = useMemo(() => {
-        if (!value) return false;
-        if (value === 'unionCard') return selectedMedia?.length === 1;
-        return value === 'skills' && selectedMedia.length === 5;
-    }, [value, selectedMedia]);
+    const [isSubmitted, setIsSubmitted] = useState(false);
+
+    // const isStep1Valid = useMemo(() => {
+    //     if (!value) return false;
+    //     if (value === 'unionCard') return selectedMedia?.length === 1;
+    //     return value === 'skills' && selectedMedia.length === 5;
+    // }, [value, selectedMedia]);
 
     const [items, setItems] = useState([
         { label: 'Working Image/Video', value: 'skills' },
@@ -609,6 +611,7 @@ const IndustryVerification = ({ navigation }) => {
 
             console.log('✅ Response:', response.data);
             Alert.alert('Success', 'Profile saved!');
+            setIsSubmitted(true); // ✅ Add this line
 
         } catch (error) {
             if (error.response) {
@@ -643,7 +646,7 @@ const IndustryVerification = ({ navigation }) => {
     return (
         <KeyboardAvoidingView
             style={styles.keyboardContainer}
-            // behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
             <ScrollView>
@@ -792,10 +795,7 @@ const IndustryVerification = ({ navigation }) => {
                             </View>
                         )}
 
-                        <View
-                            style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
-                            pointerEvents={isStep1Valid ? 'auto' : 'none'}
-                        >
+                        <View style={[styles.stepTwoValid, !isMediaSaved ? styles.stepTwoNotValid : null]} pointerEvents={isMediaSaved ? 'auto' : 'none'}>
                             <Text style={styles.stepText}>Step 2: Confirming your Secure Identity</Text>
                             <Text style={styles.stepSubTitle} >We require official government identification to confirm your identity and ensure the security of your account</Text>
 
@@ -917,11 +917,7 @@ const IndustryVerification = ({ navigation }) => {
                             </View>
                         </View>
 
-                        <View
-                            style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
-                            pointerEvents={isStep2Valid ? 'auto' : 'none'}
-                        >
-
+                        <View style={[styles.stepTwoValid, !isDocumentSaved ? styles.stepTwoNotValid : null]} pointerEvents={isDocumentSaved ? 'auto' : 'none'}>
                             <Text style={styles.step3Text}>Step 3: Final Video Confirmation</Text>
                             <Text style={styles.step3Text2}>To Finalize your verification, We require a short, Personalized video submission</Text>
 
@@ -1369,11 +1365,8 @@ const IndustryVerification = ({ navigation }) => {
 
                                 <View style={styles.submitBtnBox}>
                                     <TouchableOpacity
-                                        style={[
-                                            styles.submitBnt,
-                                            formComplete ? styles.submitEnabled : styles.submitDisabled,
-                                        ]}
-                                        disabled={!formComplete || isSubmitting}
+                                        style={[styles.submitBnt, (formComplete && isDocumentSaved) ? styles.submitEnabled : styles.submitDisabled]}
+                                        disabled={!formComplete || isSubmitting || !isDocumentSaved}
                                         onPress={handleSubmit}
                                     >
                                         {isSubmitting ? (
@@ -1391,20 +1384,9 @@ const IndustryVerification = ({ navigation }) => {
                             <View
                                 style={styles.videoBtn}>
                                 <TouchableOpacity
-                                    disabled={!formComplete}
-                                    style={[
-                                        styles.videoVerificationBtn,
-                                        formComplete ? styles.videoVerificationEnabled : styles.videoVerificationDisabled,
-                                    ]}
-
-                                    onPress={() =>
-                                        navigation.navigate('VideoVerificationPage', {
-                                            userId: paramUserId,
-                                            email,
-                                            password,
-                                            fromInsideApp
-                                        })
-                                    }
+                                    disabled={!isSubmitted}
+                                    style={[styles.videoVerificationBtn, isSubmitted ? styles.videoVerificationEnabled : styles.videoVerificationDisabled]}
+                                    onPress={() => navigation.navigate('VideoVerificationPage', { userId: paramUserId, email, password, ...fromInsideApp })}
                                 >
                                     <Text style={styles.videoBtnText}>
                                         Start Video Verification

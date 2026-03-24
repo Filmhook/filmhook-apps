@@ -702,7 +702,7 @@ export const AuditionServices = {
   },
 
   onSharePress: async (companyId, teamNeedId, professionId) => {
-    const deepLink = `https://filmhookapps.com/audition-post/${companyId}/${teamNeedId}/${professionId}`;
+    const deepLink = `http://192.168.0.21:8080/audition-post/${companyId}/${teamNeedId}/${professionId}`;
 
     const options = {
       title: 'Check out this audition!',

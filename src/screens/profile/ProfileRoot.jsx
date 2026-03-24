@@ -139,7 +139,7 @@ const useImageSelection = () => {
     resetSelections,
   };
 };
-const ProfileHeader = ({ imageURL, onPress, isLoading, userType, loginUserReview, userId, ownerId}) => {
+const ProfileHeader = ({ imageURL, onPress, isLoading, userType, loginUserReview, userId, ownerId }) => {
 
   return (
     <View style={styles.profilPic}>
@@ -384,6 +384,7 @@ export default function ProfileRoot() {
     CurrentUserType,
     CurrentProfile
   } = route.params || {};
+  console.log(route.params, "+++++++++++++++++++++++++")
 
   const userId = routeUserId;
   const {
@@ -702,6 +703,7 @@ export default function ProfileRoot() {
   }, [userId, fetchFollowerCount, fetchFollowingCount]);
 
   const handleChat = (userId, userName, profilePicUrl) => {
+    console.log(CurrentProfile, "-----------profilePicUrl--------")
     const data = {
       userId,
       userName: routeUserName || userName,
@@ -882,7 +884,7 @@ export default function ProfileRoot() {
       handleChat(
         userId,
         userDetails.name,
-        route.params.profilePic,
+        CurrentProfile,
         route.params.review,
         route.params.userType
       ),
@@ -891,6 +893,7 @@ export default function ProfileRoot() {
   };
 
   const handleIconClick = (icon) => {
+
     setShowIcons(false);
     actions[icon]?.();
   };

@@ -1,7 +1,7 @@
 import { Linking } from 'react-native';
 
 const linking = {
-  prefixes: ['https://filmhookapps.com', 'filmhook://'],
+  prefixes: ['http://192.168.0.21:8080', 'filmhook://'],
   config: {
     screens: {
       PostDetails: {

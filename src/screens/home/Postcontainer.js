@@ -728,9 +728,9 @@ const Postcontainer = ({ route }) => {
 
   const filteredMedia = selectedMedia.filter(item => item.uri);
   return (
-    <ScrollView style={[globals.flex_1, { padding: 12 }]}>
+    <ScrollView style={globals.flex_1}>
       <View style={styles.containerMain}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", padding: 12 }}>
           <UserHeader
             item={normalizedData}
             usertype={normalizedData?.userType}
@@ -786,7 +786,7 @@ const Postcontainer = ({ route }) => {
               </TouchableOpacity>
             </View>
           ) : null}
-        <View>
+        <View >
           <FlatList
             data={filteredMedia}
             renderItem={renderItem}
@@ -1140,35 +1140,7 @@ const styles = StyleSheet.create({
     fontSize: responsiveHeight(2),
     fontWeight: '500',
   },
-  locationToggle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: '#00A2E8',
-    borderRadius: 8,
-    backgroundColor: 'transparent',
-  },
-  locationToggleActive: {
-    backgroundColor: '#00A2E8',
-    borderColor: '#00A2E8',
-  },
-  locationPreview: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    marginTop: 6,
-    marginHorizontal: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    backgroundColor: '#E8F7FF',
-    borderRadius: 8,
-    alignSelf: 'flex-start',
-    maxWidth: '90%',
-  },
-  locationText: {
-    fontSize: responsiveFontSize(1.6),
-    color: '#00A2E8',
-    flexShrink: 1,
-  },
-
+  locationToggleRow: {
+    marginTop: 20
+  }
 });

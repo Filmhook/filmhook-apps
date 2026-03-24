@@ -12,9 +12,9 @@ const PayUScreen = ({ route, navigation }) => {
     email,
     phone,
     productinfo = "Shooting Location Booking",
-     industryId,
+    industryId,
   } = route.params;
-  console.log(" propertyId",  industryId, )
+  console.log(" propertyId", industryId,)
 
   const [htmlForm, setHtmlForm] = useState('');
   const [alertShown, setAlertShown] = useState(false);
@@ -65,7 +65,7 @@ const PayUScreen = ({ route, navigation }) => {
   });
 
   const failurePayment = () => {
-     navigation.navigate("ClientOrdersScreen")
+    navigation.navigate("ClientOrdersScreen")
     privateAPI.get("/api/shooting-location/failedPayment", {
       params: {
         txnid,
@@ -128,6 +128,6 @@ export default PayUScreen;
 const styles = StyleSheet.create({
   activityIndicator: {
     flex: 1,
-    justifyContent:'center'
+    justifyContent: 'center'
   }
 })

@@ -1,7 +1,7 @@
 // CallHistoryScreen.js
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
     ActivityIndicator,
     Alert,
@@ -19,8 +19,8 @@ import { CALL_STATUS } from '../../call/CallState';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 import { useCall } from '../../context/CallContext';
 import { CallServices } from '../../hooks/services';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
-
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -182,6 +182,8 @@ const CallItem = ({ item, onCallBack, onGroupCallPress, onDeleteSingle, isSelect
     const isMissed = item.status === 'missed';
     const callTypeLabel = item.callType === 'voice' || item.callType === 'audio' ? 'Voice' : 'Video';
     const canCallBack = !isGroup && item.userId != null;
+    const theme = useContext(ThemeContext);
+
 
     const renderRightActions = () => (
         <TouchableOpacity
@@ -218,7 +220,7 @@ const CallItem = ({ item, onCallBack, onGroupCallPress, onDeleteSingle, isSelect
             enabled={!isSelecting}
         >
             <TouchableOpacity
-                style={[styles.callItem, isSelected && styles.callItemSelected]}
+                style={[styles.callItem, isSelected && { backgroundColor: theme.backgroundColorSecondary }]}
                 activeOpacity={0.7}
                 onPress={handlePress}
                 onLongPress={handleLongPress}
@@ -813,7 +815,7 @@ const styles = StyleSheet.create({
         alignItems: 'center', justifyContent: 'center',
     },
     callItem: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12 },
-    callItemSelected: { backgroundColor: '#EBF4FF' },
+    callItemSelected: { backgroundColor: 'red' },
     checkbox: {
         width: 22, height: 22, borderRadius: 11,
         borderWidth: 2, borderColor: '#C7C7CC',
@@ -821,7 +823,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
     },
     checkboxSelected: { backgroundColor: '#007AFF', borderColor: '#007AFF' },
-    avatarWrapper: { position: 'relative', marginRight: 14 },
+    avatarWrapper: { position: 'relative', marginRight: 14, backgroundColor: 'transparent' },
     avatar: { width: 50, height: 50, borderRadius: 25 },
     avatarFallback: { backgroundColor: '#8E8E93', alignItems: 'center', justifyContent: 'center' },
     avatarInitials: { color: '#fff', fontSize: 18, fontWeight: '600' },
@@ -829,10 +831,10 @@ const styles = StyleSheet.create({
         position: 'absolute', bottom: 0, right: 0, width: 18, height: 18, borderRadius: 9,
         alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#fff',
     },
-    callInfo: { flex: 1, gap: 4 },
+    callInfo: { flex: 1, gap: 4, backgroundColor: "transparent" },
     callName: { fontSize: 16, fontWeight: '500' },
     missedText: { color: '#FF3B30' },
-    callMeta: { flexDirection: 'row', alignItems: 'center' },
+    callMeta: { flexDirection: 'row', alignItems: 'center', backgroundColor: "transparent" },
     callSubtitle: { fontSize: 13, color: '#8E8E93' },
     missedSubtitle: { color: '#FF3B30' },
     callRight: { alignItems: 'flex-end', gap: 8 },

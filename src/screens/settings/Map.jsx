@@ -182,6 +182,9 @@ const Map = () => {
   const [selectedFilter, setSelectedFilter] = useState('All');
   const [hasSavedVisibility, setHasSavedVisibility] = useState(false);
   const [backendvisibility, setbackendvisibility] = useState('')
+  const [myProfilePic, setMyProfilePic] = useState(null);
+
+
   const visibilityMap = {
     'Everyone': 'EVERYONE',
     'Public User Only': 'PUBLIC_USER_ONLY',
@@ -416,6 +419,7 @@ const Map = () => {
 
       if (myUser) {
         setCurrentUserType(myUser.userType);
+        setMyProfilePic(myUser.profilePic); // ✅ Add this
         const backendVisibility = myUser.visbility;
         console.log("backendVisibility", backendVisibility)
         setbackendvisibility(backendVisibility)
@@ -471,7 +475,7 @@ const Map = () => {
     const searchText = search.toLowerCase();
 
     const filtered = nearbyUsers.filter(u =>
-   
+
       u.userName?.toLowerCase().includes(searchText) ||
 
       (Array.isArray(u.professionNames) &&
@@ -765,10 +769,16 @@ const Map = () => {
               coordinate={{ latitude: currentLocation.latitude, longitude: currentLocation.longitude }}
               tracksViewChanges={false}
             >
-              <View style={styles.currentLocationMarker}>
-                <View style={styles.currentLocationDot} />
+              <View style={styles.pinContainer}>
+                <MaterialIcons name="location-pin" size={60} color="#00A2E8" />
+                <Image
+                  source={myProfilePic ? { uri: myProfilePic } : Images.profile3d}
+                  style={styles.pinProfileImage}
+                />
+                <Text style={styles.pinUserName} numberOfLines={1}>You</Text>
               </View>
             </Marker>
+
 
             {filteredSearch.slice(0, 25).map((user, index) => {
               const latitude = Number(user.latitude);
@@ -941,15 +951,8 @@ const Map = () => {
               )}
 
               <TouchableOpacity
-                style={[
-                  styles.doneButton,
-                  { opacity: isChecked ? 1 : 0.6 }
-                ]}
+                style={styles.doneButton}
                 onPress={handleDone}
-                disabled={
-                  savingLocation ||
-                  (!hasSavedVisibility && !isChecked)
-                }
               >
                 {savingLocation ? (
                   <ActivityIndicator color="#fff" />

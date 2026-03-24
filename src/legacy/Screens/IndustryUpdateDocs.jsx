@@ -1,22 +1,22 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
-import React, { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Image,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    FlatList,
+    Image,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import Modal from 'react-native-modal';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth
+    responsiveFontSize,
+    responsiveHeight,
+    responsiveWidth
 } from 'react-native-responsive-dimensions';
 
 import axios from 'axios';
@@ -482,7 +482,7 @@ export default function IndustryUpdateDocs() {
       console.log(`Posted Data - ${JSON.stringify(formData)}`);
 
       // Make a POST request using fetch
-      fetch('https://filmhookapps.com/industryUser/saveIndustryUserFiles', requestOptions)
+      fetch('http://192.168.0.21:8080/industryUser/saveIndustryUserFiles', requestOptions)
         .then(response => response.json()) // Parse response JSON
         .then(data => {
           console.log('Response data:', data);
@@ -603,7 +603,7 @@ export default function IndustryUpdateDocs() {
 
   const fetchReferralCode = async () => {
     try {
-      const response = await axios.post('https://filmhookapps.com/user/updateRerferrralcode', {
+      const response = await axios.post('http://192.168.0.21:8080/user/updateRerferrralcode', {
         userId: ID,
       });
 
@@ -659,7 +659,7 @@ export default function IndustryUpdateDocs() {
           setUploading(true);
 
           const res = await axios.post(
-            'https://filmhookapps.com/industryUser/saveOneMinuteVideo',
+            'http://192.168.0.21:8080/industryUser/saveOneMinuteVideo',
             formData,
             {
               headers: {

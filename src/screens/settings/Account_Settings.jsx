@@ -355,8 +355,6 @@ const Account_Settings = () => {
               onValueChange={(itemValue) => setGender(itemValue)}
               style={{
                 flex: 1,
-                backgroundColor: '#3B3B3C',
-                color: 'white',
                 fontSize: responsiveFontSize(2),
               }}
             >
@@ -437,12 +435,10 @@ const styles = StyleSheet.create({
     textAlign: 'left',
   },
   infoInput: {
-    color: 'white',
     fontSize: responsiveFontSize(2),
     fontWeight: '500',
     flex: 1,
     textAlign: 'left',
-    backgroundColor: '#3B3B3C',
     borderRadius: responsiveHeight(0.8),
     paddingHorizontal: responsiveWidth(2),
   },
@@ -460,7 +456,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.6)', 
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
   },
   modalView: {
     width: 320,

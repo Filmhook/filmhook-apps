@@ -3,14 +3,15 @@ import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 
+import FastImage from '@d11/react-native-fast-image';
 import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  RefreshControl,
-  StyleSheet,
-  ToastAndroid,
-  useWindowDimensions,
+    ActivityIndicator,
+    Alert,
+    FlatList,
+    RefreshControl,
+    StyleSheet,
+    ToastAndroid,
+    useWindowDimensions,
 } from 'react-native';
 import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants';
 import { HomescreenServices } from '../../../src/hooks/services';
@@ -18,7 +19,6 @@ import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI.js';
 import { Images } from '../../constants/assetsImports';
 import PostContainer from '../home/PostContainer';
-import FastImage from '@d11/react-native-fast-image';
 
 export default function LinkPost() {
   const { width } = useWindowDimensions();
@@ -47,7 +47,7 @@ export default function LinkPost() {
 
           const cleanUrl = String(post.postLinkUrl).trim();
 
-          return cleanUrl.length > 0 && cleanUrl.startsWith('https://filmhookapps.com/media/');
+          return cleanUrl.length > 0 && cleanUrl.startsWith('http://192.168.0.21:8080/media/');
         });
 
         setLinkPosts(prev => (append ? [...prev, ...validPosts] : validPosts));

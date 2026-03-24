@@ -3,7 +3,7 @@ import axios from 'axios';
 import { getUserId } from '../utils/utils';
 
 const privateAPI = axios.create({
-  baseURL: 'https://filmhookapps.com',
+  baseURL: 'http://192.168.0.21:8080',
   //  baseURL: 'http://192.168.0.21:8080',
 });
 
@@ -25,7 +25,7 @@ privateAPI.interceptors.request.use(
 
 privateAPI.interceptors.request.use(
   async config => {
-    console.log("skipUserHeader:", config.skipUserHeader);
+    // console.log("skipUserHeader:", config.skipUserHeader);
     // allow skipping user header
     if (config?.skipUserHeader === true) {
       return config;

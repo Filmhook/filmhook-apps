@@ -2,21 +2,21 @@ import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import React, { useContext, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Image,
-  StyleSheet,
+    ActivityIndicator,
+    Alert,
+    FlatList,
+    Image,
+    StyleSheet,
 } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+    responsiveFontSize,
+    responsiveHeight,
+    responsiveWidth,
 } from 'react-native-responsive-dimensions';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 export default function ProfilePictureIndustryUser({ route }) {
   const navigation = useNavigation();
@@ -93,7 +93,7 @@ export default function ProfilePictureIndustryUser({ route }) {
       coverPhotosData.append('coverPhoto.description', 'Cover photo description');
 
       const profilePhotoResponse = await axios.post(
-        'https://filmhookapps.com/user/saveProfilePhotos',
+        'http://192.168.0.21:8080/user/saveProfilePhotos',
         profilePhotoData,
         {
           headers: {
@@ -103,7 +103,7 @@ export default function ProfilePictureIndustryUser({ route }) {
       );
 
       const coverPhotosResponse = await axios.post(
-        'https://filmhookapps.com/user/saveCoverPhotos',
+        'http://192.168.0.21:8080/user/saveCoverPhotos',
         coverPhotosData,
         {
           headers: {

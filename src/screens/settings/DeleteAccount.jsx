@@ -5,11 +5,13 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  KeyboardAvoidingView,
+  Platform,
   StyleSheet,
 } from 'react-native';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
-import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 const DeleteAccountScreen = () => {
@@ -69,98 +71,110 @@ const DeleteAccountScreen = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.flex1}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 80}
+    >
+      <ScrollView
+        style={styles.flex1}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.container}>
+          <Text style={styles.header}>Close Your Account</Text>
 
-      <Text style={styles.header}>Close Your Account</Text>
+          {/* Warning Icon */}
+          <View style={styles.iconContainer}>
+            <View style={styles.warningCircle}>
+              <MaterialIcons name="warning" size={55} color="#FF3B30" />
+            </View>
+          </View>
 
-      {/* Warning Icon */}
-      <View style={styles.iconContainer}>
-        <View style={styles.warningCircle}>
-          <MaterialIcons name="warning" size={55} color="#FF3B30" />
-        </View>
-      </View>
+          <View style={styles.card}>
 
-      <View style={styles.card}>
-
-        <Text style={styles.title}>
-          Permanently Delete Your Account
-        </Text>
-
-        <Text style={styles.description}>
-          You are about to permanently delete your user account from the
-          <Text style={{ fontWeight: '600' }}> Film-hook Mediapps </Text>
-          organization. This action cannot be undone. All of your data,
-          including access to Film-hook Mediapps services and related
-          content, will be permanently deleted.
-        </Text>
-
-        <Text style={styles.subtitle}>
-          Are you sure you want to proceed?
-        </Text>
-
-        <Text style={styles.description}>
-          This action is irreversible and will permanently erase all of
-          your data in Film-hook Mediapps.
-        </Text>
-
-        {/* Password Input */}
-        <View style={styles.inputContainer}>
-
-          <TextInput
-            style={[styles.input, { color }]}
-            placeholder="Enter your password"
-            placeholderTextColor="#999"
-            secureTextEntry={!showPassword}
-            value={password}
-            onChangeText={setPassword}
-          />
-
-          <TouchableOpacity
-            onPress={() => setShowPassword(!showPassword)}
-          >
-            <Image
-              source={showPassword ? Images.password_eye : Images.eye}
-              style={styles.eyeIcon}
-            />
-          </TouchableOpacity>
-
-        </View>
-
-        {/* Delete Button */}
-        <TouchableOpacity
-          style={styles.deleteButton}
-          onPress={confirmDelete}
-          disabled={loading}
-        >
-          {loading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.deleteText}>
-              Permanently Delete Account
+            <Text style={styles.title}>
+              Permanently Delete Your Account
             </Text>
-          )}
-        </TouchableOpacity>
 
-        {/* Back Button */}
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <Text style={styles.backText}>Back</Text>
-        </TouchableOpacity>
+            <Text style={styles.description}>
+              You are about to permanently delete your user account from the
+              <Text style={{ fontWeight: '600' }}> Film-hook Mediapps </Text>
+              organization. This action cannot be undone. All of your data,
+              including access to Film-hook Mediapps services and related
+              content, will be permanently deleted.
+            </Text>
 
-        {/* Support Text */}
-        <Text style={styles.supportText}>
-          If you have any questions or need assistance, please contact
-        </Text>
+            <Text style={styles.subtitle}>
+              Are you sure you want to proceed?
+            </Text>
 
-        <Text style={styles.supportEmail}>
-          Support@film-hook.com
-        </Text>
+            <Text style={styles.description}>
+              This action is irreversible and will permanently erase all of
+              your data in Film-hook Mediapps.
+            </Text>
 
-      </View>
+            {/* Password Input */}
+            <View style={styles.inputContainer}>
 
-    </View>
+              <TextInput
+                style={[styles.input, { color }]}
+                placeholder="Enter your password"
+                placeholderTextColor="#999"
+                secureTextEntry={!showPassword}
+                value={password}
+                onChangeText={setPassword}
+              />
+
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+              >
+                <Image
+                  source={showPassword ? Images.password_eye : Images.eye}
+                  style={styles.eyeIcon}
+                />
+              </TouchableOpacity>
+
+            </View>
+
+            {/* Delete Button */}
+            <TouchableOpacity
+              style={styles.deleteButton}
+              onPress={confirmDelete}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={styles.deleteText}>
+                  Permanently Delete Account
+                </Text>
+              )}
+            </TouchableOpacity>
+
+            {/* Back Button */}
+            <TouchableOpacity
+              style={styles.backButton}
+              onPress={() => navigation.goBack()}
+            >
+              <Text style={styles.backText}>Back</Text>
+            </TouchableOpacity>
+
+            {/* Support Text */}
+            <Text style={styles.supportText}>
+              If you have any questions or need assistance, please contact
+            </Text>
+
+            <Text style={styles.supportEmail}>
+              Support@film-hook.com
+            </Text>
+
+          </View>
+
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+
   );
 };
 
@@ -276,5 +290,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#1DA1F2',
   },
-
+  flex1: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,   // 👈 ensures content stretches, allows scrolling even when short
+  },
 });

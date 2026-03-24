@@ -45,11 +45,29 @@ import { Images } from '../../constants/assetsImports';
 import { useCall } from '../../context/CallContext';
 import { ChatServices } from '../../hooks/services';
 import RenderVideo from '../../legacy/Screens/RenderVideo';
+import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import ChatSocketService from '../../utils/ChatSocketService';
 import { formatDate, getUserId } from '../../utils/utils';
 import TypingBubble from './../../components/TypingBubble';
 import VoiceRecorderButton from './../../components/VoiceRecorderScreen';
+
+const STATUS_RANK = { SENT: 1, DELIVERED: 2, READ: 3, PLAYED: 4 };
+
+const upgradeStatus = (current, incoming) => {
+  const currentRank = STATUS_RANK[current] ?? 0;
+  const incomingRank = STATUS_RANK[incoming] ?? 0;
+  return incomingRank > currentRank ? incoming : current;
+};
+
+const formatVideoDuration = (seconds) => {
+  console.log(seconds, "-----------------")
+  if (!seconds || isNaN(seconds)) return '0:00';
+  const totalSecs = Math.floor(seconds);
+  const mins = Math.floor(totalSecs / 60);
+  const secs = totalSecs % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+};
 
 const ChatScreen = () => {
   const navigation = useNavigation();
@@ -86,11 +104,11 @@ const ChatScreen = () => {
   const locationSelectedRef = useRef(false);
   const typingPublishTimeoutRef = useRef(null);
   const isCurrentlyTyping = useRef(false);
-  const longPressedItemRef = useRef(null);
   const flatListRef = useRef(null);
   const itemOffsets = useRef({});
   const isEditingRef = useRef(false);
   const selectedMediaRef = useRef(null);
+  const tempToRealIdRef = useRef({});
 
   const updateSelectedMedia = (media) => {
     selectedMediaRef.current = media;
@@ -165,21 +183,45 @@ const ChatScreen = () => {
       });
 
       const realChatId = response?.data?.data?.chatId ?? response?.data?.chatId;
-      // ✅ FIX 1: include messageStatus: 'SENT' so DELIVERED event can transition it
+
+      // 👇 Store tempId → realChatId mapping so MESSAGE_DELIVERED can find it
+      //    even if WS fires before or after this state patch
+      if (realChatId) {
+        tempToRealIdRef.current[tempId] = realChatId;
+
+        // Clean up mapping after 10s to avoid memory leak
+        setTimeout(() => {
+          delete tempToRealIdRef.current[tempId];
+        }, 10000);
+      }
+
       setChatMessageStatus(prev =>
-        prev.map(m =>
-          m.chatId === tempId
-            ? { ...m, chatId: realChatId || tempId, isSending: false, messageStatus: 'SENT' }
-            : m
-        )
+        prev.map(m => {
+          if (m.chatId !== tempId) return m;
+
+          // 👇 upgradeStatus: if MESSAGE_DELIVERED already arrived and patched
+          //    this temp bubble to DELIVERED, don't downgrade it back to SENT
+          const existingRank = STATUS_RANK[m.messageStatus] ?? 0;
+          return {
+            ...m,
+            chatId: realChatId || tempId,
+            isSending: false,
+            messageStatus: existingRank > STATUS_RANK['SENT']
+              ? m.messageStatus  // keep higher status (e.g. DELIVERED)
+              : 'SENT',
+          };
+        })
       );
     } catch (err) {
       console.log('Voice send error:', err.message);
+      // Clean up mapping on failure too
+      delete tempToRealIdRef.current[tempId];
       setChatMessageStatus(prev =>
         prev.filter(m => m.chatId !== tempId)
       );
     }
   };
+
 
   const openFile = async (filePath, fileName, fileType) => {
     try {
@@ -350,6 +392,9 @@ const ChatScreen = () => {
   }, [chatMessageStatus]);
 
   const renderTicks = (item) => {
+
+    if (item.isDeletedForEveryone) return null;
+
     if (String(item.chatSenderId) !== String(uid)) return null;
 
     // Blue double tick — receiver has read it
@@ -357,24 +402,25 @@ const ChatScreen = () => {
       return <Ionicons name="checkmark-done-sharp" color="#00a2e8" size={20} />;
     }
 
-    // Grey double tick — server confirmed DELIVERED
-    if (item.messageStatus === 'DELIVERED') {
+    // Grey double tick — DELIVERED
+    if (item.messageStatus === "DELIVERED") {
       return <Ionicons name="checkmark-done" color="grey" size={20} />;
     }
 
-    // Single grey tick — server confirmed SENT
-    if (item.messageStatus === 'SENT') {
+    // Single grey tick — SENT
+    if (item.messageStatus === "SENT") {
       return <Ionicons name="checkmark" color="grey" size={20} />;
     }
 
-    // Clock/spinner — still sending optimistically
+    // Clock/spinner — still sending
     if (item.isSending) {
       return <Ionicons name="time-outline" color="grey" size={13} />;
     }
 
-    // Fallback single tick
+    // Fallback
     return <Ionicons name="checkmark" color="#00a2e8" size={15} />;
   };
+
 
   useEffect(() => {
     (async () => {
@@ -382,9 +428,7 @@ const ChatScreen = () => {
         const UID = await getUserId();
         const parsedUID = Number(UID);
         if (!parsedUID) return;
-
         setUid(parsedUID);
-
         const token = await AsyncStorage.getItem('token');
         setSessionToken(token);
       } catch (err) {
@@ -396,18 +440,10 @@ const ChatScreen = () => {
   const scrollToMessage = useCallback((chatId) => {
     const id = String(chatId);
     const offset = itemOffsets.current[id];
-
-    console.log('=== scrollToMessage ===');
-    console.log('chatId:', id);
-    console.log('stored offset:', offset);
-    console.log('all stored offsets:', JSON.stringify(itemOffsets.current));
-    console.log('flatListRef exists:', !!flatListRef.current);
-
     if (offset == null) {
       console.log('NO OFFSET FOUND');
       return;
     }
-
     flatListRef.current?.scrollToOffset({ offset, animated: true });
     setHighlightedMessageId(id);
     setTimeout(() => setHighlightedMessageId(null), 1500);
@@ -429,8 +465,7 @@ const ChatScreen = () => {
         // ── NEW_MESSAGE ──────────────────────────────────────────────────────
         if (parsedData.event === 'NEW_MESSAGE') {
           const chat = parsedData.data;
-
-          console.log("New message trigger from chat");
+          console.log('New message trigger from chat');
 
           const isRelevant =
             (String(chat.chatSenderId) === String(uid) && String(chat.chatReceiverId) === String(username)) ||
@@ -440,11 +475,7 @@ const ChatScreen = () => {
           if (!isRelevant) return;
 
           const chatFiles = chat.mediaUrl
-            ? [{
-              filePath: chat.mediaUrl,
-              fileType: chat.mediaType || '.webp',
-              fileName: chat.mediaUrl.split('/').pop(),
-            }]
+            ? [{ filePath: chat.mediaUrl, fileType: chat.mediaType || '.webp', fileName: chat.mediaUrl.split('/').pop() }]
             : [];
 
           const normalized = {
@@ -554,16 +585,15 @@ const ChatScreen = () => {
         }
 
         // ── MESSAGE_STATUS ───────────────────────────────────────────────────
+        // 🛡️ upgradeStatus prevents downgrading DELIVERED → SENT
         if (parsedData.event === 'MESSAGE_STATUS') {
           const { chatId, messageStatus } = parsedData.data;
           setChatMessageStatus(prev =>
             prev.map(m => {
-              if (String(m.chatId) === String(chatId)) {
-                return { ...m, messageStatus };
-              }
-              if (String(m.chatId).startsWith('temp-') && messageStatus === 'SENT') {
-                return { ...m, messageStatus };
-              }
+              if (String(m.chatId) === String(chatId))
+                return { ...m, messageStatus: upgradeStatus(m.messageStatus, messageStatus) };
+              if (String(m.chatId).startsWith('temp-') && messageStatus === 'SENT')
+                return { ...m, messageStatus: upgradeStatus(m.messageStatus, messageStatus) };
               return m;
             })
           );
@@ -571,13 +601,14 @@ const ChatScreen = () => {
         }
 
         // ── VOICECHAT_PLAYED ─────────────────────────────────────────────────
+        // 🛡️ upgradeStatus ensures PLAYED never downgrades to a lower status
         if (parsedData.event === 'VOICECHAT_PLAYED') {
           const { chatId, messageStatus } = parsedData.data;
           console.log('⚠️ [VOICECHAT_PLAYED] chatId:', chatId, '| messageStatus:', messageStatus);
           setChatMessageStatus(prev =>
             prev.map(m =>
               String(m.chatId) === String(chatId)
-                ? { ...m, messageStatus }
+                ? { ...m, messageStatus: upgradeStatus(m.messageStatus, messageStatus) }
                 : m
             )
           );
@@ -585,6 +616,7 @@ const ChatScreen = () => {
         }
 
         // ── MESSAGE_DELIVERED ────────────────────────────────────────────────
+        // 🛡️ upgradeStatus prevents overwriting READ/PLAYED back to DELIVERED
         if (parsedData.event === 'MESSAGE_DELIVERED') {
           const { chatId } = parsedData.data;
           console.log('📦 [MESSAGE_DELIVERED] chatId:', chatId);
@@ -595,19 +627,34 @@ const ChatScreen = () => {
             if (exactMatch) {
               return prev.map(m =>
                 String(m.chatId) === String(chatId)
-                  ? { ...m, messageStatus: 'DELIVERED' }
+                  ? { ...m, messageStatus: upgradeStatus(m.messageStatus, 'DELIVERED') }
                   : m
               );
             }
 
-            console.log('⚠️ [MESSAGE_DELIVERED] No exact match — applying to temp bubble (race condition)');
+            // 👇 Check if any temp bubble maps to this realChatId
+            const mappedTempId = Object.keys(tempToRealIdRef.current).find(
+              tempId => String(tempToRealIdRef.current[tempId]) === String(chatId)
+            );
+
+            if (mappedTempId) {
+              console.log('🔁 [MESSAGE_DELIVERED] Matched via tempId map:', mappedTempId, '→', chatId);
+              return prev.map(m =>
+                String(m.chatId) === String(mappedTempId) || String(m.chatId) === String(chatId)
+                  ? { ...m, chatId: chatId, messageStatus: upgradeStatus(m.messageStatus, 'DELIVERED') }
+                  : m
+              );
+            }
+
+            // Last resort fallback for unresolved temp bubbles
+            console.log('⚠️ [MESSAGE_DELIVERED] No match — applying to temp bubble (last resort)');
             return prev.map(m => {
               if (
                 String(m.chatId).startsWith('temp-') &&
                 String(m.chatSenderId) === String(uid) &&
                 String(m.chatReceiverId) === String(username)
               ) {
-                return { ...m, messageStatus: 'DELIVERED' };
+                return { ...m, chatId: chatId, messageStatus: upgradeStatus(m.messageStatus, 'DELIVERED') };
               }
               return m;
             });
@@ -615,17 +662,18 @@ const ChatScreen = () => {
           return;
         }
 
-
+        // ── CHAT_LIST_UPDATE ─────────────────────────────────────────────────
+        // 🛡️ upgradeStatus prevents CHAT_LIST_UPDATE from downgrading DELIVERED → SENT
         if (parsedData.event === 'CHAT_LIST_UPDATE') {
-          const { messageStatus } = parsedData.data;  // ✅ use parsedData.data, not data
+          const { messageStatus } = parsedData.data;
           if (!messageStatus) return;
 
           setChatMessageStatus(prev =>
             prev.map(msg =>
-              String(msg.chatSenderId) === String(uid)  // ✅ use uid, not myUserId
-                ? { ...msg, messageStatus }
-                : msg,
-            ),
+              String(msg.chatSenderId) === String(uid)
+                ? { ...msg, messageStatus: upgradeStatus(msg.messageStatus, messageStatus) }
+                : msg
+            )
           );
           return;
         }
@@ -1595,23 +1643,32 @@ const ChatScreen = () => {
   const getActions = () => {
     if (modalType === 'message') {
       const isSender = liveLongPressed?.chatSenderId === uid;
+      const isVoice = liveLongPressed?.chatType === 'VOICECHAT'; // ✅
+
       if (isSender) {
         const messageTime = new Date(liveLongPressed?.chatCreatedOn);
         const now = new Date();
         const diffInHours = (now - messageTime) / (1000 * 60 * 60);
-        if (diffInHours > 1) return messageActions.filter(a => a.label !== 'Edit');
+
+        if (diffInHours > 1 || isVoice) {
+          // ✅ hide Edit if too old OR if it's a voice message
+          return messageActions.filter(a => a.label !== 'Edit');
+        }
         return messageActions;
       } else {
         return messageActions.filter(a => a.label !== 'Edit');
       }
     }
+
     if (modalType === 'media') {
       const hasMediaFiles =
-        liveLongPressed?.chatFiles && liveLongPressed.chatFiles.length > 0
-        && liveLongPressed.chatFiles[0].filePath;
+        liveLongPressed?.chatFiles &&
+        liveLongPressed.chatFiles.length > 0 &&
+        liveLongPressed.chatFiles[0].filePath;
       if (hasMediaFiles) return mediaActions;
       else return mediaActions.filter(action => action.label !== 'Save');
     }
+
     return [];
   };
 
@@ -1666,26 +1723,33 @@ const ChatScreen = () => {
   };
 
   const handleSharePress = () => {
+    // ✅ helper to resolve the correct chatType per message
+    const resolveChatType = (msg) => {
+      if (msg.messageType === 'location') return 'LOCATION';
+      if (msg.chatType === 'VOICECHAT') return 'VOICECHAT'; // ✅ preserve voice
+      return msg.chatType;
+    };
+
     if (selectedMessages.length > 0) {
       navigation.navigate('AllUserList', {
         forwardMessages: selectedMessages.map(msg => ({
           ...msg,
           latitude: msg.latitude,
           longitude: msg.longitude,
-          locationAddress: msg.locationAddress || msg.message,
-          chatType: msg.messageType === 'location' ? 'LOCATION' : msg.chatType,
+          locationAddress: msg.locationAddress ?? msg.message,
+          chatType: resolveChatType(msg), // ✅
         })),
         sourceScreen: 'ChatScreen',
       });
     } else if (liveLongPressed) {
       navigation.navigate('AllUserList', {
-        forwardMessages: [{
+        forwardMessages: {
           ...liveLongPressed,
           latitude: liveLongPressed.latitude,
           longitude: liveLongPressed.longitude,
-          locationAddress: liveLongPressed.locationAddress || liveLongPressed.message,
-          chatType: liveLongPressed.messageType === 'location' ? 'LOCATION' : liveLongPressed.chatType,
-        }],
+          locationAddress: liveLongPressed.locationAddress ?? liveLongPressed.message,
+          chatType: resolveChatType(liveLongPressed), // ✅
+        },
         sourceScreen: 'ChatScreen',
       });
     }
@@ -1782,11 +1846,6 @@ const ChatScreen = () => {
             <View style={styles.storyReplyMeta}>
               <Text style={styles.storyReplyIcon}>📷</Text>
               <Text style={styles.storyReplyType}>Photo</Text>
-            </View>
-            <View style={styles.messageFooter}>
-              <Text style={styles.timestamp}>
-                {moment(item.chatCreatedOn || item.timeStamp).format('h:mm A')}
-              </Text>
             </View>
           </View>
         </View>
@@ -1889,8 +1948,15 @@ const ChatScreen = () => {
                       play={false}
                     />
                     <View style={styles.playIconOverlay}>
-                      <Ionicons name="play" size={36} color="white" />
+                      <Ionicons name="play" size={25} color="white" />
                     </View>
+                    {item.chatFiles[0]?.duration != null && (
+                      <View style={styles.durationBadge}>
+                        <Text style={styles.durationText}>
+                          {formatVideoDuration(item.chatFiles[0].duration)}
+                        </Text>
+                      </View>
+                    )}
                   </View>
                 </Pressable>
               ) : (
@@ -2203,11 +2269,7 @@ const ChatScreen = () => {
           onPress={navigateToUserProfile}
         >
           <Image
-            source={
-              data?.profilePicUrl
-                ? { uri: data.profilePicUrl }
-                : Images.profile3d
-            }
+            source={data?.profilePicUrl ? { uri: data.profilePicUrl } : Images.profile3d}
             style={styles.topBarProfilePic}
             resizeMode="cover"
           />
@@ -2242,6 +2304,8 @@ const ChatScreen = () => {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 40}
     >
+      <Text style={{ color: "red" }}>{data?.profilePic}</Text>
+
       <ImageBackground
         source={theme.chat_bg}
         style={styles.backgroundImage}
@@ -2597,7 +2661,7 @@ const ChatScreen = () => {
         transparent={true}
         animationType="fade"
         onRequestClose={() => setMediaModalVisible(false)}
-        style={{ margin: 0 }}
+        style={globals.m_0}
       >
         <View style={styles.mediaModalOverlay}>
           <Pressable
@@ -2636,7 +2700,7 @@ const ChatScreen = () => {
         transparent
         animationType="slide"
         onRequestClose={() => setFilePreviewVisible(false)}
-        style={{ margin: 0 }}
+        style={globals.m_0}
       >
         <View style={styles.filePreviewOverlay}>
           <View style={styles.filePreviewHeader}>
@@ -2779,9 +2843,6 @@ const styles = StyleSheet.create({
     paddingBottom: Platform.OS === 'android' ? 10 : 10,
     paddingTop: 6,
   },
-  androidKeyboardOpen: {
-    marginBottom: 30,
-  },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -2912,7 +2973,8 @@ const styles = StyleSheet.create({
   storyReplyRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
+    gap: 10
   },
   storyReplyThumb: {
     width: 34,
@@ -3384,15 +3446,6 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     gap: 10,
   },
-  filePreviewCaption: {
-    flex: 1,
-    backgroundColor: '#2b2b2b',
-    borderRadius: 24,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    color: '#fff',
-    fontSize: 15,
-  },
   filePreviewSendBtn: {
     width: 48,
     height: 48,
@@ -3401,6 +3454,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  durationBadge: {
+    position: 'absolute',
+    bottom: 6,
+    right: 6,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    borderRadius: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  durationText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+
 });
 
 export default ChatScreen;

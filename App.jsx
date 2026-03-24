@@ -22,6 +22,7 @@ import {
 import { createNavigationContainerRef } from '@react-navigation/native';
 import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import GetLocation from 'react-native-get-location';
 import InCallManager from 'react-native-incall-manager';
 import IncomingCallModal from './src/agora/IncomingCallModal';
 import SocketService from './src/agora/SocketService';
@@ -30,7 +31,6 @@ import { CALL_STATUS } from './src/call/CallState';
 import { CallProvider, useCall } from './src/context/CallContext';
 import { OnlineStatusProvider } from './src/context/OnlineStatusContext';
 import { getUserId } from './src/utils/utils';
-import GetLocation from 'react-native-get-location';
 
 export const navigationRef = createNavigationContainerRef();
 
@@ -124,10 +124,11 @@ const MainApp = () => {
 
   const updateOnlineStatus = useCallback(async (onlineStatus) => {
     try {
-      const id = localUserId || await getUserId(); // fallback if state not ready
+      const id = await getUserId();
       if (!id) return;
-      await privateAPI.post('/chat/updateOnlineStatus', { userId: id, onlineStatus });
-      console.log('🟢 Online status updated:', onlineStatus);
+      const res = await privateAPI.post('/chat/updateOnlineStatus', { userId: id, onlineStatus });
+      console.log(res, "_______________________")
+      console.log('🟢 Online status updated:', id, onlineStatus);
     } catch (error) {
       console.error('Online status API error:', error);
     }
@@ -135,6 +136,9 @@ const MainApp = () => {
 
   useEffect(() => {
     if (!localUserId) return;
+
+    // ✅ Mark online immediately on mount (handles killed + restarted case)
+    updateOnlineStatus(true);
 
     const subscription = AppState.addEventListener('change', nextAppState => {
       if (appStateRef.current.match(/inactive|background/) && nextAppState === 'active') {
@@ -145,7 +149,11 @@ const MainApp = () => {
       appStateRef.current = nextAppState;
     });
 
-    return () => subscription.remove();
+    return () => {
+      subscription.remove();
+      // Optional: mark offline when component fully unmounts
+      // updateOnlineStatus(false);
+    };
   }, [localUserId, updateOnlineStatus]);
 
   const insets = useSafeAreaInsets();

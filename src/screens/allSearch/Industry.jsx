@@ -4,7 +4,8 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
-  StyleSheet
+  StyleSheet,
+  ToastAndroid
 } from 'react-native';
 
 import MaterialIcons from '@react-native-vector-icons/material-icons';
@@ -57,9 +58,14 @@ const India = ({ route }) => {
   };
 
   const handleNext = () => {
+    if (!selectedItem) {
+      ToastAndroid.show('Please select an industry to continue', ToastAndroid.SHORT);
+      return;
+    }
+
     navigation.navigate('ScreenOne', {
-      selectedIndIds: selectedItem ? [selectedItem.id] : [],
-      selectedIds
+      selectedIndIds: [selectedItem.id],
+      selectedIds,
     });
   };
   const onRefresh = async () => {
@@ -132,12 +138,6 @@ const isValidUrl = (url) =>
   url.trim().toLowerCase() !== 'undefined';
 
 const IndustryList = ({ industryName, iconFilePath, stateCode, isSelected }) => {
-  console.log('IndustryList props:', {
-    industryName,
-    iconFilePath,
-    stateCode,
-    isSelected,
-  });
 
   return (
     <View style={styles.inputContainer}>
