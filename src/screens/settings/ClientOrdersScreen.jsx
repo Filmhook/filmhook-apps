@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { useEffect, useState } from "react";
 import {
     FlatList,
@@ -115,7 +115,10 @@ export default function ClientOrdersScreen() {
         getUserProfile();
         getFhCode();
     }, []);
-    const [activeTab, setActiveTab] = useState("pay");
+    const route = useRoute();
+    const [activeTab, setActiveTab] = useState(
+        route.params?.activeTab || "pay"
+    );
     const formatDate = (date) => {
         if (!date) return "";
 
@@ -166,7 +169,6 @@ export default function ClientOrdersScreen() {
             item.imageUrls?.find(img => img.thumbnailPath || img.filePath)?.filePath ||
             Images.video_shooting;
         const slotHours = calculateSlotHours(item.slotTimings);
-        // ------------------ PENDING UI ------------------
 
         if (activeTab === "pending") {
             return (
@@ -262,9 +264,9 @@ export default function ClientOrdersScreen() {
                         </Text>
 
                         <Text style={styles.propertyTime}>
-                                {item.slotType} ({item.slotTimings}){" "}
-                                <Text style={styles.hoursText}>{slotHours} Hrs</Text>
-                            </Text>
+                            {item.slotType} ({item.slotTimings}){" "}
+                            <Text style={styles.hoursText}>{slotHours} Hrs</Text>
+                        </Text>
 
                         <View style={styles.confirmButtonRow}>
 
@@ -355,8 +357,6 @@ export default function ClientOrdersScreen() {
     return (
         <View style={styles.container}>
 
-            {/* Profile Header */}
-
             <View style={styles.profileRow}>
 
                 <View style={styles.avatarContainer}>
@@ -377,8 +377,6 @@ export default function ClientOrdersScreen() {
                     <Text style={styles.name}>{profile?.userName || "User"}</Text>
 
                     <Text style={styles.phone}>{fhCode}</Text>
-
-                    {/* <Text style={styles.years}>0.3 Years</Text> */}
 
                 </View>
 
@@ -550,10 +548,6 @@ const styles = StyleSheet.create({
 
     phone: {
         color: "#555"
-    },
-
-    years: {
-        color: "#777"
     },
     mainTabs: {
         flexDirection: "row",
@@ -835,61 +829,61 @@ const styles = StyleSheet.create({
         color: "#000000",
         marginBottom: 3
     },
-    confirmCard:{
-    flexDirection:"row",
-    backgroundColor:"#fff",
-    borderRadius:8,
-    borderWidth:1,
-    borderColor:"#ddd",
-    padding:10,
-    marginBottom:10,
-    alignItems:"center"
-},
-confirmContent:{
-    flex:1
-},
+    confirmCard: {
+        flexDirection: "row",
+        backgroundColor: "#fff",
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: "#ddd",
+        padding: 10,
+        marginBottom: 10,
+        alignItems: "center"
+    },
+    confirmContent: {
+        flex: 1
+    },
 
-confirmTopRow:{
-    flexDirection:"row",
-    justifyContent:"space-between",
-    alignItems:"center"
-},
+    confirmTopRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center"
+    },
 
-confirmTitle:{
-    fontWeight:"bold",
-    fontSize:14,
-    flex:1
-},
+    confirmTitle: {
+        fontWeight: "bold",
+        fontSize: 14,
+        flex: 1
+    },
 
-confirmButtonRow:{
-    flexDirection:"row",
-    marginTop:6
-},
+    confirmButtonRow: {
+        flexDirection: "row",
+        marginTop: 6
+    },
 
-manageButton:{
-    backgroundColor:"#1e88e5",
-    paddingVertical:4,
-    paddingHorizontal:12,
-    borderRadius:4,
-    marginRight:10
-},
+    manageButton: {
+        backgroundColor: "#1e88e5",
+        paddingVertical: 4,
+        paddingHorizontal: 12,
+        borderRadius: 4,
+        marginRight: 10
+    },
 
-manageText:{
-    color:"#fff",
-    fontSize:12,
-    fontWeight:"bold"
-},
+    manageText: {
+        color: "#fff",
+        fontSize: 12,
+        fontWeight: "bold"
+    },
 
-cancelButtan:{
-    backgroundColor:"#f44336",
-    paddingVertical:4,
-    paddingHorizontal:45,
-    borderRadius:4
-},
+    cancelButtan: {
+        backgroundColor: "#f44336",
+        paddingVertical: 4,
+        paddingHorizontal: 45,
+        borderRadius: 4
+    },
 
-cancelText:{
-    color:"#fff",
-    fontSize:12,
-    fontWeight:"bold"
-}
+    cancelText: {
+        color: "#fff",
+        fontSize: 12,
+        fontWeight: "bold"
+    }
 });

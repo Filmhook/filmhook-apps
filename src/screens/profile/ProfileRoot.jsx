@@ -781,12 +781,14 @@ export default function ProfileRoot() {
         followersRequestSenderId: senderId,
         followersRequestReceiverId: userId,
       });
+
       ToastAndroid.show(response.data, ToastAndroid.SHORT);
       await fetchFollowerCount();
     } catch (error) {
       console.error(error);
     }
   };
+
 
   const handleUnFollow = async userId => {
     try {
@@ -801,24 +803,6 @@ export default function ProfileRoot() {
       console.error("Error while unfollowing:", error.response ? error.response.data : error.message);
     }
   };
-
-  // const handleStartDateChange = (event, selectedDate) => {
-  //   setStartPickerVisible(false);
-
-  //   if (event.type === 'set') {
-  //     const currentDate = selectedDate || startDate;
-  //     setStartDate(currentDate);
-  //   }
-  // };
-
-  // const handleEndDateChange = (event, selectedDate) => {
-  //   setEndPickerVisible(false);
-
-  //   if (event.type === 'set') {
-  //     const currentDate = selectedDate || endDate;
-  //     setEndDate(currentDate);
-  //   }
-  // };
 
   const saveBookingRequest = async () => {
     try {

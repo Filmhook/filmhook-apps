@@ -27,22 +27,9 @@ export default function BookingSummaryScreen({ route }) {
     netAmount,
     industryId,
     bookingStatus,
-   confirmedBookingDates = []
+    confirmedBookingDates = []
   } = route.params;
-  console.log("shif", bookingId,
-    bookingType,
-    slotType,
-    slotTimings,
-    totalDays,
-    pricePerDay,
-    subtotal,
-    discountPercent,
-    discountAmount,
-    amountAfterDiscount,
-    gstPercent,
-    gstAmount,
-    netAmount,
-    industryId, bookingStatus, confirmedBookingDates)
+  console.log("bookingStatus============", bookingStatus)
   const sorted = [...selectedDates].sort(
     (a, b) => new Date(a) - new Date(b)
   );
@@ -76,48 +63,48 @@ export default function BookingSummaryScreen({ route }) {
   const totalHours = getSlotHours(slotTimings);
   const generateTxnId = () => `TXN${Date.now()}`;
   const handlePayment = async () => {
-      try {
-          const userId = await AsyncStorage.getItem("userId");
-          const fullName = await AsyncStorage.getItem("username");
-          const email = await AsyncStorage.getItem("mail");
-          const phoneNumber = await AsyncStorage.getItem("mobileNumber");
+    try {
+      const userId = await AsyncStorage.getItem("userId");
+      const fullName = await AsyncStorage.getItem("username");
+      const email = await AsyncStorage.getItem("mail");
+      const phoneNumber = await AsyncStorage.getItem("mobileNumber");
 
-          if (!userId || !bookingId) {
-              alert("Missing user or booking details");
-              return;
-          }
-
-          const txnid = generateTxnId();
-
-          const payload = {
-              bookingId: Number(bookingId),
-              txnid,
-              userId: Number(userId),
-              amount: netAmount,
-              fullName,
-              email,
-              phoneNumber,
-          };
-
-          console.log("Payment Payload:", payload);
-
-          const response =
-              await shootingLocationServices.createPayment(payload);
-          console.log("response", response)
-          navigation.navigate("PaymentScreen", {
-              txnid: response.data.txnid,
-              amount: Number(response.data.amount),
-              firstname: response.data.fullName,
-              email: response.data.email,
-              phone: response.data.phoneNumber,
-              productinfo: "Shooting Location Booking",
-              industryId: industryId,
-          });
-
-      } catch (error) {
-          console.log("Payment error:", error?.response?.data || error);
-          alert("Payment failed. Please try again.");
+      if (!userId || !bookingId) {
+        alert("Missing user or booking details");
+        return;
       }
+
+      const txnid = generateTxnId();
+
+      const payload = {
+        bookingId: Number(bookingId),
+        txnid,
+        userId: Number(userId),
+        amount: netAmount,
+        fullName,
+        email,
+        phoneNumber,
+      };
+
+      console.log("Payment Payload:", payload);
+
+      const response =
+        await shootingLocationServices.createPayment(payload);
+      console.log("response", response)
+      navigation.navigate("PaymentScreen", {
+        txnid: response.data.txnid,
+        amount: Number(response.data.amount),
+        firstname: response.data.fullName,
+        email: response.data.email,
+        phone: response.data.phoneNumber,
+        productinfo: "Shooting Location Booking",
+        industryId: industryId,
+      });
+
+    } catch (error) {
+      console.log("Payment error:", error?.response?.data || error);
+      alert("Payment failed. Please try again.");
+    }
   };
 
   return (
@@ -251,7 +238,12 @@ export default function BookingSummaryScreen({ route }) {
 
                   <TouchableOpacity
                     style={styles.okButton}
-                    onPress={() => setShowRequestModal(false)}
+                    onPress={() => {
+                      setShowRequestModal(false);
+                      navigation.navigate("ClientOrdersScreen", {
+                        activeTab: "pending"  
+                      });
+                    }}
                   >
                     <Text style={styles.okText}>OK</Text>
                   </TouchableOpacity>
