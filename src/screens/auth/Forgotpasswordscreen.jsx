@@ -143,11 +143,9 @@ const CredentialsScreen = () => {
             }
 
             setLoadingVerify(true);
-            console.log(otp, "____otp____")
             const response = await PublicAPI.post('/user/verifyForgotOtp', {
                 forgotOtp: otp,
             });
-            console.log(response, "+++++++++++++++++++++++++++++++++++++++++++")
             if (response?.data?.status === 1) {
                 setOtpVerified(true);
                 showToast(response?.data?.message);

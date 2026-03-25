@@ -73,12 +73,13 @@ import Subcategory from '../screens/auditions/Subcategory';
 import ViewCart from '../screens/auditions/ViewCart';
 import ChatScreen from '../screens/chat/ChatScreen.jsx';
 import ChatuserRoot from '../screens/chat/ChatUserRoot.jsx';
+import Reactors from '../screens/home/Reactors.jsx';
 import BlockedProfiles from './../legacy/Screens/BlockedProfiles';
 import Tabbar from './../navigation/tabbar.jsx';
+import PaymentScreen from './../screens/allSearch/shootingLocation/PaymentScreen.jsx';
 import CreatePassword from './../screens/auth/CreatePassword.jsx';
 import AllUserList from './../screens/chat/AllUserList';
 import History from './../screens/chat/History.jsx';
-import PaymentScreen from './../screens/allSearch/shootingLocation/PaymentScreen.jsx';
 
 import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
 import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
@@ -411,6 +412,8 @@ export default function Appnavigator() {
         <Stack.Screen name='IndustryUpdateTwo' component={IndustryUpdateTwo} />
         <Stack.Screen name='CreatePassword' component={CreatePassword} />
         <Stack.Screen name='PaymentScreen' component={PaymentScreen} />
+        <Stack.Screen name="Reactors" component={Reactors} />
+
       </Stack.Navigator>
     </NavigationContainer>
   );

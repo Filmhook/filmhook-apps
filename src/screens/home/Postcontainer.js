@@ -290,7 +290,6 @@ const Postcontainer = ({ route }) => {
   };
 
   useEffect(() => {
-    console.log(route.params, "---Route params---")
     if (route.params?.selectedMedia) {
       setSelectedMedia(route.params.selectedMedia);
     }
@@ -301,27 +300,6 @@ const Postcontainer = ({ route }) => {
       setLink(route.params.link);
     }
   }, [route.params]);
-
-
-  const requestLocationPermission = async () => {
-    try {
-      let permission;
-      if (Platform.OS === 'ios') {
-        permission = PERMISSIONS.IOS.LOCATION_WHEN_IN_USE;
-      } else {
-        permission = PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
-      }
-
-      const result = await request(permission);
-      if (result === 'granted') {
-        getLocation();
-      } else {
-        console.log('Location permission denied');
-      }
-    } catch (err) {
-      console.log('Error requesting location permission', err);
-    }
-  };
 
   const handleLocationToggle = async (value) => {
     if (value) {

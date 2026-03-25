@@ -22,11 +22,22 @@ import { ChatServices, UserServices } from '../../hooks/services';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import ChatSocketService from '../../utils/ChatSocketService';
+import { decryptMessage } from '../../utils/crypto'; // adjust path as needed
 import { getUserId } from '../../utils/utils';
 
+const safeDecrypt = (message, nonce, isEncrypted) => {
+  if (!isEncrypted || !nonce || !message) return message;
+  try {
+    const result = decryptMessage(message, nonce);
+    // If decryption returns an error string, fall back to original
+    if (result?.startsWith('❌')) return message;
+    return result;
+  } catch {
+    return message;
+  }
+};
 
 const MessageTick = ({ status, isSender }) => {
-  console.log(status, isSender, "+++++++++++++++MessageTick++++++++++++++++++")
   if (!isSender) return null;
   if (status === 'READ')
     return <Ionicons name="checkmark-done" size={18} color="#00a2e8" style={{ marginTop: 3 }} />;
@@ -114,6 +125,18 @@ export default function Chatprofiles() {
   applyAndSetChatListRef.current = (chatList) => {
     const normalized = chatList.map(item => ({
       ...item,
+      // ✅ Decrypt latestMessage if encrypted
+      nonce: item.nonce ?? item.messageNonce ?? null,          // ✅ adjust field name
+      isEncrypted: item.isEncrypted ?? item.encrypted ?? false, // ✅
+      latestMessage: item.chatType === 'LOCATION'
+        ? (item.locationAddress || item.latestMessage)
+        : item.chatType === 'VOICECHAT'
+          ? '🎤 Voice message'
+          : item.latestMessage === 'Photo'
+            ? 'Photo'
+            : item.latestMessage === 'This message was deleted'
+              ? 'This message was deleted'
+              : safeDecrypt(item.latestMessage, item.nonce, item.isEncrypted),
       MessageStatus: item.MessageStatus ?? item.messageStatus ?? null,
       latestMsgSenderId:
         item.latestMsgSenderId ??
@@ -135,7 +158,6 @@ export default function Chatprofiles() {
       setFilteredItems(normalized);
     }
   };
-
   // ─── Load chat list from API — stable, no deps ───────────────────────────
   const loadChatList = useCallback(async () => {
     try {
@@ -287,8 +309,6 @@ export default function Chatprofiles() {
 
         // ── CHAT_LIST_UPDATE ────────────────────────────────────────────────
         if (event === 'CHAT_LIST_UPDATE') {
-          console.log('📨 CHAT_LIST_UPDATE messageStatus:', data.messageStatus, 'for userId:', data.userId);
-
           setItems(prev => {
             const exists = prev.find(u => u.userId === data.userId);
 
@@ -298,6 +318,18 @@ export default function Chatprofiles() {
             ) {
               return prev;
             }
+
+            // ✅ Decrypt incoming latestMessage from socket
+            const decryptedLatestMessage =
+              data.chatType === 'LOCATION'
+                ? (data.locationAddress || data.latestMessage)
+                : data.chatType === 'VOICECHAT'
+                  ? '🎤 Voice message'
+                  : data.latestMessage === 'Photo'
+                    ? 'Photo'
+                    : data.latestMessage === 'This message was deleted'
+                      ? 'This message was deleted'
+                      : safeDecrypt(data.latestMessage, data.nonce, data.isEncrypted);
 
             const inferredSenderId =
               data.receiverUnreadCount > 0
@@ -310,6 +342,7 @@ export default function Chatprofiles() {
                   ? {
                     ...u,
                     ...data,
+                    latestMessage: decryptedLatestMessage, // ✅ use decrypted
                     MessageStatus: data.messageStatus,
                     latestMsgSenderId: inferredSenderId,
                   }
@@ -318,6 +351,7 @@ export default function Chatprofiles() {
               : [
                 {
                   ...data,
+                  latestMessage: decryptedLatestMessage, // ✅ use decrypted
                   MessageStatus: data.messageStatus,
                   latestMsgSenderId: inferredSenderId,
                 },
@@ -329,7 +363,6 @@ export default function Chatprofiles() {
             );
           });
         }
-
         // ── CHAT_LIST_MSG_STATUS ────────────────────────────────────────────
         if (event === 'CHAT_LIST_MSG_STATUS') {
           console.log('📨 CHAT_LIST_MSG_STATUS full data:', JSON.stringify(data, null, 2));
@@ -356,23 +389,26 @@ export default function Chatprofiles() {
           setItems(prev => {
             const exists = prev.find(u => String(u.userId) === otherUserId);
             if (!exists) {
-              loadChatList(); // fetch fresh list if user not found
+              loadChatList();
               return prev;
             }
 
+            // ✅ Decrypt for preview
             const latestMessage =
               data.chatType === 'LOCATION'
-                ? data.locationAddress || data.message || 'Location'
-                : data.mediaUrl
-                  ? 'Photo'
-                  : data.message;
+                ? (data.locationAddress || data.message || 'Location')
+                : data.chatType === 'VOICECHAT'
+                  ? '🎤 Voice message'
+                  : data.mediaUrl
+                    ? 'Photo'
+                    : safeDecrypt(data.message, data.nonce, data.isEncrypted);
 
             return prev
               .map(u =>
                 String(u.userId) === otherUserId
                   ? {
                     ...u,
-                    latestMessage,
+                    latestMessage,  // ✅ decrypted
                     latestMsgTime: data.chatCreatedOn || data.timeStamp,
                     latestMsgSenderId: data.chatSenderId,
                     MessageStatus: isIncoming ? 'DELIVERED' : 'SENT',
@@ -487,10 +523,10 @@ export default function Chatprofiles() {
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.color }]}>Converse</Text>
         <TouchableOpacity onPress={() => navigation.navigate('History')} style={styles.iconMoreContainer}>
-        <FastImage source={Images.see_morelight} style={styles.iconImage} resizeMode="cover" />
-      </TouchableOpacity>
+          <FastImage source={Images.see_morelight} style={styles.iconImage} resizeMode="cover" />
+        </TouchableOpacity>
       </View>
-      
+
 
       {/* Profile + Search bar */}
       <View style={styles.container}>
@@ -729,7 +765,7 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 20,
     overflow: 'hidden',
-    marginLeft:30
+    marginLeft: 30
   },
   container: {
     flexDirection: 'row',
@@ -823,7 +859,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
-    justifyContent:"space-between"
+    justifyContent: "space-between"
   },
   backBtn: {
     padding: 6,
@@ -831,9 +867,9 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: '800',
-    marginRight:200
+    marginRight: 200
   },
-   iconMoreContainer: {
+  iconMoreContainer: {
     width: 18,
     height: 18,
     alignItems: 'flex-end',

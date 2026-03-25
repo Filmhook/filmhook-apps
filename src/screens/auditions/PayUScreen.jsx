@@ -41,7 +41,6 @@ const PayUScreen = ({ route, navigation }) => {
   const processingRef = useRef(false);
 
   useEffect(() => {
-    console.log(txnid,"+++++++++++++++++++++++++++++++++++++++++++++++++++++")
     const buildForm = () => {
       const payuUrl = 'https://test.payu.in/_payment';
       const successUrl = `http://192.168.0.21:8080/audition/payment-success?txnid=${txnid}`;

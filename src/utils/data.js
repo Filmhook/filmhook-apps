@@ -456,3 +456,14 @@ export const MARITAL_OPTIONS = [
   'Divorced',
   'Widowed',
 ];
+
+
+export const REACTION_API_MAP = {
+  like: 'LIKE',
+  love: 'LOVE',
+  care: 'CARE',
+  haha: 'HAPPY',
+  sad: 'SAD',
+  angry: 'ANGRY',
+  unlike: "LIKE"
+};

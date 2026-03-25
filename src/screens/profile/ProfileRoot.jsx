@@ -384,7 +384,6 @@ export default function ProfileRoot() {
     CurrentUserType,
     CurrentProfile
   } = route.params || {};
-  console.log(route.params, "+++++++++++++++++++++++++")
 
   const userId = routeUserId;
   const {

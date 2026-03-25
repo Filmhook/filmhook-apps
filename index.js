@@ -1,4 +1,4 @@
-
+import 'react-native-get-random-values'; // ← line 1, nothing before this
 import { TextDecoder, TextEncoder } from 'text-encoding';
 global.TextEncoder = TextEncoder;
 global.TextDecoder = TextDecoder;

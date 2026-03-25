@@ -1,3 +1,4 @@
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { memo, useCallback, useContext, useEffect, useRef, useState } from 'react';
@@ -43,7 +44,9 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
 
 import UserHeader from "../../components/profiledata/UserHeader";
+import ReactionPicker from '../../components/ReactionPicker';
 import { CommentServices, PostManagementServices, ReactServices, ShareServices } from '../../hooks/services';
+import { REACTION_API_MAP } from '../../utils/data';
 import LongTextComponent from './../../components/LongTextComponent';
 import './../../legacy/Screens/i18n';
 import PostActions from './../home/PostActions';
@@ -74,19 +77,28 @@ const useLikeSound = () => {
       });
     } catch (e) {
       isPlayingRef.current = false;
-      console.log('Failed to play like sound:', e?.message);
+      // console.log('Failed to play like sound:', e?.message);
     }
   }, []);
 
   return playLikeSound;
 };
 
+
+const REACTION_REVERSE_MAP = {
+  LIKE: 'like',
+  LOVE: 'love',
+  CARE: 'care',
+  HAPPY: 'haha',
+  SAD: 'sad',
+  ANGRY: 'angry',
+};
+
 const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, isVisible = false }) => {
   const { isUploading } = item;
 
   const navigation = useNavigation();
-  const [likeCount, setLikeCount] = useState(item.likeCount);
-  const [likeStatus, setLikeStatus] = useState(item.likeStatus);
+  const [likeCount, setLikeCount] = useState(item.totalReactions);
   const [shareCount, setShareCount] = useState(item.shareCount);
   const [commentCount, setCommentCount] = useState(item.commentCount);
   const [pinStatus, setPinStatus] = useState(item.pinMediaStatus);
@@ -97,9 +109,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [isEditing, setIsEditing] = useState(false);
   const [replyToCommentId, setReplyToCommentId] = useState(null);
   const [childCommentsVisibility, setChildCommentsVisibility] = useState({});
-  const [paused, setPaused] = useState(true);
   const [postId, setPostId] = useState(null);
-  console.log("================postId", postId)
   const [postIdUd, setpostIdUd] = useState(null);
   const [userId, setUserId] = useState(null);
   const [visible, setVisible] = useState(false);
@@ -112,7 +122,11 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [playingIndex, setPlayingIndex] = useState(0);
   const [lastPlayingIndex, setLastPlayingIndex] = useState(null);
   const [taggedUsernames, setTaggedUsernames] = useState([]);
-  const [selectedReaction, setSelectedReaction] = useState(likeStatus ? "like" : null);
+
+  const [selectedReaction, setSelectedReaction] = useState(
+    item.userReaction ? REACTION_REVERSE_MAP[item.userReaction] ?? null : null
+  );
+
   const [selectedCommentId, setSelectedCommentId] = useState(null);
   const [ownPost, setOwnPost] = useState(false);
   const [reportError, setReportError] = useState(false);
@@ -120,8 +134,10 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [postFileId, setPostFileId] = useState([]);
   const [PostFile, setPostFile] = useState([])
   const [commentActionButton, setCommentActionButton] = useState(false)
-  const theme = useContext(ThemeContext);
+  const [reactionPickerVisible, setReactionPickerVisible] = useState(false);
 
+  const theme = useContext(ThemeContext);
+  console.log("State reactiponffffffff", selectedReaction, postId)
   const view = item.viewsCount
   const usertype = item.userType;
   const privateOrPublic = item.privateOrPublic;
@@ -129,9 +145,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const commentInputRef = useRef(null);
   const flatListRef = useRef(null);
-  const viewabilityConfig = useRef({
-    itemVisiblePercentThreshold: 80,
-  });
 
   (prevProps, nextProps) => {
     return prevProps.item === nextProps.item;
@@ -174,18 +187,54 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   }, [item.id, item.postFiles, item.postId, item.userId]);
 
   const playLikeSound = useLikeSound();
-  const handleLikePress = async (id, likeIds, reactionType = 'like') => {
-    try {
-      const response = await ReactServices.addLike("Post", postId, likeIds, loginUserId, reactionType);
-      const isLiked = response.data.status;
-      setLikeStatus(isLiked);
-      setLikeCount(response.data.totalLikesCount);
-      playLikeSound();
-    } catch (error) {
-      console.log('Error handling like:', error.message);
+
+  const handleLikeToggle = () => {
+    if (selectedReaction === 'like') {
+      // liked → remove
+      setSelectedReaction(null);
+      setLikeCount(prev => prev - 1);
+      handleLikePress('like');
+    } else if (selectedReaction === null) {
+      // no reaction → like
+      setSelectedReaction('like');
+      setLikeCount(prev => prev + 1);
+      handleLikePress('like');
+    } else {
+      // has SAD/CARE/etc → remove it (don't switch to like)
+      setSelectedReaction(null);
+      setLikeCount(prev => prev - 1);
+      handleLikePress(selectedReaction); // pass current reaction so backend removes it
     }
   };
 
+  const handleReactionSelect = (reaction) => {
+    const isSame = selectedReaction === reaction.key;
+    const hadNoReaction = selectedReaction === null;
+
+    setSelectedReaction(isSame ? null : reaction.key);
+
+    if (isSame) {
+      setLikeCount(prev => prev - 1); // removing reaction
+    } else if (hadNoReaction) {
+      setLikeCount(prev => prev + 1); // adding new reaction from nothing
+    }
+    // else: changing reaction (e.g. LIKE → HAHA), count stays same
+
+    handleLikePress(reaction.key);
+  };
+
+  const handleLikePress = async (reactionType, prevCount, prevReaction) => {
+    if (!reactionType) return;
+    try {
+      const apiReaction = REACTION_API_MAP[reactionType];
+      await ReactServices.addReaction('Post', postId, loginUserId, apiReaction);
+      playLikeSound();
+    } catch (error) {
+      console.log('Error handling reaction:', error.message);
+      setLikeCount(prevCount);       // ← revert on error
+      setSelectedReaction(prevReaction);
+    }
+  };
   const onSharePress = async (id, loginUserId, postId) => {
     const deepLink = `http://192.168.0.21:8080/media/${postId}`;
     const shareOptions = {
@@ -789,31 +838,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const { t } = useTranslation();
 
-  const handleLikeToggle = () => {
-    const newReaction = selectedReaction === "like" ? null : "like";
-    setSelectedReaction(newReaction);
-    handleLikePress(item.id, item.likeId, newReaction);
-  };
-
-  const getLikeIcon = () => {
-    const isLiked = selectedReaction === 'like';
-
-    return (
-      <Image
-        source={isLiked ? Images.likedlight : Images.likelight}
-        style={styles.icon}
-      />
-    );
-  };
-
-  const getLikeTextColor = () => {
-    if (selectedReaction === "like" || likeStatus) {
-      return "#007BFF";
-    }
-    return theme.color;
-  };
-
-
   const navigateToUserProfile = async (item) => {
     try {
       navigation.navigate('ProfileRoot', {
@@ -844,6 +868,8 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   };
 
   const isPrivate = privateOrPublic;
+
+
 
   return (
     <>
@@ -1076,26 +1102,22 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
           <View style={styles.postFooterButtonContainer}>
             {/* Likes */}
-            <View style={styles.layoutView}>
-              <Text
-                style={[
-                  styles.postFooterButtonTitle,
-                  { color: getLikeTextColor() },
-                ]}
-              >
-                {likeCount}
-              </Text>
-
-              <TouchableOpacity onPress={handleLikeToggle} style={styles.buttonContent}>
-                {getLikeIcon()}
-              </TouchableOpacity>
-            </View>
+            <ReactionPicker
+              visible={reactionPickerVisible}
+              onClose={() => setReactionPickerVisible(false)}
+              onReactionSelect={handleReactionSelect}
+              onLikePress={() => {
+                console.log('like pressed, reactionPickerVisible:', reactionPickerVisible);
+                handleLikeToggle();
+              }} onLikeLongPress={() => setReactionPickerVisible(true)}
+              selectedReaction={selectedReaction}
+              likeCount={likeCount}
+              themeColor={theme.color}
+            />
 
             {/* Comments */}
             <View style={styles.layoutView}>
-              <Text style={styles.postFooterButtonTitle}>
-                {commentCount}
-              </Text>
+
               <TouchableOpacity
                 onPress={() => onCommentPress(item.id)}
                 style={styles.buttonContent}
@@ -1106,13 +1128,14 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   resizeMode="contain"
                 />
               </TouchableOpacity>
+              <Text style={styles.postFooterButtonTitle}>
+                {commentCount}
+              </Text>
             </View>
 
             {/* Shares */}
             <View style={styles.layoutView}>
-              <Text style={styles.postFooterButtonTitle}>
-                {shareCount}
-              </Text>
+
 
               <TouchableOpacity
                 onPress={() => handleShareOption(item)}
@@ -1124,7 +1147,14 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   resizeMode="contain"
                 />
               </TouchableOpacity>
+              <Text style={styles.postFooterButtonTitle}>
+                {shareCount}
+              </Text>
             </View>
+
+            <Pressable onPress={() => navigation.navigate("Reactors", { postId })}>
+              <Text style={{ color: '#00A2E8', fontWeight: "bold" }}>Look Up</Text>
+            </Pressable>
           </View>
         </View>
         <Modal
@@ -1401,7 +1431,7 @@ const styles = StyleSheet.create({
   },
   postFooterButtonTitle: {
     fontWeight: '500',
-    fontSize: 11,
+    fontSize: 15,
     marginRight: 6,
   },
   layoutView: {

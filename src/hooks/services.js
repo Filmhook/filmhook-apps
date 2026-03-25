@@ -149,6 +149,21 @@ export const ReactServices = {
       throw new Error(error.response?.data?.message || 'Failed to add like');
     }
   },
+  addReaction: async (category, postId, userId, reaction) => {
+    const response = await privateAPI.post('/user/post/addReaction', {
+      category,
+      postId,
+      userId,
+      reaction,
+    });
+    return response.data;
+  },
+  getPostReactions: async (postId, userId) => {
+    const response = await privateAPI.get('/user/post/GetPostReaction', {
+      params: { postId, userId },
+    });
+    return response.data;
+  }
 };
 
 // ==================
@@ -291,6 +306,7 @@ export const PostManagementServices = {
       throw error;
     }
   },
+
 };
 
 // ==================
@@ -393,7 +409,7 @@ export const ChatServices = {
     }
   },
 
-  async saveMessage({ chatReceiverId, message, media, replyToMessageId, chatType }) {
+  async saveMessage({ chatReceiverId, message, media, replyToMessageId, chatType, nonce }) {
     console.log('📤 saveMessage payload:', {
       chatReceiverId,
       message: message?.trim() ?? '',
@@ -402,13 +418,14 @@ export const ChatServices = {
       mediaName: media?.name,
       replyToMessageId,
       chatType,
+      nonce: nonce.nonce
     });
     try {
       const formData = new FormData();
 
       formData.append('chatReceiverId', chatReceiverId);
       formData.append('message', message?.trim() ?? '');
-
+      formData.append('nonce', nonce.nonce)
       if (chatType) {
         formData.append('chatType', chatType);             // ← added
       }

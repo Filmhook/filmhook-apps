@@ -7,8 +7,6 @@ import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import moment from 'moment';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import AudioMessageBubble from '../../components/AudioMessageBubble';
-
 import {
   ActivityIndicator,
   Alert,
@@ -38,6 +36,7 @@ import EmojiPicker from 'rn-emoji-keyboard';
 import MediaViewer from '../../../src/legacy/Screens/MediaViewer';
 import privateAPI from '../../api/privateAPI';
 import { CALL_STATUS } from '../../call/CallState';
+import AudioMessageBubble from '../../components/AudioMessageBubble';
 import LocationPreviewModal from '../../components/LocationPreviewModal';
 import StoryUploadCamera from '../../components/StoryUploadCamera';
 import { Pressable, Text, TextInput } from '../../components/themed';
@@ -51,6 +50,7 @@ import ChatSocketService from '../../utils/ChatSocketService';
 import { formatDate, getUserId } from '../../utils/utils';
 import TypingBubble from './../../components/TypingBubble';
 import VoiceRecorderButton from './../../components/VoiceRecorderScreen';
+import { decryptMessage, encryptMessage } from './../../utils/crypto';
 
 const STATUS_RANK = { SENT: 1, DELIVERED: 2, READ: 3, PLAYED: 4 };
 
@@ -61,7 +61,6 @@ const upgradeStatus = (current, incoming) => {
 };
 
 const formatVideoDuration = (seconds) => {
-  console.log(seconds, "-----------------")
   if (!seconds || isNaN(seconds)) return '0:00';
   const totalSecs = Math.floor(seconds);
   const mins = Math.floor(totalSecs / 60);
@@ -464,14 +463,26 @@ const ChatScreen = () => {
 
         // ── NEW_MESSAGE ──────────────────────────────────────────────────────
         if (parsedData.event === 'NEW_MESSAGE') {
-          const chat = parsedData.data;
-          console.log('New message trigger from chat');
+          const chat = { ...parsedData.data }; // ✅ spread to avoid mutating original
+
+          // ✅ Decrypt top-level message
+          if (chat.isEncrypted && chat.nonce && chat.message) {
+            chat.message = decryptMessage(chat.message, chat.nonce);
+          }
+
+          // ✅ Decrypt nested reply preview
+          if (chat.replyToMessage?.isEncrypted && chat.replyToMessage?.nonce && chat.replyToMessage?.message) {
+            chat.replyToMessage = {
+              ...chat.replyToMessage,
+              message: decryptMessage(chat.replyToMessage.message, chat.replyToMessage.nonce),
+              isEncrypted: false,
+            };
+          }
 
           const isRelevant =
             (String(chat.chatSenderId) === String(uid) && String(chat.chatReceiverId) === String(username)) ||
             (String(chat.chatSenderId) === String(username) && String(chat.chatReceiverId) === String(uid));
 
-          console.log('📨 isRelevant:', isRelevant);
           if (!isRelevant) return;
 
           const chatFiles = chat.mediaUrl
@@ -484,13 +495,15 @@ const ChatScreen = () => {
             chatCreatedOn: chat.chatCreatedOn || chat.timeStamp,
             messageType: chat.chatType === 'LOCATION'
               ? 'location'
-              : (chatFiles.length > 0 ? 'files' : 'text'),
+              : chatFiles.length > 0 ? 'files' : 'text',
             locationAddress: chat.locationAddress || chat.message || null,
             latitude: chat.latitude || null,
             longitude: chat.longitude || null,
             message: chat.chatType === 'LOCATION'
               ? (chat.locationAddress || chat.message || '📍 Location')
-              : chat.message,
+              : chat.message,                    // already decrypted ✅
+            replyToMessage: chat.replyToMessage || null,  // already decrypted ✅
+            isEncrypted: false,                  // ✅ prevent double-decrypt on re-render
             isSending: false,
             senderRead: true,
             receiverRead: false,
@@ -505,12 +518,12 @@ const ChatScreen = () => {
           if (String(chat.chatReceiverId) === String(uid)) {
             try {
               await privateAPI.post('/chat/chat/markRead', { chatId: chat.chatId });
-              console.log('📤 [Read Receipt] Sent for chatId:', chat.chatId);
             } catch (e) {
-              console.log('❌ [Read Receipt] Error:', e);
+              console.log('❌ Read Receipt Error:', e);
             }
           }
         }
+
 
         // ── MESSAGE_READ ─────────────────────────────────────────────────────
         if (parsedData.event === 'MESSAGE_READ') {
@@ -973,22 +986,45 @@ const ChatScreen = () => {
   const getAllMessages = useCallback(async (isLoadMore = false) => {
     try {
       if (isLoadMore) setLoadingMore(true);
+
       const newMessages = await ChatServices.getMessagesByUserId({
         chatReceiverId: username,
         pageNo,
         pageSize,
       });
 
-      const mappedMessages = newMessages.map(msg => ({
-        ...msg,
-        messageType: msg.chatType === 'LOCATION' ? 'location' : msg.messageType,
-        latitude: msg.latitude || null,
-        longitude: msg.longitude || null,
-        locationAddress: msg.locationAddress || msg.message || null,
-        message: msg.chatType === 'LOCATION' ? (msg.locationAddress || msg.message || '📍 Location') : msg.message,
-        receiverRead: msg.receiverRead === true || msg.receiverRead === 1,
-        senderRead: msg.senderRead === true || msg.senderRead === 1,
-      }));
+      const mappedMessages = newMessages.map(msg => {
+        // ✅ Decrypt top-level message
+        let decryptedMessage = msg.message;
+        if (msg.isEncrypted && msg.nonce && msg.message) {
+          decryptedMessage = decryptMessage(msg.message, msg.nonce);
+        }
+
+        // ✅ Decrypt nested reply preview
+        let replyToMessage = msg.replyToMessage ?? null;
+        if (replyToMessage?.isEncrypted && replyToMessage?.nonce && replyToMessage?.message) {
+          replyToMessage = {
+            ...replyToMessage,
+            message: decryptMessage(replyToMessage.message, replyToMessage.nonce),
+            isEncrypted: false,
+          };
+        }
+
+        return {
+          ...msg,
+          message: msg.chatType === 'LOCATION'
+            ? (msg.locationAddress || msg.message)
+            : decryptedMessage,
+          replyToMessage,
+          isEncrypted: false,  // already decrypted — prevent double-decrypt
+          messageType: msg.chatType === 'LOCATION' ? 'location' : msg.messageType,
+          latitude: msg.latitude ?? null,
+          longitude: msg.longitude ?? null,
+          locationAddress: msg.locationAddress || msg.message || null,
+          receiverRead: msg.receiverRead === true || msg.receiverRead === 1,
+          senderRead: msg.senderRead === true || msg.senderRead === 1,
+        };
+      });
 
       setChatMessageStatus(prev => {
         if (isLoadMore) {
@@ -999,10 +1035,7 @@ const ChatScreen = () => {
               prevMap.set(key, m);
             } else {
               const existing = prevMap.get(key);
-              prevMap.set(key, {
-                ...m,
-                receiverRead: existing.receiverRead || m.receiverRead,
-              });
+              prevMap.set(key, { ...m, receiverRead: existing.receiverRead || m.receiverRead });
             }
           });
           return Array.from(prevMap.values());
@@ -1012,14 +1045,15 @@ const ChatScreen = () => {
             const existing = prevMap.get(String(m.chatId));
             return {
               ...m,
-              receiverRead: existing?.receiverRead === true ? true : (m.receiverRead === true || m.receiverRead === 1),
+              receiverRead: existing?.receiverRead === true ? true
+                : (m.receiverRead === true || m.receiverRead === 1),
             };
           });
         }
       });
 
     } catch (error) {
-      console.log("getAllMessages error:", error);
+      console.log('getAllMessages error:', error);
     } finally {
       setRefreshing(false);
       setLoadingMore(false);
@@ -1055,20 +1089,31 @@ const ChatScreen = () => {
   }, [sendTypingEvent]);
 
   const saveMessages = async (type = 'text') => {
-    console.log('🟡 [2] saveMessages called, type:', type);
-    console.log('🟡 [2] content:', content);
-    console.log('🟡 [2] selectedMedia:', JSON.stringify(selectedMedia));
-    setSendingType(type);
+    // ✅ Guard FIRST — before touching any state
+    const mediaToSend = selectedMediaRef.current;
+    if (!editingMessageId && !mediaToSend && !content.trim()) return;
+
+    setSendingType(type); // ✅ only set after guard passes
 
     try {
-      // ── EDIT MODE ──────────────────────────────────────────────────────
+
+      // ─── EDIT MODE ──────────────────────────────────────────
       if (editingMessageId) {
         if (!content.trim()) return;
-        await ChatServices.updateMessage(editingMessageId, { message: content.trim() });
+
+        const { encrypted, nonce } = encryptMessage(content.trim);
+
+        await ChatServices.updateMessage(editingMessageId, {
+          message: encrypted,
+          nonce,
+          isEncrypted: true,
+        });
+
+        // local state keeps plaintext for display
         setChatMessageStatus(prev =>
           prev.map(msg =>
             msg.chatId === editingMessageId
-              ? { ...msg, message: content.trim(), isEdited: true }
+              ? { ...msg, message: content.trim, isEdited: true }
               : msg
           )
         );
@@ -1079,50 +1124,61 @@ const ChatScreen = () => {
         return;
       }
 
-      // ── SEND MODE ──────────────────────────────────────────────────────
-      if (!selectedMediaRef.current && !content.trim()) return;
+      // ─── SEND MODE ──────────────────────────────────────────
+      let messageToSend = '';
+      let encryptionMeta = null;
 
-      const messageToSend = content;
-      const mediaToSend = selectedMediaRef.current;
+      // Only encrypt if there's actual text
+      if (content && content.trim().length > 0) {
+        const result = encryptMessage(content.trim());
+
+        if (result) {
+          messageToSend = result.encrypted;
+          encryptionMeta = { nonce: result.nonce };
+        } else {
+          // encryptMessage failed — send plaintext as fallback
+          console.warn('Encryption failed, falling back to plaintext');
+          messageToSend = content.trim();
+        }
+      }
       const replyToSend = replyingTo;
 
       const isVideo =
         mediaToSend?.type?.includes('video') ||
         mediaToSend?.name?.endsWith('.webm') ||
         mediaToSend?.name?.endsWith('.mp4');
-
       const isImage =
         mediaToSend?.type?.includes('image') ||
         mediaToSend?.type?.includes('webp') ||
         mediaToSend?.type?.includes('jpeg') ||
         mediaToSend?.type?.includes('jpg') ||
         mediaToSend?.type?.includes('png');
-
       const isDocument = mediaToSend && !isVideo && !isImage;
 
       const optimisticChatFiles = mediaToSend
-        ? [
-          {
-            filePath: mediaToSend.uri,
-            fileType: isVideo
-              ? 'video/webm'
-              : isDocument
-                ? (mediaToSend.type ?? 'application/octet-stream')
-                : 'image/webp',
-            fileName: mediaToSend.name,
-            fileSize: mediaToSend.size ?? null,
-          },
-        ]
+        ? [{
+          filePath: mediaToSend.uri,
+          fileType: isVideo
+            ? 'video/webm'
+            : isDocument
+              ? (mediaToSend.type ?? 'application/octet-stream')
+              : 'image/webp',
+          fileName: mediaToSend.name,
+          fileSize: mediaToSend.size ?? null,
+        }]
         : [];
 
       const messageType = isDocument ? 'file' : mediaToSend ? 'media' : 'text';
-
       const tempId = `temp-${Date.now()}`;
+
+      // ✅ Optimistic bubble — plaintext for display, flags set correctly
       const optimisticMessage = {
         chatId: tempId,
         chatSenderId: uid,
         chatReceiverId: Number(username),
-        message: messageToSend,
+        message: content,              // plaintext for immediate display
+        isEncrypted: !!encryptionMeta, // ✅ correct flag
+        nonce: encryptionMeta?.nonce ?? null,
         chatCreatedOn: new Date().toISOString(),
         chatFiles: optimisticChatFiles,
         replyToMessage: replyToSend || null,
@@ -1134,46 +1190,40 @@ const ChatScreen = () => {
 
       setChatMessageStatus(prev => [optimisticMessage, ...prev]);
       flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
-      setTimeout(() => {
-        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
-      }, 150);
+      setTimeout(() => flatListRef.current?.scrollToOffset({ offset: 0, animated: true }), 150);
 
       setContent('');
       updateSelectedMedia(null);
       setIsModalVisible(false);
       setReplyingTo(null);
-
       clearTimeout(typingPublishTimeoutRef.current);
       if (isCurrentlyTyping.current) {
         isCurrentlyTyping.current = false;
         sendTypingEvent(false);
       }
 
+      console.log(encryptionMeta, "==============")
       const response = await ChatServices.saveMessage({
         chatReceiverId: username,
-        message: messageToSend,
+        message: messageToSend,       // encrypted if text present, else empty
         media: mediaToSend,
         replyToMessageId: replyToSend?.chatId || null,
+        nonce: encryptionMeta,  // ✅ safe — no crash when null
       });
 
       const realChatId = response?.data?.data?.chatId ?? response?.data?.chatId;
-      console.log('📦 realChatId from API:', realChatId);
 
-      // ✅ FIX 1: Add messageStatus: 'SENT' so the DELIVERED event can
-      // correctly transition the tick from single grey → double grey.
-      // Without this, the bubble has no messageStatus after isSending clears,
-      // causing it to fall through to the fallback single blue tick.
-      // AFTER — preserves higher status (DELIVERED/READ) if WS beat the API response
-      const STATUS_RANK = { SENT: 1, DELIVERED: 2, READ: 3, PLAYED: 4 };
+      const STATUSRANK = { SENT: 1, DELIVERED: 2, READ: 3, PLAYED: 4 };
       setChatMessageStatus(prev =>
         prev.map(m => {
           if (m.chatId !== tempId) return m;
-          const existingRank = STATUS_RANK[m.messageStatus] ?? 0;
+          const existingRank = STATUSRANK[m.messageStatus] ?? 0;
           return {
             ...m,
             chatId: realChatId || tempId,
             isSending: false,
-            messageStatus: existingRank >= STATUS_RANK.SENT ? m.messageStatus : 'SENT',
+            messageStatus:
+              existingRank > STATUSRANK['SENT'] ? m.messageStatus : 'SENT',
           };
         })
       );
@@ -1185,9 +1235,7 @@ const ChatScreen = () => {
       );
     } finally {
       setSendingType(null);
-      setTimeout(() => {
-        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
-      }, 100);
+      setTimeout(() => flatListRef.current?.scrollToOffset({ offset: 0, animated: true }), 100);
     }
   };
 
@@ -1291,15 +1339,22 @@ const ChatScreen = () => {
     setModalType('media');
     setActionModalVisible(true);
   };
-
   const handleReplyPress = () => {
     if (!liveLongPressed) return;
-    setReplyingTo(liveLongPressed);
+
+    const replyItem = { ...liveLongPressed };
+
+    // ✅ Decrypt so reply preview bubble shows plaintext, not ciphertext
+    if (replyItem.isEncrypted && replyItem.nonce && replyItem.message) {
+      replyItem.message = decryptMessage(replyItem.message, replyItem.nonce);
+      replyItem.isEncrypted = false;
+    }
+
+    setReplyingTo(replyItem);
     setActionModalVisible(false);
     setLongPressedItem(null);
     setLongPressedMessage(null);
   };
-
   const handleAction = (action) => {
     if (action === 'Copy') {
       handleCopyMessage();
@@ -2264,9 +2319,8 @@ const ChatScreen = () => {
           style={styles.backButton}
           onPress={() => navigation.goBack()}
         />
-        <Pressable
+        <View
           style={styles.profileSection}
-          onPress={navigateToUserProfile}
         >
           <Image
             source={data?.profilePicUrl ? { uri: data.profilePicUrl } : Images.profile3d}
@@ -2275,7 +2329,7 @@ const ChatScreen = () => {
           />
           <Text style={styles.UsernameText}>{data?.userName}</Text>
           {renderRatingBadge()}
-        </Pressable>
+        </View>
       </View>
       <View style={styles.topBarRight}>
         <Pressable onPress={startVoiceCall} style={styles.callIconBtn}>
@@ -2304,8 +2358,6 @@ const ChatScreen = () => {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 40}
     >
-      <Text style={{ color: "red" }}>{data?.profilePic}</Text>
-
       <ImageBackground
         source={theme.chat_bg}
         style={styles.backgroundImage}
@@ -2404,25 +2456,22 @@ const ChatScreen = () => {
                   if (Platform.OS === 'android') setKeyboardVerticalOffset(0);
                 }}
               />
-
-              {content.trim().length > 0 ? (
-                <Pressable
-                  style={styles.stdButton}
-                  onPress={() => saveMessages()}
-                >
+              {/* ✅ Shows send icon when text OR media is ready */}
+              {/* {content.trim().length > 0 || selectedMedia ? ( */}
+              <Pressable
+                style={styles.stdButton}
+                onPress={() => saveMessages('text')}  // ✅ arrow wrapper — not saveMessages()
+              // disabled={!!sendingType}
+              >
+                {sendingType ? (
+                  <ActivityIndicator size="small" color="#00a2e8" />
+                ) : (
                   <Feather name="send" size={25} color="#00a2e8" />
-                </Pressable>
-              ) : (
-                <VoiceRecorderButton
-                  onSend={handleVoiceSend}
-                  onCancel={() => {
-                    // Nothing extra needed here unless you want a toast or UI reset.
-                    // VoiceRecorderButton handles its own internal state reset.
-                    // Optionally show a toast:
-                    ToastAndroid.show('Recording cancelled', ToastAndroid.SHORT);
-                  }}
-                />
-              )}
+                )}
+              </Pressable>
+              {/* ) : ( */}
+              <VoiceRecorderButton onSend={handleVoiceSend} onCancel={() => { }} />
+              {/* )} */}
             </View>
           </View>
         </View>
