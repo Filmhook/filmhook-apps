@@ -1,14 +1,14 @@
+import Ionicons from "@react-native-vector-icons/ionicons";
 import { useContext, useEffect, useMemo, useState } from "react";
 import {
     ActivityIndicator
 } from "react-native";
-import Ionicons from "@react-native-vector-icons/ionicons";
 
+import { Text, TouchableOpacity, View } from "../../../components/themed";
+import { shootingLocationServices } from "../../../hooks/services";
+import { ThemeContext } from "../../../theme/ThemeProvider";
 import CalendarSection from "./CalendarSection";
 import styles from "./ShootingLocationStyles";
-import { Text, TouchableOpacity, View } from "../../../components/themed";
-import { ThemeContext } from "../../../theme/ThemeProvider";
-import { shootingLocationServices } from "../../../hooks/services";
 
 export default function PricingSection({
     pricing,
@@ -216,13 +216,15 @@ export default function PricingSection({
             </View>
 
             {/* CALENDAR */}
-            {loadingDates ? (
-                <ActivityIndicator size="small" color="#0077c8" />
-            ) : (
-                <CalendarSection
-                    availableDates={availableDates}
-                    onDateChange={onDateSelect}
-                />
+            {selectedShift && (
+                loadingDates ? (
+                    <ActivityIndicator size="small" color="#0077c8" />
+                ) : (
+                    <CalendarSection
+                        availableDates={availableDates}
+                        onDateChange={onDateSelect}
+                    />
+                )
             )}
         </>
     );
