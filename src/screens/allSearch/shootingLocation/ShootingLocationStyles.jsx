@@ -834,12 +834,12 @@ export default StyleSheet.create({
         borderRadius: 14,
         marginTop: 20,
         paddingBottom: 10,
-        shadowColor: "#000",
-        shadowOpacity: 0.15,
-        shadowOffset: { width: 0, height: 4 },
-        shadowRadius: 6,
-        elevation: 6,
-        position: 'relative'
+        // elevation: 4,
+        // backgroundColor: "#fff",
+        // shadowColor: "#000",
+        // shadowOffset: { width: 0, height: 2 },
+        // shadowOpacity: 0.12,
+        // shadowRadius: 3,
     },
     reviewHeader: {
         backgroundColor: "#00A8FF",
@@ -852,7 +852,6 @@ export default StyleSheet.create({
         borderTopRightRadius: 14,
     },
     reviewHeaderTitle: {
-        color: "#fff",
         fontSize: 18,
         fontWeight: "700",
     },
@@ -863,7 +862,6 @@ export default StyleSheet.create({
     },
 
     addReviewText: {
-        color: "#fff",
         fontSize: 14,
         fontWeight: "600",
     },
@@ -871,38 +869,32 @@ export default StyleSheet.create({
     /* REVIEW ROW */
     reviewRow: {
         padding: 10,
-        backgroundColor: 'white',
     },
 
     reviewAvatar: {
-        width: 44,
-        height: 44,
+        width: 25,
+        height: 25,
         borderRadius: 22,
     },
 
     reviewRight: {
         flex: 1,
         position: "relative",
-        backgroundColor: 'white'
     },
 
     reviewImagesRow: {
         flexDirection: "row",
         gap: 6,
-        backgroundColor: 'white'
     },
-
     reviewImage: {
-        width: 60,
-        height: 60,
+        width: 30,
+        height: 30,
         borderRadius: 6,
     },
-
     extraImagesBox: {
         width: 60,
         height: 60,
         borderRadius: 6,
-        backgroundColor: "#d3c5a1",
         alignItems: "center",
         justifyContent: "center",
     },
@@ -910,29 +902,25 @@ export default StyleSheet.create({
     extraImagesText: {
         fontSize: 18,
         fontWeight: "700",
-        color: 'black'
     },
 
     reviewName: {
-        fontSize: 12,
-        fontWeight: "700",
+        fontSize: 10,
+        fontWeight: "600",
         marginBottom: 6,
         textAlign: "center",
-        color: 'black'
     },
 
 
     starRow: {
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: 'white'
     },
 
     reviewText: {
         marginLeft: 6,
         fontSize: 13,
         flex: 1,
-        color: 'black',
         lineHeight: 18,
     },
 
@@ -941,11 +929,9 @@ export default StyleSheet.create({
         alignItems: "center",
         marginTop: 8,
         overflow: "visible",
-        backgroundColor: 'white'
     },
 
     replyText: {
-        color: "#0096FF",
         fontWeight: "700",
     },
 
@@ -953,7 +939,6 @@ export default StyleSheet.create({
         marginLeft: "auto",
     },
     reviewLocation: {
-        color: "#777",
         fontSize: 12,
         marginTop: 4,
     },
@@ -1067,7 +1052,6 @@ export default StyleSheet.create({
         flexDirection: "row",
         justifyContent: "flex-end",
         alignItems: "center",
-        backgroundColor: 'white'
     },
 
     reviewTime: {
@@ -1085,25 +1069,21 @@ export default StyleSheet.create({
         fontWeight: "600",
         marginBottom: 2,
         paddingLeft: 3,
-        color: 'black'
     },
     profileContainer: {
         flexDirection: "row",
         alignItems: "flex-start",
         marginBottom: 8,
-        backgroundColor: 'white',
     },
     profileLeft: {
         width: 70,
         alignItems: "center",
         marginRight: 10,
-        backgroundColor: 'white'
     },
     profileRight: {
         flex: 1,
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: 'white'
     },
     modalOverlay: {
         // position: "absolute",
@@ -1150,11 +1130,10 @@ export default StyleSheet.create({
         borderRadius: 10,
         height: 100,
         padding: 12,
-        color: "#fff",
+        // color: "#fff",
         textAlignVertical: "top",
         marginBottom: 14,
     },
-
     addPhotosBtn: {
         flexDirection: "row",
         alignItems: "center",
@@ -1165,13 +1144,11 @@ export default StyleSheet.create({
         justifyContent: "center",
         marginBottom: 16,
     },
-
     addPhotosText: {
         color: "#00A8FF",
         fontWeight: "600",
         marginLeft: 6,
     },
-
     submitReviewBtn: {
         backgroundColor: "#00A8FF",
         paddingVertical: 14,

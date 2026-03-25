@@ -100,9 +100,8 @@ const ShootingLocationScreen = () => {
       <View style={[styles.itemContainer, { backgroundColor }]}>
         <View style={styles.textContainer}>
           <Text style={[styles.title, { color }]}>{item.name}</Text>
-          <Text style={[styles.description, { color }]}>{item.description}</Text>
         </View>
-        <TouchableOpacity onPress={() => toggleService(item.id)} style={{ bottom: responsiveHeight(3) }}>
+        <TouchableOpacity onPress={() => toggleService(item.id)}>
           <Ionicons
             name={selectedService === item.id ? "checkbox" : "square-outline"}
             size={24}

@@ -23,7 +23,19 @@ export default function ClientOrdersScreen() {
     const [cancelModal, setCancelModal] = useState(false);
     const [cancelReason, setCancelReason] = useState("");
     const [selectedBookingId, setSelectedBookingId] = useState(null);
+        const route = useRoute();
+    const fromBookingSummary = route.params?.fromBookingSummary;
     const navigation = useNavigation();
+    // useEffect(() => {
+    //     if (!fromBookingSummary) return;
+
+    //     const unsubscribe = navigation.addListener("beforeRemove", (e) => {
+    //         e.preventDefault();
+    //         navigation.navigate("ScreenOne");
+    //     });
+
+    //     return unsubscribe;
+    // }, [fromBookingSummary]);
     const getClientBookings = async (status) => {
         try {
             setLoading(true);
@@ -115,7 +127,7 @@ export default function ClientOrdersScreen() {
         getUserProfile();
         getFhCode();
     }, []);
-    const route = useRoute();
+
     const [activeTab, setActiveTab] = useState(
         route.params?.activeTab || "pay"
     );
@@ -148,7 +160,7 @@ export default function ClientOrdersScreen() {
         let endHour = convertTo24(end);
 
         if (endHour <= startHour) {
-            endHour += 24; // next day
+            endHour += 24;
         }
 
         return endHour - startHour;
@@ -295,7 +307,6 @@ export default function ClientOrdersScreen() {
                 </View>
             );
         }
-        // ------------------ PAY NOW UI ------------------
 
         return (
             <View style={styles.card}>
@@ -491,7 +502,6 @@ export default function ClientOrdersScreen() {
 
                 </View>
             )}
-            {/* Orders List */}
             <FlatList
                 data={orders}
                 renderItem={renderItem}

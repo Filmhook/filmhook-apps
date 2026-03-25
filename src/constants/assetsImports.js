@@ -187,5 +187,6 @@ export const Images = {
   Fh_Follow_Icon_26: require("../../src/assets/Fh_Follow_Icon_26.png"),
   Fh_UnFollow_Icon_26: require("../../src/assets/Fh_UnFollow_Icon_26.png"),
   Fh_Call_Icon_2026: require("../../src/assets/Fh_Call_Icon_2026.png"),
-  Fh_VideoCall_Icon_2026: require("../../src/assets/Fh_VideoCall_Icon_2026.png")
+  Fh_VideoCall_Icon_2026: require("../../src/assets/Fh_VideoCall_Icon_2026.png"),
+  BasementsAttics: require("../../src/assets/BasementsAttics.png")
 };

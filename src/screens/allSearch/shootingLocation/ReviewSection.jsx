@@ -1,29 +1,28 @@
+import FastImage from "@d11/react-native-fast-image";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import { Octicons } from '@react-native-vector-icons/octicons';
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useContext, useEffect, useState } from "react";
 import {
+    ActivityIndicator,
     Image,
     TouchableWithoutFeedback
 } from "react-native";
 import { launchImageLibrary } from "react-native-image-picker";
 import Toast from "react-native-toast-message";
-import { Octicons } from '@react-native-vector-icons/octicons';
-import styles from "./ShootingLocationStyles";
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from "../../../components/themed";
-import FastImage from "@d11/react-native-fast-image";
 import { shootingLocationServices } from "../../../hooks/services";
+import { ThemeContext } from "../../../theme/ThemeProvider";
 import { getUserId } from "../../../utils/utils";
-import Ionicons from "@react-native-vector-icons/ionicons";
-import { ThemeContext } from "@react-navigation/native";
+import styles from "./ShootingLocationStyles";
 const getTimeAgo = (dateString) => {
     if (!dateString) return "";
-
     const now = new Date();
     const past = new Date(dateString);
     const diffMs = now - past;
-
     const minutes = Math.floor(diffMs / 60000);
     const hours = Math.floor(diffMs / 3600000);
     const days = Math.floor(diffMs / 86400000);
-
     if (minutes < 60) return `${minutes} min ago`;
     if (hours < 24) return `${hours} h ago`;
     if (days < 7) return `${days} d ago`;
@@ -48,6 +47,7 @@ export default function ReviewSection({ property }) {
     const [deletedFileIds, setDeletedFileIds] = useState([]);
     const theme = useContext(ThemeContext);
     const { color } = useContext(ThemeContext);
+    const navigation = useNavigation();
     const [editingReplyReviewId, setEditingReplyReviewId] = useState(null);
     useEffect(() => {
         const loadUser = async () => {
@@ -57,39 +57,61 @@ export default function ReviewSection({ property }) {
         loadUser();
     }, []);
 
+    // const fetchReviews = useCallback(async () => {
+    //     if (!property?.id || !loggedInUserId) return;
+    //     try {
+    //         const data = await shootingLocationServices.getReviews(
+    //             property.id,
+    //             loggedInUserId
+    //         );
+    //         setReviewSummary({
+    //             averageRating: data.averageRating,
+    //             totalReviews: data.totalReviews,
+    //             fiveStarPercentage: data.fiveStarPercentage,
+    //             fourStarPercentage: data.fourStarPercentage,
+    //             threeStarPercentage: data.threeStarPercentage,
+    //             twoStarPercentage: data.twoStarPercentage,
+    //             oneStarPercentage: data.oneStarPercentage,
+    //         });
+    //         setReviewList(data.reviews || []);
+    //     } catch (error) {
+    //         Toast.show({
+    //             type: "error",
+    //             text1: "Failed to load reviews",
+    //         });
+    //     }
+    // }, [property?.id, loggedInUserId]);
+
+    const [loading, setLoading] = useState(false);
+
     const fetchReviews = useCallback(async () => {
         if (!property?.id || !loggedInUserId) return;
 
         try {
+            setLoading(true);
+
             const data = await shootingLocationServices.getReviews(
                 property.id,
                 loggedInUserId
             );
 
-            // FULL RESPONSE
-            setReviewSummary({
-                averageRating: data.averageRating,
-                totalReviews: data.totalReviews,
-                fiveStarPercentage: data.fiveStarPercentage,
-                fourStarPercentage: data.fourStarPercentage,
-                threeStarPercentage: data.threeStarPercentage,
-                twoStarPercentage: data.twoStarPercentage,
-                oneStarPercentage: data.oneStarPercentage,
-            });
-
-            // REVIEWS ARRAY
             setReviewList(data.reviews || []);
+
         } catch (error) {
             Toast.show({
                 type: "error",
                 text1: "Failed to load reviews",
             });
+        } finally {
+            setLoading(false);
         }
-    }, [property?.id, loggedInUserId]); // Dependencies used inside the function
+    }, [property?.id, loggedInUserId]);
 
-    useEffect(() => {
-        fetchReviews();
-    }, [fetchReviews]);
+    useFocusEffect(
+        useCallback(() => {
+            fetchReviews();
+        }, [fetchReviews])
+    );
 
     const handleReviewMenu = (id) => {
         setActiveMenu(activeMenu === id ? null : id);
@@ -300,18 +322,26 @@ export default function ReviewSection({ property }) {
     return (
         <View style={[styles.reviewCard, { backgroundColor: theme.backgroundColorSecondary }]}>
             <View style={styles.reviewHeader}>
+                {loading && (
+                    <View style={{ padding: 20, alignItems: "center" }}>
+                        <ActivityIndicator size="large" color="#00A8FF" />
+                    </View>
+                )}
                 <Text style={styles.reviewHeaderTitle}>Review</Text>
-
-                <TouchableOpacity style={styles.addReviewBtn} onPress={openAddReview}>
-                    <Text style={styles.addReviewText}>Add Review</Text>
-                    <Ionicons name="create-outline" size={16} color="#fff" />
-                </TouchableOpacity>
+                    <TouchableOpacity style={styles.addReviewBtn} onPress={() =>
+                        navigation.navigate("AddReviewScreen", {
+                            property,
+                            loggedInUserId,
+                        })
+                    }>
+                        <Text style={styles.addReviewText}>Add Review</Text>
+                        <Ionicons name="create-outline" size={16} color="#fff" />
+                    </TouchableOpacity>
             </View>
-            {reviewList.length === 0 && (
+            {!loading && reviewList.length === 0 && (
                 <Text style={styles.noReviewText}>No reviews yet</Text>
             )}
-
-            {reviewList.map((item, index) => {
+            {reviewList.slice(0, 3).map((item, index) => {
                 const images = item?.files?.map((f) => f.filePath) || [];
                 const isOwner =
                     loggedInUserId !== null &&
@@ -321,9 +351,10 @@ export default function ReviewSection({ property }) {
                 const isMyReview = loggedInUserId === item.userId;
 
                 return (
-                    <View key={item.id} style={{ backgroundColor: theme.backgroundColorSecondary }}>
-                        <View style={[styles.reviewRow, { backgroundColor: theme.backgroundColorSecondary }]}>
-                            <View style={[styles.profileContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
+
+                    <View key={item.id} style={{ backgroundColor: theme.backgroundColor }}>
+                        <View style={[styles.reviewRow, { backgroundColor: theme.backgroundColor }]}>
+                            <View style={[styles.profileContainer, { backgroundColor: theme.backgroundColor }]}>
                                 <View style={styles.profileLeft}>
                                     <FastImage
                                         source={{ uri: item.profilePicUrl }}
@@ -359,13 +390,10 @@ export default function ReviewSection({ property }) {
                                                 style={styles.moreBtn}
                                                 onPress={() => handleReviewMenu(item.id)}
                                             >
-                                                <Ionicons name="ellipsis-vertical" size={18} color={color} />
+                                                <Ionicons name="ellipsis-vertical" size={18} color={theme.color} />
                                             </TouchableOpacity>
-
                                             {activeMenu === item.id && (
-
                                                 <>
-
                                                     <TouchableWithoutFeedback onPress={() => setActiveMenu(null)}>
                                                         <View style={styles.menuOverlay} />
                                                     </TouchableWithoutFeedback>
@@ -374,7 +402,10 @@ export default function ReviewSection({ property }) {
                                                         <TouchableOpacity
                                                             onPress={() => {
                                                                 setActiveMenu(null);
-                                                                openEditReview(item);
+                                                                navigation.navigate("AddReviewScreen", {
+                                                                    property,
+                                                                    editingReview: item
+                                                                });
                                                             }}
                                                         >
                                                             <Text style={styles.popupItem}>Edit</Text>
@@ -390,8 +421,6 @@ export default function ReviewSection({ property }) {
                                                         </TouchableOpacity>
                                                     </View>
                                                 </>
-
-
                                             )}
                                         </>
                                     )}
@@ -443,7 +472,6 @@ export default function ReviewSection({ property }) {
                                             <Text style={styles.replyText}>Reply</Text>
                                         </TouchableOpacity>
                                     )}
-
                                 </View>
 
                                 {hasOwnerReplied && (
@@ -468,7 +496,7 @@ export default function ReviewSection({ property }) {
                                                                 )
                                                             }
                                                         >
-                                                            <Ionicons name="ellipsis-vertical" size={14} color="#555" />
+                                                            <Ionicons name="ellipsis-vertical" size={14} color={color} />
                                                         </TouchableOpacity>
                                                     )}
                                                 </View>
@@ -536,7 +564,7 @@ export default function ReviewSection({ property }) {
                 );
             })}
             {showReviewModal && (
-                <View style={styles.modalOverlay}>
+                <View style={[styles.modalOverlay, { backgroundColor: theme.backgroundColor }]}>
                     <View style={styles.reviewModal}>
 
                         {/* CLOSE */}
@@ -563,11 +591,10 @@ export default function ReviewSection({ property }) {
                             ))}
                         </View>
 
-                        {/* TEXT INPUT */}
                         <TextInput
                             multiline
                             placeholder="Write your review..."
-                            placeholderTextColor="#999"
+                            // placeholderTextColor="#999"
                             value={reviewInput}
                             onChangeText={setReviewInput}
                             style={styles.modalInput}
@@ -640,7 +667,16 @@ export default function ReviewSection({ property }) {
                     </View>
                 </View>
             )}
-
+            {reviewList.length > 3 && (
+                <TouchableOpacity
+                    onPress={() =>
+                        navigation.navigate("AllReviewsScreen", { property })
+                    }
+                    style={{ alignItems: "center", marginVertical: 10 }}
+                >
+                    <Text style={{ color: "#00A8FF" }}>Show All Reviews</Text>
+                </TouchableOpacity>
+            )}
         </View>
     );
 }

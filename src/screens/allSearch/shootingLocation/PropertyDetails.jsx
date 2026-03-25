@@ -69,10 +69,10 @@ const PropertyDetails = () => {
   const describeService = useSelector(state => state.form.describeService);
   const facilities = useSelector(state => state.form.facilities);
   const filmingRequirements = useSelector(state => state.form.filmingRequirements);
- 
+
   // const accessibilityRequirements = useSelector(state => state.form.accessibilityRequirements);
   const pricingRequirements = useSelector(state => state.form.pricingRequirements);
-   console.log("formState.pricingRequirements========",pricingRequirements)
+  console.log("filmingRequirements ==========", filmingRequirements)
   const [selectedMedia, setSelectedMedia] = useState([]);
   console.log("facilities.selectedNetural", propertyInfo.description)
   const extractPdfFile = (fileObj) => {
@@ -86,8 +86,11 @@ const PropertyDetails = () => {
 
     return null;
   };
-  const pdf1 = extractPdfFile(filmingRequirements.insurance?.["Property Damage"]?.file);
-  const pdf2 = extractPdfFile(filmingRequirements.insurance?.["Crew Accident Liability"]?.file);
+  const propertyDamage =
+    filmingRequirements?.insurance?.["Property Damage "]?.file;
+
+  const crewAccident =
+    filmingRequirements?.insurance?.["Crew Accident Liability "]?.file;
 
   const openDocument = async (fileObj) => {
     if (!fileObj?.uri) {
@@ -98,7 +101,6 @@ const PropertyDetails = () => {
     try {
       let uri = fileObj.uri;
 
-      // If content:// → must convert to file://
       if (uri.startsWith("content://")) {
         const dest = `${RNFS.CachesDirectoryPath}/${Date.now()}_${fileObj.name}`;
         await RNFS.copyFile(uri, dest);
@@ -132,7 +134,7 @@ const PropertyDetails = () => {
   // ✅ Merge into one
   useFocusEffect(
     useCallback(() => {
-      dispatch(setStep(6)); // ✅ highlight step 6
+      dispatch(setStep(6));
 
       const convertMedia = async () => {
         let media = [];
@@ -284,8 +286,10 @@ const PropertyDetails = () => {
         shootingTiming: formState.filmingRequirements.shootingTiming || [],
         legalAgreements: formState.filmingRequirements.legalAgreements || [],
         propertyDamageDescription:
+          formState.filmingRequirements.insurance?.["Property Damage "]?.description ||
           formState.filmingRequirements.insurance?.["Property Damage"]?.description || "",
         crewAccidentLiabilityDescription:
+          formState.filmingRequirements.insurance?.["Crew Accident Liability "]?.description ||
           formState.filmingRequirements.insurance?.["Crew Accident Liability"]?.description || "",
 
         insuranceRequired: Object.keys(formState.filmingRequirements.insurance || {}),
@@ -436,6 +440,7 @@ const PropertyDetails = () => {
 
       // 4️⃣ PROPERTY DAMAGE DOCUMENT
       const propertyDamage = prepareFile(
+        formState.filmingRequirements.insurance?.["Property Damage "]?.file ||
         formState.filmingRequirements.insurance?.["Property Damage"]?.file,
         "property_damage.pdf"
       );
@@ -446,10 +451,10 @@ const PropertyDetails = () => {
 
       // 5️⃣ CREW ACCIDENT DOCUMENT
       const crewAccident = prepareFile(
+        formState.filmingRequirements.insurance?.["Crew Accident Liability "]?.file ||
         formState.filmingRequirements.insurance?.["Crew Accident Liability"]?.file,
         "crew_accident.pdf"
       );
-
       if (crewAccident) {
         formData.append("crewAccidentDocument", crewAccident);
       }
@@ -487,13 +492,14 @@ const PropertyDetails = () => {
       dispatch(resetForm());
       dispatch(resetStep());
       console.log('✅ Success:', response.data);
-      Alert.alert('Success', 'Property details uploaded successfully!', [
-        {
-          text: 'OK',
-          onPress: () => navigation.navigate('ShootingLocation', {
-            selectedIndIds: formState.propertyInfo.industryId,
-          }),
-        },
+      Alert.alert('Success', 'Property details uploaded successfully!'
+      , [
+      {
+        text: 'OK',
+        onPress: () => navigation.navigate('ShootingLocation', {
+          selectedIndIds: formState.propertyInfo.industryId,
+        }),
+      },
       ]);
     } catch (error) {
       console.error('❌ Submission failed:', error);
@@ -749,16 +755,12 @@ const PropertyDetails = () => {
           <View style={styles.requirementRow}>
             <Text style={styles.requirementLabel}>Property Damage:</Text>
 
-            {pdf1 ? (
+            {propertyDamage ? (
               <TouchableOpacity
-                onPress={() => openDocument(pdf1)}
+                onPress={() => openDocument(propertyDamage)}
                 style={styles.requirementDocIcon}
               >
-                <Ionicons
-                  name="document-text-outline"
-                  size={22}
-                  color="#e53935"
-                />
+                <Ionicons name="document-text-outline" size={22} color="#e53935" />
               </TouchableOpacity>
             ) : (
               <Text style={styles.requirementNA}>N/A</Text>
@@ -769,16 +771,12 @@ const PropertyDetails = () => {
           <View style={styles.requirementRow}>
             <Text style={styles.requirementLabel}>Crew Accident Liability:</Text>
 
-            {pdf2 ? (
+            {crewAccident ? (
               <TouchableOpacity
-                onPress={() => openDocument(pdf2)}
+                onPress={() => openDocument(crewAccident)}
                 style={styles.requirementDocIcon}
               >
-                <Ionicons
-                  name="document-text-outline"
-                  size={22}
-                  color="#e53935"
-                />
+                <Ionicons name="document-text-outline" size={22} color="#e53935" />
               </TouchableOpacity>
             ) : (
               <Text style={styles.requirementNA}>N/A</Text>

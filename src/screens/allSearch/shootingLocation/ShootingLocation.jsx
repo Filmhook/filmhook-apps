@@ -57,10 +57,18 @@ const EmptyState = () => (
 );
 
 const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId }) => {
+  console.log("item.averageRating========", item.averageRating)
   const theme = useContext(ThemeContext);
-
   const navigation = useNavigation();
-  const placeholderUri = 'https://example.com/placeholder.png';
+  const [imgError, setImgError] = useState(false);
+
+  const fallback = Images.BasementsAttics;
+
+  const imageUrl =
+    typeof item?.image === "string" && item.image.trim() !== ""
+      ? item.image
+      : null;
+
   return (
     <TouchableOpacity
       style={[styles.card, { backgroundColor: theme.backgroundColorSecondary }]}
@@ -73,13 +81,16 @@ const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId }) =>
     >
       <View style={[styles.imageWrapper, { backgroundColor: theme.backgroundColorSecondary }]}>
         <FastImage
-          source={{
-            uri: item.image || placeholderUri,
-          }}
+          source={
+            !imgError && imageUrl
+              ? { uri: imageUrl }   
+              : fallback            
+          }
           style={styles.cardImage}
+          onError={() => setImgError(true)}
         />
         <View style={styles.leftBadge}>
-          <Text style={styles.badgeText}>⭐{item.rating}</Text>
+          <Text style={styles.badgeText}>{item.averageRating}⭐</Text>
         </View>
         <TouchableOpacity
           disabled={likingId === item.id}
@@ -204,6 +215,7 @@ const mapApiPropertyToCard = (property) => {
       "Outdoor Shooting Location",
     location: property.location,
     rating: property.adminRating?.toFixed(1) || "0.0",
+    averageRating: Number(property.averageRating ?? 0).toFixed(1),
     fav: property.likedByUser,
     image: property.imageUrls?.[0]?.filePath || "",
     industryName: property.industryName,

@@ -35,6 +35,8 @@ import Pricing from '../screens/allSearch/shootingLocation/Pricing.jsx';
 import PropertyDetails from '../screens/allSearch/shootingLocation/PropertyDetails.jsx';
 import ServiceNameScreen from '../screens/allSearch/shootingLocation/ServiceNameScreen.jsx';
 import ShootingLocation from '../screens/allSearch/shootingLocation/ShootingLocation.jsx';
+import AllReviewsScreen from '../screens/allSearch/shootingLocation/AllReviewsScreen';
+import AddReviewScreen from "../screens/allSearch/shootingLocation/AddReviewScreen";
 import ShootingLocationDetail from '../screens/allSearch/shootingLocation/ShootingLocationDetail.jsx';
 import { ShootingLocationList } from '../screens/allSearch/shootingLocation/ShootingLocationList.jsx';
 import ShootingLocationScreen from '../screens/allSearch/shootingLocation/ShootingLocationScreen.jsx';
@@ -340,6 +342,8 @@ export default function Appnavigator() {
         <Stack.Screen name="CheckOutBuy" component={CheckOutBuy} />
         <Stack.Screen name="CartBuy" component={CartBuy} />
         <Stack.Screen name="ShootingLocation" component={ShootingLocation} />
+        <Stack.Screen name="AllReviewsScreen" component={AllReviewsScreen} />
+        <Stack.Screen name="AddReviewScreen" component={AddReviewScreen} />
         <Stack.Screen name='FavoriteDetails' component={FavoriteDetails} />
         <Stack.Screen component={UserProfileDetials} name="UserProfileDetials" />
         <Stack.Screen component={ProjectByUser} name="ProjectByuser" />

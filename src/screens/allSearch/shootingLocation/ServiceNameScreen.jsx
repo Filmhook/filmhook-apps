@@ -271,7 +271,7 @@ const ServiceNameScreen = () => {
   const [dobSelected, setDobSelected] = useState(false);
   const [frontDoc, setFrontDoc] = useState(null);
   const [backDoc, setBackDoc] = useState(null);
-  const [, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const handleFrontUpload = async () => {
     const result = await handleSelectImage();
     if (result) setFrontDoc(result);
@@ -603,67 +603,64 @@ const ServiceNameScreen = () => {
     try {
       setIsLoading(true);
 
-      launchImageLibrary(
-        {
-          mediaType: 'mixed',        // ✅ images + videos
-          selectionLimit: 0,        // ✅ unlimited selection
-          quality: 0.8,
-          videoQuality: 'medium',
-        },
-        async (response) => {
-          if (response.didCancel) {
-            setIsLoading(false);
-            return;
+      const response = await launchImageLibrary({
+        mediaType: 'mixed',
+        selectionLimit: 0,
+        quality: 0.8,
+        videoQuality: 'medium',
+      });
+
+      if (response.didCancel) {
+        setIsLoading(false);
+        return;
+      }
+
+      if (response.errorCode) {
+        console.error('ImagePicker Error:', response.errorMessage);
+        setIsLoading(false);
+        return;
+      }
+
+      const assets = response.assets || [];
+
+      const mediaWithThumbnails = await Promise.all(
+        assets.map(async (asset) => {
+          const isVideo = asset.type?.startsWith('video');
+
+          let thumbnail = null;
+
+          if (isVideo && asset.uri) {
+            try {
+              const result = await createThumbnail({
+                url: asset.uri,
+                timeStamp: 0,
+                quality: 0.8,
+              });
+              thumbnail = result.path;
+            } catch (e) {
+              console.log('Thumbnail error:', e);
+            }
           }
 
-          if (response.errorCode) {
-            console.error('ImagePicker Error:', response.errorMessage);
-            setIsLoading(false);
-            return;
-          }
-
-          const assets = response.assets || [];
-
-          const mediaWithThumbnails = await Promise.all(
-            assets.map(async (asset) => {
-              const isVideo = asset.type?.startsWith('video');
-
-              let thumbnail = null;
-
-              if (isVideo && asset.uri) {
-                try {
-                  const result = await createThumbnail({
-                    url: asset.uri,
-                    timeStamp: 0,
-                    quality: 0.8,
-                  });
-
-                  thumbnail = result.path;
-                } catch (e) {
-                  console.log('Thumbnail error:', e);
-                }
-              }
-
-              return {
-                uri: asset.uri,
-                name: asset.fileName,
-                type: asset.type,
-                size: asset.fileSize,
-                thumbnail,
-              };
-            })
-          );
-
-          setMedia(prev => [...prev, ...mediaWithThumbnails]);
-          setIsLoading(false);
-        }
+          return {
+            uri: asset.uri,
+            name: asset.fileName,
+            type: asset.type,
+            size: asset.fileSize,
+            thumbnail,
+          };
+        })
       );
+
+      await new Promise(resolve => setTimeout(resolve, 50));
+      setMedia(prev => [...prev, ...mediaWithThumbnails]);
+      setMedia(prev => [...prev]);
     } catch (err) {
       console.error('Picker error:', err);
+    } finally {
       setIsLoading(false);
     }
   }, []);
-
 
   const removeMedia = (i) => {
     setMedia((prev) => prev.filter((_, index) => index !== i));
@@ -868,14 +865,14 @@ const ServiceNameScreen = () => {
                   onPress={handleFrontUpload}
                   style={styles.uploadInnerColumn}
                   activeOpacity={0.8} themed={false}
-                  
+
                 >
                   <Image
                     source={Images.id_front}
                     style={styles.previewImageLarge}
                     resizeMode="contain"
                   />
-                  <View style={styles.uploaddemo}  themed={false}>
+                  <View style={styles.uploaddemo} themed={false}>
                     <Image
                       source={Images.frontside}
                       style={styles.uploadIcondemo}
@@ -916,7 +913,7 @@ const ServiceNameScreen = () => {
                 <TouchableOpacity
                   onPress={handleBackUpload}
                   style={styles.uploadInnerColumn}
-                  activeOpacity={0.8} 
+                  activeOpacity={0.8}
                 >
                   <Image
                     source={Images.id_back}
@@ -1030,10 +1027,12 @@ const ServiceNameScreen = () => {
           <Text style={styles.formatText}>jpg/jpeg or png, maximum 15MB each</Text>
           <View style={styles.gridWrapper}>
             {media.map((item, index) => (
-              <View key={index} style={styles.imageBox}>
-                <Image source={{ uri: item.uri }} style={styles.image} />
+              <View key={item.uri + index} style={styles.imageBox}>
+                <Image
+                  source={{ uri: item.thumbnail || item.uri }}
+                  style={styles.image}
+                />
 
-                {/* Remove Button */}
                 <TouchableOpacity
                   style={styles.removeBtn}
                   onPress={() => removeMedia(index)}
