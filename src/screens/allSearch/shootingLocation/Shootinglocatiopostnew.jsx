@@ -5,12 +5,12 @@ import React, { useCallback, useContext, useEffect, useRef, useState } from 'rea
 import {
   StyleSheet
 } from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
 import privateAPI from '../../../api/privateAPI';
 import { Text, TouchableOpacity, View } from '../../../components/themed';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { useDispatch, useSelector } from 'react-redux';
-import { nextStep, setStep } from '../../../state/redux/stepSlice';
 import { updateStepField } from '../../../state/redux/formSlice';
+import { setStep } from '../../../state/redux/stepSlice';
+import { ThemeContext } from '../../../theme/ThemeProvider';
 const ShootingLocationPostNew = () => {
  const navigation = useNavigation();
   const dispatch = useDispatch();
@@ -27,7 +27,7 @@ const ShootingLocationPostNew = () => {
     try {
       const response = await privateAPI.get('api/shooting-location/types');
       if (response.data.status === 1) {
-        setLocationTypes(response.data.data); // Assuming `data` is an array
+        setLocationTypes(response.data.data);
       } else {
         console.log('Failed to fetch data:', response.data.message);
       }

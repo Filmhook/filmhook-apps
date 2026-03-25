@@ -393,11 +393,9 @@ const FilmingRequirementsForm = ({ navigation }) => {
   const currentStep = useSelector((state) => state.step.currentStep);
 
   const INSURANCE_OPTIONS = useMemo(() => [
-    'Property Damage',
-    'Crew Accident Liability',
+    'Property Damage *',
+    'Crew Accident Liability *',
   ], []);
-
-
 
   useEffect(() => {
     if (flatListRef.current) {
@@ -1165,7 +1163,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
           <Text style={[
             styles.label,
             errors.insurance && styles.redText
-          ]}>Insurance Coverage Needed *</Text>
+          ]}>Insurance Coverage Needed </Text>
 
           {INSURANCE_OPTIONS.map((feature, index) => {
             const isSelected = selectedFeatures.includes(feature);

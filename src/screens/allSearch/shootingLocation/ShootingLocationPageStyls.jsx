@@ -236,7 +236,6 @@ export default StyleSheet.create({
     minWidth: 35,
     textAlign: "right",
     fontSize: 10,
-    color: "#222",
   },
   sectionDivider: {
     height: 0.5,

@@ -66,7 +66,6 @@ const SubProfession = ({ route }) => {
   };
 
   const handleOnPress = item => {
-    // Simply replace the selected item (single selection)
     setSelectedItems(item);
   };
 

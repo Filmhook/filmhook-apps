@@ -240,14 +240,13 @@ export default function BookingSummaryScreen({ route }) {
                     style={styles.okButton}
                     onPress={() => {
                       setShowRequestModal(false);
-                      navigation.navigate("ClientOrdersScreen", {
+                      navigation.replace("ClientOrdersScreen", {
                         activeTab: "pending"  
                       });
                     }}
                   >
                     <Text style={styles.okText}>OK</Text>
                   </TouchableOpacity>
-
                 </View>
               </View>
             </Modal>
