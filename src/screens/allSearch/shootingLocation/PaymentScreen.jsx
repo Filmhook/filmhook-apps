@@ -65,7 +65,9 @@ const PayUScreen = ({ route, navigation }) => {
   });
 
   const failurePayment = () => {
-    navigation.navigate("ClientOrdersScreen")
+    navigation.navigate("ClientOrdersScreen", {
+      refresh: true
+    });
     privateAPI.get("/api/shooting-location/failedPayment", {
       params: {
         txnid,
@@ -77,7 +79,9 @@ const PayUScreen = ({ route, navigation }) => {
   };
 
   const SuccessPayment = () => {
-    navigation.navigate("ClientOrdersScreen")
+    navigation.navigate("ClientOrdersScreen", {
+      refresh: true
+    });
     privateAPI.get("/api/shooting-location/successPayment", {
       params: { txnid },
     }).catch(err =>

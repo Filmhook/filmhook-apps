@@ -1,20 +1,22 @@
 // ShootingLocationPage.js
+import FastImage from "@d11/react-native-fast-image";
 import MasonryList from "@react-native-seoul/masonry-list";
+import Feather from "@react-native-vector-icons/feather";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import MaterialIcons from "@react-native-vector-icons/material-icons";
 import { useNavigation } from "@react-navigation/native";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Easing
 } from "react-native";
-import styles from "./ShootingLocationPageStyls";
-import { Text, TextInput, TouchableOpacity, View } from "../../../components/themed";
-import Ionicons from "@react-native-vector-icons/ionicons";
-import FastImage from "@d11/react-native-fast-image";
-import { Images } from "../../../constants/assetsImports";
-import { getUserId } from "../../../utils/utils";
-import { shootingLocationServices } from "../../../hooks/services";
-import MaterialIcons from "@react-native-vector-icons/material-icons";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { Text, TextInput, TouchableOpacity, View } from "../../../components/themed";
+import { Images } from "../../../constants/assetsImports";
+import { shootingLocationServices } from "../../../hooks/services";
+import { ThemeContext } from "../../../theme/ThemeProvider";
+import { getUserId } from "../../../utils/utils";
+import styles from "./ShootingLocationPageStyls";
 
 const PriceRow = ({ label, hrs, discount, price, isLast }) => {
   if (!price || Number(price.replace?.(/[^\d]/g, "")) === 0) {
@@ -50,6 +52,14 @@ const EmptyState = () => (
 
 const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId, }) => {
   const navigation = useNavigation();
+  const [imgError, setImgError] = useState(false);
+
+  const fallback = Images.BasementsAttics;
+
+  const imageUrl =
+    typeof item?.image === "string" && item.image.trim() !== ""
+      ? item.image
+      : null;
   return (
     <TouchableOpacity style={styles.card} onPress={() =>
       navigation.navigate("ShootingLocationDetail", {
@@ -60,11 +70,16 @@ const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId, }) =
       activeOpacity={0.8}>
       <View style={styles.imageWrapper}>
         <FastImage
-          source={item.image ? { uri: item.image } : Images.placeholder}
+          source={
+            !imgError && imageUrl
+              ? { uri: imageUrl }
+              : fallback
+          }
           style={styles.cardImage}
+          onError={() => setImgError(true)}
         />
         <View style={styles.leftBadge}>
-          <Text style={styles.badgeText}>⭐{item.rating}</Text>
+          <Text style={styles.badgeText}>{item.averageRating}⭐</Text>
         </View>
         <TouchableOpacity
           disabled={likingId === item.id}
@@ -218,6 +233,7 @@ const FavoriteDetails = ({ route }) => {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(false);
   const { selectedIndIds } = route.params || {};
+    const theme = useContext(ThemeContext);
 
   useEffect(() => {
     fetchProperties();
@@ -322,11 +338,7 @@ const FavoriteDetails = ({ route }) => {
               List New Property here!
             </Animated.Text>
             <View style={styles.writeIconWrapper}>
-              <FastImage
-                source={Images.write_icon_148501_removebg}
-                style={styles.floatingButtonIcon}
-                resizeMode={FastImage.resizeMode.contain}
-              />
+              <Feather name="edit" size={20} color="#07a4f5" />
             </View>
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconHeart}>
@@ -357,7 +369,7 @@ const FavoriteDetails = ({ route }) => {
   const searchSection = useMemo(
     () => (
       <>
-        <View style={styles.searchBox}>
+        <View style={[styles.searchBox,{ backgroundColor: theme.backgroundColorSecondary }]}>
           <MaterialIcons name="search" size={20} color="#0077c8" />
           <TextInput
             placeholder="Search by Property Name"

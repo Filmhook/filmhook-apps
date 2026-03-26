@@ -1,31 +1,34 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { useNavigation, useRoute } from "@react-navigation/native";
-import { useEffect, useState } from "react";
+import { useIsFocused, useNavigation, useRoute } from "@react-navigation/native";
+import { useContext, useEffect, useState } from "react";
 import {
+    ActivityIndicator,
     FlatList,
     Image,
     Modal,
     StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View
 } from "react-native";
 import privateAPI from "../../api/privateAPI";
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from "../../constants/assetsImports";
+import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
 export default function ClientOrdersScreen() {
-    const [orders, setOrders] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const [orders, setOrders] = useState(null);
+    const [loading, setLoading] = useState(true);
     const [profile, setProfile] = useState(null);
     const [fhCode, setFhCode] = useState(null);
     const [cancelModal, setCancelModal] = useState(false);
     const [cancelReason, setCancelReason] = useState("");
     const [selectedBookingId, setSelectedBookingId] = useState(null);
-        const route = useRoute();
+    const route = useRoute();
     const fromBookingSummary = route.params?.fromBookingSummary;
     const navigation = useNavigation();
+    const theme = useContext(ThemeContext);
+    const [btnLoading, setBtnLoading] = useState(false);
+    const [loadingId, setLoadingId] = useState(null);
+    const isFocused = useIsFocused();
     // useEffect(() => {
     //     if (!fromBookingSummary) return;
 
@@ -39,6 +42,7 @@ export default function ClientOrdersScreen() {
     const getClientBookings = async (status) => {
         try {
             setLoading(true);
+            setOrders(null);
             const userId = await getUserId();
             const res = await privateAPI.get(
                 `/api/shooting-location/getClientBookings`,
@@ -80,6 +84,7 @@ export default function ClientOrdersScreen() {
     };
     const cancelBooking = async () => {
         try {
+            setBtnLoading(true); // ✅ START
 
             const clientId = await getUserId();
 
@@ -96,18 +101,16 @@ export default function ClientOrdersScreen() {
             );
 
             if (res?.data?.status === 1) {
-
                 alert(res.data.message);
-
                 setCancelModal(false);
                 setCancelReason("");
-
-                getClientBookings("APPROVED");
-
+                getClientBookings(getStatusFromTab());
             }
 
         } catch (error) {
             console.log("Cancel booking error:", error);
+        } finally {
+            setBtnLoading(false); // ✅ END
         }
     };
     const getFhCode = async () => {
@@ -123,7 +126,7 @@ export default function ClientOrdersScreen() {
         }
     };
     useEffect(() => {
-        getClientBookings("APPROVED");
+        // getClientBookings("APPROVED");
         getUserProfile();
         getFhCode();
     }, []);
@@ -165,7 +168,27 @@ export default function ClientOrdersScreen() {
 
         return endHour - startHour;
     };
+    const getStatusFromTab = () => {
+        if (activeTab === "pending") return "PENDING";
+        if (activeTab === "confirm") return "APPROVED";
+        return "APPROVED";
+    };
+    useEffect(() => {
+        if (isFocused) {
+            console.log("Refreshing API based on tab:", activeTab);
 
+            setOrders(null);
+            setLoading(true);
+
+            getClientBookings(getStatusFromTab());
+        }
+    }, [isFocused, activeTab]);
+    useEffect(() => {
+        if (route.params?.refresh) {
+            getClientBookings(getStatusFromTab());
+            navigation.setParams({ refresh: false });
+        }
+    }, [route.params?.refresh]);
     const renderItem = ({ item }) => {
 
         const dates =
@@ -267,7 +290,7 @@ export default function ClientOrdersScreen() {
                                 {item.propertyName} - Entire Property
                             </Text>
 
-                            <Ionicons name="ellipsis-vertical" size={18} color="#444" />
+                            <Ionicons name="ellipsis-vertical" size={18} color={theme.color} />
 
                         </View>
 
@@ -322,30 +345,45 @@ export default function ClientOrdersScreen() {
                     </Text>
 
                     <View style={styles.buttonRow}>
-
                         <TouchableOpacity
                             style={styles.payBtn}
-                            onPress={() =>
-                                navigation.navigate("BookingSummaryScreen", {
-                                    bookingId: item.bookingId,
-                                    bookingType: item.bookingType,
-                                    slotType: item.slotType,
-                                    slotTimings: item.slotTimings,
-                                    confirmedBookingDates: item.confirmedBookingDates,
-                                    totalDays: item.totalDays,
-                                    pricePerDay: item.pricePerDay,
-                                    subtotal: item.subtotal,
-                                    discountPercent: item.discountPercent,
-                                    discountAmount: item.discountAmount,
-                                    amountAfterDiscount: item.amountAfterDiscount,
-                                    gstPercent: item.gstPercent,
-                                    gstAmount: item.gstAmount,
-                                    netAmount: item.netAmount,
-                                    bookingStatus: item.bookingStatus
-                                })
-                            }
+                            onPress={async () => {
+                                try {
+                                    setLoadingId(item.bookingId); // ✅ only this card loads
+
+                                    setTimeout(() => {
+                                        navigation.navigate("BookingSummaryScreen", {
+                                            bookingId: item.bookingId,
+                                            bookingType: item.bookingType,
+                                            slotType: item.slotType,
+                                            slotTimings: item.slotTimings,
+                                            confirmedBookingDates: item.confirmedBookingDates,
+                                            totalDays: item.totalDays,
+                                            pricePerDay: item.pricePerDay,
+                                            subtotal: item.subtotal,
+                                            discountPercent: item.discountPercent,
+                                            discountAmount: item.discountAmount,
+                                            amountAfterDiscount: item.amountAfterDiscount,
+                                            gstPercent: item.gstPercent,
+                                            gstAmount: item.gstAmount,
+                                            netAmount: item.netAmount,
+                                            bookingStatus: item.bookingStatus
+                                        });
+
+                                        setLoadingId(null); // reset
+                                    }, 500);
+
+                                } catch (error) {
+                                    console.log("Navigation error:", error);
+                                    setLoadingId(null);
+                                }
+                            }}
                         >
-                            <Text style={styles.btnText}>Pay Now</Text>
+                            {loadingId === item.bookingId ? (
+                                <ActivityIndicator color="#fff" />
+                            ) : (
+                                <Text style={styles.btnText}>Pay Now</Text>
+                            )}
                         </TouchableOpacity>
 
                         <TouchableOpacity
@@ -359,12 +397,18 @@ export default function ClientOrdersScreen() {
                         </TouchableOpacity>
 
                     </View>
-
                 </View>
-                <Ionicons name="ellipsis-vertical" size={18} color="#000000" />
+                <Ionicons name="ellipsis-vertical" size={18} color={theme.color} />
             </View>
         );
     };
+    if (loading || !orders) {
+        return (
+            <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+                <ActivityIndicator size="large" color="#00A2E8" />
+            </View>
+        );
+    }
     return (
         <View style={styles.container}>
 
@@ -417,7 +461,7 @@ export default function ClientOrdersScreen() {
                         getClientBookings("APPROVED");
                     }}
                 >
-                    <Text>Pay Now</Text>
+                    <Text style={styles.mainTabText}>Pay Now</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -427,7 +471,7 @@ export default function ClientOrdersScreen() {
                         getClientBookings("PENDING");
                     }}
                 >
-                    <Text>Pending</Text>
+                    <Text style={styles.mainTabText}>Pending</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -437,7 +481,7 @@ export default function ClientOrdersScreen() {
                         getClientBookings("APPROVED");
                     }}
                 >
-                    <Text>Booking Confirmed</Text>
+                    <Text style={styles.mainTabText}>Booking Confirmed</Text>
                 </TouchableOpacity>
             </View>
 
@@ -475,7 +519,11 @@ export default function ClientOrdersScreen() {
                                 style={styles.modalOk}
                                 onPress={cancelBooking}
                             >
-                                <Text style={{ color: "#fff" }}>OK</Text>
+                                {btnLoading ? (
+                                    <ActivityIndicator color="#fff" />
+                                ) : (
+                                    <Text style={{ color: "#fff" }}>OK</Text>
+                                )}
                             </TouchableOpacity>
 
                         </View>
@@ -516,7 +564,7 @@ const styles = StyleSheet.create({
 
     container: {
         flex: 1,
-        backgroundColor: "#f2f2f2",
+        // backgroundColor: "#f2f2f2",
         padding: 10
     },
 
@@ -556,9 +604,6 @@ const styles = StyleSheet.create({
         fontSize: 16
     },
 
-    phone: {
-        color: "#555"
-    },
     mainTabs: {
         flexDirection: "row",
         marginVertical: 10,
@@ -586,7 +631,8 @@ const styles = StyleSheet.create({
     },
 
     mainTabText: {
-        fontWeight: "bold"
+        fontWeight: "bold",
+        color: "black"
     },
     subTabs: {
         flexDirection: "row",
@@ -606,11 +652,11 @@ const styles = StyleSheet.create({
     },
     card: {
         flexDirection: "row",
-        backgroundColor: "#fff",
         padding: 10,
         borderRadius: 10,
         marginBottom: 10,
-        alignItems: "center"
+        alignItems: "center",
+        elevation: 2
     },
 
     image: {
@@ -626,7 +672,6 @@ const styles = StyleSheet.create({
 
     date: {
         fontSize: 12,
-        color: "#000000",
         marginVertical: 4
     },
 
@@ -667,7 +712,8 @@ const styles = StyleSheet.create({
     modalTitle: {
         fontSize: 18,
         fontWeight: "bold",
-        marginBottom: 10
+        marginBottom: 10,
+        color: "black"
     },
 
     input: {
@@ -677,12 +723,14 @@ const styles = StyleSheet.create({
         padding: 10,
         marginBottom: 15,
         height: 80,
-        textAlignVertical: "top"
+        textAlignVertical: "top",
+        color: "black"
     },
 
     modalButtons: {
         flexDirection: "row",
-        justifyContent: "space-between"
+        justifyContent: "space-between",
+        backgroundColor: "#fff"
     },
 
     modalCancel: {
@@ -697,12 +745,10 @@ const styles = StyleSheet.create({
         borderRadius: 6
     },
     pendingCard: {
-        backgroundColor: "#fff",
         borderRadius: 8,
-        borderWidth: 1,
-        borderColor: "#dcdcdc",
         marginBottom: 12,
-        overflow: "hidden"
+        overflow: "hidden",
+        elevation: 2
     },
 
     propertyRow: {
@@ -725,15 +771,12 @@ const styles = StyleSheet.create({
 
     propertyDate: {
         fontSize: 12,
-        color: "#000000"
     },
 
     propertyTime: {
         fontSize: 12,
-        color: "#000000"
     },
     hoursText: {
-        color: "#000",
         fontWeight: "bold"
     },
     statusBar: {
@@ -820,12 +863,10 @@ const styles = StyleSheet.create({
         fontWeight: "500"
     },
     importantBox: {
-        backgroundColor: "#f2f2f2",
         padding: 12,
         borderRadius: 6,
         marginBottom: 10,
-        borderWidth: 1,
-        borderColor: "#dcdcdc"
+        elevation: 2
     },
 
     importantTitle: {
@@ -836,18 +877,15 @@ const styles = StyleSheet.create({
 
     importantText: {
         fontSize: 12,
-        color: "#000000",
         marginBottom: 3
     },
     confirmCard: {
         flexDirection: "row",
-        backgroundColor: "#fff",
         borderRadius: 8,
-        borderWidth: 1,
-        borderColor: "#ddd",
         padding: 10,
         marginBottom: 10,
-        alignItems: "center"
+        alignItems: "center",
+        elevation: 2
     },
     confirmContent: {
         flex: 1

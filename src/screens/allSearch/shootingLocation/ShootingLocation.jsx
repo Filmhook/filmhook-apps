@@ -57,7 +57,6 @@ const EmptyState = () => (
 );
 
 const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId }) => {
-  console.log("item.averageRating========", item.averageRating)
   const theme = useContext(ThemeContext);
   const navigation = useNavigation();
   const [imgError, setImgError] = useState(false);

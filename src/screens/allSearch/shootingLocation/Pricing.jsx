@@ -716,7 +716,7 @@ const Pricing = ({ navigation }) => {
       {toggle && (
         <>
           <TextInput
-            style={styles.priceInput}
+            style={[styles.priceInput,{ backgroundColor:theme.backgroundColorSecondary }]}
             mode="outlined"
             label="INR"
             keyboardType="numeric"
@@ -729,7 +729,7 @@ const Pricing = ({ navigation }) => {
               colors: {
                 text: theme.color,
                 placeholder: theme.placeholderColor,
-                onSurfaceVariant: theme.placeholderColor, // label color
+                onSurfaceVariant: theme.placeholderColor, 
               },
             }}
           />
@@ -1073,8 +1073,16 @@ const Pricing = ({ navigation }) => {
                     multiline={true}
                     activeOutlineColor="#00A2E8"
                     outlineColor={errors.description ? "red" : "gray"}
-                    style={styles.postalCodeText}
+                    style={[styles.postalCodeText, { backgroundColor: theme.backgroundColorSecondary }]}
                     textColor={theme.color}
+                    theme={{
+                      colors: {
+                        text: theme.color,
+                        placeholder: theme.placeholder,
+                        primary: '#00A2E8',
+                        onSurfaceVariant: theme.color,
+                      }
+                    }}
                   />
 
 
@@ -1104,8 +1112,16 @@ const Pricing = ({ navigation }) => {
                         multiline={true}
                         activeOutlineColor="#00A2E8"
                         outlineColor={errors.panOrGSTNumber ? "red" : "gray"}
-                        style={styles.postalCodeText}
+                        style={[styles.postalCodeText, { backgroundColor: theme.backgroundColorSecondary }]}
                         textColor={theme.color}
+                        theme={{
+                          colors: {
+                            text: theme.color,
+                            placeholder: theme.placeholder,
+                            primary: '#00A2E8',
+                            onSurfaceVariant: theme.color,
+                          }
+                        }}
                       />
                     </>
                   )}
@@ -1138,8 +1154,16 @@ const Pricing = ({ navigation }) => {
                       multiline={true}
                       activeOutlineColor="#00A2E8"
                       outlineColor={errors.address1 ? "red" : "gray"}
-                      style={styles.postalCodeText1}
+                      style={[styles.postalCodeText1, { backgroundColor: theme.backgroundColorSecondary }]}
                       textColor={theme.color}
+                      theme={{
+                        colors: {
+                          text: theme.color,
+                          placeholder: theme.placeholder,
+                          primary: '#00A2E8',
+                          onSurfaceVariant: theme.color,
+                        }
+                      }}
                     />
 
                     {/* + icon */}
@@ -1161,8 +1185,16 @@ const Pricing = ({ navigation }) => {
                         onChangeText={setAddress2}
                         multiline={true}
                         activeOutlineColor="#00A2E8"
-                        style={styles.postalCodeText1}
+                        style={[styles.postalCodeText1, { backgroundColor: theme.backgroundColorSecondary }]}
                         textColor={theme.color}
+                        theme={{
+                          colors: {
+                            text: theme.color,
+                            placeholder: theme.placeholder,
+                            primary: '#00A2E8',
+                            onSurfaceVariant: theme.color,
+                          }
+                        }}
                       />
 
                       <TouchableOpacity
@@ -1186,8 +1218,16 @@ const Pricing = ({ navigation }) => {
                         onChangeText={setAddress3}
                         multiline={true}
                         activeOutlineColor="#00A2E8"
-                        style={styles.postalCodeText1}
+                        style={[styles.postalCodeText1, { backgroundColor: theme.backgroundColorSecondary }]}
                         textColor={theme.color}
+                        theme={{
+                          colors: {
+                            text: theme.color,
+                            placeholder: theme.placeholder,
+                            primary: '#00A2E8',
+                            onSurfaceVariant: theme.color,
+                          }
+                        }}
                       />
 
                       <TouchableOpacity
@@ -1229,8 +1269,16 @@ const Pricing = ({ navigation }) => {
                       }}
                       activeOutlineColor="#00A2E8"
                       outlineColor={errors.postalCode ? "red" : "gray"}
-                      style={styles.postalCodeText2}
+                      style={[styles.postalCodeText2, { backgroundColor: theme.backgroundColorSecondary }]}
                       textColor={theme.color}
+                      theme={{
+                        colors: {
+                          text: theme.color,
+                          placeholder: theme.placeholder,
+                          primary: '#00A2E8',
+                          onSurfaceVariant: theme.color,
+                        }
+                      }}
                     />
                   </View>
                 </>
@@ -1300,7 +1348,6 @@ const styles = StyleSheet.create({
   },
   priceInput: {
     width: "100%",
-    backgroundColor: "transparent"
   },
   disabledButton: {
     display: 'flex',
@@ -1476,35 +1523,28 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 12,
     width: '100%',
-    backgroundColor: 'transparent',
     textAlignVertical: 'top',
   },
   removeBtn: {
     marginLeft: 20
   },
-
   postalCodeText1: {
     marginTop: 8,
     marginBottom: 12,
     width: '85%',
-    backgroundColor: 'transparent',
     textAlignVertical: 'top',
   },
-
   postalCodeText2: {
     marginTop: 8,
     marginBottom: 12,
     width: '50%',
-    backgroundColor: 'transparent',
     textAlignVertical: 'top',
   },
-
   currencyText: {
     color: "#fff",
     fontSize: 18,
     fontWeight: "700",
   },
-
   hourInput: {
     height: 45,
     maxWidth: 150,

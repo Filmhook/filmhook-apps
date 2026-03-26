@@ -26,6 +26,8 @@ const ThemeProvider = ({ children }) => {
       placeholderTextColor: "rgb(63, 63, 63)",
       cardShadow: "#000",
       cardBackground: "#f9f9f9",
+      placeholder: '#8e8e93',
+      text: '#000000',
     },
     dark: {
       backgroundColor: '#262729',
@@ -41,6 +43,8 @@ const ThemeProvider = ({ children }) => {
       inputBackgroundColor: '#494949',
       cardShadow: "#000",
       cardBackground: "#333333",
+      placeholder: '#AAAAAA',
+      text: '#FFFFFF',
     },
   };
 
