@@ -387,7 +387,7 @@ export default function ReviewSection({ property }) {
                                     {isMyReview && (
                                         <>
                                             <TouchableOpacity
-                                                style={styles.moreBtn}
+                                                style={[styles.moreBtn]}
                                                 onPress={() => handleReviewMenu(item.id)}
                                             >
                                                 <Ionicons name="ellipsis-vertical" size={18} color={theme.color} />
@@ -430,9 +430,6 @@ export default function ReviewSection({ property }) {
                             {/* RIGHT SIDE */}
                             <View style={styles.reviewRight}>
 
-
-                                {/* NAME */}
-                                {/* NAME + TIME */}
                                 <View style={styles.reviewTitleRow}>
                                     <Text style={styles.reviewTime}>
                                         {getTimeAgo(item.createdOn)}
@@ -479,7 +476,7 @@ export default function ReviewSection({ property }) {
                                         <View style={styles.ownerReplyCard}>
                                             <View style={styles.ownerReplyHeader}>
                                                 <View style={styles.ownerSection}>
-                                                    <Octicons name="reply" size={14} color="#000" />
+                                                    <Octicons name="reply" size={14} color={color} />
                                                     <Text style={styles.ownerReplyName}>{item.ownerReplyByName}</Text>
                                                 </View>
 
@@ -537,7 +534,8 @@ export default function ReviewSection({ property }) {
                                                     ? "Edit your reply..."
                                                     : "Write your reply..."
                                             }
-                                            style={styles.replyInput}
+                                            style={[styles.replyInput]}
+                                          placeholderTextColor="black"
                                         />
                                         <TouchableOpacity
                                             style={styles.sendReplyBtn}
@@ -594,7 +592,6 @@ export default function ReviewSection({ property }) {
                         <TextInput
                             multiline
                             placeholder="Write your review..."
-                            // placeholderTextColor="#999"
                             value={reviewInput}
                             onChangeText={setReviewInput}
                             style={styles.modalInput}

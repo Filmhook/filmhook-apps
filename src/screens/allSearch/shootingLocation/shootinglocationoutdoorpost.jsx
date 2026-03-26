@@ -6,7 +6,8 @@ import { useCallback, useContext, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert, Dimensions, FlatList,
-  StyleSheet, KeyboardAvoidingView, Platform
+  KeyboardAvoidingView, Platform,
+  StyleSheet
 } from 'react-native';
 import { default as ImageCropPicker, default as ImagePicker } from 'react-native-image-crop-picker';
 import { TextInput } from "react-native-paper";
@@ -30,15 +31,6 @@ const LocationInfoForm = ({ route }) => {
   const [prevShootingDesc, setPrevShootingDesc] = useState('');
 
   const { color } = useContext(ThemeContext)
-  // const toggleFeature = (feature, selectedArray, setSelectedArray) => {
-  //   if (selectedArray.includes(feature)) {
-  //     setSelectedArray(selectedArray.filter(item => item !== feature));
-  //   } else {
-  //     setSelectedArray([...selectedArray, feature]);
-  //   }
-  // };
-
-  // const [typeLocation, settypeLocation] = useState('');
   const [location, setLocation] = useState('');
   const [link, setLink] = useState('');
   const [selectedMedia, setSelectedMedia] = useState([]);
@@ -69,6 +61,7 @@ const LocationInfoForm = ({ route }) => {
   const [searchText, setSearchText] = useState('');
   const [filteredList, setFilteredList] = useState([]);
   const [selectedIndustry, setSelectedIndustry] = useState(null);
+  const theme = useContext(ThemeContext);
   useEffect(() => {
     fetchIndustries();
   }, []);
@@ -109,8 +102,8 @@ const LocationInfoForm = ({ route }) => {
   const selectFromGallery = useCallback(async () => {
     try {
       const res = await ImagePicker.openPicker({
-        mediaType: 'any',  // images + videos
-        multiple: true,    // allowMultiSelection equivalent
+        mediaType: 'any',
+        multiple: true,
         includeBase64: false,
       });
 
@@ -279,7 +272,7 @@ const LocationInfoForm = ({ route }) => {
             style={styles.postImageFull}
           />
         )}
-        <View style={styles.topIcons}>
+        <View style={[styles.topIcons]}>
           {!isVideo && (
             <TouchableOpacity
               onPress={() => handleEditImage(index)}
@@ -392,8 +385,20 @@ const LocationInfoForm = ({ route }) => {
           onChangeText={(text) => {
             setPropertyName(text.charAt(0).toUpperCase() + text.slice(1));
           }}
+          textColor={theme.color}
+          style={[
+            styles.propertyInput,
+            { backgroundColor: theme.backgroundColorSecondary }
+          ]}
           activeOutlineColor="#00A2E8"
-          style={styles.propertyInput}
+          theme={{
+            colors: {
+              text: theme.color,
+              placeholder: theme.placeholder,
+              primary: '#00A2E8',
+              onSurfaceVariant: theme.color,
+            }
+          }}
         />
         <Text style={styles.textBlack}>For Example: "XYZ Shooting House"</Text>
 
@@ -403,8 +408,20 @@ const LocationInfoForm = ({ route }) => {
           label="Mention the full address"
           value={location}
           onChangeText={setLocation}
+          textColor={theme.color}
+          style={[
+            styles.propertyInput,
+            { backgroundColor: theme.backgroundColorSecondary }
+          ]}
           activeOutlineColor="#00A2E8"
-          style={styles.propertyInput}
+          theme={{
+            colors: {
+              text: theme.color,
+              placeholder: theme.placeholder,
+              primary: '#00A2E8',
+              onSurfaceVariant: theme.color,
+            }
+          }}
         />
         <Text style={styles.textBlack}>For Example: "Chennai, Tamil Nadu, India"</Text>
 
@@ -416,8 +433,20 @@ const LocationInfoForm = ({ route }) => {
           keyboardType="url"
           autoCapitalize="none"
           autoCorrect={false}
+          textColor={theme.color}
+          style={[
+            styles.propertyInput,
+            { backgroundColor: theme.backgroundColorSecondary }
+          ]}
           activeOutlineColor="#00A2E8"
-          style={styles.mapTextinput}
+          theme={{
+            colors: {
+              text: theme.color,
+              placeholder: theme.placeholder,
+              primary: '#00A2E8',
+              onSurfaceVariant: theme.color,
+            }
+          }}
         />
 
         <Text style={styles.label}>Select to which Industry do your property belong to, according to the state</Text>
@@ -426,15 +455,27 @@ const LocationInfoForm = ({ route }) => {
           label="Enter the property location for shooting.."
           value={searchText}
           onChangeText={handleSearch}
-          activeOutlineColor='#00A2E8'
-          style={styles.propertyInput}
+          textColor={theme.color}
+          style={[
+            styles.propertyInput,
+            { backgroundColor: theme.backgroundColorSecondary }
+          ]}
+          activeOutlineColor="#00A2E8"
+          theme={{
+            colors: {
+              text: theme.color,
+              placeholder: theme.placeholder,
+              primary: '#00A2E8',
+              onSurfaceVariant: theme.color,
+            }
+          }}
         />
 
         {filteredList.length > 0 && (
           <View style={styles.suggestionsContainer}>
             {filteredList.map((item) => (
               <TouchableOpacity
-                key={item.id} // ✅ IMPORTANT
+                key={item.id}
                 style={styles.suggestionItem}
                 onPress={() => handleSelect(item)}
               >
@@ -452,7 +493,7 @@ const LocationInfoForm = ({ route }) => {
         <View>
           <View style={styles.rowContainer}>
             <Text style={styles.label}>Shooting held Previously</Text>
-            <View style={styles.pickerContainer1}>
+            <View style={[styles.pickerContainer1, { borderColor: theme.borderColor }]}>
               <RNPickerSelect
                 placeholder={{
                   label: 'Select *',
@@ -475,8 +516,20 @@ const LocationInfoForm = ({ route }) => {
               value={prevShootingDesc}
               onChangeText={setPrevShootingDesc}
               multiline
+              textColor={theme.color}
+              style={[
+                styles.propertyInput,
+                { backgroundColor: theme.backgroundColorSecondary }
+              ]}
               activeOutlineColor="#00A2E8"
-              style={styles.propertyDetails}
+              theme={{
+                colors: {
+                  text: theme.color,
+                  placeholder: theme.placeholder,
+                  primary: '#00A2E8',
+                  onSurfaceVariant: theme.color,
+                }
+              }}
             />
           )}
         </View>
@@ -539,13 +592,23 @@ const LocationInfoForm = ({ route }) => {
           onChangeText={setDescription}
           multiline={true}
           numberOfLines={4}
+          textColor={theme.color}
+          style={[
+            styles.propertyInput,
+            { backgroundColor: theme.backgroundColorSecondary }
+          ]}
           activeOutlineColor="#00A2E8"
-          style={styles.propertyDetails}
+          theme={{
+            colors: {
+              text: theme.color,
+              placeholder: theme.placeholder,
+              primary: '#00A2E8',
+              onSurfaceVariant: theme.color,
+            }
+          }}
         />
 
-
         {isLoading && <ActivityIndicator size="large" color="#00A2E8" style={styles.activityContainer} />}
-
 
         <TouchableOpacity
           style={[
@@ -573,7 +636,6 @@ const styles = StyleSheet.create({
   propertyInput: {
     marginTop: 8,
     width: '100%',
-    backgroundColor: 'transparent'
   },
   whiteText: {
     color: 'white'
@@ -653,6 +715,7 @@ const styles = StyleSheet.create({
     top: 10,
     right: 10,
     flexDirection: 'row',
+     backgroundColor:"transparent"
   },
   editImageIcon: {
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -695,19 +758,6 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(2),
     borderColor: '#ccc',
     overflow: 'hidden',
-  },
-  propertyDetails: {
-    marginTop: 8,
-    marginBottom: 12,
-    width: '100%',
-    textAlignVertical: 'top',
-    backgroundColor: 'transparent'
-  },
-  mapTextinput: {
-    marginTop: 8,
-    marginBottom: 12,
-    width: '100%',
-    backgroundColor: 'transparent'
   },
   textBlack: {
     fontSize: 12,

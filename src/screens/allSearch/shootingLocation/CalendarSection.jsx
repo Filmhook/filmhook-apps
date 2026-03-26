@@ -1,8 +1,9 @@
 import moment from "moment";
-import { useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { Calendar } from "react-native-calendars";
-import styles from "./ShootingLocationStyles";
 import { Text, View } from "../../../components/themed";
+import { ThemeContext } from "../../../theme/ThemeProvider";
+import styles from "./ShootingLocationStyles";
 
 export default function CalendarSection({
     availableDates = [],
@@ -13,7 +14,7 @@ export default function CalendarSection({
     const [currentMonth, setCurrentMonth] = useState(
         moment().format("YYYY-MM")
     );
-
+    const theme = useContext(ThemeContext);
     const monthAvailable = useMemo(() => {
         return availableDates
             .filter(d =>
@@ -122,10 +123,9 @@ export default function CalendarSection({
 
     return (
         <View style={styles.calendarWrapper}>
-            <View style={styles.calendarHeader}>
+            <View style={[styles.calendarHeader, { backgroundColor: theme.backgroundColorSecondary }]}>
                 <Text style={styles.calendarHeaderTitle}>Select Date</Text>
             </View>
-
             <Calendar
                 markingType="custom"
                 markedDates={markedDates}
@@ -141,6 +141,8 @@ export default function CalendarSection({
                     textDayHeaderFontSize: 12,
                     todayTextColor: "#0077c8",
                     arrowColor: "#0077c8",
+                    backgroundColor: { backgroundColor: theme.backgroundColor },
+                    calendarBackground: { backgroundColor: theme.backgroundColor },
                 }}
             />
 

@@ -1,21 +1,18 @@
 import Feather from "@react-native-vector-icons/feather";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import React, { useEffect, useState, } from "react";
+import React, { useContext, useEffect, useState, } from "react";
 import {
   ActivityIndicator,
   Alert,
   FlatList,
   Image,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   ToastAndroid,
-  TouchableOpacity,
-  View
 } from "react-native";
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from "../../components/themed";
 import { Images } from "../../constants/assetsImports";
 import { WalletService } from "../../hooks/services";
+import { ThemeContext } from "../../theme/ThemeProvider";
 import { getUserId } from "../../utils/utils";
 const ListEmpty = ({ loading }) => {
   if (loading) {
@@ -36,6 +33,7 @@ export default function BookingRequestScreen() {
   const [activeTab, setActiveTab] = useState("request");
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(false);
+    const theme = useContext(ThemeContext);
   useEffect(() => {
     const status = getStatusFromTab(activeTab);
     getBookings(status);
@@ -171,7 +169,7 @@ export default function BookingRequestScreen() {
           </Text> */}
           <Text style={styles.date}> {startDate} - {endDate} ({days} days)</Text>
           <View style={styles.timeRow}>
-            <Feather name="clock" size={14} color="#555" style={styles.timeIcon} />
+            <Feather name="clock" size={14} color={theme.color} style={styles.timeIcon} />
             <Text style={styles.hours}> {item.slotType} ({item.slotTimings})</Text>
           </View>
 
@@ -304,12 +302,12 @@ export default function BookingRequestScreen() {
             </View>
 
             <View style={styles.searchContainer}>
-              <View style={styles.searchRow}>
+              <View style={[styles.searchRow,{ backgroundColor: theme.backgroundColorSecondary }]}>
                 <TextInput placeholder="Search" style={styles.searchInput} />
                 <Feather name="search" size={20} color="#777" />
               </View>
 
-              <TouchableOpacity style={styles.filterBox}>
+              <TouchableOpacity style={[styles.filterBox,{ backgroundColor: theme.backgroundColorSecondary }]}>
                 <Ionicons name="filter-outline" size={24} color="#2EA6E6" />
               </TouchableOpacity>
             </View>
@@ -372,7 +370,6 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    backgroundColor: "#f2f2f2",
     padding: 10
   },
   logoRow: {
@@ -397,7 +394,6 @@ const styles = StyleSheet.create({
   searchRow: {
     flex: 1,
     flexDirection: "row",
-    backgroundColor: "#e5e5e5",
     borderRadius: 10,
     paddingHorizontal: 10,
     alignItems: "center",
@@ -410,7 +406,6 @@ const styles = StyleSheet.create({
   },
   filterBox: {
     marginLeft: 10,
-    backgroundColor: "#e5e5e5",
     padding: 10,
     borderRadius: 10
   },
@@ -448,7 +443,6 @@ const styles = StyleSheet.create({
   },
   card: {
     flexDirection: "row",
-    backgroundColor: "#fff",
     borderRadius: 10,
     padding: 10,
     marginBottom: 10,
@@ -488,12 +482,10 @@ const styles = StyleSheet.create({
 
   name: {
     fontSize: 13,
-    color: "#555"
   },
 
   customer: {
     fontSize: 12,
-    color: "#777"
   },
 
   date: {
@@ -513,7 +505,6 @@ const styles = StyleSheet.create({
 
   hours: {
     fontSize: 12,
-    color: "#333"
   },
   ongoingRow: {
     marginTop: 5

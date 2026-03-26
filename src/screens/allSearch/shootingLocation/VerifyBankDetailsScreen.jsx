@@ -331,13 +331,13 @@ const VerifyBankDetailsScreen = () => {
                 mode="outlined"
                 error={!!errors.beneficiaryName}
                 activeOutlineColor='#00A2E8'
-                style={styles.textInput}
+                style={[styles.textInput, { backgroundColor: theme.backgroundColorSecondary }]}
                 textColor={theme.color}
                 theme={{
                   colors: {
                     text: theme.color,
                     placeholder: theme.placeholderColor,
-                    onSurfaceVariant: theme.placeholderColor, // label color
+                    onSurfaceVariant: theme.placeholderColor,
                   },
                 }}
               />
@@ -372,13 +372,13 @@ const VerifyBankDetailsScreen = () => {
                 mode="outlined"
                 error={!!errors.accountNumber}
                 activeOutlineColor="#00A2E8"
-                style={styles.textInput}
+                style={[styles.textInput, { backgroundColor: theme.backgroundColorSecondary }]}
                 textColor={theme.color}
                 theme={{
                   colors: {
                     text: theme.color,
                     placeholder: theme.placeholderColor,
-                    onSurfaceVariant: theme.placeholderColor, // label color
+                    onSurfaceVariant: theme.placeholderColor,
                   },
                 }}
               />
@@ -393,13 +393,13 @@ const VerifyBankDetailsScreen = () => {
                 mode="outlined"
                 error={!!errors.confirmAccountNumber}
                 activeOutlineColor='#00A2E8'
-                style={styles.textInput}
+                style={[styles.textInput, { backgroundColor: theme.backgroundColorSecondary }]}
                 textColor={theme.color}
                 theme={{
                   colors: {
                     text: theme.color,
                     placeholder: theme.placeholderColor,
-                    onSurfaceVariant: theme.placeholderColor, // label color
+                    onSurfaceVariant: theme.placeholderColor,
                   },
                 }}
               />
@@ -416,13 +416,13 @@ const VerifyBankDetailsScreen = () => {
                   autoCapitalize="characters"
                   error={!!errors.ifscCode}
                   activeOutlineColor='#00A2E8'
-                  style={styles.textInput}
+                  style={[styles.textInput, { backgroundColor: theme.backgroundColorSecondary }]}
                   textColor={theme.color}
                   theme={{
                     colors: {
                       text: theme.color,
                       placeholder: theme.placeholderColor,
-                      onSurfaceVariant: theme.placeholderColor, // label color
+                      onSurfaceVariant: theme.placeholderColor,
                     },
                   }}
                 />
@@ -558,7 +558,6 @@ const styles = StyleSheet.create({
   },
   textInput: {
     width: responsiveWidth(90),
-    backgroundColor: 'transparent'
   },
   error: {
     color: 'red',

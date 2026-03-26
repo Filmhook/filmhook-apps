@@ -91,7 +91,7 @@ export default function BookingSummaryScreen({ route }) {
       const response =
         await shootingLocationServices.createPayment(payload);
       console.log("response", response)
-      navigation.navigate("PaymentScreen", {
+      navigation.replace("PaymentScreen", {
         txnid: response.data.txnid,
         amount: Number(response.data.amount),
         firstname: response.data.fullName,

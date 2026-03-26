@@ -2,7 +2,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Alert, Dimensions, FlatList, Image, KeyboardAvoidingView, Linking, PermissionsAndroid, Platform, Pressable, StyleSheet } from 'react-native';
+import { Dimensions, FlatList, Image, KeyboardAvoidingView, PermissionsAndroid, Platform, Pressable, StyleSheet } from 'react-native';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { TextInput } from 'react-native-paper';
@@ -308,41 +308,19 @@ const ServiceNameScreen = () => {
     if (Platform.OS !== 'android') return true;
 
     try {
-      const permissions = [];
-
       if (Platform.Version >= 33) {
-        permissions.push(
-          PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
-          PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES
         );
+
+        return granted === PermissionsAndroid.RESULTS.GRANTED;
       } else {
-        permissions.push(
+        const granted = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE
         );
+
+        return granted === PermissionsAndroid.RESULTS.GRANTED;
       }
-
-      const result = await PermissionsAndroid.requestMultiple([
-        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
-        PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO,
-      ]);
-
-
-      const allGranted = Object.values(result).every(
-        status => status === PermissionsAndroid.RESULTS.GRANTED
-      );
-
-      if (!allGranted) {
-        Alert.alert(
-          'Permission required',
-          'Please allow gallery access (Photos & Videos) from settings.',
-          [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Open Settings', onPress: () => Linking.openSettings() }
-          ]
-        );
-      }
-
-      return allGranted;
     } catch (e) {
       console.warn('Permission error:', e);
       return false;
@@ -597,71 +575,82 @@ const ServiceNameScreen = () => {
 
 
   const selectFromGallery = useCallback(async () => {
-    const hasPermission = await requestGalleryPermissions();
-    if (!hasPermission) return;
+  try {
+    setIsLoading(true);
 
-    try {
-      setIsLoading(true);
+    let response;
 
-      const response = await launchImageLibrary({
+    if (Platform.OS === 'android' && Platform.Version >= 33) {
+  
+      response = await launchImageLibrary({
         mediaType: 'mixed',
         selectionLimit: 0,
         quality: 0.8,
         videoQuality: 'medium',
       });
+    } else {
+      const hasPermission = await requestGalleryPermissions();
+      if (!hasPermission) return;
 
-      if (response.didCancel) {
-        setIsLoading(false);
-        return;
-      }
-
-      if (response.errorCode) {
-        console.error('ImagePicker Error:', response.errorMessage);
-        setIsLoading(false);
-        return;
-      }
-
-      const assets = response.assets || [];
-
-      const mediaWithThumbnails = await Promise.all(
-        assets.map(async (asset) => {
-          const isVideo = asset.type?.startsWith('video');
-
-          let thumbnail = null;
-
-          if (isVideo && asset.uri) {
-            try {
-              const result = await createThumbnail({
-                url: asset.uri,
-                timeStamp: 0,
-                quality: 0.8,
-              });
-              thumbnail = result.path;
-            } catch (e) {
-              console.log('Thumbnail error:', e);
-            }
-          }
-
-          return {
-            uri: asset.uri,
-            name: asset.fileName,
-            type: asset.type,
-            size: asset.fileSize,
-            thumbnail,
-          };
-        })
-      );
-
-      await new Promise(resolve => setTimeout(resolve, 50));
-      setMedia(prev => [...prev, ...mediaWithThumbnails]);
-      setMedia(prev => [...prev]);
-    } catch (err) {
-      console.error('Picker error:', err);
-    } finally {
-      setIsLoading(false);
+      response = await launchImageLibrary({
+        mediaType: 'mixed',
+        selectionLimit: 0,
+        quality: 0.8,
+        videoQuality: 'medium',
+      });
     }
-  }, []);
 
+    if (response.didCancel) return;
+
+    if (response.errorCode) {
+      console.error('ImagePicker Error:', response.errorMessage);
+      return;
+    }
+
+    const assets = response.assets || [];
+
+    const mediaWithThumbnails = await Promise.all(
+      assets.map(async (asset) => {
+        const isVideo = asset.type?.startsWith('video');
+
+        let thumbnail = null;
+
+        if (isVideo && asset.uri) {
+          try {
+            const result = await createThumbnail({
+              url: asset.uri,
+              timeStamp: 0,
+              quality: 0.8,
+            });
+            thumbnail = result.path;
+          } catch (e) {
+            console.log('Thumbnail error:', e);
+          }
+        }
+
+        return {
+          uri: asset.uri,
+          name: asset.fileName,
+          type: asset.type,
+          size: asset.fileSize,
+          thumbnail,
+        };
+      })
+    );
+
+    setMedia((prev) => {
+      const newItems = mediaWithThumbnails.filter(
+        (newItem) => !prev.some((p) => p.uri === newItem.uri)
+      );
+      return [...prev, ...newItems];
+    });
+
+  } catch (err) {
+    console.error('Picker error:', err);
+  } finally {
+    setIsLoading(false);
+  }
+}, []);
   const removeMedia = (i) => {
     setMedia((prev) => prev.filter((_, index) => index !== i));
   };
@@ -755,6 +744,14 @@ const ServiceNameScreen = () => {
               styles.textinputstyle,
               { backgroundColor: theme.backgroundColorSecondary }
             ]}
+            theme={{
+              colors: {
+                text: theme.color,
+                placeholder: theme.placeholder,
+                primary: '#00A2E8',
+                onSurfaceVariant: theme.color,
+              }
+            }}
           />
           <Text style={styles.exampleText}>For Example: "XYZ Shooting House"</Text>
           <Text style={[styles.label, { color }]}>List the full address of your property? *</Text>
@@ -770,6 +767,14 @@ const ServiceNameScreen = () => {
             outlineColor={validationErrors.propertyAddress ? "red" : "gray"}
             textColor={theme.color}
             style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
+            theme={{
+              colors: {
+                text: theme.color,
+                placeholder: theme.placeholder,
+                primary: '#00A2E8',
+                onSurfaceVariant: theme.color,
+              }
+            }}
           />
           <Text style={styles.exampleText}>For Example: "Chennai, Tamil Nadu, India"</Text>
           <Text style={[styles.label, { color }]}>Google Map link *</Text>
@@ -792,6 +797,14 @@ const ServiceNameScreen = () => {
             outlineColor={validationErrors.map ? "red" : "gray"}
             textColor={theme.color}
             style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
+            theme={{
+              colors: {
+                text: theme.color,
+                placeholder: theme.placeholder,
+                primary: '#00A2E8',
+                onSurfaceVariant: theme.color,
+              }
+            }}
           />
           {validationErrors.map && (
             <Text style={styles.maptext}>
@@ -812,6 +825,14 @@ const ServiceNameScreen = () => {
               styles.textinputstyle,
               { backgroundColor: theme.backgroundColorSecondary }
             ]}
+            theme={{
+              colors: {
+                text: theme.color,
+                placeholder: theme.placeholder,
+                primary: '#00A2E8',
+                onSurfaceVariant: theme.color,
+              }
+            }}
           />
           <Text style={styles.exampleText} >For Example: "Kollywood"</Text>
           {filteredList.length > 0 && (
@@ -846,7 +867,7 @@ const ServiceNameScreen = () => {
             <View
               style={[
                 styles.uploadContainer,
-                validationErrors.frontDoc && styles.redBoder,
+                validationErrors.frontDoc && styles.redBoder, {backgroundColor:theme.backgroundColorSecondary}
               ]}
             >
               {frontDoc ? (
@@ -863,7 +884,7 @@ const ServiceNameScreen = () => {
               ) : (
                 <TouchableOpacity
                   onPress={handleFrontUpload}
-                  style={styles.uploadInnerColumn}
+                  style={[styles.uploadInnerColumn,{backgroundColor:theme.backgroundColorSecondary}]}
                   activeOpacity={0.8} themed={false}
 
                 >
@@ -887,7 +908,6 @@ const ServiceNameScreen = () => {
                       style={styles.uploadIcon}
                       resizeMode="contain"
                     />
-                    {/* <Text style={styles.uploadText}>Upload</Text> */}
                   </View>
                 </TouchableOpacity>
               )}
@@ -895,7 +915,7 @@ const ServiceNameScreen = () => {
             <View
               style={[
                 styles.uploadContainer,
-                validationErrors.backDoc && styles.redBoder,
+                validationErrors.backDoc && styles.redBoder, {backgroundColor:theme.backgroundColorSecondary}
               ]}
             >
               {backDoc ? (
@@ -956,6 +976,14 @@ const ServiceNameScreen = () => {
             outlineColor={validationErrors.firstName ? "red" : "gray"}
             textColor={theme.color}
             style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
+            theme={{
+              colors: {
+                text: theme.color,
+                placeholder: theme.placeholder,
+                primary: '#00A2E8',
+                onSurfaceVariant: theme.color,
+              }
+            }}
           />
 
           <Text style={[styles.label, { color }]}>Citizen *</Text>
@@ -986,6 +1014,14 @@ const ServiceNameScreen = () => {
             textColor={theme.color}
             outlineColor={validationErrors.number ? "red" : "gray"}
             style={[styles.textinputstyle, { backgroundColor: theme.backgroundColorSecondary }]}
+            theme={{
+              colors: {
+                text: theme.color,
+                placeholder: theme.placeholder,
+                primary: '#00A2E8',
+                onSurfaceVariant: theme.color,
+              }
+            }}
           />
           <Text style={[styles.label, { color }]}>Date of Birth *</Text>
 
@@ -1094,6 +1130,14 @@ const ServiceNameScreen = () => {
               textColor={theme.color}
               outlineColor={validationErrors.number ? "red" : "gray"}
               activeOutlineColor='#00A2E8'
+              theme={{
+                colors: {
+                  text: theme.color,
+                  placeholder: theme.placeholder,
+                  primary: '#00A2E8',
+                  onSurfaceVariant: theme.color,
+                }
+              }}
             />
             <Text style={styles.wordLimit}>(1–7000 words)</Text>
           </View>
@@ -1369,7 +1413,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginTop: 15,
     textAlign: "center",
-    color: "black"
   },
 
   selectedImage: {

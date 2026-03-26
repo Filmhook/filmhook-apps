@@ -427,7 +427,6 @@ const FacilitiesScreen = ({ navigation }) => {
           />
         </View>
         <Text style={[styles.label, { color }]}>Restrooms *</Text>
-        {/* TextInput for Number of Washrooms */}
         <TextInput
           style={[styles.input, { backgroundColor: theme.backgroundColorSecondary },]}
           mode="outlined"
@@ -439,8 +438,15 @@ const FacilitiesScreen = ({ navigation }) => {
           outlineColor={errors.numWashrooms ? "red" : "gray"}
           onChangeText={(text) => setNumWashrooms(text.replace(/[^0-9]/g, ""))}
           textColor={theme.color}
+          theme={{
+            colors: {
+              text: theme.color,
+              placeholder: theme.placeholder,
+              primary: '#00A2E8',
+              onSurfaceVariant: theme.color,
+            }
+          }}
         />
-
         <Text style={[
           styles.label,
           { color },

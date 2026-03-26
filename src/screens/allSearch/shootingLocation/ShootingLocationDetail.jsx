@@ -1,11 +1,12 @@
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Alert } from "react-native";
 import Video from "react-native-video";
 import LongTextComponent from "../../../components/LongTextComponent";
 import { Image, Modal, ScrollView, Text, TouchableOpacity, View } from "../../../components/themed";
 import { shootingLocationServices } from "../../../hooks/services";
+import { ThemeContext } from "../../../theme/ThemeProvider";
 import { getUserId } from "../../../utils/utils";
 import AmenitiesSection from "./AmenitiesSection";
 import FilmRequirementsSection from "./FilmRequirementsSection";
@@ -26,9 +27,11 @@ const ShootingLocationDetail = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const { property, industryId } = route.params;
+  console.log("property=========", property)
   const [showMediaModal, setShowMediaModal] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [muted, setMuted] = useState(true);
+  const theme = useContext(ThemeContext);
   const openMediaModal = (item) => {
     setSelectedMedia(item);
     setShowMediaModal(true);
@@ -69,6 +72,24 @@ const ShootingLocationDetail = () => {
   }, [navigation, route.params]);
   const isOutdoorLocation =
     property?.type?.name === "Outdoor Shooting Location";
+
+  const getSafeImages = (imageUrls) => {
+    if (!Array.isArray(imageUrls) || imageUrls.length === 0) {
+      return [null]; // 👈 forces fallback
+    }
+
+    return imageUrls.map(item => {
+      if (typeof item === "string" && item.trim() !== "") {
+        return item;
+      }
+
+      if (item?.filePath && item.filePath.trim() !== "") {
+        return item.filePath;
+      }
+
+      return null; // 👈 fallback trigger
+    });
+  };
 
   return (
     <View style={styles.container}>
@@ -123,22 +144,18 @@ const ShootingLocationDetail = () => {
         <View style={styles.scrollContent}>
           <Text style={styles.sectionTitle}>All Search - Shooting Location</Text>
         </View>
-        {property?.imageUrls?.length > 0 && (
+        {/* {property?.imageUrls?.length > 0 && ( */}
           <HeaderSlider
-            images={property.imageUrls?.map(item =>
-              typeof item === "string" ? item : item.filePath
-            ) || []}
+            images={getSafeImages(property?.imageUrls)}
             muted={muted}
             setMuted={setMuted}
             onPressItem={openMediaModal}
             isOutdoorLocation={isOutdoorLocation}
           />
-        )}
+        {/* )} */}
         <View style={styles.scrollContent}>
           {/* COMMON */}
           <PropertyInfo property={property} />
-
-          {/* OUTDOOR ONLY */}
           {isOutdoorLocation && (
             <View >
               <Text style={styles.sectionTitle}>Description</Text>
@@ -155,8 +172,6 @@ const ShootingLocationDetail = () => {
             </View>
 
           )}
-
-          {/* NON-OUTDOOR ONLY */}
           {!isOutdoorLocation && (
             <>
               <TabNavigation
@@ -200,7 +215,7 @@ const ShootingLocationDetail = () => {
 
 
       {!isOutdoorLocation && (
-        <View style={styles.bottomBar}>
+        <View style={[styles.bottomBar, { backgroundColor: theme.backgroundColorSecondary }]}>
           <TouchableOpacity
             style={styles.dateButton}
             onPress={async () => {

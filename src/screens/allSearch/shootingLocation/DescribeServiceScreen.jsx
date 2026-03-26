@@ -387,6 +387,14 @@ const DescribeServiceScreen = ({ navigation }) => {
             }}
             keyboardType="numeric"
             textColor={theme.color}
+            theme={{
+              colors: {
+                text: theme.color,
+                placeholder: theme.placeholder,
+                primary: '#00A2E8',
+                onSurfaceVariant: theme.color,
+              }
+            }}
           />
 
           <View style={[

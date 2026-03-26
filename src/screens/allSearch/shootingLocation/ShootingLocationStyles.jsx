@@ -328,7 +328,6 @@ export default StyleSheet.create({
         width: "100%",
         padding: 14,
         borderTopWidth: 1,
-        backgroundColor: "#fff",
         borderColor: "#ddd",
 
         flexDirection: "row",
@@ -383,11 +382,10 @@ export default StyleSheet.create({
         borderColor: "#ccc",
     },
 
-    shiftCol: { width: "50%", color: "black", fontWeight: "800" },
-    hrsCol: { width: "12%", textAlign: "center", color: "black", fontWeight: "800" },
-    discountCol: { width: "20%", textAlign: "center", color: "black", fontWeight: "800" },
-    rateCol: { width: "18%", textAlign: "right", color: "black", fontWeight: "800" },
-
+    shiftCol: { width: "50%", fontWeight: "800" },
+    hrsCol: { width: "12%", textAlign: "center",  fontWeight: "800" },
+    discountCol: { width: "20%", textAlign: "center", fontWeight: "800" },
+    rateCol: { width: "18%", textAlign: "right", fontWeight: "800" },
     pricingRow: {
         flexDirection: "row",
         alignItems: "center",
@@ -395,31 +393,26 @@ export default StyleSheet.create({
         borderBottomWidth: 1,
         borderColor: "#eee",
     },
-
     shiftLabel: { width: "40%", marginLeft: 8, fontSize: 13, },
     hrsLabel: { width: "12%", textAlign: "center", fontSize: 13, fontWeight: "800" },
     discountLabel: { width: "20%", textAlign: "center", fontSize: 13, fontWeight: "800", },
     rateLabel: { width: "18%", textAlign: "right", fontSize: 13, fontWeight: "800", },
-
     calendarWrapper: {
         marginTop: 20,
         marginBottom: 20,
         borderRadius: 10,
         overflow: "hidden",
-        backgroundColor: "#fff",
+        // backgroundColor: "#fff",
         elevation: 3,
     },
-
     calendarHeader: {
-        backgroundColor: "#eee",
+        // backgroundColor: "#eee",
         padding: 12,
         alignItems: "center",
     },
-
     calendarHeaderTitle: {
         fontSize: 16,
         fontWeight: "800",
-        color: "black",
     },
     selectedDateBox: {
         marginTop: 12,
@@ -443,7 +436,6 @@ export default StyleSheet.create({
 
     legendRow: {
         flexDirection: "row",
-        backgroundColor: 'transparent',
         justifyContent: "space-between",
         marginTop: 12,
         width: "95%",
@@ -458,7 +450,6 @@ export default StyleSheet.create({
     legendText: {
         marginLeft: 6,
         fontSize: 12,
-        color: "#444",
     },
     legendAvailable: {
         width: 14,
@@ -937,6 +928,7 @@ export default StyleSheet.create({
 
     moreBtn: {
         marginLeft: "auto",
+  
     },
     reviewLocation: {
         fontSize: 12,
@@ -953,7 +945,6 @@ export default StyleSheet.create({
         position: "absolute",
         right: 0,
         top: 28,
-        backgroundColor: "#fff",
         paddingVertical: 6,
         borderRadius: 6,
         elevation: 4,
@@ -967,13 +958,11 @@ export default StyleSheet.create({
         paddingVertical: 8,
         paddingHorizontal: 12,
         fontSize: 14,
-        color: 'black'
     },
     popupItem1: {
         paddingVertical: 8,
         paddingHorizontal: 12,
         fontSize: 14,
-        color: "red"
     },
     replyInputContainer: {
         marginTop: 10,
@@ -983,13 +972,13 @@ export default StyleSheet.create({
     },
 
     replyInput: {
-        backgroundColor: "#fff",
         borderWidth: 1,
         borderColor: "#ccc",
         borderRadius: 6,
         paddingHorizontal: 10,
         height: 40,
         marginBottom: 8,
+        color:"black"
     },
     sendReplyBtn: {
         backgroundColor: "#00A8FF",
@@ -1007,7 +996,6 @@ export default StyleSheet.create({
         marginLeft: 20,
     },
     ownerReplyCard: {
-        backgroundColor: "#f6f7f8",
         padding: 10,
         borderRadius: 10,
         position: "relative",
@@ -1024,22 +1012,18 @@ export default StyleSheet.create({
     ownerReplyName: {
         fontSize: 13,
         fontWeight: "700",
-        color: "#222",
     },
     ownerReplyTime: {
         fontSize: 11,
-        color: "#777",
     },
     ownerReplyText: {
         fontSize: 13,
-        color: "#333",
         lineHeight: 18,
     },
     ownerReplyMenu: {
         position: "absolute",
         top: 24,
         right: 6,
-        backgroundColor: "#fff",
         borderRadius: 6,
         elevation: 4,
         shadowColor: "#000",
@@ -1099,7 +1083,6 @@ export default StyleSheet.create({
 
     reviewModal: {
         width: "90%",
-        // backgroundColor: "#1c1c1c",
         borderRadius: 16,
         padding: 16,
 
@@ -1126,7 +1109,6 @@ export default StyleSheet.create({
     },
 
     modalInput: {
-        // backgroundColor: "#000",
         borderRadius: 10,
         height: 100,
         padding: 12,
