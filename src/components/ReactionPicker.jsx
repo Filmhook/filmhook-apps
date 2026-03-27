@@ -3,11 +3,13 @@ import {
   Image,
   Pressable,
   StyleSheet,
-  Text,
-  View
 } from 'react-native';
 import { Images } from '../constants/assetsImports';
 import { ThemeContext } from '../theme/ThemeProvider';
+import {
+  Text,
+  View
+} from './../components/themed';
 
 const REACTIONS = [
   { key: 'like', label: 'Like', emoji: '👍', color: '#1877F2' },
@@ -151,3 +153,4 @@ const styles = StyleSheet.create({
 
 export default ReactionPicker;
 export { REACTIONS };
+

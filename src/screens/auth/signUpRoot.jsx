@@ -102,7 +102,7 @@ export default function SignUpRoot() {
         name=" ReportMailSignIn"
         options={{ headerShown: false }}
       />
-      <Stack.Screen component={Forgotpasswordscreen} name='Forgotpasswordscreen'options={{ headerShown: false }}
+      <Stack.Screen component={Forgotpasswordscreen} name='Forgotpasswordscreen' options={{ headerShown: false }}
       />
     </Stack.Navigator>
   );

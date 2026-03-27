@@ -32,6 +32,7 @@ import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants.js';
 import { HomescreenServices, StoryServices } from '../../../src/hooks/services.js';
 import { getUserId } from '../../../src/utils/utils.js';
 import privateAPI from '../../api/privateAPI.js';
+import { PostSkeletonList } from '../../components/PostSkeletonLoader.jsx';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports.js';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
@@ -1917,32 +1918,37 @@ export default function Postfeedcontainor() {
 
   return (
     <View style={styles.container}>
-      <FlatList
-        data={userPost.filter(item => item != null)}
-        renderItem={({ item, index }) => {
-          if (!item) return null;
-          return (
-            <PostContainer
-              isVisible={currentIndex === index}
-              item={item}
-              onPostDeleted={handlePostDeleted}
-            />
-          );
-        }}
-        extraData={isUploading}
-        keyExtractor={(item, index) => item?.id?.toString() || item?.postId?.toString() || `post-${index}`}
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-        onEndReached={handleLoadMore}
-        ListFooterComponent={renderFooter}
-        onEndReachedThreshold={0.7}
-        ListHeaderComponent={HeaderComponent}
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
-        initialNumToRender={10}
-        maxToRenderPerBatch={10}
-        windowSize={10}
-        removeClippedSubviews={true}
-      />
+      {loading ? (
+        <PostSkeletonList count={6} />  // shows pulsing skeleton rows while data loads
+      ) : (
+        <FlatList
+          data={userPost.filter(item => item != null)}
+          renderItem={({ item, index }) => {
+            if (!item) return null;
+            return (
+              <PostContainer
+                isVisible={currentIndex === index}
+                item={item}
+                onPostDeleted={handlePostDeleted}
+                
+              />
+            );
+          }}
+          extraData={isUploading}
+          keyExtractor={(item, index) => item?.id?.toString() || item?.postId?.toString() || `post-${index}`}
+          onViewableItemsChanged={onViewableItemsChanged}
+          viewabilityConfig={viewabilityConfig}
+          onEndReached={handleLoadMore}
+          ListFooterComponent={renderFooter}
+          onEndReachedThreshold={0.7}
+          ListHeaderComponent={HeaderComponent}
+          refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={10}
+          removeClippedSubviews={true}
+        />
+      )}
     </View>
   );
 }

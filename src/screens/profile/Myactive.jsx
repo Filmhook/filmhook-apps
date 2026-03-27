@@ -27,7 +27,7 @@ export default function Postfeedcontainor() {
 
   const fetchPosts = useCallback(async (page = 1, append = false) => {
     const routeUserId = route.params?.userId;
-    const loginUserId = await getUserId();   
+    const loginUserId = await getUserId();
 
 
     try {
@@ -38,13 +38,13 @@ export default function Postfeedcontainor() {
         setIsFetchingMore(true);
       }
 
-      const response = await HomescreenServices.getPostsByUserId(routeUserId, page, 30 );
+      const response = await HomescreenServices.getPostsByUserId(routeUserId, page, 30);
 
       if (response?.status === 1) {
 
         let validPosts = [];
 
- 
+
         if (Number(loginUserId) === Number(routeUserId)) {
 
           validPosts = response.data.filter(post => {
@@ -101,7 +101,7 @@ export default function Postfeedcontainor() {
     setError(null);
     setUserPost([]);
     fetchPosts(1, false);
-  }, [fetchPosts]);  
+  }, [fetchPosts]);
 
   useFocusEffect(
     useCallback(() => {
@@ -162,7 +162,7 @@ export default function Postfeedcontainor() {
         data={userPost}
         renderItem={({ item, index }) => (
           <PostContainer
-            isPaused={{ currentIndex, index }}
+            isVisible={currentIndex === index}  // ✅ Pass boolean directly
             item={item}
             onPostDeleted={handlePostDeleted}
           />

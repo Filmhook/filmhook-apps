@@ -264,6 +264,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   };
 
   const handleShareOption = (item) => {
+    console.log(item, "======================================")
     const deepLink = `https://filmhookapps.com/media/${item.postId}`;
 
     if (onlyExternalShare) {
@@ -338,12 +339,126 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     }
   };
 
-  const handlePress = () => {
-    const url = item.postLinkUrl;
-    Linking.openURL(url)
-      .then(() => console.log(`Opened URL: ${url}`))
-      .catch((err) => console.log('Failed to open URL', err));
+  const handlePress = async () => {
+    const { selectOption, postLinkUrl } = item;
+    console.log(selectOption, postLinkUrl, "==========selectOption, postLinkUrl==========")
+    if (!postLinkUrl) return;
+
+    const url = postLinkUrl;
+
+    try {
+      switch (selectOption) {
+
+        case 'website':
+          const webSupported = await Linking.canOpenURL(url);
+          if (webSupported) {
+            await Linking.openURL(url);
+          } else {
+            Toast.show({
+              type: 'error',
+              text1: 'Cannot Open Link',
+              text2: 'No browser found to open this link.',
+              visibilityTime: 3000,
+            });
+          }
+          break;
+
+        case 'playstore':
+          const playStoreUrl = url.startsWith('market://')
+            ? url
+            : `market://details?id=${url.replace(/.*id=/, '')}`;
+          const playStoreSupported = await Linking.canOpenURL(playStoreUrl);
+          if (playStoreSupported) {
+            await Linking.openURL(playStoreUrl);
+          } else {
+            // Fallback to browser if Play Store app is not available
+            const browserSupported = await Linking.canOpenURL(url);
+            if (browserSupported) {
+              await Linking.openURL(url);
+            } else {
+              Toast.show({
+                type: 'error',
+                text1: 'Play Store Not Found',
+                text2: 'Could not open Play Store on this device.',
+                visibilityTime: 3000,
+              });
+            }
+          }
+          break;
+
+        case 'whatsapp':
+          const waUrl = url.startsWith('https://wa.me') || url.startsWith('whatsapp://')
+            ? url
+            : `https://wa.me/${url.replace(/\D/g, '')}`;
+          const whatsappInstalled = await Linking.canOpenURL('whatsapp://send?text=test');
+          if (whatsappInstalled) {
+            await Linking.openURL(waUrl);
+          } else {
+            Toast.show({
+              type: 'error',
+              text1: 'WhatsApp Not Installed',
+              text2: 'Please install WhatsApp to use this feature.',
+              visibilityTime: 3000,
+            });
+          }
+          break;
+
+        case 'email':
+          const mailUrl = url.startsWith('mailto:') ? url : `mailto:${url}`;
+          const emailSupported = await Linking.canOpenURL(mailUrl);
+          if (emailSupported) {
+            await Linking.openURL(mailUrl);
+          } else {
+            Toast.show({
+              type: 'error',
+              text1: 'No Email App Found',
+              text2: 'Please set up an email app on your device.',
+              visibilityTime: 3000,
+            });
+          }
+          break;
+
+        case 'contact':
+          const telUrl = url.startsWith('tel:') ? url : `tel:${url.replace(/\s/g, '')}`;
+          const dialerAvailable = await Linking.canOpenURL(telUrl);
+          if (dialerAvailable) {
+            await Linking.openURL(telUrl);
+          } else {
+            Toast.show({
+              type: 'error',
+              text1: 'No Phone App Found',
+              text2: 'This device does not support phone calls.',
+              visibilityTime: 3000,
+            });
+          }
+          break;
+
+        default:
+          const defaultSupported = await Linking.canOpenURL(url);
+          if (defaultSupported) {
+            await Linking.openURL(url);
+          } else {
+            Toast.show({
+              type: 'error',
+              text1: 'Cannot Open Link',
+              text2: 'No app found to handle this link.',
+              visibilityTime: 3000,
+            });
+          }
+          break;
+      }
+    } catch (err) {
+      console.log('Failed to open link:', err);
+      Toast.show({
+        type: 'error',
+        text1: 'Something Went Wrong',
+        text2: 'Could not open the link. Please try again.',
+        visibilityTime: 3000,
+      });
+    }
   };
+
+
 
   const onCommentPress = async () => {
     setCommentVisible(!isCommentVisible);
@@ -803,7 +918,8 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   }, [item.taggedUserss]);
 
   const initiateWhatsApp = (mobileNumber) => {
-    if (mobileNumber.length !== 10) {
+    console.log(mobileNumber, "===============")
+    if (mobileNumber?.length !== 10) {
       ToastAndroid.show("Invalid WhatsApp number", ToastAndroid.LONG)
       return;
     }
@@ -818,7 +934,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   };
 
   const handlePressNavigate = (url, whatsApp, visitPage) => {
-    console.log('visitPageData', url)
+    console.log('visitPageData', url, whatsApp, visitPage)
     if (visitPage === '1') {
       Linking.openURL(url)
         .then(() => console.log(`Opened URL: ${url}`))
@@ -1081,15 +1197,11 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
           {item.promoteFlag && (
             <TouchableOpacity
-              onPress={() => handlePressNavigate(item.webSiteLink, item.whatsAppNumber, item.visitPage)}
               style={styles.callToActionBtn}
+              onPress={handlePress}
             >
-              <Text
-                style={styles.visitPageData}
-              >
-                {item.visitPageData}
-              </Text>
-              <Feather name='chevron-right' color='white' size={20} />
+              <Text style={styles.visitPageData}>{item.visitPageData}</Text>
+              <Feather name="chevron-right" color="white" size={20} />
             </TouchableOpacity>
           )}
 
@@ -1272,13 +1384,14 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 );
 
 const styles = StyleSheet.create({
-  callToActionBtn: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: 'gray', },
+  callToActionBtn: { flexDirection: "row", backgroundColor: "#00a2e8", justifyContent: "space-between", alignItems: "center" },
+  layoutView: { width: "30%", alignItems: "center", flexDirection: "row" },
   visitPageData: {
-    fontSize: responsiveFontSize(2),
-    backgroundColor: 'gray',
-    padding: responsiveWidth(3),
+    fontSize: 16,
+    padding: 12,
     fontWeight: '800',
     paddingRight: responsiveWidth(6),
+    color: "#fff"
   },
   descriptionContainer: {
     flexDirection: "column",
@@ -1427,11 +1540,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     marginRight: 6,
   },
-  layoutView: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minWidth: 70,
-  },
+
   icon: {
     width: 35,
     height: 35,

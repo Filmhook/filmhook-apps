@@ -159,7 +159,7 @@ const UserData = ({ route }) => {
                     ]}
                   >
                     {/* Background Watermark */}
-                    <Image source={Images.app_logo} style={styles.watermark} />
+                    <Image source={Images.Filmhookmainlogo} style={styles.watermark} />
 
                     {/* Profile */}
                     <Image
@@ -293,10 +293,11 @@ const styles = StyleSheet.create({
   },
   watermark: {
     position: 'absolute',
+    top: 0,
     width: '100%',
     height: '100%',
-    opacity: 0.05,
-    resizeMode: 'contain',
+    opacity: 0.2,
+    resizeMode: 'stretch',
   },
   profileImage: {
     width: 56,
@@ -316,7 +317,7 @@ const styles = StyleSheet.create({
   ratingTextInline: {
     fontSize: 12,
     fontWeight: '700',
-    color:"white"
+    color: "white"
   },
   starInline: {
     color: '#FFD700',
@@ -342,11 +343,13 @@ const styles = StyleSheet.create({
     marginTop: 2,
     width: '100%',
     paddingHorizontal: 25,
+    backgroundColor: "transparent"
   },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
     marginVertical: 3,
+    backgroundColor: "transparent"
   },
   icon: {
     width: 15,
@@ -355,7 +358,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   infoText: {
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: '500',
   },
 });

@@ -5,13 +5,13 @@ import { Text, TouchableOpacity, View } from '../../components/themed';
 
 import FastImage from '@d11/react-native-fast-image';
 import {
-    ActivityIndicator,
-    Alert,
-    FlatList,
-    RefreshControl,
-    StyleSheet,
-    ToastAndroid,
-    useWindowDimensions,
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  ToastAndroid,
+  useWindowDimensions,
 } from 'react-native';
 import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants';
 import { HomescreenServices } from '../../../src/hooks/services';
@@ -163,6 +163,7 @@ export default function LinkPost() {
             showSaveToWatchlist={true}
             isInWatchlist={item.watchLater || false}
             onSaveToWatchlist={handleWatchLaterToggle}
+            isVisible={currentIndex === index}  // ✅ Pass boolean directly
           />
         </View>
       );

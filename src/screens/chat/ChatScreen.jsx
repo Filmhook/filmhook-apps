@@ -150,6 +150,7 @@ const ChatScreen = () => {
     if (!item?.chatFiles?.length) return false;
     const file = item.chatFiles[0];
 
+
     // ✅ chatType is the most reliable signal
     if (item.chatType === 'VOICECHAT') return true;
 
@@ -168,6 +169,13 @@ const ChatScreen = () => {
       fileName.endsWith('.wav') ||
       fileName.endsWith('.aac')
     );
+  };
+
+
+  const isVideo = (fileType) => {
+    if (!fileType) return false;
+    const lower = fileType.toLowerCase();
+    return lower.includes('video') || lower.includes('webm');
   };
   // ── FIX 1: Add messageStatus: 'SENT' when patching temp bubble ──────────────
   const handleVoiceSend = async (filePath) => {
@@ -1972,7 +1980,14 @@ const ChatScreen = () => {
                     {item.replyToMessage.chatSenderId === uid ? "You" : item.replyToMessage.userAccountName}
                   </Text>
 
-                  {item.replyToMessage.mediaUrl ? (
+                  {item.replyToMessage.chatType === 'VOICECHAT' ? (
+                    // ✅ Voice message
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <Ionicons name="mic" size={13} color="#00a2e8" />
+                      <Text style={[styles.replyText, { color: '#00a2e8' }]}>Voice message</Text>
+                    </View>
+                  ) : item.replyToMessage.mediaUrl ? (
+                    // ✅ Image or Video
                     <View style={styles.mediaReplyContainer}>
                       <Image
                         source={{ uri: item.replyToMessage.mediaUrl }}
@@ -1982,25 +1997,28 @@ const ChatScreen = () => {
                       <View style={styles.mediaTypeBadge}>
                         {isVideo(item.replyToMessage.mediaType) ? (
                           <>
-                            <Text style={styles.videoIcon}>▶</Text>
+                            <Ionicons name="videocam" size={13} color="#fff" />
                             <Text style={styles.mediaTypeLabel}>Video</Text>
                           </>
                         ) : (
                           <>
-                            <Text style={styles.photoIcon}>📷</Text>
+                            <Ionicons name="image" size={13} color="#fff" />
                             <Text style={styles.mediaTypeLabel}>Photo</Text>
                           </>
                         )}
                       </View>
                     </View>
                   ) : item.replyToMessage.message ? (
+                    // ✅ Text message
                     <Text style={styles.replyText} numberOfLines={1}>
                       {item.replyToMessage.message}
                     </Text>
                   ) : null}
+
                 </View>
               </Pressable>
             )}
+
             {item?.chatFiles?.length > 0 ? (
               isVideo(item.chatFiles[0].fileType) ? (
                 <Pressable
@@ -2206,15 +2224,52 @@ const ChatScreen = () => {
           ]}
         >
           {item.replyToMessage && (
-            <View style={styles.replyBlock}>
-              <Text style={styles.replySender}>
-                {item.replyToMessage.chatSenderId === uid ? "You" : item.replyToMessage.userAccountName}
-              </Text>
-              <Text style={styles.replyText} numberOfLines={1}>
-                {item.replyToMessage.message}
-              </Text>
-            </View>
+            <Pressable onPress={() => scrollToMessage(item.replyToMessage.chatId)}>
+              <View style={styles.replyBlock}>
+                <Text style={styles.replySender}>
+                  {item.replyToMessage.chatSenderId === uid ? "You" : item.replyToMessage.userAccountName}
+                </Text>
+
+                {item.replyToMessage.chatType === 'VOICECHAT' ? (
+                  // ✅ Voice message
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <Ionicons name="mic" size={13} color="#00a2e8" />
+                    <Text style={[styles.replyText, { color: '#00a2e8' }]}>Voice message</Text>
+                  </View>
+                ) : item.replyToMessage.mediaUrl ? (
+                  // ✅ Image or Video
+                  <View style={styles.mediaReplyContainer}>
+                    <Text>girhgjrhg</Text>
+                    <Image
+                      source={{ uri: item.replyToMessage.mediaUrl }}
+                      style={styles.replyThumbnail}
+                      resizeMode="cover"
+                    />
+                    <View style={styles.mediaTypeBadge}>
+                      {isVideo(item.replyToMessage.mediaType) ? (
+                        <>
+                          <Ionicons name="videocam" size={13} color="#fff" />
+                          <Text style={styles.mediaTypeLabel}>Video</Text>
+                        </>
+                      ) : (
+                        <>
+                          <Ionicons name="image" size={13} color="#fff" />
+                          <Text style={styles.mediaTypeLabel}>Photo</Text>
+                        </>
+                      )}
+                    </View>
+                  </View>
+                ) : item.replyToMessage.message ? (
+                  // ✅ Text message
+                  <Text style={styles.replyText} numberOfLines={1}>
+                    {item.replyToMessage.message}
+                  </Text>
+                ) : null}
+
+              </View>
+            </Pressable>
           )}
+
           <View>{renderStoryReply(item)}</View>
           <View style={styles.textContent}>
             <ParsedText
@@ -2359,7 +2414,7 @@ const ChatScreen = () => {
 
   return (
     <KeyboardAvoidingView
-      style={styles.keyboardAvoidingView}
+      style={[styles.keyboardAvoidingView, { backgroundColor: theme.backgroundColor }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 40}
     >
@@ -2401,7 +2456,16 @@ const ChatScreen = () => {
             <Text style={styles.replyingToText}>
               Replying to {replyingTo.chatSenderId === uid ? "You" : replyingTo.userAccountName}
             </Text>
-            {replyingTo.chatFiles?.length > 0 ? (
+
+            {replyingTo.chatType === 'VOICECHAT' ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1 }}>
+                <Ionicons name="mic" size={14} color="#00a2e8" />
+                <Text style={[styles.replyMessageText, { color: '#00a2e8' }]}>
+                  Voice message
+                </Text>
+                {/* ❌ Remove the Pressable that was here */}
+              </View>
+            ) : replyingTo.chatFiles?.length > 0 ? (
               <Image
                 source={{ uri: replyingTo.chatFiles[0].filePath }}
                 style={styles.replyThumbnail}
@@ -2411,11 +2475,14 @@ const ChatScreen = () => {
                 {replyingTo.message}
               </Text>
             )}
+
+            {/* ✅ Single close button for all cases */}
             <Pressable onPress={() => setReplyingTo(null)}>
               <Ionicons name="close" size={20} color="red" />
             </Pressable>
           </View>
         )}
+
 
         <View>
           {isTyping && <TypingBubble />}

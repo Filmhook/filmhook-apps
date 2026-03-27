@@ -6,6 +6,8 @@ import {
   Alert,
   FlatList,
   Image,
+  KeyboardAvoidingView,
+  Platform,
   RefreshControl,
   StyleSheet
 } from 'react-native';
@@ -243,42 +245,48 @@ const ProductionCompanyScreen = () => {
   );
 
   return (
-    <View style={styles.container}>
-      <FlatList
-        data={companies}
-        keyExtractor={item => item.id.toString()}
-        renderItem={renderCompanyItem}
-        ListHeaderComponent={ListHeaderComponent}
-        ListFooterComponent={
-          <ListFooter
-            companies={companies}
-            fhCode={fhCode}
-            designation={designation}
-            setDesignation={setDesignation}
-            accessCode={accessCode}
-            setAccessCode={setAccessCode}
-            selectedCompany={selectedCompany}
-            setSelectedCompany={setSelectedCompany}
-            setIsTextInputActive={setIsTextInputActive}
-            designationRef={designationRef}
-            accessCodeRef={accessCodeRef}
-            navigate={navigate}
-            handleNext={handleNext}
-            theme={theme}
-          />
-        }
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: selectedCompany ? 80 : 0 }}
-        showsVerticalScrollIndicator={true}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      />
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: theme.backgroundColor }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 70}
+    >
+      <View style={styles.container}>
+        <FlatList
+          data={companies}
+          keyExtractor={item => item.id.toString()}
+          renderItem={renderCompanyItem}
+          ListHeaderComponent={ListHeaderComponent}
+          ListFooterComponent={
+            <ListFooter
+              companies={companies}
+              fhCode={fhCode}
+              designation={designation}
+              setDesignation={setDesignation}
+              accessCode={accessCode}
+              setAccessCode={setAccessCode}
+              selectedCompany={selectedCompany}
+              setSelectedCompany={setSelectedCompany}
+              setIsTextInputActive={setIsTextInputActive}
+              designationRef={designationRef}
+              accessCodeRef={accessCodeRef}
+              navigate={navigate}
+              handleNext={handleNext}
+              theme={theme}
+            />
+          }
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingBottom: selectedCompany ? 80 : 0 }}
+          showsVerticalScrollIndicator={true}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        />
 
-      {selectedCompany && (
-        <TouchableOpacity style={styles.floatingBtn} onPress={handleNext} activeOpacity={0.8}>
-          <Text style={styles.btnText}>CONTINUE</Text>
-        </TouchableOpacity>
-      )}
-    </View>
+        {selectedCompany && (
+          <TouchableOpacity style={styles.floatingBtn} onPress={handleNext} activeOpacity={0.8}>
+            <Text style={styles.btnText}>CONTINUE</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    </KeyboardAvoidingView>
   );
 };
 

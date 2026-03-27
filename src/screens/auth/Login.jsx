@@ -24,7 +24,7 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const emailRef = useRef(null);
   const navigation = useNavigation();
-  const { color } = useContext(ThemeContext)
+  const theme = useContext(ThemeContext)
 
   const handle_forgotpass = () => {
     const emailRegex = /\S+@\S+\.\S+/;
@@ -172,7 +172,7 @@ export default function Login() {
           </View>
 
           {/* Email */}
-          <View style={styles.inputGroup}>
+          <View style={[styles.inputGroup, { backgroundColor: theme.backgroundColorSecondary }]}>
             <TextInput
               ref={emailRef}
               placeholder="Email Address"
@@ -187,7 +187,7 @@ export default function Login() {
 
           {/* Password */}
           <View style={styles.inputGroup}>
-            <View style={styles.passwordBox}>
+            <View style={[styles.passwordBox, { backgroundColor: theme.backgroundColorSecondary }]}>
               <TextInput
                 value={password}
                 onChangeText={handlePasswordChange}
@@ -241,10 +241,10 @@ export default function Login() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'space-between', 
+    justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: 20,
-    marginTop:80
+    marginTop: 80
   },
   topSection: {
     width: '100%',

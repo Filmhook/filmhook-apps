@@ -26,16 +26,18 @@ import { decryptMessage } from '../../utils/crypto'; // adjust path as needed
 import { getUserId } from '../../utils/utils';
 
 const safeDecrypt = (message, nonce, isEncrypted) => {
-  if (!isEncrypted || !nonce || !message) return message;
+  // ✅ Treat as encrypted if nonce exists, even if isEncrypted flag is absent
+  const shouldDecrypt = isEncrypted || !!nonce;
+  if (!shouldDecrypt || !nonce || !message) return message;
   try {
     const result = decryptMessage(message, nonce);
-    // If decryption returns an error string, fall back to original
     if (result?.startsWith('❌')) return message;
     return result;
   } catch {
     return message;
   }
 };
+
 
 const MessageTick = ({ status, isSender }) => {
   if (!isSender) return null;
@@ -329,7 +331,11 @@ export default function Chatprofiles() {
                     ? 'Photo'
                     : data.latestMessage === 'This message was deleted'
                       ? 'This message was deleted'
-                      : safeDecrypt(data.latestMessage, data.nonce, data.isEncrypted);
+                      : safeDecrypt(
+                        data.latestMessage,
+                        data.nonce,
+                        data.isEncrypted ?? !!data.nonce, // ✅ fallback to nonce presence
+                      );
 
             const inferredSenderId =
               data.receiverUnreadCount > 0
