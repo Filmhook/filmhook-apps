@@ -19,7 +19,6 @@ import {
   Image,
   KeyboardAvoidingView,
   Linking,
-  LogBox,
   Modal,
   Platform,
   ScrollView,
@@ -46,14 +45,14 @@ import { getUserId } from '../../utils/utils';
 import UserHeader from "../../components/profiledata/UserHeader";
 import ReactionPicker from '../../components/ReactionPicker';
 import { CommentServices, PostManagementServices, ReactServices, ShareServices } from '../../hooks/services';
+import { usePostSocket } from '../../hooks/usePostSocket';
 import { REACTION_API_MAP } from '../../utils/data';
 import LongTextComponent from './../../components/LongTextComponent';
 import './../../legacy/Screens/i18n';
 import PostActions from './../home/PostActions';
+
+
 const { width, } = Dimensions.get('window');
-
-LogBox.ignoreLogs(["Failed to get size for image"]);
-
 
 // ✅ NEW — nitro-sound version
 const useLikeSound = () => {
@@ -137,7 +136,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [reactionPickerVisible, setReactionPickerVisible] = useState(false);
 
   const theme = useContext(ThemeContext);
-  console.log("State reactiponffffffff", selectedReaction, postId)
   const view = item.viewsCount
   const usertype = item.userType;
   const privateOrPublic = item.privateOrPublic;
@@ -188,38 +186,32 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const playLikeSound = useLikeSound();
 
+  const handleSocketReactionUpdate = useCallback((payload) => {
+    console.log('🔴 [Reaction] Socket payload received:', JSON.stringify(payload, null, 2));
+
+    // count updated for everyone
+    setLikeCount(payload.totalLikes);
+
+    // emoji updated only for the user who reacted
+    if (String(payload.userId) === String(loginUserId)) {
+      setSelectedReaction(payload.status ? REACTION_REVERSE_MAP[payload.reaction] ?? null : null);
+    }
+  }, [loginUserId]);
+  usePostSocket(postId, handleSocketReactionUpdate);
+
   const handleLikeToggle = () => {
+    // ✅ don't setSelectedReaction here — wait for socket
     if (selectedReaction === 'like') {
-      // liked → remove
-      setSelectedReaction(null);
-      setLikeCount(prev => prev - 1);
       handleLikePress('like');
     } else if (selectedReaction === null) {
-      // no reaction → like
-      setSelectedReaction('like');
-      setLikeCount(prev => prev + 1);
       handleLikePress('like');
     } else {
-      // has SAD/CARE/etc → remove it (don't switch to like)
-      setSelectedReaction(null);
-      setLikeCount(prev => prev - 1);
-      handleLikePress(selectedReaction); // pass current reaction so backend removes it
+      handleLikePress(selectedReaction);
     }
   };
 
   const handleReactionSelect = (reaction) => {
-    const isSame = selectedReaction === reaction.key;
-    const hadNoReaction = selectedReaction === null;
-
-    setSelectedReaction(isSame ? null : reaction.key);
-
-    if (isSame) {
-      setLikeCount(prev => prev - 1); // removing reaction
-    } else if (hadNoReaction) {
-      setLikeCount(prev => prev + 1); // adding new reaction from nothing
-    }
-    // else: changing reaction (e.g. LIKE → HAHA), count stays same
-
+    // ✅ don't setSelectedReaction here — wait for socket
     handleLikePress(reaction.key);
   };
 
@@ -227,6 +219,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     if (!reactionType) return;
     try {
       const apiReaction = REACTION_API_MAP[reactionType];
+      console.log(postId, loginUserId, apiReaction, "======================")
       await ReactServices.addReaction('Post', postId, loginUserId, apiReaction);
       playLikeSound();
     } catch (error) {
@@ -236,7 +229,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     }
   };
   const onSharePress = async (id, loginUserId, postId) => {
-    const deepLink = `http://192.168.0.21:8080/media/${postId}`;
+    const deepLink = `https://filmhookapps.com/media/${postId}`;
     const shareOptions = {
       title: 'Check out this post!',
       message: `Check out this post on Filmhook:\n${deepLink}`,
@@ -271,7 +264,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   };
 
   const handleShareOption = (item) => {
-    const deepLink = `http://192.168.0.21:8080/media/${item.postId}`;
+    const deepLink = `https://filmhookapps.com/media/${item.postId}`;
 
     if (onlyExternalShare) {
       onSharePress(item.id, item.userId, item.postId);

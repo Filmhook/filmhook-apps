@@ -101,7 +101,7 @@ export default function ProfilePicture({ route }) {
       coverPhotosData.append('coverPhoto.description', 'Cover photo description');
 
       const profilePhotoResponse = await axios.post(
-        'http://192.168.0.21:8080/user/saveProfilePhotos',
+        'https://filmhookapps.com/user/saveProfilePhotos',
         profilePhotoData,
         {
           headers: {
@@ -111,7 +111,7 @@ export default function ProfilePicture({ route }) {
       );
 
       const coverPhotosResponse = await axios.post(
-        'http://192.168.0.21:8080/user/saveCoverPhotos',
+        'https://filmhookapps.com/user/saveCoverPhotos',
         coverPhotosData,
         {
           headers: {

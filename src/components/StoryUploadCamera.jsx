@@ -1,4 +1,5 @@
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import { errorCodes, pick, types } from '@react-native-documents/picker'; // ✅ Updated
 import Ionicons from '@react-native-vector-icons/ionicons';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
@@ -18,7 +19,7 @@ import {
   View
 } from 'react-native';
 import RNFS from 'react-native-fs';
-import GetLocation from 'react-native-get-location'; // ✅ Replaced @react-native-community/geolocation
+import GetLocation from 'react-native-get-location';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { ThemeContext } from '../theme/ThemeProvider';
 import { getCurrentAddress } from '../utils/utils';
@@ -36,11 +37,14 @@ const StoryUploadCamera = ({
   headerTitle,
   showLocationOption = false,
   onLocationSelected,
+  showFilesOption = false, // ✅ New prop
+  onFileSelected,         // ✅ New prop
 }) => {
   const [recentPhotos, setRecentPhotos] = useState([]);
   const [isLoadingGallery, setIsLoadingGallery] = useState(true);
   const [showCameraOptions, setShowCameraOptions] = useState(false);
   const [isFetchingLocation, setIsFetchingLocation] = useState(false);
+  const [isPickingDocument, setIsPickingDocument] = useState(false); // ✅ Added
   const theme = useContext(ThemeContext);
 
 
@@ -167,14 +171,6 @@ const StoryUploadCamera = ({
     try {
       const video = await ImageCropPicker.openCamera({ mediaType: 'video' });
       if (video) {
-        if (video.duration && video.duration > 20000) {
-          Alert.alert(
-            'Video Too Long',
-            `This video is ${Math.round(video.duration / 1000)} seconds long. Stories must be 20 seconds or less.`,
-            [{ text: 'OK' }]
-          );
-          return;
-        }
         await processAndSendMedia(video);
       }
     } catch (error) {
@@ -191,8 +187,6 @@ const StoryUploadCamera = ({
 
 
   const handleSendLocation = async () => {
-    console.log('🟡 [1] handleSendLocation called');
-
     const granted = await hasLocationPermission();
     if (!granted) {
       Alert.alert(
@@ -209,29 +203,21 @@ const StoryUploadCamera = ({
     setIsFetchingLocation(true);
 
     try {
-      // ✅ react-native-get-location: Promise-based, no callbacks needed
       const location = await GetLocation.getCurrentPosition({
         enableHighAccuracy: false,
         timeout: 10000,
       });
 
-      console.log('🟡 [2] location fetched:', location);
-
       const { latitude, longitude } = location;
-
       const address = await getCurrentAddress(latitude, longitude);
-      console.log('🟡 [3] address fetched:', address);
 
       if (onLocationSelected) {
         onLocationSelected({ latitude, longitude, address });
       }
     } catch (error) {
-      const { code, message } = error;
-      console.log('🔴 [ERR] handleSendLocation error:', code, message);
-
-      // ✅ react-native-get-location error codes
+      const { code } = error;
       if (code === 'CANCELLED') {
-        // User cancelled — silently ignore
+        // silently ignore
       } else if (code === 'UNAVAILABLE') {
         Alert.alert('Location Unavailable', 'Location services are disabled on this device.');
       } else if (code === 'TIMEOUT') {
@@ -243,6 +229,55 @@ const StoryUploadCamera = ({
       }
     } finally {
       setIsFetchingLocation(false);
+    }
+  };
+
+
+
+  // ─── Document Picker ─────────────────────────────────────────────────────────
+
+
+  const handlePickDocument = async () => {
+    setIsPickingDocument(true);
+    try {
+      // ✅ @react-native-documents/picker: pick() returns an array, destructure first item
+      const [doc] = await pick({
+        presentationStyle: 'fullScreen',
+        allowMultiSelection: false,
+        type: [
+          types.pdf,
+          types.doc,
+          types.docx,
+          types.xls,
+          types.xlsx,
+          types.ppt,
+          types.pptx,
+          types.plainText,
+          types.zip,
+        ],
+      });
+
+      if (!doc) return;
+
+      const documentData = {
+        uri: doc.uri,
+        type: doc.type || 'application/octet-stream',
+        name: doc.name || doc.uri.split('/').pop() || `document_${Date.now()}`,
+        size: doc.size,
+      };
+
+      if (onFileSelected) {
+        onFileSelected([documentData]); // ✅ Pass as array to match onFileSelected(files) signature
+      }
+      onClose();
+    } catch (error) {
+      // ✅ New error code API: errorCodes.OPERATION_CANCELED replaces isCancel()
+      if (error?.code !== errorCodes.OPERATION_CANCELED) {
+        console.error('Document picker error:', error);
+        Alert.alert('Error', 'Failed to pick document. Please try again.');
+      }
+    } finally {
+      setIsPickingDocument(false);
     }
   };
 
@@ -348,6 +383,7 @@ const StoryUploadCamera = ({
 
 
   const renderGridItem = ({ item, index }) => {
+    // Camera tile — always index 0
     if (index === 0) {
       return (
         <Pressable
@@ -362,11 +398,12 @@ const StoryUploadCamera = ({
       );
     }
 
+    // Location tile
     if (index === 1 && showLocationOption) {
       return (
         <Pressable
           style={[styles.cameraGridItem, styles.locationGridItem]}
-          onPress={handleSendLocation} // ✅ Re-enabled with new handler
+          onPress={handleSendLocation}
           disabled={isFetchingLocation}
         >
           <View style={[styles.cameraIconCircle, styles.locationIconCircle]}>
@@ -383,7 +420,35 @@ const StoryUploadCamera = ({
       );
     }
 
-    const photoIndex = showLocationOption ? index - 2 : index - 1;
+    // Document tile — comes after Location (or after Camera if no Location)
+    const documentIndex = showLocationOption ? 2 : 1;
+    if (index === documentIndex && showFilesOption) {
+      return (
+        <Pressable
+          style={[styles.cameraGridItem, styles.documentGridItem]}
+          onPress={handlePickDocument}
+          disabled={isPickingDocument}
+        >
+          <View style={[styles.cameraIconCircle, styles.documentIconCircle]}>
+            {isPickingDocument ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <MaterialIcons name="insert-drive-file" size={36} color="#fff" />
+            )}
+          </View>
+          <Text style={styles.cameraGridText}>
+            {isPickingDocument ? 'Opening...' : 'Document'}
+          </Text>
+        </Pressable>
+      );
+    }
+
+    // Photo/video tiles
+    const specialTileCount =
+      1 + // camera
+      (showLocationOption ? 1 : 0) +
+      (showFilesOption ? 1 : 0);
+    const photoIndex = index - specialTileCount;
     const photo = recentPhotos[photoIndex];
     if (!photo) return null;
 
@@ -418,6 +483,7 @@ const StoryUploadCamera = ({
   const gridData = [
     { id: 'camera' },
     ...(showLocationOption ? [{ id: 'location' }] : []),
+    ...(showFilesOption ? [{ id: 'document' }] : []),
     ...recentPhotos.map((_, idx) => ({ id: `photo-${idx}` })),
   ];
 
@@ -540,11 +606,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
   },
-  // 👇 NEW
   locationGridItem: {
     backgroundColor: '#34C759',
   },
   locationIconCircle: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  // ✅ Document tile styles
+  documentGridItem: {
+    backgroundColor: '#FF9500',
+  },
+  documentIconCircle: {
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },
   cameraIconCircle: {

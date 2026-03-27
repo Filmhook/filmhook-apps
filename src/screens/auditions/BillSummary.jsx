@@ -116,6 +116,7 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
           savedProjectId,
           userId,
           teamNeed,
+          newPaymentData
         });
       } else {
         Alert.alert('Error', 'Payment creation failed');

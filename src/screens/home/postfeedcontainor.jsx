@@ -24,7 +24,7 @@ import {
   StyleSheet,
   ToastAndroid
 } from 'react-native';
-import { Video as VideoCompressor, getVideoMetaData } from 'react-native-compressor'; //import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Video as VideoCompressor, getVideoMetaData } from 'react-native-compressor';
 import RNFS from 'react-native-fs';
 import Video from 'react-native-video';
 import Seperator from '../../../src/components/Seperator.jsx';
@@ -1424,7 +1424,7 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
         });
 
         const response = await axios.post(
-          'http://192.168.0.21:8080/user/stories/uploadStory',
+          'https://filmhookapps.com/user/stories/uploadStory',
           formData,
           {
             headers: {

@@ -11,6 +11,7 @@ import {
   ToastAndroid
 } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -143,16 +144,11 @@ export default function Profession({
 
 
   const uploadImage = async () => {
-    console.log('image chck', selectedImage);
     if (!selectedImage) {
       Alert.alert('No image selected', 'Please select an image first.');
       return;
     }
-    if (!description.trim()) {
-      Alert.alert('No description', 'Please enter a description.');
-      return;
-    }
-
+    setLoading(true)
     try {
       const formData = new FormData();
       formData.append('userId', userId);
@@ -172,17 +168,14 @@ export default function Profession({
           'Content-Type': 'multipart/form-data',
         },
       });
-      console.log(response, "-----------response--------------")
       if (response.data.status === 1) {
         fetchData();
-        Alert.alert(
-          'Sent for Review!',
-          'Your project has been uploaded and sent to admin for review. You can see your projects once they are approved. ',
-        );
       } else {
-        Alert.alert('Upload failed', `Server returned status: ${response.data.status}`);
+        Alert.alert('Upload failed', `Please try uploading again!`);
       }
+      setLoading(false)
     } catch (error) {
+      setLoading(false)
       console.log('Failed to upload image:', error);
       Alert.alert('Error', 'Failed to upload image. Please try again.');
     }
@@ -546,42 +539,6 @@ export default function Profession({
                               style={styles.fastImage}
                             />
                           </TouchableOpacity>
-                          <Modal
-                            animationType="slide"
-                            transparent={true}
-                            visible={modalVisible}
-                            onRequestClose={() => {
-                              setModalVisible(!modalVisible);
-                            }}
-                          >
-                            <View style={styles.modalView}>
-                              <View style={styles.modalContent} >
-                                {selectedImage && (
-                                  <FastImage
-                                    source={{ uri: selectedImage.uri }}
-                                    style={[globals.width_height_full, { borderRadius: 6 }]}
-                                    resizeMode={FastImage.resizeMode.contain}
-                                  />
-                                )}
-                                <TextInput
-                                  style={[styles.textInput, {backgroundColor: theme.backgroundColorSecondary}]}
-                                  placeholder="Enter description"
-                                  value={description}
-                                  onChangeText={setDescription}
-                                  placeholderTextColor="gray"
-                                />
-                                <TouchableOpacity style={styles.uploadButton} onPress={uploadImage}>
-                                  <Text style={styles.textStyle}>Upload Image</Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                  style={styles.cancelButton}
-                                  onPress={() => setModalVisible(!modalVisible)}
-                                >
-                                  <Text style={styles.textStyle}>Cancel</Text>
-                                </TouchableOpacity>
-                              </View>
-                            </View>
-                          </Modal>
                         </View>
 
                         {platform.outputWebModelList.map((file, index) => (
@@ -592,11 +549,14 @@ export default function Profession({
                               key={index}
                               source={{ uri: file.filePath }}
                               style={globals.width_height_full}
-                              resizeMode="stretch"
+                              resizeMode="cover"
                             />
-                            <View style={styles.view5}>
-                              <Text style={styles.fileDescription}>{file.description}</Text>
-                            </View>
+                            {file.fileStatus === "PENDING" && (
+                              <View style={styles.view5}>
+                                <Text style={styles.fileDescription}>Pending</Text>
+                              </View>
+                            )}
+
                           </View>
                         ))}
                       </ScrollView>
@@ -609,6 +569,43 @@ export default function Profession({
           )}
         </ScrollView>
       )}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => {
+          setModalVisible(!modalVisible);
+        }}
+      >
+        <View style={styles.modalView}>
+          <View style={styles.modalContent} >
+            {selectedImage && (
+              <FastImage
+                source={{ uri: selectedImage.uri }}
+                style={[globals.width_height_full, { borderRadius: 6 }]}
+                resizeMode={FastImage.resizeMode.contain}
+              />
+            )}
+            <TextInput
+              style={[styles.textInput, { backgroundColor: theme.backgroundColorSecondary }]}
+              placeholder="Enter description"
+              value={description}
+              onChangeText={setDescription}
+              placeholderTextColor="gray"
+            />
+
+            <TouchableOpacity style={styles.uploadButton} onPress={uploadImage}>
+              {loading ? <ActivityIndicator color='#fff' /> : <Text style={styles.textStyle}>Upload Image</Text>}
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.cancelButton}
+              onPress={() => setModalVisible(!modalVisible)}
+            >
+              <Text style={styles.textStyle}>Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
       <Modal
         animationType="slide"
         transparent={true}
@@ -725,13 +722,25 @@ const styles = StyleSheet.create({
     width: "70%",
     justifyContent: "flex-end"
   },
-  view5: { borderWidth: 1 },
+  view5: {
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    backgroundColor: "#eedd43",
+  },
+  fileDescription: {
+    color: "#000",
+    textAlign: "center"
+  },
   view3: {
     width: 130,
     height: 150,
     borderWidth: 1,
     backgroundColor: '#F5F5F5',
     marginRight: responsiveWidth(2),
+    position: "relative"
   },
   modalContent: {
     width: '80%',
@@ -750,7 +759,7 @@ const styles = StyleSheet.create({
     height: 150,
     borderWidth: 1,
   },
-  scrollView: { width: '100%', padding: responsiveWidth(1) },
+  scrollView: { width: '100%' },
   text: {
     fontSize: 20,
     fontWeight: 'bold',
@@ -775,7 +784,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between'
   },
   loader: { textAlign: 'center' },
-  btnText: { fontSize: responsiveFontSize(2), color: '#07a4f5',textDecorationLine:"underline",fontWeight:"bold" },
+  btnText: { fontSize: responsiveFontSize(2), color: '#07a4f5', textDecorationLine: "underline", fontWeight: "bold" },
   expanderButton: {
     borderRadius: responsiveWidth(2),
     left: responsiveWidth(30),
@@ -977,5 +986,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     width: '100%',
   },
-  margin1: { margin: 1 }
+  margin1: { margin: 1 },
+
 });

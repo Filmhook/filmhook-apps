@@ -25,7 +25,9 @@ import PostProdcuts from '../screens/allSearch/marketplace/PostProducts.jsx';
 import ProjectByUser from '../screens/allSearch/marketplace/ProjectByUser.jsx';
 import RentalProducts from '../screens/allSearch/marketplace/RentalProducts.jsx';
 import Accessibility from '../screens/allSearch/shootingLocation/Accessibility.jsx';
+import AddReviewScreen from "../screens/allSearch/shootingLocation/AddReviewScreen";
 import AgreeToListLocation from '../screens/allSearch/shootingLocation/AgreeToListLocation.jsx';
+import AllReviewsScreen from '../screens/allSearch/shootingLocation/AllReviewsScreen';
 import BookingSummaryScreen from '../screens/allSearch/shootingLocation/BookingSummaryScreen';
 import BusinessForm_Sh from '../screens/allSearch/shootingLocation/BusinessForm_Sh.jsx';
 import DescribeServiceScreen from '../screens/allSearch/shootingLocation/DescribeServiceScreen.jsx';
@@ -35,8 +37,6 @@ import Pricing from '../screens/allSearch/shootingLocation/Pricing.jsx';
 import PropertyDetails from '../screens/allSearch/shootingLocation/PropertyDetails.jsx';
 import ServiceNameScreen from '../screens/allSearch/shootingLocation/ServiceNameScreen.jsx';
 import ShootingLocation from '../screens/allSearch/shootingLocation/ShootingLocation.jsx';
-import AllReviewsScreen from '../screens/allSearch/shootingLocation/AllReviewsScreen';
-import AddReviewScreen from "../screens/allSearch/shootingLocation/AddReviewScreen";
 import ShootingLocationDetail from '../screens/allSearch/shootingLocation/ShootingLocationDetail.jsx';
 import { ShootingLocationList } from '../screens/allSearch/shootingLocation/ShootingLocationList.jsx';
 import ShootingLocationScreen from '../screens/allSearch/shootingLocation/ShootingLocationScreen.jsx';
@@ -104,6 +104,7 @@ import IndustryUpdateOne from "../navigation/IndustryUpdateOne";
 import IndustryUpdateTwo from "../navigation/IndustryUpdateTwo";
 import LocationInfoForm from '../screens/allSearch/shootingLocation//shootinglocationoutdoorpost';
 import FavoriteDetails from '../screens/allSearch/shootingLocation/FavoriteDetails.jsx';
+import PayUScreen from '../screens/auditions/PayUScreen.jsx';
 import ActionButton from '../screens/home/Actionbutton.jsx';
 import CreateLinkPost from '../screens/home/CreatelinkPost';
 import GoLive from '../screens/home/GoLive';
@@ -413,6 +414,7 @@ export default function Appnavigator() {
         <Stack.Screen name='CreatePassword' component={CreatePassword} />
         <Stack.Screen name='PaymentScreen' component={PaymentScreen} />
         <Stack.Screen name="Reactors" component={Reactors} />
+        <Stack.Screen name="PayUScreen" component={PayUScreen} />
 
       </Stack.Navigator>
     </NavigationContainer>
