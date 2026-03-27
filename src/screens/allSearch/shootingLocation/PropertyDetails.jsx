@@ -11,8 +11,9 @@ import Video from 'react-native-video';
 import { useDispatch, useSelector } from 'react-redux';
 import privateAPI from '../../../api/privateAPI';
 import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
-import { setStep } from '../../../state/redux/stepSlice';
+import { resetStep, setStep } from '../../../state/redux/stepSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
+import { resetForm } from '../../../state/redux/formSlice';
 const labels = [
 
   "Property Information",
@@ -488,33 +489,31 @@ const PropertyDetails = () => {
         formData,
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );
-      // dispatch(resetForm());
-      // dispatch(resetStep());
+      dispatch(resetForm());
+      dispatch(resetStep());
       console.log('✅ Success:', response.data);
       Alert.alert('Success', 'Property details uploaded successfully!'
         , [
           {
             text: 'OK',
-            onPress: () => {
-              navigation.reset({
-                index: 1,
-                routes: [
-                  {
-                    name: "Tabbar", 
-                    state: {
-                      routes: [
-                        {
-                          name: "ShootingLocation",
-                          params: {
-                            selectedIndIds: formState.propertyInfo.industryId,
-                          },
-                        },
-                      ],
-                    },
-                  },
-                ],
-              });
-            }
+            // onPress: () => {
+            //   navigation.reset({
+            //     index: 1,
+            //     routes: [
+            //       { name: "Search" },
+            //       {
+            //         name: "ShootingLocation",
+            //         params: {
+            //           selectedIndIds: formState.propertyInfo.industryId,
+            //         },
+            //       },
+            //     ],
+            //   });
+            // }
+            onPress: () => navigation.navigate("ShootingLocation", {
+              selectedIndIds: formState.propertyInfo.industryId,
+              fromPropertyDetails: true, // ✅ IMPORTANT
+            }),
           },
         ]);
     } catch (error) {

@@ -8,7 +8,6 @@ const privateAPI = axios.create({
 });
 
 /* ---------------- JWT INTERCEPTOR ---------------- */
-
 privateAPI.interceptors.request.use(
   async config => {
     const jwt = await AsyncStorage.getItem('jwt');
@@ -21,7 +20,6 @@ privateAPI.interceptors.request.use(
   },
   error => Promise.reject(error)
 );
-
 
 privateAPI.interceptors.request.use(
   async config => {

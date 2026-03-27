@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import {
   Easing,
   ImageBackground,
@@ -19,8 +19,8 @@ import { Animated } from 'react-native';
 import { Text, TextInput, TouchableOpacity, View } from '../../../components/themed';
 import { Images } from '../../../constants/assetsImports';
 import { ThemeContext } from '../../../theme/ThemeProvider';
-import RentalProducts from './RentalProducts';
 import BuyProducts from './BuyProducts';
+import RentalProducts from './RentalProducts';
 
 const MarketPlace = () => {
   const navigation = useNavigation();

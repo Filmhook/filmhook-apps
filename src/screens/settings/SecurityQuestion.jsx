@@ -5,11 +5,11 @@ import Ionicons from '@react-native-vector-icons/ionicons'
 import MaterialIcons from '@react-native-vector-icons/material-icons'
 import { useNavigation } from '@react-navigation/native'
 import React, { useContext, useEffect, useState } from 'react'
-import { Alert, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native'
+import { Alert, Image, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native'
 import { FlatList, TextInput } from 'react-native-gesture-handler'
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed'
+import { Modal, ScrollView, Text, TouchableOpacity, View, } from '../../components/themed'
 import { Images } from '../../constants/assetsImports'
 import { securityQuestionsServices } from '../../hooks/services'
 import { ThemeContext } from '../../theme/ThemeProvider'
@@ -417,7 +417,6 @@ const styles = StyleSheet.create({
 
     modalContainer: {
         width: "85%",
-        backgroundColor: "#fff",
         borderRadius: 8,
         padding: 20,
         alignItems: "center",
@@ -443,7 +442,6 @@ const styles = StyleSheet.create({
 
     subtitle: {
         fontSize: 14,
-        color: "#555",
         textAlign: "center",
         marginBottom: 18,
     },

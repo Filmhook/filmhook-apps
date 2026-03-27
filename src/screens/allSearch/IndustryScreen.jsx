@@ -1,3 +1,4 @@
+import FastImage from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
@@ -7,9 +8,8 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import FastImage from '@d11/react-native-fast-image';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import { Text, TouchableOpacity, View } from '../../components/themed';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const IndustryScreen = ({ route }) => {
   const { selectedIndIds, selectedIds } = route.params;
@@ -33,7 +33,7 @@ const IndustryScreen = ({ route }) => {
     try {
       const response = await privateAPI.get('masterData/getAllPlatform');
       const extractedData = response.data.data
-        .filter(item => item.status) // Filter items with status true
+        .filter(item => item.status) 
         .map(item => ({
           id: item.id,
           name: item.platformName,

@@ -1,5 +1,6 @@
 import FastImage from '@d11/react-native-fast-image';
-import { useEffect, useState } from 'react';
+import Feather from '@react-native-vector-icons/feather';
+import { useContext, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -10,12 +11,11 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Images } from '../../constants/assetsImports';
 import privateAPI from '../../api/privateAPI';
-import Feather from '@react-native-vector-icons/feather';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
-const Country = ({ name, filePath, isSelected }) => (
+const Country = ({ name, filePath }) => (
   <View style={styles.inputContainer}>
     <View style={styles.countryRow}>
       <FastImage
@@ -25,20 +25,15 @@ const Country = ({ name, filePath, isSelected }) => (
       />
       <Text style={styles.title}>{name}</Text>
     </View>
-    {isSelected && (
-      <View style={styles.checkmarkContainer}>
-        <FastImage source={Images.greenTickmark_FilmHook} style={styles.checkmark} />
-      </View>
-    )}
   </View>
 );
 
 const CountryPage = ({ navigation }) => {
   const [countries, setCountries] = useState([]);
   const [search, setSearch] = useState('');
-  const [selectedItems, setSelectedItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const theme = useContext(ThemeContext)
   const fetchData = async () => {
     try {
       const response = await privateAPI.get('masterData/getAllCountry');
@@ -66,46 +61,22 @@ const CountryPage = ({ navigation }) => {
     setRefreshing(false);
   };
 
-  const navigateToNextScreen = () => {
-    const selectedIds = selectedItems.map(item => item.id);
-    console.log('Selected country IDs:', selectedIds);
-    navigation.navigate('Industry', { selectedIds });
-  };
 
-  const handleOnPress = item => {
-    const index = selectedItems.findIndex(selectedItem => selectedItem.id === item.id);
-    if (index === -1) {
-      setSelectedItems([...selectedItems, item]);
-    } else {
-      const updatedSelectedItems = [...selectedItems];
-      updatedSelectedItems.splice(index, 1);
-      setSelectedItems(updatedSelectedItems);
-    }
-  };
 
   return (
     <View style={styles.container}>
       <View
         style={styles.mainContainer}
       >
-        <View style={styles.searchBar}>
+        <View style={[styles.searchBar, { backgroundColor: theme.backgroundColorSecondary }]}>
           <TextInput
             style={styles.searchText}
             placeholder="Search..."
-            placeholderTextColor="gray"
+            placeholderTextColor={theme.color}
             value={search}
             onChangeText={text => setSearch(text)}
           />
-          <Feather name="search" size={20} color="gray" style={styles.icon} />
-        </View>
-        <View style={styles.buttonOverlay}>
-          <TouchableOpacity
-            onPress={navigateToNextScreen}
-            disabled={selectedItems.length === 0}
-            style={[styles.nextContainer, selectedItems.length === 0 && styles.nextContainer2]}
-          >
-            <Text style={styles.next}>Next</Text>
-          </TouchableOpacity>
+          <Feather name="search" size={20} color={theme.color} style={styles.icon} />
         </View>
       </View>
 
@@ -128,13 +99,14 @@ const CountryPage = ({ navigation }) => {
             renderItem={({ item }) => (
               <TouchableOpacity
                 activeOpacity={0.6}
-                onPress={() => handleOnPress(item)}
+                onPress={() => {
+                  navigation.navigate('Industry', {
+                    selectedId: item.id,
+                  });
+                }}
                 style={styles.box}
               >
-                <Country
-                  {...item}
-                  isSelected={selectedItems.some(selectedItem => selectedItem.id === item.id)}
-                />
+                <Country {...item} />
               </TouchableOpacity>
             )}
             refreshing={refreshing}
@@ -171,11 +143,10 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: '65%',
+    width: '89%',
     height: responsiveHeight(5),
     borderRadius: responsiveWidth(3),
     paddingHorizontal: responsiveWidth(1),
-    backgroundColor: 'lightgray',
     justifyContent: 'center',
   },
   searchText: {
@@ -184,7 +155,6 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(2),
     paddingHorizontal: responsiveWidth(2),
     textAlign: 'center',
-    color: 'black'
   },
   icon: {
     marginLeft: responsiveWidth(2),
@@ -216,38 +186,6 @@ const styles = StyleSheet.create({
   countryRow: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  checkmarkContainer: {
-    width: 30,
-    height: 30,
-  },
-  checkmark: {
-    width: '100%',
-    height: '100%',
-  },
-  nextContainer: {
-    width: responsiveWidth(20),
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: responsiveHeight(4.6),
-    borderRadius: responsiveWidth(3),
-    backgroundColor: '#00A2E8',
-    opacity: 1
-  },
-  nextContainer2: {
-    width: responsiveWidth(20),
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: responsiveHeight(4.6),
-    borderRadius: responsiveWidth(3),
-    backgroundColor: '#00A2E8',
-    opacity: 0.5
-  },
-  next: {
-    textAlign: 'center',
-    fontWeight: 'bold',
-    color: 'white',
-    fontSize: responsiveFontSize(2.5),
   },
 });
 

@@ -27,7 +27,7 @@ const UserData = ({ route }) => {
     selectedSubProfession,
   );
 
-  const { backgroundColor, cardShadow, cardBackground } = useContext(ThemeContext);
+  const { backgroundColor, cardShadow, cardBackground ,backgroundColorSecondary, color} = useContext(ThemeContext);
   const navigation = useNavigation();
   const [loading, setLoading] = useState(false);
   const [userData, setUserData] = useState([]);
@@ -104,18 +104,18 @@ const UserData = ({ route }) => {
   return (
     <View style={[styles.container, { backgroundColor }]}>
       {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <Feather name="search" size={20} color="gray" />
+      <View style={[styles.searchContainer,{backgroundColor:backgroundColorSecondary}]}>
+        <Feather name="search" size={20} color={color} />
 
         <TextInput
           style={styles.searchBar}
           placeholder="Search by name..."
-          placeholderTextColor="gray"
+          placeholderTextColor={color}
           value={searchQuery}
           onChangeText={text => setSearchQuery(text)}
         />
 
-        <Feather name="filter" size={20} color="gray" style={styles.searchIcon} />
+        <Feather name="filter" size={20} color={color} style={styles.searchIcon} />
       </View>
 
       {loading ? (
@@ -246,7 +246,6 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#E9E9E9",
     borderRadius: 10,
     margin: 15,
     paddingHorizontal: 10,
@@ -255,7 +254,6 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 40,
     marginHorizontal: 10,
-    color: "black",
     fontSize: 16,
   },
   searchIcon: {

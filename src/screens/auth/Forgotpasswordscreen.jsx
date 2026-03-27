@@ -172,7 +172,7 @@ const CredentialsScreen = () => {
             setLoadingSubmit(true);
 
             const response = await PublicAPI.post('/user/changePassword', {
-                forgotOtp: Number(otp),
+                forgotOtp: otp,
                 password: password,
             });
 
@@ -428,7 +428,18 @@ const CredentialsScreen = () => {
                         )}
                     </TouchableOpacity>
 
-                    <TouchableOpacity onPress={() => setIsBackupMode(false)} style={styles.backButton}>
+                    <TouchableOpacity onPress={() => {
+                        setIsBackupMode(false);
+
+                        // 🔥 RESET AGAIN
+                        setOtp('');
+                        setOtpSent(false);
+                        setOtpVerified(false);
+                        setPassword('');
+                        setConfirmPassword('');
+                        setErrors({});
+                        setBackupEmail('');
+                    }} style={styles.backButton}>
                         <Text style={styles.link}>← Back</Text>
                     </TouchableOpacity>
 
@@ -456,7 +467,17 @@ const CredentialsScreen = () => {
 
                     {!isBackupMode && <View style={styles.footer}>
 
-                        <TouchableOpacity style={styles.inputContainer1} onPress={() => setIsBackupMode(true)}>
+                        <TouchableOpacity style={styles.inputContainer1} onPress={() => {
+                            setIsBackupMode(true);
+
+                            // 🔥 RESET ALL STATES
+                            setOtp('');
+                            setOtpSent(false);
+                            setOtpVerified(false);
+                            setPassword('');
+                            setConfirmPassword('');
+                            setErrors({});
+                        }}>
                             <View style={styles.inputField1}>
                                 <Feather name='mail' color={'#00a2e8'} size={20} />
                                 <Text>Backup mail Support</Text>

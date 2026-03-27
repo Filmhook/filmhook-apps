@@ -17,14 +17,13 @@ import MarketPost from './marketplace/MarketPost';
 import ProjectByuser from './marketplace/ProjectByUser';
 import Pricing from './shootingLocation/Pricing';
 import ServiceNameScreen from './shootingLocation/ServiceNameScreen';
-import ShootingLocationPage from './shootingLocation/ShootingLocation';
+// import ShootingLocationPage from './shootingLocation/ShootingLocation';
 import ShootingLocationScreen from './shootingLocation/ShootingLocationScreen';
 import Shootinglocatiopostnew from './shootingLocation/Shootinglocatiopostnew';
 import SingleSelectList from './shootingLocation/SingleSelectList';
 import SubProfession from './SubProfession';
 import UserData from './UserData';
 import UserProfileDetials from './UserProfileDetials';
-
 
 const Stack = createNativeStackNavigator();
 export default function SearchRoot() {
@@ -40,7 +39,7 @@ export default function SearchRoot() {
       <Stack.Screen name="BuyProducts" component={BuyProducts} />
       <Stack.Screen name="CartRental" component={CartRental} />
       <Stack.Screen name="CheckOutBuy" component={CheckOutBuy} />
-      <Stack.Screen name="ShootingLocationPage" component={ShootingLocationPage} />
+      {/* <Stack.Screen name="ShootingLocationPage" component={ShootingLocationPage} /> */}
       <Stack.Screen component={UserProfileDetials} name="UserProfileDetials" />
       <Stack.Screen component={ProjectByuser} name="ProjectByuser" />
       <Stack.Screen component={BlockedProfiles} name="BlockedProfiles" />

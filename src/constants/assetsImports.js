@@ -79,7 +79,7 @@ export const Images = {
   Filmhook_bg: require('./../assets/Filmhook-bg.webp'),
   write_icon_148501_removebg: require('./../assets/write_icon_148501-removebg.png'),
   CasinoFloors: require('./../assets/CasinoFloors.webp'),
-  pixelcut_export: require('./../assets/pixelcut-export.png'),
+  pixelcut_export: require('./../assets/pixelcut-export-Photoroom.png'),
   Caves: require('./../assets/Caves.webp'),
   Filmhook_star: require('./../assets/Filmhook-star.png'),
   app_logo: require('./../assets/app_logo.png'),

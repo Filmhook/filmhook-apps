@@ -9,6 +9,7 @@ import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } 
 import {
   ActivityIndicator,
   Animated,
+  BackHandler,
   Easing,
   Modal,
   TouchableWithoutFeedback,
@@ -82,8 +83,8 @@ const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId }) =>
         <FastImage
           source={
             !imgError && imageUrl
-              ? { uri: imageUrl }   
-              : fallback            
+              ? { uri: imageUrl }
+              : fallback
           }
           style={styles.cardImage}
           onError={() => setImgError(true)}
@@ -265,7 +266,7 @@ const ShootingLocation = ({ route }) => {
   const navigation = useNavigation();
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(false);
-  const { selectedIndIds } = route.params || {};
+  const { selectedIndIds, fromPropertyDetails } = route.params || {};
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const [markedDates, setMarkedDates] = useState({});
@@ -281,6 +282,31 @@ const ShootingLocation = ({ route }) => {
     priceType: null,
     order: null,
   });
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+
+        if (fromPropertyDetails) {
+          navigation.reset({
+            index: 0,
+            routes: [{ name: "CountryPage" }],
+          });
+        } else {
+          navigation.goBack(); 
+        }
+
+        return true;
+      };
+
+      const sub = BackHandler.addEventListener(
+        "hardwareBackPress",
+        onBackPress
+      );
+
+      return () => sub.remove();
+    }, [fromPropertyDetails])
+  );
 
   const selectSortBy = useCallback((value) => {
     if (value === "rating") {
@@ -483,6 +509,8 @@ const ShootingLocation = ({ route }) => {
       .toString()
       .padStart(2, '0')}/${d.getFullYear()}`;
   }, []);
+
+
 
   const headerComponent = useMemo(
     () => (

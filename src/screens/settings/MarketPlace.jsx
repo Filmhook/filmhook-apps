@@ -1,12 +1,12 @@
-import { StyleSheet } from 'react-native';
+import { Feather } from '@react-native-vector-icons/feather';
+import { useNavigation } from '@react-navigation/native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
-import { useNavigation } from '@react-navigation/native';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const MarketPlace = () => {
