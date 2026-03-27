@@ -150,7 +150,7 @@ class ChatSocketService {
         this._connectedSessionToken = sessionToken;
 
         this.stompClient = new Client({
-            webSocketFactory: () => new SockJS('http://192.168.0.21:8080/ws'),
+            webSocketFactory: () => new SockJS('https://filmhookapps.com/ws'),
             connectHeaders: { sessionToken, userId },
             debug: (str) => console.log('🔧 [ChatSTOMP]', str),
             reconnectDelay: 5000,

@@ -47,7 +47,7 @@ export default function LinkPost() {
 
           const cleanUrl = String(post.postLinkUrl).trim();
 
-          return cleanUrl.length > 0 && cleanUrl.startsWith('http://192.168.0.21:8080/media/');
+          return cleanUrl.length > 0 && cleanUrl.startsWith('https://filmhookapps.com/media/');
         });
 
         setLinkPosts(prev => (append ? [...prev, ...validPosts] : validPosts));

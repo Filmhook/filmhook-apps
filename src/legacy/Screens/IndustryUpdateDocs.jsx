@@ -482,7 +482,7 @@ export default function IndustryUpdateDocs() {
       console.log(`Posted Data - ${JSON.stringify(formData)}`);
 
       // Make a POST request using fetch
-      fetch('http://192.168.0.21:8080/industryUser/saveIndustryUserFiles', requestOptions)
+      fetch('https://filmhookapps.com/industryUser/saveIndustryUserFiles', requestOptions)
         .then(response => response.json()) // Parse response JSON
         .then(data => {
           console.log('Response data:', data);
@@ -603,7 +603,7 @@ export default function IndustryUpdateDocs() {
 
   const fetchReferralCode = async () => {
     try {
-      const response = await axios.post('http://192.168.0.21:8080/user/updateRerferrralcode', {
+      const response = await axios.post('https://filmhookapps.com/user/updateRerferrralcode', {
         userId: ID,
       });
 
@@ -659,7 +659,7 @@ export default function IndustryUpdateDocs() {
           setUploading(true);
 
           const res = await axios.post(
-            'http://192.168.0.21:8080/industryUser/saveOneMinuteVideo',
+            'https://filmhookapps.com/industryUser/saveOneMinuteVideo',
             formData,
             {
               headers: {

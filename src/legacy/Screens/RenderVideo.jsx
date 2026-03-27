@@ -24,7 +24,7 @@ const RenderVideo = ({
   const [fullView, setFullView] = useState(false);
   const [muted, setMuted] = useState(true);
   const [videoError, setVideoError] = useState(false);
-  const [paused, setPaused] = useState(!play);  
+  const [paused, setPaused] = useState(!play);
   useEffect(() => {
     setPaused(!play);
   }, [play]);
@@ -138,7 +138,7 @@ const FullScreenVideo = ({ filePath, fullView, setFullView, muted, setMuted }) =
           resizeMode={'contain'}
           repeat={true}
           muted={muted}
-          controls={true} 
+          controls={true}
         />
       </View>
     </Modal>
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   activityIndicator: { flex: 1, zIndex: 111, position: 'absolute', top: '50%', left: '45%' },
   loaderContainer: { backgroundColor: 'black', flex: 1, position: 'relative' },
-  videoError: { justifyContent: 'center', alignItems: 'center' }
+  videoError: { justifyContent: 'center', alignItems: 'center', backgroundColor: "#000" }
 })
 
 export default RenderVideo;

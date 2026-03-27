@@ -12,6 +12,7 @@ import {
 import { SkeletonList } from '../../components/SkeletonLoader';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { AuditionServices } from '../../hooks/services';
+import Toast from 'react-native-toast-message';
 
 const AuditionCompanyDetail = () => {
   const [data, setData] = useState([]);
@@ -79,6 +80,20 @@ const AuditionCompanyDetail = () => {
 
 
   const companyDetails = (id) => {
+    const company = data.find(item => item.id === id);
+    const status = company?.verificationStatus?.toUpperCase();
+
+    if (status === 'PENDING') {
+      Toast.show({
+        type: 'info',
+        text1: 'Verification Pending',
+        text2: 'This company is not yet verified.',
+        position: 'bottom',
+        visibilityTime: 3000,
+      });
+      return; // prevent navigation
+    }
+
     navigation.navigate("AuditionStatus", { id });
   };
   const renderVerificationStatus = (status) => {
@@ -112,7 +127,7 @@ const AuditionCompanyDetail = () => {
             </View>
           )}
           <View style={styles.userDetails}>
-            <Text style={styles.userName}>{item.companyName}</Text>
+            <Text style={styles.userName}>{item.companyName || "Unknown Company"}</Text>
 
             {/* ✅ Status icon with label */}
             <View style={styles.statusRow}>

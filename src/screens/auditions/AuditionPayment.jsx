@@ -11,6 +11,7 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const AuditionPayment = ({ route, navigation }) => {
   const params = route?.params || {};

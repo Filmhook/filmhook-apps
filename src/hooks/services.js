@@ -1,5 +1,6 @@
 // services.js
 import { Share } from 'react-native';
+import RNFS from 'react-native-fs';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import privateAPI from '../api/privateAPI';
@@ -410,31 +411,39 @@ export const ChatServices = {
   },
 
   async saveMessage({ chatReceiverId, message, media, replyToMessageId, chatType, nonce }) {
-    console.log('📤 saveMessage payload:', {
-      chatReceiverId,
-      message: message?.trim() ?? '',
-      mediaUri: media?.uri,
-      mediaType: media?.type,
-      mediaName: media?.name,
-      replyToMessageId,
-      chatType,
-      nonce: nonce.nonce
-    });
     try {
-      const formData = new FormData();
+      let resolvedMedia = media;
 
-      formData.append('chatReceiverId', chatReceiverId);
-      formData.append('message', message?.trim() ?? '');
-      formData.append('nonce', nonce.nonce)
-      if (chatType) {
-        formData.append('chatType', chatType);             // ← added
+      // ✅ Convert content:// URI to a real file path before uploading
+      if (media?.uri?.startsWith('content://')) {
+        const fileName = media.name ?? `file_${Date.now()}`;
+        const destPath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+        await RNFS.copyFile(media.uri, destPath);
+        resolvedMedia = {
+          ...media,
+          uri: `file://${destPath}`,
+        };
       }
 
-      if (media) {
+      const formData = new FormData();
+      formData.append('chatReceiverId', chatReceiverId);
+      formData.append('message', message?.trim() ?? '');
+
+      if (chatType !== 'VOICECHAT' && chatType !== 'LOCATION' && nonce?.nonce) {
+        formData.append('nonce', nonce.nonce);
+      }
+
+      if (chatType) {
+        formData.append('chatType', chatType);
+      }
+
+      if (resolvedMedia) {
         formData.append('files', {
-          name: media.name,
-          type: media.type ?? 'application/octet-stream',
-          uri: media.uri.startsWith('file://') ? media.uri : `file://${media.uri}`,
+          name: resolvedMedia.name,
+          type: resolvedMedia.type ?? 'application/octet-stream',
+          uri: resolvedMedia.uri.startsWith('file://')
+            ? resolvedMedia.uri
+            : `file://${resolvedMedia.uri}`,
         });
       }
 
@@ -449,7 +458,11 @@ export const ChatServices = {
       return response.data;
 
     } catch (error) {
-      console.error('ChatServices.saveMessage Error:', error.response?.data || error.message);
+      console.error('ChatServices.saveMessage Error:', JSON.stringify({
+        message: error.message,
+        status: error.response?.status,
+        data: error.response?.data,
+      }));
       throw error;
     }
   },
@@ -719,7 +732,7 @@ export const AuditionServices = {
   },
 
   onSharePress: async (companyId, teamNeedId, professionId) => {
-    const deepLink = `http://192.168.0.21:8080/audition-post/${companyId}/${teamNeedId}/${professionId}`;
+    const deepLink = `https://filmhookapps.com/audition-post/${companyId}/${teamNeedId}/${professionId}`;
 
     const options = {
       title: 'Check out this audition!',

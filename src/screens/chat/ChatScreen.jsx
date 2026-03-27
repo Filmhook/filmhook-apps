@@ -22,6 +22,7 @@ import {
   StyleSheet,
   ToastAndroid, View
 } from 'react-native';
+import FileViewer from 'react-native-file-viewer';
 import RNFS from 'react-native-fs';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import Modal from 'react-native-modal';
@@ -77,7 +78,7 @@ const ChatScreen = () => {
   const [uid, setUid] = useState(null);
   const [openEmojiKeyboard, setOpenEmojiKeyboard] = useState(false);
   const [pageNo, setPageNo] = useState(1);
-  const [pageSize] = useState(50);
+  const [pageSize] = useState(10);
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState(null);
@@ -132,18 +133,42 @@ const ChatScreen = () => {
     );
   };
 
-  const isAudioMessage = (item) => {
-    const file = item?.chatFiles?.[0];
-    if (!file) return false;
-    if (item.chatType === 'VOICECHAT') return true;
-    if (isAudioFile(file.fileType ?? '', file.fileName ?? '')) {
-      const ft = (file.fileType ?? '').toLowerCase();
-      if (ft.startsWith('video/')) return false;
-      return true;
-    }
-    return false;
+  const getFileTypeFromPath = (filePath) => {
+    if (!filePath) return 'unknown';
+    const ext = filePath.split('.').pop().toLowerCase().split('?')[0]; // handle query params too
+
+    if (['mp3', 'm4a', 'ogg', 'wav', 'aac'].includes(ext)) return 'audio';
+    if (['mp4', 'webm', 'mov', 'avi', 'mkv'].includes(ext)) return 'video';
+    if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].includes(ext)) return 'image';
+    if (['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'zip', 'rar'].includes(ext)) return 'file';
+
+    return 'unknown';
   };
 
+
+  const isAudioMessage = (item) => {
+    if (!item?.chatFiles?.length) return false;
+    const file = item.chatFiles[0];
+
+    // ✅ chatType is the most reliable signal
+    if (item.chatType === 'VOICECHAT') return true;
+
+    const fileType = (file.fileType ?? '').toLowerCase();
+    const fileName = (file.fileName ?? '').toLowerCase();
+
+    // ✅ Exclude actual video files first
+    if (fileType.startsWith('video/') && !fileType.includes('mp4')) return false;
+
+    return (
+      fileType.startsWith('audio/') ||
+      fileName.includes('voice_') ||
+      fileName.endsWith('.mp3') ||
+      fileName.endsWith('.m4a') ||
+      fileName.endsWith('.ogg') ||
+      fileName.endsWith('.wav') ||
+      fileName.endsWith('.aac')
+    );
+  };
   // ── FIX 1: Add messageStatus: 'SENT' when patching temp bubble ──────────────
   const handleVoiceSend = async (filePath) => {
     if (!filePath) return;
@@ -171,6 +196,7 @@ const ChatScreen = () => {
 
     setChatMessageStatus(prev => [optimisticMessage, ...prev]);
     flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+    console.log(username, filePath, "++++++++response +++++++++++")
 
     try {
       const response = await ChatServices.saveMessage({
@@ -180,7 +206,6 @@ const ChatScreen = () => {
         media: { uri: `file://${filePath}`, type: 'audio/mp4', name: fileName },
         replyToMessageId: null,
       });
-
       const realChatId = response?.data?.data?.chatId ?? response?.data?.chatId;
 
       // 👇 Store tempId → realChatId mapping so MESSAGE_DELIVERED can find it
@@ -226,19 +251,15 @@ const ChatScreen = () => {
     try {
       let localPath = filePath;
 
-      if (filePath?.startsWith('http://') || filePath?.startsWith('https://')) {
+      // Download remote file first
+      if (filePath?.startsWith('http') || filePath?.startsWith('https')) {
         const ext = fileName?.split('.').pop() ?? 'bin';
         const safeName = fileName ?? `file_${Date.now()}.${ext}`;
         const destPath = `${RNFS.CachesDirectoryPath}/${safeName}`;
-
         const alreadyCached = await RNFS.exists(destPath);
         if (!alreadyCached) {
           ToastAndroid.show('Opening file...', ToastAndroid.SHORT);
-          const result = await RNFS.downloadFile({
-            fromUrl: filePath,
-            toFile: destPath,
-          }).promise;
-
+          const result = await RNFS.downloadFile({ fromUrl: filePath, toFile: destPath }).promise;
           if (result.statusCode !== 200) {
             Alert.alert('Error', 'Failed to download file.');
             return;
@@ -247,38 +268,19 @@ const ChatScreen = () => {
         localPath = destPath;
       }
 
-      const fileUri = localPath.startsWith('file://')
-        ? localPath
-        : `file://${localPath}`;
+      // Strip file:// prefix — FileViewer needs absolute path
+      const absolutePath = localPath.replace('file://', '');
 
-      const canOpen = await Linking.canOpenURL(fileUri);
+      await FileViewer.open(absolutePath, {
+        showOpenWithDialog: true,  // shows "Open with" chooser if multiple apps
+      });
 
-      if (canOpen) {
-        await Linking.openURL(fileUri);
-      } else {
-        const mimeType = getMimeType(fileType, fileName);
-        const intentUri = `intent://${fileUri.replace('file://', '')}#Intent;` +
-          `type=${mimeType};` +
-          `action=android.intent.action.VIEW;` +
-          `scheme=file;` +
-          `end`;
-
-        const canOpenIntent = await Linking.canOpenURL(intentUri);
-        if (canOpenIntent) {
-          await Linking.openURL(intentUri);
-        } else {
-          Alert.alert(
-            'No App Found',
-            `No app is installed on your device to open this file type.`,
-            [{ text: 'OK' }]
-          );
-        }
-      }
     } catch (error) {
       console.error('File open error:', error);
-      Alert.alert('Error', 'Could not open the file. Make sure a compatible app is installed.');
+      Alert.alert('No App Found', 'No app is installed to open this file type.');
     }
   };
+
 
   const getMimeType = (fileType = '', fileName = '') => {
     const t = (fileType + fileName).toLowerCase();
@@ -368,8 +370,6 @@ const ChatScreen = () => {
               <Text style={styles.fileSize}>{fileSizeText}</Text>
             )}
           </View>
-
-          <MaterialDesignIcons name="open-in-new" size={18} color={'#999'} />
           <View
             style={[
               styles.messageFooter,
@@ -1089,19 +1089,17 @@ const ChatScreen = () => {
   }, [sendTypingEvent]);
 
   const saveMessages = async (type = 'text') => {
-    // ✅ Guard FIRST — before touching any state
     const mediaToSend = selectedMediaRef.current;
     if (!editingMessageId && !mediaToSend && !content.trim()) return;
 
-    setSendingType(type); // ✅ only set after guard passes
+    setSendingType(type);
 
     try {
-
       // ─── EDIT MODE ──────────────────────────────────────────
       if (editingMessageId) {
         if (!content.trim()) return;
 
-        const { encrypted, nonce } = encryptMessage(content.trim);
+        const { encrypted, nonce } = encryptMessage(content.trim());
 
         await ChatServices.updateMessage(editingMessageId, {
           message: encrypted,
@@ -1109,11 +1107,10 @@ const ChatScreen = () => {
           isEncrypted: true,
         });
 
-        // local state keeps plaintext for display
         setChatMessageStatus(prev =>
           prev.map(msg =>
             msg.chatId === editingMessageId
-              ? { ...msg, message: content.trim, isEdited: true }
+              ? { ...msg, message: content.trim(), isEdited: true }
               : msg
           )
         );
@@ -1128,61 +1125,77 @@ const ChatScreen = () => {
       let messageToSend = '';
       let encryptionMeta = null;
 
-      // Only encrypt if there's actual text
       if (content && content.trim().length > 0) {
         const result = encryptMessage(content.trim());
-
         if (result) {
           messageToSend = result.encrypted;
           encryptionMeta = { nonce: result.nonce };
         } else {
-          // encryptMessage failed — send plaintext as fallback
           console.warn('Encryption failed, falling back to plaintext');
           messageToSend = content.trim();
         }
       }
+
       const replyToSend = replyingTo;
+      const isAudio =
+        mediaToSend?.type?.includes('audio') ||
+        mediaToSend?.name?.startsWith('voice_') ||  // ✅ catches voice_xxx.mp4
+        mediaToSend?.name?.endsWith('.mp3') ||
+        mediaToSend?.name?.endsWith('.m4a') ||
+        mediaToSend?.name?.endsWith('.ogg') ||
+        mediaToSend?.name?.endsWith('.wav') ||
+        mediaToSend?.name?.endsWith('.aac');
 
       const isVideo =
-        mediaToSend?.type?.includes('video') ||
-        mediaToSend?.name?.endsWith('.webm') ||
-        mediaToSend?.name?.endsWith('.mp4');
+        !isAudio && (                                // ✅ exclude audio first
+          mediaToSend?.type?.includes('video') ||
+          mediaToSend?.name?.endsWith('.webm') ||
+          mediaToSend?.name?.endsWith('.mp4')
+        );
+
       const isImage =
         mediaToSend?.type?.includes('image') ||
         mediaToSend?.type?.includes('webp') ||
         mediaToSend?.type?.includes('jpeg') ||
         mediaToSend?.type?.includes('jpg') ||
         mediaToSend?.type?.includes('png');
-      const isDocument = mediaToSend && !isVideo && !isImage;
+
+      const isDocument = mediaToSend && !isAudio && !isVideo && !isImage;  // ✅ exclude audio
+      const chatType = isAudio
+        ? 'VOICECHAT'
+        : isDocument
+          ? 'FILE'
+          : isVideo
+            ? 'VIDEO'
+            : isImage
+              ? 'IMAGE'
+              : 'TEXT';
 
       const optimisticChatFiles = mediaToSend
         ? [{
           filePath: mediaToSend.uri,
-          fileType: isVideo
-            ? 'video/webm'
-            : isDocument
-              ? (mediaToSend.type ?? 'application/octet-stream')
-              : 'image/webp',
+          fileType: mediaToSend.type ?? 'application/octet-stream',
           fileName: mediaToSend.name,
           fileSize: mediaToSend.size ?? null,
         }]
         : [];
 
+
       const messageType = isDocument ? 'file' : mediaToSend ? 'media' : 'text';
       const tempId = `temp-${Date.now()}`;
 
-      // ✅ Optimistic bubble — plaintext for display, flags set correctly
       const optimisticMessage = {
         chatId: tempId,
         chatSenderId: uid,
         chatReceiverId: Number(username),
-        message: content,              // plaintext for immediate display
-        isEncrypted: !!encryptionMeta, // ✅ correct flag
+        message: content,
+        isEncrypted: !!encryptionMeta,
         nonce: encryptionMeta?.nonce ?? null,
         chatCreatedOn: new Date().toISOString(),
         chatFiles: optimisticChatFiles,
         replyToMessage: replyToSend || null,
         messageType,
+        chatType,  // ✅ ADD THIS
         senderRead: true,
         receiverRead: false,
         isSending: true,
@@ -1202,13 +1215,13 @@ const ChatScreen = () => {
         sendTypingEvent(false);
       }
 
-      console.log(encryptionMeta, "==============")
       const response = await ChatServices.saveMessage({
         chatReceiverId: username,
-        message: messageToSend,       // encrypted if text present, else empty
+        message: messageToSend,
         media: mediaToSend,
         replyToMessageId: replyToSend?.chatId || null,
-        nonce: encryptionMeta,  // ✅ safe — no crash when null
+        nonce: encryptionMeta,
+        chatType,  // ✅ ADD THIS
       });
 
       const realChatId = response?.data?.data?.chatId ?? response?.data?.chatId;
@@ -1238,6 +1251,7 @@ const ChatScreen = () => {
       setTimeout(() => flatListRef.current?.scrollToOffset({ offset: 0, animated: true }), 100);
     }
   };
+
 
   const handleDeleteMessage = async (deleteType, closeModalFn) => {
     try {
@@ -2238,59 +2252,50 @@ const ChatScreen = () => {
 
   const renderItem = useCallback(({ item, index }) => {
     if (item.type === 'date') {
-      return (
-        <Text style={[styles.DateHeader, { color: theme.color }]}>{item.date}</Text>
-      );
+      return <Text style={[styles.DateHeader, { color: theme.color }]}>{item.date}</Text>;
     }
 
     const isSender = item.chatSenderId === uid;
 
+    // ✅ MUST be first — catches VOICECHAT and audio/* file types
     if (isAudioMessage(item)) {
       return (
         <View
-          style={[
-            styles.MessageTextView,
-            isSender ? styles.alignEnd : styles.alignStart,
-          ]}
-          onLayout={(e) => {
-            itemOffsets.current[String(item.chatId)] = e.nativeEvent.layout.y;
-          }}
+          style={[styles.MessageTextView, isSender ? styles.alignEnd : styles.alignStart]}
+          onLayout={(e) => { itemOffsets.current[String(item.chatId)] = e.nativeEvent.layout.y; }}
         >
           {renderAudioMessage(item)}
         </View>
       );
     }
 
-    const isFileMessage =
-      item?.chatFiles?.length > 0 &&
-      item?.chatFiles?.[0]?.filePath &&
-      !item?.chatFiles?.[0]?.fileType?.toLowerCase().includes('webm') &&
-      !item?.chatFiles?.[0]?.fileType?.toLowerCase().includes('mp4') &&
-      !item?.chatFiles?.[0]?.fileType?.toLowerCase().includes('image') &&
-      !item?.chatFiles?.[0]?.fileType?.toLowerCase().includes('webp') &&
-      !item?.chatFiles?.[0]?.fileType?.toLowerCase().includes('jpeg') &&
-      !item?.chatFiles?.[0]?.fileType?.toLowerCase().includes('jpg') &&
-      !item?.chatFiles?.[0]?.fileType?.toLowerCase().includes('png');
+    const fileType = item?.chatFiles?.[0]?.fileType?.toLowerCase() ?? '';
+    const hasFile = item?.chatFiles?.length > 0 && item?.chatFiles?.[0]?.filePath;
+
+    const isVideoFile = fileType.includes('video') || fileType.includes('webm') || fileType.includes('mp4');
+    const isImageFile = fileType.includes('image') || fileType.includes('webp') ||
+      fileType.includes('jpeg') || fileType.includes('jpg') || fileType.includes('png');
+
+    // ✅ Only non-audio, non-video, non-image files go to renderFileMessage
+    const isFileMessage = hasFile && !isVideoFile && !isImageFile;
+
+    // ✅ Only actual video/image media goes to renderMediaMessage
+    const isMediaMessage = hasFile && (isVideoFile || isImageFile);
 
     return (
       <View
-        style={[
-          styles.MessageTextView,
-          isSender ? styles.alignEnd : styles.alignStart,
-        ]}
-        onLayout={(e) => {
-          const y = e.nativeEvent.layout.y;
-          itemOffsets.current[String(item.chatId)] = y;
-        }}
+        style={[styles.MessageTextView, isSender ? styles.alignEnd : styles.alignStart]}
+        onLayout={(e) => { itemOffsets.current[String(item.chatId)] = e.nativeEvent.layout.y; }}
       >
         {isFileMessage
           ? renderFileMessage(item)
-          : item?.chatFiles?.length > 0 && item?.chatFiles?.[0]?.filePath
+          : isMediaMessage
             ? renderMediaMessage(item)
             : renderTextMessage(item)}
       </View>
     );
   }, [theme.color, uid, chatMessageStatus, longPressedItem]);
+
 
   const renderRatingBadge = () => {
     if (userType.toLowerCase() !== 'industry user') return null;
@@ -2457,21 +2462,21 @@ const ChatScreen = () => {
                 }}
               />
               {/* ✅ Shows send icon when text OR media is ready */}
-              {/* {content.trim().length > 0 || selectedMedia ? ( */}
-              <Pressable
-                style={styles.stdButton}
-                onPress={() => saveMessages('text')}  // ✅ arrow wrapper — not saveMessages()
-              // disabled={!!sendingType}
-              >
-                {sendingType ? (
-                  <ActivityIndicator size="small" color="#00a2e8" />
-                ) : (
-                  <Feather name="send" size={25} color="#00a2e8" />
-                )}
-              </Pressable>
-              {/* ) : ( */}
-              <VoiceRecorderButton onSend={handleVoiceSend} onCancel={() => { }} />
-              {/* )} */}
+              {content.trim().length > 0 || selectedMedia ? (
+                <Pressable
+                  style={styles.stdButton}
+                  onPress={() => saveMessages('text')}  // ✅ arrow wrapper — not saveMessages()
+                // disabled={!!sendingType}
+                >
+                  {sendingType ? (
+                    <ActivityIndicator size="small" color="#00a2e8" />
+                  ) : (
+                    <Feather name="send" size={25} color="#00a2e8" />
+                  )}
+                </Pressable>
+              ) : (
+                <VoiceRecorderButton onSend={handleVoiceSend} onCancel={() => { }} />
+              )}
             </View>
           </View>
         </View>

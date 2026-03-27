@@ -230,7 +230,7 @@ const StatusViewer = () => {
     });
 
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', 'http://192.168.0.21:8080/user/stories/uploadStory');
+    xhr.open('POST', 'https://filmhookapps.com/user/stories/uploadStory');
     xhr.setRequestHeader('Authorization', `Bearer ${jwt}`);
 
     // Track upload progress

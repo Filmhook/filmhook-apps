@@ -3,8 +3,8 @@ import axios from 'axios';
 import { getUserId } from '../utils/utils';
 
 const privateAPI = axios.create({
-  // baseURL: 'https://filmhookapps.com',
-   baseURL: 'http://192.168.0.21:8080',
+  baseURL: 'https://filmhookapps.com',
+  // baseURL: 'http://192.168.0.21:8080',
 });
 
 /* ---------------- JWT INTERCEPTOR ---------------- */
