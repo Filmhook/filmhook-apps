@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Feather from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
-import { Alert, Image, Modal, StyleSheet } from 'react-native';
+import { Alert, Image, StyleSheet } from 'react-native';
 import { CountryPicker } from 'react-native-country-codes-picker';
 import {
   responsiveFontSize,
@@ -10,7 +10,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Modal, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
@@ -386,7 +386,6 @@ const styles = StyleSheet.create({
 
   modalBox: {
     width: "85%",
-    backgroundColor: "white",
     borderRadius: 8,
     padding: 20,
     alignItems: "center",
@@ -402,7 +401,6 @@ const styles = StyleSheet.create({
 
   modalDesc: {
     fontSize: 13,
-    color: "#666",
     textAlign: "center",
     marginVertical: 10,
   },

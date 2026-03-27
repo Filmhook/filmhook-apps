@@ -2,9 +2,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
 import moment from "moment";
 import { useState } from "react";
-import { Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { shootingLocationServices } from "../../../hooks/services";
 import styles from "./ShootingLocationStyles";
+import { Modal, ScrollView, Text, TouchableOpacity, View } from "../../../components/themed";
 export default function BookingSummaryScreen({ route }) {
   const {
     selectedDates = [],

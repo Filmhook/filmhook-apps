@@ -155,7 +155,7 @@ const TermsModal = ({ visible, onClose }) => (
 const Map = () => {
   const mapViewRef = useRef(null);
   const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor, color, backgroundColorSecondary } = useContext(ThemeContext);
   const [currentLocation, setCurrentLocation] = useState(null);
   const [nearbyUsers, setNearbyUsers] = useState([]);
   const [filteredSearch, setFilteredSearch] = useState([]);
@@ -710,14 +710,14 @@ const Map = () => {
               </View>
             </View>
           </View>
-          <View style={styles.searchContainer}>
-            <Entypo name="magnifying-glass" size={18} color="gray" />
+          <View style={[styles.searchContainer, { backgroundColor: backgroundColorSecondary }]}>
+            <Entypo name="magnifying-glass" size={18} color={color} />
             <TextInput
               style={styles.searchInput}
               placeholder="Search by Location, User, Name, Followers"
               value={search}
               onChangeText={setSearch}
-              placeholderTextColor="black"
+              placeholderTextColor={color}
             />
           </View>
           {isEnabled && (
@@ -1077,7 +1077,6 @@ const styles = StyleSheet.create({
     marginTop: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#eee',
     borderRadius: 5,
     paddingHorizontal: 10,
     paddingVertical: 2,

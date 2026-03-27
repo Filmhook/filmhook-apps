@@ -4,8 +4,7 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
-  StyleSheet,
-  ToastAndroid
+  StyleSheet
 } from 'react-native';
 
 import MaterialIcons from '@react-native-vector-icons/material-icons';
@@ -16,26 +15,23 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
-import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 const India = ({ route }) => {
   const navigation = useNavigation();
   const [search, setSearch] = useState('');
-  const [selectedItem, setSelectedItem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const { backgroundColor } = useContext(ThemeContext);
-  const { selectedIds } = route.params;
-
-  console.log('selected ', selectedIds);
+  const { backgroundColor, backgroundColorSecondary, color } = useContext(ThemeContext);
+  const { selectedId } = route.params;
+  console.log('selected======= ', selectedId);
 
   const [industries, setIndustries] = useState([]);
 
   const fetchIndustries = useCallback(async () => {
     try {
       const response = await privateAPI.post('user/getIndustryByCountry', {
-        countryIds: selectedIds,
+        countryIds: [selectedId],
       });
 
       if (response.data.status === 1) {
@@ -46,28 +42,15 @@ const India = ({ route }) => {
       console.log('Error fetching industries:', error);
       setLoading(false);
     }
-  }, [selectedIds]);
+  }, [selectedId]);
 
   useEffect(() => {
     fetchIndustries();
   }, [fetchIndustries]);
 
 
-  const handleOnPress = (item) => {
-    setSelectedItem(item);
-  };
 
-  const handleNext = () => {
-    if (!selectedItem) {
-      ToastAndroid.show('Please select an industry to continue', ToastAndroid.SHORT);
-      return;
-    }
 
-    navigation.navigate('ScreenOne', {
-      selectedIndIds: [selectedItem.id],
-      selectedIds,
-    });
-  };
   const onRefresh = async () => {
     setRefreshing(true);
     await fetchIndustries();
@@ -77,26 +60,18 @@ const India = ({ route }) => {
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <View style={styles.smallContainer}>
-        <View style={styles.searchBar}>
+        <View style={[styles.searchBar, { backgroundColor: backgroundColorSecondary }]}>
           <TextInput
             style={styles.searchText}
-            placeholderTextColor="gray"
+            placeholderTextColor={color}
             placeholder="Search..."
             value={search}
             onChangeText={text => setSearch(text)}
           />
-          <MaterialIcons name="search" size={20} color="gray" style={styles.icon} />
-        </View>
-        <View style={styles.buttonOverlay}>
-          <TouchableOpacity
-            onPress={handleNext}
-            style={[styles.nextContainer]}
-          >
-            <Text style={styles.next}>Next</Text>
-          </TouchableOpacity>
+          <MaterialIcons name="search" size={20} color={color} style={styles.icon} />
         </View>
       </View>
-      {loading ? ( // Show loading indicator while loading is true
+      {loading ? (
         <ActivityIndicator
           size="large"
           color="#0000ff"
@@ -110,14 +85,20 @@ const India = ({ route }) => {
           )}
           keyExtractor={item => item.id}
           renderItem={({ item }) => (
-            <TouchableOpacity activeOpacity={0.6}
-              onPress={() => handleOnPress(item)}
-              style={styles.box}>
+            <TouchableOpacity
+              activeOpacity={0.6}
+              onPress={() => {
+                navigation.navigate('ScreenOne', {
+                  selectedIndIds: [item.id], // 👈 direct pass
+                  selectedId,
+                });
+              }}
+              style={styles.box}
+            >
               <IndustryList
                 industryName={item.industryName}
                 iconFilePath={item.iconFilePath}
                 stateCode={item.stateCode}
-                isSelected={selectedItem?.id === item.id}
               />
             </TouchableOpacity>
           )}
@@ -137,12 +118,11 @@ const isValidUrl = (url) =>
   url.trim().toLowerCase() !== 'null' &&
   url.trim().toLowerCase() !== 'undefined';
 
-const IndustryList = ({ industryName, iconFilePath, stateCode, isSelected }) => {
-
+const IndustryList = ({ industryName, iconFilePath, stateCode }) => {
   return (
     <View style={styles.inputContainer}>
       <View style={styles.imageContainer}>
-        {isValidUrl(iconFilePath) ? (
+        {isValidUrl(iconFilePath) && (
           <View style={styles.imgbg}>
             <Image
               source={{ uri: iconFilePath }}
@@ -151,23 +131,13 @@ const IndustryList = ({ industryName, iconFilePath, stateCode, isSelected }) => 
             />
             <Text style={styles.stateText}>{stateCode}</Text>
           </View>
-        ) : null}
+        )}
 
         <Text style={styles.title}>{industryName}</Text>
       </View>
-
-      {isSelected && (
-        <View style={styles.imageBox}>
-          <Image
-            source={Images.greenTickmark_FilmHook}
-            style={styles.checkmark}
-          />
-        </View>
-      )}
     </View>
   );
 };
-
 
 
 const styles = StyleSheet.create({
@@ -184,17 +154,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'center', alignItems: 'center', columnGap: responsiveWidth(2.5), marginTop: responsiveHeight(1)
   },
   searchText: {
-    borderRadius: responsiveWidth(2), width: '86%', textAlign: 'center', margin: responsiveHeight(0.8), color: 'black', fontSize: responsiveFontSize(2), fontWeight: '400', height: responsiveHeight(5.4)
+    borderRadius: responsiveWidth(2), width: '86%', textAlign: 'center', margin: responsiveHeight(0.8),fontSize: responsiveFontSize(2), fontWeight: '400', height: responsiveHeight(5.4)
   },
   searchBar: {
     flexDirection: 'row',  // Align items horizontally
     alignItems: 'center',
-    width: '64%',
+    width: '89%',
     height: responsiveHeight(5),
     // marginTop: '3%',
     borderRadius: responsiveWidth(3),
     paddingHorizontal: responsiveWidth(2),
-    backgroundColor: "lightgray"
   },
 
   icon: {

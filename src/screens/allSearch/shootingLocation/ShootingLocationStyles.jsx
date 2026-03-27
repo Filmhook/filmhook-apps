@@ -565,11 +565,9 @@ export default StyleSheet.create({
     /* SUMMARY SCREEN MAIN CARD */
     summaryScreen: {
         flex: 1,
-        backgroundColor: "#E6F7FF",
         padding: 12,
 
     },
-
     shadowWrapper: {
         borderRadius: 34,
         backgroundColor: "transparent",
@@ -582,12 +580,12 @@ export default StyleSheet.create({
         marginTop: 30,
     },
     roundedContainer: {
-        backgroundColor: "#fff",
+        // backgroundColor: "#fff",
         borderRadius: 13,
         overflow: "hidden",
     },
     contentWrapper: {
-        backgroundColor: "#fff",
+        // backgroundColor: "#fff",
         paddingBottom: 20,
     },
 
@@ -613,26 +611,22 @@ export default StyleSheet.create({
         fontSize: 16,
         fontWeight: "700",
         marginBottom: 6,
-        color: "#000",
     },
 
     summaryRange: {
         fontSize: 18,
         fontWeight: "700",
-        color: "#000",
         marginBottom: 6,
     },
 
     summaryInfo: {
         fontSize: 14,
         marginTop: 4,
-        color: "#000",
         fontWeight: "500",
     },
 
     summaryCenterTitle: {
         fontSize: 18,
-        color: "#000",
         fontWeight: "700",
         textAlign: "center",
         marginBottom: 12,
@@ -656,7 +650,6 @@ export default StyleSheet.create({
     netAmount: {
         fontSize: 18,
         fontWeight: "800",
-        color: "#000",
     },
 
     inclTaxText: {
@@ -664,7 +657,6 @@ export default StyleSheet.create({
         fontWeight: "600",
         textAlign: "right",
         marginTop: 4,
-        color: "#444",
     },
     dived: {
         borderWidth: 1,
@@ -719,12 +711,11 @@ export default StyleSheet.create({
     },
     summaryNote: {
         fontSize: 12,
-        color: "#444",
         marginLeft: 20,
         marginTop: 2,
     },
 
-    bold: { fontWeight: "700", color: "black" },
+    bold: { fontWeight: "700",},
     /* ---------------------------
    NEARBY LOCATION CARD
 ---------------------------- */

@@ -532,7 +532,7 @@ const PromoteRecentPosts = ({ navigation }) => {
                                 <Text style={styles.createPostTitle}>Create </Text>
                                 <Text style={styles.createPostTitle}>Adv Post </Text>
                             </View>
-                            <Image source={Images.write_icon_148501_removebg} style={styles.editIcon} />
+                              <Feather name="edit" size={20} color="#07a4f5" />
                         </View>
                     </TouchableOpacity>
                 </View>

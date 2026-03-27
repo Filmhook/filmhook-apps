@@ -7,7 +7,6 @@ import {
   ActivityIndicator,
   Image,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   SafeAreaView,
   StyleSheet,
@@ -15,7 +14,7 @@ import {
 } from "react-native";
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from "react-native-responsive-dimensions";
 import privateAPI from "../../api/privateAPI";
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from "../../constants/assetsImports";
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from "../../utils/utils";
@@ -948,7 +947,6 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     width: "85%",
-    backgroundColor: "#fff",
     borderRadius: 12,
     padding: 25,
     alignItems: "center",
@@ -971,7 +969,6 @@ const styles = StyleSheet.create({
   },
   modalSubtitle: {
     fontSize: 14,
-    color: "#666",
     textAlign: "center",
     marginBottom: 20,
   },

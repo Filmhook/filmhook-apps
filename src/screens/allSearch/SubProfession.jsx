@@ -5,7 +5,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   Alert,
   FlatList,
-  Image,
   StyleSheet
 } from 'react-native';
 import {
@@ -15,33 +14,26 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
-import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
-const SubProfessionCard = ({ subProfessionName, isSelected }) => (
-  <View style={[styles.card, isSelected && styles.selectedCard]}>
+// ✅ UI Card (NO tick mark)
+const SubProfessionCard = ({ subProfessionName }) => (
+  <View style={styles.card}>
     <Text style={styles.cardText}>{subProfessionName}</Text>
-    {isSelected && (
-      <Image
-        source={Images.greenTickmark_FilmHook}
-        style={styles.checkmark}
-      />
-    )}
   </View>
 );
 
 const SubProfession = ({ route }) => {
   const { selectedIndIds, selectedIds, selectedProfessionId, platfornId } = route.params;
-  const { backgroundColor } = useContext(ThemeContext);
+  const { backgroundColor, backgroundColorSecondary, color } = useContext(ThemeContext);
   const navigation = useNavigation();
 
   const [search, setSearch] = useState('');
-  const [selectedItems, setSelectedItems] = useState(null); // Changed to single item
   const [subProfession, setSubProfession] = useState([]);
 
   useEffect(() => {
     fetchSubProfession();
-  });
+  }, []);
 
   const fetchSubProfession = async () => {
     try {
@@ -54,70 +46,53 @@ const SubProfession = ({ route }) => {
         professionIds: selectedProfessionId,
       });
 
-      const responseData = response.data;
-      if (responseData.status === 1) {
-        setSubProfession(responseData.data[0].subProfessionList);
-      } else {
-        console.log('Unexpected response status:', responseData.status);
+      if (response?.data?.status === 1) {
+        setSubProfession(response.data.data[0].subProfessionList);
       }
     } catch (error) {
       console.log('Error fetching sub-professions:', error);
     }
   };
 
-  const handleOnPress = item => {
-    setSelectedItems(item);
-  };
-
-  const handleNext = () => {
-    // Convert single selected item to array format
-    const selectedSubProfession = selectedItems ? [selectedItems.id] : [];
-    navigation.navigate('UserData', {
-      selectedIndIds,
-      selectedIds,
-      selectedProfessionId,
-      platfornId,
-      selectedSubProfession,
-    });
-  };
-
   return (
     <View style={[styles.container, { backgroundColor }]}>
+
+      {/* 🔍 Search */}
       <View style={styles.header}>
-        <View style={styles.searchBar}>
+        <View style={[styles.searchBar, { backgroundColor: backgroundColorSecondary }]}>
           <TextInput
             style={styles.textInput}
             placeholder="Search..."
-            placeholderTextColor="gray"
+            placeholderTextColor={color}
             value={search}
-            onChangeText={text => setSearch(text)}
+            onChangeText={setSearch}
           />
-          <MaterialIcons name="search" size={20} color="gray" style={styles.icon} />
+          <MaterialIcons name="search" size={20} color={color} style={styles.icon} />
         </View>
-
-        <TouchableOpacity
-          onPress={handleNext}
-          disabled={!selectedItems}
-          style={[
-            styles.nextButton,
-            !selectedItems && styles.nextBtnDisable,
-          ]}
-        >
-          <Text style={styles.nextText}>Next</Text>
-        </TouchableOpacity>
       </View>
 
+      {/* 📋 List */}
       <FlatList
         data={subProfession.filter(item =>
-          item.subProfessionName.toLowerCase().includes(search.toLowerCase()),
+          item.subProfessionName.toLowerCase().includes(search.toLowerCase())
         )}
         keyExtractor={item => item.id.toString()}
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => (
-          <TouchableOpacity onPress={() => handleOnPress(item)} activeOpacity={1}>
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={() => {
+              navigation.navigate('UserData', {
+                selectedIndIds,
+                selectedIds,
+                selectedProfessionId,
+                platfornId,
+                selectedSubProfession: [item.id], 
+              });
+            }}
+          >
             <SubProfessionCard
               subProfessionName={item.subProfessionName}
-              isSelected={selectedItems?.id === item.id}
             />
           </TouchableOpacity>
         )}
@@ -137,48 +112,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: responsiveHeight(1.5),
-    columnGap: responsiveWidth(3),
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: '69%',
+    width: '89%',
     height: responsiveHeight(5),
-    backgroundColor: 'lightgray',
     borderRadius: responsiveWidth(3),
     paddingHorizontal: responsiveWidth(2),
   },
   textInput: {
     flex: 1,
     height: '100%',
-    color: 'black',
     fontSize: responsiveFontSize(2),
     paddingHorizontal: responsiveWidth(2),
+    textAlign: 'center',
   },
   icon: {
     marginLeft: responsiveWidth(2),
-  },
-  nextButton: {
-    width: responsiveWidth(20),
-    height: responsiveHeight(4.6),
-    borderRadius: responsiveWidth(2),
-    backgroundColor: '#00A2E8',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  nextBtnDisable: {
-    width: responsiveWidth(20),
-    height: responsiveHeight(4.6),
-    borderRadius: responsiveWidth(2),
-    backgroundColor: '#00A2E8',
-    alignItems: 'center',
-    justifyContent: 'center',
-    opacity: 0.5
-  },
-  nextText: {
-    color: 'white',
-    fontSize: responsiveFontSize(2.3),
-    fontWeight: 'bold',
   },
   listContent: {
     marginTop: responsiveHeight(1),
@@ -193,21 +144,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginVertical: responsiveHeight(0.7),
     paddingHorizontal: responsiveWidth(5),
-    shadowOpacity: 0.8,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 2,
     elevation: 2,
   },
   cardText: {
     fontSize: responsiveFontSize(2.3),
     fontWeight: 'bold',
-    textAlign: 'left',
-  },
-  checkmark: {
-    position: 'absolute',
-    top: responsiveHeight(1.5),
-    right: responsiveWidth(4),
-    width: responsiveWidth(7),
-    height: responsiveWidth(7),
   },
 });
