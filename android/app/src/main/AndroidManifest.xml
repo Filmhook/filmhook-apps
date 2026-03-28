@@ -99,7 +99,7 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
-            android:windowSoftInputMode="adjustNothing"
+            android:windowSoftInputMode="adjustResize"
             android:hardwareAccelerated="true">
 
             <!-- Launcher -->
@@ -108,32 +108,74 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- 🔥 HTTPS App Link -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
+           <!-- ✅ filmhookapps.com -->
+<intent-filter android:autoVerify="true">
+    <action android:name="android.intent.action.VIEW" />
 
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+
+    <data
+        android:scheme="https"
+        android:host="filmhookapps.com"
+        android:pathPrefix="/media" />
+</intent-filter>
+
+<!-- ✅ www.filmhookapps.com -->
+<intent-filter android:autoVerify="true">
+    <action android:name="android.intent.action.VIEW" />
+
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+
+    <data
+        android:scheme="https"
+        android:host="www.filmhookapps.com"
+        android:pathPrefix="/media" />
+</intent-filter>
+  <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-
                 <data
                     android:scheme="https"
                     android:host="filmhookapps.com"
-                    android:pathPrefix="/media" />
-
-                <data
-                    android:scheme="https"
-                    android:host="www.filmhookapps.com"
-                    android:pathPrefix="/media" />
+                    android:pathPrefix="/retry-payment" />
             </intent-filter>
 
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
+          <!-- ✅ audition-post (non-www) -->
+<intent-filter android:autoVerify="true">
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
 
+    <data
+        android:scheme="https"
+        android:host="filmhookapps.com"
+        android:pathPrefix="/audition-post" />
+</intent-filter>
+
+<!-- ✅ audition-post (www) -->
+<intent-filter android:autoVerify="true">
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+
+    <data
+        android:scheme="https"
+        android:host="www.filmhookapps.com"
+        android:pathPrefix="/audition-post" />
+</intent-filter>
+
+            <!-- Retry payment with pathPattern -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-
-                <!-- SIMPLE & BEST -->
-                <data android:scheme="filmhook" />
+                <data
+                    android:scheme="https"
+                    android:host="filmhookapps.com"
+                    android:pathPattern="/audition/retry-payment/.*" />
             </intent-filter>
 
         </activity>

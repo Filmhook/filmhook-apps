@@ -1,4 +1,5 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { Feather } from '@react-native-vector-icons/feather';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
@@ -16,7 +17,6 @@ import { Images } from '../../../constants/assetsImports';
 import { setEntireStepData } from '../../../state/redux/formSlice';
 import { setMaxCompletedStep, setStep } from '../../../state/redux/stepSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
-
 const labels = [
   "Property Information",
   "Property Overview Tab",
@@ -575,82 +575,82 @@ const ServiceNameScreen = () => {
 
 
   const selectFromGallery = useCallback(async () => {
-  try {
-    setIsLoading(true);
+    try {
+      setIsLoading(true);
 
-    let response;
+      let response;
 
-    if (Platform.OS === 'android' && Platform.Version >= 33) {
-  
-      response = await launchImageLibrary({
-        mediaType: 'mixed',
-        selectionLimit: 0,
-        quality: 0.8,
-        videoQuality: 'medium',
-      });
-    } else {
-      const hasPermission = await requestGalleryPermissions();
-      if (!hasPermission) return;
+      if (Platform.OS === 'android' && Platform.Version >= 33) {
 
-      response = await launchImageLibrary({
-        mediaType: 'mixed',
-        selectionLimit: 0,
-        quality: 0.8,
-        videoQuality: 'medium',
-      });
-    }
+        response = await launchImageLibrary({
+          mediaType: 'mixed',
+          selectionLimit: 0,
+          quality: 0.8,
+          videoQuality: 'medium',
+        });
+      } else {
+        const hasPermission = await requestGalleryPermissions();
+        if (!hasPermission) return;
 
-    if (response.didCancel) return;
+        response = await launchImageLibrary({
+          mediaType: 'mixed',
+          selectionLimit: 0,
+          quality: 0.8,
+          videoQuality: 'medium',
+        });
+      }
 
-    if (response.errorCode) {
-      console.error('ImagePicker Error:', response.errorMessage);
-      return;
-    }
+      if (response.didCancel) return;
 
-    const assets = response.assets || [];
+      if (response.errorCode) {
+        console.error('ImagePicker Error:', response.errorMessage);
+        return;
+      }
 
-    const mediaWithThumbnails = await Promise.all(
-      assets.map(async (asset) => {
-        const isVideo = asset.type?.startsWith('video');
+      const assets = response.assets || [];
 
-        let thumbnail = null;
+      const mediaWithThumbnails = await Promise.all(
+        assets.map(async (asset) => {
+          const isVideo = asset.type?.startsWith('video');
 
-        if (isVideo && asset.uri) {
-          try {
-            const result = await createThumbnail({
-              url: asset.uri,
-              timeStamp: 0,
-              quality: 0.8,
-            });
-            thumbnail = result.path;
-          } catch (e) {
-            console.log('Thumbnail error:', e);
+          let thumbnail = null;
+
+          if (isVideo && asset.uri) {
+            try {
+              const result = await createThumbnail({
+                url: asset.uri,
+                timeStamp: 0,
+                quality: 0.8,
+              });
+              thumbnail = result.path;
+            } catch (e) {
+              console.log('Thumbnail error:', e);
+            }
           }
-        }
 
-        return {
-          uri: asset.uri,
-          name: asset.fileName,
-          type: asset.type,
-          size: asset.fileSize,
-          thumbnail,
-        };
-      })
-    );
-
-    setMedia((prev) => {
-      const newItems = mediaWithThumbnails.filter(
-        (newItem) => !prev.some((p) => p.uri === newItem.uri)
+          return {
+            uri: asset.uri,
+            name: asset.fileName,
+            type: asset.type,
+            size: asset.fileSize,
+            thumbnail,
+          };
+        })
       );
-      return [...prev, ...newItems];
-    });
 
-  } catch (err) {
-    console.error('Picker error:', err);
-  } finally {
-    setIsLoading(false);
-  }
-}, []);
+      setMedia((prev) => {
+        const newItems = mediaWithThumbnails.filter(
+          (newItem) => !prev.some((p) => p.uri === newItem.uri)
+        );
+        return [...prev, ...newItems];
+      });
+
+    } catch (err) {
+      console.error('Picker error:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
   const removeMedia = (i) => {
     setMedia((prev) => prev.filter((_, index) => index !== i));
   };
@@ -867,7 +867,7 @@ const ServiceNameScreen = () => {
             <View
               style={[
                 styles.uploadContainer,
-                validationErrors.frontDoc && styles.redBoder, {backgroundColor:theme.backgroundColorSecondary}
+                validationErrors.frontDoc && styles.redBoder, { backgroundColor: theme.backgroundColorSecondary }
               ]}
             >
               {frontDoc ? (
@@ -884,7 +884,7 @@ const ServiceNameScreen = () => {
               ) : (
                 <TouchableOpacity
                   onPress={handleFrontUpload}
-                  style={[styles.uploadInnerColumn,{backgroundColor:theme.backgroundColorSecondary}]}
+                  style={[styles.uploadInnerColumn, { backgroundColor: theme.backgroundColorSecondary }]}
                   activeOpacity={0.8} themed={false}
 
                 >
@@ -903,11 +903,7 @@ const ServiceNameScreen = () => {
                   <Text style={styles.labelText}>Front Side ID Card</Text>
 
                   <View style={styles.uploadButton} themed={false}>
-                    <Image
-                      source={Images.pixelcut_export}
-                      style={styles.uploadIcon}
-                      resizeMode="contain"
-                    />
+                     <Feather name="upload" size={24} color={theme.color} />
                   </View>
                 </TouchableOpacity>
               )}
@@ -915,7 +911,7 @@ const ServiceNameScreen = () => {
             <View
               style={[
                 styles.uploadContainer,
-                validationErrors.backDoc && styles.redBoder, {backgroundColor:theme.backgroundColorSecondary}
+                validationErrors.backDoc && styles.redBoder, { backgroundColor: theme.backgroundColorSecondary }
               ]}
             >
               {backDoc ? (
@@ -950,11 +946,7 @@ const ServiceNameScreen = () => {
                   <Text style={styles.labelText}>Back Side ID Card</Text>
 
                   <View style={styles.uploadButton} themed={false} >
-                    <Image
-                      source={Images.pixelcut_export}
-                      style={styles.uploadIcon}
-                      resizeMode="contain"
-                    />
+                    <Feather name="upload" size={24} color={theme.color} />
                     {/* <Text style={styles.uploadText}>Upload</Text> */}
                   </View>
                 </TouchableOpacity>

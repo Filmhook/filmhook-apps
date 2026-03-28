@@ -205,6 +205,7 @@ export default function ClientOrdersScreen() {
             Images.video_shooting;
         const slotHours = calculateSlotHours(item.slotTimings);
 
+        console.log("item.propertyName", item.propertyName)
         if (activeTab === "pending") {
             return (
                 <View style={styles.pendingCard}>
@@ -273,7 +274,7 @@ export default function ClientOrdersScreen() {
                 </View>
             );
         }
-        if (activeTab === "confirm") {
+        if (activeTab === "confirmed") {
 
             const slotHours = calculateSlotHours(item.slotTimings);
 
@@ -704,7 +705,6 @@ const styles = StyleSheet.create({
 
     modalBox: {
         width: "85%",
-        backgroundColor: "#fff",
         borderRadius: 10,
         padding: 20
     },
@@ -713,7 +713,6 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: "bold",
         marginBottom: 10,
-        color: "black"
     },
 
     input: {
@@ -724,21 +723,17 @@ const styles = StyleSheet.create({
         marginBottom: 15,
         height: 80,
         textAlignVertical: "top",
-        color: "black"
     },
 
     modalButtons: {
         flexDirection: "row",
         justifyContent: "space-between",
-        backgroundColor: "#fff"
     },
-
     modalCancel: {
         backgroundColor: "#999",
         padding: 10,
         borderRadius: 6
     },
-
     modalOk: {
         backgroundColor: "#f44336",
         padding: 10,
@@ -750,12 +745,10 @@ const styles = StyleSheet.create({
         overflow: "hidden",
         elevation: 2
     },
-
     propertyRow: {
         flexDirection: "row",
         padding: 10
     },
-
     propertyImage: {
         width: 90,
         height: 65,

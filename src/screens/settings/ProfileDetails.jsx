@@ -71,7 +71,14 @@ const ProfileDetails = () => {
   const [industryDataCurrent, setIndustryDataCurrent] = useState([]);
   // eslint-disable-next-line no-unused-vars
   const [loading, setLoading] = useState(false);
-
+  const [bioData, setBioData] = useState({
+    name: '',
+    dob: '',
+    gender: '',
+    livingPlace: '',
+    homeTown: '',
+    fhCode: '',
+  });
   useEffect(() => {
     fetchAllData();
   });
@@ -89,7 +96,14 @@ const ProfileDetails = () => {
       const userId = await AsyncStorage.getItem('userId');
       const response = await privateAPI.get(`user/getUserByUserId?userId=${userId}`);
       const user = response.data.data;
-
+      setBioData({
+        name: user.name || '',
+        dob: user.dob || '',
+        gender: user.gender || '',
+        livingPlace: user.livingPlace || '',
+        homeTown: user.birthPlace || '',
+        fhCode: user.filmHookCode || '',
+      });
       setPersonalDetails({
         height: user.height || '',
         weight: user.weight || '',
@@ -148,7 +162,55 @@ const ProfileDetails = () => {
 
       <ScrollView contentContainerStyle={styles.scrollViewContainer}>
         {/* Body Measurements Section */}
-        <SectionHeader title="BODY MEASUREMENT" color={color} backgroundColorSecondary={backgroundColorSecondary}  icon={Images.BodyMeasurement} />
+        <SectionHeader
+          title="BIOGRAPHY"
+          color={color}
+          backgroundColorSecondary={backgroundColorSecondary}
+          icon={Images.PersonalInformation}
+        />
+
+        <InfoRow
+          label="Name"
+          value={bioData.name}
+          color={color}
+          backgroundColorSecondary={backgroundColorSecondary}
+        />
+
+        <InfoRow
+          label="ID Number"
+          value={bioData.fhCode}
+          color={color}
+          backgroundColorSecondary={backgroundColorSecondary}
+        />
+
+        <InfoRow
+          label="Date of Birth"
+          value={bioData.dob}
+          color={color}
+          backgroundColorSecondary={backgroundColorSecondary}
+        />
+
+        <InfoRow
+          label="Gender"
+          value={bioData.gender}
+          color={color}
+          backgroundColorSecondary={backgroundColorSecondary}
+        />
+
+        <InfoRow
+          label="Living Place"
+          value={bioData.livingPlace}
+          color={color}
+          backgroundColorSecondary={backgroundColorSecondary}
+        />
+
+        <InfoRow
+          label="Home Town"
+          value={bioData.homeTown}
+          color={color}
+          backgroundColorSecondary={backgroundColorSecondary}
+        />
+        <SectionHeader title="BODY MEASUREMENT" color={color} backgroundColorSecondary={backgroundColorSecondary} icon={Images.BodyMeasurement} />
         <InfoRow
           label="Height"
           value={personalDetails.height}
@@ -193,8 +255,8 @@ const ProfileDetails = () => {
         />
 
         {/* Personal Information Section */}
-        <SectionHeader title="PERSONAL INFORMATION" color={color} backgroundColorSecondary={backgroundColorSecondary}   icon={Images.PersonalInformation}
-/>
+        <SectionHeader title="PERSONAL INFORMATION" color={color} backgroundColorSecondary={backgroundColorSecondary} icon={Images.PersonalInformation}
+        />
         <InfoRow
           label="Religion"
           value={personalDetails.religion}
@@ -245,7 +307,7 @@ const ProfileDetails = () => {
         />
 
         {/* Education Section */}
-        <SectionHeader title="EDUCATION" color={color} backgroundColorSecondary={backgroundColorSecondary}   icon={Images.Education}/>
+        <SectionHeader title="EDUCATION" color={color} backgroundColorSecondary={backgroundColorSecondary} icon={Images.Education} />
         <InfoRow
           label="School"
           value={personalDetails.schoolName}
@@ -265,7 +327,7 @@ const ProfileDetails = () => {
           backgroundColorSecondary={backgroundColorSecondary}
         />
 
-        <SectionHeader title="CURRENTLY WORKING INDUSTRY" color={color} backgroundColorSecondary={backgroundColorSecondary} icon={Images.CurrentlyWorkingIndustry}/>
+        <SectionHeader title="CURRENTLY WORKING INDUSTRY" color={color} backgroundColorSecondary={backgroundColorSecondary} icon={Images.CurrentlyWorkingIndustry} />
         {industryDataCurrent.length > 0 ? (
           industryDataCurrent.map((industry, index) => (
             <InfoRowWithImage
@@ -281,7 +343,7 @@ const ProfileDetails = () => {
         )}
 
         {/* Profession Section */}
-        <SectionHeader title="PROFESSION" color={color} backgroundColorSecondary={backgroundColorSecondary}   icon={Images.Profession}/>
+        <SectionHeader title="PROFESSION" color={color} backgroundColorSecondary={backgroundColorSecondary} icon={Images.Profession} />
         {industryData.map((data, dataIndex) => (
           <View key={`profession-${dataIndex}`}>
             <InfoRowWithImage

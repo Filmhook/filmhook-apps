@@ -62,15 +62,13 @@ const AuditionPostCard = ({ data }) => {
         />
 
         <View style={styles.topRow} themed={false}>
-          <View style={styles.sponsoredTag}>
-            <Image source={Images.outlineTick} style={styles.sponsoredIcon} />
-            <Text style={styles.sponsoredText}>Sponsored</Text>
-          </View>
+
 
           <View style={styles.topIcons} themed={false}>
-            <TouchableOpacity>
-              <Ionicons name="heart" size={25} color="red" />
-            </TouchableOpacity>
+            <View style={styles.sponsoredTag}>
+              <Image source={Images.outlineTick} style={styles.sponsoredIcon} />
+              <Text style={styles.sponsoredText}>Sponsored</Text>
+            </View>
             <TouchableOpacity>
               <Image source={Images.sharelight} style={styles.icon} />
             </TouchableOpacity>

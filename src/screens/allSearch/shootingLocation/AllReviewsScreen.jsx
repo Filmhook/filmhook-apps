@@ -315,7 +315,7 @@ export default function AllReviewsScreen({ route }) {
                       <View style={styles.ownerReplyCard}>
                         <View style={styles.ownerReplyHeader}>
                           <View style={styles.ownerSection}>
-                            <Octicons name="reply" size={14} color="#000" />
+                            <Octicons name="reply" size={14} color={color} />
                             <Text style={styles.ownerReplyName}>{item.ownerReplyByName}</Text>
                           </View>
 

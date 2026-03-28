@@ -957,7 +957,6 @@ export default StyleSheet.create({
     },
     replyInputContainer: {
         marginTop: 10,
-        backgroundColor: "#f5f5f5",
         padding: 10,
         borderRadius: 8,
     },
@@ -969,7 +968,6 @@ export default StyleSheet.create({
         paddingHorizontal: 10,
         height: 40,
         marginBottom: 8,
-        color:"black"
     },
     sendReplyBtn: {
         backgroundColor: "#00A8FF",
@@ -1179,7 +1177,6 @@ export default StyleSheet.create({
 
     modalContainer: {
         width: '85%',
-        backgroundColor: '#fff',
         borderRadius: 10,
         padding: 20,
         alignItems: 'center'
@@ -1215,7 +1212,6 @@ export default StyleSheet.create({
 
     modalDesc: {
         fontSize: 13,
-        color: '#666',
         textAlign: 'center',
         marginBottom: 8
     },

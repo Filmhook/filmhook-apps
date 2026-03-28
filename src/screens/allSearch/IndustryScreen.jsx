@@ -136,6 +136,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '900',
     textAlign: 'center',
-    width: '90%'
+    width: '95%'
   }
 });

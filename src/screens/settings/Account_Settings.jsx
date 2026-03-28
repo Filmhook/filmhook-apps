@@ -54,7 +54,6 @@ const Account_Settings = () => {
       setWorkSchedule(user.bookingAvailableDate);
     } catch (error) {
       const customError = 'usertype not get from AsyncStorage';
-      // console.log(error,"usertype not get from AsyncStorage")
 
       console.log('Error', customError);
     }
