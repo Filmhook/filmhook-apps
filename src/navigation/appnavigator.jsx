@@ -99,7 +99,7 @@ import SignUpRoot from './../../src/screens/auth/signUpRoot.jsx';
 import Subscription from './../../src/screens/auth/Subscription.jsx';
 import Terms_Conditions_Industry from './../../src/screens/auth/Term_Condition_Industry.jsx';
 import Terms_Conditions from './../../src/screens/auth/TermsAndConditions.jsx';
-
+import supportdepartment from "../screens/settings/supportdepartment"
 import IndustryUpdateOne from "../navigation/IndustryUpdateOne";
 import IndustryUpdateTwo from "../navigation/IndustryUpdateTwo";
 import LocationInfoForm from '../screens/allSearch/shootingLocation//shootinglocationoutdoorpost';
@@ -157,7 +157,7 @@ import MarketTermCondition from '../screens/settings/MarketTermCondition';
 import PinnedPost from '../screens/settings/PinnedPost';
 import PinnedProfile from '../screens/settings/PinnedProfile';
 import PrivacyPolicy from '../screens/settings/PrivacyPolicy';
-import HelpDepartment from "../screens/settings/HelpDepartment"
+import HelpDepartment from "../screens/settings/HelpDepartment";
 import PrivacyPolicyScreen from '../screens/settings/PrivacyPolicyScreen';
 import ProfileDetails from '../screens/settings/ProfileDetails';
 import PromotionTerms from '../screens/settings/PromotionTerms';
@@ -421,6 +421,7 @@ export default function Appnavigator() {
         <Stack.Screen name='TermsScreen' component={TermsScreen} />
         <Stack.Screen name='PrivacyPolicy' component={PrivacyPolicy} />
         <Stack.Screen name='HelpDepartment' component={HelpDepartment} />
+        <Stack.Screen name='supportdepartment' component={supportdepartment} />
       </Stack.Navigator>
     </NavigationContainer>
   );

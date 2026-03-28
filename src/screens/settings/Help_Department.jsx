@@ -45,9 +45,9 @@ const Help_Department = () => {
           <Text style={styles.name}>
             Hi {userName} 👋
           </Text>
-          <TouchableOpacity  onPress={() => navigation.navigate('Chatbot')}>
+          <TouchableOpacity  onPress={() => navigation.navigate('supportdepartment')}>
           <Text style={styles.subtitle}>
-            How can we help you today?
+           Frequently Asked Questions ?
           </Text>
           </TouchableOpacity>
         </View>

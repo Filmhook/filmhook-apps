@@ -65,8 +65,7 @@ const HelpAndSupport = () => {
           title="Support Department"
           subtitle="Technical support and assistance"
           icon="message-circle"
-          onPress={() => {}}
-        />
+         onPress={() => navigation.navigate('Chatbot')}/>
 
         <Card
           title="Report an Issue"
