@@ -9,7 +9,6 @@ const LoadingScreen = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <StatusBar hidden />
-
       <LottieView
         source={require("../../constants/filmhook-loader.json")}
         autoPlay
@@ -17,7 +16,6 @@ const LoadingScreen = ({ navigation }) => {
         onAnimationFinish={() => navigation.navigate("SignUpRoot")}
         style={styles.animation}
       />
-
     </View>
   );
 };

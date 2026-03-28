@@ -6,6 +6,9 @@ import { useCallback, useContext, useEffect, useState } from "react";
 import {
     ActivityIndicator,
     Image,
+    Keyboard,
+    KeyboardAvoidingView,
+    Platform,
     TouchableWithoutFeedback
 } from "react-native";
 import { launchImageLibrary } from "react-native-image-picker";
@@ -319,7 +322,18 @@ export default function ReviewSection({ property }) {
     };
     const totalImagesCount =
         existingImages.length + selectedImages.length;
-    return (
+  return (
+  <KeyboardAvoidingView
+    style={{ flex: 1 }}
+    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
+  >
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={[styles.reviewCard, { backgroundColor: theme.backgroundColorSecondary }]}>
             <View style={styles.reviewHeader}>
                 {loading && (
@@ -328,15 +342,15 @@ export default function ReviewSection({ property }) {
                     </View>
                 )}
                 <Text style={styles.reviewHeaderTitle}>Review</Text>
-                    <TouchableOpacity style={styles.addReviewBtn} onPress={() =>
-                        navigation.navigate("AddReviewScreen", {
-                            property,
-                            loggedInUserId,
-                        })
-                    }>
-                        <Text style={styles.addReviewText}>Add Review</Text>
-                        <Ionicons name="create-outline" size={16} color="#fff" />
-                    </TouchableOpacity>
+                <TouchableOpacity style={styles.addReviewBtn} onPress={() =>
+                    navigation.navigate("AddReviewScreen", {
+                        property,
+                        loggedInUserId,
+                    })
+                }>
+                    <Text style={styles.addReviewText}>Add Review</Text>
+                    <Ionicons name="create-outline" size={16} color="#fff" />
+                </TouchableOpacity>
             </View>
             {!loading && reviewList.length === 0 && (
                 <Text style={styles.noReviewText}>No reviews yet</Text>
@@ -525,7 +539,12 @@ export default function ReviewSection({ property }) {
                                     </View>
                                 )}
                                 {canReply && replyBoxFor === item.id && (
-                                    <View style={styles.replyInputContainer}>
+                                    <View
+                                        style={[
+                                            styles.replyInputContainer,
+                                            { backgroundColor: theme.backgroundColorSecondary },
+                                        ]}
+                                    >
                                         <TextInput
                                             value={replyText}
                                             onChangeText={setReplyText}
@@ -535,7 +554,7 @@ export default function ReviewSection({ property }) {
                                                     : "Write your reply..."
                                             }
                                             style={[styles.replyInput]}
-                                          placeholderTextColor="black"
+                                            placeholderTextColor={theme.color}
                                         />
                                         <TouchableOpacity
                                             style={styles.sendReplyBtn}
@@ -675,5 +694,9 @@ export default function ReviewSection({ property }) {
                 </TouchableOpacity>
             )}
         </View>
-    );
+     </ScrollView>
+
+    </TouchableWithoutFeedback>
+  </KeyboardAvoidingView>
+);
 }

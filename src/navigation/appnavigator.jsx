@@ -156,6 +156,8 @@ import MarketPlaceRequest from '../screens/settings/MarketPlaceRequest';
 import MarketTermCondition from '../screens/settings/MarketTermCondition';
 import PinnedPost from '../screens/settings/PinnedPost';
 import PinnedProfile from '../screens/settings/PinnedProfile';
+import PrivacyPolicy from '../screens/settings/PrivacyPolicy';
+import HelpDepartment from "../screens/settings/HelpDepartment"
 import PrivacyPolicyScreen from '../screens/settings/PrivacyPolicyScreen';
 import ProfileDetails from '../screens/settings/ProfileDetails';
 import PromotionTerms from '../screens/settings/PromotionTerms';
@@ -176,6 +178,7 @@ import TaggedPost from '../screens/settings/TaggedPost';
 import TermsAndLegalPolicies from '../screens/settings/TermsAndLegalPolicies';
 import Termsofservice from '../screens/settings/Termsofservice';
 import TermsofUse from '../screens/settings/TermsofUse';
+import TermsScreen from '../screens/settings/TermsScreen';
 import MyCompanies from "./../../src/screens/auditions/MyCompanies";
 import GroupAudioCall from "./../agora/GroupCall.jsx";
 import RetryPaymentScreen from './../legacy/Screens/RetryPaymentScreen.jsx';
@@ -415,7 +418,9 @@ export default function Appnavigator() {
         <Stack.Screen name='PaymentScreen' component={PaymentScreen} />
         <Stack.Screen name="Reactors" component={Reactors} />
         <Stack.Screen name="PayUScreen" component={PayUScreen} />
-
+        <Stack.Screen name='TermsScreen' component={TermsScreen} />
+        <Stack.Screen name='PrivacyPolicy' component={PrivacyPolicy} />
+        <Stack.Screen name='HelpDepartment' component={HelpDepartment} />
       </Stack.Navigator>
     </NavigationContainer>
   );

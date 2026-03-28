@@ -6,6 +6,7 @@ import { Calendar } from 'react-native-calendars';
 // import DocumentPicker from 'react-native-document-picker';
 // import FileViewer from 'react-native-file-viewer';
 import { pick, types } from '@react-native-documents/picker';
+import Feather from '@react-native-vector-icons/feather';
 import RNFS from 'react-native-fs';
 import RNPickerSelect from "react-native-picker-select";
 import { responsiveWidth } from "react-native-responsive-dimensions";
@@ -906,10 +907,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
                     style={styles.uploadContainer}
                     onPress={uploadPhoto}
                   >
-                    <Image
-                      source={Images.pixelcut_export}
-                      style={styles.plxelCutImg}
-                    />
+                      <Feather name="upload" size={24} color={theme.color} />
                     <Text style={styles.uploadText}>Upload</Text>
                     <Text style={styles.uploadHint}>(For Example: Electric Bill)</Text>
                   </TouchableOpacity>
@@ -1023,7 +1021,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
                   {/* Upload Button */}
                   {!mortgageDoc && (
                     <TouchableOpacity onPress={uploadMortgage} style={styles.uploadContainer} >
-                      <Image source={Images.pixelcut_export} style={styles.plxelCutImg} />
+                      <Feather name="upload" size={24} color={theme.color} />
                       <Text style={styles.uploadText}>Upload</Text>
                       <Text style={styles.uploadHint}>(10MB)</Text>
                     </TouchableOpacity>
@@ -1062,7 +1060,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
                   {/* Upload Button */}
                   {!ownerDoc && (
                     <TouchableOpacity onPress={uploadOwner} style={styles.uploadContainer}>
-                      <Image source={Images.pixelcut_export} style={styles.plxelCutImg} />
+                       <Feather name="upload" size={24} color={theme.color} />
                       <Text style={styles.uploadText}>Upload</Text>
                       <Text style={styles.uploadHint}>(10MB)</Text>
                     </TouchableOpacity>
@@ -1203,12 +1201,9 @@ const FilmingRequirementsForm = ({ navigation }) => {
                     {!selectedImage ? (
                       <TouchableOpacity
                         style={styles.uploadContainer}
-                        onPress={() => uploadInsuranceImage(feature)}
+                        onPress={() => uploadInsuranceImage(feature)}z
                       >
-                        <Image
-                          source={Images.pixelcut_export}
-                          style={styles.plxelCutImg}
-                        />
+                       <Feather name="upload" size={24} color={theme.color} />
                         <Text style={styles.uploadLimit}>Upload (10MB)</Text>
                       </TouchableOpacity>
                     ) : (

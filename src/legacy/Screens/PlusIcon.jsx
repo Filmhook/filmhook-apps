@@ -18,7 +18,7 @@ const PlusIcon = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const navigation = useNavigation();
   const { backgroundColor, color, backgroundColorSecondary } = useContext(ThemeContext);
-  
+
   const menuItems = useMemo(
     () => [
       {
@@ -65,9 +65,15 @@ const PlusIcon = () => {
       },
       {
         id: "terms",
-        title: "Terms of Policies",
+        title: "Terms and onditions",
         icon: Images.Termsofpolicy,
-        screen: "Terms of Policies",
+        screen: "TermsScreen",
+      },
+      {
+        id: "PrivacyPolicyScreen",
+        title: "Privacy Policy",
+        icon: Images.Termsofpolicy,
+        screen: "PrivacyPolicy"
       },
       {
         id: "logout",
@@ -125,7 +131,7 @@ const PlusIcon = () => {
                     style={[styles.menuButton, { backgroundColor: backgroundColorSecondary }]}
                     onPress={() => {
                       setModalVisible(false);
-                      navigation.navigate(item.screen); 
+                      navigation.navigate(item.screen);
                     }}
                   >
                     <View style={styles.menuInner}>

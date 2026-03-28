@@ -140,9 +140,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   platformText: {
-    fontSize: responsiveFontSize(1.6),
+    fontSize: responsiveFontSize(1.4),
     fontWeight: '900',
     textAlign: 'center',
-    width: '90%'
+    width: '95%'
   }
 });
