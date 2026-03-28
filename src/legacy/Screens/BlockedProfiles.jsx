@@ -7,16 +7,14 @@ import {
   Image,
   StyleSheet,
 } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+  responsiveFontSize
 } from 'react-native-responsive-dimensions';
-import { Images } from '../../constants/assetsImports';
-import { ThemeContext } from '../../theme/ThemeProvider';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Text, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 import { UserServices } from '../../hooks/services';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const BlockedProfiles = ({ onPress }) => {
   const [blockedList, setBlockedList] = useState([]);
@@ -57,53 +55,47 @@ const BlockedProfiles = ({ onPress }) => {
   };
 
   const renderItem = ({ item }) => (
-    <TouchableOpacity onPress={onPress} style={[styles.containernew, { borderColor: color }]}>
-      <View style={styles.profileContainer}>
-        <Image
-          source={
-            item.blockedUserProfilePicUrl
-              ? { uri: item.blockedUserProfilePicUrl }
-              : Images.profile3d
-          }
-          style={styles.profileAvatar}
-        />
-      </View>
-      {item.userType === 'Industry User' && (
-        <View
-          style={styles.blockedProfileHeader}
-        >
-          <Text style={styles.rating}>{parseFloat(item.review).toFixed(1)}</Text>
-          <FastImage
-            source={Images.star}
-            style={{ width: responsiveWidth(3), height: responsiveHeight(2) }}
+    <View style={[styles.containernew, { borderColor: color }]}>
+      <View style={styles.view}>
+        <TouchableOpacity onPress={onPress} style={styles.profileContainer}>
+          <Image
+            source={
+              item.blockedUserProfilePicUrl
+                ? { uri: item.blockedUserProfilePicUrl }
+                : Images.profile3d
+            }
+            style={styles.profileAvatar}
+            resizeMode='cover'
           />
-        </View>
-      )}
-
-      <View style={styles.NameContainer}>
-        <Text style={[styles.profileName, { color: color }]}>
-          {item.blockedUserName}
-        </Text>
-        <Text
-          style={[styles.userType, { color: color }]}
-        >
-          {item.userType}
-        </Text>
-        <TouchableOpacity
-          style={styles.unblockBox}
-          onPress={() => handleUnblock(item.blockedUser, item.blockedBy)}
-        >
-          <Text style={styles.rating}>Unblock</Text>
+          {item.userType === 'Industry User' && (
+            <View style={styles.blockedProfileHeader} >
+              <Text style={styles.rating}>{parseFloat(item.review).toFixed(1)}</Text>
+              <FastImage
+                source={Images.star}
+                style={{ width: 12, height: 12 }}
+              />
+            </View>
+          )}
         </TouchableOpacity>
+        <View style={styles.NameContainer}>
+          <Text style={[styles.profileName, { color: color }]}>
+            {item.blockedUserName}
+          </Text>
+          <Text style={[styles.userType, { color: color }]} >
+            {item.userType}
+          </Text>
+        </View>
       </View>
-    </TouchableOpacity>
+      <TouchableOpacity style={styles.unblockBox} onPress={() => handleUnblock(item.blockedUser, item.blockedBy)}>
+        <Text style={{ color: "#fff" }}>Unblock</Text>
+      </TouchableOpacity>
+    </View>
   );
 
   return (
     <SafeAreaProvider
       style={[styles.safeContainer, { backgroundColor }]}
     >
-
       <View style={[styles.header, { backgroundColor, borderColor: color }]}>
         <Text style={[styles.blockedText, { color: color }]}>
           Blocked Profile
@@ -116,84 +108,83 @@ const BlockedProfiles = ({ onPress }) => {
         data={blockedList}
         renderItem={renderItem}
         keyExtractor={item => item.blockUserId}
+        style={{ width: "100%" }}
       />
     </SafeAreaProvider>
   );
 };
 
 const styles = StyleSheet.create({
+  view: {
+    flexDirection: "row",
+    justifyContent: "flex-start"
+  },
   safeContainer: {
     flex: 1,
-    padding: responsiveWidth(2),
-    alignItems: 'center'
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    width: "100%",
+    backgroundColor: "red"
   },
   containernew: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: responsiveWidth(2),
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     borderWidth: 1,
-    width: responsiveWidth(96),
-    borderRadius: responsiveWidth(4),
-    height: responsiveHeight(10),
-    marginBottom: responsiveHeight(1),
+    paddingHorizontal: 12,
+    borderRadius: 12
   },
   NameContainer: {
-    padding: responsiveWidth(2),
-    width: responsiveWidth(75),
+    padding: 5,
   },
   profileContainer: {
-    width: responsiveWidth(15),
-    height: responsiveWidth(15),
-    borderRadius: responsiveWidth(15),
+    width: 60,
+    height: 60,
+    borderRadius: 99,
     borderWidth: 1,
+    position: 'relative'
   },
   profileAvatar: {
     resizeMode: 'stretch',
-    width: responsiveWidth(15),
-    height: responsiveWidth(15),
-    borderRadius: responsiveWidth(15),
+    width: "100%",
+    height: "100%",
+    borderRadius: 99,
   },
   profileName: {
-    fontSize: responsiveFontSize(2.5),
-    color: 'black',
+    fontSize: 16,
     fontWeight: 'bold',
-    width: responsiveWidth(60),
     textAlign: 'left'
   },
   userType: {
-    width: responsiveWidth(60),
     fontWeight: '500',
     textAlign: 'left'
   },
   unblockBox: {
-    position: 'absolute',
-    backgroundColor: 'black',
-    padding: responsiveWidth(1.5),
-    borderRadius: responsiveWidth(2),
-    left: responsiveWidth(55),
-    top: '35%',
+    paddingHorizontal: 5,
+    paddingVertical: 8,
+    borderRadius: 5,
+    backgroundColor: '#525254',
   },
   header: {
-    marginBottom: responsiveHeight(1),
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: responsiveWidth(3),
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: 'space-between',
+    width: "100%",
     borderWidth: 1,
-    borderRadius: responsiveWidth(2),
-    backgroundColor: 'white',
-    width: responsiveWidth(98),
-    flexDirection: 'row',
-    columnGap: responsiveWidth(55),
+    borderRadius: 10,
+    padding: 10,
+    marginBottom: 10
   },
   blockedProfileHeader: {
     position: 'absolute',
+    bottom: 0,
+    left: 2,
     backgroundColor: '#525254',
-    padding: responsiveWidth(0.5),
-    borderRadius: responsiveWidth(2),
+    paddingHorizontal: 12,
+    borderRadius: 5,
     flexDirection: 'row',
-    columnGap: responsiveWidth(2),
-    left: responsiveWidth(4.5),
-    top: responsiveHeight(6),
+    alignItems: "center"
   },
   rating: {
     color: 'white'

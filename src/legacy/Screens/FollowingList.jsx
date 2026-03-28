@@ -5,8 +5,7 @@ import { Text, TouchableOpacity, View } from '../../components/themed';
 
 import { FlatList, Image, StyleSheet } from 'react-native';
 import {
-  responsiveHeight,
-  responsiveWidth
+  responsiveHeight
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -122,15 +121,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-around",
     bottom: 0,
-    left: 17,
-    paddingHorizontal: 10,
+    left: 15,
+    paddingHorizontal: 4,
     borderRadius: 8
   },
   containernew: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    padding: responsiveWidth(2),
+    padding: 5,
     width: "100%",
     borderRadius: 4,
     marginBottom: 5,
@@ -145,7 +144,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     resizeMode: 'cover',
-    borderRadius: responsiveWidth(15),
+    borderRadius: 99,
   },
   profileName: {
     fontSize: 16,
@@ -157,9 +156,8 @@ const styles = StyleSheet.create({
     marginBottom: responsiveHeight(1),
     alignItems: 'center',
     justifyContent: 'center',
-    padding: responsiveWidth(3),
-    borderRadius: responsiveWidth(2),
+    padding: 5,
+    borderRadius: 5,
     flexDirection: 'row',
-    columnGap: responsiveWidth(53),
   },
 });

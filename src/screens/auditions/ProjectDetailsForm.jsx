@@ -3235,6 +3235,7 @@ const ProjectDetailsForm = () => {
           userId,
           liveDays,
           teamNeed,
+          paymentData
         });
         return;
       }
@@ -3271,6 +3272,7 @@ const ProjectDetailsForm = () => {
           savedProjectId,
           userId,
           teamNeed,
+          newPaymentData
         });
       } else {
         Alert.alert('Error', 'Payment creation failed');
@@ -3742,12 +3744,10 @@ const styles = StyleSheet.create({
   text: { marginTop: 15, fontSize: 16, },
   hyphen_seperator: {
     fontWeight: 'bold',
-    fontWeight: 'bold',
     textDecorationLine: 'line-through',
 
     marginRight: 10,
   },
-  text2: {},
   touchableOpacity: {
     marginTop: 24,
     paddingVertical: 10,

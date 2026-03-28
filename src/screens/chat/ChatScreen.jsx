@@ -1913,13 +1913,20 @@ const ChatScreen = () => {
 
   const renderStoryReply = (item) => {
     if (item.replyType !== "story") return null;
-
     return (
       <View style={styles.storyReplyOuter}>
         <Text style={styles.storyReplyTitle}>Replied to your story</Text>
         <View style={styles.storyReplyContainer}>
           <View style={styles.storyReplyRow}>
-            <Image source={{ uri: item.storyMediaUrl }} style={styles.storyReplyThumb} />
+            <Image
+              source={{ uri: item.storyMediaUrl }}
+              style={[
+                styles.storyReplyThumb,                         // always apply base style
+                !item.storyStatus && styles.storyReplyThumbBlur // optional dim overlay style
+              ]}
+              blurRadius={item.storyStatus ? 0 : 10}
+            />
+
             <View style={styles.storyReplyMeta}>
               <Text style={styles.storyReplyIcon}>📷</Text>
               <Text style={styles.storyReplyType}>Photo</Text>
@@ -2239,7 +2246,6 @@ const ChatScreen = () => {
                 ) : item.replyToMessage.mediaUrl ? (
                   // ✅ Image or Video
                   <View style={styles.mediaReplyContainer}>
-                    <Text>girhgjrhg</Text>
                     <Image
                       source={{ uri: item.replyToMessage.mediaUrl }}
                       style={styles.replyThumbnail}
@@ -2379,7 +2385,8 @@ const ChatScreen = () => {
           style={styles.backButton}
           onPress={() => navigation.goBack()}
         />
-        <View
+        <Pressable
+          onPress={navigateToUserProfile}
           style={styles.profileSection}
         >
           <Image
@@ -2389,7 +2396,7 @@ const ChatScreen = () => {
           />
           <Text style={styles.UsernameText}>{data?.userName}</Text>
           {renderRatingBadge()}
-        </View>
+        </Pressable>
       </View>
       <View style={styles.topBarRight}>
         <Pressable onPress={startVoiceCall} style={styles.callIconBtn}>
@@ -2407,7 +2414,7 @@ const ChatScreen = () => {
           />
         </Pressable>
       </View>
-    </View>
+    </View >
   );
 
   if (!uid) return null;
@@ -3097,11 +3104,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     gap: 10
   },
-  storyReplyThumb: {
-    width: 34,
-    height: 34,
-    borderRadius: 4,
-  },
+
   storyReplyMeta: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -3589,7 +3592,14 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
   },
-
+  storyReplyThumb: {
+    width: 50,
+    height: 50,
+    borderRadius: 8,
+  },
+  storyReplyThumbBlur: {
+    opacity: 0.6,  // optionally dim it further
+  },
 });
 
 export default ChatScreen;

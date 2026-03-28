@@ -1,7 +1,7 @@
 import Feather from '@react-native-vector-icons/feather';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   Alert,
   FlatList,
@@ -9,16 +9,18 @@ import {
   Pressable,
   StyleSheet,
 } from 'react-native';
+import Toast from 'react-native-toast-message';
 import { SkeletonList } from '../../components/SkeletonLoader';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { AuditionServices } from '../../hooks/services';
-import Toast from 'react-native-toast-message';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const AuditionCompanyDetail = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigation = useNavigation();
   const [searchText, setSearchText] = useState("");
+  const theme = useContext(ThemeContext)
 
   const filteredData = data.filter(item =>
     item.companyName?.toLowerCase().includes(searchText.toLowerCase())
@@ -149,7 +151,7 @@ const AuditionCompanyDetail = () => {
     <View style={styles.container}>
       {/* Header with Search */}
       <View style={styles.header}>
-        <View style={styles.searchContainer}>
+        <View style={[styles.searchContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
           <TextInput
             style={styles.searchInput}
             placeholder="Search"
@@ -201,7 +203,6 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#e0e0e0',
     borderRadius: 25,
     paddingHorizontal: 16,
     height: 45,

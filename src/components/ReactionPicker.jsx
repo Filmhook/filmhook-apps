@@ -54,11 +54,6 @@ const ReactionPicker = ({
     onLikePress();
   };
 
-  const getLikeTextColor = () => {
-    if (selectedReaction) return REACTIONS.find(r => r.key === selectedReaction)?.color ?? '#1877F2';
-    return themeColor ?? '#65676B';
-  };
-
   const getDisplayEmoji = () => {
     if (!selectedReaction) return null;
     return REACTIONS.find(r => r.key === selectedReaction)?.emoji ?? null;
@@ -135,9 +130,9 @@ const styles = StyleSheet.create({
   likeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    minWidth: 70,
     zIndex: 11,
     position: 'relative',
+    top: -2
   },
   likeCount: {
     fontWeight: '500',

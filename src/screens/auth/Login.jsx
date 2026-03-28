@@ -172,7 +172,7 @@ export default function Login() {
           </View>
 
           {/* Email */}
-          <View style={[styles.inputGroup, { backgroundColor: theme.backgroundColorSecondary }]}>
+          <View style={styles.inputGroup}>
             <TextInput
               ref={emailRef}
               placeholder="Email Address"

@@ -7,10 +7,10 @@ import {
 } from 'react-native';
 import { View } from '../../components/themed';
 
-import SkeletonCard from '../../../src/components/CardSkeleton';
 import RNCard from '../../../src/components/RNCard';
 import { AuditionServices } from '../../../src/hooks/services';
 import { getCurrentAddress } from '../../../src/utils/utils';
+import { SkeletonList } from '../../components/SkeletonLoader';
 import { ThemeContext } from './../../theme/ThemeProvider';
 import AuditionListHeader from './AuditionListHeader';
 
@@ -94,7 +94,7 @@ const SearchBar = () => {
         keyExtractor={(item, index) =>
           loadingData ? index.toString() : String(item.id)
         }
-        renderItem={loadingData ? () => <SkeletonCard /> : renderItem}
+        renderItem={loadingData ? () => <SkeletonList /> : renderItem}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.flatListContent}
         ListHeaderComponent={
@@ -113,7 +113,7 @@ const SearchBar = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 12
+    padding: 12,
   },
 });
 

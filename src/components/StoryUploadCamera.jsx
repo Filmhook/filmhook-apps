@@ -2,7 +2,7 @@ import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { errorCodes, pick, types } from '@react-native-documents/picker'; // ✅ Updated
 import Ionicons from '@react-native-vector-icons/ionicons';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -46,6 +46,7 @@ const StoryUploadCamera = ({
   const [isFetchingLocation, setIsFetchingLocation] = useState(false);
   const [isPickingDocument, setIsPickingDocument] = useState(false); // ✅ Added
   const theme = useContext(ThemeContext);
+  const locationRequestRef = useRef(false); // ✅ Add this at top with other state
 
 
 
@@ -181,17 +182,34 @@ const StoryUploadCamera = ({
     }
   };
 
-
-
   // ─── Location ────────────────────────────────────────────────────────────────
-
+  const fetchLocationWithRetry = async (retryCount = 0) => {
+    try {
+      const location = await GetLocation.getCurrentPosition({
+        enableHighAccuracy: true,
+        timeout: 15000,
+      });
+      return location;
+    } catch (error) {
+      // CANCELLED can fire spuriously — retry once automatically
+      if (error?.code === 'CANCELLED' && retryCount < 1) {
+        console.log('Location cancelled spuriously, retrying...');
+        await new Promise(res => setTimeout(res, 500)); // small delay
+        return fetchLocationWithRetry(retryCount + 1);
+      }
+      throw error; // re-throw if it fails twice or different error
+    }
+  };
 
   const handleSendLocation = async () => {
+    // ✅ Prevent concurrent requests
+    if (locationRequestRef.current) return;
+
     const granted = await hasLocationPermission();
     if (!granted) {
       Alert.alert(
         'Location Permission Required',
-        'Please enable location permission in app settings to share your location.',
+        'Please enable location permission in app settings.',
         [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Open Settings', onPress: () => Linking.openSettings() },
@@ -200,39 +218,51 @@ const StoryUploadCamera = ({
       return;
     }
 
+    locationRequestRef.current = true;
     setIsFetchingLocation(true);
 
     try {
-      const location = await GetLocation.getCurrentPosition({
-        enableHighAccuracy: false,
-        timeout: 10000,
-      });
-
+      const location = await fetchLocationWithRetry();
       const { latitude, longitude } = location;
       const address = await getCurrentAddress(latitude, longitude);
 
       if (onLocationSelected) {
         onLocationSelected({ latitude, longitude, address });
       }
+      onClose(); // ✅ Close modal on success
     } catch (error) {
       const { code } = error;
-      if (code === 'CANCELLED') {
-        // silently ignore
-      } else if (code === 'UNAVAILABLE') {
-        Alert.alert('Location Unavailable', 'Location services are disabled on this device.');
+      // CANCELLED after retry = likely a real cancellation or race, silently ignore
+      if (code === 'CANCELLED') return;
+
+      if (code === 'UNAVAILABLE') {
+        Alert.alert(
+          'Location Unavailable',
+          'Please turn on Location in your device settings.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Open Settings', onPress: () => Linking.openSettings() },
+          ]
+        );
       } else if (code === 'TIMEOUT') {
-        Alert.alert('Location Timeout', 'Could not fetch your location in time. Please try again.');
+        Alert.alert('Location Timeout', 'Could not fetch location. Move to an open area and try again.');
       } else if (code === 'UNAUTHORIZED') {
-        Alert.alert('Location Permission Required', 'Please enable location permission in app settings.');
+        Alert.alert(
+          'Permission Denied',
+          'Location permission was denied.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Open Settings', onPress: () => Linking.openSettings() },
+          ]
+        );
       } else {
-        Alert.alert('Location Error', 'Failed to get your location. Please try again.');
+        Alert.alert('Location Error', `Failed to get location. (${code})`);
       }
     } finally {
+      locationRequestRef.current = false;
       setIsFetchingLocation(false);
     }
   };
-
-
 
   // ─── Document Picker ─────────────────────────────────────────────────────────
 

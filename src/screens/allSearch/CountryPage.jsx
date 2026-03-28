@@ -7,9 +7,7 @@ import {
   StyleSheet
 } from 'react-native';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+  responsiveHeight
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
@@ -124,8 +122,7 @@ const styles = StyleSheet.create({
     width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    columnGap: responsiveWidth(2.5),
-    marginTop: responsiveHeight(1),
+    marginTop: 10,
   },
   box: {
     width: '100%',
@@ -139,25 +136,27 @@ const styles = StyleSheet.create({
     marginTop: '1%',
     // paddingHorizontal: 20,
   },
-  flatList: { width: '100%', paddingHorizontal: responsiveWidth(3) },
+  flatList: {
+    width: '100%',
+    paddingHorizontal: 10
+  },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     width: '89%',
-    height: responsiveHeight(5),
-    borderRadius: responsiveWidth(3),
-    paddingHorizontal: responsiveWidth(1),
+    borderRadius: 7,
+    paddingHorizontal: 4,
     justifyContent: 'center',
   },
   searchText: {
     flex: 1,
     height: '100%',
-    fontSize: responsiveFontSize(2),
-    paddingHorizontal: responsiveWidth(2),
+    fontSize: 16,
+    paddingHorizontal: 10,
     textAlign: 'center',
   },
   icon: {
-    marginLeft: responsiveWidth(2),
+    marginLeft: 8,
   },
   inputContainer: {
     flexDirection: 'row',
@@ -174,14 +173,13 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   title: {
-    fontSize: responsiveFontSize(2.3),
+    fontSize: 16,
     fontWeight: 'bold',
-    marginLeft: responsiveWidth(6),
+    marginLeft: 8,
   },
   countryImage: {
-    height: responsiveHeight(6.5),
-    width: responsiveWidth(12),
-    borderRadius: responsiveWidth(30),
+    height: 60,
+    width: 60,
   },
   countryRow: {
     flexDirection: 'row',

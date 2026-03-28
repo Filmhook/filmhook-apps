@@ -7,7 +7,7 @@ import { HomescreenServices } from '../../hooks/services';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
-import PostContainer from '../home/PostContainer';
+import PostContainer from '../home/PostContainer.jsx';
 export default function Postfeedcontainor() {
   const route = useRoute();
   const [userPost, setUserPost] = useState([]);

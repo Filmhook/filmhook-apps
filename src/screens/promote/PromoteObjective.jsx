@@ -98,6 +98,7 @@ const PromoteObjective = ({ navigation }) => {
                 transparent
                 animationType="fade"
                 onRequestClose={() => setCountryModalVisible(false)}
+                style={{ margin: 0 }}
             >
                 <TouchableOpacity
                     style={styles.backdrop}
@@ -183,7 +184,7 @@ const styles = StyleSheet.create({
     },
     backdrop: {
         flex: 1,
-        justifyContent: 'center',
+        justifyContent: 'flex-end',
         alignItems: 'center',
         backgroundColor: 'rgba(0,0,0,0.5)',
     },
@@ -254,7 +255,7 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
     },
     countryModalBox: {
-        width: '85%',
+        width: '100%',
         maxHeight: '70%',
         borderRadius: 12,
         paddingVertical: 12,

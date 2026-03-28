@@ -2,7 +2,6 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import * as Animatable from 'react-native-animatable';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 
 const TabIcon = ({ iconDefault, iconFocused, icon, focused, animationRef }) => {
   return (
@@ -18,8 +17,8 @@ const TabIcon = ({ iconDefault, iconFocused, icon, focused, animationRef }) => {
 
 const styles = StyleSheet.create({
   tabIcon: {
-    width: responsiveWidth(11),
-    height: responsiveHeight(5.3),
+    width: 50,
+    height: 50,
   },
   // activeIcon: {
   //   tintColor: 'black',
