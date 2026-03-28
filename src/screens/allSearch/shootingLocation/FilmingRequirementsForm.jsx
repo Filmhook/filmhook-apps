@@ -8,7 +8,6 @@ import { Calendar } from 'react-native-calendars';
 import { pick, types } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
 import RNPickerSelect from "react-native-picker-select";
-import { responsiveWidth } from "react-native-responsive-dimensions";
 import Toast from "react-native-toast-message";
 import { useDispatch, useSelector } from 'react-redux';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../../components/themed';
@@ -747,7 +746,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
               { label: 'Available', value: 'Available' },
               { label: 'Not Available', value: 'Not Available' },
             ]}
-             style={pickerSelectStyles(theme)}
+            style={pickerSelectStyles(theme)}
           />
         </View>
 
@@ -770,7 +769,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
               { label: 'Available', value: 'Available' },
               { label: 'Not Available', value: 'Not Available' },
             ]}
-             style={pickerSelectStyles(theme)}
+            style={pickerSelectStyles(theme)}
           />
         </View>
 
@@ -807,12 +806,12 @@ const FilmingRequirementsForm = ({ navigation }) => {
                 <RNPickerSelect
                   onValueChange={(value) => updatePickerValue(feature, value)}
                   value={pickerValues[feature] || ""}
-                  placeholder={{ label: "Select *", value: "" ,color: theme.placeholderColor }}
+                  placeholder={{ label: "Select *", value: "", color: theme.placeholderColor }}
                   items={[
                     { label: "Allow", value: "Allowed" },
                     { label: "Not Allow", value: "Not Allowed" }
                   ]}
-                   style={pickerSelectStyles(theme)}
+                  style={pickerSelectStyles(theme)}
                 />
               </View>
             )}
@@ -863,7 +862,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
                     updatePickerValue(feature, value)
                   }
                   value={pickerValues[feature] || ""}
-                  placeholder={{ label: "Select *", value: "",color: theme.placeholderColor }}
+                  placeholder={{ label: "Select *", value: "", color: theme.placeholderColor }}
                   items={[
                     { label: "Allow", value: "Allowed" },
                     { label: "Not Allow", value: "Not Allowed" }
@@ -1684,7 +1683,7 @@ const styles = StyleSheet.create({
   },
   pickerContainers: {
     borderWidth: 0.5,
-    width: responsiveWidth(40),
+    width: "50%",
     borderRadius: 3,
   },
   stepItem: {

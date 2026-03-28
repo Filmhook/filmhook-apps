@@ -1,20 +1,17 @@
 import FontAwesome from '@react-native-vector-icons/fontawesome';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
-import React, { useCallback, useContext } from 'react';
+import React, { useCallback } from 'react';
 import { Image, StyleSheet } from 'react-native';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import { Text, TouchableOpacity, View } from '../components/themed';
 import { Images } from '../constants/assetsImports';
 import { useNotifications } from '../hooks/useNotifications';
 import { useUserProfile } from '../hooks/useUserProfile';
 import PlusIcon from '../legacy/Screens/PlusIcon';
-import { ThemeContext } from '../theme/ThemeProvider';
 import NotificationBadge from './NotificationBadge';
 
 const TopBar = () => {
   const navigation = useNavigation();
-  const theme = useContext(ThemeContext);
 
   const { userType, adminRating } = useUserProfile();
   const { unseenCount, refreshCount } = useNotifications();
@@ -80,7 +77,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 10,
-    height: responsiveHeight(8),
+    paddingTop: 20
   },
 
   centerAbsolute: {
@@ -89,24 +86,24 @@ const styles = StyleSheet.create({
     right: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 0, 
+    zIndex: 0,
   },
 
   sideContainer: {
-    width: responsiveWidth(10),
+    width: "10%",
     alignItems: 'flex-start',
-    zIndex: 1, 
+    zIndex: 1,
   },
 
   rightSection: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: responsiveWidth(2),
-    zIndex: 1, 
+    gap: 5,
+    zIndex: 1,
   },
   logo: {
-    height: responsiveHeight(5),
-    width: responsiveWidth(40),
+    height: 50,
+    width: "100%",
   },
 
   userRow: {
@@ -137,19 +134,11 @@ const styles = StyleSheet.create({
     marginLeft: 2,
   },
   iconButton: {
-    width: responsiveWidth(9),
-    height: responsiveWidth(9),
-    borderRadius: responsiveWidth(9),
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    // backgroundColor: '#fff',
-
     shadowColor: '#d1cfcf',
-    // shadowOffset: { width: 0, height: 2 },
-    // shadowOpacity: 0.15,
-    // shadowRadius: 4,
-    // elevation: 4,d
-    
   },
 });
 

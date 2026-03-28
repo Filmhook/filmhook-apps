@@ -1,5 +1,6 @@
-import { useRef, useEffect } from 'react';
-import { Animated, View, StyleSheet } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, StyleSheet } from 'react-native';
+import { View } from './themed';
 
 export const useSkeletonAnimation = (options = {}) => {
   const { duration = 800, colors = ['#e0e0e0', '#f5f5f5'] } = options;
@@ -46,7 +47,6 @@ const SkeletonCard = ({ style = {}, imageSize = 50, lines = ['70%', '40%'] }) =>
       alignItems: 'center',
       padding: 10,
       marginVertical: 6,
-      backgroundColor: '#fff',
       borderRadius: 8,
       ...style,
     },

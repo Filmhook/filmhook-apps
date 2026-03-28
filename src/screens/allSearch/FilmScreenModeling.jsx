@@ -8,11 +8,6 @@ import {
   FlatList,
   StyleSheet
 } from 'react-native';
-import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -67,7 +62,7 @@ const FilmScreenModeling = ({ route }) => {
 
       {/* 🔍 Search */}
       <View style={styles.header}>
-    <View style={[styles.searchBar, { backgroundColor: theme.backgroundColorSecondary }]}>
+        <View style={[styles.searchBar, { backgroundColor: theme.backgroundColorSecondary }]}>
           <TextInput
             style={styles.textInput}
             placeholder="Search..."
@@ -117,13 +112,13 @@ export default FilmScreenModeling;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: responsiveHeight(2),
-    paddingHorizontal: responsiveWidth(3),
+    paddingTop: 12,
+    paddingHorizontal: 14,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: responsiveHeight(2),
+    marginBottom: 10,
   },
   activityIndicator: {
     marginTop: 20,
@@ -132,30 +127,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     width: '100%',
-    height: responsiveHeight(5),
+
     backgroundColor: 'lightgray',
-    borderRadius: responsiveWidth(3),
-    paddingHorizontal: responsiveWidth(2),
+    borderRadius: 6,
+    paddingHorizontal: 6,
   },
   textInput: {
     flex: 1,
-    fontSize: responsiveFontSize(2),
+    fontSize:16,
   },
   card: {
-    width: responsiveWidth(92),
-    height: responsiveHeight(6),
-    borderRadius: responsiveWidth(3),
+    width: "100%",
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
-    marginVertical: responsiveHeight(0.7),
-    paddingHorizontal: responsiveWidth(5),
+    marginVertical: 8,
+    paddingHorizontal: 5,
     elevation: 2,
+    paddingVertical: 10
   },
   cardText: {
-    fontSize: responsiveFontSize(2.3),
+    fontSize: 14,
     fontWeight: 'bold',
   },
   listContent: {
-    paddingBottom: responsiveHeight(2),
+    paddingBottom: 16,
   },
 });

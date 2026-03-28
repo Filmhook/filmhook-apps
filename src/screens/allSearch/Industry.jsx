@@ -9,9 +9,7 @@ import {
 
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+  responsiveHeight
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
@@ -60,16 +58,14 @@ const India = ({ route }) => {
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <View style={styles.smallContainer}>
-        <View style={[styles.searchBar, { backgroundColor: backgroundColorSecondary }]}>
-          <TextInput
-            style={styles.searchText}
-            placeholderTextColor={color}
-            placeholder="Search..."
-            value={search}
-            onChangeText={text => setSearch(text)}
-          />
-          <MaterialIcons name="search" size={20} color={color} style={styles.icon} />
-        </View>
+        <TextInput
+          style={styles.searchText}
+          placeholderTextColor={color}
+          placeholder="Search..."
+          value={search}
+          onChangeText={text => setSearch(text)}
+        />
+        <MaterialIcons name="search" size={20} color={color} style={styles.icon} />
       </View>
       {loading ? (
         <ActivityIndicator
@@ -146,28 +142,25 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
   },
-  checkmark: {
-    width: "100%",
-    height: "100%"
-  },
+
   smallContainer: {
-    flexDirection: 'row', justifyContent: 'center', alignItems: 'center', columnGap: responsiveWidth(2.5), marginTop: responsiveHeight(1)
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    columnGap: 20,
+    marginTop: 10
   },
   searchText: {
-    borderRadius: responsiveWidth(2), width: '86%', textAlign: 'center', margin: responsiveHeight(0.8),fontSize: responsiveFontSize(2), fontWeight: '400', height: responsiveHeight(5.4)
-  },
-  searchBar: {
-    flexDirection: 'row',  // Align items horizontally
-    alignItems: 'center',
-    width: '89%',
-    height: responsiveHeight(5),
-    // marginTop: '3%',
-    borderRadius: responsiveWidth(3),
-    paddingHorizontal: responsiveWidth(2),
+    borderRadius: 10,
+    width: '86%',
+    textAlign: 'center',
+    margin: 6,
+    fontSize: 16,
+    fontWeight: '400',
   },
 
   icon: {
-    marginLeft: responsiveWidth(1),  // Space between text and icon
+    marginLeft: 5,  // Space between text and icon
   },
   imageContainer: {
     flexDirection: "row",
@@ -184,14 +177,12 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontSize: responsiveFontSize(2.3),
+    fontSize: 18,
     fontWeight: 'bold',
-    left: responsiveWidth(6),
-    width: responsiveWidth(55)
+    marginLeft: 12,
+    width: "55%"
   },
-  imageBox: {
-    width: 30, height: 30
-  },
+
   photo: {
     width: '100%',
     height: '100%',
@@ -232,20 +223,6 @@ const styles = StyleSheet.create({
     borderColor: "gray",
     borderRadius: 25,
     flexDirection: "column"
-  },
-  nextContainer: {
-    width: responsiveWidth(20),
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: responsiveHeight(4.6),
-    borderRadius: responsiveWidth(3),
-    backgroundColor: '#00A2E8',
-  },
-  next: {
-    textAlign: 'center',
-    fontWeight: 'bold',
-    color: 'white',
-    fontSize: responsiveFontSize(2.5),
   },
 
 });

@@ -8,15 +8,13 @@ import {
     FlatList,
     Image,
     Modal,
-    Pressable,
     RefreshControl,
-    StatusBar,
-    StyleSheet,
+    StyleSheet
 } from 'react-native';
 import { Swipeable } from 'react-native-gesture-handler';
 import privateAPI from '../../api/privateAPI';
 import { CALL_STATUS } from '../../call/CallState';
-import { Text, TouchableOpacity, View } from '../../components/themed';
+import { Pressable, Text, TouchableOpacity, View } from '../../components/themed';
 import { useCall } from '../../context/CallContext';
 import { CallServices } from '../../hooks/services';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -66,7 +64,7 @@ const getCallRecordId = (item) => item.callId ?? item.id ?? item.callHistoryId ?
 const GroupCallModal = ({ visible, groupName, memberCount, loading, onSelect, onClose }) => (
     <Modal transparent visible={visible} animationType="slide" onRequestClose={onClose}>
         <Pressable style={gcStyles.overlay} onPress={onClose}>
-            <Pressable style={gcStyles.sheet} onPress={() => { }}>
+            <Pressable style={gcStyles.sheet}>
                 <View style={gcStyles.handle} />
                 <Text style={gcStyles.groupName} numberOfLines={2}>{groupName}</Text>
                 <Text style={gcStyles.subtitle}>Choose call type</Text>
@@ -121,7 +119,7 @@ const ConfirmDeleteModal = ({ visible, onConfirm, onClose, loading, isMulti, isC
     return (
         <Modal transparent visible={visible} animationType="fade" onRequestClose={!loading ? onClose : undefined}>
             <Pressable style={clearStyles.overlay} onPress={!loading ? onClose : undefined}>
-                <Pressable style={clearStyles.dialog} onPress={() => { }}>
+                <Pressable style={[clearStyles.dialog, {backgroundColor: "gray"}]}>
                     <View style={clearStyles.iconWrap}>
                         <Ionicons name="trash-outline" size={28} color="#FF3B30" />
                     </View>
@@ -705,8 +703,6 @@ const History = () => {
 
     return (
         <View style={styles.container}>
-            <StatusBar barStyle="dark-content" backgroundColor="#fff" />
-
             {/* ── Header ──────────────────────────────────────────────────── */}
             <View style={styles.header}>
                 {isSelecting ? (
@@ -877,12 +873,12 @@ const clearStyles = StyleSheet.create({
     overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
     dialog: {
         width: '100%', borderRadius: 20, paddingHorizontal: 24, paddingVertical: 28, alignItems: 'center',
-        shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.15, shadowRadius: 24, elevation: 10, backgroundColor: "white"
+        shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.15, shadowRadius: 24, elevation: 10,
     },
     iconWrap: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#FFF0EF', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-    title: { fontSize: 18, fontWeight: '700', color: '#000', marginBottom: 8, textAlign: 'center' },
-    message: { fontSize: 14, color: '#8E8E93', textAlign: 'center', lineHeight: 20, marginBottom: 24 },
-    actions: { flexDirection: 'row', gap: 12, width: '100%' },
+    title: { fontSize: 18, fontWeight: '700', color: '#fff', marginBottom: 8, textAlign: 'center' },
+    message: { fontSize: 14, color: '#fff', textAlign: 'center', lineHeight: 20, marginBottom: 24 },
+    actions: { flexDirection: 'row', gap: 12, width: '100%', backgroundColor: "transparent" },
     cancelBtn: { flex: 1, paddingVertical: 13, borderRadius: 12, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center' },
     cancelText: { fontSize: 15, fontWeight: '600', color: '#3A3A3C' },
     confirmBtn: { flex: 1, paddingVertical: 13, borderRadius: 12, backgroundColor: '#FF3B30', alignItems: 'center', justifyContent: 'center', minHeight: 46 },

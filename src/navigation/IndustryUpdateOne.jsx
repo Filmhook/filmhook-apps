@@ -640,7 +640,7 @@ const styles = StyleSheet.create({
   actionButtonRow: {
     flexDirection: 'row',
     columnGap: responsiveWidth(40),
-    justifyContent:"space-between"
+    justifyContent: "space-between"
   },
   actionButtonText: {
     color: 'white',

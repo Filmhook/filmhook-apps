@@ -18,7 +18,7 @@ const DeleteAccountScreen = () => {
 
   const navigation = useNavigation();
   const { color } = useContext(ThemeContext);
-
+  const theme = useContext(ThemeContext)
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -72,12 +72,12 @@ const DeleteAccountScreen = () => {
 
   return (
     <KeyboardAvoidingView
-      style={styles.flex1}
+      style={[styles.flex1, { backgroundColor: theme.backgroundColor }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 80}
     >
       <ScrollView
-        style={styles.flex1}
+        style={[styles.flex1, { backgroundColor: theme.backgroundColor }]}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
@@ -294,6 +294,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    flexGrow: 1,   // 👈 ensures content stretches, allows scrolling even when short
+    flexGrow: 1,
   },
 });

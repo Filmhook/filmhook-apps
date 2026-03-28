@@ -375,6 +375,10 @@ export default function ProfileRoot() {
   const navigation = useNavigation();
   const route = useRoute();
   const theme = useContext(ThemeContext)
+  const navigationState = navigation.getState();
+  const routes = navigationState?.routes;
+  const previousRouteName = routes?.[routes.length - 2]?.name;
+
 
   // Destructure all values from route.params
   const {
@@ -648,6 +652,7 @@ export default function ProfileRoot() {
         try {
           // Fetch user details FIRST
           const userResponse = await UserServices.fetchUserDetails(userId);
+          console.log(userResponse, "======================userResponse====================")
           setUserDetails(userResponse);
 
           // Set initial state from API response
@@ -655,7 +660,7 @@ export default function ProfileRoot() {
             userName: userResponse.name || '',
             userType: userResponse.userType || '',
             loginUserReview: parseFloat(userResponse.adminReview || userResponse.review || 0).toFixed(1),
-            imageURL: undefined, // Will be fetched separately
+            imageURL: userResponse.profilePicOutput.filePath, // Will be fetched separately
             followerCount: 0,
             followingCount: 0,
             coverPics: [{ filePath: '' }],
@@ -702,7 +707,7 @@ export default function ProfileRoot() {
   }, [userId, fetchFollowerCount, fetchFollowingCount]);
 
   const handleChat = (userId, userName, profilePicUrl) => {
-    console.log(CurrentProfile, "-----------profilePicUrl--------")
+    console.log(userDetails.profilePicOutput.filePath, "-----------profilePicUrl--------")
     const data = {
       userId,
       userName: routeUserName || userName,
@@ -848,17 +853,24 @@ export default function ProfileRoot() {
   const handleFloatingButtonClick = () => {
     setShowIcons(!showIcons);
   };
+
   const menuIcons = [
     { id: 'follow', image: Images.Fh_Follow_Icon_26 },
     { id: 'unfollow', image: Images.Fh_UnFollow_Icon_26 },
     { id: 'pin', image: Images.pin },
-    { id: 'chat', image: Images.chaticonlight },
+
+    // Hide chat icon if navigated from ChatScreen
+    ...(previousRouteName !== 'ChatScreen'
+      ? [{ id: 'chat', image: Images.chaticonlight }]
+      : []),
+
     { id: 'block', image: Images.blockNew },
 
     ...(CurrentUserType !== 'Public User'
       ? [{ id: 'booking', image: Images.BookingNew }]
       : []),
   ];
+
   const actions = {
     follow: () => handleFollow(),
     unfollow: () => handleUnFollow(userId),
@@ -867,7 +879,7 @@ export default function ProfileRoot() {
       handleChat(
         userId,
         userDetails.name,
-        CurrentProfile,
+        userDetails.profilePicOutput.filePath,
         route.params.review,
         route.params.userType
       ),

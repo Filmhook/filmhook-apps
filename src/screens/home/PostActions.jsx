@@ -39,6 +39,7 @@ const PostActions = ({
   media,
   postDescription,
   postidud,
+  promoteFlag
 }) => {
   const [iconPosition, setIconPosition] = useState({ x: 0, y: 0, width: 0, height: 0 });
   const [reportModalVisible, setReportModalVisible] = useState(false);
@@ -292,7 +293,7 @@ const PostActions = ({
                   })
                 }
               >
-                <Text style={styles.btnText}>Edit</Text>
+                <Text style={styles.btnText}>{promoteFlag ? 'View' : 'Edit'}</Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity

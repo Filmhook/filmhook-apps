@@ -8,9 +8,7 @@ import {
   StyleSheet
 } from 'react-native';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+  responsiveFontSize
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
@@ -55,7 +53,7 @@ const SubProfession = ({ route }) => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
 
       {/* 🔍 Search */}
       <View style={styles.header}>
@@ -76,6 +74,7 @@ const SubProfession = ({ route }) => {
         data={subProfession.filter(item =>
           item.subProfessionName.toLowerCase().includes(search.toLowerCase())
         )}
+        style={{ width: "100%" }}
         keyExtractor={item => item.id.toString()}
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => (
@@ -87,7 +86,7 @@ const SubProfession = ({ route }) => {
                 selectedIds,
                 selectedProfessionId,
                 platfornId,
-                selectedSubProfession: [item.id], 
+                selectedSubProfession: [item.id],
               });
             }}
           >
@@ -111,39 +110,38 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: responsiveHeight(1.5),
+    marginTop: 18,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     width: '89%',
-    height: responsiveHeight(5),
-    borderRadius: responsiveWidth(3),
-    paddingHorizontal: responsiveWidth(2),
+    borderRadius: 10,
+    paddingHorizontal: 12,
   },
   textInput: {
     flex: 1,
     height: '100%',
-    fontSize: responsiveFontSize(2),
-    paddingHorizontal: responsiveWidth(2),
+    fontSize: 16,
+    paddingHorizontal: 12,
     textAlign: 'center',
   },
   icon: {
-    marginLeft: responsiveWidth(2),
+    marginLeft: 16,
   },
   listContent: {
-    marginTop: responsiveHeight(1),
-    paddingHorizontal: responsiveWidth(3),
-    paddingBottom: responsiveHeight(2),
+    marginTop: 4,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
   },
   card: {
-    width: responsiveWidth(92),
-    height: responsiveHeight(6),
-    borderRadius: responsiveWidth(3),
+    width: "100%",
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    marginVertical: responsiveHeight(0.7),
-    paddingHorizontal: responsiveWidth(5),
+    marginVertical: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 16,
     elevation: 2,
   },
   cardText: {

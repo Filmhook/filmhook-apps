@@ -525,7 +525,7 @@ const BusinessForm_Sh = () => {
             />
           </View>
 
-          <Text style={[styles.label, {color : color} , errors.selectedType && styles.errorLabel ]}>Business Type *</Text>
+          <Text style={[styles.label, { color: color }, errors.selectedType && styles.errorLabel]}>Business Type *</Text>
           <Text style={[styles.helperText, { color: color }]}>
             (You can use it to retrieve documents such as your GST Registration Certificate or Udyam Certificate to select the appropriate business type. Please note that you can only select "Corporation" if the company name ends with Pvt. Ltd., Ltd., or a similar legal suffix. If your business is registered as a limited liability company, you cannot select "Individual".){' '}
           </Text>

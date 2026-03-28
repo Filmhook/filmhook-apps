@@ -2,11 +2,6 @@ import FastImage from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
-import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -33,7 +28,7 @@ const IndustryScreen = ({ route }) => {
     try {
       const response = await privateAPI.get('masterData/getAllPlatform');
       const extractedData = response.data.data
-        .filter(item => item.status) 
+        .filter(item => item.status)
         .map(item => ({
           id: item.id,
           name: item.platformName,
@@ -65,10 +60,10 @@ const IndustryScreen = ({ route }) => {
                 <FastImage
                   source={{ uri: platform.imagePath }}
                   style={{
-                    width: responsiveWidth(28),
-                    height: responsiveHeight(13),
+                    width: 80,
+                    height: 80,
                   }}
-                  resizeMode={FastImage.resizeMode.contain}
+                  resizeMode={FastImage.resizeMode.cover}
                 />
               </View>
               <View
@@ -105,17 +100,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 5
-    // backgroundColor: 'red'
   },
   contentBox: {
     height: '30%',
     width: '32%',
-    marginTop: responsiveHeight(1),
-    borderRadius: responsiveWidth(5),
+    marginTop: 10,
+    borderRadius: 10,
   },
   contentDetials: {
-    borderRadius: responsiveWidth(5),
-    height: responsiveHeight(25),
+    borderRadius: 20,
     width: '100%',
     borderWidth: 2,
     borderColor: 'black',
@@ -124,23 +117,23 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
   },
   fastimgContainer: {
-    marginTop: responsiveHeight(3),
-    width: responsiveWidth(28),
+    marginTop: 20,
+    width: "30%",
+    height: "60%",
     justifyContent: 'center',
     alignItems: 'center',
-    height: responsiveHeight(13),
     backgroundColor: 'transparent'
   },
   platformContainer: {
     height: '28%',
     width: '100%',
     backgroundColor: 'transparent',
-    marginTop: responsiveHeight(1),
+    marginTop: 10,
     justifyContent: 'center',
     alignItems: 'center',
   },
   platformText: {
-    fontSize: responsiveFontSize(1.6),
+    fontSize: 14,
     fontWeight: '900',
     textAlign: 'center',
     width: '90%'

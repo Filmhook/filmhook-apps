@@ -148,14 +148,14 @@ const ProductionCompanyScreen = () => {
         const isActive = status === true || status === 'true';
 
         if (isVerified && isActive) {
-          navigation.navigate('CreateAudition', {
+          navigation.replace('CreateAudition', {
             id,
             companyName,
             logo: logoFilesOutput?.[0]?.filePath ?? null,
             isOwner: createdBy,
           });
         } else {
-          navigation.navigate('ConfirmationScreen', {
+          navigation.replace('ConfirmationScreen', {
             id,
             verificationStatus,
             status,

@@ -10,7 +10,6 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import { PAYMENT_STATUS } from '../../constants/constants';
 
 const PaymentStatus = ({ route, navigation }) => {
     const {
@@ -20,12 +19,7 @@ const PaymentStatus = ({ route, navigation }) => {
         amount,
         bankName,
         date,
-        realStatus,
-        savedProjectId,
-        userId,
-        liveDays,
-        teamNeed,
-        newPaymentData, // ✅ Add this — pass from PayUScreen
+        realStatus
     } = route.params || {};
 
     console.log(route.params, "=====================================")
@@ -34,7 +28,7 @@ const PaymentStatus = ({ route, navigation }) => {
     const [fadeAnim] = useState(new Animated.Value(0));
     const [slideAnim] = useState(new Animated.Value(30));
 
-    const isSuccess = status === PAYMENT_STATUS.SUCCESS; // 'SUCCESS'
+    const isSuccess = status.toLowerCase() === 'success';
 
     useEffect(() => {
         // Animate icon
@@ -72,27 +66,15 @@ const PaymentStatus = ({ route, navigation }) => {
     };
 
     const handleRetry = () => {
-        if (promoteId) {
-            // ✅ Promote flow
-            navigation.replace('PromotePayment', {
-                promoteId,
-                amount,
-                existingTxnid: txnid,
-                realStatus,
-            });
-        } else if (savedProjectId) {
-            // ✅ Audition flow — retry with exact same payment data
-            navigation.replace('PayUScreen', {
-                newPaymentData,
-                savedProjectId,
-                userId,
-                liveDays,
-                teamNeed,
-            });
-        } else {
-            navigation.goBack();
-        }
+        // ✅ Pass the same txnid for retry to avoid creating new DB row
+        navigation.replace('PromotePayment', {
+            promoteId: promoteId,
+            amount: amount,
+            existingTxnid: txnid,
+            realStatus: realStatus // ✅ Pass existing transaction ID
+        });
     };
+
 
 
     const formatDate = (dateString) => {

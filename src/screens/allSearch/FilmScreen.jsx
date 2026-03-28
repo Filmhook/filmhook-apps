@@ -9,11 +9,6 @@ import {
   FlatList,
   StyleSheet
 } from 'react-native';
-import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -75,17 +70,15 @@ const Timeline = ({ route }) => {
     <View style={[styles.container, { backgroundColor }]}>
 
       {/* 🔍 Search */}
-      <View style={styles.container2}>
-        <View style={[styles.searchBar, { backgroundColor: backgroundColorSecondary }]}>
-          <TextInput
-            style={styles.searchText}
-            placeholderTextColor={color}
-            placeholder="Search"
-            value={search}
-            onChangeText={setSearch}
-          />
-          <MaterialIcons name="search" size={20} color={color} style={styles.icon} />
-        </View>
+      <View style={[styles.searchBar, { backgroundColor: backgroundColorSecondary }]}>
+        <TextInput
+          style={styles.searchText}
+          placeholderTextColor={color}
+          placeholder="Search"
+          value={search}
+          onChangeText={setSearch}
+        />
+        <MaterialIcons name="search" size={20} color={color} style={styles.icon} />
       </View>
 
       {/* 🔄 Loader */}
@@ -135,28 +128,22 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
   },
-  container2: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: responsiveHeight(1),
-  },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     width: '89%',
-    height: responsiveHeight(5),
-    borderRadius: responsiveWidth(3),
-    paddingHorizontal: responsiveWidth(2),
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    marginTop: 10
   },
   searchText: {
     width: '86%',
     textAlign: 'center',
-    margin: responsiveHeight(0.8),
-    fontSize: responsiveFontSize(2),
-    height: responsiveHeight(5.4),
+    margin: 4,
+    fontSize: 16,
   },
   icon: {
-    marginLeft: responsiveWidth(1),
+    marginLeft: 8,
   },
   containerBox: {
     flex: 1,
@@ -183,14 +170,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   photo: {
-    height: responsiveHeight(6.5),
-    width: responsiveWidth(12),
-    borderRadius: responsiveWidth(30),
+    height: 60,
+    width: 60,
   },
   title: {
-    fontSize: responsiveFontSize(2.3),
+    fontSize: 16,
     fontWeight: 'bold',
-    marginLeft: responsiveWidth(6),
+    marginLeft: 8,
   },
 });
 
