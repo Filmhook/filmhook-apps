@@ -121,6 +121,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [playingIndex, setPlayingIndex] = useState(0);
   const [lastPlayingIndex, setLastPlayingIndex] = useState(null);
   const [taggedUsernames, setTaggedUsernames] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [selectedReaction, setSelectedReaction] = useState(
     item.userReaction ? REACTION_REVERSE_MAP[item.userReaction] ?? null : null
@@ -340,11 +341,11 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   };
 
   const handlePress = async () => {
-    const { selectOption, postLinkUrl } = item;
-    console.log(selectOption, postLinkUrl, "==========selectOption, postLinkUrl==========")
-    if (!postLinkUrl) return;
+    const { selectOption, objValue } = item;
+    console.log(objValue, "==========selectOption, postLinkUrl==========")
+    if (!objValue) return;
 
-    const url = postLinkUrl;
+    const url = objValue;
 
     try {
       switch (selectOption) {
@@ -475,47 +476,39 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const handleCommentSubmit = async () => {
     try {
+      setIsSubmitting(true);  // ← add
       const trimmedComment = commentText.trim();
       const userId = await getUserId();
-
       if (!trimmedComment) {
-        ToastAndroid.show("Comment section should not be empty", ToastAndroid.LONG)
+        ToastAndroid.show('Comment section should not be empty', ToastAndroid.LONG);
         return;
       }
-
-      const response = await CommentServices.addComment(
-        postId,
-        userId,
-        trimmedComment
-      );
-
+      const response = await CommentServices.addComment(postId, userId, trimmedComment);
       await fetchComment(postId);
       setCommentText('');
       setCommentCount(response.data.totalCommentCount);
     } catch (error) {
-      console.log('Error posting comment:', error.message);
+      console.log('Error posting comment', error.message);
+    } finally {
+      setIsSubmitting(false);  // ← add
     }
-  }
+  };
 
   const handleCommentUpdate = async (commentId) => {
     try {
+      setIsSubmitting(true);  // ← add
       const userId = await getUserId();
-
-      await CommentServices.updateComment(
-        commentId,
-        postId,
-        userId,
-        commentText
-      );
+      await CommentServices.updateComment(commentId, postId, userId, commentText);
       fetchComment(postId);
       setIsEditing(false);
       setActiveCommentId(null);
       setCommentText('');
     } catch (error) {
-      console.log('Error updating comment:', error.message);
+      console.log('Error updating comment', error.message);
+    } finally {
+      setIsSubmitting(false);  // ← add
     }
   };
-
   const fetchComment = async (postId) => {
     try {
       setLoading(true);
@@ -548,33 +541,30 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     }
   };
 
-  const handleReplyPress = async commentId => {
+  const handleReplyPress = async (commentId) => {
     try {
+      setIsSubmitting(true);  // ← add
       const userId = await getUserId();
       const requestData = {
         category: 'Comment',
-        postId: postId,
-        userId: userId,
+        postId,
+        userId,
         parentCommentId: commentId,
         content: commentText,
       };
-
-      const response = await privateAPI.post(
-        'user/post/addComment',
-        requestData,
-      );
+      const response = await privateAPI.post('userpost/addComment', requestData);
       const data = response.data;
-
       if (data.status === 1) {
-        console.log('Reply sent successfully:', data);
         setCommentText('');
         setReplyToCommentId(null);
         fetchComment(postId);
       } else {
-        console.log('Failed to send reply:', data.message);
+        console.log('Failed to send reply', data.message);
       }
     } catch (error) {
-      console.log('Error sending reply:', error);
+      console.log('Error sending reply', error);
+    } finally {
+      setIsSubmitting(false);  // ← add
     }
   };
 
@@ -856,8 +846,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   useEffect(() => {
     if (isVisible && item?.id) {
       console.log("👁️ Viewing post:", item.id); // ✅ now 1897
-
-      viewPost(item.id);        // ✅ FIXED
       startViewing(item.id);    // ✅ FIXED
     } else {
       stopViewing();
@@ -878,14 +866,10 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const viewPost = async (postId) => {
     try {
       const userId = await getUserId();
-
       if (!userId) {
-        console.error("No userId");
         return;
       }
 
-      // console.log("Sending userId:", userId);
-      // console.log("Sending postid", postId)
       await privateAPI.post(
         `/user/post/posts/${postId}/view`,
         {},
@@ -1059,6 +1043,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 postDescription={description}
                 selectedUsers={taggedUsernames}
                 postidud={postIdUd}
+                promoteFlag={item.promoteFlag}
               />
             </View>
           </View>
@@ -1207,22 +1192,22 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
           <View style={styles.postFooterButtonContainer}>
             {/* Likes */}
-            <ReactionPicker
-              visible={reactionPickerVisible}
-              onClose={() => setReactionPickerVisible(false)}
-              onReactionSelect={handleReactionSelect}
-              onLikePress={() => {
-                console.log('like pressed, reactionPickerVisible:', reactionPickerVisible);
-                handleLikeToggle();
-              }} onLikeLongPress={() => setReactionPickerVisible(true)}
-              selectedReaction={selectedReaction}
-              likeCount={likeCount}
-              themeColor={theme.color}
-            />
-
+            <View style={styles.layoutView}>
+              <ReactionPicker
+                visible={reactionPickerVisible}
+                onClose={() => setReactionPickerVisible(false)}
+                onReactionSelect={handleReactionSelect}
+                onLikePress={() => {
+                  console.log('like pressed, reactionPickerVisible:', reactionPickerVisible);
+                  handleLikeToggle();
+                }} onLikeLongPress={() => setReactionPickerVisible(true)}
+                selectedReaction={selectedReaction}
+                likeCount={likeCount}
+                themeColor={theme.color}
+              />
+            </View>
             {/* Comments */}
             <View style={styles.layoutView}>
-
               <TouchableOpacity
                 onPress={() => onCommentPress(item.id)}
                 style={styles.buttonContent}
@@ -1240,8 +1225,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
             {/* Shares */}
             <View style={styles.layoutView}>
-
-
               <TouchableOpacity
                 onPress={() => handleShareOption(item)}
                 style={styles.buttonContent}
@@ -1300,25 +1283,28 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                     placeholderTextColor="gray"
                     value={commentText}
                     onChangeText={setCommentText}
-                    textColor={theme.color}
+                    textColor="#000"
                   />
 
                   <TouchableOpacity
                     style={styles.submitButton}
+                    disabled={isSubmitting}  // ← prevents double-tap
                     onPress={() => {
                       if (isEditing && activeCommentId) {
                         handleCommentUpdate(activeCommentId);
                       } else if (replyToCommentId) {
-                        // Send as reply
                         handleReplyPress(replyToCommentId);
-                        setReplyToCommentId(null); // Clear reply mode
+                        setReplyToCommentId(null);
                       } else {
-                        // Send as regular comment
                         handleCommentSubmit();
                       }
                     }}
                   >
-                    <Feather name="send" size={20} color="white" />
+                    {isSubmitting ? (
+                      <ActivityIndicator size="small" color="white" />
+                    ) : (
+                      <Feather name="send" size={20} color="white" />
+                    )}
                   </TouchableOpacity>
                 </View>
               </View>
@@ -1486,6 +1472,7 @@ const styles = StyleSheet.create({
     width: '85%',
     borderRadius: 10,
     height: 50,
+    color: "#000"
   },
   submitButton: {
     backgroundColor: "#00A2E8",
@@ -1533,7 +1520,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 2,
     paddingHorizontal: 18,
-    marginBottom: 16,
+    marginBottom: 0,
   },
   postFooterButtonTitle: {
     fontWeight: '500',

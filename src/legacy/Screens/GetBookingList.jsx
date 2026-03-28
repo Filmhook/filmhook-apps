@@ -1,13 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useContext, useEffect, useState } from 'react';
 import { Alert, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import { BookingService } from '../../hooks/services';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const GetBookingList = () => {
   const [bookings, setBookings] = useState([]);
@@ -121,51 +116,51 @@ const GetBookingList = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: responsiveWidth(5),
-    paddingTop: responsiveHeight(2),
+    paddingHorizontal: 10,
+    paddingTop: 5,
   },
   heading: {
-    fontSize: responsiveFontSize(3),
+    fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: responsiveHeight(2),
+    marginBottom: 5,
     fontFamily: 'Times New Roman',
     textAlign: 'center',
   },
   flatListContent: {
-    paddingBottom: responsiveHeight(2),
+    paddingBottom: 5,
   },
   bookingContainer: {
-    marginBottom: responsiveHeight(2),
-    padding: responsiveWidth(4),
+    marginBottom: 5,
+    padding: 5,
     borderWidth: 1,
     borderRadius: 8,
     backgroundColor: '#f9f9f9',
   },
   detailsContainer: {
     backgroundColor: '#d8d9db',
-    padding: responsiveWidth(3),
+    padding: 4,
     borderRadius: 5,
-    marginBottom: responsiveHeight(1.5),
+    marginBottom: 5,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: responsiveHeight(1),
+    marginBottom: 5,
   },
   label: {
-    fontSize: responsiveFontSize(2),
+    fontSize: 16,
     color: 'black',
     fontWeight: '800',
     flex: 2,
   },
   colon: {
-    fontSize: responsiveFontSize(2),
+    fontSize: 16,
     color: 'black',
     fontWeight: '600',
-    marginHorizontal: responsiveWidth(2),
+    marginHorizontal: 5,
   },
   value: {
-    fontSize: responsiveFontSize(2),
+    fontSize: 16,
     color: 'blue',
     fontWeight: '600',
     flex: 3,
@@ -174,13 +169,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    marginTop: responsiveHeight(1),
+    marginTop: 5,
   },
   button: {
-    paddingVertical: responsiveHeight(1.5),
-    paddingHorizontal: responsiveWidth(8),
+    paddingVertical: 16,
+    paddingHorizontal: 8,
     borderRadius: 10,
-    minWidth: responsiveWidth(35),
+    minWidth: "35%",
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -193,7 +188,7 @@ const styles = StyleSheet.create({
   buttonText: {
     color: 'white',
     fontWeight: 'bold',
-    fontSize: responsiveFontSize(1.8),
+    fontSize: 16,
   },
 });
 

@@ -167,7 +167,7 @@ const PromotePayment = ({ route, navigation }) => {
           return; // 🛑 Block hash generation if DB record fails
         }
       }
-
+      
       console.log('📤 Sending to hash API:', {
         txnid: cleanTxnid,
         amount: cleanAmount,
@@ -198,8 +198,6 @@ const PromotePayment = ({ route, navigation }) => {
 
       const payuUrl = 'https://test.payu.in/_payment';
       const key = 'zSETn5';
-      // const surl = `https://filmhookapps.com/api/promote/payment/success`;
-      // const furl = `https://filmhookapps.com/api/promote/payment/failure`;
       const surl = `https://filmhookapps.com/api/promote/payment/success`;
       const furl = `https://filmhookapps.com/api/promote/payment/failure`;
 

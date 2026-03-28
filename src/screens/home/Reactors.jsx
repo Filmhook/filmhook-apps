@@ -150,14 +150,12 @@ const Reactors = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
     },
     header: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingHorizontal: 16,
-        paddingTop: 50,
         paddingBottom: 12,
         borderBottomWidth: 1,
         borderBottomColor: '#F0F0F0',
@@ -170,7 +168,6 @@ const styles = StyleSheet.create({
     headerTitle: {
         fontSize: 18,
         fontWeight: '700',
-        color: '#1C1C1E',
     },
     tabsContainer: {
         flexDirection: 'row',
@@ -246,12 +243,6 @@ const styles = StyleSheet.create({
     userName: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#1C1C1E',
-    },
-    userType: {
-        fontSize: 12,
-        color: '#8E8E93',
-        marginTop: 2,
     },
     loader: {
         flex: 1,

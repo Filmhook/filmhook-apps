@@ -9,7 +9,6 @@ import {
   View
 } from "react-native";
 import Modal from "react-native-modal";
-import { responsiveWidth } from "react-native-responsive-dimensions";
 import { Text, TouchableOpacity } from "../../components/themed";
 import { Images } from "../../constants/assetsImports";
 import Profilephoto from "../../screens/settings/ProfilePhoto";
@@ -180,12 +179,12 @@ const styles = StyleSheet.create({
   },
   iconWrapper:
   {
-    width: responsiveWidth(9),
-    height: responsiveWidth(9),
-    borderRadius: responsiveWidth(9),
+    width: 20,
+    height: 20,
     elevation: 10,
     alignItems: "center",
     justifyContent: "center",
+    marginLeft: 10
   },
 
   modalContainer: {

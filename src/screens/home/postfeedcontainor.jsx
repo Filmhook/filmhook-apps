@@ -1083,9 +1083,9 @@ const StoryViewerModal = ({ visible, stories, initialStoryIndex, onClose, onStor
   return (
     <>
       <Modal visible={visible} transparent={false} animationType="fade" onRequestClose={onClose}>
-        <View style={{ flex: 1, backgroundColor: "black" }}>
+        <View style={{ flex: 1 }}>
           {/* Media container - doesn't capture touches */}
-          <View style={{ flex: 1, backgroundColor: "black" }} pointerEvents="none">
+          <View style={{ flex: 1 }} pointerEvents="none">
             {currentStory?.type === 'image' ? (
               <Image
                 source={{ uri: currentStory.url }}
@@ -1190,6 +1190,7 @@ const StoryViewerModal = ({ visible, stories, initialStoryIndex, onClose, onStor
                   editable={!isSending}
                   onFocus={() => setIsPaused(true)}
                   onBlur={() => setIsPaused(false)}
+                  themed={false}
                 />
               </View>
 
@@ -1615,7 +1616,7 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
                 }
               }}
               disabled={isUploading}
-              style={[styles.topIconButton, { backgroundColor: theme.backgroundColorSecondary }]}
+              style={[styles.topIconButton]}
             >
               <AntDesign name="close" size={28} color={theme.color} />
             </TouchableOpacity>
@@ -1705,6 +1706,7 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
                 onChangeText={setDescription}
                 multiline={false}
                 editable={!isUploading && !videoError}
+                themed={false}
               />
             </View>
             <TouchableOpacity
@@ -1871,7 +1873,7 @@ export default function Postfeedcontainor() {
 
   const renderFooter = useCallback(() => {
     if (isFetchingMore) {
-      return <ActivityIndicator size="large" color="#0000ff" style={styles.activityIndicator} />;
+      return <ActivityIndicator size="large" color="red" style={styles.activityIndicator} />;
     }
     return null;
   }, [isFetchingMore]);
@@ -1930,7 +1932,7 @@ export default function Postfeedcontainor() {
                 isVisible={currentIndex === index}
                 item={item}
                 onPostDeleted={handlePostDeleted}
-                
+
               />
             );
           }}
@@ -2056,7 +2058,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: "black"
   },
   userInfo: {
     flexDirection: 'row',
@@ -2120,7 +2121,6 @@ const styles = StyleSheet.create({
   },
   uploadModalContainer: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
     fontSize: 14,
@@ -2153,12 +2153,12 @@ const styles = StyleSheet.create({
     top: 10,
     right: 10,
     zIndex: 10,
+    borderRadius: 99
   },
   topIconButton: {
     width: 50,
     height: 50,
-    borderRadius: 25,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    borderRadius: 99,
     justifyContent: 'center',
     alignItems: 'center',
   },

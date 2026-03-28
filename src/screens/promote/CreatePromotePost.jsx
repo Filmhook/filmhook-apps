@@ -3,6 +3,7 @@ import FontAwesome5 from '@react-native-vector-icons/fontawesome5';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet, useWindowDimensions } from 'react-native';
+import RNFS from 'react-native-fs';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { launchImageLibrary } from 'react-native-image-picker';
 import RNPickerSelect from 'react-native-picker-select';
@@ -79,12 +80,21 @@ const CreatePromotePost = ({ navigation }) => {
         return () => clearTimeout(timeoutId);
     }, [adType, advHeadline, description, selectedMediaFiles]);
 
-    const openEditModal = (index) => {
-        if (selectedMediaFiles[index]) {
-            setImageToEdit(selectedMediaFiles[index].uri);
-            setCurrentMediaIndex(index);
-            setEditModalVisible(true);
+    const openEditModal = async (index) => {
+        if (!selectedMediaFiles[index]) return;
+
+        let uri = selectedMediaFiles[index].uri;
+
+        // ✅ Convert content:// URI to real file path on Android
+        if (Platform.OS === 'android' && uri.startsWith('content://')) {
+            const destPath = `${RNFS.CachesDirectoryPath}/crop_temp_${Date.now()}.jpg`;
+            await RNFS.copyFile(uri, destPath);
+            uri = `file://${destPath}`;
         }
+
+        setImageToEdit(uri);
+        setCurrentMediaIndex(index);
+        setEditModalVisible(true);
     };
 
     const openCropper = () => {
@@ -93,13 +103,15 @@ const CreatePromotePost = ({ navigation }) => {
             width: 400,
             height: 400,
             cropperCircleOverlay: false,
+            forceJpg: true, // ✅ ADD THIS — avoids HEIC/format issues
         })
             .then((image) => {
-                // Update the specific media file
                 const updatedFiles = [...selectedMediaFiles];
                 updatedFiles[currentMediaIndex] = {
                     ...updatedFiles[currentMediaIndex],
-                    uri: image.path,
+                    uri: `file://${image.path}`,   // ✅ Ensure file:// prefix
+                    image: `file://${image.path}`, // ✅ Also update image field
+                    isNew: true,                   // ✅ Mark as modified
                 };
                 setSelectedMediaFiles(updatedFiles);
                 closeEditModal();
@@ -748,13 +760,13 @@ const styles = StyleSheet.create({
     flatListContent: { backgroundColor: "red", justifyContent: "center", alignItems: "center", flexDirection: "row", flex: 1 },
     sliderWrapper: {
         borderRadius: 12,
-        overflow: 'hidden',
         alignSelf: 'center',
         backgroundColor: '#111',
     },
     slide: {
         height: 220,
         position: 'relative',
+        overflow: 'hidden',    // ✅ Move overflow here instead
     },
     slideMedia: {
         width: '100%',
@@ -763,7 +775,7 @@ const styles = StyleSheet.create({
     slideCounter: {
         position: 'absolute',
         top: 10,
-        right: 10,
+        left: 10,
         backgroundColor: 'rgba(0,0,0,0.55)',
         borderRadius: 10,
         paddingHorizontal: 8,

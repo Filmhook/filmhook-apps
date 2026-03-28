@@ -1,20 +1,22 @@
 // ==================== components/CustomTabBar.jsx ====================
 import { CommonActions } from '@react-navigation/native';
 import React, { useCallback, useContext, useRef } from 'react';
-import { StyleSheet, } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 
+import { TouchableOpacity, View } from '../components/themed';
 import { useProfilePicture } from '../hooks/useProfilePicture';
 import { ThemeContext } from '../theme/ThemeProvider';
 import { getUserId } from '../utils/utils';
 import ProfileTab from './ProfileTab';
 import TabIcon from './TabIcon';
-import { TouchableOpacity, View } from '../components/themed';
+
 
 const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
     const { backgroundColor, color, borderColor } = useContext(ThemeContext);
     const { filePath } = useProfilePicture();
     const animationRefs = useRef([]);
+
     const handleTabPress = useCallback(
         async (route, index) => {
             const tabInfo = tabConfig[index];
@@ -23,7 +25,7 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
             if (isProfileTab) {
                 const userId = await getUserId();
                 navigation.navigate('ProfileRoot', { userId });
-                // optionally trigger animation
+
                 if (animationRefs.current[index]) {
                     animationRefs.current[index].animate(
                         {
@@ -52,7 +54,6 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
                     })
                 );
 
-                // Trigger animation
                 if (animationRefs.current[index]) {
                     animationRefs.current[index].animate(
                         {
@@ -84,13 +85,11 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
                         accessibilityRole="button"
                         accessibilityState={isFocused ? { selected: true } : {}}
                         onPress={() => handleTabPress(route, index)}
-                        style={[
-                            styles.tabIconContainer,
-                            isFocused && {
-                                backgroundColor: backgroundColor === 'red' ? 'gray' : '#f9f9f9',
-                                borderRadius: 10,
-                            },
-                        ]}
+                        style={
+                            isFocused
+                                ? styles.tabIconContainerFocused
+                                : styles.tabIconContainer
+                        }
                     >
                         {isProfileTab ? (
                             <ProfileTab
@@ -114,8 +113,8 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
     );
 };
 
-
 export default React.memo(CustomTabBar);
+
 const getStyles = (backgroundColor, color, borderColor) =>
     StyleSheet.create({
         tabBar: {
@@ -123,13 +122,21 @@ const getStyles = (backgroundColor, color, borderColor) =>
             flexDirection: 'row',
             justifyContent: 'space-around',
             alignItems: 'center',
-            overflow: 'hidden'
+            overflow: 'hidden',
         },
         tabIconContainer: {
             width: responsiveWidth(15.5),
             height: responsiveHeight(6),
             alignItems: 'center',
             justifyContent: 'center',
+        },
+        tabIconContainerFocused: {
+            width: responsiveWidth(15.5),
+            height: responsiveHeight(6),
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: backgroundColor === 'red' ? 'gray' : '#f9f9f9',
+            borderRadius: 10,
         },
         underline: {
             width: responsiveWidth(9),
