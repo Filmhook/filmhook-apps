@@ -1,22 +1,21 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   Alert,
   Modal,
-  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
+  ToastAndroid,
   TouchableWithoutFeedback,
-  View,
 } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SkeletonList } from '../../../src/components/SkeletonLoader';
 import { AuditionServices } from '../../../src/hooks/services';
 import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
-import { SafeAreaProvider } from '../../components/themed';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import Toast from 'react-native-toast-message';
 
 const AuditionStatus = () => {
   const [projects, setProjects] = useState([]);
@@ -36,6 +35,7 @@ const AuditionStatus = () => {
   const navigation = useNavigation(); // Added navigation
   const { id } = route.params;
   const [isLoading, setIsLoading] = useState(false);
+  const { backgroundColor } = useContext(ThemeContext);
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -51,7 +51,7 @@ const AuditionStatus = () => {
       }
     };
     fetchPosts();
-  }, []);
+  }, [id]);
 
   const toggleProject = projectId => {
     setExpandedProjects(prevExpanded => {
@@ -251,7 +251,7 @@ const AuditionStatus = () => {
       });
 
       console.log('✅ Upload successful:', response.data);
-      Alert.alert('Success', 'Audition details saved successfully!');
+      ToastAndroid.show('Audition details saved successfully!', ToastAndroid.LONG);
 
       setCurrentEditingProfession(null);
       setProfessionFormData({});
@@ -329,7 +329,7 @@ const AuditionStatus = () => {
   }
 
   return (
-    <SafeAreaProvider style={styles.container}>
+    <SafeAreaProvider style={[styles.container, { backgroundColor }]}>
       {/* Top Search + Filter */}
       <View style={styles.searchFilterRow}>
         <TextInput
@@ -340,14 +340,14 @@ const AuditionStatus = () => {
           onChangeText={setSearchText}
         />
         <TouchableOpacity style={styles.filterButton} onPress={() => setFilterVisible(true)}>
-          <MaterialIcons name="filter-list" size={28} color="#333" />
+          <MaterialIcons name="filter-list" size={28} color="#808080" />
         </TouchableOpacity>
       </View>
 
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        {projects &&
-          projects
-            .filter(project => {
+        {(() => {
+          const filteredProjects = projects
+            ? projects.filter(project => {
               const matchesSearch = (project.projectTitle?.toLowerCase() || '').includes(
                 searchText.toLowerCase(),
               );
@@ -356,337 +356,334 @@ const AuditionStatus = () => {
                 : true;
               return matchesSearch && matchesPayment;
             })
-            .map(project => {
-              const isExpanded = expandedProjects[project.id];
-              const filteredProfessions = project.teamNeeds || [];
-              // 🔹 Check if payment is successful to hide editing options
-              const isPaymentSuccessful = project.paymentStatus === 'SUCCESS';
+            : [];
 
-              return (
-                <View key={project.id}>
-                  {/* Project Header */}
-                  <TouchableOpacity
-                    style={styles.headerCard}
-                    onPress={() => toggleProject(project.id)}
-                    activeOpacity={0.8}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.projectTitle}>{project.projectTitle}</Text>
-                      <Text style={styles.projectDescription}>{project.projectDescription}</Text>
-                      <Text
-                        style={[
-                          styles.paymentStatus,
-                          project.paymentStatus === 'SUCCESS'
-                            ? { color: 'green' }
-                            : project.paymentStatus === 'FAILED'
-                            ? { color: 'red' }
-                            : { color: 'orange' },
-                        ]}
-                      >
-                        Status: {project.paymentStatus}
-                      </Text>
-                    </View>
-                    <MaterialIcons
-                      name={isExpanded ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
-                      size={28}
-                      color="#444"
-                    />
-                  </TouchableOpacity>
+          // Check if there's no data to display
+          if (!projects || filteredProjects.length === 0) {
+            return (
+              <View style={styles.noDataContainer}>
+                <Text style={styles.noDataText}>No Data</Text>
+              </View>
+            );
+          }
 
-                  {/* Expanded Section */}
-                  {isExpanded && (
-                    <View style={styles.expandedContent}>
-                      {/* Project-level Editable Fields - Only show if payment is not successful */}
-                      {!isPaymentSuccessful && (
-                        <View style={[styles.professionCard, { backgroundColor: '#f8f9fa' }]}>
-                          <Text style={styles.sectionTitle}>Project Information</Text>
+          return filteredProjects.map(project => {
+            const isExpanded = expandedProjects[project.id];
+            const filteredProfessions = project.teamNeeds || [];
+            const isPaymentSuccessful = project.paymentStatus === 'SUCCESS';
 
-                          <View style={styles.row}>
-                            <Text style={styles.label}>Shoot Start Date</Text>
-                            <TextInput
-                              style={styles.input}
-                              placeholder="MM-DD-YYYY"
-                              placeholderTextColor={'black'}
-                              value={projectFormData.shootStartDate || ''}
-                              onChangeText={val => handleProjectFieldChange('shootStartDate', val)}
-                            />
-                          </View>
+            return (
+              <View key={project.id} style={styles.mainContainer}>
+                {/* Project Header */}
+                <TouchableOpacity
+                  style={styles.headerCard}
+                  onPress={() => toggleProject(project.id)}
+                  activeOpacity={0.8}
+                >
+                  <View style={styles.flexContainer}>
+                    <Text style={styles.projectTitle}>{project.projectTitle}</Text>
+                    <Text style={styles.projectDescription}>{project.projectDescription}</Text>
+                    <Text
+                      style={[
+                        styles.paymentStatus,
+                        project.paymentStatus === 'SUCCESS'
+                          ? styles.greenText
+                          : project.paymentStatus === 'FAILED'
+                            ? styles.redText
+                            : styles.orangeText,
+                      ]}
+                    >
+                      Status: {project.paymentStatus}
+                    </Text>
+                  </View>
+                  <MaterialIcons
+                    name={isExpanded ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
+                    size={28}
+                    color="#444"
+                  />
+                </TouchableOpacity>
 
-                          <View style={styles.row}>
-                            <Text style={styles.label}>Shoot End Date</Text>
-                            <TextInput
-                              style={styles.input}
-                              placeholder="MM-DD-YYYY"
-                              placeholderTextColor={'black'}
-                              value={projectFormData.shootEndDate || ''}
-                              onChangeText={val => handleProjectFieldChange('shootEndDate', val)}
-                            />
-                          </View>
+                {/* Expanded Section */}
+                {isExpanded && (
+                  <View style={styles.expandedContent}>
+                    {/* Project-level Editable Fields - Only show if payment is not successful */}
+                    {!isPaymentSuccessful && (
+                      <View style={styles.professionCard}>
+                        <Text style={styles.sectionTitle}>Project Information</Text>
 
-                          <View style={styles.row}>
-                            <Text style={styles.label}>Project Description</Text>
-                            <TextInput
-                              style={[styles.input, { height: 80, textAlignVertical: 'top' }]}
-                              placeholder="Project Description"
-                              placeholderTextColor={'black'}
-                              multiline
-                              value={projectFormData.projectDescription || ''}
-                              onChangeText={val =>
-                                handleProjectFieldChange('projectDescription', val)
-                              }
-                            />
-                          </View>
+                        <View style={styles.row}>
+                          <Text style={styles.label}>Shoot Start Date</Text>
+                          <TextInput
+                            style={styles.input}
+                            placeholder="MM-DD-YYYY"
+                            value={projectFormData.shootStartDate || ''}
+                            onChangeText={val => handleProjectFieldChange('shootStartDate', val)}
+                          />
                         </View>
-                      )}
 
-                      {/* Profession Cards */}
-                      {filteredProfessions.map(profession => (
-                        <View key={profession.id} style={styles.professionCard}>
-                          <View style={styles.professionInfo}>
-                            <Text style={styles.professionLabel}>
-                              Profession: {profession.professionName}
-                            </Text>
-                            <Text style={styles.professionLabel}>
-                              Sub-Profession: {profession.subProfessionName}
-                            </Text>
-                            <Text style={styles.professionLabel}>
-                              No of requirements: {profession.count}
-                            </Text>
+                        <View style={styles.row}>
+                          <Text style={styles.label}>Shoot End Date</Text>
+                          <TextInput
+                            style={styles.input}
+                            placeholder="MM-DD-YYYY"
 
-                            {/* <Text
-                            style={[
-                              styles.paymentStatus,
-                              project.paymentStatus === "SUCCESS"
-                                ? { color: "green" }
-                                : project.paymentStatus === "FAILED"
-                                  ? { color: "red" }
-                                  : { color: "orange" },
-                            ]}
-                          >
-                            Payment Status: {project.paymentStatus}
-                          </Text> */}
-
-                            {/* Show editing fields when this profession is being edited AND payment is not successful */}
-                            {!isPaymentSuccessful &&
-                              currentEditingProfession?.id === profession.id && (
-                                <View style={styles.editingFields}>
-                                  {profession.professionName?.toLowerCase() === 'actor' ? (
-                                    <>
-                                      <View style={styles.row}>
-                                        <Text style={styles.label}>Character</Text>
-                                        <TextInput
-                                          style={styles.input}
-                                          placeholder="Character Name"
-                                          placeholderTextColor={'black'}
-                                          value={professionFormData.characterName || ''}
-                                          onChangeText={val =>
-                                            handleProfessionFieldChange('characterName', val)
-                                          }
-                                        />
-                                      </View>
-
-                                      <View style={styles.row}>
-                                        <Text style={styles.label}>Age From</Text>
-                                        <TextInput
-                                          style={styles.input}
-                                          placeholder="Age From"
-                                          placeholderTextColor={'black'}
-                                          value={String(professionFormData.ageFrom || '')}
-                                          onChangeText={val =>
-                                            handleProfessionFieldChange('ageFrom', val)
-                                          }
-                                        />
-                                      </View>
-
-                                      <View style={styles.row}>
-                                        <Text style={styles.label}>Age To</Text>
-                                        <TextInput
-                                          style={styles.input}
-                                          placeholder="Age To"
-                                          placeholderTextColor={'black'}
-                                          value={String(professionFormData.ageTo || '')}
-                                          onChangeText={val =>
-                                            handleProfessionFieldChange('ageTo', val)
-                                          }
-                                        />
-                                      </View>
-
-                                      <View style={styles.row}>
-                                        <Text style={styles.label}>Ethnicity</Text>
-                                        <TextInput
-                                          style={styles.input}
-                                          placeholder="Ethnicity"
-                                          placeholderTextColor={'black'}
-                                          value={professionFormData.ethnicity || ''}
-                                          onChangeText={val =>
-                                            handleProfessionFieldChange('ethnicity', val)
-                                          }
-                                        />
-                                      </View>
-
-                                      <View style={styles.row}>
-                                        <Text style={styles.label}>Height Min</Text>
-                                        <TextInput
-                                          style={styles.input}
-                                          placeholder="Height Min"
-                                          placeholderTextColor={'black'}
-                                          value={String(professionFormData.heightMin || '')}
-                                          onChangeText={val =>
-                                            handleProfessionFieldChange('heightMin', val)
-                                          }
-                                        />
-                                      </View>
-
-                                      <View style={styles.row}>
-                                        <Text style={styles.label}>Height Max</Text>
-                                        <TextInput
-                                          style={styles.input}
-                                          placeholder="Height Max"
-                                          placeholderTextColor={'black'}
-                                          value={String(professionFormData.heightMax || '')}
-                                          onChangeText={val =>
-                                            handleProfessionFieldChange('heightMax', val)
-                                          }
-                                        />
-                                      </View>
-
-                                      <View style={styles.row}>
-                                        <Text style={styles.label}>Body Type</Text>
-                                        <TextInput
-                                          style={styles.input}
-                                          placeholder="Body Type"
-                                          placeholderTextColor={'black'}
-                                          value={professionFormData.bodyType || ''}
-                                          onChangeText={val =>
-                                            handleProfessionFieldChange('bodyType', val)
-                                          }
-                                        />
-                                      </View>
-                                    </>
-                                  ) : null}
-
-                                  {/* Common fields for all professions */}
-                                  <View style={styles.row}>
-                                    <Text style={styles.label}>Opportunity</Text>
-                                    <TextInput
-                                      style={styles.input}
-                                      placeholder="Opportunity"
-                                      placeholderTextColor={'black'}
-                                      value={professionFormData.opportunity || ''}
-                                      onChangeText={val =>
-                                        handleProfessionFieldChange('opportunity', val)
-                                      }
-                                    />
-                                  </View>
-
-                                  <View style={styles.row}>
-                                    <Text style={styles.label}>Experience (Years)</Text>
-                                    <TextInput
-                                      style={styles.input}
-                                      placeholder="Experience (Years)"
-                                      placeholderTextColor={'black'}
-                                      value={String(professionFormData.experienceYears || '')}
-                                      onChangeText={val =>
-                                        handleProfessionFieldChange('experienceYears', val)
-                                      }
-                                    />
-                                  </View>
-
-                                  <View style={styles.row}>
-                                    <Text style={styles.label}>Description</Text>
-                                    <TextInput
-                                      style={[
-                                        styles.input,
-                                        { height: 60, textAlignVertical: 'top' },
-                                      ]}
-                                      placeholder="Roles & Responsibilities"
-                                      placeholderTextColor={'black'}
-                                      multiline
-                                      value={
-                                        professionFormData.rolesResponsibilities?.join(', ') || ''
-                                      }
-                                      onChangeText={val =>
-                                        handleProfessionFieldChange('rolesResponsibilities', [val])
-                                      }
-                                    />
-                                  </View>
-
-                                  <View style={styles.row}>
-                                    <Text style={styles.label}>Salary</Text>
-                                    <TextInput
-                                      style={styles.input}
-                                      placeholder="Salary"
-                                      placeholderTextColor={'black'}
-                                      value={String(professionFormData.salary || '')}
-                                      onChangeText={val =>
-                                        handleProfessionFieldChange('salary', val)
-                                      }
-                                    />
-                                  </View>
-
-                                  <View style={styles.row}>
-                                    <Text style={styles.label}>Work Days</Text>
-                                    <TextInput
-                                      style={styles.input}
-                                      placeholder="Days of Shoot"
-                                      placeholderTextColor={'black'}
-                                      value={String(professionFormData.workDays || '')}
-                                      onChangeText={val =>
-                                        handleProfessionFieldChange('workDays', val)
-                                      }
-                                    />
-                                  </View>
-                                </View>
-                              )}
-                          </View>
-
-                          {/* Action buttons - Only show if payment is not successful */}
-                          {!isPaymentSuccessful && (
-                            <View style={styles.actionButtons}>
-                              <TouchableOpacity
-                                style={styles.editButton}
-                                onPress={() => handleEdit(profession)}
-                                activeOpacity={0.7}
-                              >
-                                <MaterialIcons name="edit" size={16} color="#456e99ff" />
-                                <Text style={styles.editText}>
-                                  {currentEditingProfession?.id === profession.id
-                                    ? 'Cancel Edit'
-                                    : 'Edit'}
-                                </Text>
-                              </TouchableOpacity>
-
-                              <TouchableOpacity
-                                style={styles.removeButton}
-                                onPress={() => handleRemove(profession.id, project.companyId)}
-                                activeOpacity={0.7}
-                              >
-                                <MaterialIcons name="close" size={16} color="#FF3B30" />
-                                <Text style={styles.removeText}>Remove</Text>
-                              </TouchableOpacity>
-                            </View>
-                          )}
+                            value={projectFormData.shootEndDate || ''}
+                            onChangeText={val => handleProjectFieldChange('shootEndDate', val)}
+                          />
                         </View>
-                      ))}
 
-                      {/* Save Button - Only show if payment is not successful */}
-                      {!isPaymentSuccessful && (
-                        <TouchableOpacity
-                          style={[styles.saveButton, isLoading && styles.disabledButton]}
-                          onPress={handleSave}
-                          disabled={isLoading}
-                          activeOpacity={0.7}
-                        >
-                          <Text style={styles.saveButtonText}>
-                            {isLoading ? 'Saving...' : 'Save Changes'}
+                        <View style={styles.row}>
+                          <Text style={styles.label}>Project Description</Text>
+                          <TextInput
+                            style={styles.input2}
+                            placeholder="Project Description"
+
+                            multiline
+                            value={projectFormData.projectDescription || ''}
+                            onChangeText={val =>
+                              handleProjectFieldChange('projectDescription', val)
+                            }
+                          />
+                        </View>
+                      </View>
+                    )}
+
+                    {/* Profession Cards */}
+                    {filteredProfessions.map(profession => (
+                      <View key={profession.id} style={styles.professionCard}>
+                        <View style={styles.professionInfo}>
+                          <Text style={styles.professionLabel}>
+                            Profession: {profession.professionName}
                           </Text>
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  )}
-                </View>
-              );
-            })}
+                          <Text style={styles.professionLabel}>
+                            Sub-Profession: {profession.subProfessionName}
+                          </Text>
+                          <Text style={styles.professionLabel}>
+                            No of requirements: {profession.count}
+                          </Text>
+
+                          {/* Show editing fields when this profession is being edited AND payment is not successful */}
+                          {!isPaymentSuccessful &&
+                            currentEditingProfession?.id === profession.id && (
+                              <View style={styles.editingFields}>
+                                {profession.professionName?.toLowerCase() === 'actor' ? (
+                                  <>
+                                    <View style={styles.row}>
+                                      <Text style={styles.label}>Character</Text>
+                                      <TextInput
+                                        style={styles.input}
+                                        placeholder="Character Name"
+
+                                        value={professionFormData.characterName || ''}
+                                        onChangeText={val =>
+                                          handleProfessionFieldChange('characterName', val)
+                                        }
+                                      />
+                                    </View>
+
+                                    <View style={styles.row}>
+                                      <Text style={styles.label}>Age From</Text>
+                                      <TextInput
+                                        style={styles.input}
+                                        placeholder="Age From"
+
+                                        value={String(professionFormData.ageFrom || '')}
+                                        onChangeText={val =>
+                                          handleProfessionFieldChange('ageFrom', val)
+                                        }
+                                      />
+                                    </View>
+
+                                    <View style={styles.row}>
+                                      <Text style={styles.label}>Age To</Text>
+                                      <TextInput
+                                        style={styles.input}
+                                        placeholder="Age To"
+
+                                        value={String(professionFormData.ageTo || '')}
+                                        onChangeText={val =>
+                                          handleProfessionFieldChange('ageTo', val)
+                                        }
+                                      />
+                                    </View>
+
+                                    <View style={styles.row}>
+                                      <Text style={styles.label}>Ethnicity</Text>
+                                      <TextInput
+                                        style={styles.input}
+                                        placeholder="Ethnicity"
+
+                                        value={professionFormData.ethnicity || ''}
+                                        onChangeText={val =>
+                                          handleProfessionFieldChange('ethnicity', val)
+                                        }
+                                      />
+                                    </View>
+
+                                    <View style={styles.row}>
+                                      <Text style={styles.label}>Height Min</Text>
+                                      <TextInput
+                                        style={styles.input}
+                                        placeholder="Height Min"
+
+                                        value={String(professionFormData.heightMin || '')}
+                                        onChangeText={val =>
+                                          handleProfessionFieldChange('heightMin', val)
+                                        }
+                                      />
+                                    </View>
+
+                                    <View style={styles.row}>
+                                      <Text style={styles.label}>Height Max</Text>
+                                      <TextInput
+                                        style={styles.input}
+                                        placeholder="Height Max"
+
+                                        value={String(professionFormData.heightMax || '')}
+                                        onChangeText={val =>
+                                          handleProfessionFieldChange('heightMax', val)
+                                        }
+                                      />
+                                    </View>
+
+                                    <View style={styles.row}>
+                                      <Text style={styles.label}>Body Type</Text>
+                                      <TextInput
+                                        style={styles.input}
+                                        placeholder="Body Type"
+
+                                        value={professionFormData.bodyType || ''}
+                                        onChangeText={val =>
+                                          handleProfessionFieldChange('bodyType', val)
+                                        }
+                                      />
+                                    </View>
+                                  </>
+                                ) : null}
+
+                                {/* Common fields for all professions */}
+                                <View style={styles.row}>
+                                  <Text style={styles.label}>Opportunity</Text>
+                                  <TextInput
+                                    style={styles.input}
+                                    placeholder="Opportunity"
+
+                                    value={professionFormData.opportunity || ''}
+                                    onChangeText={val =>
+                                      handleProfessionFieldChange('opportunity', val)
+                                    }
+                                  />
+                                </View>
+
+                                <View style={styles.row}>
+                                  <Text style={styles.label}>Experience (Years)</Text>
+                                  <TextInput
+                                    style={styles.input}
+                                    placeholder="Experience (Years)"
+
+                                    value={String(professionFormData.experienceYears || '')}
+                                    onChangeText={val =>
+                                      handleProfessionFieldChange('experienceYears', val)
+                                    }
+                                  />
+                                </View>
+
+                                <View style={styles.row}>
+                                  <Text style={styles.label}>Description</Text>
+                                  <TextInput
+                                    style={[
+                                      styles.input1,
+                                      {},
+                                    ]}
+                                    placeholder="Roles & Responsibilities"
+
+                                    multiline
+                                    value={
+                                      professionFormData.rolesResponsibilities?.join(', ') || ''
+                                    }
+                                    onChangeText={val =>
+                                      handleProfessionFieldChange('rolesResponsibilities', [val])
+                                    }
+                                  />
+                                </View>
+
+                                <View style={styles.row}>
+                                  <Text style={styles.label}>Salary</Text>
+                                  <TextInput
+                                    style={styles.input}
+                                    placeholder="Salary"
+
+                                    value={String(professionFormData.salary || '')}
+                                    onChangeText={val =>
+                                      handleProfessionFieldChange('salary', val)
+                                    }
+                                  />
+                                </View>
+
+                                <View style={styles.row}>
+                                  <Text style={styles.label}>Work Days</Text>
+                                  <TextInput
+                                    style={styles.input}
+                                    placeholder="Days of Shoot"
+
+                                    value={String(professionFormData.workDays || '')}
+                                    onChangeText={val =>
+                                      handleProfessionFieldChange('workDays', val)
+                                    }
+                                  />
+                                </View>
+                              </View>
+                            )}
+                        </View>
+
+                        {/* Action buttons - Only show if payment is not successful */}
+                        {!isPaymentSuccessful && (
+                          <View style={styles.actionButtons}>
+                            <TouchableOpacity
+                              style={styles.editButton}
+                              onPress={() => handleEdit(profession)}
+                              activeOpacity={0.7}
+                            >
+                              <MaterialIcons name="edit" size={16} color="#456e99ff" />
+                              <Text style={styles.editText}>
+                                {currentEditingProfession?.id === profession.id
+                                  ? 'Cancel Edit'
+                                  : 'Edit'}
+                              </Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                              style={styles.removeButton}
+                              onPress={() => handleRemove(profession.id, project.companyId)}
+                              activeOpacity={0.7}
+                            >
+                              <MaterialIcons name="close" size={16} color="#FF3B30" />
+                              <Text style={styles.removeText}>Remove</Text>
+                            </TouchableOpacity>
+                          </View>
+                        )}
+                      </View>
+                    ))}
+
+                    {/* Save Button - Only show if payment is not successful */}
+                    {!isPaymentSuccessful && (
+                      <TouchableOpacity
+                        style={[styles.saveButton, isLoading && styles.disabledButton]}
+                        onPress={handleSave}
+                        disabled={isLoading}
+                        activeOpacity={0.7}
+                      >
+                        <Text style={styles.saveButtonText}>
+                          {isLoading ? 'Saving...' : 'Save Changes'}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </View>
+            );
+          });
+        })()}
       </ScrollView>
 
       {/* Filter Modal */}
@@ -711,18 +708,27 @@ const AuditionStatus = () => {
           ))}
         </View>
       </Modal>
-    </SafeAreaProvider>
+    </SafeAreaProvider >
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8f9fa' },
+  container: { flex: 1 },
   scrollView: { flex: 1, paddingHorizontal: 16 },
   searchFilterRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    marginTop: 10,
+    paddingTop: 10,
+  },
+  noDataContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 800,
+  },
+  noDataText: {
+    textAlign: 'center',
+    fontSize: 17
   },
   searchInput: {
     flex: 1,
@@ -733,31 +739,43 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#333',
   },
+  flexContainer: {
+    flex: 1
+  },
+  mainContainer: {
+    marginTop: 10
+  },
   filterButton: { marginLeft: 12, padding: 6 },
   headerCard: {
-    backgroundColor: '#fff',
     borderRadius: 12,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 16,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.23,
+    shadowRadius: 2.62,
+
     elevation: 4,
-    top: 10,
   },
-  projectTitle: { fontSize: 20, fontWeight: '700', color: '#222', marginBottom: 6 },
+  projectTitle: { fontSize: 20, fontWeight: '700' },
   projectDescription: { fontSize: 15, color: '#666', fontWeight: '400' },
   expandedContent: { paddingBottom: 20 },
   professionCard: {
-    backgroundColor: '#fff',
+    // // backgroundColor: '#fff',
     borderRadius: 12,
     padding: 20,
     marginBottom: 16,
     elevation: 3,
   },
-  sectionTitle: { fontSize: 18, fontWeight: '600', color: '#333', marginBottom: 12 },
+  sectionTitle: { fontSize: 18, fontWeight: '600', marginBottom: 12 },
   professionInfo: { marginBottom: 16 },
-  professionLabel: { fontSize: 16, color: '#333', marginBottom: 4, fontWeight: '500' },
+  professionLabel: { fontSize: 16, marginBottom: 4, fontWeight: '500' },
   editingFields: { marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#f0f0f0' },
   actionButtons: {
     flexDirection: 'row',
@@ -811,7 +829,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '500',
-    color: '#333',
     paddingRight: 10,
   },
   input: {
@@ -821,21 +838,43 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    color: 'black',
+    // color: 'black',
+  },
+  input1: {
+    flex: 2,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    height: 60,
+    textAlignVertical: 'top'
+  },
+  input2: {
+    flex: 2,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    height: 80,
+    textAlignVertical: 'top'
   },
   modalContent: {
     position: 'absolute',
     top: 70,
     right: 20,
-    backgroundColor: '#fff',
     borderRadius: 8,
     paddingVertical: 10,
     width: 150,
     elevation: 5,
   },
   modalOption: { paddingVertical: 12, paddingHorizontal: 16 },
-  modalOptionText: { fontSize: 16, color: '#333' },
-  paymentStatus: { fontSize: 16, fontWeight: '500', marginBottom: 4 },
+  modalOptionText: { fontSize: 16 },
+  paymentStatus: { fontSize: 16, fontWeight: '500' },
+  greenText: { color: 'green' },
+  redText: { color: 'red' },
+  orangeText: { color: 'orange' }
 });
 
 export default AuditionStatus;

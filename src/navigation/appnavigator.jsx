@@ -3,14 +3,51 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
-
+import CallRouter from "../../src/call/CallRouter.jsx";
 import { setNavigationReady, setupNotificationListeners } from '../../src/legacy/Screens/notificationHandler.jsx';
+import AudioCall from '../agora/AudioCall.jsx';
 import FollowersList from '../legacy/Screens/FollowersList.jsx';
 import FollowingList from '../legacy/Screens/FollowingList.jsx';
 import GetBookingList from '../legacy/Screens/GetBookingList.jsx';
 import linking from '../legacy/Screens/linking';
 import { navigationRef } from '../legacy/Screens/navigationService';
 import ProjectByUserHomePage from '../legacy/Screens/RetryPaymentScreen.jsx';
+import CountryPage from '../screens/allSearch/CountryPage.jsx';
+import India from '../screens/allSearch/Industry.jsx';
+import IndustryScreen from '../screens/allSearch/IndustryScreen.jsx';
+import BuyProducts from '../screens/allSearch/marketplace/BuyProducts.jsx';
+import CartBuy from '../screens/allSearch/marketplace/cartBuy.jsx';
+import CartRental from '../screens/allSearch/marketplace/CartRental.jsx';
+import Chatbot from '../screens/allSearch/marketplace/Chatbot.jsx';
+import CheckOutBuy from '../screens/allSearch/marketplace/CheckOutBuy.jsx';
+import MarketPost from '../screens/allSearch/marketplace/MarketPost.jsx';
+import PostProdcuts from '../screens/allSearch/marketplace/PostProducts.jsx';
+import ProjectByUser from '../screens/allSearch/marketplace/ProjectByUser.jsx';
+import RentalProducts from '../screens/allSearch/marketplace/RentalProducts.jsx';
+import Accessibility from '../screens/allSearch/shootingLocation/Accessibility.jsx';
+import AddReviewScreen from "../screens/allSearch/shootingLocation/AddReviewScreen";
+import AgreeToListLocation from '../screens/allSearch/shootingLocation/AgreeToListLocation.jsx';
+import AllReviewsScreen from '../screens/allSearch/shootingLocation/AllReviewsScreen';
+import BookingSummaryScreen from '../screens/allSearch/shootingLocation/BookingSummaryScreen';
+import BusinessForm_Sh from '../screens/allSearch/shootingLocation/BusinessForm_Sh.jsx';
+import DescribeServiceScreen from '../screens/allSearch/shootingLocation/DescribeServiceScreen.jsx';
+import FacilitiesScreen from '../screens/allSearch/shootingLocation/FacilitiesScreen.jsx';
+import FilmingRequirementsForm from '../screens/allSearch/shootingLocation/FilmingRequirementsForm.jsx';
+import Pricing from '../screens/allSearch/shootingLocation/Pricing.jsx';
+import PropertyDetails from '../screens/allSearch/shootingLocation/PropertyDetails.jsx';
+import ServiceNameScreen from '../screens/allSearch/shootingLocation/ServiceNameScreen.jsx';
+import ShootingLocation from '../screens/allSearch/shootingLocation/ShootingLocation.jsx';
+import ShootingLocationDetail from '../screens/allSearch/shootingLocation/ShootingLocationDetail.jsx';
+import { ShootingLocationList } from '../screens/allSearch/shootingLocation/ShootingLocationList.jsx';
+import ShootingLocationScreen from '../screens/allSearch/shootingLocation/ShootingLocationScreen.jsx';
+import ShootingLocationScreen_outdoor from '../screens/allSearch/shootingLocation/ShootingLocationScreen_outdoor.jsx';
+import ShootingLocationPostNew from '../screens/allSearch/shootingLocation/Shootinglocatiopostnew.jsx';
+import SingleSelectList from '../screens/allSearch/shootingLocation/SingleSelectList.jsx';
+import SingleSelectList_outdoor from '../screens/allSearch/shootingLocation/SingleSelectList_outdoor.jsx';
+import VerifyBankDetailsScreen from '../screens/allSearch/shootingLocation/VerifyBankDetailsScreen.jsx';
+import SubProfession from '../screens/allSearch/SubProfession.jsx';
+import UserData from '../screens/allSearch/UserData.jsx';
+import UserProfileDetials from '../screens/allSearch/UserProfileDetials.jsx';
 import AssignedUsers from '../screens/auditions/AssignedUsers';
 import AudditionPostView from '../screens/auditions/AudditionPostView';
 import AuditionCart from '../screens/auditions/AuditionCart';
@@ -36,6 +73,38 @@ import Subcategory from '../screens/auditions/Subcategory';
 import ViewCart from '../screens/auditions/ViewCart';
 import ChatScreen from '../screens/chat/ChatScreen.jsx';
 import ChatuserRoot from '../screens/chat/ChatUserRoot.jsx';
+import Reactors from '../screens/home/Reactors.jsx';
+import BlockedProfiles from './../legacy/Screens/BlockedProfiles';
+import Tabbar from './../navigation/tabbar.jsx';
+import PaymentScreen from './../screens/allSearch/shootingLocation/PaymentScreen.jsx';
+import CreatePassword from './../screens/auth/CreatePassword.jsx';
+import AllUserList from './../screens/chat/AllUserList';
+import History from './../screens/chat/History.jsx';
+
+import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
+import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
+import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
+import SignUpCountry from './../../src/screens/auth/G_S_Country.jsx';
+import LoadingScreen from './../../src/screens/auth/LoadinScreen.jsx';
+import Logout from './../../src/screens/auth/Logout.jsx';
+import Otp from './../../src/screens/auth/otp.jsx';
+import Otp_GS from './../../src/screens/auth/otp_gs.jsx';
+import ProfilePicture from './../../src/screens/auth/ProfilePicture.jsx';
+import ProfilePictureIndustryUser from './../../src/screens/auth/ProfilePictureIU.jsx';
+import SignUpThree from './../../src/screens/auth/RegisterProfilePic.jsx';
+import ReportMailSignIn from './../../src/screens/auth/ReportMailSignIn.jsx';
+import SignOut_Login from './../../src/screens/auth/signout_login.jsx';
+import SignUp_Login from './../../src/screens/auth/signup_login.jsx';
+import SignUpRoot from './../../src/screens/auth/signUpRoot.jsx';
+import Subscription from './../../src/screens/auth/Subscription.jsx';
+import Terms_Conditions_Industry from './../../src/screens/auth/Term_Condition_Industry.jsx';
+import Terms_Conditions from './../../src/screens/auth/TermsAndConditions.jsx';
+import supportdepartment from "../screens/settings/supportdepartment"
+import IndustryUpdateOne from "../navigation/IndustryUpdateOne";
+import IndustryUpdateTwo from "../navigation/IndustryUpdateTwo";
+import LocationInfoForm from '../screens/allSearch/shootingLocation//shootinglocationoutdoorpost';
+import FavoriteDetails from '../screens/allSearch/shootingLocation/FavoriteDetails.jsx';
+import PayUScreen from '../screens/auditions/PayUScreen.jsx';
 import ActionButton from '../screens/home/Actionbutton.jsx';
 import CreateLinkPost from '../screens/home/CreatelinkPost';
 import GoLive from '../screens/home/GoLive';
@@ -56,7 +125,6 @@ import CoverPicFullView from '../screens/profile/coverpicfullview';
 import Myactive from '../screens/profile/Myactive';
 import ProfilePicFullView from '../screens/profile/profilepicfullview.jsx';
 import ProfileRoot from '../screens/profile/ProfileRoot.jsx';
-import CreatePromotePost from '../screens/promote/CreatePromotePost.jsx';
 import PromoteBudgetPage from '../screens/promote/PromoteBudgetPage.jsx';
 import PromoteBusinessAddress from '../screens/promote/PromoteBusinessAddress.jsx';
 import PromoteChatLinkPage from '../screens/promote/PromoteChatLinkPage.jsx';
@@ -73,6 +141,7 @@ import AuditionPostUserId from '../screens/settings/AuditionPostUserId';
 import AuditionRequest from '../screens/settings/AuditionRequest';
 import AuditionSetting from '../screens/settings/AuditionSetting';
 import ChangePasswordScreen from '../screens/settings/ChangePasswordScreen';
+import ClientOrdersScreen from '../screens/settings/ClientOrdersScreen';
 import CookiesPolicy from '../screens/settings/CookiesPolicy';
 import DeleteAccount from '../screens/settings/DeleteAccount';
 import DeleteAccountReason from '../screens/settings/DeleteAccountReason';
@@ -87,10 +156,14 @@ import MarketPlaceRequest from '../screens/settings/MarketPlaceRequest';
 import MarketTermCondition from '../screens/settings/MarketTermCondition';
 import PinnedPost from '../screens/settings/PinnedPost';
 import PinnedProfile from '../screens/settings/PinnedProfile';
+import PrivacyPolicy from '../screens/settings/PrivacyPolicy';
+import HelpDepartment from "../screens/settings/HelpDepartment";
 import PrivacyPolicyScreen from '../screens/settings/PrivacyPolicyScreen';
 import ProfileDetails from '../screens/settings/ProfileDetails';
 import PromotionTerms from '../screens/settings/PromotionTerms';
 import ReportMail from '../screens/settings/ReportMail';
+import SecurityQuestion from '../screens/settings/SecurityQuestion.jsx';
+import SecurityQuestionEdit from '../screens/settings/SecurityQuestionEdit.jsx';
 import Settings from '../screens/settings/Settings';
 import Shooting_location from '../screens/settings/Shooting_location';
 import ShootingLocationRentalTerms from '../screens/settings/ShootingLocationRentalTerms';
@@ -105,38 +178,18 @@ import TaggedPost from '../screens/settings/TaggedPost';
 import TermsAndLegalPolicies from '../screens/settings/TermsAndLegalPolicies';
 import Termsofservice from '../screens/settings/Termsofservice';
 import TermsofUse from '../screens/settings/TermsofUse';
+import TermsScreen from '../screens/settings/TermsScreen';
 import MyCompanies from "./../../src/screens/auditions/MyCompanies";
-import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
-import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
-import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
-import SignUpCountry from './../../src/screens/auth/G_S_Country.jsx';
-import LoadingScreen from './../../src/screens/auth/LoadinScreen.jsx';
-import Logout from './../../src/screens/auth/Logout.jsx';
-import Otp from './../../src/screens/auth/otp.jsx';
-import Otp_GS from './../../src/screens/auth/otp_gs.jsx';
-import ProfilePicture from './../../src/screens/auth/ProfilePicture.jsx';
-import ProfilePictureIndustryUser from './../../src/screens/auth/ProfilePictureIU.jsx';
-import SignUpThree from './../../src/screens/auth/RegisterProfilePic.jsx';
-import ReportMailSignIn from './../../src/screens/auth/ReportMailSignIn.jsx';
-import SignOut_Login from './../../src/screens/auth/signout_login.jsx';
-import SignUp_Login from './../../src/screens/auth/signup_login.jsx';
-import SignUpRoot from './../../src/screens/auth/signUpRoot.jsx';
-import Subscription from './../../src/screens/auth/Subscription.jsx';
-import Terms_Conditions_Industry from './../../src/screens/auth/Term_Condition_Industry.jsx';
-import Terms_Conditions from './../../src/screens/auth/TermsAndConditions.jsx';
-import BlockedProfiles from './../legacy/Screens/BlockedProfiles.jsx';
+import GroupAudioCall from "./../agora/GroupCall.jsx";
 import RetryPaymentScreen from './../legacy/Screens/RetryPaymentScreen.jsx';
-import Tabbar from './../navigation/tabbar.jsx';
-import AllUserList from './../screens/chat/AllUserList';
+import Forgotpasswordscreen from './../screens/auth/Forgotpasswordscreen.jsx';
+import Login from './../screens/auth/Login.jsx';
+import VerifyIdentity from './../screens/auth/VerifyIdentity.jsx';
 import PostDetails from './../screens/home/PostDetails';
 import NotificationScreen from './../screens/notifications/NotificationScreen.jsx';
 import PaymentStatus from './../screens/promote/PaymentStatus.jsx';
 import SearchScreen from './../screens/shared/SearchScreen.jsx';
 import AppearanceMode from './../theme/AppearanceMode.jsx';
-
-
-
-
 const Stack = createNativeStackNavigator();
 
 export default function Appnavigator() {
@@ -182,8 +235,12 @@ export default function Appnavigator() {
       onReady={() => setNavigationReady()}
       linking={linking}
     >
+      <CallRouter />
       <Stack.Navigator initialRouteName={initialRoute} screenOptions={{ headerShown: false }}>
         <Stack.Screen name="PostDetails" component={PostDetails} />
+        <Stack.Screen name="Login" component={Login} />
+        <Stack.Screen name="Forgotpasswordscreen" component={Forgotpasswordscreen} />
+        <Stack.Screen name="VerifyIdentity" component={VerifyIdentity} />
         <Stack.Screen component={LoadingScreen} name="LoadingScreen" />
         <Stack.Screen name="RetryPaymentScreen" component={RetryPaymentScreen} />
         <Stack.Screen name="HomeRoot" component={HomeRoot} />
@@ -203,6 +260,8 @@ export default function Appnavigator() {
         <Stack.Screen component={GetBookingList} name="Booking List" />
         <Stack.Screen component={AddSecondMobileNumber} name="AddSecondMobileNumber" />
         <Stack.Screen component={Addmail} name="Addmail" />
+        <Stack.Screen component={SecurityQuestion} name="SecurityQuestion" />
+        <Stack.Screen component={SecurityQuestionEdit} name='SecurityQuestionEdit' />
         <Stack.Screen component={Map} name="Near to Me" />
         <Stack.Screen name="Help_Department" component={Help_Department} />
         <Stack.Screen name="Account_Settings" component={Account_Settings} />
@@ -216,10 +275,12 @@ export default function Appnavigator() {
         <Stack.Screen component={SearchScreen} name="SearchScreen" />
         <Stack.Screen component={ProfileDetails} name="ProfileDetails" />
         <Stack.Screen component={ReportMail} name="ReportMail" />
+        <Stack.Screen component={ShootingLocationDetail} name="ShootingLocationDetail" />
+        <Stack.Screen component={BookingSummaryScreen} name='BookingSummaryScreen' />
         <Stack.Screen name="AuditionCompanyDetail" component={AuditionCompanyDetail} />
         <Stack.Screen name="TaggedPost" component={TaggedPost} />
         <Stack.Screen name="MarketPlace" component={MarketPlace} />
-        <Stack.Screen name="CreatePromotePost" component={CreatePromotePost} />
+        <Stack.Screen name="ShootingLocationList" component={ShootingLocationList} />
         <Stack.Screen name="MarketPlaceRequest" component={MarketPlaceRequest} />
         <Stack.Screen name="ShootingLocationSetting" component={ShootingLocationSetting} />
         <Stack.Screen name="ShootingLocationRequest" component={ShootingLocationRequest} />
@@ -273,6 +334,24 @@ export default function Appnavigator() {
         <Stack.Screen name="PromoteBusinessAddress" component={PromoteBusinessAddress} />
         <Stack.Screen name="PromoteBudgetPage" component={PromoteBudgetPage} />
         <Stack.Screen name="CreateLinkPost" component={CreateLinkPost} />
+        <Stack.Screen component={CountryPage} name="CountryPage" />
+        <Stack.Screen component={India} name="Industry" />
+        <Stack.Screen component={SubProfession} name="SubProfession" />
+        <Stack.Screen component={IndustryScreen} name="ScreenOne" />
+        <Stack.Screen component={UserData} name="UserData" />
+        <Stack.Screen component={MarketPost} name="MarketPost" />
+        <Stack.Screen name="RentalProducts" component={RentalProducts} />
+        <Stack.Screen name="BuyProducts" component={BuyProducts} />
+        <Stack.Screen name="PostProducts" component={PostProdcuts} />
+        <Stack.Screen name="CartRental" component={CartRental} />
+        <Stack.Screen name="CheckOutBuy" component={CheckOutBuy} />
+        <Stack.Screen name="CartBuy" component={CartBuy} />
+        <Stack.Screen name="ShootingLocation" component={ShootingLocation} />
+        <Stack.Screen name="AllReviewsScreen" component={AllReviewsScreen} />
+        <Stack.Screen name="AddReviewScreen" component={AddReviewScreen} />
+        <Stack.Screen name='FavoriteDetails' component={FavoriteDetails} />
+        <Stack.Screen component={UserProfileDetials} name="UserProfileDetials" />
+        <Stack.Screen component={ProjectByUser} name="ProjectByuser" />
         <Stack.Screen component={BlockedProfiles} name="BlockedProfiles" />
         <Stack.Screen component={SignUpThree} name="SignUpThree" />
         <Stack.Screen component={Subscription} name="Subscription" />
@@ -289,7 +368,7 @@ export default function Appnavigator() {
         <Stack.Screen name="SignUpCountry" component={SignUpCountry} />
         <Stack.Screen component={ProfilePicture} name="ProfilePicture" />
         <Stack.Screen component={ProfilePictureIndustryUser} name="ProfilePictureIndustryUser" />
-        <Stack.Screen component={ReportMailSignIn} name=" ReportMailSignIn" />
+        <Stack.Screen component={ReportMailSignIn} name="ReportMailSignIn" />
         <Stack.Screen name="CreateAccessCode" component={CreateAccessCode} />
         <Stack.Screen name="AssignedUsers" component={AssignedUsers} />
         <Stack.Screen name="Postview" component={Postview} />
@@ -311,7 +390,38 @@ export default function Appnavigator() {
         <Stack.Screen name="AuditionPostCard" component={AuditionPostCard} />
         <Stack.Screen name="AuditionPayment" component={AuditionPayment} />
         <Stack.Screen name="BillSummary" component={BillSummary} />
+        <Stack.Screen name="History" component={History} />
+        <Stack.Screen name='ClientOrdersScreen' component={ClientOrdersScreen} />
         <Stack.Screen name="PaymentStatus" component={PaymentStatus} />
+        <Stack.Screen name="GroupAudioCall" component={GroupAudioCall} />
+        <Stack.Screen name="AudioCall" component={AudioCall} />
+        <Stack.Screen name="AgreeToListLocation" component={AgreeToListLocation} />
+        <Stack.Screen name="Shootinglocatiopostnew" component={ShootingLocationPostNew} />
+        <Stack.Screen name="SingleSelectList" component={SingleSelectList} />
+        <Stack.Screen name="SingleSelectList_outdoor" component={SingleSelectList_outdoor} />
+        <Stack.Screen name="ShootingLocationScreen" component={ShootingLocationScreen} />
+        <Stack.Screen name="ServiceNameScreen" component={ServiceNameScreen} />
+        <Stack.Screen name="DescribeServiceScreen" component={DescribeServiceScreen} />
+        <Stack.Screen name="FacilitiesScreen" component={FacilitiesScreen} />
+        <Stack.Screen name="FilmingRequirementsForm" component={FilmingRequirementsForm} />
+        <Stack.Screen name="Accessibility" component={Accessibility} />
+        <Stack.Screen name="Pricing" component={Pricing} />
+        <Stack.Screen name="VerifyBankDetailsScreen" component={VerifyBankDetailsScreen} />
+        <Stack.Screen name="Chatbot" component={Chatbot} />
+        <Stack.Screen name="PropertyDetails" component={PropertyDetails} />
+        <Stack.Screen name="ShootingLocationScreen_outdoor" component={ShootingLocationScreen_outdoor} />
+        <Stack.Screen name="BusinessForm_Sh" component={BusinessForm_Sh} />
+        <Stack.Screen name='LocationInfoForm' component={LocationInfoForm} />
+        <Stack.Screen name='IndustryUpdateOne' component={IndustryUpdateOne} />
+        <Stack.Screen name='IndustryUpdateTwo' component={IndustryUpdateTwo} />
+        <Stack.Screen name='CreatePassword' component={CreatePassword} />
+        <Stack.Screen name='PaymentScreen' component={PaymentScreen} />
+        <Stack.Screen name="Reactors" component={Reactors} />
+        <Stack.Screen name="PayUScreen" component={PayUScreen} />
+        <Stack.Screen name='TermsScreen' component={TermsScreen} />
+        <Stack.Screen name='PrivacyPolicy' component={PrivacyPolicy} />
+        <Stack.Screen name='HelpDepartment' component={HelpDepartment} />
+        <Stack.Screen name='supportdepartment' component={supportdepartment} />
       </Stack.Navigator>
     </NavigationContainer>
   );

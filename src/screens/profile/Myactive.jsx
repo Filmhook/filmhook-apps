@@ -3,12 +3,11 @@ import { useCallback, useContext, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet } from 'react-native';
 import { PostSkeletonList } from '../../components/PostSkeletonLoader';
 import { Text, View } from '../../components/themed';
-import { DEFAULT_PAGE_SIZE } from '../../constants/constants';
 import { HomescreenServices } from '../../hooks/services';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import PostContainer from '../home/PostContainer';
-
+import { getUserId } from '../../utils/utils';
+import PostContainer from '../home/PostContainer.jsx';
 export default function Postfeedcontainor() {
   const route = useRoute();
   const [userPost, setUserPost] = useState([]);
@@ -27,7 +26,10 @@ export default function Postfeedcontainor() {
   };
 
   const fetchPosts = useCallback(async (page = 1, append = false) => {
-    const userId = route.params?.userId;  // Add optional chaining for safety
+    const routeUserId = route.params?.userId;
+    const loginUserId = await getUserId();
+
+
     try {
       if (page === 1) {
         setLoading(true);
@@ -36,36 +38,54 @@ export default function Postfeedcontainor() {
         setIsFetchingMore(true);
       }
 
-      const response = await HomescreenServices.getPostsByUserId(userId, page, DEFAULT_PAGE_SIZE);
-      if (response?.status === 1) {
-        const validPosts = response.data.filter(post => {
-          if (!post || (!post.id && !post.postId)) return false;
-          const parsedUserId = parseInt(userId, 10);
-          const isCreator = post.userId === parsedUserId;
-          const isTagged =
-            post.taggedUserss && Array.isArray(post.taggedUserss)
-              ? post.taggedUserss.some(taggedUser => taggedUser.userId === parsedUserId)
-              : false;
+      const response = await HomescreenServices.getPostsByUserId(routeUserId, page, 30);
 
-          return isCreator || isTagged;
-        });
+      if (response?.status === 1) {
+
+        let validPosts = [];
+
+
+        if (Number(loginUserId) === Number(routeUserId)) {
+
+          validPosts = response.data.filter(post => {
+            if (!post || (!post.id && !post.postId)) return false;
+
+            const parsedUserId = Number(routeUserId);
+
+            const isCreator = post.userId === parsedUserId;
+
+            const isTagged =
+              post.taggedUserss && Array.isArray(post.taggedUserss)
+                ? post.taggedUserss.some(taggedUser => taggedUser.userId === parsedUserId)
+                : false;
+
+            return isCreator || isTagged;
+          });
+
+        }
+        // ✅ If viewing someone else's profile
+        else {
+          validPosts = response.data || [];
+        }
 
         if (append) {
-          setUserPost(prevPosts => [...prevPosts, ...validPosts]);
+          setUserPost(prev => [...prev, ...validPosts]);
           setPageNo(page + 1);
         } else {
           setUserPost(validPosts);
           setPageNo(2);
         }
 
-        if (validPosts.length < DEFAULT_PAGE_SIZE) {
+        if (validPosts.length < 50) {
           setHasMoreData(false);
         }
+
       } else if (response?.status === -1) {
         setHasMoreData(false);
       } else {
         setError(response?.message || 'Error fetching posts');
       }
+
     } catch (err) {
       setError(err.message);
     } finally {
@@ -81,7 +101,7 @@ export default function Postfeedcontainor() {
     setError(null);
     setUserPost([]);
     fetchPosts(1, false);
-  }, [fetchPosts]);  // Depend on fetchPosts if it stabilizes; adjust deps as needed
+  }, [fetchPosts]);
 
   useFocusEffect(
     useCallback(() => {
@@ -137,11 +157,12 @@ export default function Postfeedcontainor() {
 
   return (
     <View style={globals.flex_1}>
+
       <FlatList
         data={userPost}
         renderItem={({ item, index }) => (
           <PostContainer
-            isPaused={{ currentIndex, index }}
+            isVisible={currentIndex === index}  // ✅ Pass boolean directly
             item={item}
             onPostDeleted={handlePostDeleted}
           />

@@ -8,8 +8,8 @@ import {
 import { Images } from '../../../src/constants/assetsImports';
 import { UserServices } from '../../../src/hooks/services';
 import privateAPI from '../../api/privateAPI';
-import { getUserId } from '../../utils/utils';
 import { Text, TouchableOpacity, View } from '../../components/themed';
+import { getUserId } from '../../utils/utils';
 
 export default function Profilephoto() {
   const [userName, setUsername] = useState('');
@@ -71,19 +71,16 @@ export default function Profilephoto() {
     <View style={styles.container}>
       <View style={styles.mainContainer}>
         <TouchableOpacity onPress={handleProfileNavigation}>
-          {filePath ? (
-            <FastImage
-              source={{ uri: filePath }}
-              style={styles.userImg}
-              resizeMode={FastImage.resizeMode.cover}
-            />
-          ) : (
-            <FastImage
-              source={Images.Filmhook_UserProfileNew}
-              resizeMode={FastImage.resizeMode.stretch}
-              style={styles.userProfile}
-            />
-          )}
+          <FastImage
+            source={
+              filePath && filePath.trim() !== ""
+                ? { uri: filePath }
+                : Images.profile3d
+            }
+            style={styles.userImg}
+            resizeMode={FastImage.resizeMode.cover}
+            onError={() => setFilePath(null)}
+          />
         </TouchableOpacity>
       </View>
 
@@ -127,30 +124,25 @@ export default function Profilephoto() {
 
 const styles = StyleSheet.create({
   mainContainer: {
-    width: 150,
-    height: 150,
+    width: 155,
+    height: 155,
     justifyContent: 'center',
-    backgroundColor: 'black',
-    borderRadius: 100,
+    backgroundColor: '#07a4f5',
+    borderRadius: 10,
     alignItems: 'center'
   },
   container: {
     height: 150,
     width: '100%',
-    borderRadius: 100,
     alignItems: 'center',
   },
   userImg: {
-    width: 140,
-    height: 140,
-    borderRadius: 100
-  },
-  userProfile: {
-    width: '100%',
-    height: '100%'
+    width: 150,
+    height: 150,
+    borderRadius: 10
   },
   reviewContainer: {
-    backgroundColor: "black",
+    backgroundColor: "#545454",
     flexDirection: "row",
     justifyContent: 'center',
     alignItems: 'center',

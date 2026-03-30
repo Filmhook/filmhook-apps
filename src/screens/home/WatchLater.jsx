@@ -179,6 +179,7 @@ export default function WatchLater() {
           isInWatchlist={watchlistMap[item.id] || true} // Always true in WatchLater page
           onSaveToWatchlist={removeFromWatchList} // Use remove function
           watchlistPending={watchlistPending[item.id] || false}
+          isVisible={currentIndex === index}  // ✅ Pass boolean directly
         />
       </View>
     ),
@@ -192,8 +193,8 @@ export default function WatchLater() {
         style={styles.watchLater}
       >
         <View style={styles.watchLaterInner}>
-        {Images.linklight}
-           
+          {Images.linklight}
+
           <Text
             style={styles.watchLaterText}
           >

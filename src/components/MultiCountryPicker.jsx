@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   BackHandler,
   FlatList,
@@ -6,6 +6,7 @@ import {
   Platform,
   StyleSheet,
 } from 'react-native';
+import { ThemeContext } from '../theme/ThemeProvider.jsx';
 import { countries } from '../utils/data.js';
 import { Text, TextInput, TouchableOpacity, View } from './themed/';
 
@@ -13,20 +14,20 @@ const MultiCountryPicker = ({ onSelect, placeholder = 'Select Countries', select
   const [visible, setVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selected, setSelected] = useState(selectedCountries);
+  const theme = useContext(ThemeContext)
+    useEffect(() => {
+      if (!visible) return;
 
-  useEffect(() => {
-    if (!visible) return;
+      const backAction = () => {
+        setVisible(false);
+        setSearchQuery('');
+        return true;
+      };
 
-    const backAction = () => {
-      setVisible(false);
-      setSearchQuery('');
-      return true;
-    };
+      const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
 
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-
-    return () => backHandler.remove();
-  }, [visible]);
+      return () => backHandler.remove();
+    }, [visible]);
 
 
   const filteredCountries = countries.filter(country =>
@@ -152,7 +153,7 @@ const MultiCountryPicker = ({ onSelect, placeholder = 'Select Countries', select
 
 
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { backgroundColor: theme.backgroundColorSecondary }]}
             placeholder="Search countries..."
             placeholderTextColor="gray"
             value={searchQuery}

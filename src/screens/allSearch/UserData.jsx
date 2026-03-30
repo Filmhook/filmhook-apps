@@ -1,6 +1,6 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
+import Feather from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
 import {
@@ -27,7 +27,7 @@ const UserData = ({ route }) => {
     selectedSubProfession,
   );
 
-  const { backgroundColor } = useContext(ThemeContext);
+  const { backgroundColor, cardShadow, cardBackground ,backgroundColorSecondary, color} = useContext(ThemeContext);
   const navigation = useNavigation();
   const [loading, setLoading] = useState(false);
   const [userData, setUserData] = useState([]);
@@ -104,16 +104,18 @@ const UserData = ({ route }) => {
   return (
     <View style={[styles.container, { backgroundColor }]}>
       {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <MaterialIcons name="search" size={20} color="gray" style={styles.searchIcon} />
+      <View style={[styles.searchContainer,{backgroundColor:backgroundColorSecondary}]}>
+        <Feather name="search" size={20} color={color} />
+
         <TextInput
           style={styles.searchBar}
           placeholder="Search by name..."
-          placeholderTextColor="gray"
+          placeholderTextColor={color}
           value={searchQuery}
           onChangeText={text => setSearchQuery(text)}
         />
-        <MaterialIcons name="filter" size={22} color="gray" style={styles.searchIcon} />
+
+        <Feather name="filter" size={20} color={color} style={styles.searchIcon} />
       </View>
 
       {loading ? (
@@ -148,10 +150,16 @@ const UserData = ({ route }) => {
 
                       })
                     }
-                    style={styles.card}
+                    style={[
+                      styles.card,
+                      {
+                        backgroundColor: cardBackground,
+                        shadowColor: cardShadow
+                      }
+                    ]}
                   >
                     {/* Background Watermark */}
-                    <Image source={Images.app_logo} style={styles.watermark} />
+                    <Image source={Images.Filmhookmainlogo} style={styles.watermark} />
 
                     {/* Profile */}
                     <Image
@@ -236,21 +244,21 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#E9E9E9',
+    flexDirection: "row",
+    alignItems: "center",
     borderRadius: 10,
     margin: 15,
-    paddingHorizontal: 5,
+    paddingHorizontal: 10,
   },
-  searchIcon: {
-    marginHorizontal: 10,
+  searchBar: {
     flex: 1,
     height: 40,
-    color: 'black',
+    marginHorizontal: 10,
     fontSize: 16,
   },
-
+  searchIcon: {
+    marginLeft: 5
+  },
   activityIndicator: {
     marginTop: 100
   },
@@ -267,31 +275,29 @@ const styles = StyleSheet.create({
   categoryTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#000',
   },
   gridContainer: {
     justifyContent: 'center',
   },
   card: {
     flex: 1 / 2,
-    backgroundColor: '#f9f9f9',
     margin: 5,
-    borderRadius: 12,
+    borderRadius: 10,
     paddingVertical: 10,
     alignItems: 'center',
     position: 'relative',
     elevation: 3,
-    shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowRadius: 4,
     shadowOffset: { width: 1, height: 1 },
   },
   watermark: {
     position: 'absolute',
+    top: 0,
     width: '100%',
     height: '100%',
-    opacity: 0.05,
-    resizeMode: 'contain',
+    opacity: 0.2,
+    resizeMode: 'stretch',
   },
   profileImage: {
     width: 56,
@@ -309,9 +315,9 @@ const styles = StyleSheet.create({
     bottom: 5,
   },
   ratingTextInline: {
-    color: 'white',
     fontSize: 12,
     fontWeight: '700',
+    color: "white"
   },
   starInline: {
     color: '#FFD700',
@@ -330,7 +336,6 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 12,
     fontWeight: 'bold',
-    color: '#000',
     marginTop: 4,
     textAlign: 'center',
   },
@@ -338,11 +343,13 @@ const styles = StyleSheet.create({
     marginTop: 2,
     width: '100%',
     paddingHorizontal: 25,
+    backgroundColor: "transparent"
   },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
     marginVertical: 3,
+    backgroundColor: "transparent"
   },
   icon: {
     width: 15,
@@ -351,8 +358,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   infoText: {
-    fontSize: 11,
-    color: '#000',
+    fontSize: 14,
     fontWeight: '500',
   },
 });

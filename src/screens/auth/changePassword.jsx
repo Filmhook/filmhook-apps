@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Image, ImageBackground, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { Alert, Image, ImageBackground, StyleSheet } from 'react-native';
 
 import {
   responsiveFontSize,
@@ -7,6 +7,7 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import { Images } from '../../constants/assetsImports';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const ChangePasswordScreen = () => {
   const [email, setEmail] = useState('');
@@ -15,7 +16,7 @@ const ChangePasswordScreen = () => {
 
   const handleChangePassword = async () => {
     try {
-       await fetch(
+      await fetch(
         'https://filmhook.annularprojects.com/DemoProject-0.0.1-SNAPSHOT/user/changeUserPassword',
         {
           method: 'POST',
@@ -188,7 +189,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: responsiveHeight(3),
- 
+
   },
   resetButton: {
     backgroundColor: '#00A2E8',

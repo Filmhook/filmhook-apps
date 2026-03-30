@@ -4,17 +4,17 @@ import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import React, { useContext, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Image,
-  StyleSheet,
+    ActivityIndicator,
+    Alert,
+    FlatList,
+    Image,
+    StyleSheet,
 } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+    responsiveFontSize,
+    responsiveHeight,
+    responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
@@ -167,12 +167,12 @@ export default function ProfilePicture({ route }) {
       const review = response.data.review;
       await AsyncStorage.setItem('review', review.toString());
 
-      setIsLoading(false); 
+      setIsLoading(false); // Set loading state to false Tabbar
       Alert.alert('Success', 'Login Successful');
 
       navigation.navigate('Tabbar');
     } catch (error) {
-      setIsLoading(false);
+      setIsLoading(false); // Set loading state to false on error IndustryOne
       if (error.response && error.response.status === 404) {
         Alert.alert('Error', 'Server is not responding');
       } else if (error.response && error.response.status === 400) {

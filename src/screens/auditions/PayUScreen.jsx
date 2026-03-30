@@ -1,265 +1,297 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
-import WebView from 'react-native-webview';
+import { ActivityIndicator, Alert, BackHandler, Text, View } from 'react-native';
+import { WebView } from 'react-native-webview';
 import privateAPI from '../../api/privateAPI';
 
-const FORM_DATA_KEY = 'PROJECT_FORM_DATA';
-
-const getQueryParams = url => {
-  const params = {};
-  try {
-    const queryString = url.split('?')[1] || '';
-    const pairs = queryString.split('&');
-    for (let pair of pairs) {
-      if (!pair) continue;
-      const [key, value] = pair.split('=');
-      params[decodeURIComponent(key)] = decodeURIComponent(value || '');
-    }
-  } catch (err) {
-    console.error('Error parsing query params:', err);
-  }
-  return params;
+// ✅ Match your existing ENUM pattern
+const PAYMENT_STATUS = {
+  SUCCESS: 'SUCCESS',
+  FAILED: 'FAILED',
+  USER_DROPPED: 'USER_DROPPED',
+  USER_CANCELLED: 'USER_CANCELLED',
+  BOUNCED: 'BOUNCED',
+  PENDING: 'PENDING',
 };
 
-const PayUScreen = ({ route, navigation }) => {
-  const {
-    txnid,
-    amount,
-    firstname,
-    email,
-    phone,
-    productinfo,
-    hash,
-    key,
-    savedProjectId,
-    userId,
-    liveDays,
-    teamNeed,
-  } = route.params;
-
+const PayUScreen = () => {
+  const [loading, setLoading] = useState(false);
   const [htmlForm, setHtmlForm] = useState('');
-  const [alertShown, setAlertShown] = useState(false);
-  const [surl, setSurl] = useState('');
-  const [furl, setFurl] = useState('');
-  const processingRef = useRef(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const route = useRoute();
+  const navigation = useNavigation();
+  const BASE_URL = "https://filmhookapps.com";
+  const webViewRef = useRef(null);
+  const webViewCanGoBack = useRef(false); // ✅ Track WebView internal history
+
+  console.log('PayUScreen params:', route.params);
+  console.log('teamNeed:', route.params.teamNeed);
+
+  const handleNavigationStateChange = (navState) => {
+    console.log('📍 WebView navigation:', navState.url);
+    webViewCanGoBack.current = navState.canGoBack;
+  };
+
 
   useEffect(() => {
-    const buildForm = () => {
-      const payuUrl = 'https://test.payu.in/_payment';
-      const successUrl = `https://filmhookapps.com/audition/payment-success?txnid=${txnid}`;
-      const failureUrl = `https://filmhookapps.com/audition/payment-failure?txnid=${txnid}`;
+    const backAction = () => {
+      if (webViewCanGoBack.current) {
+        // ✅ WebView has internal pages — go back within PayU
+        console.log('⬅️ Going back within WebView');
+        webViewRef.current?.goBack();
+        return true;
+      }
 
-      setSurl(successUrl);
-      setFurl(failureUrl);
-
-      const form = `
-<html>
-  <body onload="document.forms[0].submit()">
-    <form action="${payuUrl}" method="post">
-      <input type="hidden" name="key" value="${key}" />
-      <input type="hidden" name="txnid" value="${txnid}" />
-      <input type="hidden" name="amount" value="${Number(amount).toFixed(2)}" />
-      <input type="hidden" name="productinfo" value="${productinfo}" />
-      <input type="hidden" name="firstname" value="${firstname}" />
-      <input type="hidden" name="email" value="${email}" />
-      <input type="hidden" name="phone" value="${phone}" />
-      <input type="hidden" name="surl" value="${successUrl}" />
-      <input type="hidden" name="furl" value="${failureUrl}" />
-      <input type="hidden" name="hash" value="${hash}" />
-    </form>
-  </body>
-</html>
-`;
-
-      setHtmlForm(form);
+      // ✅ WebView is at root — show cancel alert
+      Alert.alert(
+        'Cancel Payment?',
+        'Are you sure you want to cancel this payment? You will need to start again.',
+        [
+          {
+            text: 'Continue Payment',
+            onPress: () => null,
+            style: 'cancel',
+          },
+          {
+            text: 'Cancel Payment',
+            style: 'destructive',
+            onPress: () => {
+              console.log('❌ User cancelled audition payment via back button');
+              navigation.replace('PaymentStatus', {
+                status: PAYMENT_STATUS.USER_CANCELLED,
+                txnid: newPaymentData?.txnid || 'CANCELLED',
+                amount: newPaymentData?.totalAmount?.toString() || '0',
+                realStatus: 'Payment Cancelled by User',
+                savedProjectId,
+                userId,
+                liveDays,
+                teamNeed,
+                date: new Date().toISOString(),
+              });
+            },
+          },
+        ],
+        { cancelable: false }
+      );
+      return true;
     };
 
-    buildForm();
-  }, [txnid, amount, firstname, email, phone, productinfo, hash, key]);
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+    return () => backHandler.remove();
+  }, [navigation, newPaymentData, savedProjectId, userId, liveDays, teamNeed]);
+  const newPaymentData = route.params?.newPaymentData;
+  const { savedProjectId, userId, liveDays, teamNeed } = route.params || {};
 
-  // ✅ Handle payment failure - PRESERVE form data
-  const failurePayment = async (errorMessage = 'Payment failed') => {
-    if (processingRef.current) return;
-    processingRef.current = true;
-
-    try {
-      console.log('❌ Payment failed - preserving form data');
-      
-      // Notify backend about failure
-      await privateAPI.post('/audition/payment-failure', null, {
-        params: { txnid, errorMessage },
-      });
-
-      // Navigate back WITHOUT clearing form - go directly to the previous screen
-      navigation.goBack();
-      
-      // Set params after navigation
-      setTimeout(() => {
-        navigation.setParams({
-          paymentStatus: 'failed',
-          errorMessage: errorMessage
-        });
-      }, 100);
-
-    } catch (error) {
-      console.error('Error sending failure info:', error);
-      navigation.goBack();
+  // ✅ Deeplink callback handler — mirrors your promote payment pattern
+  const handlePaymentCallback = (url) => {
+    if (isProcessing) {
+      console.log('⏳ Already processing, ignoring duplicate callback');
+      return false;
     }
-  };
-  
-  // ✅ Handle payment success - CLEAR form data IMMEDIATELY
-  const successPayment = async () => {
-    if (processingRef.current) return;
-    processingRef.current = true;
+
+    console.log('📍 Audition Payment callback URL:', url);
+
+    let txnid = null;
+    let amount = null;
+    let paymentStatus = null;
+    let timestamp = null;
+    let realStatus = null;
 
     try {
-      console.log('✅ Payment successful - CLEARING form data NOW');
-      
-      // 1. IMMEDIATELY Clear AsyncStorage FIRST
-      await AsyncStorage.removeItem(FORM_DATA_KEY);
-      console.log('🔥 AsyncStorage cleared with key:', FORM_DATA_KEY);
-      
-      // 2. Also clear any other potential keys
-      await AsyncStorage.removeItem('PROJECTFORMDATA');
-      await AsyncStorage.removeItem('projectFormData');
-      
-      // 3. Notify backend about success
-      await privateAPI.post('/audition/payment-success', null, { 
-        params: { txnid } 
-      });
+      const parsedUrl = new URL(url);
+      txnid = parsedUrl.searchParams.get('txnid');
+      amount = parsedUrl.searchParams.get('amount');
+      paymentStatus = parsedUrl.searchParams.get('status');
+      timestamp = parsedUrl.searchParams.get('time');
+      realStatus = parsedUrl.searchParams.get('realStatus');
+      console.log('💳 Extracted params:', { txnid, amount, paymentStatus, timestamp, realStatus });
+    } catch (e) {
+      console.error('❌ Error parsing URL:', e);
+    }
 
-      console.log('✅ Backend notified, AsyncStorage cleared');
+    setIsProcessing(true);
 
-      // 4. Navigate using reset to completely clear the stack
-      navigation.reset({
-        index: 0,
-        routes: [
-          { 
-            name: 'SearchBars' // Or your main screen
+    // ✅ Map backend status to ENUM
+    let mappedStatus = PAYMENT_STATUS.FAILED;
+
+    if (paymentStatus) {
+      switch (paymentStatus.toUpperCase()) {
+        case 'SUCCESS':
+          mappedStatus = PAYMENT_STATUS.SUCCESS;
+          break;
+        case 'PAYMENT FAILED':
+        case 'FAILED':
+          mappedStatus = PAYMENT_STATUS.FAILED;
+          break;
+        case 'USER DROPPED':
+        case 'DROPPED':
+          mappedStatus = PAYMENT_STATUS.USER_DROPPED;
+          break;
+        case 'USER CANCELLED':
+        case 'CANCELLED':
+          mappedStatus = PAYMENT_STATUS.USER_CANCELLED;
+          break;
+        case 'BOUNCED':
+          mappedStatus = PAYMENT_STATUS.BOUNCED;
+          break;
+        case 'PENDING':
+          mappedStatus = PAYMENT_STATUS.PENDING;
+          break;
+        default:
+          // ✅ Fallback: Check URL path for audition-specific deeplinks
+          if (url.includes('audition-payment-success')) {
+            mappedStatus = PAYMENT_STATUS.SUCCESS;
+          } else if (url.includes('audition-payment-failure')) {
+            mappedStatus = PAYMENT_STATUS.FAILED;
           }
-        ],
+      }
+    } else {
+      // ✅ Fallback if no status param in URL
+      if (url.includes('audition-payment-success')) {
+        mappedStatus = PAYMENT_STATUS.SUCCESS;
+      } else if (url.includes('audition-payment-failure')) {
+        mappedStatus = PAYMENT_STATUS.FAILED;
+      }
+    }
+
+    console.log('🎯 Mapped status:', mappedStatus);
+
+    try {
+      navigation.replace('PaymentStatus', {
+        status: mappedStatus,
+        txnid: txnid || newPaymentData?.txnid,
+        amount: amount || newPaymentData?.totalAmount || '0',
+        realStatus: realStatus,
+        savedProjectId,
+        userId,
+        liveDays,
+        teamNeed,
+        date: timestamp
+          ? new Date(parseInt(timestamp, 10)).toISOString()
+          : new Date().toISOString(),
+      });
+    } catch (err) {
+      console.error('❌ Error navigating to PaymentStatus:', err);
+      navigation.replace('PaymentStatus', {
+        status: mappedStatus,
+        txnid: txnid || newPaymentData?.txnid,
+        amount: amount || newPaymentData?.totalAmount || '0',
+        realStatus: realStatus,
+        savedProjectId,
+        userId,
+        liveDays,
+        teamNeed,
+        date: new Date().toISOString(),
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+
+    return false; // ✅ Stop WebView from loading the deeplink URL
+  };
+
+  const startPayment = async () => {
+    try {
+      setLoading(true);
+
+      const data = newPaymentData;
+      if (!data) {
+        Alert.alert("Error", "Payment data missing");
+        setLoading(false);
+        return;
+      }
+
+      const response = await privateAPI.post("/payment/generateHash", {
+        txnid: data.txnid,
+        amount: data.totalAmount,
+        productinfo: data.productinfo,
+        firstname: data.firstname,
+        email: data.email,
+        udf1: data.projectId,
+        udf2: data.phoneNumber,
+        udf3: "kavya",
       });
 
-      // 5. Show success message
-      setTimeout(() => {
-        Alert.alert(
-          'Success',
-          'Payment completed successfully! Starting fresh.',
-          [{ text: 'OK' }]
-        );
-      }, 500);
+      const hash = response.data.hash;
+      console.log("Generated Hash:", hash);
+
+      const payuUrl = "https://test.payu.in/_payment";
+      const surl = `${BASE_URL}/audition/auditionPayment/success`;
+      const furl = `${BASE_URL}/audition/auditionPayment/failure`;
+
+      const form = `
+        <html>
+          <body onload="document.forms[0].submit()">
+            <form action="${payuUrl}" method="post">
+              <input type="hidden" name="key" value="${data.key}" />
+              <input type="hidden" name="txnid" value="${data.txnid}" />
+              <input type="hidden" name="amount" value="${data.totalAmount}" />
+              <input type="hidden" name="firstname" value="${data.firstname}" />
+              <input type="hidden" name="email" value="${data.email}" />
+              <input type="hidden" name="phone" value="${data.phoneNumber}" />
+              <input type="hidden" name="productinfo" value="${data.productinfo}" />
+              <input type="hidden" name="surl" value="${surl}" />
+              <input type="hidden" name="furl" value="${furl}" />
+              <input type="hidden" name="hash" value="${hash}" />
+              <input type="hidden" name="udf1" value="${data.projectId}" />
+              <input type="hidden" name="udf2" value="${data.phoneNumber}" />
+              <input type="hidden" name="udf3" value="kavya" />
+            </form>
+          </body>
+        </html>
+      `;
+
+      setHtmlForm(form);
+      setLoading(false);
 
     } catch (error) {
-      console.error('❌ Error in success payment:', error);
-      
-      // Still try to clear and navigate even on error
-      await AsyncStorage.removeItem(FORM_DATA_KEY);
-      navigation.reset({
-        index: 0,
-        routes: [{ name: 'SearchBars' }],
-      });
+      console.log("Payment Error:", error?.response?.data || error.message);
+      Alert.alert("Error", "Something went wrong");
+      setLoading(false);
     }
   };
 
-  const handleUrlCheck = url => {
-    const lowerUrl = url.toLowerCase();
+  useEffect(() => {
+    startPayment();
+  }, []);
 
-    if (!alertShown) {
-      // ✅ Success detection
-      if (surl && lowerUrl.startsWith(surl.toLowerCase())) {
-        setAlertShown(true);
-        console.log('🎉 SUCCESS URL DETECTED');
-        
-        Alert.alert(
-          'Payment Successful', 
-          '🎉 Your payment was successful!', 
-          [
-            { 
-              text: 'OK', 
-              onPress: () => successPayment() 
-            }
-          ],
-          { cancelable: false }
-        );
-        return false;
-      }
-
-      // ✅ Failure detection with PayU redirect
-      if (furl && lowerUrl.startsWith(furl.toLowerCase())) {
-        setAlertShown(true);
-        console.log('❌ FAILURE URL DETECTED');
-
-        const params = getQueryParams(url);
-        const errorMessage = params.errorMessage || 'Payment failed';
-
-        Alert.alert(
-          'Payment Failed', 
-          errorMessage, 
-          [
-            {
-              text: 'OK',
-              onPress: () => failurePayment(errorMessage)
-            }
-          ],
-          { cancelable: false }
-        );
-        return false;
-      }
-
-      // ✅ Cancel/Failure keyword detection
-      if (
-        lowerUrl.includes('cancel') ||
-        lowerUrl.includes('failed') ||
-        lowerUrl.includes('failure') ||
-        lowerUrl.includes('status=0')
-      ) {
-        setAlertShown(true);
-        console.log('❌ CANCEL/FAIL KEYWORD DETECTED');
-
-        Alert.alert(
-          'Payment Cancelled', 
-          '⚠️ Transaction was cancelled or failed.', 
-          [
-            {
-              text: 'OK',
-              onPress: () => failurePayment('Transaction cancelled by user')
-            }
-          ],
-          { cancelable: false }
-        );
-        return false;
-      }
-    }
-
-    return true;
-  };
-
-  if (!htmlForm) {
+  if (loading) {
     return (
-      <View style={styles.loader}>
-        <ActivityIndicator size="large" color="#007bff" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" />
+        <Text>Creating Payment...</Text>
       </View>
     );
   }
 
-  return (
-    <WebView
-      originWhitelist={['*']}
-      source={{ html: htmlForm, baseUrl: '' }}
-      style={{ flex: 1 }}
-      onNavigationStateChange={navState => handleUrlCheck(navState.url)}
-      onShouldStartLoadWithRequest={request => handleUrlCheck(request.url)}
-    />
-  );
-};
+  if (htmlForm) {
+    return (
+      <WebView
+        ref={webViewRef}
+        originWhitelist={['*']}
+        source={{ html: htmlForm }}
+        javaScriptEnabled
+        domStorageEnabled
+        onNavigationStateChange={handleNavigationStateChange} // ✅ tracks canGoBack
+        onShouldStartLoadWithRequest={(request) => {
+          const url = request.url;
+          console.log("URL HIT:", url);
 
-const styles = StyleSheet.create({
-  loader: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-});
+          // ✅ Intercept deeplinks and extract params
+          if (
+            url.startsWith("filmhook://audition-payment-success") ||
+            url.startsWith("filmhook://audition-payment-failure")
+          ) {
+            return handlePaymentCallback(url); // returns false → stops WebView
+          }
+
+          return true; // ✅ Allow all other URLs (PayU pages)
+        }}
+      />
+    );
+  }
+
+  return <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }} />;
+};
 
 export default PayUScreen;

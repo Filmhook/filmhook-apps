@@ -5,17 +5,18 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 export const TextInput = forwardRef((props, ref) => {
   const { style, themed = true, placeholderTextColor, ...otherProps } = props;
   const theme = useContext(ThemeContext);
-  
-  const themedStyle = themed ? { 
+
+  const themedStyle = themed ? {
     color: theme.color,
     borderColor: theme.borderColor,
+    backgroundColor: theme.backgroundColorSecondary
   } : {};
-  
-  // Auto-theme placeholder if not specified
-  const themedPlaceholder = placeholderTextColor || (themed ? theme.color + '80' : undefined);
-  
+
+  const themedPlaceholder =
+    placeholderTextColor || (themed ? theme.placeholderColor : undefined);
+
   return (
-    <RNTextInput 
+    <RNTextInput
       ref={ref}
       style={[themedStyle, style]}
       placeholderTextColor={themedPlaceholder}

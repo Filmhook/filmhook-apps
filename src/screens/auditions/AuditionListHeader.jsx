@@ -1,17 +1,23 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Feather from '@react-native-vector-icons/feather';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
-import React, { useContext, useEffect, useState } from 'react';
-import { Alert, Image, StyleSheet } from 'react-native';
-import { responsiveWidth } from 'react-native-responsive-dimensions';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import {
+  Alert,
+  Animated,
+  Easing,
+  Image, StyleSheet,
+} from 'react-native';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
-const AuditionListHeader = ({ searchText, setSearchText, address, color }) => {
+const AuditionListHeader = ({ searchText, setSearchText, address, }) => {
   const [userType, setUserType] = useState('');
   const navigate = useNavigation();
   const theme = useContext(ThemeContext);
-
+  const colorAnimation = useRef(new Animated.Value(0)).current;
   const fetchUserType = async () => {
     try {
       const usertype = await AsyncStorage.getItem('userType');
@@ -29,10 +35,46 @@ const AuditionListHeader = ({ searchText, setSearchText, address, color }) => {
     fetchUserType();
   }, []);
 
+  useEffect(() => {
+    const startAnimation = () => {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(colorAnimation, {
+            toValue: 1,
+            duration: 1000,
+            easing: Easing.linear,
+            useNativeDriver: false,
+          }),
+          Animated.timing(colorAnimation, {
+            toValue: 0,
+            duration: 1000,
+            easing: Easing.linear,
+            useNativeDriver: false,
+          }),
+        ])
+      ).start();
+    };
+
+    startAnimation();
+  }, [colorAnimation]);
+  const color = colorAnimation.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#FF0000', '#07a4f5'],
+  })
+
   return (
     <>
       <View style={styles.headerRow}>
-        <View style={styles.searchWrapper}>
+
+        {/* Search Box */}
+        <View
+          style={[
+            styles.searchWrapper,
+            { backgroundColor: theme.backgroundColorSecondary },
+          ]}
+        >
+          <MaterialIcons name="search" size={20} color="#0077c8" />
+
           <TextInput
             placeholder="Search for Jobs"
             placeholderTextColor="gray"
@@ -41,43 +83,51 @@ const AuditionListHeader = ({ searchText, setSearchText, address, color }) => {
             style={styles.searchBarContainer}
             returnKeyType="search"
           />
-          {/* <View style={styles.filterIconWrapper} themed={false}>
-            <Image source={Images.filter_tickmark} style={styles.filterIcon} />
-          </View> */}
         </View>
+
+        {/* List Audition Button */}
         <TouchableOpacity
-          style={[styles.auditionListBox, { backgroundColor: theme.backgroundColorSecondary }]}
+          style={styles.floatingButton}
           onPress={() => {
-            if (userType === 'Industry User') {
-              navigate.navigate('ListAudition');
+            if (userType === "Industry User") {
+              navigate.navigate("ListAudition");
             } else {
               Alert.alert(
-                'Notice',
-                'You need to update your industry profile before proceeding.',
+                "Notice",
+                "You need to update your industry profile before proceeding.",
                 [
+                  { text: "Cancel", style: "cancel" },
                   {
-                    text: 'Cancel',
-                    style: 'cancel',
-                  },
-                  {
-                    text: 'OK',
-                    onPress: () => navigate.navigate('IndustryUpdateOne'),
+                    text: "OK",
+                    onPress: () => navigate.navigate("IndustryUpdateOne"),
                   },
                 ],
-                { cancelable: true },
+                { cancelable: true }
               );
             }
           }}
         >
-          <View style={[styles.auditionListIconWrapper, { backgroundColor: theme.backgroundColorSecondary }]}>
-            <Image source={Images.write_icon_148501_removebg} style={styles.auditionListIcon} />
+          <View style={styles.textContainer}>
+            <Animated.Text style={[styles.lineOne, { color }]}>
+              List Audition
+            </Animated.Text>
+
+            <Animated.Text style={[styles.lineTwo, { color }]}>
+              Jobs here!
+            </Animated.Text>
           </View>
-          <Text style={styles.auditionListText}>List the Auditions,Production Jobs here!</Text>
+
+          <Feather name="edit" size={18} color="#07a4f5" />
         </TouchableOpacity>
+
       </View>
+
+      {/* Location */}
       <View style={styles.locationRow}>
-        <Image source={Images.pin_location_icon} style={styles.locationIcon} />
-        <Text style={[styles.locationText]} numberOfLines={2}>{address}</Text>
+        <Image source={Images.PinLocation26} style={styles.locationIcon} />
+        <Text style={styles.locationText} numberOfLines={2}>
+          {address}
+        </Text>
       </View>
     </>
   );
@@ -85,61 +135,65 @@ const AuditionListHeader = ({ searchText, setSearchText, address, color }) => {
 
 const styles = StyleSheet.create({
   headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    gap: 2,
+    flexDirection: "row",
+    alignItems: "center",
+    width: "100%",
   },
-  searchWrapper: { width: '60%', position: 'relative' },
+
+  searchWrapper: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    marginRight: 10,
+  },
+
   searchBarContainer: {
-    borderRadius: responsiveWidth(2),
-    width: '100%',
-    textAlign: 'left',
-    backgroundColor: 'lightgray',
-    color: 'black',
-    fontWeight: '400',
-    padding: 8,
+    flex: 1,
+    paddingVertical: 6,
+    marginLeft: 6,
+    color: "black",
   },
-  // filterIconWrapper: {
-  //   width: 30,
-  //   height: 30,
-  //   position: 'absolute',
-  //   right: 4,
-  //   top: 6,
-  // },
-  // filterIcon: { width: '100%', height: '100%' },
-  auditionListBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '40%',
-    borderRadius: 6,
+
+  floatingButton: {
+    flexDirection: "row",
+    alignItems: "center",
   },
-  auditionListIconWrapper: {
-    width: 40, height: 40, borderRadius: 6,
+
+  textContainer: {
+    flexDirection: "column",
+    marginRight: 5,
   },
-  auditionListIcon: { width: '100%', height: '100%' },
-  auditionListText: {
-    width: '60%',
-    color: 'red',
-    fontSize: 10,
+
+  lineOne: {
+    color: "#e91e63",
+    fontSize: 13,
+    fontWeight: "500",
   },
+
+  lineTwo: {
+    color: "#e91e63",
+    fontSize: 13,
+    fontWeight: "500",
+  },
+
   locationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 10,
   },
+
   locationIcon: {
     width: 20,
     height: 20,
-    resizeMode: 'contain',
+    resizeMode: "contain",
   },
+
   locationText: {
     fontSize: 10,
-    fontWeight: '400',
-    flexWrap: 'wrap',
-    textAlign: 'left',
-    width: "90%"
+    marginLeft: 8,
+    flex: 1,
   },
 });
 

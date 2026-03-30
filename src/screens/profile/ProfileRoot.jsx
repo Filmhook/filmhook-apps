@@ -1,8 +1,9 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
+import LottieView from 'lottie-react-native';
 import moment from 'moment';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -43,8 +44,6 @@ import Professionalinfo from './Professional_Info';
 import ProfessionAtIndustry from './ProfessionAtIndustry';
 const { width, height } = Dimensions.get('window');
 
-// Constants
-// ---------- CONSTANTS ----------
 const IMAGE_PICKER_OPTIONS = {
   cropping: true,
   hideBottomControls: false,
@@ -69,9 +68,6 @@ const COVER_IMAGE_PICKER_OPTIONS = {
 };
 
 
-
-
-// Custom Hook for Profile Data
 const useProfileData = () => {
   const [profileState, setProfileState] = useState({
     imageURL: '',
@@ -143,7 +139,8 @@ const useImageSelection = () => {
     resetSelections,
   };
 };
-const ProfileHeader = ({ imageURL, onPress, isLoading, userType, loginUserReview }) => {
+const ProfileHeader = ({ imageURL, onPress, isLoading, userType, loginUserReview, userId, ownerId }) => {
+
   return (
     <View style={styles.profilPic}>
       <Pressable
@@ -168,17 +165,20 @@ const ProfileHeader = ({ imageURL, onPress, isLoading, userType, loginUserReview
           />
         )}
       </Pressable>
-      {userType === 'Industry User' && parseFloat(loginUserReview) > 0 && (
-        <View style={styles.reviewBoxContainer} >
-          <Text style={styles.review_num}>
-            {parseFloat(loginUserReview || 0).toFixed(1)}
-          </Text>
-          <FastImage
-            source={Images.star}
-            style={styles.review_img}
-          />
-        </View>
-      )}
+      {userId !== ownerId &&
+        userType?.trim() === 'Industry User' &&
+        Number(loginUserReview) > 0 && (
+          <View style={styles.reviewBoxContainer}>
+            <Text style={styles.review_num}>
+              {Number(loginUserReview).toFixed(1)}
+            </Text>
+            <FastImage
+              source={Images.star}
+              style={styles.review_img}
+              resizeMode="cover"
+            />
+          </View>
+        )}
     </View>
   );
 };
@@ -187,7 +187,7 @@ const ProfileStats = ({ userId, followerCount, followingCount }) => {
   const navigation = useNavigation();
 
   return (
-    <View style={globals.fdRow}>
+    <View style={styles.followercontainer}>
       <TouchableOpacity
         style={styles.followers}
         onPress={() => navigation.navigate('FollowersList', { userId })}
@@ -371,10 +371,14 @@ export default function ProfileRoot() {
   const [endPickerVisible, setEndPickerVisible] = useState(false);
   const [loginUserType, setloginUserType] = useState();
   const [loginReview, setloginReview] = useState(0.0);
-
+  const animationRef = useRef(null);
   const navigation = useNavigation();
   const route = useRoute();
   const theme = useContext(ThemeContext)
+  const navigationState = navigation.getState();
+  const routes = navigationState?.routes;
+  const previousRouteName = routes?.[routes.length - 2]?.name;
+
 
   // Destructure all values from route.params
   const {
@@ -648,6 +652,7 @@ export default function ProfileRoot() {
         try {
           // Fetch user details FIRST
           const userResponse = await UserServices.fetchUserDetails(userId);
+          console.log(userResponse, "======================userResponse====================")
           setUserDetails(userResponse);
 
           // Set initial state from API response
@@ -655,7 +660,7 @@ export default function ProfileRoot() {
             userName: userResponse.name || '',
             userType: userResponse.userType || '',
             loginUserReview: parseFloat(userResponse.adminReview || userResponse.review || 0).toFixed(1),
-            imageURL: undefined, // Will be fetched separately
+            imageURL: userResponse.profilePicOutput.filePath, // Will be fetched separately
             followerCount: 0,
             followingCount: 0,
             coverPics: [{ filePath: '' }],
@@ -702,6 +707,7 @@ export default function ProfileRoot() {
   }, [userId, fetchFollowerCount, fetchFollowingCount]);
 
   const handleChat = (userId, userName, profilePicUrl) => {
+    console.log(userDetails.profilePicOutput.filePath, "-----------profilePicUrl--------")
     const data = {
       userId,
       userName: routeUserName || userName,
@@ -731,23 +737,15 @@ export default function ProfileRoot() {
     if (!userId) return;
 
     const apiUrl = 'block/addBlock';
-
     try {
       const userLoginId = await getUserId();
-
       const { status, data } = await privateAPI.post(
         apiUrl,
         {
           blockedBy: userLoginId,
           blockedUser: userId,
         },
-        {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        }
       );
-
       if (status === 200) {
         ToastAndroid.show(
           data?.message || 'User blocked successfully',
@@ -787,12 +785,14 @@ export default function ProfileRoot() {
         followersRequestSenderId: senderId,
         followersRequestReceiverId: userId,
       });
+
       ToastAndroid.show(response.data, ToastAndroid.SHORT);
       await fetchFollowerCount();
     } catch (error) {
       console.error(error);
     }
   };
+
 
   const handleUnFollow = async userId => {
     try {
@@ -808,48 +808,45 @@ export default function ProfileRoot() {
     }
   };
 
-  // const handleStartDateChange = (event, selectedDate) => {
-  //   setStartPickerVisible(false);
-
-  //   if (event.type === 'set') {
-  //     const currentDate = selectedDate || startDate;
-  //     setStartDate(currentDate);
-  //   }
-  // };
-
-  // const handleEndDateChange = (event, selectedDate) => {
-  //   setEndPickerVisible(false);
-
-  //   if (event.type === 'set') {
-  //     const currentDate = selectedDate || endDate;
-  //     setEndDate(currentDate);
-  //   }
-  // };
-
   const saveBookingRequest = async () => {
     try {
       if (!projectName || !startDate || !endDate) {
         Alert.alert('Please fill in all fields');
         return;
       }
+
       const formattedStartDate = moment(startDate).format('DD-MM-YYYY');
       const formattedEndDate = moment(endDate).format('DD-MM-YYYY');
       const userIdLogin = await getUserId();
-      const response = await privateAPI.post('user/booking/saveBookingRequest', {
-        currentUserId: userIdLogin,
-        bookingUserId: userId,
-        projectName: projectName,
-        fromDate: formattedStartDate,
-        toDate: formattedEndDate,
-        bookingStatus: 'Pending'
-      });
-      ToastAndroid.show(response?.data?.message, ToastAndroid.LONG)
+
+      const response = await privateAPI.post(
+        'user/booking/saveBookingRequest',
+        {
+          currentUserId: userIdLogin,
+          bookingUserId: userId,
+          projectName: projectName,
+          fromDate: formattedStartDate,
+          toDate: formattedEndDate,
+          bookingStatus: 'Pending',
+        }
+      );
+
+      ToastAndroid.show(response?.data?.message, ToastAndroid.LONG);
+      setProjectName('');
+      setStartDate(new Date());
+      setEndDate(new Date());
+
+      setShowRequestModal(false);
+
     } catch (error) {
       console.error('Error:', error);
     }
   };
 
   const handleFormCancel = () => {
+    setProjectName('');
+    setStartDate(new Date());
+    setEndDate(new Date());
     setShowRequestModal(false);
   };
 
@@ -857,37 +854,45 @@ export default function ProfileRoot() {
     setShowIcons(!showIcons);
   };
 
-  const handleIconClick = (icon) => {
-    setShowIcons(false);
+  const menuIcons = [
+    { id: 'follow', image: Images.Fh_Follow_Icon_26 },
+    { id: 'unfollow', image: Images.Fh_UnFollow_Icon_26 },
+    { id: 'pin', image: Images.pin },
 
-    switch (icon) {
-      case 'Icon 1':
-        handleFollow();
-        break;
-      case 'Icon 2':
-        handleUnFollow(userId);
-        break;
-      case 'Icon 3':
-        pinProfile(userId);
-        break;
-      case 'Icon 4':
-        handleChat(userId, userDetails.name, route.params.profilePic, route.params.review, route.params.userType);
-        break;
-      case 'Icon 5':
-        navigation.navigate('ProjectByUserHomePage', { userId: userId, userName: userDetails.name });
-        break;
-      case 'Icon 6':
-        handlePressBlock(userId);
-        break;
-      case 'Icon 7':
-        setShowRequestModal(true);
-        break;
-      case 'Icon 8':
-        navigation.navigate('BuyRental', { userId: userId });
-        break;
-      default:
-    }
+    // Hide chat icon if navigated from ChatScreen
+    ...(previousRouteName !== 'ChatScreen'
+      ? [{ id: 'chat', image: Images.chaticonlight }]
+      : []),
+
+    { id: 'block', image: Images.blockNew },
+
+    ...(CurrentUserType !== 'Public User'
+      ? [{ id: 'booking', image: Images.BookingNew }]
+      : []),
+  ];
+
+  const actions = {
+    follow: () => handleFollow(),
+    unfollow: () => handleUnFollow(userId),
+    pin: () => pinProfile(userId),
+    chat: () =>
+      handleChat(
+        userId,
+        userDetails.name,
+        userDetails.profilePicOutput.filePath,
+        route.params.review,
+        route.params.userType
+      ),
+    block: () => handlePressBlock(userId),
+    booking: () => setShowRequestModal(true),
   };
+
+  const handleIconClick = (icon) => {
+
+    setShowIcons(false);
+    actions[icon]?.();
+  };
+
 
   const openGallery = useCallback(() => {
     ImagePicker.openPicker(IMAGE_PICKER_OPTIONS)
@@ -1026,19 +1031,18 @@ export default function ProfileRoot() {
     }
   }, [updateProfileState, handleError, fetchProfilePicture]);
 
-  const handleDeleteCover = useCallback(async () => {
+  const handleDeleteCover = useCallback(async (coverId) => {
     try {
       updateProfileState({ isLoading: true });
-      const id = await getUserId();
 
       await privateAPI.post(`user/deleteCoverPic`, {
-        userId: id,
+        id: [coverId], // backend expects array
       });
 
       await fetchCover();
-      Alert.alert('Deleted', 'Cover pictures deleted');
+      Alert.alert('Deleted', 'Cover picture deleted');
     } catch (error) {
-      handleError(error, 'delete cover pictures');
+      handleError(error, 'delete cover picture');
     } finally {
       updateProfileState({ isLoading: false });
     }
@@ -1070,7 +1074,7 @@ export default function ProfileRoot() {
     setRefreshing(true);
     try {
       await Promise.allSettled([
-        fetchProfilePicture(), // No force parameter
+        fetchProfilePicture(),
         fetchCover(),
         fetchFollowerCount(),
         fetchFollowingCount(),
@@ -1102,12 +1106,18 @@ export default function ProfileRoot() {
     <>
       {ownerId !== userId &&
         <TouchableOpacity
-          style={[styles.floatingButton, { backgroundColor: theme.backgroundColorSecondary }]}
-          onPress={handleFloatingButtonClick}>
-          <FastImage
-            source={Images.Chats_MenuNew}
-            style={styles.floatingButtonImage}
-            resizeMode={FastImage.resizeMode.stretch}
+          style={[
+            styles.floatingButton,
+            { backgroundColor: theme.backgroundColorSecondary },
+          ]}
+          onPress={handleFloatingButtonClick}
+        >
+          <LottieView
+            ref={animationRef}
+            source={require("../../constants/menu.json")}
+            autoPlay
+            loop={false}
+            style={styles.lottie}
           />
         </TouchableOpacity>
       }
@@ -1117,47 +1127,17 @@ export default function ProfileRoot() {
           <View style={styles.iconGridOverlay}>
             <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
               <View style={styles.iconGrid}>
-                {Array.from({ length: 8 }, (_, index) => (
+                {menuIcons.map((icon) => (
                   <TouchableOpacity
-                    key={index}
+                    key={icon.id}
                     style={styles.iconContainer}
-                    onPress={() => handleIconClick(`Icon ${index + 1}`)}>
-                    {index === 0 && (
-                      <FastImage
-                        source={Images.hireNew}
-                        style={styles.iconImage}
-                      />
-                    )}
-                    {index === 1 && (
-                      <FastImage
-                        source={Images.removeNew}
-                        style={styles.iconImage}
-                      />
-                    )}
-                    {index === 2 && (
-                      <FastImage source={Images.pinNew} style={styles.iconImage}
-                      />
-                    )}
-                    {index === 3 && (
-                      <FastImage source={Images.chatNew} style={styles.iconImage}
-                      />
-                    )}
-                    {index === 4 && (
-                      <FastImage source={Images.projectNew} style={styles.iconImage}
-                      />
-                    )}
-                    {index === 5 && (
-                      <FastImage source={Images.blockNew} style={styles.iconImage}
-                      />
-                    )}
-                    {index === 6 && (
-                      <FastImage source={Images.calander_icon} style={styles.iconImage}
-                      />
-                    )}
-                    {/* {index === 7 && (
-                      <FastImage source={Images.market} style={styles.iconImage}
-                      />
-                    )} */}
+                    onPress={() => handleIconClick(icon.id)}
+                  >
+                    <FastImage
+                      source={icon.image}
+                      style={styles.iconImage}
+                      resizeMode="contain"
+                    />
                   </TouchableOpacity>
                 ))}
               </View>
@@ -1196,7 +1176,7 @@ export default function ProfileRoot() {
               <Carousel
                 loop={profileState.coverPics.length > 1}
                 width={width}
-                height={300}
+                height={200}
                 autoPlay={profileState.coverPics.length > 1}
                 data={profileState.coverPics}
                 scrollAnimationDuration={1000}
@@ -1240,6 +1220,7 @@ export default function ProfileRoot() {
             userType={CurrentUserType || userDetails.userType}
             loginUserReview={userId === ownerId ? loginReview : (currentReview || route.params.review)}
             userId={userId}
+            ownerId={ownerId}
           />
 
           <GalleryModal
@@ -1266,7 +1247,9 @@ export default function ProfileRoot() {
                 activeIndex: activeIndex,
               })
             }
-            onDelete={handleDeleteCover}
+            onDelete={() =>
+              handleDeleteCover(profileState.coverPics[activeIndex]?.id)
+            }
             type="cover"
             ownerId={ownerId}
             routedId={userId}
@@ -1275,7 +1258,7 @@ export default function ProfileRoot() {
           <View
             style={{
               marginTop: responsiveHeight(-18),
-              marginLeft: responsiveWidth(44),
+              marginLeft: responsiveWidth(40),
             }}
           >
             <EditNameModal
@@ -1321,10 +1304,13 @@ export default function ProfileRoot() {
             <Bodymeasurement userId={userId} />
             <Education userId={userId} />
             <TouchableOpacity onPress={() => navigation.navigate('Myactive', { userId: userId })} style={[styles.bio_title, { backgroundColor: theme.backgroundColorSecondary }]}>
+              <Image
+                source={Images.MyActivity}
+                style={{ width: 20, height: 20, resizeMode: 'contain', right: 2 }}
+              />
               <Text style={styles.bio_title_text}>MY ACTIVITIES</Text>
             </TouchableOpacity>
           </View>
-
         </ScrollView>
         <Modal
           visible={showRequestModal}
@@ -1361,7 +1347,7 @@ export default function ProfileRoot() {
                     <View style={styles.rowContainer}>
                       <Text style={styles.label}>End Date:</Text>
                       <Image
-                        source={Images.BookingNew}
+                        source={Images.BookingCal}
                         style={styles.calendarIcon}
                       />
                       <Text style={styles.dateText}>
@@ -1468,11 +1454,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -10,
     zIndex: 999,
-    width: responsiveWidth(12),
-    height: responsiveHeight(3.3),
-    borderColor: "black",
-    borderWidth: 1,
-    borderRadius: 10
+    borderRadius: 3,
+    paddingHorizontal: 15,
+    backgroundColor: "#545454",
   },
   container: {
     flex: 1,
@@ -1536,16 +1520,14 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   profilPic: {
-    height: responsiveHeight(20),
-    width: responsiveWidth(35),
+    height: responsiveHeight(17),
+    width: responsiveWidth(30),
     borderRadius: responsiveWidth(6),
     bottom: 100,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 9999,
-    borderWidth: 1,
   },
-
   fullScreenOverlay: {
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
     justifyContent: 'center',
@@ -1579,31 +1561,36 @@ const styles = StyleSheet.create({
 
   review_num: {
     fontSize: responsiveFontSize(1.8),
-    marginLeft: responsiveWidth(1.5),
     marginTop: responsiveHeight(0.4),
     fontWeight: 'bold',
+    right: 10,
+    color: "white"
   },
   review_img: {
     position: 'absolute',
-    width: responsiveWidth(3),
-    height: responsiveHeight(2),
+    width: 12,
+    height: 12,
     left: responsiveWidth(8),
-    top: responsiveHeight(0.5),
+    top: responsiveHeight(0.8),
+  },
+  followercontainer: {
+    flexDirection: "row",
+    width: "90%"
   },
   followers: {
     borderWidth: 1,
-    height: responsiveHeight(4.8),
+    height: responsiveHeight(4.4),
     width: responsiveWidth(26),
     borderRadius: responsiveWidth(2),
     marginTop: responsiveHeight(2),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#949EE9',
+    backgroundColor: '#07a4f5',
   },
 
   followings: {
     borderWidth: 1,
-    height: responsiveHeight(4.8),
+    height: responsiveHeight(4.4),
     width: responsiveWidth(26),
     borderRadius: responsiveWidth(2),
     marginLeft: responsiveWidth(2),
@@ -1613,20 +1600,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#999999',
   },
   followers_text: {
-    fontSize: responsiveFontSize(1.8),
+    fontSize: responsiveFontSize(1.5),
     fontWeight: 'bold',
     color: '#001AD9',
   },
   followings_text: {
-    fontSize: responsiveFontSize(1.8),
+    fontSize: responsiveFontSize(1.5),
     fontWeight: 'bold',
   },
   profileImage: {
     width: '100%',
     height: '100%',
     borderRadius: responsiveWidth(5),
-    borderColor: 'black',
-    borderWidth: responsiveWidth(0.7),
+    borderColor: '#545454',
+    borderWidth: 1,
   },
 
   cancelButton: {
@@ -1681,7 +1668,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Cochin',
     width: responsiveWidth(70),
     textAlign: 'left',
-    right: 2
+    paddingHorizontal: 8
   },
   profilecontainer: {
     height: "100%",
@@ -1695,7 +1682,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: "center",
     flexWrap: 'wrap',
-    width: 180,
+    width: 130,
     borderRadius: 20,
     padding: 8,
     elevation: 2,
@@ -1704,6 +1691,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 6,
     zIndex: 999,
+    height: 90
   },
 
   iconContainer: {
@@ -1719,8 +1707,8 @@ const styles = StyleSheet.create({
   },
 
   iconImage: {
-    width: 35,
-    height: 35,
+    width: 25,
+    height: 25,
   },
 
   floatingButton: {
@@ -1739,12 +1727,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 5,
   },
-
-  floatingButtonImage: {
+  lottie: {
     width: 50,
     height: 50,
   },
-
   centered: {
     flex: 1,
     justifyContent: 'center',
@@ -1760,14 +1746,14 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 1000,
   },
   coverCarouselContainer: {
     width: width,
-    height: 300,
+    height: 200,
     marginBottom: responsiveHeight(2),
   },
   coverSlide: {

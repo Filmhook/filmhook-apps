@@ -1,23 +1,38 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import FontAwesome from '@react-native-vector-icons/fontawesome';
+import Feather from '@react-native-vector-icons/feather';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { useNavigation } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
-import { Dimensions, Image, StyleSheet } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { BackHandler, Dimensions, Image, PermissionsAndroid, Platform, StyleSheet } from 'react-native';
 import { launchCamera } from 'react-native-image-picker';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-
 const { width, height } = Dimensions.get('window');
 
-const VideoVerificationScreen = ({ route }) => {
-    const navigation = useNavigation();
+const VideoVerificationScreen = ({ route, navigation }) => {
+    // const navigation = useNavigation();
     const [formData, setFormData] = useState(null);
     const [position, setPosition] = useState('front');
     const [showGuide, setShowGuide] = useState(false);
 
-    const { email, password, userId } = route?.params || {};
+    const { email, password, userId, fromInsideApp } = route?.params || {};
+
+    useFocusEffect(
+        useCallback(() => {
+            const onBackPress = () => {
+                navigation.goBack();
+                return true;
+            };
+
+            const subscription = BackHandler.addEventListener(
+                'hardwareBackPress',
+                onBackPress
+            );
+
+            return () => subscription.remove();
+        }, [navigation])
+    );
 
     useEffect(() => {
         const loadForm = async () => {
@@ -36,7 +51,34 @@ const VideoVerificationScreen = ({ route }) => {
     const toggleCamera = () => {
         setPosition(prev => (prev === 'back' ? 'front' : 'back'));
     };
+    const requestCameraPermission = async () => {
+        if (Platform.OS === 'android') {
+            try {
+                const granted = await PermissionsAndroid.request(
+                    PermissionsAndroid.PERMISSIONS.CAMERA,
+                    {
+                        title: 'Camera Permission',
+                        message: 'FilmHook needs access to your camera for video verification',
+                        buttonPositive: 'OK',
+                    }
+                );
+
+                return granted === PermissionsAndroid.RESULTS.GRANTED;
+            } catch (err) {
+                console.warn(err);
+                return false;
+            }
+        }
+        return true;
+    };
     const startRecording = async () => {
+
+        const hasPermission = await requestCameraPermission();
+        if (!hasPermission) {
+            console.log("Camera permission denied");
+            return;
+        }
+
         const result = await launchCamera({
             mediaType: 'video',
             cameraType: position,
@@ -73,6 +115,7 @@ const VideoVerificationScreen = ({ route }) => {
             userId,
             email,
             password,
+            fromInsideApp
         });
     };
 
@@ -117,7 +160,7 @@ const VideoVerificationScreen = ({ route }) => {
                     </Text>
                     <Text style={styles.textTwo}>
                         I work in {formData.industry} as a {formData.profession}
-                        {formData.subProfession
+                        {formData.subProfessio
                             ? ` specialized in ${formData.subProfession}`
                             : ''}
                         , with {formData.experience} years of experience.
@@ -131,7 +174,7 @@ const VideoVerificationScreen = ({ route }) => {
             <View style={styles.bottomBar}>
                 {/* Toggle Camera */}
                 <TouchableOpacity onPress={toggleCamera} style={styles.smallBtn}>
-                    <FontAwesome name="arrows-rotate" size={28} color="#000" />
+                    <Feather name="refresh-ccw" size={28} color="#000" />
                 </TouchableOpacity>
 
                 {/* Record Button */}
@@ -218,7 +261,7 @@ const styles = StyleSheet.create({
     },
 
     heading: {
-           color: '#ddd',
+        color: '#ddd',
         fontSize: 18,
         textAlign: 'center',
         marginVertical: 16,
@@ -237,18 +280,18 @@ const styles = StyleSheet.create({
     },
 
     textOne: {
-       color: '#ddd',
+        color: '#ddd',
         fontSize: 16,
         fontWeight: 'bold',
         textAlign: 'center',
     },
 
     textTwo: {
-           color: '#ddd',
+        color: '#ddd',
         fontSize: 14,
         textAlign: 'center',
         marginTop: 6,
-        fontWeight:"800"
+        fontWeight: "800"
     },
 
     bottomBar: {
@@ -326,7 +369,7 @@ const styles = StyleSheet.create({
         color: '#333',
         flex: 1,
     },
-    bg:{
-        backgroundColor:"transparent"
+    bg: {
+        backgroundColor: "transparent"
     }
 });

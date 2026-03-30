@@ -111,6 +111,7 @@ export default function TaggedPost() {
             isPaused={{ currentIndex, index }}
             item={item}
             onPostUnpinned={handlePostUnpinned}
+            isVisible={currentIndex === index}  // ✅ Pass boolean directly
           />
         )}
         keyExtractor={item => item?.id?.toString() || Math.random().toString()}
@@ -129,10 +130,10 @@ const styles = StyleSheet.create({
     flex: 1
   },
   titleContainer: {
-    backgroundColor: '#fff', 
+    backgroundColor: '#fff',
     marginHorizontal: 15,
     marginVertical: 10,
-    borderRadius: 10, 
+    borderRadius: 10,
     paddingVertical: 5,
     paddingHorizontal: 15,
     shadowColor: '#000',

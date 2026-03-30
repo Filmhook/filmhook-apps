@@ -1,22 +1,21 @@
-import { Linking, StyleSheet } from 'react-native';
+import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useContext, useEffect, useState } from 'react';
+import { Linking, StyleSheet, } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import FastImage from '@d11/react-native-fast-image';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import privateAPI from '../../api/privateAPI';
-import { TextInput } from 'react-native';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const ReportMail = () => {
   const [data, setData] = useState('');
   const [usertype, setUsertype] = useState(null);
   const recipient = 'support@film-hookmediaapps.com';
-
+const theme =useContext(ThemeContext)
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const { backgroundColor, color } = useContext(ThemeContext);
@@ -93,7 +92,7 @@ const ReportMail = () => {
             <View style={styles.inputContainer}>
               <TextInput
                 placeholder="Title"
-                placeholderTextColor="black"
+                placeholderTextColor={theme.color}
                 value={subject}
                 onChangeText={text => setSubject(text)}
                 style={styles.input}
@@ -105,7 +104,7 @@ const ReportMail = () => {
             <View style={styles.multilineInputContainer}>
               <TextInput
                 placeholder="Compose email"
-                placeholderTextColor="black"
+                placeholderTextColor={theme.color}
                 multiline
                 value={message}
                 onChangeText={text => setMessage(text)}
@@ -184,43 +183,41 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   subjectText: {
-    flexDirection: 'row',
     marginLeft: responsiveWidth(5),
-    fontWeight: '500',
-    fontSize: responsiveHeight(3),
-    marginBottom: responsiveHeight(2),
+    fontWeight: '600',
+    fontSize: responsiveFontSize(2.2),
+    marginBottom: responsiveHeight(1),
   },
   inputContainer: {
-    height: responsiveHeight(5),
-    width: responsiveWidth(70),
-    marginLeft: responsiveWidth(22),
-    borderColor: 'black',
+    height: responsiveHeight(6),
+    width: '90%',
+    alignSelf: 'center',   // ✅ center instead of marginLeft
     borderRadius: responsiveHeight(1),
-    backgroundColor: 'lightgray',
+    paddingHorizontal: responsiveWidth(3),
+    justifyContent: 'center',
+    elevation:2
   },
   input: {
-    color: 'black',
     fontSize: responsiveFontSize(2),
     fontWeight: '500',
   },
   messageText: {
-    flexDirection: 'row',
     marginLeft: responsiveWidth(5),
-    color: 'black',
-    fontWeight: '500',
-    fontSize: responsiveFontSize(3),
-    marginBottom: responsiveWidth(2),
+    fontWeight: '600',
+    fontSize: responsiveFontSize(2.2),
+    marginBottom: responsiveHeight(1),
   },
   multilineInputContainer: {
-    height: responsiveHeight(15),
-    width: responsiveWidth(70),
-    marginLeft: responsiveWidth(22),
-    borderColor: 'black',
+    height: responsiveHeight(18),
+    width: '90%',
+    alignSelf: 'center',   // ✅ center
     borderRadius: responsiveHeight(1),
-    backgroundColor: 'lightgray',
+    // backgroundColor: '#E5E5E5',
+    paddingHorizontal: responsiveWidth(3),
+    paddingTop: responsiveHeight(1),
+    elevation:2
   },
   multilineInput: {
-    color: 'black',
     fontSize: responsiveFontSize(2),
     fontWeight: '500',
     padding: responsiveWidth(2),
@@ -229,17 +226,21 @@ const styles = StyleSheet.create({
   submitButton: {
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1.2,
-    height: responsiveHeight(3.5),
-    width: responsiveWidth(17),
-    marginLeft: responsiveWidth(50),
-    marginTop: responsiveHeight(5),
-    borderRadius: responsiveHeight(1),
+    height: responsiveHeight(5),
+    width: '40%',
+    alignSelf: 'center', 
+    marginTop: responsiveHeight(4),
+    borderRadius: responsiveHeight(1.2),
     backgroundColor: '#00A2E8',
+    elevation: 5,         
+    shadowColor: '#000',   
+    shadowOpacity: 0.2,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
   },
   submitButtonText: {
     color: 'white',
     fontSize: responsiveFontSize(2),
-    fontWeight: '500',
+    fontWeight: '600',
   },
 });

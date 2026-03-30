@@ -1,6 +1,8 @@
 // services.js
 import { Share } from 'react-native';
+import RNFS from 'react-native-fs';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import privateAPI from '../api/privateAPI';
 import { AuditionCategories, AuditionSubCategories } from '../utils/data';
 import { getUserId } from '../utils/utils';
@@ -84,10 +86,23 @@ export const HomescreenServices = {
   },
   getPostsByUserId: async (userId, pageNo, pageSize) => {
     try {
+
       const response = await privateAPI.get(
-        `/user/post/getPostsByUserId?userId=${userId}&pageNo=${pageNo}&pageSize=${pageSize}`,
+        `/user/post/getPostsByUserId`,
+        {
+          params: {
+            userId,
+            pageNo,
+            pageSize
+          },
+          skipUserHeader: true
+        }
       );
+
+      console.log("response.data-------", response.data);
+
       return response.data;
+
     } catch (error) {
       throw new Error(error.response?.data?.message || 'Failed to fetch posts');
     }
@@ -135,6 +150,21 @@ export const ReactServices = {
       throw new Error(error.response?.data?.message || 'Failed to add like');
     }
   },
+  addReaction: async (category, postId, userId, reaction) => {
+    const response = await privateAPI.post('/user/post/addReaction', {
+      category,
+      postId,
+      userId,
+      reaction,
+    });
+    return response.data;
+  },
+  getPostReactions: async (postId, userId) => {
+    const response = await privateAPI.get('/user/post/GetPostReaction', {
+      params: { postId, userId },
+    });
+    return response.data;
+  }
 };
 
 // ==================
@@ -220,7 +250,6 @@ export const ProfileServices = {
     console.log(" login ", userId)
     try {
       const response = await privateAPI.post('/user/getProfilePic', { userId });
-      console.log("jhhjjbjjbj", response.data)
       return response.data;
     } catch (error) {
       throw new Error(error.response?.data?.message || 'Failed to get profile picture');
@@ -278,6 +307,7 @@ export const PostManagementServices = {
       throw error;
     }
   },
+
 };
 
 // ==================
@@ -361,7 +391,9 @@ export const ChatServices = {
         pageNo,
         pageSize,
       });
-      return res?.data?.data?.userChat?.reverse() || [];
+      // In ChatServices
+      return res?.data?.data?.userChat || [];
+
     } catch (error) {
       console.error('ChatServices.getMessagesByUserId Error:', error.response?.data || error.message);
       throw error;
@@ -378,20 +410,40 @@ export const ChatServices = {
     }
   },
 
-  async saveMessage({ chatReceiverId, message, media, replyToMessageId }) {
+  async saveMessage({ chatReceiverId, message, media, replyToMessageId, chatType, nonce }) {
     try {
-      const formData = new FormData();
-      formData.append('chatReceiverId', chatReceiverId);
+      let resolvedMedia = media;
 
-      if (message?.trim()) {
-        formData.append('message', message.trim());
+      // ✅ Convert content:// URI to a real file path before uploading
+      if (media?.uri?.startsWith('content://')) {
+        const fileName = media.name ?? `file_${Date.now()}`;
+        const destPath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+        await RNFS.copyFile(media.uri, destPath);
+        resolvedMedia = {
+          ...media,
+          uri: `file://${destPath}`,
+        };
       }
 
-      if (media) {
+      const formData = new FormData();
+      formData.append('chatReceiverId', chatReceiverId);
+      formData.append('message', message?.trim() ?? '');
+
+      if (chatType !== 'VOICECHAT' && chatType !== 'LOCATION' && nonce?.nonce) {
+        formData.append('nonce', nonce.nonce);
+      }
+
+      if (chatType) {
+        formData.append('chatType', chatType);
+      }
+
+      if (resolvedMedia) {
         formData.append('files', {
-          name: media.name,
-          type: media.type,
-          uri: media.uri.startsWith('file://') ? media.uri : `file://${media.uri}`,
+          name: resolvedMedia.name,
+          type: resolvedMedia.type ?? 'application/octet-stream',
+          uri: resolvedMedia.uri.startsWith('file://')
+            ? resolvedMedia.uri
+            : `file://${resolvedMedia.uri}`,
         });
       }
 
@@ -400,17 +452,21 @@ export const ChatServices = {
       }
 
       const response = await privateAPI.post('/chat/saveMessage', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
 
       return response.data;
+
     } catch (error) {
-      console.error('ChatServices.saveMessage Error:', error.response?.data || error.message);
+      console.error('ChatServices.saveMessage Error:', JSON.stringify({
+        message: error.message,
+        status: error.response?.status,
+        data: error.response?.data,
+      }));
       throw error;
     }
   },
+
   async getAllUsers() {
     try {
       const response = await privateAPI.get('chat/getAllUser');
@@ -580,7 +636,7 @@ export const AuditionServices = {
   auditionLogin: async () => {
     try {
       const response = await privateAPI.post(`/api/companies/AuditionLogin`);
-      return response.data; // this is already an array of companies
+      return response.data;
     } catch (error) {
       console.error('Error in auditionLogin:', error.response?.data || error.message);
       throw error;
@@ -614,6 +670,17 @@ export const AuditionServices = {
       );
       return res.data;
     } catch (error) {
+      throw error;
+    }
+  },
+
+
+  deleteCompany: async (id) => {
+    try {
+      const res = await privateAPI.delete(`/api/companies/deleteCompany/${id}`);
+      return res.data
+    } catch (error) {
+      console.error('deleteCompany error', error)
       throw error;
     }
   },
@@ -875,17 +942,304 @@ export const AuditionServices = {
 // ==================
 
 export const shootingLocationServices = {
-  getReviews: async id => {
+  getReviews: async (propertyId, userId) => {
     try {
-      const response = await privateAPI.get(`/api/shooting-location/property/${id}`);
-      return response.data.data || [];
+      const response = await privateAPI.get(
+        `/api/shooting-location/property/${propertyId}/${userId}`
+      );
+      return response.data.data;
     } catch (error) {
-      console.error('Error fetching review:', error);
-      throw new Error('Failed to fetch review');
+      console.error("Error fetching review:", error);
+      throw new Error("Failed to fetch review");
     }
   },
-};
+  getPropertiesByIndustry: async ({ industryId, userId, startDate, endDate }) => {
+    try {
+      const payload = {
+        industryId,
+        userId,
+        ...(startDate && { startDate }),
+        ...(endDate && { endDate }),
+      };
 
+      const response = await privateAPI.post(
+        "/api/shooting-location/properties/byIndustry",
+        payload
+      );
+
+      return response.data?.data || [];
+    } catch (error) {
+      console.error("Error fetching properties by industry:", error);
+      throw new Error("Failed to fetch shooting locations");
+    }
+  },
+  getAvailableDates: async ({ propertyId, slotType }) => {
+    console.log("propertyId, slotType", propertyId, slotType)
+    const response = await privateAPI.get(
+      `/api/shooting-location/availableDates`,
+      {
+        params: {
+          propertyId,
+          slotType,
+        },
+      }
+    );
+    return Array.isArray(response.data) ? response.data : [];
+  },
+
+  postReview: async ({
+    propertyId,
+    userId,
+    rating,
+    reviewText,
+    files = [],
+  }) => {
+    try {
+      const formData = new FormData();
+
+      formData.append("propertyId", propertyId);
+      formData.append("userId", userId);
+      formData.append("rating", rating);
+      formData.append("reviewText", reviewText);
+
+      files.forEach((file, index) => {
+        formData.append("files", {
+          uri: file.uri,
+          name: file.fileName || `review_${index}.jpg`,
+          type: file.type || "image/jpeg",
+        });
+      });
+
+      const response = await privateAPI.post(
+        "/api/shooting-location/review",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error posting review:", error);
+      throw new Error("Failed to submit review");
+    }
+  },
+  deleteReview: async ({ reviewId, userId }) => {
+    try {
+      const response = await privateAPI.delete(
+        `/api/shooting-location/deleteReview`,
+        {
+          params: {
+            reviewId,
+            userId,
+          },
+        }
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error deleting review:", error);
+      throw new Error("Failed to delete review");
+    }
+  },
+  updateReview: async ({
+    reviewId,
+    propertyId,
+    userId,
+    rating,
+    reviewText,
+    files = [],
+    deletedFileIds = [],
+  }) => {
+    try {
+      const formData = new FormData();
+
+      formData.append("reviewId", reviewId);
+      formData.append("propertyId", propertyId);
+      formData.append("userId", userId);
+      formData.append("rating", rating);
+      formData.append("reviewText", reviewText);
+
+      // NEW FILES
+      files.forEach((file) => {
+        formData.append("files", {
+          uri: file.uri,
+          name: file.fileName || file.name || "image.jpg",
+          type: file.type || "image/jpeg",
+        });
+      });
+
+      if (deletedFileIds.length > 0) {
+        formData.append("deletedFileIds", deletedFileIds.join(","));
+      }
+
+      const response = await privateAPI.put(
+        "/api/shooting-location/updateReview",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Update review error:", error);
+      throw error;
+    }
+  },
+  replyToReview: async ({ reviewId, ownerUserId, replyText }) => {
+    try {
+      const response = await privateAPI.post(
+        "/api/shooting-location/review/reply",
+        {
+          reviewId,
+          ownerUserId,
+          replyText,
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error replying to review:", error);
+      throw new Error("Failed to reply to review");
+    }
+  },
+  deleteReviewReply: async ({ reviewId, ownerUserId }) => {
+    try {
+      const response = await privateAPI.delete(
+        `/api/shooting-location/review/reply`,
+        {
+          params: {
+            reviewId,
+            ownerUserId,
+          },
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error deleting review reply:", error);
+      throw new Error("Failed to delete review reply");
+    }
+  },
+  addReviewLike: async ({
+    reviewId,
+    userId,
+    reactionType,
+    likeId = null,
+  }) => {
+    try {
+      const response = await privateAPI.post(
+        "/user/post/addLike",
+        {
+          category: "REVIEW",
+          likeId,
+          userId,
+          reviewId,
+          reactionType,
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error liking review:", error);
+      throw new Error("Failed to like review");
+    }
+  },
+  togglePropertyLike: async ({ propertyId, userId }) => {
+    try {
+      const response = await privateAPI.post(
+        `/api/shooting-location/addLike?propertyId=${propertyId}&userId=${userId}`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error toggling property like:", error);
+      throw error;
+    }
+  },
+  createBooking: async (payload) => {
+    const response = await privateAPI.post(
+      "/api/shooting-location/createBooking",
+      payload
+    );
+    return response.data;
+  },
+  createPayment: async (payload) => {
+    const response = await privateAPI.post(
+      "/api/shooting-location/createPayment",
+      payload
+    );
+    return response.data;
+  },
+
+  getSortedProperties: async ({
+    sortBy,
+    order,
+    propertyType,
+    priceType,
+    industryId,
+  }) => {
+    const response = await privateAPI.get(
+      "/api/shooting-location/properties/sort",
+      {
+        params: { sortBy, order, propertyType, priceType, industryId },
+      }
+    );
+
+    return response.data?.data ?? [];
+  },
+  getShootingLocationsByUser: (userId) => {
+    return privateAPI.get(`/api/shooting-location/user/${userId}`);
+  },
+  deleteShootingLocation: async (propertyId) => {
+    const response = await privateAPI.delete(
+      `/api/shooting-location/deleteProperty/${propertyId}`
+    );
+    return response.data;
+  },
+  getShootingLocationsFavorite: (userId) => {
+    return privateAPI.get(
+      "/api/shooting-location/getPropertiesByliked",
+      {
+        params: { userId }
+      }
+    );
+  },
+
+}
+// ==================
+// WALLET SERVICES
+// ==================
+export const WalletService = {
+
+  getBookingsByOwner: (status, ownerId) => {
+    return privateAPI.get(
+      "/api/shooting-location/getBookingsByOwner",
+      {
+        params: {
+          status: status,
+          ownerId: ownerId
+        }
+      }
+    );
+  },
+  updateBookingStatus: (bookingId, ownerId, status) => {
+    return privateAPI.put(
+      "/api/shooting-location/updateBookingStatus",
+      null,
+      {
+        params: {
+          bookingId: bookingId,
+          ownerId: ownerId,
+          status: status
+        }
+      }
+    );
+  }
+};
 // ==================
 // LINK POSTS SERVICES
 // ==================
@@ -939,6 +1293,163 @@ export const allCountries = {
   },
 };
 
+// ==================
+// SECURITY QUESTIONS SERVICES
+// ==================
+
+export const securityQuestionsServices = {
+  fetchSecurityQuestions: async () => {
+    try {
+      const response = await privateAPI.get(
+        `/api/security/securityQuestions`,
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error in statusChange:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  saveSecurityQuestions: async (payload) => {
+    try {
+      const response = await privateAPI.post('/api/security/saveSecurity', payload);
+      return response;
+    } catch (error) {
+      console.log(error.response?.data);
+      throw error;
+    }
+  },
+
+  getMyQuestionsWithAnswer: async () => {
+    try {
+      const response = await privateAPI.get('/api/security/myQuestionsWithAnswers');
+      return response.data.data
+
+    } catch (error) {
+      console.error('Error in statusChange:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+
+
+  sendSecurityEmailOtp: async () => {
+    try {
+      const response = await privateAPI.post('/api/security/sendSeurityEmailOtp')
+      return response.data;
+    } catch (error) {
+      console.log('Error sending Otp:', error?.response?.data || error.message);
+      throw error;
+    }
+  },
+
+
+  verifySecurityEmailOtp: async (otp) => {
+    try {
+      const response = await privateAPI.post(
+        `/api/security/verifySeurityEmailOtp`,
+        null,
+        { params: { securityOtp: otp } }
+      );
+      return response;
+    } catch (error) {
+      console.log(error?.response?.data || error.message);
+      throw error;
+    }
+  },
+};
+
+
+export const logoutService = {
+  getDeviceList: async (userId) => {
+    try {
+      const response = await privateAPI.get(`/user/devices?userId=${userId}`)
+      const devices = response.data.data || response.data || [];
+
+      console.log('✅ Devices array:', devices);
+      console.log('✅ Total devices:', devices.length);
+
+      return devices;
+    } catch (error) {
+      console.log(error);
+      throw new Error('Failed to fetch devices');
+    }
+  },
+
+  logoutFromDevice: async (sessionToken) => {
+    try {
+      const response = await privateAPI.post('/user/logout', {}, {
+        headers: {
+          sessionToken: sessionToken
+        }
+      });
+
+      return response.data;
+    } catch (error) {
+      console.error('❌ Failed to logout device:', error);
+      console.error('❌ Error response:', error.response?.data);
+      throw error;
+    }
+  }
+}
+
+
+// ==================
+// CALL SERVICES
+// ==================
+
+export const CallServices = {
+  endCall: async ({ userId, channelName, status, userName }) => {
+    try {
+      const response = await privateAPI.post('/api/call/end', {
+        userId,
+        channelName,
+        status,
+        userName: userName,
+      });
+      return response;
+    } catch (error) {
+      console.log('❌ endCall error:', error?.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  getCallHistory: async (userId) => {
+    try {
+      const response = await privateAPI.post(`/api/call/history?userId=${userId}`)
+      return response;
+    } catch (error) {
+      console.log(error);
+      throw new Error('Failed to call history');
+    }
+  },
+}
+
+// ==================
+// AUTHENTICATION SERVICES
+// ==================
+
+export const AuthenticationServices = {
+  sessionLogout: async () => {
+    try {
+      const sessionToken = await AsyncStorage.getItem('token');
+      const response = await privateAPI.post(
+        '/user/logout',
+        {},   // no body
+        {
+          headers: {
+            sessionToken: sessionToken
+          }
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.log("Logout error:", error?.response?.data || error.message);
+      throw error;
+    }
+  }
+};
 
 // ==================
 // PROMOTE SERVICES

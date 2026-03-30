@@ -86,7 +86,15 @@ export default function Biography({ userId }) {
         'You want to change your profile as an Industry user.',
         [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'OK', onPress: () => navigation.navigate('IndustryUpdateOne', { userId }) },
+          {
+            text: 'OK', onPress: () => navigation.navigate('SignUpRoot', {
+              screen: 'SignUpFour',
+              params: {
+                userId,
+                fromInsideApp: true,
+              },
+            })
+          },
         ],
         { cancelable: false },
       );
@@ -114,7 +122,7 @@ export default function Biography({ userId }) {
         <View style={styles.verificationButton}>
           <TouchableOpacity style={styles.verificationBox} onPress={handleVerificationAlert}>
             <View style={styles.verificationTextContainer}>
-              <Text style={styles.verificationText}>Get Verified as {'\n'} Industry User</Text>
+              <Text style={styles.verificationText}>Get Verified as Industry User</Text>
             </View>
           </TouchableOpacity>
         </View>
@@ -232,7 +240,8 @@ const InfoItem = ({
 const styles = StyleSheet.create({
   verificationButton: {
     alignItems: 'flex-end',
-    paddingRight: 10
+    paddingRight: 10,
+    
   },
   container: {
     flex: 1,
@@ -296,25 +305,27 @@ const styles = StyleSheet.create({
 
   verificationBox: {
     width: responsiveWidth(54),
+    bottom:5
   },
   verificationTextContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: responsiveWidth(2),
-    paddingVertical: responsiveHeight(0.3),
+    paddingVertical: responsiveHeight(1),
     borderRadius: 10,
     columnGap: responsiveWidth(5),
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
-    elevation: 4,
+    // shadowColor: '#000',
+    // shadowOffset: { width: 0, height: 2 },
+    // shadowOpacity: 0.2,
+    // shadowRadius: 3,
+    // elevation: 4,
   },
   verificationText: {
     color: '#00A2E8',
-    fontSize: responsiveFontSize(2.2),
+    fontSize: responsiveFontSize(1.8),
     fontWeight: '500',
     textAlign: 'center',
+    textDecorationLine: 'underline'
   },
 });

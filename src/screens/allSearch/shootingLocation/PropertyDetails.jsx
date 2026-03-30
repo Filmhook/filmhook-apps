@@ -1,17 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Dimensions, FlatList, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-// import FileViewer from 'react-native-file-viewer';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { ActivityIndicator, Alert, Dimensions, FlatList, Image, Linking, Platform, StyleSheet } from 'react-native';
+import FileViewer from 'react-native-file-viewer';
 import RNFS from "react-native-fs";
-// import Carousel from 'react-native-snap-carousel';
+import Carousel from 'react-native-reanimated-carousel';
+import Toast from 'react-native-toast-message';
+import Video from 'react-native-video';
 import { useDispatch, useSelector } from 'react-redux';
 import privateAPI from '../../../api/privateAPI';
-import { resetForm } from '../../../state/redux/formSlice';
+import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
 import { resetStep, setStep } from '../../../state/redux/stepSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
-
+import { resetForm } from '../../../state/redux/formSlice';
 const labels = [
 
   "Property Information",
@@ -47,20 +49,32 @@ const StepItem = ({ label, index, isCurrent, isFinished, isLast, onPress }) => {
 };
 const { width } = Dimensions.get('window');
 
+const PricingRow = ({ label, hours, discount, value }) => (
+  <View style={styles.priceRow}>
+    <Text style={styles.priceLabel}>{label}</Text>
+    <Text style={styles.priceDiscount}>{hours}</Text>
+    <Text style={styles.priceDiscount}>{discount ? `${discount}%` : "-"}</Text>
+    <Text style={styles.priceValue}>₹ {value || "0"}</Text>
+  </View>
+);
+
 
 
 const PropertyDetails = () => {
 
   const navigation = useNavigation()
 
-  const propertyInfo = useSelector(state => state.form.propertyInfo);
+  const propertyInfo = useSelector(state => state.form.propertyInfo || {});
+  console.log("Property Info: ", propertyInfo)
   const describeService = useSelector(state => state.form.describeService);
   const facilities = useSelector(state => state.form.facilities);
   const filmingRequirements = useSelector(state => state.form.filmingRequirements);
-  const accessibilityRequirements = useSelector(state => state.form.accessibilityRequirements);
+
+  // const accessibilityRequirements = useSelector(state => state.form.accessibilityRequirements);
   const pricingRequirements = useSelector(state => state.form.pricingRequirements);
+  console.log("filmingRequirements ==========", filmingRequirements)
   const [selectedMedia, setSelectedMedia] = useState([]);
-  console.log("facilities.selectedNetural",propertyInfo.description)
+  console.log("facilities.selectedNetural", propertyInfo.description)
   const extractPdfFile = (fileObj) => {
     if (!fileObj) return null;
 
@@ -72,8 +86,11 @@ const PropertyDetails = () => {
 
     return null;
   };
-  const pdf1 = extractPdfFile(filmingRequirements.insurance?.["Property Damage"]?.file);
-  const pdf2 = extractPdfFile(filmingRequirements.insurance?.["Crew Accident Liability"]?.file);
+  const propertyDamage =
+    filmingRequirements?.insurance?.["Property Damage "]?.file;
+
+  const crewAccident =
+    filmingRequirements?.insurance?.["Crew Accident Liability "]?.file;
 
   const openDocument = async (fileObj) => {
     if (!fileObj?.uri) {
@@ -84,14 +101,13 @@ const PropertyDetails = () => {
     try {
       let uri = fileObj.uri;
 
-      // If content:// → must convert to file://
       if (uri.startsWith("content://")) {
         const dest = `${RNFS.CachesDirectoryPath}/${Date.now()}_${fileObj.name}`;
         await RNFS.copyFile(uri, dest);
         uri = "file://" + dest;
       }
 
-      // await FileViewer.open(uri);
+      await FileViewer.open(uri);
 
     } catch (err) {
       console.log("Open PDF error:", err);
@@ -115,34 +131,32 @@ const PropertyDetails = () => {
     }
   }
 
-
+  // ✅ Merge into one
   useFocusEffect(
-    useCallback(async () => {
-      let media = [];
+    useCallback(() => {
+      dispatch(setStep(6));
 
-      for (let file of mediaFromRedux || []) {
-        const fixedUri = await convertContentUri(file.uri || file.url);
+      const convertMedia = async () => {
+        let media = [];
+        for (let file of mediaFromRedux || []) {
+          const fixedUri = await convertContentUri(file.uri || file.url);
+          media.push({ ...file, uri: fixedUri });
+        }
+        setSelectedMedia(media);
+      };
 
-        media.push({
-          ...file,
-          uri: fixedUri,
-        });
-      }
-
-      setSelectedMedia(media);
-    }, [mediaFromRedux])
+      convertMedia();
+    }, [dispatch, mediaFromRedux])
   );
 
-
-
-  // Use local state for image zoom or preview
   const images = selectedMedia.map(item => ({
     url: item.uri || item.url,
   }));
 
   console.log("images", images)
 
-  const [modalVisible, setModalVisible] = useState(false);
+
+  const [, setModalVisible] = useState(false);
   const dispatch = useDispatch();
   const flatListRef = useRef();
   const currentStep = useSelector((state) => state.step.currentStep);
@@ -175,7 +189,17 @@ const PropertyDetails = () => {
     'PropertyDetails',
   ];
 
+  const maxCompleted = useSelector((state) => state.step.maxCompletedStep);
+
   const handleStepPress = (index) => {
+    if (index > maxCompleted) {
+      Toast.show({
+        type: "info",
+        text1: `You can only access steps 0 to ${maxCompleted}.`,
+        position: "bottom",
+      });
+      return;
+    }
     dispatch(setStep(index));
     navigation.navigate(screens[index]);
   };
@@ -189,6 +213,7 @@ const PropertyDetails = () => {
       const storedUserId = await AsyncStorage.getItem('userId');
       const userId = storedUserId ? parseInt(storedUserId, 10) : null;
       if (!userId) throw new Error('User ID not found in AsyncStorage');
+      console.log("userId =============",)
 
       const availableDates = [...(formState.filmingRequirements.availableDates || [])]
         .sort((a, b) => new Date(a) - new Date(b));
@@ -200,7 +225,7 @@ const PropertyDetails = () => {
         availableDates.length ? availableDates[availableDates.length - 1] : null;
 
       const pausedDates = formState.filmingRequirements.pauseDates || [];
-console.log("formState.facilities.selectedNetural",formState.facilities.selectedNeutral)
+      console.log("formState.propertyInfo=======", formState.filmingRequirements.ownerDoc)
       const propertyDetails = {
         fullName: formState.propertyInfo.firstName,
         middleName: formState.propertyInfo.middleName,
@@ -230,7 +255,7 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
         powerSupply: formState.facilities.powerSupply || '',
         airConditionAndHeating: formState.facilities.Conditioning || '',
         wifi: formState.facilities.Internet || '',
-        numberOfWashrooms: parseInt(formState.facilities.numWashrooms || 0),
+        numberOfWashrooms: parseInt(formState.facilities.numWashrooms || '0', 10),
         bakupGenerators: formState.facilities.Generators || '',
         restrooms: Object.entries(formState.facilities.checkedItems || {})
           .filter(([_, v]) => v)
@@ -261,8 +286,10 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
         shootingTiming: formState.filmingRequirements.shootingTiming || [],
         legalAgreements: formState.filmingRequirements.legalAgreements || [],
         propertyDamageDescription:
+          formState.filmingRequirements.insurance?.["Property Damage "]?.description ||
           formState.filmingRequirements.insurance?.["Property Damage"]?.description || "",
         crewAccidentLiabilityDescription:
+          formState.filmingRequirements.insurance?.["Crew Accident Liability "]?.description ||
           formState.filmingRequirements.insurance?.["Crew Accident Liability"]?.description || "",
 
         insuranceRequired: Object.keys(formState.filmingRequirements.insurance || {}),
@@ -333,7 +360,6 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
         locationLink: formState.propertyInfo.map,
       };
 
-      // Create FormData
       const formData = new FormData();
 
       formData.append('propertyDetails', {
@@ -357,54 +383,80 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
       });
       const fixUri = (u) => Platform.OS === "ios" ? u.replace("file://", "") : u;
 
+      const prepareFile = (file, defaultName = "document.pdf") => {
+        if (!file?.uri) return null;
+
+        const fileName = file.name || defaultName;
+
+        const fileType =
+          file.type ||
+          (fileName.toLowerCase().endsWith(".pdf")
+            ? "application/pdf"
+            : "application/octet-stream");
+
+        const fileUri =
+          Platform.OS === "ios"
+            ? file.uri.replace("file://", "")
+            : file.uri.startsWith("file://")
+              ? file.uri
+              : "file://" + file.uri;
+
+        return {
+          uri: fileUri,
+          name: fileName,
+          type: fileType,
+        };
+      };
+
       // 1️⃣ SELF OWNED PROPERTY DOCUMENT
-      const selfOwned = formState.filmingRequirements.selfOwnedPropertyDocument;
-      if (selfOwned?.uri) {
-        formData.append("selfOwnedPropertyDocument", {
-          uri: fixUri(selfOwned.uri),
-          name: selfOwned.name,
-          type: selfOwned.type || "application/pdf",
-        });
+      const selfOwned = prepareFile(
+        formState.filmingRequirements.selfOwnedPropertyDocument,
+        "self_owned_property.pdf"
+      );
+
+      if (selfOwned) {
+        formData.append("selfOwnedPropertyDocument", selfOwned);
       }
 
       // 2️⃣ OWNER PERMITTED DOCUMENT
-      const ownerPermitted = formState.filmingRequirements.ownerDoc;
-      if (ownerPermitted?.uri) {
-        formData.append("ownerPermittedDocument", {
-          uri: fixUri(ownerPermitted.uri),
-          name: ownerPermitted.name,
-          type: ownerPermitted.type || "application/pdf",
-        });
+      const ownerPermitted = prepareFile(
+        formState.filmingRequirements.ownerDoc,
+        "owner_permission.pdf"
+      );
+
+      if (ownerPermitted) {
+        formData.append("ownerPermittedDocument", ownerPermitted);
       }
 
       // 3️⃣ MORTGAGE PROPERTY DOCUMENT
-      const mortgage = formState.filmingRequirements.mortgageDoc;
-      if (mortgage?.uri) {
-        formData.append("mortgagePropertyDocument", {
-          uri: fixUri(mortgage.uri),
-          name: mortgage.name,
-          type: mortgage.type || "application/pdf",
-        });
+      const mortgage = prepareFile(
+        formState.filmingRequirements.mortgageDoc,
+        "mortgage_property.pdf"
+      );
+
+      if (mortgage) {
+        formData.append("mortgagePropertyDocument", mortgage);
       }
 
-      // 4️⃣ PROPERTY DAMAGE
-      const propertyDamage = formState.filmingRequirements.insurance?.["Property Damage"]?.file;
-      if (propertyDamage?.uri) {
-        formData.append("propertyDamageDocument", {
-          uri: fixUri(propertyDamage.uri),
-          name: propertyDamage.name,
-          type: propertyDamage.type || "application/pdf",
-        });
+      // 4️⃣ PROPERTY DAMAGE DOCUMENT
+      const propertyDamage = prepareFile(
+        formState.filmingRequirements.insurance?.["Property Damage "]?.file ||
+        formState.filmingRequirements.insurance?.["Property Damage"]?.file,
+        "property_damage.pdf"
+      );
+
+      if (propertyDamage) {
+        formData.append("propertyDamageDocument", propertyDamage);
       }
 
-      // 5️⃣ CREW ACCIDENT
-      const crewAccident = formState.filmingRequirements.insurance?.["Crew Accident Liability"]?.file;
-      if (crewAccident?.uri) {
-        formData.append("crewAccidentDocument", {
-          uri: fixUri(crewAccident.uri),
-          name: crewAccident.name,
-          type: crewAccident.type || "application/pdf",
-        });
+      // 5️⃣ CREW ACCIDENT DOCUMENT
+      const crewAccident = prepareFile(
+        formState.filmingRequirements.insurance?.["Crew Accident Liability "]?.file ||
+        formState.filmingRequirements.insurance?.["Crew Accident Liability"]?.file,
+        "crew_accident.pdf"
+      );
+      if (crewAccident) {
+        formData.append("crewAccidentDocument", crewAccident);
       }
 
       const front = formState.propertyInfo.idCardDocs?.front;
@@ -432,7 +484,6 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
           console.log(`📌 Field ${key}:`, value);
         }
       });
-
       const response = await privateAPI.post(
         '/api/shooting-location/savePropertyDetails',
         formData,
@@ -441,14 +492,30 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
       dispatch(resetForm());
       dispatch(resetStep());
       console.log('✅ Success:', response.data);
-      Alert.alert('Success', 'Property details uploaded successfully!', [
-        {
-          text: 'OK',
-          onPress: () => navigation.navigate('ShootingLocationPage', {
-            selectedIndIds: formState.propertyInfo.industryId,
-          }),
-        },
-      ]);
+      Alert.alert('Success', 'Property details uploaded successfully!'
+        , [
+          {
+            text: 'OK',
+            // onPress: () => {
+            //   navigation.reset({
+            //     index: 1,
+            //     routes: [
+            //       { name: "Search" },
+            //       {
+            //         name: "ShootingLocation",
+            //         params: {
+            //           selectedIndIds: formState.propertyInfo.industryId,
+            //         },
+            //       },
+            //     ],
+            //   });
+            // }
+            onPress: () => navigation.navigate("ShootingLocation", {
+              selectedIndIds: formState.propertyInfo.industryId,
+              fromPropertyDetails: true, // ✅ IMPORTANT
+            }),
+          },
+        ]);
     } catch (error) {
       console.error('❌ Submission failed:', error);
 
@@ -471,19 +538,12 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
     pricingRequirements.entireProperty ? "entire" : "single"
   );
 
-  const PricingRow = ({ label, hours, discount, value }) => (
-    <View style={styles.priceRow}>
-      <Text style={styles.priceLabel}>{label}</Text>
-      <Text style={styles.priceDiscount}>{hours}</Text>
-      <Text style={styles.priceDiscount}>{discount ? `${discount}%` : "-"}</Text>
-      <Text style={styles.priceValue}>₹ {value || "0"}</Text>
-    </View>
-  );
+
 
 
   return (
-    <View style={{ flex: 1, backgroundColor }}>
-      <View style={{ paddingVertical: 10 }}>
+    <View style={[styles.container, backgroundColor]}>
+      <View style={styles.container2}>
         <FlatList
           ref={flatListRef}
           horizontal
@@ -509,27 +569,26 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
           contentContainerStyle={{ paddingHorizontal: screenWidth / 2 - STEP_WIDTH / 2 }}
         />
       </View>
-      <ScrollView style={{ flex: 1, backgroundColor }}>
+      <ScrollView style={[styles.container, backgroundColor]}>
         {/* Image Slider */}
         <View>
-          {/* <Carousel
+          <Carousel
+            width={width}
+            height={250}
             data={images}
             renderItem={({ item }) => {
               const isVideo =
                 item.type?.includes("video") ||
                 item.url?.match(/\.(mp4|mov|mkv|webm)$/);
 
-
               return (
-                <View style={{ width, height: 250 }}>
+                <View style={{ width: '100%', height: '100%' }}>
                   {isVideo ? (
                     <Video
                       source={{ uri: item.url }}
                       style={{ width: '100%', height: '100%' }}
                       resizeMode="cover"
                       repeat
-                      muted={false}
-                      paused={false} // Auto play
                     />
                   ) : (
                     <Image
@@ -541,12 +600,9 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
                 </View>
               );
             }}
-            sliderWidth={width}
-            itemWidth={width}
             loop
-            autoplay
-          /> */}
-          {/* Instagram-style Options Button */}
+            autoPlay
+          />
           <TouchableOpacity
             style={styles.optionsButton}
             onPress={() => setModalVisible(true)}
@@ -575,7 +631,7 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
                 }
               }}
             >
-              <Text style={[styles.valueText, { color: "blue", textDecorationLine: "underline" }]}>
+              <Text style={styles.valueText2}>
                 {propertyInfo.map}
               </Text>
             </TouchableOpacity>
@@ -714,16 +770,12 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
           <View style={styles.requirementRow}>
             <Text style={styles.requirementLabel}>Property Damage:</Text>
 
-            {pdf1 ? (
+            {propertyDamage ? (
               <TouchableOpacity
-                onPress={() => openDocument(pdf1)}
+                onPress={() => openDocument(propertyDamage)}
                 style={styles.requirementDocIcon}
               >
-                <Ionicons
-                  name="document-text-outline"
-                  size={22}
-                  color="#e53935"
-                />
+                <Ionicons name="document-text-outline" size={22} color="#e53935" />
               </TouchableOpacity>
             ) : (
               <Text style={styles.requirementNA}>N/A</Text>
@@ -734,16 +786,12 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
           <View style={styles.requirementRow}>
             <Text style={styles.requirementLabel}>Crew Accident Liability:</Text>
 
-            {pdf2 ? (
+            {crewAccident ? (
               <TouchableOpacity
-                onPress={() => openDocument(pdf2)}
+                onPress={() => openDocument(crewAccident)}
                 style={styles.requirementDocIcon}
               >
-                <Ionicons
-                  name="document-text-outline"
-                  size={22}
-                  color="#e53935"
-                />
+                <Ionicons name="document-text-outline" size={22} color="#e53935" />
               </TouchableOpacity>
             ) : (
               <Text style={styles.requirementNA}>N/A</Text>
@@ -769,7 +817,7 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
                 disabled={!pricingRequirements.entireProperty}
                 style={[
                   styles.tabButton,
-                  !pricingRequirements.entireProperty && { opacity: 0.4 },
+                  !pricingRequirements.entireProperty && styles.tabBtn,
                   selectedPricingTab === "entire" && styles.activeTab
                 ]}
                 onPress={() => pricingRequirements.entireProperty && setSelectedPricingTab("entire")}
@@ -789,7 +837,7 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
                 disabled={!pricingRequirements.singleProperty}
                 style={[
                   styles.tabButton,
-                  !pricingRequirements.singleProperty && { opacity: 0.4 },
+                  !pricingRequirements.singleProperty && styles.tabBtn,
                   selectedPricingTab === "single" && styles.activeTab
                 ]}
                 onPress={() => pricingRequirements.singleProperty && setSelectedPricingTab("single")}
@@ -872,26 +920,14 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
 
 
         </View>
-        {isLoading && <ActivityIndicator size="large" color="#00A2E8" style={{ marginTop: 10 }} />}
+        {isLoading && <ActivityIndicator size="large" color="#00A2E8" style={styles.activityLoading} />}
 
         <Pressable
-          style={{
-            backgroundColor: '#00A2E8',
-            margin: 10,
-            borderRadius: 8,
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 16,
-          }}
+          style={styles.liveBtn}
           onPress={handleSubmit}
         >
           <Text
-            style={{
-              color: '#fff',
-              fontSize: 14,
-              textAlign: 'center',
-              fontWeight: "800"
-            }}
+            style={styles.liveText}
           >
             Go Live
           </Text>
@@ -901,47 +937,33 @@ console.log("formState.facilities.selectedNetural",formState.facilities.selected
     </View>
   );
 };
+
+
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
-    alignItems: 'center',
+    flex: 1
   },
-  dateContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'gray',
-    borderRadius: 10,
-    padding: 10,
-  },
-  dateBox: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
+  container2: {
+    paddingVertical: 10
   },
   label: {
     fontSize: 12,
     color: 'gray',
     marginBottom: 5,
   },
-  inputBox: {
-    flexDirection: 'row',
+  liveBtn: {
+    backgroundColor: '#00A2E8',
+    margin: 10,
+    borderRadius: 8,
     alignItems: 'center',
-    backgroundColor: '#ddd',
-    padding: 8,
-    borderRadius: 5,
+    justifyContent: 'center',
+    padding: 16,
   },
-  separator: {
-    height: 40,
-    width: 1,
-    backgroundColor: 'gray',
-    marginHorizontal: 10,
-  },
-  dateText: {
+  liveText: {
+    color: '#fff',
     fontSize: 14,
-    fontWeight: 'bold',
-    marginLeft: 5,
-    color: 'gray',
+    textAlign: 'center',
+    fontWeight: "800"
   },
   optionsButton: {
     position: 'absolute',
@@ -952,9 +974,11 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 50,
   },
+  activityLoading: {
+    marginTop: 10
+  },
   sectionContainer: {
     padding: 16,
-    backgroundColor: '#fff',
     margin: 10,
     borderRadius: 12,
     shadowColor: '#000',
@@ -967,7 +991,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '700',
     marginBottom: 16,
-    color: '#1A1A1A',
     textAlign: 'center',
   },
   sectionSubTitle: {
@@ -988,10 +1011,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
     paddingBottom: 6,
+    backgroundColor: 'transparent'
   },
   labelText: {
     fontWeight: '600',
-    color: 'black',
     fontSize: 14,
     width: 120
   },
@@ -1002,14 +1025,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#F0F0F0",
     paddingBottom: 6,
-
+    backgroundColor: 'transparent'
   },
 
   requirementLabel: {
     width: 150,
     fontSize: 14,
-    fontWeight: "600",
-    color: "#000",
+    fontWeight: "600"
   },
 
   requirementDocIcon: {
@@ -1024,15 +1046,7 @@ const styles = StyleSheet.create({
 
   requirementNA: {
     fontSize: 13,
-    color: "#999",
     paddingHorizontal: 12,
-  },
-
-  price: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#222',
-    textAlign: "center"
   },
 
   stepItem: {
@@ -1066,44 +1080,19 @@ const styles = StyleSheet.create({
     color: '#000',
     fontWeight: 'bold',
   },
-  label: {
-    fontSize: 12,
-    color: '#999',
-    textAlign: 'center',
-    marginTop: 4,
-  },
   currentLabel: {
     color: '#00A2E8',
     fontWeight: 'bold',
   },
   valueText: {
-    color: "black",
     width: 200
   },
-  stactural: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    marginVertical: 8,
-    paddingBottom: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
-  },
-  labelLeft: {
-    width: 140,
-    fontWeight: '600',
-    color: 'black',
-    fontSize: 14,
-  },
-
-  valueRight: {
-    flex: 1,
-    flexWrap: 'wrap',
-    color: 'black',
-    fontSize: 14,
+  valueText2: {
+    color: "blue",
+    width: 200,
+    textDecorationLine: 'underline'
   },
   pricingCard: {
-    backgroundColor: "#fff",
     padding: 16,
     borderRadius: 12,
     marginVertical: 16,
@@ -1117,29 +1106,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
+    backgroundColor: 'transparent'
   },
 
   pricingTitle: {
     fontSize: 16,
     fontWeight: "bold",
-    color: "#000",
-  },
-
-  discountTag: {
-    backgroundColor: "#28C76F",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    paddingRight: 10
-  },
-  discountText: {
-    color: "#fff",
-    fontSize: 12,
-    fontWeight: "600",
   },
   tabContainer: {
     flexDirection: "row",
-    backgroundColor: "#E8E8E8",
+    backgroundColor: "white",
     borderRadius: 10,
     padding: 4,
     marginTop: 12,
@@ -1150,6 +1126,13 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 8,
     alignItems: "center",
+  },
+  tabBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 8,
+    alignItems: "center",
+    opacity: 0.4
   },
 
   activeTab: {
@@ -1178,13 +1161,12 @@ const styles = StyleSheet.create({
   },
   priceHeaderLabel: {
     flex: 1,
+    textAlign: 'left',
     fontWeight: "700",
-    color: "#000",
     fontSize: 12,
   },
   priceHeaderLabelhr: {
     fontWeight: "700",
-    color: "#000",
     fontSize: 12,
     paddingRight: 23
   },
@@ -1192,7 +1174,6 @@ const styles = StyleSheet.create({
     width: 70,
     textAlign: "center",
     fontWeight: "700",
-    color: "#000",
     fontSize: 12,
   },
 
@@ -1200,7 +1181,6 @@ const styles = StyleSheet.create({
     width: 70,
     textAlign: "right",
     fontWeight: "700",
-    color: "#000",
     fontSize: 12,
   },
   priceRow: {
@@ -1212,7 +1192,6 @@ const styles = StyleSheet.create({
   priceLabel: {
     flex: 1,
     fontSize: 10,
-    color: "#000",
     fontWeight: "700"
   },
 
@@ -1220,7 +1199,6 @@ const styles = StyleSheet.create({
     width: 70,
     textAlign: "center",
     fontWeight: "600",
-    color: "#000",
     fontSize: 10,
   },
 
@@ -1229,42 +1207,6 @@ const styles = StyleSheet.create({
     textAlign: "right",
     fontWeight: "600",
     fontSize: 12,
-    color: "#000",
-  },
-  rowContainer: {
-    flexDirection: 'row',
-    // justifyContent: 'flex-end',
-    alignItems: 'flex-start',
-    marginVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    paddingBottom: 6,
-
-  },
-
-  rowLabel: {
-    fontWeight: '600',
-    color: 'black',
-    fontSize: 14,
-    width: 120,
-  },
-
-  rowValueGroup: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    maxWidth: 200,
-    paddingLeft: 41
-  },
-
-  documentLink: {
-    color: "blue",
-    textDecorationLine: "underline",
-    marginBottom: 4,
-  },
-
-  rowValue: {
-    color: "black",
-    maxWidth: 200,
   },
 
 });

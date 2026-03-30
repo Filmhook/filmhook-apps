@@ -114,6 +114,22 @@ export default function CompanyRegisterFormOne({ navigation }) {
     saveFormData();
   }, [saveFormData]);
 
+  // Reset all company-specific fields when companyType changes
+  useEffect(() => {
+    if (!companyType) return; // Don't reset on initial mount (empty string)
+
+    setCompanyName('');
+    setGst('');
+    setSelectedMedia(null);
+    setHaveGst(false);
+    setHaveBusinessCertificate(false);
+    setCompanyDoc(null);
+    setGstCertificate(null);
+    setBusinessCertificate(null);
+    setErrors({});
+    clearFormData(); // 👈 prevent stale data from being reloaded on next mount
+  }, [companyType]);
+
 
   const clearFormData = async () => {
     try {

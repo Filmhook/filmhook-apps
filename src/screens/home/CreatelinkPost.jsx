@@ -1,25 +1,28 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import Feather from '@react-native-vector-icons/feather';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    Image,
-    KeyboardAvoidingView,
-    Platform,
-    StyleSheet,
-    ToastAndroid,
+  ActivityIndicator,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  ToastAndroid,
 } from 'react-native';
 import GetLocation from 'react-native-get-location';
 import { PERMISSIONS, request } from 'react-native-permissions';
+import { responsiveHeight } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
+import UserHeader from '../../components/profiledata/UserHeader';
 import { SkeletonLoader } from '../../components/SkeletonLoader';
 import {
-    ScrollView,
-    Text, TextInput, TouchableOpacity, View
+  ScrollView,
+  Text, TextInput, TouchableOpacity, View
 } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
@@ -114,7 +117,18 @@ const CreateLinkPost = ({ route }) => {
     requestLocationPermission();
   }, [requestLocationPermission]);
 
+  const handleRemoveTaggedUser = (index) => {
+    const updatedUserNames = [...selectedUserNames];
+    const updatedUsers = [...selectedUsers];
 
+    updatedUserNames.splice(index, 1);
+    updatedUsers.splice(index, 1);
+
+    navigation.setParams({
+      selectedUsers: updatedUsers,
+      selectedUserNames: updatedUserNames,
+    });
+  };
   const getLocation = useCallback(async () => {
     setLoading(true);
 
@@ -181,8 +195,6 @@ const CreateLinkPost = ({ route }) => {
 
         setIsLoading(false);
         eventEmitter.emit('refreshPostfeedContainer');
-
-        // Small delay ensures Toast finishes and navigation context is ready
         setTimeout(() => {
           navigation.reset({
             index: 0,
@@ -200,9 +212,16 @@ const CreateLinkPost = ({ route }) => {
     }
   };
 
+  const normalizedData = {
+    ...data,
+    address: address || data?.address || '',
+    userType: data?.userType,
+    adminReview: data?.adminRating,
+  };
+
   return (
     <KeyboardAvoidingView
-      style={[styles.container, {backgroundColor: theme.backgroundColor}]}
+      style={[styles.container, { backgroundColor: theme.backgroundColor }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={80}
     >
@@ -215,55 +234,35 @@ const CreateLinkPost = ({ route }) => {
         {userLoading ? (
           <SkeletonLoader count={10} />
         ) : (
-          <View style={styles.userInfo}>
-            <View style={styles.avatarContainer}>
-              <Image
-                source={
-                  data?.userProfilePic && data.userProfilePic.trim() !== ''
-                    ? { uri: data.userProfilePic }
-                    : Images.profile3d
-                }
-                style={styles.avatar}
-              />
-              <View style={styles.ratingBadge}>
-                <Text style={styles.ratingText}>{review}⭐</Text>
-              </View>
-            </View>
-            <View style={styles.innerContainer}>
-              <Text style={styles.userName}>{data.userName}</Text>
-              <Text style={styles.userType}>{data.professionNames}</Text>
-              <View style={styles.loaderContainer}>
-                <Text style={styles.userLocation}>📍 </Text>
 
-                {loading ? (
-                  <ActivityIndicator size="small" color="#00a2e8" />
-                ) : (
-                  <Text style={styles.userLocation}>
-                    {address || 'Fetching location...'}
-                  </Text>
-                )}
-              </View>
-            </View>
-          </View>
+          <UserHeader
+            item={normalizedData}
+            usertype={normalizedData?.userType}
+            showProfession={false}
+          />
         )}
 
-        <View
-          style={styles.selectedUserContainer}
-        >
+        <View style={styles.taggedUserNamesContainerMain}>
           {selectedUserNames.map((name, index) => (
-            <Text
+            <View
               key={index}
-              style={styles.usernameContainer}
-            >
-              @{name}
-            </Text>
+              style={styles.taggedUserNamesContainer}>
+              <Text
+                style={styles.taggedUsers}>
+                @{name.trim()}
+              </Text>
+
+              <Pressable onPress={() => handleRemoveTaggedUser(index)}>
+                <Feather name='x' size={20} color="red" />
+              </Pressable>
+            </View>
           ))}
         </View>
         {/* Input */}
         <TextInput
           style={styles.input}
           placeholder="Paste YouTube link..."
-           placeholderTextColor="rgb(145, 145, 145)"
+          placeholderTextColor="rgb(145, 145, 145)"
           multiline
           onChangeText={handleTextChange}
           value={link}
@@ -283,9 +282,24 @@ const CreateLinkPost = ({ route }) => {
 
         <View style={styles.visibilityRow}>
           <TouchableOpacity
-            onPress={() => navigation.navigate('Tagpeople', { fromScreen: 'CreateLinkPost' })}
+            onPress={() =>
+              navigation.navigate('Tagpeople', {
+                currentTaggedUsers: selectedUsers,
+                currentTaggedUserNames: selectedUserNames,
+                onDone: ({ taggedUsers, taggedUserNames }) => {
+                  navigation.setParams({
+                    selectedUsers: taggedUsers,
+                    selectedUserNames: taggedUserNames,
+                  });
+                },
+              })
+            }
           >
-            <FontAwesome name="tag" size={30} color="#00a2e8" />
+            <Image
+              source={Images.tag}
+              style={styles.tagIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -295,10 +309,10 @@ const CreateLinkPost = ({ route }) => {
             ]}
             onPress={() => setSelectedVisibility('public')}
           >
-            <FontAwesome
-              name="globe"
-              size={28}
-              color={selectedVisibility === 'public' ? '#fff' : '#00a2e8'}
+            <Image
+              source={Images.worldlight}
+              style={styles.tagIcon}
+              resizeMode="contain"
             />
           </TouchableOpacity>
 
@@ -309,10 +323,10 @@ const CreateLinkPost = ({ route }) => {
             ]}
             onPress={() => setSelectedVisibility('private')}
           >
-            <Ionicons
-              name="lock-closed-outline"
-              size={28}
-              color={selectedVisibility === 'private' ? '#fff' : '#00a2e8'}
+            <Image
+              source={Images.lock}
+              style={styles.tagIcon}
+              resizeMode="contain"
             />
           </TouchableOpacity>
           <TouchableOpacity style={styles.postButton} onPress={handlePost}>
@@ -331,20 +345,27 @@ const CreateLinkPost = ({ route }) => {
 export default CreateLinkPost;
 
 const styles = StyleSheet.create({
-  usernameContainer: {
-    color: '#00a2e8',
-    fontSize: 18,
-    fontWeight: '400',
-  },
-  selectedUserContainer: {
-    flexDirection: 'row',
-    width: '100%',
-    flexWrap: 'wrap',
+  taggedUserNamesContainerMain: {
+    flexDirection: "row",
+    width: "100%",
+    flexWrap: "wrap",
     marginLeft: 6,
-    marginTop: 5,
   },
-  innerContainer: { flex: 1, marginLeft: 10 },
-  loaderContainer: { flexDirection: 'row', alignItems: 'center' },
+  taggedUserNamesContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    margin: 4,
+    backgroundColor: "#E0F7FA",
+    borderRadius: 10,
+    columnGap: 6
+  },
+  taggedUsers: {
+    color: 'blue',
+    fontSize: responsiveHeight(2),
+    fontWeight: '500',
+  },
   container: { flex: 1, paddingHorizontal: 12 },
   header: {
     flexDirection: 'row',
@@ -354,25 +375,12 @@ const styles = StyleSheet.create({
     borderBottomColor: '#ddd',
   },
   headerText: { fontSize: 18, fontWeight: '600', marginLeft: 6 },
-  userInfo: { flexDirection: 'row', alignItems: 'center', marginTop: 15 },
-  avatarContainer: { alignItems: 'center' },
-  avatar: { width: 55, height: 55, borderRadius: 30, borderWidth: 3, borderColor: '#00a2e8' },
-  ratingBadge: {
-    borderRadius: 20,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    bottom: 10,
-    borderWidth: 1
-  },
-  ratingText: { fontSize: 12, fontWeight: '600' },
-  userName: { fontSize: 16, fontWeight: 'bold', },
-  userType: { fontSize: 13 },
-  userLocation: { fontSize: 12 },
   input: {
     borderColor: '#ddd',
     borderRadius: 10,
     padding: 10,
     textAlignVertical: 'top',
+    color: "#00a2e8"
   },
   videoPreview: {
     borderRadius: 10,
@@ -382,8 +390,13 @@ const styles = StyleSheet.create({
   thumbnail: { width: '100%', height: 220, borderRadius: 10 },
   playIconContainer: {
     position: 'absolute',
-    top: '40%',
-    left: '45%',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.25)'
   },
   visibilityRow: {
     flexDirection: 'row',
@@ -396,7 +409,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   selectedIconContainer: {
-    backgroundColor: '#00a2e8',
+    backgroundColor: '#d9d9d9',
   },
   postButton: {
     backgroundColor: '#00a2e8',
@@ -404,6 +417,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     borderRadius: 8,
   },
-  postText: { fontWeight: 'bold' },
-
+  postText: { fontWeight: 'bold', color: "white" },
+  tagIcon: {
+    width: 37,
+    height: 37,
+  },
 });

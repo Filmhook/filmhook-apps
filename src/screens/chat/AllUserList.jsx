@@ -14,10 +14,12 @@ import {
 } from 'react-native';
 
 import RNFS from 'react-native-fs';
+import privateAPI from '../../api/privateAPI'; // 👈 ADD THIS for FormData
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ChatServices } from '../../hooks/services';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 
 const AllUserList = () => {
   const [users, setUsers] = useState([]);
@@ -46,7 +48,9 @@ const AllUserList = () => {
       hideSub.remove();
     };
   }, []);
+
   const theme = useContext(ThemeContext);
+
   useEffect(() => {
     const fetchUsers = async () => {
       try {
@@ -93,8 +97,13 @@ const AllUserList = () => {
       '.mp4': 'video/mp4',
       '.mov': 'video/quicktime',
       '.avi': 'video/x-msvideo',
+      // ✅ audio types
+      '.mp3': 'audio/mpeg',
+      '.m4a': 'audio/mp4',
+      '.aac': 'audio/aac',
+      '.ogg': 'audio/ogg',
+      '.wav': 'audio/wav',
     };
-
     return typeMap[fileType] || 'application/octet-stream';
   };
 
@@ -116,6 +125,7 @@ const AllUserList = () => {
     });
   };
 
+  // 👈 FULLY FIXED: Location + Text + Media forwarding
   const sendMessageToSelectedUsers = async () => {
     if (selectedUsers.length === 0) {
       ToastAndroid.show(
@@ -131,11 +141,56 @@ const AllUserList = () => {
 
       for (const message of messagesToForward) {
         const actualMessage = message.originalMessage || message;
+        let captionSent = false;
         let mediaUriCache = {};
 
-        for (const user of selectedUsers) {
-          let captionSent = false;
+        console.log('🔍 Forwarding message:', {
+          messageType: actualMessage.messageType,
+          chatType: actualMessage.chatType,
+          latitude: actualMessage.latitude,
+          longitude: actualMessage.longitude,
+          locationAddress: actualMessage.locationAddress,
+          message: actualMessage.message,
+        });
 
+        for (const user of selectedUsers) {
+          // 👈 FIXED LOCATION HANDLING - FormData like native send
+          if (actualMessage.messageType === 'location' || actualMessage.chatType === 'LOCATION') {
+            if (!actualMessage.latitude || !actualMessage.longitude) {
+              console.warn('⚠️ Missing lat/lng, sending as text');
+              allPromises.push(
+                ChatServices.saveMessage({
+                  chatReceiverId: user.userId,
+                  message: actualMessage.locationAddress || actualMessage.message || '📍 Location',
+                })
+              );
+              continue;
+            }
+
+            const formData = new FormData();
+            formData.append('chatReceiverId', user.userId);
+            formData.append('chatType', 'LOCATION');
+            formData.append('latitude', actualMessage.latitude.toString());
+            formData.append('longitude', actualMessage.longitude.toString());
+            formData.append('locationAddress', actualMessage.locationAddress || actualMessage.message || 'Location');
+
+            if (!captionSent && forwardCaption.trim()) {
+              formData.append('message', forwardCaption.trim());
+            }
+
+            allPromises.push(
+              privateAPI.post('/chat/saveMessage', formData, {
+                headers: {
+                  'Content-Type': 'multipart/form-data',
+                },
+              })
+            );
+
+            captionSent = true;
+            continue;
+          }
+
+          // 👈 TEXT HANDLING
           if (
             actualMessage.message &&
             actualMessage.message.trim() &&
@@ -150,6 +205,8 @@ const AllUserList = () => {
             );
             captionSent = true;
           }
+
+          // 👈 MEDIA HANDLING
           if (actualMessage.chatFiles?.length > 0) {
             for (const file of actualMessage.chatFiles) {
               if (file.filePath) {
@@ -183,22 +240,45 @@ const AllUserList = () => {
                   }
                 }
 
-                allPromises.push(
-                  ChatServices.saveMessage({
-                    chatReceiverId: user.userId,
-                    message: !captionSent && forwardCaption ? forwardCaption : '',
-                    media: {
-                      uri: mediaUri,
-                      name: file.fileName || 'forwarded_media',
-                      type: getMediaType(file.fileType),
-                    },
-                  }),
-                );
+                // ✅ Detect voice message and send with VOICECHAT chatType
+                const isVoice =
+                  actualMessage.chatType === 'VOICECHAT' ||
+                  file.fileType?.toLowerCase().includes('audio') ||
+                  file.fileName?.toLowerCase().includes('voicechat');
+
+                if (isVoice) {
+                  // ✅ Use same logic as handleVoiceSend in ChatScreen
+                  allPromises.push(
+                    ChatServices.saveMessage({
+                      chatReceiverId: user.userId,
+                      message: '',
+                      chatType: 'VOICECHAT',
+                      media: {
+                        uri: mediaUri,
+                        name: file.fileName || 'voice.mp4',
+                        type: 'audio/mp4',
+                      },
+                    })
+                  );
+                } else {
+                  allPromises.push(
+                    ChatServices.saveMessage({
+                      chatReceiverId: user.userId,
+                      message: !captionSent && forwardCaption ? forwardCaption : '',
+                      media: {
+                        uri: mediaUri,
+                        name: file.fileName || 'forwarded_media',
+                        type: getMediaType(`.${file.filePath.split('.').pop()}`), // ✅ extract ext with dot
+                      },
+                    })
+                  );
+                }
 
                 captionSent = true;
               }
             }
           }
+
         }
       }
 
@@ -222,6 +302,8 @@ const AllUserList = () => {
   const isUserSelected = userId => {
     return selectedUsers.find(u => u.userId === userId) !== undefined;
   };
+
+  // 👈 UPDATED: Location preview
   const getForwardPreview = () => {
     if (messagesToForward.length === 0) return '';
 
@@ -229,18 +311,37 @@ const AllUserList = () => {
       const message = messagesToForward[0];
       const actualMessage = message.originalMessage || message;
 
+      // ✅ Voice message
+      if (actualMessage.chatType === 'VOICECHAT') {
+        return '🎤 Voice Message';
+      }
+
+      // ✅ Location
+      if (actualMessage.messageType === 'location' || actualMessage.chatType === 'LOCATION') {
+        return '📍 Location';
+      }
+
+      // ✅ Text message
       if (actualMessage.message && actualMessage.message.trim()) {
         return actualMessage.message.length > 50
           ? actualMessage.message.substring(0, 50) + '...'
           : actualMessage.message;
-      } else if (actualMessage.chatFiles && actualMessage.chatFiles.length > 0) {
-        return actualMessage.chatFiles[0].fileType === '.webm' ? '📹 Video' : '📷 Photo';
+      }
+
+      // ✅ Media
+      if (actualMessage.chatFiles && actualMessage.chatFiles.length > 0) {
+        const fileType = actualMessage.chatFiles[0].fileType?.toLowerCase() ?? '';
+        if (fileType.includes('webm') || fileType.includes('video')) return '📹 Video';
+        if (fileType.includes('audio')) return '🎤 Voice Message';
+        return '📷 Photo';
       }
     }
 
     return `${messagesToForward.length} messages`;
   };
 
+
+  // 👈 REST OF YOUR UI (unchanged)
   return (
     <KeyboardAvoidingView
       style={[styles.keyboardAvoidingView, { backgroundColor: theme.backgroundColor }]}

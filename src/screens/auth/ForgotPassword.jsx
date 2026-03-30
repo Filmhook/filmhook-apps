@@ -4,7 +4,6 @@ import React, { useContext, useState } from 'react';
 import {
   Alert,
   Image,
-  ImageBackground,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -17,9 +16,9 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 export default function Forgetpass() {
   const navigation = useNavigation();
@@ -29,7 +28,9 @@ export default function Forgetpass() {
   const [otp, setOTP] = useState('');
   const [isSendClicked, setIsSendClicked] = useState(false);
   const [isEmailValid, setIsEmailValid] = useState(false);
-
+  const [isTryAnotherWay, setIsTryAnotherWay] = useState(false);
+  const [primaryEmail, setPrimaryEmail] = useState('');
+  const [secondaryEmail, setSecondaryEmail] = useState('');
   const handleSendOTP = async () => {
     try {
       await sendOTP();
@@ -60,19 +61,33 @@ export default function Forgetpass() {
     setEmail(text);
   };
   const getHelpReport = async () => {
-    navigation.navigate(' ReportMailSignIn');
+    navigation.navigate('ReportMailSignIn');
   };
 
   const sendOTP = async () => {
     try {
-      const response = await PublicAPI.post(`user/forgotPassword`, {
-        email: email,
-      });
-      console.log('Code sent to email', response.data);
-    } catch (error) {
-      Alert.alert('Error');
+      let response;
 
-      console.log('Error sending OTP:', error);
+      if (!isTryAnotherWay) {
+        response = await PublicAPI.post('/user/forgot-password', {
+          email: email,
+        });
+      } else {
+        response = await PublicAPI.post(
+          `/user/forgot-password?email=${encodeURIComponent(primaryEmail)}&secondaryMail=${encodeURIComponent(secondaryEmail)}`,
+          {},
+        
+        );
+      }
+      console.log('Success:', response.data);
+      setIsSendClicked(true);
+
+    } catch (error) {
+      console.log('Error:', error?.response?.data || error);
+      Alert.alert(
+        'Error',
+        error?.response?.data?.message || 'Failed to send OTP'
+      );
     }
   };
 
@@ -93,59 +108,97 @@ export default function Forgetpass() {
             {/* MAIN CONTAINER */}
             <View style={styles.formContainer}>
               {/* Logo */}
-              <View style={styles.headerContainer}>
-                <Image
-                  style={styles.headerImg}
-                  source={Images.FH_logos}
-                  resizeMode="stretch"
-                />
-              </View>
-
               {/* Film Hook Banner */}
               <View
                 style={styles.imageContainer}
               >
                 <Image
                   style={{
-                    height: responsiveHeight(7),
+                    height: responsiveHeight(16),
                     width: responsiveWidth(87),
                   }}
-                  source={Images.Film_hook}
+                  source={Images.filmhook}
                   resizeMode="stretch"
                 />
               </View>
 
               {/* EMAIL INPUT */}
-              <View style={styles.boxContent}>
-                <ImageBackground
-                  style={styles.inputContainer}
-                  source={Images.Medium_B_User_Profile}
-                  resizeMode="stretch"
-                >
+
+              {!isTryAnotherWay ? (
+                <View style={styles.boxContent}>
                   <TextInput
-                    style={styles.input}
-                    placeholder="Email_id"
+                    placeholder="Enter the Email id"
                     placeholderTextColor="gray"
                     value={email}
                     onChangeText={validateEmail}
+                    style={styles.input}
                   />
-                </ImageBackground>
-              </View>
+                </View>
+              ) : (
+                <>
+                  <View style={styles.boxContent}>
+                    <TextInput
+                      placeholder="Enter Primary Email"
+                      placeholderTextColor="gray"
+                      value={primaryEmail}
+                      onChangeText={setPrimaryEmail}
+                      style={styles.input}
+                    />
+                  </View>
 
-              {/* GET HELP */}
-              <TouchableOpacity style={styles.getHelpButton} onPress={getHelpReport}>
-                <Text style={styles.getHelpText}>Get Help?</Text>
-              </TouchableOpacity>
+                  <View style={styles.boxContent}>
+                    <TextInput
+                      placeholder="Enter Backup Email"
+                      placeholderTextColor="gray"
+                      value={secondaryEmail}
+                      onChangeText={setSecondaryEmail}
+                      style={styles.input}
+                    />
+                  </View>
+                </>
+              )}
+              {isTryAnotherWay && (
+                <TouchableOpacity onPress={() => setIsTryAnotherWay(false)}>
+                  <Text style={styles.getHelpTextback}>
+                    Back to normal email
+                  </Text>
+                </TouchableOpacity>
+              )}
+              <View style={styles.helpContainer}>
+                <TouchableOpacity onPress={() => setIsTryAnotherWay(true)}>
+                  <Text style={styles.getHelpText}>Try another way</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={getHelpReport}>
+                  <Text style={styles.getHelpText}>Get Help?</Text>
+                </TouchableOpacity>
+              </View>
 
               {/* SEND OTP BUTTON */}
               <TouchableOpacity
                 style={styles.loginButton}
                 onPress={() => {
-                  if (!isEmailValid) {
-                    Alert.alert('Invalid Email', 'Please enter a valid email address');
+                  if (!isTryAnotherWay) {
+                    // Normal email validation
+                    if (!isEmailValid) {
+                      Alert.alert('Invalid Email', 'Please enter a valid email address');
+                      return;
+                    }
                   } else {
-                    handleSendOTP();
+                    // Try another way validation
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+                    if (!emailRegex.test(primaryEmail)) {
+                      Alert.alert('Invalid Email', 'Enter a valid primary email');
+                      return;
+                    }
+
+                    if (!emailRegex.test(secondaryEmail)) {
+                      Alert.alert('Invalid Email', 'Enter a valid backup email');
+                      return;
+                    }
                   }
+
+                  handleSendOTP();
                 }}
               >
                 <Text style={styles.loginButtonText}>Send</Text>
@@ -154,20 +207,15 @@ export default function Forgetpass() {
               {/* OTP SECTION */}
               {isSendClicked && (
                 <>
+
                   <View style={styles.boxContent}>
-                    <ImageBackground
-                      style={styles.inputContainer}
-                      source={Images.Medium_B_User_Profile}
-                      resizeMode="stretch"
-                    >
-                      <TextInput
-                        style={styles.input}
-                        placeholder="Enter OTP"
-                        placeholderTextColor="black"
-                        value={otp}
-                        onChangeText={text => setOTP(text)}
-                      />
-                    </ImageBackground>
+                    <TextInput
+                      placeholder="Enter OTP"
+                      placeholderTextColor="gray"
+                      value={otp}
+                      onChangeText={text => setOTP(text)}
+                      style={styles.input}
+                    />
                   </View>
 
                   <TouchableOpacity style={styles.loginButton} onPress={handleVerify}>
@@ -192,10 +240,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: responsiveHeight(5),
   },
-  headerContainer: {
-    height: responsiveHeight(25),
-    width: responsiveWidth(35),
-  },
   imageContainer: {
     height: responsiveHeight(8),
     width: responsiveWidth(89),
@@ -203,24 +247,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  headerImg: {
-    height: responsiveHeight(25),
-    width: responsiveWidth(46),
-    alignSelf: 'center',
-  },
   boxContent: {
-    height: responsiveHeight(8),
-    width: responsiveWidth(85.1),
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: responsiveHeight(1),
-    borderRadius: responsiveWidth(3.2),
-    borderWidth: responsiveWidth(0.3),
-    color: 'black',
+    borderRadius: 10,
+    marginVertical: 7,
+    width: 350,
+    height: 43,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
+    alignSelf: 'center',
+    justifyContent: 'center'
   },
-  getHelpButton: {
-    alignItems: 'flex-end',
+  helpContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     width: responsiveWidth(85),
+    alignSelf: 'center',
+    marginTop: 10,
   },
   getHelpText: {
     color: '#00A2E8',
@@ -228,27 +273,25 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     fontFamily: 'Quicksand-Medium',
   },
-  inputContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: responsiveHeight(8.4),
-    width: responsiveWidth(86.7),
-    margin: responsiveWidth(1),
-    color: 'black',
-    resizeMode: 'cover',
+  getHelpTextback: {
+    color: '#00A2E8',
+    fontSize: responsiveFontSize(2),
+    fontWeight: '400',
+    fontFamily: 'Quicksand-Medium',
+    textAlign: 'center', marginTop: 5
   },
   input: {
-    height: responsiveHeight(6),
-    // borderColor: 'black',
-    width: '90%',
+    height: responsiveHeight(5.0),
+    borderColor: 'white',
+    width: '100%',
     fontSize: responsiveFontSize(2),
-    color: 'black',
     fontWeight: '500',
+    fontFamily: 'Quicksand-Medium',
+    paddingHorizontal: 12,
+    borderRadius: 10,
   },
   formContainer: {
     width: '100%',
-    // backgroundColor: '#f5f5f5',
     borderRadius: responsiveWidth(5),
     justifyContent: 'center',
     alignItems: 'center',
@@ -259,7 +302,6 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(2),
     justifyContent: 'center',
     alignItems: 'center',
-    // top: responsiveHeight(8),
     marginTop: responsiveHeight(2),
     width: responsiveWidth(27),
     height: responsiveHeight(5),

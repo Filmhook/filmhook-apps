@@ -87,6 +87,8 @@ export default function Postfeedcontainer() {
             isPaused={{ currentIndex, index }}
             item={item}
             onPostUnpinned={handlePostUnpinned}
+            isVisible={currentIndex === index}  // ✅ Pass boolean directly
+
           />
         )}
         keyExtractor={item => item?.id?.toString() || Math.random().toString()}
@@ -112,5 +114,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    height: 800
   },
 })

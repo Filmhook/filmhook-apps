@@ -1,177 +1,496 @@
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import moment from 'moment';
-import React, { useEffect, useRef, useState } from 'react';
-
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
-  AppState,
   FlatList,
   Image,
-  StyleSheet,
+  StyleSheet
 } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import privateAPI from '../../api/privateAPI';
 import { SkeletonList } from '../../components/SkeletonLoader';
 import TruncateText from '../../components/TruncateText';
+import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
+import { useOnlineStatus } from '../../context/OnlineStatusContext';
 import { ChatServices, UserServices } from '../../hooks/services';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
-
-import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import ChatSocketService from '../../utils/ChatSocketService';
+import { decryptMessage } from '../../utils/crypto'; // adjust path as needed
 import { getUserId } from '../../utils/utils';
 
+const safeDecrypt = (message, nonce, isEncrypted) => {
+  // ✅ Treat as encrypted if nonce exists, even if isEncrypted flag is absent
+  const shouldDecrypt = isEncrypted || !!nonce;
+  if (!shouldDecrypt || !nonce || !message) return message;
+  try {
+    const result = decryptMessage(message, nonce);
+    if (result?.startsWith('❌')) return message;
+    return result;
+  } catch {
+    return message;
+  }
+};
+
+
+const MessageTick = ({ status, isSender }) => {
+  if (!isSender) return null;
+  if (status === 'READ')
+    return <Ionicons name="checkmark-done" size={18} color="#00a2e8" style={{ marginTop: 3 }} />;
+  if (status === 'DELIVERED')
+    return <Ionicons name="checkmark-done" size={18} color="#888" style={{ marginTop: 3 }} />;
+  return <Ionicons name="checkmark" size={18} color="#888" style={{ marginTop: 3 }} />;
+};
+
+// ─── Chatprofiles ─────────────────────────────────────────────────────────────
 export default function Chatprofiles() {
   const [items, setItems] = useState([]);
   const [filteredItems, setFilteredItems] = useState([]);
   const [search, setSearch] = useState('');
+  const [showClearButton, setShowClearButton] = useState(false);
   const isSearchingRef = useRef(false);
   const navigation = useNavigation();
-  const appState = useRef(AppState.currentState);
-
+  const theme = useContext(ThemeContext);
   const [loading, setLoading] = useState(true);
   const [profilepic, setProfilepic] = useState(undefined);
   const [userId, setUserId] = useState(null);
+  const [sessionToken, setSessionToken] = useState(null);
   const [review, setReview] = useState(0);
   const [userType, setUserType] = useState();
-  const [deletingUserId, setDeletingUserId] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
 
+  const typingTimeoutsRef = useRef({});
+  const isReadyRef = useRef(false);
+  const userIdRef = useRef(null);
+  const hasMountedRef = useRef(false); // ✅ Prevents double fetch on first focus
+  const { updateOnlineStatus } = useOnlineStatus();
+
+  // ✅ Keep userIdRef in sync whenever userId changes
   useEffect(() => {
-    const fetchProfileData = async () => {
+    if (userId) userIdRef.current = userId;
+  }, [userId]);
+
+  // ─── Init: load userId, token, profilePic ────────────────────────────────
+  useEffect(() => {
+    const init = async () => {
       try {
         const pic = await AsyncStorage.getItem('profilePic');
-        const userid = await getUserId()
-        setUserId(userid);
+        const uid = await getUserId();
+        const token = await AsyncStorage.getItem('token');
+        setUserId(uid);
+        setSessionToken(token);
         setProfilepic(pic || null);
       } catch (error) {
         console.error('Error loading profile info:', error);
       }
     };
+    init();
+
+    const listener = newProfilePic => setProfilepic(newProfilePic);
+    eventEmitter.on('updateProfilePic', listener);
+    return () => eventEmitter.removeListener('updateProfilePic', listener);
+  }, []);
+
+  // ✅ Set isReadyRef once userId + sessionToken are both available
+  useEffect(() => {
+    if (userId && sessionToken) {
+      isReadyRef.current = true;
+    }
+  }, [userId, sessionToken]);
+
+  // ─── Fetch user details once userId is available ──────────────────────────
+  useEffect(() => {
+    if (!userId || isNaN(Number(userId))) return;
+
     const fetchUserDetails = async () => {
       try {
         const response = await UserServices.getUsersById(userId);
-        setProfilepic(response.data.profilePicOutput.filePath);
-        setReview(parseFloat(Number(response.data.adminReview).toFixed(1)));
+        setProfilepic(response.data.profilePicOutput?.filePath);
         setReview(parseFloat(Number(response.data.adminReview).toFixed(1)));
         setUserType(response.data.userType);
       } catch (error) {
-        console.error(error);
+        console.error('fetchUserDetails error:', error.message);
       }
     };
 
-    fetchProfileData();
     fetchUserDetails();
+  }, [userId]);
 
-    const listener = newProfilePic => {
-      setProfilepic(newProfilePic);
-    };
+  // ─── applyAndSetChatList stored in ref so loadChatList stays stable ───────
+  const applyAndSetChatListRef = useRef(null);
+  applyAndSetChatListRef.current = (chatList) => {
+    const normalized = chatList.map(item => ({
+      ...item,
+      // ✅ Decrypt latestMessage if encrypted
+      nonce: item.nonce ?? item.messageNonce ?? null,          // ✅ adjust field name
+      isEncrypted: item.isEncrypted ?? item.encrypted ?? false, // ✅
+      latestMessage: item.chatType === 'LOCATION'
+        ? (item.locationAddress || item.latestMessage)
+        : item.chatType === 'VOICECHAT'
+          ? '🎤 Voice message'
+          : item.latestMessage === 'Photo'
+            ? 'Photo'
+            : item.latestMessage === 'This message was deleted'
+              ? 'This message was deleted'
+              : safeDecrypt(item.latestMessage, item.nonce, item.isEncrypted),
+      MessageStatus: item.MessageStatus ?? item.messageStatus ?? null,
+      latestMsgSenderId:
+        item.latestMsgSenderId ??
+        (item.receiverUnreadCount > 0 ? item.userId : userId),
+    }));
 
-    eventEmitter.on('updateProfilePic', listener);
+    setItems(normalized);
 
-    return () => {
-      eventEmitter.removeListener('updateProfilePic', listener);
-    };
-  });
-
-  const handleProfilePress = () => {
-    if (userId) {
-      navigation.navigate('ProfileRoot', { userId });
+    if (isSearchingRef.current && search.trim()) {
+      const lower = search.toLowerCase();
+      setFilteredItems(
+        normalized.filter(
+          item =>
+            item.userName?.toLowerCase().includes(lower) ||
+            item.userType?.toLowerCase().includes(lower),
+        ),
+      );
     } else {
-      console.warn('User ID not found in AsyncStorage.');
+      setFilteredItems(normalized);
     }
   };
-
-  const updateOnlineStatus = async onlineStatus => {
+  // ─── Load chat list from API — stable, no deps ───────────────────────────
+  const loadChatList = useCallback(async () => {
     try {
-      await privateAPI.post('/chat/updateOnlineStatus', {
-        userId,
-        onlineStatus,
-      });
+      const response = await privateAPI.get('/chat/getAllUser');
+      applyAndSetChatListRef.current?.(response.data || []);
     } catch (error) {
-      console.error('API Error:', error);
+      console.log('Error fetching chat list', error);
+    } finally {
+      setLoading(false);
     }
-  };
+  }, []); // ✅ Stable — never recreated
 
+  // ─── Initial load on mount ────────────────────────────────────────────────
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', nextAppState => {
-      if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
-        updateOnlineStatus(true);
-      } else if (nextAppState.match(/inactive|background/)) {
-        updateOnlineStatus(false);
-      }
-      appState.current = nextAppState;
-    });
-
-    return () => {
-      subscription.remove();
-    };
-  });
-
-  useEffect(() => {
-    const getLastestMessage = async () => {
-      try {
-        const response = await privateAPI.get('/chat/getAllUser');
-        setItems(response.data);
-
-        // Use ref instead of state
-        if (!isSearchingRef.current) {
-          setFilteredItems(response.data);
-        } else {
-        }
-
-        setLoading(false);
-      } catch (error) {
-        console.log('Error fetching message', error);
-        setLoading(false);
-      }
-    };
-
-    getLastestMessage();
-
-    const interval = setInterval(() => {
-      getLastestMessage();
-    }, 1000);
-
-    return () => clearInterval(interval);
+    loadChatList();
   }, []);
 
-  const handleHybridSearch = async text => {
-    console.log('🔍 Search text:', text);
-    setSearch(text);
+  // ─── Search helpers ───────────────────────────────────────────────────────
+  const clearSearch = useCallback(() => {
+    setSearch('');
+    setShowClearButton(false);
+    isSearchingRef.current = false;
+    setFilteredItems(items);
+  }, [items]);
 
-    if (text.trim() === '') {
-      isSearchingRef.current = false;
-      setFilteredItems(items);
-      return;
-    }
+  const handleLocalSearch = useCallback(
+    (text) => {
+      setSearch(text);
+      const trimmed = text.trim();
 
-    isSearchingRef.current = true;
-
-    try {
-      const response = await privateAPI.get(`/chat/getAllSearchByChat?searchKey=${text}`);
-      console.log('📡 API Response:', response.data);
-
-      if (response.data.status === 1) {
-        console.log('✅ Setting filtered items:', response.data.data.length);
-        setFilteredItems(response.data.data);
-      } else {
-        setFilteredItems([]);
+      if (!trimmed) {
+        setShowClearButton(false);
+        isSearchingRef.current = false;
+        setFilteredItems(items);
+        return;
       }
-    } catch (error) {
-      console.log('❌ Error searching:', error);
-      setFilteredItems([]);
+
+      setShowClearButton(true);
+      isSearchingRef.current = true;
+
+      const lowerText = trimmed.toLowerCase();
+      setFilteredItems(
+        items.filter(
+          item =>
+            item.userName?.toLowerCase().includes(lowerText) ||
+            item.userType?.toLowerCase().includes(lowerText),
+        ),
+      );
+    },
+    [items],
+  );
+
+  // Keep filteredItems in sync when items or search changes
+  useEffect(() => {
+    if (isSearchingRef.current && search.trim()) {
+      const lowerText = search.toLowerCase();
+      setFilteredItems(
+        items.filter(
+          item =>
+            item.userName?.toLowerCase().includes(lowerText) ||
+            item.userType?.toLowerCase().includes(lowerText),
+        ),
+      );
+    } else {
+      setFilteredItems(items);
     }
+  }, [items, search]);
+
+  // ─── Pull-to-refresh ──────────────────────────────────────────────────────
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const response = await privateAPI.get('/chat/getAllUser');
+      applyAndSetChatListRef.current?.(response.data || []);
+    } catch (error) {
+      console.log('Error refreshing chat list', error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
+
+  // ─── Socket + focus lifecycle ─────────────────────────────────────────────
+  useFocusEffect(
+    useCallback(() => {
+      // ✅ Skip if userId/sessionToken not ready yet
+      if (!isReadyRef.current) {
+        console.log('⏳ [Chatprofiles] Focus fired but not ready — skipping');
+        return;
+      }
+
+      // ✅ Skip reload on very first focus — useEffect already called loadChatList on mount
+      if (!hasMountedRef.current) {
+        hasMountedRef.current = true;
+      } else {
+        // Only reload when navigating BACK to the screen
+        loadChatList();
+      }
+
+      console.log('👁️ [Chatprofiles] Screen FOCUSED — uid:', userId);
+      ChatSocketService.cancelDisconnect();
+
+      ChatSocketService.setChatCallback('chatProfiles', parsedData => {
+        const { event, data } = parsedData;
+        const currentUserId = userIdRef.current; // ✅ Always fresh
+
+        // ── USER_ONLINE_STATUS ──────────────────────────────────────────────
+        if (event === 'USER_ONLINE_STATUS') {
+          const { userId: changedUserId, onlineStatus } = data;
+
+          updateOnlineStatus(changedUserId, onlineStatus);
+
+          setItems(prev =>
+            prev.map(u =>
+              String(u.userId) === String(changedUserId)
+                ? { ...u, onlineStatus }
+                : u,
+            ),
+          );
+        }
+
+        // ── TYPING ─────────────────────────────────────────────────────────
+        if (event === 'TYPING') {
+          const { fromUserId, toUserId, isTyping } = data;
+          if (String(toUserId) === String(currentUserId)) {
+            if (String(toUserId) === String(userIdRef.current)) {
+              setItems(prev =>
+                prev.map(u =>
+                  String(u.userId) === String(fromUserId) ? { ...u, isTyping } : u,
+                ),
+              );
+
+              if (isTyping) {
+                clearTimeout(typingTimeoutsRef.current[fromUserId]);
+                typingTimeoutsRef.current[fromUserId] = setTimeout(() => {
+                  setItems(prev =>
+                    prev.map(u =>
+                      String(u.userId) === String(fromUserId)
+                        ? { ...u, isTyping: false }
+                        : u,
+                    ),
+                  );
+                }, 3000);
+              } else {
+                clearTimeout(typingTimeoutsRef.current[fromUserId]);
+              }
+            }
+          }
+        }
+
+        // ── CHAT_LIST_UPDATE ────────────────────────────────────────────────
+        if (event === 'CHAT_LIST_UPDATE') {
+          setItems(prev => {
+            const exists = prev.find(u => u.userId === data.userId);
+
+            if (
+              exists?.latestMessage === 'This message was deleted' &&
+              exists?.latestMsgTime === data.latestMsgTime
+            ) {
+              return prev;
+            }
+
+            // ✅ Decrypt incoming latestMessage from socket
+            const decryptedLatestMessage =
+              data.chatType === 'LOCATION'
+                ? (data.locationAddress || data.latestMessage)
+                : data.chatType === 'VOICECHAT'
+                  ? '🎤 Voice message'
+                  : data.latestMessage === 'Photo'
+                    ? 'Photo'
+                    : data.latestMessage === 'This message was deleted'
+                      ? 'This message was deleted'
+                      : safeDecrypt(
+                        data.latestMessage,
+                        data.nonce,
+                        data.isEncrypted ?? !!data.nonce, // ✅ fallback to nonce presence
+                      );
+
+            const inferredSenderId =
+              data.receiverUnreadCount > 0
+                ? data.userId
+                : userIdRef.current;
+
+            const updated = exists
+              ? prev.map(u =>
+                u.userId === data.userId
+                  ? {
+                    ...u,
+                    ...data,
+                    latestMessage: decryptedLatestMessage, // ✅ use decrypted
+                    MessageStatus: data.messageStatus,
+                    latestMsgSenderId: inferredSenderId,
+                  }
+                  : u,
+              )
+              : [
+                {
+                  ...data,
+                  latestMessage: decryptedLatestMessage, // ✅ use decrypted
+                  MessageStatus: data.messageStatus,
+                  latestMsgSenderId: inferredSenderId,
+                },
+                ...prev,
+              ];
+
+            return [...updated].sort(
+              (a, b) => new Date(b.latestMsgTime) - new Date(a.latestMsgTime),
+            );
+          });
+        }
+        // ── CHAT_LIST_MSG_STATUS ────────────────────────────────────────────
+        if (event === 'CHAT_LIST_MSG_STATUS') {
+          console.log('📨 CHAT_LIST_MSG_STATUS full data:', JSON.stringify(data, null, 2));
+
+          const { messageStatus, userId: targetUserId } = data;
+          if (!targetUserId || !messageStatus) return;
+
+          setItems(prev =>
+            prev.map(u =>
+              String(u.userId) === String(targetUserId)
+                ? { ...u, MessageStatus: messageStatus.toUpperCase() }
+                : u,
+            ),
+          );
+        }
+
+        // ── NEW_MESSAGE ─────────────────────────────────────────────────────
+        if (event === 'NEW_MESSAGE') {
+          const isIncoming = String(data.chatReceiverId) === String(currentUserId);
+          const otherUserId = isIncoming
+            ? String(data.chatSenderId)
+            : String(data.chatReceiverId);
+
+          setItems(prev => {
+            const exists = prev.find(u => String(u.userId) === otherUserId);
+            if (!exists) {
+              loadChatList();
+              return prev;
+            }
+
+            // ✅ Decrypt for preview
+            const latestMessage =
+              data.chatType === 'LOCATION'
+                ? (data.locationAddress || data.message || 'Location')
+                : data.chatType === 'VOICECHAT'
+                  ? '🎤 Voice message'
+                  : data.mediaUrl
+                    ? 'Photo'
+                    : safeDecrypt(data.message, data.nonce, data.isEncrypted);
+
+            return prev
+              .map(u =>
+                String(u.userId) === otherUserId
+                  ? {
+                    ...u,
+                    latestMessage,  // ✅ decrypted
+                    latestMsgTime: data.chatCreatedOn || data.timeStamp,
+                    latestMsgSenderId: data.chatSenderId,
+                    MessageStatus: isIncoming ? 'DELIVERED' : 'SENT',
+                  }
+                  : u,
+              )
+              .sort((a, b) => new Date(b.latestMsgTime) - new Date(a.latestMsgTime));
+          });
+        }
+
+        // ── MESSAGE_READ / MESSAGE_READ_BULK ────────────────────────────────
+        if (event === 'MESSAGE_READ' || event === 'MESSAGE_READ_BULK') {
+          const senderId = data?.chatSenderId || data?.senderId;
+          if (senderId) {
+            setItems(prev =>
+              prev.map(u =>
+                String(u.userId) === String(senderId)
+                  ? { ...u, receiverUnreadCount: 0, MessageStatus: 'READ' }
+                  : u,
+              ),
+            );
+          }
+        }
+
+        // ── DELETE_MESSAGE ──────────────────────────────────────────────────
+        if (event === 'DELETE_MESSAGE') {
+          const { deletedForEveryone, chatSenderId, chatReceiverId } = data;
+          const otherUserId =
+            String(chatSenderId) === String(currentUserId)
+              ? String(chatReceiverId)
+              : String(chatSenderId);
+
+          if (deletedForEveryone) {
+            setItems(prev =>
+              prev.map(u =>
+                String(u.userId) === otherUserId
+                  ? { ...u, latestMessage: 'This message was deleted', MessageStatus: null }
+                  : u,
+              ),
+            );
+          }
+        }
+      });
+
+      if (!ChatSocketService.isConnected()) {
+        console.log('🔌 [Chatprofiles] Socket not active — connecting');
+        ChatSocketService.connect(sessionToken, userId);
+      } else {
+        console.log('⚠️ [Chatprofiles] Socket already active — skipping connect');
+      }
+
+      return () => {
+        console.log('👋 [Chatprofiles] Screen BLURRED — clearing chatProfiles callback only');
+        ChatSocketService.clearChatCallback('chatProfiles');
+        Object.values(typingTimeoutsRef.current).forEach(clearTimeout);
+        typingTimeoutsRef.current = {};
+        setItems(prev => prev.map(u => ({ ...u, isTyping: false })));
+        setSearch('');
+        setShowClearButton(false);
+        isSearchingRef.current = false;
+      };
+    }, [userId, sessionToken, loadChatList]),
+  );
+
+  // ─── Helpers ──────────────────────────────────────────────────────────────
+  const getChatTime = date => {
+    const messageTime = moment(date);
+    const now = moment();
+
+    if (messageTime.isSame(now, 'day')) return messageTime.format('h:mm A');
+    if (messageTime.isSame(now.clone().subtract(1, 'day'), 'day')) return 'Yesterday';
+    return messageTime.format('DD-MM-YYYY');
   };
 
-  const renderSkeleton = () => <SkeletonList count={10} />;
-
-  const handleDeleteChat = async (receiverId) => {
+  const handleDeleteChat = async receiverId => {
     try {
-      setDeletingUserId(receiverId);
-
       const chatSenderId = await getUserId();
       await ChatServices.deleteChatProfile(chatSenderId, receiverId);
 
@@ -181,20 +500,41 @@ export default function Chatprofiles() {
       if (!isSearchingRef.current) {
         setFilteredItems(updatedItems);
       } else {
-        setFilteredItems(prev =>
-          prev.filter(item => item.userId !== receiverId)
+        const lowerText = search.toLowerCase();
+        setFilteredItems(
+          updatedItems.filter(
+            item =>
+              item.userName?.toLowerCase().includes(lowerText) ||
+              item.userType?.toLowerCase().includes(lowerText),
+          ),
         );
       }
     } catch (error) {
       console.error('Delete chat error:', error);
-      Alert.alert('Error', 'Failed to delete chat. Please try again.');
-    } finally {
-      setDeletingUserId(null);
     }
   };
 
+  const handleProfilePress = () => {
+    if (userId) navigation.navigate('ProfileRoot', { userId });
+  };
+
+  // ─── Render ───────────────────────────────────────────────────────────────
   return (
-    <View style={styles.scrollContainer}>
+    <View style={styles.screen}>
+
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+          <FontAwesome name="arrow-left" size={22} color={theme.color} />
+        </TouchableOpacity>
+        <Text style={[styles.headerTitle, { color: theme.color }]}>Converse</Text>
+        <TouchableOpacity onPress={() => navigation.navigate('History')} style={styles.iconMoreContainer}>
+          <FastImage source={Images.see_morelight} style={styles.iconImage} resizeMode="cover" />
+        </TouchableOpacity>
+      </View>
+
+
+      {/* Profile + Search bar */}
       <View style={styles.container}>
         <TouchableOpacity
           activeOpacity={1}
@@ -207,44 +547,56 @@ export default function Chatprofiles() {
               style={styles.profileImage}
             />
           )}
+          {/* {userType === 'Industry User' && (
+            <View style={styles.reviewBox}>
+              <Text style={styles.reviewText}>{review?.toFixed(1) || '0.0'}</Text>
+              <FastImage source={Images.star} style={styles.starIcon} resizeMode="contain" />
+            </View>
+          )} */}
         </TouchableOpacity>
-
-        {userType === 'Industry User' && (
-          <View style={styles.reviewBox}>
-            <Text style={styles.reviewText}>{review}</Text>
-            <FastImage source={Images.star} style={styles.starIcon} resizeMode="contain" />
-          </View>
-        )}
 
         <View style={styles.inputField}>
           <TextInput
-            placeholder="Search..."
+            placeholder="Search chats..."
             placeholderTextColor="gray"
             value={search}
             style={styles.textInput}
-            onChangeText={handleHybridSearch}
+            onChangeText={handleLocalSearch}
           />
-          <FontAwesome name="search" size={20} color="gray" style={styles.searchIcon} />
+          <FontAwesome name="search" size={20} color={theme.iconColor} style={styles.searchIcon} />
+          {showClearButton && (
+            <TouchableOpacity onPress={clearSearch} style={styles.clearButton}>
+              <Ionicons name="close-circle" size={22} color="#666" />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
 
+      {/* Chat List */}
       <FlatList
         data={filteredItems}
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
         keyExtractor={(item, index) => item.userId?.toString() || index.toString()}
-        contentContainerStyle={styles.scrollContainer}
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={loading ? <SkeletonList count={10} /> : null}
         ListEmptyComponent={
           !loading && (
-            <View
-              style={styles.textcontainer}
-            >
-              <Text>No chats found</Text>
+            <View style={styles.textcontainer}>
+              <Text>{search ? 'No matching chats' : 'No chats found'}</Text>
             </View>
           )
         }
         renderItem={({ item }) => (
           <TouchableOpacity
-            disabled={deletingUserId === item.userId}
-            onPress={() => navigation.navigate('ChatScreen', { data: item })}
+            onPress={() => {
+              setItems(prev =>
+                prev.map(u =>
+                  u.userId === item.userId ? { ...u, receiverUnreadCount: 0 } : u,
+                ),
+              );
+              navigation.navigate('ChatScreen', { data: item });
+            }}
             onLongPress={() =>
               Alert.alert(
                 'Delete Chat',
@@ -252,13 +604,13 @@ export default function Chatprofiles() {
                 [
                   { text: 'Cancel', style: 'cancel' },
                   { text: 'Delete', onPress: () => handleDeleteChat(item.userId) },
-                ]
+                ],
               )
             }
           >
-            <View
-              style={styles.avatarcontainer}
-            >
+            <View style={[styles.avatarcontainer, { borderBottomColor: theme.borderBottomColor }]}>
+
+              {/* Left: avatar + name + message preview */}
               <View style={styles.avatarWrapper}>
                 <View>
                   <FastImage
@@ -269,9 +621,7 @@ export default function Chatprofiles() {
                     }
                     style={styles.avatar}
                   />
-
                   {item.onlineStatus && <View style={styles.onlineDot} />}
-
                   {item?.userType === 'Industry User' && (
                     <View style={styles.ratingContainer}>
                       <Text style={styles.ratingText}>
@@ -285,59 +635,69 @@ export default function Chatprofiles() {
                     </View>
                   )}
                 </View>
+
                 <View>
                   <Text style={styles.name}>{item.userName}</Text>
-                  {item?.latestMessage === 'Photo' ? (
+                  {item.isTyping ? (
+                    <Text style={[styles.messageText, { color: 'green', fontStyle: 'italic' }]}>
+                      Typing...
+                    </Text>
+                  ) : item?.latestMessage === 'Photo' ? (
                     <View style={styles.messageRow}>
                       <FontAwesome name="photo" size={20} color="black" />
                     </View>
+                  ) : item?.latestMessage === 'This message was deleted' ? (
+                    <Text style={[styles.messageText, { color: '#888', fontStyle: 'italic' }]}>
+                      🚫 This message was deleted
+                    </Text>
                   ) : (
-                    <TruncateText
-                      text={item.latestMessage}
-                      clickable={false}
-                      maxLength={30}
-                      fontSize={12}
-                      style={[
-                        styles.messageText,
-                        item.receiverUnreadCount > 0 && styles.latestmessagebold
-                      ]}
-                    />
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <MessageTick
+                        status={item.MessageStatus}
+                        isSender={String(item.senderId) === String(userId)}
+                      />
+                      <TruncateText
+                        text={item.latestMessage || ''}
+                        clickable={false}
+                        maxLength={30}
+                        fontSize={12}
+                        style={[
+                          styles.messageText,
+                          item.receiverUnreadCount > 0 && styles.latestmessagebold,
+                        ]}
+                      />
+
+                    </View>
                   )}
                 </View>
               </View>
 
+              {/* Right: time + unread badge */}
               <View>
                 {item.latestMsgTime != null && (
                   <View style={styles.timeColumn}>
-                    {deletingUserId === item.userId ? (
-                      <ActivityIndicator size="small" color="#999" />
-                    ) : (
-                      <>
-                        {item.latestMsgTime != null && (
-                          <Text style={styles.time}>
-                            {moment(item.latestMsgTime).format('h:mm A')}
-                          </Text>
-                        )}
-                        {item.receiverUnreadCount > 0 && (
-                          <Text style={styles.unreadBadge}>{item.receiverUnreadCount}</Text>
-                        )}
-                      </>
+                    <Text style={styles.time}>{getChatTime(item.latestMsgTime)}</Text>
+                    {item.receiverUnreadCount > 0 && (
+                      <Text style={styles.unreadBadge}>{item.receiverUnreadCount}</Text>
                     )}
                   </View>
-
                 )}
               </View>
+
             </View>
           </TouchableOpacity>
         )}
-        ListHeaderComponent={loading ? renderSkeleton() : null}
       />
     </View>
   );
 }
 
+// ─── Styles ──────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  scrollContainer: {
+  screen: {
+    flex: 1,
+  },
+  listContent: {
     paddingBottom: 100,
   },
   avatarWrapper: {
@@ -347,9 +707,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   avatar: {
-    width: 55,
-    height: 55,
-    borderRadius: 30,
+    width: 50,
+    height: 50,
+    borderRadius: 8,
+    borderWidth: 1,
   },
   onlineDot: {
     position: 'absolute',
@@ -358,8 +719,8 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: 'green',
-    borderWidth: 2,
+    backgroundColor: '#21ff00',
+    borderWidth: 1,
     borderColor: 'white',
   },
   ratingContainer: {
@@ -369,12 +730,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -8,
     left: 6,
-    backgroundColor: '#000',
+    backgroundColor: "#545454",
     paddingHorizontal: 4,
     paddingVertical: 2,
     borderRadius: 5,
-    borderWidth: 1,
-    borderColor: '#fff',
   },
   ratingText: {
     color: '#fff',
@@ -407,24 +766,25 @@ const styles = StyleSheet.create({
   unreadBadge: {
     color: 'white',
     backgroundColor: '#00a2e8',
-    alignItems: 'center',
     textAlign: 'center',
     width: 20,
     height: 20,
     borderRadius: 20,
+    overflow: 'hidden',
+    marginLeft: 30
   },
   container: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    alignSelf: 'center',
     marginTop: 10,
-    marginLeft: 15,
+    paddingHorizontal: 12,
   },
   profileContainer: {
     width: 50,
     height: 50,
     borderRadius: 5,
-    overflow: 'hidden',
+    borderWidth: 1,
   },
   profileImage: {
     width: '100%',
@@ -434,16 +794,14 @@ const styles = StyleSheet.create({
   reviewBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#000',
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#fff',
-    paddingHorizontal: 7,
+    backgroundColor: "#545454",
+    borderRadius: 4,
+    paddingHorizontal: 4,
     paddingVertical: 2,
     position: 'absolute',
     top: 40,
     left: 3,
-    zIndex: 1
+    zIndex: 1,
   },
   reviewText: {
     color: '#fff',
@@ -458,32 +816,31 @@ const styles = StyleSheet.create({
   inputField: {
     flex: 1,
     marginLeft: 10,
-    justifyContent: 'center',
     position: 'relative',
   },
   textInput: {
-    width: '95%',
-    height: 50,
-    backgroundColor: 'lightgray',
+    width: '100%',
     borderRadius: 8,
-    paddingLeft: 10,
-    paddingRight: 35,
-    textAlign: 'center',
-    color: 'black',
-    fontSize: 16,
+    paddingLeft: 40,
+    fontSize: 18,
+    borderWidth: 2,
+    borderColor: '#757575',
   },
   searchIcon: {
     position: 'absolute',
-    right: 20,
-    top: 13,
-    width: 22,
-    height: 22,
+    left: 10,
+    top: 15,
+  },
+  clearButton: {
+    position: 'absolute',
+    right: 12,
+    top: 14,
+    zIndex: 10,
   },
   subprofile: {
-    backgroundColor: '#ccc'
+    backgroundColor: '#ccc',
   },
   textcontainer: {
-    display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 200,
@@ -494,7 +851,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 10
+    marginTop: 10,
+    borderBottomWidth: 2,
   },
   latestmessagebold: {
     fontWeight: 'bold',
@@ -502,5 +860,30 @@ const styles = StyleSheet.create({
   timeColumn: {
     flexDirection: 'column',
     justifyContent: 'flex-start',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    justifyContent: "space-between"
+  },
+  backBtn: {
+    padding: 6,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    marginRight: 200
+  },
+  iconMoreContainer: {
+    width: 18,
+    height: 18,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    marginRight: -5,
+  },
+  iconImage: {
+    width: '100%',
+    height: '100%',
   },
 });

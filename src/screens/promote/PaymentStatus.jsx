@@ -28,7 +28,7 @@ const PaymentStatus = ({ route, navigation }) => {
     const [fadeAnim] = useState(new Animated.Value(0));
     const [slideAnim] = useState(new Animated.Value(30));
 
-    const isSuccess = status === 'Success';
+    const isSuccess = status.toLowerCase() === 'success';
 
     useEffect(() => {
         // Animate icon

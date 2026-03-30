@@ -1,27 +1,22 @@
 // ShootingLocationPage.js
-// import MasonryList from "@react-native-seoul/masonry-list";
 import FastImage from "@d11/react-native-fast-image";
-import { Ionicons } from '@react-native-vector-icons/ionicons';
+import MasonryList from "@react-native-seoul/masonry-list";
+import Feather from "@react-native-vector-icons/feather";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import MaterialIcons from "@react-native-vector-icons/material-icons";
 import { useNavigation } from "@react-navigation/native";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
-  Dimensions,
-  Easing,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
+  Easing
 } from "react-native";
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { Text, TextInput, TouchableOpacity, View } from "../../../components/themed";
 import { Images } from "../../../constants/assetsImports";
 import { shootingLocationServices } from "../../../hooks/services";
+import { ThemeContext } from "../../../theme/ThemeProvider";
 import { getUserId } from "../../../utils/utils";
-// import styles from "./shoo";
-const { width } = Dimensions.get("window");
-const CARD_WIDTH = (width - 36) / 2;
+import styles from "./ShootingLocationPageStyls";
 
 const PriceRow = ({ label, hrs, discount, price, isLast }) => {
   if (!price || Number(price.replace?.(/[^\d]/g, "")) === 0) {
@@ -57,6 +52,14 @@ const EmptyState = () => (
 
 const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId, }) => {
   const navigation = useNavigation();
+  const [imgError, setImgError] = useState(false);
+
+  const fallback = Images.BasementsAttics;
+
+  const imageUrl =
+    typeof item?.image === "string" && item.image.trim() !== ""
+      ? item.image
+      : null;
   return (
     <TouchableOpacity style={styles.card} onPress={() =>
       navigation.navigate("ShootingLocationDetail", {
@@ -67,15 +70,20 @@ const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId, }) =
       activeOpacity={0.8}>
       <View style={styles.imageWrapper}>
         <FastImage
-          source={item.image ? { uri: item.image } : Images.placeholder}
+          source={
+            !imgError && imageUrl
+              ? { uri: imageUrl }
+              : fallback
+          }
           style={styles.cardImage}
+          onError={() => setImgError(true)}
         />
         <View style={styles.leftBadge}>
-          <Text style={styles.badgeText}>⭐{item.rating}</Text>
+          <Text style={styles.badgeText}>{item.averageRating}⭐</Text>
         </View>
         <TouchableOpacity
           disabled={likingId === item.id}
-          style={[styles.favBtn, likingId === item.id && { opacity: 0.5 }]}
+          style={[styles.favBtn, likingId === item.id && styles.favOpacity]}
           onPress={() => onToggleFav(item.id)}
         >
           <Ionicons
@@ -91,8 +99,7 @@ const LocationCard = React.memo(({ item, onToggleFav, likingId, industryId, }) =
           {item.name}
         </Text>
         <Text style={styles.cardSubTitle}>{item.location}</Text>
-        <View style={styles.locationDivider}>
-        </View>
+        <View style={styles.locationDivider} />
         {item.entire && (
           <>
             <Text style={styles.sectionTitle}>Entire Property</Text>
@@ -180,7 +187,7 @@ const mapApiPropertyToCard = (property) => {
     location: property.location,
     rating: property.adminRating?.toFixed(1) || "0.0",
     fav: property.likedByUser,
-    image: property.imageUrls?.[0] || "",
+    image: property.imageUrls?.[0]?.filePath || "",
     industryName: property.industryName,
 
     entire: pricing.entireProperty
@@ -220,14 +227,13 @@ const mapApiPropertyToCard = (property) => {
 };
 
 const FavoriteDetails = ({ route }) => {
-  const [filter, setFilter] = useState("BOLLYWOOD");
   const [query, setQuery] = useState("");
-  const [selectedDates] = useState("Thu, 13 Dec 26 - Tue, 18 Jan 27");
   const colorAnimation = useRef(new Animated.Value(0)).current;
   const navigation = useNavigation();
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(false);
   const { selectedIndIds } = route.params || {};
+    const theme = useContext(ThemeContext);
 
   useEffect(() => {
     fetchProperties();
@@ -276,7 +282,7 @@ const FavoriteDetails = ({ route }) => {
     };
 
     startAnimation();
-  }, []);
+  }, [colorAnimation]);
 
   const color = colorAnimation.interpolate({
     inputRange: [0, 1],
@@ -302,12 +308,14 @@ const FavoriteDetails = ({ route }) => {
     }
   }, [likingId]);
 
-  const renderItem = useCallback(
-    ({ item }) => <LocationCard item={item} onToggleFav={handleToggleFav} />,
-    [handleToggleFav]
-  );
 
-  const keyExtractor = useCallback((item) => item.id.toString(), []);
+
+
+  // const renderItem = useCallback(
+  //   ({ item }) => <LocationCard item={item} onToggleFav={handleToggleFav} />,
+  //   [handleToggleFav]
+  // );
+
 
   const headerComponent = useMemo(
     () => (
@@ -330,11 +338,7 @@ const FavoriteDetails = ({ route }) => {
               List New Property here!
             </Animated.Text>
             <View style={styles.writeIconWrapper}>
-              <FastImage
-                source={Images.write_icon_148501_removebg}
-                style={styles.floatingButtonIcon}
-                resizeMode={FastImage.resizeMode.contain}
-              />
+              <Feather name="edit" size={20} color="#07a4f5" />
             </View>
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconHeart}>
@@ -344,14 +348,17 @@ const FavoriteDetails = ({ route }) => {
         </View>
       </View>
     ),
-    []
+    [color, navigation]
   );
 
   const mappedProperties = useMemo(
-    () => properties.map(mapApiPropertyToCard),
+    () =>
+      properties.map(item =>
+        mapApiPropertyToCard(item.property ?? item)
+      ),
     [properties]
   );
-  const industryName = mappedProperties?.[0]?.industryName ?? "";
+  // const industryName = mappedProperties?.[0]?.industryName ?? "";
   const filteredProperties = useMemo(() => {
     return mappedProperties.filter(item =>
       item.name?.toLowerCase().includes(query.trim().toLowerCase())
@@ -362,7 +369,7 @@ const FavoriteDetails = ({ route }) => {
   const searchSection = useMemo(
     () => (
       <>
-        <View style={styles.searchBox}>
+        <View style={[styles.searchBox,{ backgroundColor: theme.backgroundColorSecondary }]}>
           <MaterialIcons name="search" size={20} color="#0077c8" />
           <TextInput
             placeholder="Search by Property Name"
@@ -371,13 +378,10 @@ const FavoriteDetails = ({ route }) => {
             value={query}
             onChangeText={setQuery}
           />
-          {/* <TouchableOpacity onPress={() => setShowFilterModal(true)}>
-                        <Ionicons name="funnel-outline" size={20} color="#00a2e8" />
-                    </TouchableOpacity> */}
         </View>
       </>
     ),
-    [filter, query, selectedDates, industryName]
+    [query]
   );
 
   return (
@@ -387,7 +391,7 @@ const FavoriteDetails = ({ route }) => {
         {searchSection}
 
 
-        {/* {!loading && filteredProperties.length === 0 ? (
+        {!loading && filteredProperties.length === 0 ? (
           <EmptyState />
         ) : (
           <MasonryList
@@ -404,7 +408,7 @@ const FavoriteDetails = ({ route }) => {
 
             )}
           />
-        )} */}
+        )}
       </View>
     </SafeAreaProvider>
   );
@@ -412,7 +416,3 @@ const FavoriteDetails = ({ route }) => {
 
 
 export default FavoriteDetails;
-
-const styles = StyleSheet.create({
-  
-})

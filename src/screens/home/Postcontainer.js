@@ -1,6 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Entypo from '@react-native-vector-icons/entypo';
 import Feather from '@react-native-vector-icons/feather';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
@@ -15,6 +14,7 @@ import {
   PermissionsAndroid,
   Platform,
   StyleSheet,
+  Switch,
   ToastAndroid
 } from 'react-native';
 import { createThumbnail } from 'react-native-create-thumbnail';
@@ -25,10 +25,11 @@ import { PERMISSIONS, request } from 'react-native-permissions';
 import {
   responsiveFontSize,
   responsiveHeight,
-  responsiveWidth,
+  responsiveWidth
 } from 'react-native-responsive-dimensions';
 import Video from 'react-native-video';
 import privateAPI from '../../api/privateAPI';
+import UserHeader from '../../components/profiledata/UserHeader';
 import { Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { UserServices } from '../../hooks/services';
@@ -69,6 +70,7 @@ const Postcontainer = ({ route }) => {
   const [review, setReview] = useState(null);
   const [userType, setUserType] = useState('')
   const [playingVideoIndex, setPlayingVideoIndex] = useState(null);
+  const [includeLocation, setIncludeLocation] = useState(false);
 
 
   const filePath = '';
@@ -288,12 +290,6 @@ const Postcontainer = ({ route }) => {
   };
 
   useEffect(() => {
-    requestLocationPermission();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    console.log(route.params, "---Route params---")
     if (route.params?.selectedMedia) {
       setSelectedMedia(route.params.selectedMedia);
     }
@@ -305,24 +301,29 @@ const Postcontainer = ({ route }) => {
     }
   }, [route.params]);
 
-
-  const requestLocationPermission = async () => {
-    try {
-      let permission;
-      if (Platform.OS === 'ios') {
-        permission = PERMISSIONS.IOS.LOCATION_WHEN_IN_USE;
-      } else {
-        permission = PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+  const handleLocationToggle = async (value) => {
+    if (value) {
+      try {
+        let permission;
+        if (Platform.OS === 'ios') {
+          permission = PERMISSIONS.IOS.LOCATION_WHEN_IN_USE;
+        } else {
+          permission = PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+        }
+        const result = await request(permission);
+        if (result === 'granted') {
+          setIncludeLocation(true);
+          getLocation();
+        } else {
+          Alert.alert('Permission Denied', 'Location permission is required to tag your location.');
+        }
+      } catch (err) {
+        console.log('Error requesting location permission', err);
       }
-
-      const result = await request(permission);
-      if (result === 'granted') {
-        getLocation();
-      } else {
-        console.log('Location permission denied');
-      }
-    } catch (err) {
-      console.log('Error requesting location permission', err);
+    } else {
+      setIncludeLocation(false);
+      setLocation(null);
+      setAddress(null);
     }
   };
 
@@ -415,9 +416,8 @@ const Postcontainer = ({ route }) => {
     }
 
     formData.append('postLinkUrl', link.trim());
-    formData.append('address', address || '');
-
-    if (location) {
+    formData.append('address', includeLocation ? (address || '') : '');
+    if (includeLocation && location) {
       formData.append('latitude', location.latitude);
       formData.append('longitude', location.longitude);
     }
@@ -693,38 +693,39 @@ const Postcontainer = ({ route }) => {
     );
   };
 
+  const normalizedData = {
+    ...data,
+    adminReview: review || data?.adminRating || 0,
+    address: address || data?.address || '',
+    professionNames: Array.isArray(data?.professionNames)
+      ? data.professionNames
+      : data?.professionNames
+        ? [data.professionNames]
+        : [],
+  };
+
   const filteredMedia = selectedMedia.filter(item => item.uri);
   return (
-    <ScrollView style={[globals.flex_1, { padding: 12 }]}>
+    <ScrollView style={globals.flex_1}>
       <View style={styles.containerMain}>
-        <View style={styles.container}>
-          <TouchableOpacity style={styles.imageWrapper}>
-            <FastImage
-              source={data?.userProfilePic ? { uri: data.userProfilePic } : Images.profile3d}
-              style={styles.profileImage}
-              resizeMode={FastImage.resizeMode.cover}
+        <View style={{ flexDirection: "row", justifyContent: "space-between", padding: 12 }}>
+          <UserHeader
+            item={normalizedData}
+            usertype={normalizedData?.userType}
+            showProfession={true}
+            showAddress={includeLocation}
+            isAddressLoading={includeLocation && !address}
+          />
+          {/* Location Toggle Row */}
+          <View style={styles.locationToggleRow}>
+            <Switch
+              value={includeLocation}
+              onValueChange={handleLocationToggle}
+              trackColor={{ false: '#ccc', true: '#b3e5fc' }}
+              thumbColor={includeLocation ? '#00A2E8' : '#f4f3f4'}
             />
-
-            {userType === 'Industry User' && (
-              <View style={styles.ratingContainer}>
-                <Text style={styles.ratingText}>
-                  {Number(review).toFixed(1)}
-                </Text>
-                <FastImage
-                  source={Images.star}
-                  style={styles.starIcon}
-                  resizeMode="contain"
-                />
-              </View>
-            )}
-          </TouchableOpacity>
-          <View style={styles.userInfo}>
-            <Text style={[styles.userName, { color: color }]}>{data.userName}</Text>
-            <Text style={[styles.userProfession, { color: color }]}>{data.professionNames}</Text>
-            <Text style={{ color: color }}>{address}</Text>
           </View>
         </View>
-
         <View style={styles.taggedUserNamesContainerMain}>
           {taggedUserNames.map((name, index) => (
             <View
@@ -763,7 +764,7 @@ const Postcontainer = ({ route }) => {
               </TouchableOpacity>
             </View>
           ) : null}
-        <View>
+        <View >
           <FlatList
             data={filteredMedia}
             renderItem={renderItem}
@@ -774,18 +775,31 @@ const Postcontainer = ({ route }) => {
           />
         </View>
 
+
         <View style={styles.iconRow}>
           <TouchableOpacity
             style={styles.iconWrapper}
             onPress={() => handlePickImage('camera')}
           >
-            <Entypo name='camera' size={30} color="#00A2E8" />
+            <FastImage
+              source={Images.cameralight}
+              style={{
+                width: 35, height: 35,
+              }}
+              resizeMode='contain'
+            />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.iconWrapper}
             onPress={() => handlePickImage("gallery")}
           >
-            <FontAwesome name="photo" color="#00A2E8" size={30} />
+            <FastImage
+              source={Images.gallery}
+              style={{
+                width: 35, height: 35,
+              }}
+              resizeMode='contain'
+            />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -811,7 +825,13 @@ const Postcontainer = ({ route }) => {
               })
             }
           >
-            <FontAwesome name="tag" color="#00A2E8" size={30} />
+            <FastImage
+              source={Images.tag}
+              style={{
+                width: 37, height: 37,
+              }}
+              resizeMode='contain'
+            />
 
           </TouchableOpacity>
 
@@ -820,7 +840,18 @@ const Postcontainer = ({ route }) => {
               style={styles.dropdownButton}
               onPress={() => setIsVisibilityDropdownOpen(!isVisibilityDropdownOpen)}>
               <View style={styles.dropdownButtonIcon}>
-                <Entypo name={postVisibility === "Private" ? "lock" : "globe"} size={20} color="#00a2e8" />
+                <FastImage
+                  source={
+                    postVisibility === "Private"
+                      ? Images.lock
+                      : Images.worldlight
+                  }
+                  style={{
+                    width: 33,
+                    height: 33,
+                    resizeMode: 'contain'
+                  }}
+                />
 
                 <FontAwesome name={isVisibilityDropdownOpen ? "chevron-up" : "chevron-down"} size={12} color="#00A2E8" />
               </View>
@@ -833,7 +864,13 @@ const Postcontainer = ({ route }) => {
                     setPostVisibility('Public');
                     setIsVisibilityDropdownOpen(false);
                   }}>
-                  <Entypo name="globe" size={20} color="#00a2e8" />
+                  <FastImage
+                    source={Images.worldlight}
+                    style={{
+                      width: 30, height: 30,
+                    }}
+                    resizeMode='contain'
+                  />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.dropdownItem}
@@ -841,12 +878,19 @@ const Postcontainer = ({ route }) => {
                     setPostVisibility('Private');
                     setIsVisibilityDropdownOpen(false);
                   }}>
-                  <Entypo name="lock" size={20} color="#00a2e8" />
+                  <FastImage
+                    source={Images.lock}
+                    style={{
+                      width: 33, height: 33,
+                    }}
+                    resizeMode='contain'
+                  />
                 </TouchableOpacity>
               </View>
             )}
           </View>
         </View>
+
 
         <TouchableOpacity style={styles.postButton} onPress={handlePost}>
           {isLoading ? (
@@ -904,18 +948,7 @@ const styles = StyleSheet.create({
   containerMain: {
     flex: 1,
   },
-  userInfo: {
-    flexDirection: 'column',
-    width: "80%",
-    marginLeft: 10
-  },
-  userName: {
-    fontSize: responsiveHeight(2),
-    fontWeight: '600',
-  },
-  userProfession: {
-    fontWeight: '400',
-  },
+
   textInput: {
     marginTop: 30,
   },
@@ -1033,7 +1066,6 @@ const styles = StyleSheet.create({
     width: 60,
   },
   dropdownButton: {
-    borderWidth: 1,
     borderColor: '#ddd',
     justifyContent: "center"
   },
@@ -1066,15 +1098,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-
-  ratingText: {
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  starIcon: {
-    width: 12,
-    height: 12,
-  },
   taggedUserNamesContainerMain: {
     flexDirection: "row",
     width: "100%",
@@ -1088,38 +1111,14 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     margin: 4,
     backgroundColor: "#E0F7FA",
+    borderRadius: 10
   },
   taggedUsers: {
     color: 'blue',
     fontSize: responsiveHeight(2),
     fontWeight: '500',
   },
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  imageWrapper: {
-    position: 'relative',
-  },
-
-  profileImage: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-  },
-
-  ratingContainer: {
-    position: 'absolute',
-    bottom: -5,
-    left: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "black"
-  },
-
+  locationToggleRow: {
+    marginTop: 20
+  }
 });

@@ -5,12 +5,12 @@ import { CommonActions, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { BackHandler, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
-import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { countries } from '../../utils/data';
-
+import AuthHeader from '../auth/AuthHeader';
 const CreatAccount = () => {
     const navigation = useNavigation();
     const [name, setName] = useState('');
@@ -89,62 +89,6 @@ const CreatAccount = () => {
         }
     };
 
-    // const handlePressNav = () => {
-    //     let isError = false;
-
-    //     if (name.trim() === '') {
-    //         setNameError('Full Name cannot be empty.');
-    //         isError = true;
-    //     } else {
-    //         setNameError('');
-    //     }
-
-    //     if (!date) {
-    //         setDobError('Date of birth cannot be empty.');
-    //         isError = true;
-    //     } else {
-    //         setDobError('');
-    //     }
-
-    //     if (!selectedGender) {
-    //         setGenderError('Gender must be selected.');
-    //         isError = true;
-    //     } else {
-    //         setGenderError('');
-    //     }
-
-    //     if (searchQuery1.trim() === '') {
-    //         setBirthPlaceError('Birth place cannot be empty.');
-    //         isError = true;
-    //     } else {
-    //         setBirthPlaceError('');
-    //     }
-
-    //     if (searchQuery2.trim() === '') {
-    //         setLivingPlaceError('Living place cannot be empty.');
-    //         isError = true;
-    //     } else {
-    //         setLivingPlaceError('');
-    //     }
-
-    //     if (!watchedCountry) {
-    //         setCountryError('Country must be selected.');
-    //     } else {
-    //         setCountryError('');
-    //     }
-
-
-    //     if (!isError) {
-    //         navigation.navigate('SignUpTwo', {
-    //             name,
-    //             date,
-    //             selectedGender,
-    //             birthPlace: searchQuery1,
-    //             livingPlace: searchQuery2,
-    //             country: watchedCountry,
-    //         });
-    //     }
-    // };
 
     const handlePressNav = () => {
         let isError = false;
@@ -201,260 +145,245 @@ const CreatAccount = () => {
         }
     };
 
-    // const handlePressNav = () => {
-    //     navigation.navigate('SignUpTwo', {
-    //         name,
-    //         date,
-    //         selectedGender,
-    //         birthPlace: searchQuery1,
-    //         livingPlace: searchQuery2,
-    //         country: watchedCountry,
-    //         userType: 'Public',
-    //     });
-    // };
-
     const formatDate = (dateObj) => {
         const d = new Date(dateObj);
         return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
     };
 
     return (
-        <KeyboardAvoidingView
-            style={styles.mainContainer}
-            // behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-        >
-            <ScrollView>
-                <View style={styles.container}>
-                    <View style={styles.formContainer}>
-                        <View
-                            style={styles.form}>
-                            <Text style={styles.header}>Welcome to </Text>
-                            <View style={styles.header2} >
-                                <Image style={styles.headerImg} source={Images.filmhook} resizeMode="stretch" />
-                            </View>
-                            <View style={styles.headerBottom}>
-                                <Text style={styles.headerBottomText}>Connect to Anyone to Anywhere</Text>
-                            </View>
-                        </View>
-                        <View style={styles.registerContainer}>
-                            <Text style={styles.registerName}>Register</Text>
+        <SafeAreaView style={{ flex: 1 }} edges={['left', 'right',]}>
+            <KeyboardAvoidingView
+                style={styles.mainContainer}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+            >
+                <ScrollView
+                    contentContainerStyle={styles.flex}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                >
+                    <View style={styles.container}>
+                        <View style={styles.formContainer}>
+                            <AuthHeader
+                                title="Welcome to"
+                                subtitle="Connect to Anyone to Anywhere"
+                                image={Images.loginfilmhook}
+                            />
+                            <View style={styles.registerContainer}>
+                                <Text style={styles.registerName}>Register</Text>
 
-                            <View style={styles.fullNameContainer}>
-                                <Text style={[styles.fullName, { color: color }]}>Full Name</Text>
-                            </View>
-                            <View style={styles.boxContent}>
-                                <TextInput
-                                    placeholder="Enter your Full Name..."
-                                    placeholderTextColor="gray"
-                                    value={name}
-                                    onChangeText={handleTextChange}
-                                    style={styles.input}
-                                />
-                            </View>
-                            {nameError ? <Text style={styles.errorMessage}>{nameError}</Text> : null}
+                                <View style={styles.fullNameContainer}>
+                                    <Text style={[styles.fullName, { color: color }]}>Full Name</Text>
+                                </View>
+                                <View style={styles.boxContent}>
+                                    <TextInput
+                                        placeholder="Enter your display name..."
+                                        value={name}
+                                        onChangeText={handleTextChange}
+                                        style={styles.input}
+                                    />
+                                </View>
+                                {nameError ? <Text style={styles.errorMessage}>{nameError}</Text> : null}
 
-                            <View style={styles.dateOfBirthContainer}>
-                                <Text style={styles.dateOfBirthtext}>Date of Birth</Text>
-                            </View>
+                                <View style={styles.fullNameContainer}>
+                                    <Text style={styles.fullName}>Date of Birth</Text>
+                                </View>
 
-                            <TouchableOpacity onPress={showPickers} style={styles.dateContainer}>
-                                <Text style={isDateSelected ? styles.dateText : styles.datePlaceholder}>
-                                    {isDateSelected ? formatDate(date) : 'DD/MM/YYYY'}
-                                </Text>
-                                <Image source={Images.calander_new} style={styles.calendarIcon} />
-                            </TouchableOpacity>
-                            {showPicker && (
-                                <DateTimePicker
-                                    value={date}
-                                    mode="date"
-                                    display="spinner"
-                                    style={styles.dateContainer}
-                                    onChange={onDateChange}
-                                    minimumDate={new Date(1900, 0, 1)}
-                                    maximumDate={maxBirthDate}
-                                />
-                            )}
+                                <View style={styles.shadowBox}>
+                                    <TouchableOpacity onPress={showPickers} style={styles.dateContainer}>
+                                        <Text style={isDateSelected ? styles.dateText : styles.datePlaceholder}>
+                                            {isDateSelected ? formatDate(date) : 'DD/MM/YYYY'}
+                                        </Text>
+                                        <Image source={Images.calander_new} style={styles.calendarIcon} />
+                                    </TouchableOpacity>
+                                </View>
+                                {showPicker && (
+                                    <DateTimePicker
+                                        value={date}
+                                        mode="date"
+                                        display="spinner"
+                                        style={styles.dateContainer}
+                                        onChange={onDateChange}
+                                        minimumDate={new Date(1900, 0, 1)}
+                                        maximumDate={maxBirthDate}
+                                    />
+                                )}
 
-                            {dobError ? <Text style={styles.errorMessage}>{dobError}</Text> : null}
+                                {dobError ? <Text style={styles.errorMessage}>{dobError}</Text> : null}
 
-                            <View style={styles.countryContainer}>
-                                <Text style={[styles.countryText, { color: color }]}>Gender</Text>
-                            </View>
-                            <View style={styles.boxContent}>
+                                <View style={styles.countryContainer}>
+                                    <Text style={[styles.countryText, { color: color }]}>Gender</Text>
+                                </View>
+                                <View style={styles.boxContent}>
 
-                                <TouchableOpacity
-                                    style={styles.genderField}
-                                    onPress={() => setGenderModalVisible(true)}
-                                >
-                                    <Text
-                                        style={[
-                                            styles.genderText,
-                                            !selectedGender && styles.genderText1,
-                                        ]}
+                                    <TouchableOpacity
+                                        style={styles.genderField}
+                                        onPress={() => setGenderModalVisible(true)}
                                     >
-                                        {selectedGender || 'Select Your Gender'}
-                                    </Text>
-                                    <MaterialIcons name="keyboard-arrow-down" size={20} color="#777" />
-                                </TouchableOpacity>
+                                        <Text
+                                            style={[
+                                                styles.genderText,
+                                                !selectedGender && styles.genderText1,
+                                            ]}
+                                        >
+                                            {selectedGender || 'Select Your Gender'}
+                                        </Text>
+                                        <MaterialIcons name="keyboard-arrow-down" size={20} color="#777" style={styles.icon} />
+                                    </TouchableOpacity>
 
-                            </View>
-                            <Modal
-                                visible={genderModalVisible}
-                                transparent
-                                animationType="fade"
-                                onRequestClose={() => setGenderModalVisible(false)}
-                            >
-                                <TouchableOpacity
-                                    style={styles.backdrop}
-                                    activeOpacity={1}
-                                    onPress={() => setGenderModalVisible(false)}
+                                </View>
+                                <Modal
+                                    visible={genderModalVisible}
+                                    transparent
+                                    animationType="fade"
+                                    onRequestClose={() => setGenderModalVisible(false)}
                                 >
-                                    <View style={styles.modalBox}>
-                                        <Text style={styles.modalTitle}>Select Your Gender</Text>
-                                        {genderOptions.map(option => (
-                                            <TouchableOpacity
-                                                key={option}
-                                                style={styles.optionRow}
-                                                onPress={() => {
-                                                    setSelectedGender(option);
-                                                    setGenderModalVisible(false);
-                                                }}
-                                            >
-                                                <Text style={styles.optionText}>{option}</Text>
-                                            </TouchableOpacity>
-                                        ))}
+                                    <TouchableOpacity
+                                        style={styles.backdrop}
+                                        activeOpacity={1}
+                                        onPress={() => setGenderModalVisible(false)}
+                                    >
+                                        <View style={styles.modalBox}>
+                                            <Text style={styles.modalTitle}>Select Your Gender</Text>
+                                            {genderOptions.map(option => (
+                                                <TouchableOpacity
+                                                    key={option}
+                                                    style={styles.optionRow}
+                                                    onPress={() => {
+                                                        setSelectedGender(option);
+                                                        setGenderModalVisible(false);
+                                                    }}
+                                                >
+                                                    <Text style={styles.optionText}>{option}</Text>
+                                                </TouchableOpacity>
+                                            ))}
+                                        </View>
+                                    </TouchableOpacity>
+                                </Modal>
+
+
+                                {genderError ? <Text style={styles.errorMessage}>{genderError}</Text> : null}
+
+                                <View style={styles.countryContainer}>
+                                    <Text style={[styles.countryText, { color: color }]}>Country</Text>
+                                </View>
+                                <View style={styles.boxContent}>
+                                    <Controller
+                                        control={control}
+                                        name="country"
+                                        rules={{ required: 'Country must be selected.' }}
+                                        render={({ field: { onChange, value } }) => (
+                                            <>
+                                                <TouchableOpacity
+                                                    style={styles.genderField}
+                                                    onPress={() => setCountryModalVisible(true)}
+                                                >
+                                                    <Text
+                                                        style={[
+                                                            styles.genderText,
+                                                            !value && styles.genderText1,
+                                                        ]}
+                                                    >
+                                                        {value || 'Select Country...'}
+                                                    </Text>
+                                                    <MaterialIcons name="keyboard-arrow-down" size={20} color="#777" style={styles.icon} />
+                                                </TouchableOpacity>
+
+                                                <Modal
+                                                    visible={countryModalVisible}
+                                                    transparent
+                                                    animationType="fade"
+                                                    onRequestClose={() => setCountryModalVisible(false)}
+                                                >
+                                                    <TouchableOpacity
+                                                        style={styles.backdrop}
+                                                        activeOpacity={1}
+                                                        onPress={() => setCountryModalVisible(false)}
+                                                    >
+                                                        <View style={styles.countryModalBox}>
+                                                            <Text style={styles.countryModalTitle}>Select Country</Text>
+
+                                                            <ScrollView style={styles.countryList} nestedScrollEnabled>
+                                                                {countries.map(country => (
+                                                                    <TouchableOpacity
+                                                                        key={country.value}
+                                                                        style={styles.countryOptionRow}
+                                                                        onPress={() => {
+                                                                            onChange(country.value);
+                                                                            setCountryModalVisible(false);
+                                                                        }}
+                                                                    >
+                                                                        <Text style={styles.countryOptionText}>{country.label}</Text>
+                                                                    </TouchableOpacity>
+                                                                ))}
+                                                            </ScrollView>
+                                                        </View>
+                                                    </TouchableOpacity>
+                                                </Modal>
+                                            </>
+                                        )}
+                                    />
+                                </View>
+
+
+
+                                {countryError ? <Text style={styles.errorMessage}>{countryError}</Text> : null}
+
+                                <View style={styles.countryContainer}>
+                                    <Text style={[styles.countryText, { color: color }]}>Birth place</Text>
+                                </View>
+
+                                <View style={styles.boxContent}>
+                                    <TextInput
+                                        style={styles.input}
+                                        placeholder="Enter Your Birth place..."
+                                        value={searchQuery1}
+                                        onChangeText={setSearchQuery1}
+                                    />
+                                </View>
+                                {birthPlaceError ? <Text style={styles.errorMessage}>{birthPlaceError}</Text> : null}
+
+                                <View style={styles.countryContainer}>
+                                    <Text style={[styles.countryText, { color: color }]} >Currently Residing</Text>
+                                </View>
+
+                                <View style={styles.boxContent}>
+                                    <TextInput
+                                        style={styles.input}
+                                        placeholder="Enter Your living place..."
+                                        value={searchQuery2}
+                                        onChangeText={setSearchQuery2}
+                                    />
+                                </View>
+
+                                {livingPlaceError ? <Text style={styles.errorMessage}>{livingPlaceError}</Text> : null}
+
+
+                                <View style={styles.continueBtnContainer}>
+                                    <TouchableOpacity onPress={handlePressNav} style={styles.nextButton}>
+                                        <Text style={styles.continueText}>Continue</Text>
+                                    </TouchableOpacity>
+                                </View>
+
+
+                                <TouchableOpacity
+                                    onPress={() => { console.log('login page'); navigation.navigate('Login') }}
+                                    activeOpacity={0.7}
+                                    style={styles.haveAccountContainer}
+                                >
+                                    <View style={styles.loginBox}>
+                                        <Feather name="arrow-left" size={28} color="#00a2e8" style={styles.backBtnIcon} />
+                                        <Text style={styles.loginText}>
+                                            Already have an account? Log in
+                                        </Text>
                                     </View>
                                 </TouchableOpacity>
-                            </Modal>
-
-
-                            {genderError ? <Text style={styles.errorMessage}>{genderError}</Text> : null}
-
-                            <View style={styles.countryContainer}>
-                                <Text style={[styles.countryText, { color: color }]}>Country</Text>
                             </View>
-                            <View style={styles.boxContent}>
-                                <Controller
-                                    control={control}
-                                    name="country"
-                                    rules={{ required: 'Country must be selected.' }}
-                                    render={({ field: { onChange, value } }) => (
-                                        <>
-                                            <TouchableOpacity
-                                                style={styles.genderField}
-                                                onPress={() => setCountryModalVisible(true)}
-                                            >
-                                                <Text
-                                                    style={[
-                                                        styles.genderText,
-                                                        !value && styles.genderText1,
-                                                    ]}
-                                                >
-                                                    {value || 'Select Country...'}
-                                                </Text>
-                                                <MaterialIcons name="keyboard-arrow-down" size={20} color="#777" />
-                                            </TouchableOpacity>
-
-                                            <Modal
-                                                visible={countryModalVisible}
-                                                transparent
-                                                animationType="fade"
-                                                onRequestClose={() => setCountryModalVisible(false)}
-                                            >
-                                                <TouchableOpacity
-                                                    style={styles.backdrop}
-                                                    activeOpacity={1}
-                                                    onPress={() => setCountryModalVisible(false)}
-                                                >
-                                                    <View style={styles.countryModalBox}>
-                                                        <Text style={styles.countryModalTitle}>Select Country</Text>
-
-                                                        <ScrollView style={styles.countryList} nestedScrollEnabled>
-                                                            {countries.map(country => (
-                                                                <TouchableOpacity
-                                                                    key={country.value}
-                                                                    style={styles.countryOptionRow}
-                                                                    onPress={() => {
-                                                                        onChange(country.value);
-                                                                        setCountryModalVisible(false);
-                                                                    }}
-                                                                >
-                                                                    <Text style={styles.countryOptionText}>{country.label}</Text>
-                                                                </TouchableOpacity>
-                                                            ))}
-                                                        </ScrollView>
-                                                    </View>
-                                                </TouchableOpacity>
-                                            </Modal>
-                                        </>
-                                    )}
-                                />
-                            </View>
-
-
-
-                            {countryError ? <Text style={styles.errorMessage}>{countryError}</Text> : null}
-
-                            <View style={styles.countryContainer}>
-                                <Text style={[styles.countryText, { color: color }]}>Birth place</Text>
-                            </View>
-
-                            <View style={styles.boxContent}>
-                                <TextInput
-                                    style={styles.input}
-                                    placeholder="Enter Your Birth place..."
-                                    placeholderTextColor={'gray'}
-                                    value={searchQuery1}
-                                    onChangeText={setSearchQuery1}
-                                />
-                            </View>
-                            {birthPlaceError ? <Text style={styles.errorMessage}>{birthPlaceError}</Text> : null}
-
-                            <View style={styles.countryContainer}>
-                                <Text style={[styles.countryText, { color: color }]} >Currently Residing</Text>
-                            </View>
-
-                            <View style={styles.boxContent}>
-                                <TextInput
-                                    style={styles.input}
-                                    placeholder="Enter Your living place..."
-                                    placeholderTextColor={'gray'}
-                                    value={searchQuery2}
-                                    onChangeText={setSearchQuery2}
-                                />
-
-                            </View>
-
-                            {livingPlaceError ? <Text style={styles.errorMessage}>{livingPlaceError}</Text> : null}
-
-
-                            <View style={styles.continueBtnContainer}>
-                                <TouchableOpacity onPress={handlePressNav} style={styles.nextButton}>
-                                    <Text style={styles.continueText}>Continue</Text>
-                                </TouchableOpacity>
-                            </View>
-
-
-                            <TouchableOpacity
-                                onPress={() => { console.log('login page'); navigation.navigate('Login') }}
-                                activeOpacity={0.7}
-                                style={styles.haveAccountContainer}
-                            >
-                                <View style={styles.loginBox}>
-                                    <Feather name="arrow-left" size={28} color="#00a2e8" style={styles.backBtnIcon} />
-                                    <Text style={styles.loginText}>
-                                        Already have an account? Log in
-                                    </Text>
-                                </View>
-                            </TouchableOpacity>
-
-
                         </View>
                     </View>
-                </View>
-            </ScrollView>
-        </KeyboardAvoidingView>
+                </ScrollView>
+            </KeyboardAvoidingView>
+        </SafeAreaView>
     )
 }
 
@@ -462,260 +391,214 @@ export default CreatAccount
 
 const styles = StyleSheet.create({
     mainContainer: {
-        height: '100%'
+        flex: 1,
     },
-    registerContainer: { justifyContent: 'center', alignItems: 'center', marginTop: 0 },
-    fullName: {
-        fontSize: responsiveFontSize(2.0),
-        fontWeight: '600',
+
+    flex: {
+        flexGrow: 1,
+        paddingBottom: 30,
     },
-    registerName: {
-        fontSize: 20, fontWeight: 'bold', color: '#00a2e8', marginTop: 5
-    },
-    fullNameContainer: {
-        width: responsiveWidth(83),
-        marginTop: 10
-    },
+
     container: {
         flex: 1,
         alignItems: 'center',
         width: '100%',
     },
-    form: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.22,
-        shadowRadius: 3.80,
-        elevation: 4,
-        width: '100%',
-        justifyContent: 'center',
-        paddingTop: 16
-    },
-    errorMessage: {
-        color: 'red',
-        right: responsiveWidth(20),
-        bottom: responsiveHeight(0.5),
-    },
-    continueBtnContainer: {
-        flexDirection: 'row',
-        columnGap: responsiveWidth(23),
-        marginTop: responsiveHeight(1)
-    },
-    countryContainer: {
-        width: responsiveWidth(83),
-        marginTop: 10
-    },
-    countryText: {
-        fontSize: responsiveFontSize(2.0),
-        fontWeight: '600',
-    },
-    dateOfBirthContainer: {
-        width: responsiveWidth(83),
-        marginTop: 10
-    },
-    dateOfBirthtext: {
-        fontSize: responsiveFontSize(2.0),
-        fontWeight: '600',
-    },
+
     formContainer: {
+        flex: 1,
         width: '100%',
-        height: '100%',
-        justifyContent: 'center',
+        alignItems: 'center',
+        paddingVertical: 5,
+    },
+    registerContainer: {
+        width: '100%',
         alignItems: 'center',
     },
-    header: {
-        fontSize: 15,
+    registerName: {
+        fontSize: 20,
         fontWeight: 'bold',
-        color: '#00A2E8',
-        fontFamily: 'ArianaVioleta-dz2K',
-        // marginTop: 10,
-        marginBottom: 13,
-        marginLeft: 38,
-        alignSelf: 'left'
+        color: '#00a2e8',
+        marginBottom: 10,
     },
-    header2: {
-        height: responsiveHeight(7.5),
-        width: '100%',
-        marginBottom: responsiveHeight(5),
-        justifyContent: 'center',
-        alignItems: 'center',
+
+    fullNameContainer: {
+        width: '90%',
+        paddingHorizontal: 10,
+        marginBottom: 10
     },
-    headerImg: {
-        height: responsiveHeight(16),
-        width: responsiveWidth(87)
-    },
-    headerBottom: {
-        position: 'absolute',
-        top: '80%',
-        right: '9%',
-        width: '100%',
-        justifyContent: 'flex-end',
-        alignItems: 'flex-end'
-    },
-    headerBottomText: {
-        fontSize: responsiveFontSize(1.8),
+    fullName: {
+        fontSize: 14,
         fontWeight: '600',
-        color: '#00A2E8',
     },
     boxContent: {
-        backgroundColor: '#fff',
+        width: '90%',
+        height: 45,
         borderRadius: 10,
-        marginVertical: 7,
-        width: 350,
-        height: 43,
+        marginVertical: 6,
+        justifyContent: 'center',
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.15,
         shadowRadius: 4,
         elevation: 4,
-        alignSelf: 'center',
-        justifyContent: 'center'
-    },
-    nextButton: {
-        backgroundColor: '#00A2E8',
-        borderRadius: responsiveWidth(2),
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: responsiveHeight(5),
-        width: responsiveWidth(45),
-        borderWidth: responsiveWidth(0.6),
-        borderColor: 'transparent',
-        zIndex: 10
-    },
-    continueText: {
-        color: 'white',
-        fontWeight: 'bold',
-        fontSize: responsiveFontSize(2)
-    },
-    haveAccountContainer: {
-        marginBottom: 10,
-        marginTop: 5,
-        paddingBottom: 20
-    },
-    loginBox: {
-        flexDirection: 'row',
-        alignItems: 'center'
-    },
-    loginText: {
-        color: '#00a2e8',
-        fontWeight: 'bold',
-        fontSize: 15
-    },
-    backBtnIcon: {
-        marginRight: 5
     },
     input: {
-        height: responsiveHeight(5.0),
-        borderColor: 'white',
         width: '100%',
-        fontSize: responsiveFontSize(2),
-        fontWeight: '500',
-        fontFamily: 'Quicksand-Medium',
-        color: 'black',
+        height: '100%',
         paddingHorizontal: 12,
-        borderRadius: 10,
-    },
-    calendarIcon: {
-        width: 30,
-        height: 30,
-        marginRight: 0,
-        resizeMode: 'contain'
-    },
-    dateText: {
-        fontSize: 16,
-        paddingVertical: 10,
-        paddingHorizontal: 20,
-        color: 'black',
-    },
-    datePlaceholder: {
-        fontSize: 16,
-        paddingVertical: 10,
-        paddingHorizontal: 20,
-        color: 'gray'
+        fontSize: 14,
     },
     dateContainer: {
+        width: '90%',
+        height: 40,
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
-        width: 350,
-        height: responsiveHeight(5),
+        justifyContent: 'space-between',
+        paddingHorizontal: 12,
         borderRadius: 10,
-        columnGap: responsiveWidth(37),
-        placeholderTextColor: 'gray',
-        backgroundColor: 'white',
-        borderColor: 'white',
+        marginVertical: 2,
+    },
+    shadowBox: {
+        width: '90%',
+        borderRadius: 10,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.15,
         shadowRadius: 4,
         elevation: 4,
-        marginTop: 10
     },
+    dateText: {
+        fontSize: 14,
+    },
+
+    datePlaceholder: {
+        fontSize: 14,
+    },
+
+    calendarIcon: {
+        width: 25,
+        height: 25,
+    },
+
+    countryContainer: {
+        width: '90%',
+        marginTop: 8,
+        paddingHorizontal: 10
+    },
+
+    countryText: {
+        fontSize: 14,
+        fontWeight: '600',
+    },
+
     genderField: {
-        borderWidth: 1,
-        borderColor: '#fff',
-        borderRadius: 8,
-        paddingHorizontal: 12,
-        paddingVertical: 10,
+        width: '100%',
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
     },
     genderText: {
-        fontSize: responsiveFontSize(2),
-        color: '#000',
+        fontSize: 14,
+        paddingHorizontal: 10
     },
-    genderText1: {
-        color: 'gray',
-        fontSize: responsiveFontSize(2)
+    continueBtnContainer: {
+        width: '50%',
+        marginTop: 15,
     },
-    backdrop: {
-        flex: 1,
+    nextButton: {
+        width: '100%',
+        height: 45,
+        backgroundColor: '#00A2E8',
+        borderRadius: 8,
         justifyContent: 'center',
         alignItems: 'center',
     },
+
+    continueText: {
+        color: 'white',
+        fontWeight: 'bold',
+        fontSize: 15,
+    },
+    errorMessage: {
+        width: '90%',
+        color: 'red',
+        fontSize: 12,
+        marginBottom: 5,
+    },
+    haveAccountContainer: {
+        marginTop: 15,
+    },
+
+    loginBox: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+
+    loginText: {
+        color: '#00a2e8',
+        fontWeight: 'bold',
+        fontSize: 14,
+    },
+
+    backdrop: {
+        flex: 1,
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+        backgroundColor: 'rgba(0,0,0,0.3)'
+    },
+
     modalBox: {
-        width: '80%',
+        width: '100%',
         borderRadius: 8,
         paddingVertical: 16,
+        
     },
+
     modalTitle: {
-        fontSize: responsiveFontSize(2),
+        fontSize: 16,
         fontWeight: 'bold',
         paddingHorizontal: 16,
         marginBottom: 8,
     },
+
     optionRow: {
         paddingVertical: 10,
         paddingHorizontal: 16,
     },
+
     optionText: {
-        fontSize: responsiveFontSize(2),
+        fontSize: 14,
     },
+
     countryModalBox: {
-        width: '85%',
+        width: '100%',
         maxHeight: '70%',
         borderRadius: 12,
-        paddingVertical: 12,
-        paddingHorizontal: 16,
-        elevation: 6,
+        padding: 16,
     },
+
     countryModalTitle: {
         fontSize: 16,
         fontWeight: 'bold',
         marginBottom: 8,
     },
+
     countryList: {
-        maxHeight: 320,
+        maxHeight: 300,
     },
+
     countryOptionRow: {
         paddingVertical: 10,
         borderBottomWidth: 0.5,
         borderBottomColor: '#eee',
     },
+
     countryOptionText: {
         fontSize: 14,
     },
-})
-
+    icon: {
+        paddingRight: 10
+    }
+});
 

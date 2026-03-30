@@ -1,3 +1,4 @@
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { memo, useCallback, useContext, useEffect, useRef, useState } from 'react';
@@ -15,30 +16,25 @@ import {
   ActivityIndicator,
   Alert,
   Dimensions,
-  FlatList,
   Image,
   KeyboardAvoidingView,
   Linking,
-  LogBox,
   Modal,
   Platform,
   ScrollView,
   StyleSheet,
-  ToastAndroid,
+  ToastAndroid
 } from 'react-native';
 
-import Entypo from '@react-native-vector-icons/entypo';
 import Feather from '@react-native-vector-icons/feather';
-import FontAwesome from '@react-native-vector-icons/fontawesome';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import Sound from 'react-native-nitro-sound';
 import { TextInput } from 'react-native-paper';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import Share from 'react-native-share';
-import Sound from "react-native-sound";
 import Toast from 'react-native-toast-message';
 import MediaViewer from '../../../src/legacy/Screens/MediaViewer';
 import privateAPI from '../../api/privateAPI';
-import TruncateText from '../../components/TruncateText';
 import { Images } from '../../constants/assetsImports';
 import { MULTI_MEDIA_ASPECT_RATIO, SINGLE_MEDIA_ASPECT_RATIO } from '../../constants/constants';
 import RenderVideo from '../../legacy/Screens/RenderVideo';
@@ -46,51 +42,62 @@ import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
 
+import UserHeader from "../../components/profiledata/UserHeader";
+import ReactionPicker from '../../components/ReactionPicker';
 import { CommentServices, PostManagementServices, ReactServices, ShareServices } from '../../hooks/services';
+import { usePostSocket } from '../../hooks/usePostSocket';
+import { REACTION_API_MAP } from '../../utils/data';
 import LongTextComponent from './../../components/LongTextComponent';
 import './../../legacy/Screens/i18n';
 import PostActions from './../home/PostActions';
+
+
 const { width, } = Dimensions.get('window');
 
-LogBox.ignoreLogs(["Failed to get size for image"]);
-Sound.setCategory('Playback');
-
+// ✅ NEW — nitro-sound version
 const useLikeSound = () => {
-  const likeSoundRef = useRef(null);
-  useEffect(() => {
-    likeSoundRef.current = new Sound(
-      'like_sound.wav',   // just filename, no path, no subdirectory
-      Sound.MAIN_BUNDLE,
-      (error) => {
-        if (error) {
-          console.log('Failed to load the like sound', error);
-          return;
-        }
-        console.log('Sound loaded successfully');
-      }
-    );
-    return () => {
-      likeSoundRef.current?.release();
-    };
+  const isPlayingRef = useRef(false);
+
+  const playLikeSound = useCallback(async () => {
+    if (isPlayingRef.current) {
+      // Stop current playback and restart
+      try {
+        await Sound.stopPlayer();
+      } catch (_) { }
+    }
+    try {
+      isPlayingRef.current = true;
+      // Put like_sound.mp3 in android/app/src/main/res/raw/like_sound.mp3
+      await Sound.startPlayer('like_sound');
+      await Sound.setVolume(1.0);
+      Sound.addPlaybackEndListener(() => {
+        isPlayingRef.current = false;
+        Sound.removePlaybackEndListener();
+      });
+    } catch (e) {
+      isPlayingRef.current = false;
+      // console.log('Failed to play like sound:', e?.message);
+    }
   }, []);
 
-  const playLikeSound = () => {
-    if (!likeSoundRef.current) return;
-    likeSoundRef.current.stop(() => {
-      likeSoundRef.current.play();
-    });
-  };
   return playLikeSound;
 };
 
 
-const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, }) => {
+const REACTION_REVERSE_MAP = {
+  LIKE: 'like',
+  LOVE: 'love',
+  CARE: 'care',
+  HAPPY: 'haha',
+  SAD: 'sad',
+  ANGRY: 'angry',
+};
+
+const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, isVisible = false }) => {
   const { isUploading } = item;
-  const playLikeSound = useLikeSound();
 
   const navigation = useNavigation();
-  const [likeCount, setLikeCount] = useState(item.likeCount);
-  const [likeStatus, setLikeStatus] = useState(item.likeStatus);
+  const [likeCount, setLikeCount] = useState(item.totalReactions);
   const [shareCount, setShareCount] = useState(item.shareCount);
   const [commentCount, setCommentCount] = useState(item.commentCount);
   const [pinStatus, setPinStatus] = useState(item.pinMediaStatus);
@@ -101,7 +108,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [isEditing, setIsEditing] = useState(false);
   const [replyToCommentId, setReplyToCommentId] = useState(null);
   const [childCommentsVisibility, setChildCommentsVisibility] = useState({});
-  const [paused, setPaused] = useState(true);
   const [postId, setPostId] = useState(null);
   const [postIdUd, setpostIdUd] = useState(null);
   const [userId, setUserId] = useState(null);
@@ -115,7 +121,12 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [playingIndex, setPlayingIndex] = useState(0);
   const [lastPlayingIndex, setLastPlayingIndex] = useState(null);
   const [taggedUsernames, setTaggedUsernames] = useState([]);
-  const [selectedReaction, setSelectedReaction] = useState(likeStatus ? "like" : null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [selectedReaction, setSelectedReaction] = useState(
+    item.userReaction ? REACTION_REVERSE_MAP[item.userReaction] ?? null : null
+  );
+
   const [selectedCommentId, setSelectedCommentId] = useState(null);
   const [ownPost, setOwnPost] = useState(false);
   const [reportError, setReportError] = useState(false);
@@ -123,8 +134,9 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [postFileId, setPostFileId] = useState([]);
   const [PostFile, setPostFile] = useState([])
   const [commentActionButton, setCommentActionButton] = useState(false)
-  const theme = useContext(ThemeContext);
+  const [reactionPickerVisible, setReactionPickerVisible] = useState(false);
 
+  const theme = useContext(ThemeContext);
   const view = item.viewsCount
   const usertype = item.userType;
   const privateOrPublic = item.privateOrPublic;
@@ -132,9 +144,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const commentInputRef = useRef(null);
   const flatListRef = useRef(null);
-  const viewabilityConfig = useRef({
-    itemVisiblePercentThreshold: 80,
-  });
 
   (prevProps, nextProps) => {
     return prevProps.item === nextProps.item;
@@ -176,19 +185,50 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     fetchInitialData();
   }, [item.id, item.postFiles, item.postId, item.userId]);
 
+  const playLikeSound = useLikeSound();
 
-  const handleLikePress = async (id, likeIds, reactionType = 'like') => {
-    try {
-      const response = await ReactServices.addLike("Post", postId, likeIds, loginUserId, reactionType);
-      const isLiked = response.data.status;
-      setLikeStatus(isLiked);
-      setLikeCount(response.data.totalLikesCount);
-      playLikeSound();
-    } catch (error) {
-      console.log('Error handling like:', error.message);
+  const handleSocketReactionUpdate = useCallback((payload) => {
+    console.log('🔴 [Reaction] Socket payload received:', JSON.stringify(payload, null, 2));
+
+    // count updated for everyone
+    setLikeCount(payload.totalLikes);
+
+    // emoji updated only for the user who reacted
+    if (String(payload.userId) === String(loginUserId)) {
+      setSelectedReaction(payload.status ? REACTION_REVERSE_MAP[payload.reaction] ?? null : null);
+    }
+  }, [loginUserId]);
+  usePostSocket(postId, handleSocketReactionUpdate);
+
+  const handleLikeToggle = () => {
+    // ✅ don't setSelectedReaction here — wait for socket
+    if (selectedReaction === 'like') {
+      handleLikePress('like');
+    } else if (selectedReaction === null) {
+      handleLikePress('like');
+    } else {
+      handleLikePress(selectedReaction);
     }
   };
 
+  const handleReactionSelect = (reaction) => {
+    // ✅ don't setSelectedReaction here — wait for socket
+    handleLikePress(reaction.key);
+  };
+
+  const handleLikePress = async (reactionType, prevCount, prevReaction) => {
+    if (!reactionType) return;
+    try {
+      const apiReaction = REACTION_API_MAP[reactionType];
+      console.log(postId, loginUserId, apiReaction, "======================")
+      await ReactServices.addReaction('Post', postId, loginUserId, apiReaction);
+      playLikeSound();
+    } catch (error) {
+      console.log('Error handling reaction:', error.message);
+      setLikeCount(prevCount);       // ← revert on error
+      setSelectedReaction(prevReaction);
+    }
+  };
   const onSharePress = async (id, loginUserId, postId) => {
     const deepLink = `https://filmhookapps.com/media/${postId}`;
     const shareOptions = {
@@ -225,6 +265,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   };
 
   const handleShareOption = (item) => {
+    console.log(item, "======================================")
     const deepLink = `https://filmhookapps.com/media/${item.postId}`;
 
     if (onlyExternalShare) {
@@ -299,12 +340,126 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     }
   };
 
-  const handlePress = () => {
-    const url = item.postLinkUrl;
-    Linking.openURL(url)
-      .then(() => console.log(`Opened URL: ${url}`))
-      .catch((err) => console.log('Failed to open URL', err));
+  const handlePress = async () => {
+    const { selectOption, objValue } = item;
+    console.log(objValue, "==========selectOption, postLinkUrl==========")
+    if (!objValue) return;
+
+    const url = objValue;
+
+    try {
+      switch (selectOption) {
+
+        case 'website':
+          const webSupported = await Linking.canOpenURL(url);
+          if (webSupported) {
+            await Linking.openURL(url);
+          } else {
+            Toast.show({
+              type: 'error',
+              text1: 'Cannot Open Link',
+              text2: 'No browser found to open this link.',
+              visibilityTime: 3000,
+            });
+          }
+          break;
+
+        case 'playstore':
+          const playStoreUrl = url.startsWith('market://')
+            ? url
+            : `market://details?id=${url.replace(/.*id=/, '')}`;
+          const playStoreSupported = await Linking.canOpenURL(playStoreUrl);
+          if (playStoreSupported) {
+            await Linking.openURL(playStoreUrl);
+          } else {
+            // Fallback to browser if Play Store app is not available
+            const browserSupported = await Linking.canOpenURL(url);
+            if (browserSupported) {
+              await Linking.openURL(url);
+            } else {
+              Toast.show({
+                type: 'error',
+                text1: 'Play Store Not Found',
+                text2: 'Could not open Play Store on this device.',
+                visibilityTime: 3000,
+              });
+            }
+          }
+          break;
+
+        case 'whatsapp':
+          const waUrl = url.startsWith('https://wa.me') || url.startsWith('whatsapp://')
+            ? url
+            : `https://wa.me/${url.replace(/\D/g, '')}`;
+          const whatsappInstalled = await Linking.canOpenURL('whatsapp://send?text=test');
+          if (whatsappInstalled) {
+            await Linking.openURL(waUrl);
+          } else {
+            Toast.show({
+              type: 'error',
+              text1: 'WhatsApp Not Installed',
+              text2: 'Please install WhatsApp to use this feature.',
+              visibilityTime: 3000,
+            });
+          }
+          break;
+
+        case 'email':
+          const mailUrl = url.startsWith('mailto:') ? url : `mailto:${url}`;
+          const emailSupported = await Linking.canOpenURL(mailUrl);
+          if (emailSupported) {
+            await Linking.openURL(mailUrl);
+          } else {
+            Toast.show({
+              type: 'error',
+              text1: 'No Email App Found',
+              text2: 'Please set up an email app on your device.',
+              visibilityTime: 3000,
+            });
+          }
+          break;
+
+        case 'contact':
+          const telUrl = url.startsWith('tel:') ? url : `tel:${url.replace(/\s/g, '')}`;
+          const dialerAvailable = await Linking.canOpenURL(telUrl);
+          if (dialerAvailable) {
+            await Linking.openURL(telUrl);
+          } else {
+            Toast.show({
+              type: 'error',
+              text1: 'No Phone App Found',
+              text2: 'This device does not support phone calls.',
+              visibilityTime: 3000,
+            });
+          }
+          break;
+
+        default:
+          const defaultSupported = await Linking.canOpenURL(url);
+          if (defaultSupported) {
+            await Linking.openURL(url);
+          } else {
+            Toast.show({
+              type: 'error',
+              text1: 'Cannot Open Link',
+              text2: 'No app found to handle this link.',
+              visibilityTime: 3000,
+            });
+          }
+          break;
+      }
+    } catch (err) {
+      console.log('Failed to open link:', err);
+      Toast.show({
+        type: 'error',
+        text1: 'Something Went Wrong',
+        text2: 'Could not open the link. Please try again.',
+        visibilityTime: 3000,
+      });
+    }
   };
+
+
 
   const onCommentPress = async () => {
     setCommentVisible(!isCommentVisible);
@@ -321,47 +476,39 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const handleCommentSubmit = async () => {
     try {
+      setIsSubmitting(true);  // ← add
       const trimmedComment = commentText.trim();
       const userId = await getUserId();
-
       if (!trimmedComment) {
-        ToastAndroid.show("Comment section should not be empty", ToastAndroid.LONG)
+        ToastAndroid.show('Comment section should not be empty', ToastAndroid.LONG);
         return;
       }
-
-      const response = await CommentServices.addComment(
-        postId,
-        userId,
-        trimmedComment
-      );
-
+      const response = await CommentServices.addComment(postId, userId, trimmedComment);
       await fetchComment(postId);
       setCommentText('');
       setCommentCount(response.data.totalCommentCount);
     } catch (error) {
-      console.log('Error posting comment:', error.message);
+      console.log('Error posting comment', error.message);
+    } finally {
+      setIsSubmitting(false);  // ← add
     }
-  }
+  };
 
   const handleCommentUpdate = async (commentId) => {
     try {
+      setIsSubmitting(true);  // ← add
       const userId = await getUserId();
-
-      await CommentServices.updateComment(
-        commentId,
-        postId,
-        userId,
-        commentText
-      );
+      await CommentServices.updateComment(commentId, postId, userId, commentText);
       fetchComment(postId);
       setIsEditing(false);
       setActiveCommentId(null);
       setCommentText('');
     } catch (error) {
-      console.log('Error updating comment:', error.message);
+      console.log('Error updating comment', error.message);
+    } finally {
+      setIsSubmitting(false);  // ← add
     }
   };
-
   const fetchComment = async (postId) => {
     try {
       setLoading(true);
@@ -394,33 +541,30 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     }
   };
 
-  const handleReplyPress = async commentId => {
+  const handleReplyPress = async (commentId) => {
     try {
+      setIsSubmitting(true);  // ← add
       const userId = await getUserId();
       const requestData = {
         category: 'Comment',
-        postId: postId,
-        userId: userId,
+        postId,
+        userId,
         parentCommentId: commentId,
         content: commentText,
       };
-
-      const response = await privateAPI.post(
-        'user/post/addComment',
-        requestData,
-      );
+      const response = await privateAPI.post('userpost/addComment', requestData);
       const data = response.data;
-
       if (data.status === 1) {
-        console.log('Reply sent successfully:', data);
         setCommentText('');
         setReplyToCommentId(null);
         fetchComment(postId);
       } else {
-        console.log('Failed to send reply:', data.message);
+        console.log('Failed to send reply', data.message);
       }
     } catch (error) {
-      console.log('Error sending reply:', error);
+      console.log('Error sending reply', error);
+    } finally {
+      setIsSubmitting(false);  // ← add
     }
   };
 
@@ -699,26 +843,16 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     }
   };
 
-  const onViewableItemsChanged = useRef(({ viewableItems }) => {
-    if (viewableItems.length > 0) {
-      const viewablePost = viewableItems[0].item;
-      const postId = viewablePost.postId;
-      const newPlayingIndex = viewableItems[0].index;
-
-      if (postId) {
-        viewPost(postId);
-      }
-      if (newPlayingIndex !== playingIndex) {
-        setPlayingIndex(newPlayingIndex);
-        setLastPlayingIndex(newPlayingIndex);
-        startViewing(postId);
-      }
+  useEffect(() => {
+    if (isVisible && item?.id) {
+      console.log("👁️ Viewing post:", item.id); // ✅ now 1897
+      startViewing(item.id);    // ✅ FIXED
     } else {
-      setPlayingIndex(null);
       stopViewing();
     }
-  });
 
+    return () => stopViewing();
+  }, [isVisible]);
   useFocusEffect(
     useCallback(() => {
       if (lastPlayingIndex !== null) {
@@ -729,64 +863,21 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
       };
     }, [lastPlayingIndex])
   );
-
-  const renderItem = ({ item: file, index }) => (
-    <View style={styles.slide} key={file.id}>
-      {file.filePath.endsWith('.webm') || file.filePath.endsWith('.mov') ? (
-        <View style={styles.videoContainer}>
-          <RenderVideo
-            itemFile={file}
-            style={styles.renderVideo}
-            resizeMode="cover"
-            repeat={true}
-            play={index === playingIndex}
-            videoIndex={index}
-            onEnd={() => {
-              if (index === playingIndex) {
-                setPlayingIndex(null);
-              }
-            }}
-            view={view}
-            showEye={true}
-          />
-          <View style={styles.eyeViewContainer}>
-            <Text style={globals.textWhite}>{view}</Text>
-            <Image source={Images.password_eye} style={styles.password_eye} />
-          </View>
-        </View>
-      ) : (
-        <Pressable
-          style={styles.videoContainer}
-          onPress={() => openModal(file.filePath)}
-        >
-          <FastImage
-            source={{ uri: file.filePath }}
-            style={globals.width_height_full}
-            resizeMode={FastImage.resizeMode.cover}
-          />
-          <View style={styles.eyeViewContainer}>
-            <Text style={globals.textWhite}>{view}</Text>
-            <Image source={Images.password_eye} style={styles.password_eye} />
-          </View>
-        </Pressable>
-      )}
-    </View>
-  );
-
-  const handleMomentumScrollEnd = (event) => {
-    const contentOffsetX = event.nativeEvent.contentOffset.x;
-    const newIndex = Math.round(contentOffsetX / responsiveWidth(100));
-    setCurrentIndex(newIndex);
-  };
-
   const viewPost = async (postId) => {
     try {
       const userId = await getUserId();
       if (!userId) {
-        console.error("⚠️ Cannot send viewPost — no userId found");
         return;
       }
-      await privateAPI.post(`/user/post/posts/${postId}/view`, {}, { params: { userId } });
+
+      await privateAPI.post(
+        `/user/post/posts/${postId}/view`,
+        {},
+        {
+          params: { userId },
+          skipUserHeader: true,
+        }
+      );
     } catch (error) {
       console.error('❌ Error viewing post:', error?.response?.data || error);
     }
@@ -811,7 +902,8 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   }, [item.taggedUserss]);
 
   const initiateWhatsApp = (mobileNumber) => {
-    if (mobileNumber.length !== 10) {
+    console.log(mobileNumber, "===============")
+    if (mobileNumber?.length !== 10) {
       ToastAndroid.show("Invalid WhatsApp number", ToastAndroid.LONG)
       return;
     }
@@ -825,157 +917,19 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
       });
   };
 
-  // ─── Navigation Handler ───────────────────────────────────────────────────────
-
-  const handlePressNavigate = async (selectOption, objvalue, visitPageData) => {
-    // Guard: empty value
-    if (!objvalue || objvalue.toString().trim() === '') {
-      ToastAndroid.show('No value provided to navigate.', ToastAndroid.LONG);
-      return;
+  const handlePressNavigate = (url, whatsApp, visitPage) => {
+    console.log('visitPageData', url, whatsApp, visitPage)
+    if (visitPage === '1') {
+      Linking.openURL(url)
+        .then(() => console.log(`Opened URL: ${url}`))
+        .catch((err) => console.log('Failed to open URL', err));
     }
-
-    const value = objvalue.toString().trim();
-
-    switch (selectOption) {
-
-      // ── WhatsApp ──────────────────────────────────────────────────────────────
-      case 'Whatsapp': {
-        const digits = value.replace(/\D/g, '');
-        if (digits.length < 7) {
-          ToastAndroid.show('Invalid WhatsApp number.', ToastAndroid.LONG);
-          return;
-        }
-        const phone = digits.length === 10 ? `91${digits}` : digits;
-        const whatsappUrl = `whatsapp://send?phone=${phone}&text=`;
-        const playStoreUrl = `https://play.google.com/store/apps/details?id=com.whatsapp`;
-
-        const supported = await Linking.canOpenURL(whatsappUrl);
-
-        if (!supported) {
-          // ✅ WhatsApp not installed — redirect to Play Store
-          ToastAndroid.show('WhatsApp not found. Redirecting to Play Store...', ToastAndroid.LONG);
-          Linking.openURL(playStoreUrl).catch(() =>
-            ToastAndroid.show('Failed to open Play Store.', ToastAndroid.LONG)
-          );
-          return;
-        }
-
-        Linking.openURL(whatsappUrl).catch(() =>
-          ToastAndroid.show('Failed to open WhatsApp.', ToastAndroid.LONG)
-        );
-        break;
-      }
-
-      // ── Website ───────────────────────────────────────────────────────────────
-      case 'Website': {
-        const url = value.startsWith('http://') || value.startsWith('https://')
-          ? value
-          : `https://${value}`;
-        const supported = await Linking.canOpenURL(url);
-        if (!supported) {
-          ToastAndroid.show('Cannot open this URL.', ToastAndroid.LONG);
-          return;
-        }
-        Linking.openURL(url).catch(() =>
-          ToastAndroid.show('Failed to open the website.', ToastAndroid.LONG)
-        );
-        break;
-      }
-
-      // ── Contact / Dialer ──────────────────────────────────────────────────────
-      case 'Contact': {
-        const digits = value.replace(/\D/g, '');
-        if (digits.length < 7) {
-          ToastAndroid.show('Invalid phone number.', ToastAndroid.LONG);
-          return;
-        }
-        const url = `tel:${digits}`;
-        const supported = await Linking.canOpenURL(url);
-        if (!supported) {
-          ToastAndroid.show('Dialer is not available on this device.', ToastAndroid.LONG);
-          return;
-        }
-        Linking.openURL(url).catch(() =>
-          ToastAndroid.show('Failed to open dialer.', ToastAndroid.LONG)
-        );
-        break;
-      }
-
-      // ── Email ─────────────────────────────────────────────────────────────────
-      case 'Email': {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(value)) {
-          ToastAndroid.show('Invalid email address.', ToastAndroid.LONG);
-          return;
-        }
-        const url = `mailto:${value}`;
-        const supported = await Linking.canOpenURL(url);
-        if (!supported) {
-          ToastAndroid.show('No email app found on this device.', ToastAndroid.LONG);
-          return;
-        }
-        Linking.openURL(url).catch(() =>
-          ToastAndroid.show('Failed to open email app.', ToastAndroid.LONG)
-        );
-        break;
-      }
-
-      // ── Play Store ────────────────────────────────────────────────────────────
-      case 'PlayStore': {
-        // Supports both full URL and bare package name (e.g. com.example.app)
-        const isFullUrl = value.startsWith('http://') || value.startsWith('https://');
-        const url = isFullUrl
-          ? value
-          : `https://play.google.com/store/apps/details?id=${value}`;
-        const supported = await Linking.canOpenURL(url);
-        if (!supported) {
-          ToastAndroid.show('Cannot open Play Store.', ToastAndroid.LONG);
-          return;
-        }
-        Linking.openURL(url).catch(() =>
-          ToastAndroid.show('Failed to open Play Store.', ToastAndroid.LONG)
-        );
-        break;
-      }
-
-      // ── Unknown Option ────────────────────────────────────────────────────────
-      default: {
-        ToastAndroid.show(`Unknown navigation type: ${selectOption}`, ToastAndroid.LONG);
-        break;
-      }
+    else {
+      initiateWhatsApp(whatsApp)
     }
-  };
+  }
 
   const { t } = useTranslation();
-
-  const handleLikeToggle = () => {
-    const newReaction = selectedReaction === "like" ? null : "like";
-    setSelectedReaction(newReaction);
-    handleLikePress(item.id, item.likeId, newReaction);
-  };
-
-  const getLikeIcon = () => {
-    const isLiked = selectedReaction === 'like';
-
-    return (
-      <FontAwesome
-        name={isLiked ? "thumbs-up" : "thumbs-o-up"}
-        size={30}
-        color="#00a2e8"
-      />
-    );
-  };
-
-  const getLikeTextColor = () => {
-    if (selectedReaction && selectedReaction !== "like") {
-      return "#007BFF";
-    }
-    if (selectedReaction === "like" || likeStatus) {
-      return "#007BFF";
-    }
-    return theme.color;
-  };
-
 
   const navigateToUserProfile = async (item) => {
     try {
@@ -1006,6 +960,10 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     return match && match[2].length === 11 ? match[2] : null;
   };
 
+  const isPrivate = privateOrPublic;
+
+
+
   return (
     <>
       <View>
@@ -1020,31 +978,12 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         <View>
           {/* Post Header */}
           <View style={styles.postHeaderContainer}>
-            <View style={styles.postHeaderLeft}>
-              <View style={styles.profileImageButton}>
-                <TouchableOpacity onPress={() => navigateToUserProfile(item)} >
-                  <Image source={item?.userProfilePic?.length > 0 ? { uri: item.userProfilePic } : Images.profile3d}
-                    style={styles.userProfilePic} />
-                </TouchableOpacity>
-                {usertype === 'Industry User' && (
-                  <View style={styles.ratingContainer}>
-                    <Text style={styles.ratingText}>{parseFloat(item.adminReview).toFixed(1)} </Text>
-                    <View style={styles.starIcon}>
-                      <FastImage source={Images.star} style={globals.width_height_full} resizeMode="cover" />
-                    </View>
-                  </View>
-                )}
-              </View>
-              <View style={globals.ml_8}>
-                <TouchableOpacity
-                  onPress={() => navigateToUserProfile(item)}
-                >
-                  <Text style={styles.userNameText}>{item.userName}</Text>
-                </TouchableOpacity>
-                <Text style={styles.elapsedtime}>{item.professionNames.join(',')}</Text>
-                {item.address && <TruncateText text={item.address} maxLength={25} />}
-              </View>
-            </View>
+            <UserHeader
+              item={item}
+              usertype={usertype}
+              onPress={() => navigateToUserProfile(item)}
+              showProfession={true}
+            />
             <View style={styles.postHeaderRight}>
               <View style={styles.pinStatusContainer} >
                 {pinStatus === true ? (
@@ -1061,18 +1000,26 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 </Text>
               )}
               <View style={styles.privacyIconContainer}>
-                <Entypo
-                  name={privateOrPublic ? "lock" : "globe"}
-                  size={20}
-                  color="#00a2e8"
+                <Image
+                  source={
+                    isPrivate
+                      ? Images.lock
+                      : Images.worldlight
+                  }
+                  style={{
+                    width: 20, height: 20,
+                  }}
+                  resizeMode='cover'
                 />
               </View>
               <TouchableOpacity style={styles.followersContainer} onPress={() => navigation.navigate('FollowersList', { userId: item.userId })}>
                 <Text style={styles.elapsedtime}>{item.followersCount}</Text>
-                <FontAwesome
-                  name="users"
-                  size={20}
-                  color="#00a2e8"
+                <FastImage
+                  source={Images.followerslight}
+                  style={{
+                    width: 20, height: 20,
+                  }}
+                  resizeMode='cover'
                 />
               </TouchableOpacity>
               <PostActions
@@ -1096,6 +1043,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 postDescription={description}
                 selectedUsers={taggedUsernames}
                 postidud={postIdUd}
+                promoteFlag={item.promoteFlag}
               />
             </View>
           </View>
@@ -1135,44 +1083,72 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
             }
           </View>
 
-          <Pressable onPress={() => setPaused(!paused)}>
+          <View style={styles.mediaContainer}>
             {item?.postFiles && item.postFiles.length > 0 ? (
-              <View style={styles.mediaContainer}>
+              <>
                 {item.postFiles.length > 1 && (
                   <View style={styles.imageCountContainer}>
                     <Text style={styles.imageCountText}>
-                      {currentIndex + 1}/{item?.postFiles.length}
+                      {currentIndex + 1}/{item.postFiles.length}
                     </Text>
                   </View>
                 )}
-                <FlatList
+                <ScrollView
                   ref={flatListRef}
-                  data={
-                    item?.postFiles
-                      ? item.postFiles.map((file) => ({
-                        ...file,
-                        postId: item.id,
-                      }))
-                      : []
-                  }
-                  renderItem={renderItem}
-                  keyExtractor={(file) => file.id.toString()}
                   horizontal
                   pagingEnabled
                   showsHorizontalScrollIndicator={false}
-                  onMomentumScrollEnd={handleMomentumScrollEnd}
                   scrollEventThrottle={16}
-                  onViewableItemsChanged={onViewableItemsChanged.current}
-                  viewabilityConfig={viewabilityConfig.current}
-                  showsVerticalScrollIndicator={false}
-                  renderIndicator={() => null}
-                />
-              </View>
+                  onMomentumScrollEnd={(event) => {
+                    const contentOffsetX = event.nativeEvent.contentOffset.x;
+                    const newIndex = Math.round(contentOffsetX / responsiveWidth(100));
+                    setCurrentIndex(newIndex);
+                  }}
+                >
+                  {item.postFiles.map((file, index) => (
+                    <View style={styles.slide} key={file.id}>
+                      {file.filePath.endsWith('.webm') || file.filePath.endsWith('.mov') ? (
+                        <View style={styles.videoContainer}>
+                          <RenderVideo
+                            itemFile={file}
+                            style={styles.renderVideo}
+                            resizeMode="cover"
+                            repeat={true}
+                            play={isVisible && index === currentIndex}
+                            view={view}
+                            showEye={true}
+                          />
+                          <View style={styles.eyeViewContainer}>
+                            <Text style={globals.textWhite}>{view}</Text>
+                            <Image source={Images.password_eye} style={styles.password_eye} />
+                          </View>
+                        </View>
+                      ) : (
+                        <Pressable
+                          style={styles.videoContainer}
+                          onPress={() => openModal(file.filePath)}
+                        >
+                          <FastImage
+                            source={{ uri: file.filePath }}
+                            style={globals.width_height_full}
+                            resizeMode={FastImage.resizeMode.cover}
+                          />
+                          <View style={styles.eyeViewContainer}>
+                            <Text style={globals.textWhite}>{view}</Text>
+                            <Image source={Images.password_eye} style={styles.password_eye} />
+                          </View>
+                        </Pressable>
+                      )}
+                    </View>
+                  ))}
+                </ScrollView>
+              </>
             ) : isYouTubeLink(item?.postLinkUrl) ? (
               <TouchableOpacity
                 onPress={() => Linking.openURL(item.postLinkUrl)}
                 activeOpacity={0.8}
-                style={styles.videoPreview}>
+                style={styles.videoPreview}
+              >
                 <Image
                   source={{
                     uri: `https://img.youtube.com/vi/${getYouTubeVideoId(item.postLinkUrl)}/hqdefault.jpg`,
@@ -1184,7 +1160,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 </View>
               </TouchableOpacity>
             ) : null}
-          </Pressable>
+          </View>
 
           <View>
             {item.postFiles.length > 1 && (
@@ -1206,59 +1182,67 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
           {item.promoteFlag && (
             <TouchableOpacity
-              onPress={() => handlePressNavigate(item.selectOption, "6291956924", item.visitPageData)}
               style={styles.callToActionBtn}
+              onPress={handlePress}
             >
-              {/* ✅ Only show visitPageData string — e.g., "What is Promote?" */}
-              <Text style={styles.visitPageData}>
-                {item.visitPageData}
-              </Text>
-              <Feather name='chevron-right' color='#fff' size={25} />
+              <Text style={styles.visitPageData}>{item.visitPageData}</Text>
+              <Feather name="chevron-right" color="white" size={20} />
             </TouchableOpacity>
           )}
 
           <View style={styles.postFooterButtonContainer}>
-            {/* Likes Section */}
+            {/* Likes */}
             <View style={styles.layoutView}>
-              <Text
-                style={[
-                  styles.postFooterButtonTitle,
-                  { color: getLikeTextColor() },
-                ]}
+              <ReactionPicker
+                visible={reactionPickerVisible}
+                onClose={() => setReactionPickerVisible(false)}
+                onReactionSelect={handleReactionSelect}
+                onLikePress={() => {
+                  console.log('like pressed, reactionPickerVisible:', reactionPickerVisible);
+                  handleLikeToggle();
+                }} onLikeLongPress={() => setReactionPickerVisible(true)}
+                selectedReaction={selectedReaction}
+                likeCount={likeCount}
+                themeColor={theme.color}
+              />
+            </View>
+            {/* Comments */}
+            <View style={styles.layoutView}>
+              <TouchableOpacity
+                onPress={() => onCommentPress(item.id)}
+                style={styles.buttonContent}
               >
-                {likeCount} {t(`Like${likeCount !== 0 || 1 ? "" : "s"}`)}
+                <FastImage
+                  source={Images.messagelight}
+                  style={styles.icon}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
+              <Text style={styles.postFooterButtonTitle}>
+                {commentCount}
               </Text>
-
-              <TouchableOpacity onPress={handleLikeToggle} style={styles.buttonContent}>{getLikeIcon()}</TouchableOpacity>
             </View>
 
+            {/* Shares */}
             <View style={styles.layoutView}>
-              <Text style={styles.postFooterButtonTitle}>{commentCount} {t(`Comment${commentCount !== 0 || 1 ? "" : "s"}`)} </Text>
-              <View>
-                <TouchableOpacity onPress={() => onCommentPress(item.id)} style={styles.buttonContent} >
-                  <FontAwesome
-                    name="comment"
-                    size={30}
-                    color="#00a2e8"
-                  />
-                </TouchableOpacity>
-              </View>
+              <TouchableOpacity
+                onPress={() => handleShareOption(item)}
+                style={styles.buttonContent}
+              >
+                <FastImage
+                  source={Images.sharelight}
+                  style={styles.icon}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
+              <Text style={styles.postFooterButtonTitle}>
+                {shareCount}
+              </Text>
             </View>
-            <View style={styles.layoutView}>
-              <Text style={styles.postFooterButtonTitle}>{shareCount} {t(`Share${shareCount !== 0 || 1 ? "" : "s"}`)} </Text>
-              <View>
-                <TouchableOpacity
-                  onPress={() => handleShareOption(item)}
-                  style={styles.buttonContent}
-                >
-                  <Feather
-                    name="share"
-                    size={30}
-                    color="#00a2e8"
-                  />
-                </TouchableOpacity>
-              </View>
-            </View>
+
+            <Pressable onPress={() => navigation.navigate("Reactors", { postId })}>
+              <Text style={{ color: '#00A2E8', fontWeight: "bold" }}>Look Up</Text>
+            </Pressable>
           </View>
         </View>
         <Modal
@@ -1299,25 +1283,28 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                     placeholderTextColor="gray"
                     value={commentText}
                     onChangeText={setCommentText}
-                    textColor={theme.color}
+                    textColor="#000"
                   />
 
                   <TouchableOpacity
                     style={styles.submitButton}
+                    disabled={isSubmitting}  // ← prevents double-tap
                     onPress={() => {
                       if (isEditing && activeCommentId) {
                         handleCommentUpdate(activeCommentId);
                       } else if (replyToCommentId) {
-                        // Send as reply
                         handleReplyPress(replyToCommentId);
-                        setReplyToCommentId(null); // Clear reply mode
+                        setReplyToCommentId(null);
                       } else {
-                        // Send as regular comment
                         handleCommentSubmit();
                       }
                     }}
                   >
-                    <Feather name="send" size={20} color="white" />
+                    {isSubmitting ? (
+                      <ActivityIndicator size="small" color="white" />
+                    ) : (
+                      <Feather name="send" size={20} color="white" />
+                    )}
                   </TouchableOpacity>
                 </View>
               </View>
@@ -1384,7 +1371,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
 const styles = StyleSheet.create({
   callToActionBtn: { flexDirection: "row", backgroundColor: "#00a2e8", justifyContent: "space-between", alignItems: "center" },
-  layoutView: { width: "30%", alignItems: "center" },
+  layoutView: { width: "30%", alignItems: "center", flexDirection: "row" },
   visitPageData: {
     fontSize: 16,
     padding: 12,
@@ -1397,11 +1384,9 @@ const styles = StyleSheet.create({
     width: responsiveWidth(94),
     padding: responsiveWidth(1),
     left: responsiveWidth(2),
-    marginTop: responsiveWidth(2),
   },
-  pinStatusContainer: { width: 30, height: 30 },
-  userProfilePic: { width: "100%", height: "100%", borderRadius: 12 },
-  password_eye: { width: 20, height: 20, tintColor: "white" },
+  pinStatusContainer: { width: 20, height: 20 },
+  password_eye: { width: 15, height: 15, tintColor: "white" },
   eyeViewContainer: {
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     position: "absolute",
@@ -1409,7 +1394,7 @@ const styles = StyleSheet.create({
     left: 10,
     flexDirection: "row",
     gap: 7,
-    padding: 5,
+    padding: 3,
     borderRadius: 7
   },
   renderVideo: { width: '100%', height: '100%' },
@@ -1426,11 +1411,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: "500"
   },
-  emptyContainer: {
-    height: responsiveHeight(50),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   mediaContainer: {
     width: responsiveWidth(100),
   },
@@ -1445,7 +1425,7 @@ const styles = StyleSheet.create({
   },
   imageCountText: {
     color: 'white',
-    fontSize: 14,
+    fontSize: 10,
   },
   dotsContainer: {
     position: 'absolute',
@@ -1479,10 +1459,9 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   usernameText: {
-    fontSize: 16,
+    fontSize: 12,
     fontWeight: '800',
   },
-
   modalContainer: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -1493,6 +1472,7 @@ const styles = StyleSheet.create({
     width: '85%',
     borderRadius: 10,
     height: 50,
+    color: "#000"
   },
   submitButton: {
     backgroundColor: "#00A2E8",
@@ -1517,7 +1497,6 @@ const styles = StyleSheet.create({
   },
   commentActionText: {
     fontSize: responsiveFontSize(1.5),
-
     fontWeight: '600',
   },
   viewRepliesButton: {
@@ -1534,26 +1513,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 5,
   },
+  postFooterButtonContainer: {
+    width: "100%",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: "center",
+    paddingVertical: 2,
+    paddingHorizontal: 18,
+    marginBottom: 0,
+  },
   postFooterButtonTitle: {
-    textAlign: 'center',
     fontWeight: '500',
-    fontSize: 11,
+    fontSize: 15,
+    marginRight: 6,
   },
 
+  icon: {
+    width: 35,
+    height: 35,
+  },
   linkText: {
     left: responsiveWidth(1),
     textDecorationLine: 'underline',
+    fontSize: 10
   },
   divider: {
-    borderBottomWidth: 10,
+    borderBottomWidth: 5,
     borderBottomColor: '#D7D7D7',
-    marginVertical: 5,
+    height: 8,
   },
   elapsedtime: {
     fontWeight: '500',
-
-    fontSize: 14,
-    marginRight: 7
+    fontSize: 12,
   },
   smallElapsedTime: {
     fontWeight: "400",
@@ -1565,40 +1556,6 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     marginRight: 10,
   },
-  profileImageButton: {
-    width: 60,
-    height: 60,
-    borderWidth: 2,
-    borderColor: "#00a2e8",
-    borderRadius: 14
-  },
-  ratingContainer: {
-    position: "absolute",
-    bottom: -5,
-    left: 4,
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    borderColor: "black",
-    borderWidth: 1
-  },
-  ratingText: {
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  starIcon: {
-    width: 12,
-    height: 12,
-  },
-  userNameText: {
-    fontSize: 16,
-    fontWeight: '600',
-
-    letterSpacing: 0.5,
-    textAlign: "left",
-  },
-
   privacyIconContainer: {
     width: responsiveWidth(6),
     height: responsiveHeight(3),
@@ -1610,15 +1567,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-
-  postFooterButtonContainer: {
-    width: "100%",
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: "center",
-    paddingVertical: 8
-  },
-
   roundProImg: {
     width: responsiveWidth(10),
     height: responsiveWidth(10),
@@ -1642,15 +1590,12 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     textAlign: 'center',
     lineHeight: 18,
-
     marginRight: 5,
   },
   commentContent: {
     fontSize: 16,
-
     textAlign: "left"
   },
-
   actionSheetContainer: {
     paddingVertical: 20,
     borderTopLeftRadius: 20,
@@ -1662,7 +1607,6 @@ const styles = StyleSheet.create({
   },
   actionSheetText: {
     fontSize: 16,
-
   },
   postHeaderContainer: {
     flexDirection: "row",
@@ -1671,11 +1615,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
 
-  },
-  postHeaderLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    width: "60%",
   },
   postHeaderRight: {
     flexDirection: "row",

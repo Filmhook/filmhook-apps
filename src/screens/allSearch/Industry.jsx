@@ -1,43 +1,35 @@
-import Feather from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
-import { useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
   Image,
   StyleSheet
 } from 'react-native';
+
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+  responsiveHeight
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
-import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
 const India = ({ route }) => {
   const navigation = useNavigation();
   const [search, setSearch] = useState('');
-  const [selectedItems, setSelectedItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const { backgroundColor } = useContext(ThemeContext);
-  const { selectedIds } = route.params;
-
-  console.log('selected ', selectedIds);
+  const { backgroundColor, backgroundColorSecondary, color } = useContext(ThemeContext);
+  const { selectedId } = route.params;
+  console.log('selected======= ', selectedId);
 
   const [industries, setIndustries] = useState([]);
 
-  useEffect(() => {
-    fetchIndustries();
-  });
-
-  const fetchIndustries = async () => {
+  const fetchIndustries = useCallback(async () => {
     try {
       const response = await privateAPI.post('user/getIndustryByCountry', {
-        countryIds: selectedIds, 
+        countryIds: [selectedId],
       });
 
       if (response.data.status === 1) {
@@ -48,61 +40,32 @@ const India = ({ route }) => {
       console.log('Error fetching industries:', error);
       setLoading(false);
     }
-  };
+  }, [selectedId]);
 
-  const handleOnPress = item => {
-    // Check if item is already selected
-    const index = selectedItems.findIndex(selectedItem => selectedItem.id === item.id);
+  useEffect(() => {
+    fetchIndustries();
+  }, [fetchIndustries]);
 
-    if (index === -1) {
-      // If item is not selected, add it to the selected items list
-      setSelectedItems([...selectedItems, item]);
-    } else {
-      // If item is already selected, remove it from the selected items list
-      const updatedSelectedItems = [...selectedItems];
-      updatedSelectedItems.splice(index, 1);
-      setSelectedItems(updatedSelectedItems);
-    }
-  };
 
-  const handleNext = () => {
-    const selectedIndIds = selectedItems.map(item => item.id);
-    console.log(
-      'Selected Items:',
-      selectedItems.map(item => item.id),
-    );
-    navigation.navigate('ScreenOne', { selectedIndIds, selectedIds });
-  };
+
+
   const onRefresh = async () => {
-    setRefreshing(true); // Start refreshing
-    await fetchIndustries(); // Fetch data
-    setRefreshing(false); // End refreshing
+    setRefreshing(true);
+    await fetchIndustries();
+    setRefreshing(false);
   };
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
-      <View
-        style={styles.searchRow}
-      >
-        <View style={styles.searchBar}>
-          <TextInput
-            style={styles.searchText}
-            placeholderTextColor="gray"
-            placeholder="Search..."
-            value={search}
-            onChangeText={text => setSearch(text)}
-          />
-          <Feather name="search" size={20} color="gray" />
-        </View>
-        <View style={styles.buttonOverlay}>
-          <TouchableOpacity
-            onPress={handleNext}
-            disabled={selectedItems.length === 0}
-            style={[styles.nextContainer]}
-          >
-            <Text style={styles.next}>Next</Text>
-          </TouchableOpacity>
-        </View>
+      <View style={styles.smallContainer}>
+        <TextInput
+          style={styles.searchText}
+          placeholderTextColor={color}
+          placeholder="Search..."
+          value={search}
+          onChangeText={text => setSearch(text)}
+        />
+        <MaterialIcons name="search" size={20} color={color} style={styles.icon} />
       </View>
       {loading ? (
         <ActivityIndicator
@@ -111,6 +74,7 @@ const India = ({ route }) => {
           style={{ marginTop: responsiveHeight(3) }}
         />
       ) : (
+
         <FlatList
           data={industries.filter(item =>
             item.industryName.toLowerCase().includes(search.toLowerCase()),
@@ -119,14 +83,18 @@ const India = ({ route }) => {
           renderItem={({ item }) => (
             <TouchableOpacity
               activeOpacity={0.6}
-              onPress={() => handleOnPress(item)}
+              onPress={() => {
+                navigation.navigate('ScreenOne', {
+                  selectedIndIds: [item.id], // 👈 direct pass
+                  selectedId,
+                });
+              }}
               style={styles.box}
             >
               <IndustryList
                 industryName={item.industryName}
-                iconFilePath={item.iconFilePath} 
+                iconFilePath={item.iconFilePath}
                 stateCode={item.stateCode}
-                isSelected={selectedItems.some(selectedItem => selectedItem.id === item.id)}
               />
             </TouchableOpacity>
           )}
@@ -134,48 +102,39 @@ const India = ({ route }) => {
           onRefresh={onRefresh}
         />
       )}
+
+
     </View>
   );
 };
 
-const isValidUrl = url =>
+const isValidUrl = (url) =>
   typeof url === 'string' &&
   url.trim() !== '' &&
   url.trim().toLowerCase() !== 'null' &&
   url.trim().toLowerCase() !== 'undefined';
 
-const IndustryList = ({ industryName, iconFilePath, stateCode, isSelected }) => {
-  console.log('IndustryList props:', {
-    industryName,
-    iconFilePath,
-    stateCode,
-    isSelected,
-  });
-
+const IndustryList = ({ industryName, iconFilePath, stateCode }) => {
   return (
     <View style={styles.inputContainer}>
       <View style={styles.imageContainer}>
-        {isValidUrl(iconFilePath) ? (
+        {isValidUrl(iconFilePath) && (
           <View style={styles.imgbg}>
-            <Image source={{ uri: iconFilePath }} style={styles.photo} resizeMode="cover" />
+            <Image
+              source={{ uri: iconFilePath }}
+              style={styles.photo}
+              resizeMode="cover"
+            />
             <Text style={styles.stateText}>{stateCode}</Text>
           </View>
-        ) : null}
+        )}
 
         <Text style={styles.title}>{industryName}</Text>
       </View>
-
-      {isSelected && (
-        <View style={styles.imageContainer1}>
-          <Image
-            source={Images.greenTickmark_FilmHook}
-            style={styles.checkmark}
-          />
-        </View>
-      )}
     </View>
   );
 };
+
 
 const styles = StyleSheet.create({
   container: {
@@ -183,60 +142,47 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
   },
-  searchRow: {
+
+  smallContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    columnGap: responsiveWidth(2.5),
-    marginTop: responsiveHeight(1),
-  },
-  imageContainer: {
-    width: 30,
-    height: 30
+    columnGap: 20,
+    marginTop: 10
   },
   searchText: {
-    borderRadius: responsiveWidth(2),
+    borderRadius: 10,
     width: '86%',
     textAlign: 'center',
-    margin: responsiveHeight(0.8),
-    color: 'black',
-    fontSize: responsiveFontSize(2),
+    margin: 6,
+    fontSize: 16,
     fontWeight: '400',
-    height: responsiveHeight(5.4),
   },
-  checkmark: {
-    width: '100%',
-    height: '100%',
+
+  icon: {
+    marginLeft: 5,  // Space between text and icon
   },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '64%',
-    height: responsiveHeight(5),
-    borderRadius: responsiveWidth(3),
-    paddingHorizontal: responsiveWidth(2),
-    backgroundColor: 'lightgray',
-  },
-  imageContainer1: {
-    flexDirection: 'row',
+  imageContainer: {
+    flexDirection: "row",
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   box: {
-    flexDirection: 'row',
-    width: '100%',
-    alignItems: 'center',
+    flexDirection: "row",
+    width: "100%",
+    alignItems: "center",
     paddingHorizontal: 20,
     marginVertical: 4,
   },
+
   title: {
-    fontSize: responsiveFontSize(2.3),
+    fontSize: 18,
     fontWeight: 'bold',
-    color: 'black',
-    left: responsiveWidth(6),
-    width: responsiveWidth(55),
+    marginLeft: 12,
+    width: "55%"
   },
+
   photo: {
     width: '100%',
     height: '100%',
@@ -245,19 +191,18 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: '100%',
-
-    paddingHorizontal: 10,
+    width: "100%",
     borderRadius: 7,
     paddingVertical: 3,
-    justifyContent: 'space-between',
-    borderColor: '#ddd', // lighter border
-    backgroundColor: '#fff', // white background for better shadow contrast
+    justifyContent: "space-between",
+    paddingHorizontal: 10,
+    borderColor: '#ddd',
     // iOS shadow
-    shadowColor: '#aaa', // light gray shadow
+    shadowColor: '#aaa',
     shadowOpacity: 0.3,
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 3,
+    // Android shadow
     elevation: 3,
   },
   stateText: {
@@ -269,30 +214,17 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     bottom: 6,
     width: 30,
-    marginLeft: 7,
+    marginLeft: 7
   },
   imgbg: {
     width: 50,
     height: 50,
     borderWidth: 2.5,
-    borderColor: 'gray',
+    borderColor: "gray",
     borderRadius: 25,
-    flexDirection: 'column',
+    flexDirection: "column"
   },
-  nextContainer: {
-    width: responsiveWidth(20),
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: responsiveHeight(4.6),
-    borderRadius: responsiveWidth(3),
-    backgroundColor: '#00A2E8',
-  },
-  next: {
-    textAlign: 'center',
-    fontWeight: 'bold',
-    color: 'white',
-    fontSize: responsiveFontSize(2.5),
-  },
+
 });
 
 export default India;

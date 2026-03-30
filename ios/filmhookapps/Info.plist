@@ -28,14 +28,13 @@
 	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
-	  <!-- Do not change NSAllowsArbitraryLoads to true, or you will risk app rejection! -->
 		<key>NSAllowsArbitraryLoads</key>
 		<false/>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>
@@ -50,5 +49,30 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Eastman-Grotesque-Alt-Black-Italic-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Black-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Bold-Italic-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Bold-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Demi-Bold-Italic-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Demi-Bold-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Extrabold-Italic-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Extrabold-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Extralight-Italic-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Extralight-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Heavy-Italic-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Heavy-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Italic-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Light-Italic-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Light-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Medium-Italic-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Medium-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Regular-Offset-Italic-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Regular-Offset-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Regular-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Thin-Italic-trial.otf</string>
+		<string>Eastman-Grotesque-Alt-Thin-trial.otf</string>
+	</array>
 </dict>
 </plist>

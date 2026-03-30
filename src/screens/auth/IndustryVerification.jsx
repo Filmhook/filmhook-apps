@@ -1,26 +1,26 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Feather from '@react-native-vector-icons/feather';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { useEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Feather } from '@react-native-vector-icons/feather';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import { useFocusEffect, useRoute } from '@react-navigation/native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, BackHandler, FlatList, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
-import { launchImageLibrary } from 'react-native-image-picker';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import PublicAPI from '../../api/publicAPI';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 
-const IndustryVerification = () => {
+const IndustryVerification = ({ navigation }) => {
     const route = useRoute();
-    console.log('Route:', route);
-    const navigation = useNavigation();
+    // const navigation = useNavigation();
     const [docType, setDocType] = useState(null);
     const [open, setOpen] = useState(false);
     const [value, setValue] = useState(null);
     const [industry, setIndustry] = useState(null);
     const [selectedDocument, setSelectedDocument] = useState(null);
-    const [selectedMedia, setSelectedMedia] = useState(null);
+    const [selectedMedia, setSelectedMedia] = useState([]);
     const [verificationCode, setVerificationCode] = useState(null);
     const [name, setName] = useState('');
     const [experience, setExperience] = useState('');
@@ -35,25 +35,32 @@ const IndustryVerification = () => {
     const [professionData, setProfessionData] = useState([]);
     const [, setOriginalProfessionData] = useState([]);
     const [subProfession, setSubProfession] = useState(null);
-    const { userId: paramUserId, email, password } = route?.params || {};
+    const { userId: paramUserId, email, password, fromInsideApp } = route?.params || {};
     const [subProfessionData, setSubProfessionData] = useState([]);
     const [, setOriginalSubProfessionData] = useState([]);
     const [country, setCountry] = useState(null);
     const [countryItems, setCountryItems] = useState([]);
     const [countryData, setCountryData] = useState([]);
-    const isLoading = false;
     const [countryModalVisible, setCountryModalVisible] = useState(false);
     const [industryModalVisible, setIndustryModalVisible] = useState(false);
     const [platformModalVisible, setPlatformModalVisible] = useState(false);
     const [professionModalVisible, setProfessionModalVisible] = useState(false);
     const [subProfessionModalVisible, setSubProfessionModalVisible] = useState(false);
+    const isMediaUploading = false;
+    const [isMediaSaving, setIsMediaSaving] = useState(false);
+    const maxLimit = value === 'skills' ? 5 : 1;
+    const [isDocumentSaving, setIsDocumentSaving] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isMediaSaved, setIsMediaSaved] = useState(false);
+    const [isDocumentSaved, setIsDocumentSaved] = useState(false);
+    const [isAlertVisible, setIsAlertVisible] = useState(false)
+    const [isSubmitted, setIsSubmitted] = useState(false);
 
-
-    const isStep1Valid = useMemo(() => {
-        if (!value) return false;
-        if (value === 'unionCard') return selectedMedia.length === 1;
-        return value === 'skills' && selectedMedia.length === 5;
-    }, [value, selectedMedia]);
+    // const isStep1Valid = useMemo(() => {
+    //     if (!value) return false;
+    //     if (value === 'unionCard') return selectedMedia?.length === 1;
+    //     return value === 'skills' && selectedMedia.length === 5;
+    // }, [value, selectedMedia]);
 
     const [items, setItems] = useState([
         { label: 'Working Image/Video', value: 'skills' },
@@ -67,6 +74,38 @@ const IndustryVerification = () => {
         { label: 'Driving License', value: 'dl' },
         { label: 'Voter ID', value: 'voter' },
     ]);
+
+    useEffect(() => {
+        const backAction = () => {
+            if (isAlertVisible) {
+                setIsAlertVisible(false);
+                return true;
+            }
+            return false;
+        };
+
+        const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+        return () => backHandler.remove();
+    }, [isAlertVisible]);
+
+
+
+    useFocusEffect(
+        useCallback(() => {
+            const onBackPress = () => {
+                navigation.goBack();
+                return true;
+            };
+
+            const subscription = BackHandler.addEventListener(
+                'hardwareBackPress',
+                onBackPress
+            );
+
+            return () => subscription.remove();
+        }, [navigation])
+    );
+
 
 
     const isStep2Valid = useMemo(() => {
@@ -237,100 +276,135 @@ const IndustryVerification = () => {
         fetchCountries();
     }, []);
 
-
-    // const pickDocument = async () => {
-    //     if (!docType) {
-    //         Alert.alert('Document Type Required', 'Please select a document type first.');
-    //         return;
-    //     }
-
+    // const openCamera = async () => {
     //     try {
-    //         const result = await DocumentPicker.pick({
-    //             type: [DocumentPicker.types.images],
-    //             copyTo: 'documentDirectory',
-    //         });
+    //         const remaining = maxLimit - selectedMedia.length;
 
-    //         if (result && result[0]) {
-    //             setSelectedDocument(result[0]);
-
-    //             const code = Math.floor(1000 + Math.random() * 9000);
-    //             setVerificationCode(code);
-
-    //             console.log(
-    //                 'Selected file:',
-    //                 result[0].name,
-    //                 result[0].type,
-    //                 'Type:',
-    //                 docType,
-    //                 'Code:',
-    //                 code,
-    //             );
+    //         if (remaining <= 0) {
+    //             Alert.alert('Limit Reached', `You can only upload ${maxLimit} file(s).`);
+    //             return;
     //         }
-    //     } catch (err) {
-    //         if (DocumentPicker.isCancel(err)) {
-    //             console.log('Document picker cancelled');
-    //         } else {
-    //             console.log('Document picker error:', err);
-    //         }
-    //     }
-    // };
 
-    // const pickVideosOneByOne = async () => {
-    //     const videos = [];
-
-    //     for (let i = 0; i < 2; i++) {
-    //         const res = await launchImageLibrary({
-    //             mediaType: 'video',
-    //             selectionLimit: 1,
+    //         const res = await launchCamera({
+    //             mediaType: value === 'unionCard' ? 'photo' : 'mixed',
     //             videoQuality: 'medium',
     //             durationLimit: 60,
+    //             saveToPhotos: true,
     //         });
 
-    //         if (!res || !res.assets || res.assets.length === 0) {
-    //             return null;
+    //         if (res?.assets?.length > 0) {
+    //             setSelectedMedia(prev => [...prev, ...res.assets]);
     //         }
 
-    //         videos.push(res.assets[0]);
+    //     } catch (error) {
+    //         console.log('CAMERA ERROR:', error);
+    //         Alert.alert('Error', 'Camera failed to open');
     //     }
-
-    //     return videos;
     // };
 
-    const pickMedia = async () => {
+    const openPhotoCamera = async () => {
         try {
-            if (value !== 'skills') {
-                // Union Card: single photo
-                const res = await launchImageLibrary({
-                    mediaType: 'photo',
-                    selectionLimit: 1,
-                });
-                if (res?.assets?.length > 0) {
-                    setSelectedMedia(res.assets);
-                }
+            const res = await launchCamera({
+                mediaType: 'photo',
+                quality: 0.8,
+                saveToPhotos: true,
+            });
+
+            if (res?.assets?.length > 0) {
+                setSelectedMedia(prev => [...prev, ...res.assets]);
+            }
+        } catch (error) {
+            console.log('PHOTO CAMERA ERROR:', error);
+        }
+    };
+
+
+    const openVideoCamera = async () => {
+        try {
+            const res = await launchCamera({
+                mediaType: 'video',
+                videoQuality: 'medium',
+                durationLimit: 60,
+                saveToPhotos: true,
+            });
+
+            if (res?.assets?.length > 0) {
+                setSelectedMedia(prev => [...prev, ...res.assets]);
+            }
+        } catch (error) {
+            console.log('VIDEO CAMERA ERROR:', error);
+        }
+    };
+
+
+    const pickDocument = async () => {
+        if (!docType) {
+            Alert.alert('Document Type Required', 'Please select a document type first.');
+            return;
+        }
+
+        const options = {
+            mediaType: 'photo',
+            selectionLimit: 1,
+            includeBase64: false,
+        };
+
+        launchImageLibrary(options, (response) => {
+            if (response.didCancel) {
+                console.log('Image picker cancelled');
                 return;
             }
 
-            // Skills: 3 images + 2 videos (allow incremental)
-            const imgRes = await launchImageLibrary({
-                mediaType: 'photo',
-                selectionLimit: 3,
-            });
-
-            if (imgRes?.assets?.length > 0) {
-                // Add images (don't require exactly 3)
-                setSelectedMedia(imgRes.assets);
+            if (response.errorCode) {
+                console.log('ImagePicker Error:', response.errorMessage);
+                return;
             }
 
-            // Videos: use single picker for up to 2 (much better UX)
-            const videoRes = await launchImageLibrary({
-                mediaType: 'video',
-                selectionLimit: 2,
+            if (response.assets && response.assets[0]) {
+                const file = response.assets[0];
+
+                setSelectedDocument({
+                    uri: file.uri,
+                    name: file.fileName || 'image.jpg',
+                    type: file.type || 'image/jpeg',
+                    size: file.fileSize || 0,
+                });
+
+                const code = Math.floor(1000 + Math.random() * 9000);
+                setVerificationCode(code);
+
+                console.log(
+                    'Selected image:',
+                    file.fileName,
+                    file.type,
+                    'Type:',
+                    docType,
+                    'Code:',
+                    code,
+                );
+            }
+        });
+    };
+
+
+    const pickMedia = async () => {
+        try {
+            const remaining = maxLimit - selectedMedia.length;
+
+            if (remaining <= 0) {
+                Alert.alert('Limit Reached', `You can only upload ${maxLimit} file(s).`);
+                return;
+            }
+
+            const res = await launchImageLibrary({
+                mediaType: value === 'unionCard' ? 'photo' : 'mixed',
+                selectionLimit: remaining,
                 videoQuality: 'medium',
                 durationLimit: 60,
             });
 
-            if (videoRes?.assets?.length > 0) {
-                setSelectedMedia(prev => [...prev, ...videoRes.assets]);
+            if (res?.assets?.length > 0) {
+                setSelectedMedia(prev => [...prev, ...res.assets]);
             }
 
         } catch (e) {
@@ -340,11 +414,6 @@ const IndustryVerification = () => {
     };
 
     const uploadMedia = async () => {
-        if (!paramUserId) {
-            Alert.alert('Error', 'User ID missing');
-            return;
-        }
-
         if (!selectedMedia.length) {
             Alert.alert('Error', 'No files selected');
             return;
@@ -354,7 +423,7 @@ const IndustryVerification = () => {
         formData.append('userId', paramUserId);
 
         selectedMedia.forEach((file, index) => {
-            const isVideo = file.type && file.type.startsWith('video');
+            const isVideo = file.type?.startsWith('video');
 
             formData.append(isVideo ? 'videos' : 'images', {
                 uri: file.uri,
@@ -366,28 +435,39 @@ const IndustryVerification = () => {
         });
 
         try {
-            const res = await fetch(
-                'https://filmhookapps.com/industryUser/saveIndustryUserFiles',
+            setIsMediaSaving(true);
+            const res = await PublicAPI.post(
+                '/industryUser/saveIndustryUserFiles',
+                formData,
                 {
-                    method: 'POST',
-                    body: formData,
+                    headers: { 'Content-Type': 'multipart/form-data' },
                 }
             );
 
-            const json = await res.json();
-
-            if (res.ok && json.status === 1) {
-                Alert.alert('Success', 'Images & videos uploaded successfully');
+            if (res.data.status === 1) {
+                Alert.alert('Success', 'Document uploaded');
+                setIsMediaSaved(true);
             } else {
-                Alert.alert('Error', json.message || 'Upload failed');
+                Alert.alert('Error', res.data.message || 'Upload failed');
             }
         } catch (e) {
-            console.error('💥 Upload error:', e);
+            console.log('UPLOAD ERROR:', e);
             Alert.alert('Error', 'Upload failed');
+        } finally {
+            setIsMediaSaving(false);
         }
     };
 
+    useEffect(() => {
+        setIsMediaSaved(false);
+    }, [selectedMedia]);
+
+    useEffect(() => {
+        setIsDocumentSaved(false);
+    }, [selectedDocument]);
+
     const uploadGovernmentDocument = async () => {
+
         if (!paramUserId || !selectedDocument) {
             Alert.alert('Error', 'User ID or document missing');
             return;
@@ -398,6 +478,8 @@ const IndustryVerification = () => {
             Alert.alert('Error', 'Invalid document URI');
             return;
         }
+
+        setIsDocumentSaving(true);
 
         const formData = new FormData();
         formData.append('userId', String(paramUserId));
@@ -412,43 +494,69 @@ const IndustryVerification = () => {
             name: fileName,
             type: mimeType,
         });
-
         try {
-            const res = await fetch(
-                'https://filmhookapps.com/industryUser/saveGovermentIdProof',
-                {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        Accept: 'application/json',
-                    },
-                },
-            );
-
-            const data = await res.json();
-            console.log('UPLOAD RESPONSE:', data);
-
-            if (res.ok && data.status === 1) {
+            const res = await PublicAPI.post('/industryUser/saveGovermentIdProof', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            if (res.data.status === 1) {
                 Alert.alert('Success', 'Document uploaded');
+                setIsDocumentSaved(true);
             } else {
-                Alert.alert('Error', data.message || 'Upload failed');
+                Alert.alert('Error', res.data.message || 'Upload failed');
             }
         } catch (e) {
             console.log('UPLOAD ERROR:', e);
             Alert.alert('Error', 'Upload failed');
+        } finally {
+            setIsDocumentSaving(false);
         }
     };
 
-    const handleUploadPress = async () => {
+    const handleUploadPress = () => {
         if (!value) {
             Alert.alert('Error', 'Please select an option first');
             return;
         }
 
-        await pickMedia();
+        const remaining = maxLimit - selectedMedia.length;
+        if (remaining <= 0) {
+            Alert.alert('Limit Reached', `You can only upload ${maxLimit} file(s).`);
+            return;
+        }
+
+        if (value === 'unionCard') {
+            setIsAlertVisible(true);
+            Alert.alert(
+                'Select Option',
+                'Choose media source',
+                [
+                    { text: 'Take Photo', onPress: () => { setIsAlertVisible(false); openPhotoCamera(); } },
+                    { text: 'Choose from Gallery', onPress: () => { setIsAlertVisible(false); pickMedia(); } },
+                    {
+                        text: 'Cancel',
+                        style: 'cancel',
+                        onPress: () => setIsAlertVisible(false),
+                    },
+                ]
+            );
+        } else {
+            setIsAlertVisible(true);
+            Alert.alert(
+                'Select Option',
+                'Choose media source',
+                [
+                    { text: 'Take Photo', onPress: () => { setIsAlertVisible(false); openPhotoCamera(); } },
+                    { text: 'Record Video', onPress: () => { setIsAlertVisible(false); openVideoCamera(); } },
+                    { text: 'Choose from Gallery', onPress: () => { setIsAlertVisible(false); pickMedia(); } },
+                    {
+                        text: 'Cancel',
+                        style: 'cancel',
+                        onPress: () => setIsAlertVisible(false),
+                    },
+                ]
+            );
+        }
     };
-
-
 
     const handleSubmit = async () => {
         try {
@@ -456,6 +564,8 @@ const IndustryVerification = () => {
                 Alert.alert('Error', 'User ID missing. Please verify OTP first.');
                 return;
             }
+
+            setIsSubmitting(true);
 
             const body = {
                 userId: Number(paramUserId),
@@ -474,9 +584,6 @@ const IndustryVerification = () => {
 
             const selectedIndustry =
                 pickerItems.find(item => item.value === industry)?.label || '';
-
-            // const selectedPlatform =
-            //     platformData.find(item => item.id === platform)?.name || '';
 
             const selectedProfession =
                 professionData.find(item => item.value === profession)?.label || '';
@@ -504,6 +611,8 @@ const IndustryVerification = () => {
 
             console.log('✅ Response:', response.data);
             Alert.alert('Success', 'Profile saved!');
+            setIsSubmitted(true); // ✅ Add this line
+
         } catch (error) {
             if (error.response) {
                 console.log('❌ API Error:', error.response.data);
@@ -511,6 +620,8 @@ const IndustryVerification = () => {
             } else {
                 console.log('❌ Network error:', error.message);
             }
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -532,11 +643,10 @@ const IndustryVerification = () => {
     }, [value]);
 
 
-
     return (
         <KeyboardAvoidingView
             style={styles.keyboardContainer}
-            // behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
             <ScrollView>
@@ -544,7 +654,7 @@ const IndustryVerification = () => {
                     <View>
                         <View style={styles.headerContainer}>
                             <View style={styles.headerImageContainer}>
-                                <Image style={{ height: responsiveHeight(15), width: responsiveWidth(87) }} source={Images.filmhook} resizeMode="stretch" />
+                                <Image style={{ height: responsiveHeight(15), width: responsiveWidth(87) }} source={Images.loginfilmhook} resizeMode="stretch" />
                             </View>
                             <View style={styles.industryUserTextContainer}>
                                 <Text style={styles.industryUserText}>Industry User</Text>
@@ -568,7 +678,7 @@ const IndustryVerification = () => {
                                 </View>
                             </View>
                             <View>
-                            <Text style={styles.text2} >complete and released at least one real project on any online platform. This proves you have practical experience and understand how to deploy film-related projects in the real world. This information is used only by Film-hook and will remain secure. Your details will not be shared with anyone</Text>
+                                <Text style={styles.text2} >complete and released at least one real project on any online platform. This proves you have practical experience and understand how to deploy film-related projects in the real world. This information is used only by Film-hook and will remain secure. Your details will not be shared with anyone</Text>
                             </View>
                         </View>
 
@@ -620,20 +730,24 @@ const IndustryVerification = () => {
                                 <View style={styles.uploadContainer}>
                                     <TouchableOpacity
                                         style={styles.uploadButton}
-                                        disabled={isLoading}
+                                        disabled={isMediaUploading || isMediaSaving || isMediaSaved}
                                         onPress={
-                                            selectedMedia.length === 0
+                                            selectedMedia.length < maxLimit
                                                 ? handleUploadPress
                                                 : uploadMedia
                                         }
                                     >
-                                        <Text style={styles.uploadText}>
-                                            {isLoading
-                                                ? 'Uploading...'
-                                                : selectedMedia.length === 0
-                                                    ? 'Upload File'
-                                                    : `Save (${selectedMedia.length}/${value === 'skills' ? 5 : 1})`}
-                                        </Text>
+                                        {(isMediaUploading || isMediaSaving) ? (
+                                            <ActivityIndicator size="small" color="#fff" />
+                                        ) : (
+                                            <Text style={styles.uploadText}>
+                                                {isMediaSaved
+                                                    ? 'Saved'
+                                                    : selectedMedia.length < maxLimit
+                                                        ? `Upload File (${selectedMedia.length}/${maxLimit})`
+                                                        : 'Save'}
+                                            </Text>
+                                        )}
                                     </TouchableOpacity>
                                 </View>
 
@@ -681,10 +795,7 @@ const IndustryVerification = () => {
                             </View>
                         )}
 
-                        <View
-                        // style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
-                        // pointerEvents={isStep1Valid ? 'auto' : 'none'}
-                        >
+                        <View style={[styles.stepTwoValid, !isMediaSaved ? styles.stepTwoNotValid : null]} pointerEvents={isMediaSaved ? 'auto' : 'none'}>
                             <Text style={styles.stepText}>Step 2: Confirming your Secure Identity</Text>
                             <Text style={styles.stepSubTitle} >We require official government identification to confirm your identity and ensure the security of your account</Text>
 
@@ -724,7 +835,7 @@ const IndustryVerification = () => {
                                         styles.primaryButton,
                                         !docType ? styles.disabledButton : styles.enabledButton,
                                     ]}
-                                        // onPress={pickDocument}
+                                        onPress={pickDocument}
                                         disabled={!docType}
                                     >
                                         <Text style={styles.primaryButtonText}>
@@ -756,8 +867,18 @@ const IndustryVerification = () => {
                             </View>
 
                             <View style={styles.saveContainer}>
-                                <TouchableOpacity style={styles.uploadButton} onPress={uploadGovernmentDocument}>
-                                    <Text style={styles.uploadText}>Save </Text>
+                                <TouchableOpacity
+                                    style={styles.uploadButton}
+                                    onPress={uploadGovernmentDocument}
+                                    disabled={isDocumentSaving || isDocumentSaved}
+                                >
+                                    {isDocumentSaving ? (
+                                        <ActivityIndicator size="small" color="#fff" />
+                                    ) : (
+                                        <Text style={styles.uploadText}>
+                                            {isDocumentSaved ? 'Saved' : 'Save'}
+                                        </Text>
+                                    )}
                                 </TouchableOpacity>
                             </View>
 
@@ -796,11 +917,7 @@ const IndustryVerification = () => {
                             </View>
                         </View>
 
-                        <View
-                        // style={[styles.stepTwoValid, isStep2Valid && styles.stepTwoNotValid]}
-                        // pointerEvents={isStep2Valid ? 'auto' : 'none'}
-                        >
-
+                        <View style={[styles.stepTwoValid, !isDocumentSaved ? styles.stepTwoNotValid : null]} pointerEvents={isDocumentSaved ? 'auto' : 'none'}>
                             <Text style={styles.step3Text}>Step 3: Final Video Confirmation</Text>
                             <Text style={styles.step3Text2}>To Finalize your verification, We require a short, Personalized video submission</Text>
 
@@ -854,7 +971,8 @@ const IndustryVerification = () => {
                                 <Text style={styles.enableText}>Enable Permissions</Text>
                                 <View style={styles.imagesContainer}>
                                     <View style={styles.locationCircle}><MaterialIcons name="location-on" size={22} color="black" /></View>
-                                    <View style={styles.cameraCircle}> <Image style={styles.cameraLightImg} source={Images.cameralight} /></View>
+                                    <View style={styles.cameraCircle}>
+                                        <Image style={styles.cameraLightImg} source={Images.cameralight} /></View>
                                     <View style={styles.micCircle}><MaterialIcons name="mic" size={22} color="black" /></View>
                                 </View>
                                 <Text style={styles.almostText}>Almost there! We just need quick access to:</Text>
@@ -1053,7 +1171,6 @@ const IndustryVerification = () => {
                                     <View style={styles.backdrop}>
                                         <View style={styles.countryModalBox}>
                                             <Text style={styles.countryModalTitle}>Select Platform</Text>
-
                                             <FlatList
                                                 data={platformItems}
                                                 keyExtractor={item => item.value.toString()}
@@ -1248,16 +1365,17 @@ const IndustryVerification = () => {
 
                                 <View style={styles.submitBtnBox}>
                                     <TouchableOpacity
-                                        style={[
-                                            styles.submitBnt,
-                                            formComplete ? styles.submitEnabled : styles.submitDisabled,
-                                        ]}
-                                        disabled={!formComplete}
+                                        style={[styles.submitBnt, (formComplete && isDocumentSaved) ? styles.submitEnabled : styles.submitDisabled]}
+                                        disabled={!formComplete || isSubmitting || !isDocumentSaved}
                                         onPress={handleSubmit}
                                     >
-                                        <Text style={styles.sub}>
-                                            Submit
-                                        </Text>
+                                        {isSubmitting ? (
+                                            <ActivityIndicator size="small" color="#fff" />
+                                        ) : (
+                                            <Text style={styles.sub}>
+                                                {isSubmitting ? 'Submitting...' : 'Submit'}
+                                            </Text>
+                                        )}
                                     </TouchableOpacity>
                                 </View>
 
@@ -1266,18 +1384,9 @@ const IndustryVerification = () => {
                             <View
                                 style={styles.videoBtn}>
                                 <TouchableOpacity
-                                    style={[
-                                        styles.videoVerificationBtn,
-                                        formComplete ? styles.videoVerificationEnabled : styles.videoVerificationDisabled,
-                                    ]}
-
-                                    onPress={() =>
-                                        navigation.navigate('VideoVerificationPage', {
-                                            userId: paramUserId,
-                                            email,
-                                            password
-                                        })
-                                    }
+                                    disabled={!isSubmitted}
+                                    style={[styles.videoVerificationBtn, isSubmitted ? styles.videoVerificationEnabled : styles.videoVerificationDisabled]}
+                                    onPress={() => navigation.navigate('VideoVerificationPage', { userId: paramUserId, email, password, ...fromInsideApp })}
                                 >
                                     <Text style={styles.videoBtnText}>
                                         Start Video Verification
@@ -1285,7 +1394,7 @@ const IndustryVerification = () => {
                                 </TouchableOpacity>
 
                             </View>
-                            <View
+                            {/* <View
                                 style={styles.importantMsgBox}
                             >
                                 <Text
@@ -1303,10 +1412,10 @@ const IndustryVerification = () => {
                                     profile will still remain live as a standard{' '}
                                     <Text style={styles.noteBold}>PUBLIC USER</Text>.
                                 </Text>
-                            </View>
+                            </View> */}
                         </View>
 
-                        <View style={styles.finishBtn}>
+                        {/* <View style={styles.finishBtn}>
                             <TouchableOpacity
                                 activeOpacity={0.7}
                                 style={styles.finishBtnSection}
@@ -1322,17 +1431,24 @@ const IndustryVerification = () => {
                                     Finish
                                 </Text>
                             </TouchableOpacity>
-
-                        </View>
+                        </View> */}
                         <View style={styles.backBtn}>
-                            <TouchableOpacity activeOpacity={0.7} style={styles.backBtnTouch}>
-                                <Feather name="arrow-left" size={25} color="#00a2e8" style={styles.arrowBack} />
+                            <TouchableOpacity
+                                activeOpacity={0.7}
+                                style={styles.backBtnTouch}
+                                onPress={() => navigation.goBack()} // ✅ ADD THIS
+                            >
+                                <Feather
+                                    name="arrow-left"
+                                    size={25}
+                                    color="#00a2e8"
+                                    style={styles.arrowBack}
+                                />
                                 <Text style={styles.skipText}>
                                     Skip for now
                                 </Text>
                             </TouchableOpacity>
                         </View>
-
                     </View>
                 </View>
             </ScrollView>
@@ -1374,7 +1490,7 @@ const styles = StyleSheet.create({
     },
     industryUserTextContainer: {
         position: 'absolute',
-        top: '70%',
+        top: '78%',
         right: '9%',
         width: '100%',
         justifyContent: 'flex-end',
@@ -1440,7 +1556,7 @@ const styles = StyleSheet.create({
         textAlign: 'justify'
     },
     noteBold: {
-        fontWeight: 700,
+        fontWeight: '700',
         color: 'black'
     },
     textContainer: {

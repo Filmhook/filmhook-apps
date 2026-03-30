@@ -1,46 +1,98 @@
-import React, { useState, useContext, useMemo } from "react";
+import { Feather } from '@react-native-vector-icons/feather';
+import { useNavigation } from "@react-navigation/native";
+import React, { useContext, useMemo, useState } from "react";
 import {
-  View,
   FlatList,
   Image,
+  ScrollView,
   StyleSheet,
-  ScrollView
+  View
 } from "react-native";
 import Modal from "react-native-modal";
-import { Feather } from '@react-native-vector-icons/feather';
-import { responsiveWidth } from "react-native-responsive-dimensions";
-import { useNavigation } from "@react-navigation/native";
+import { Text, TouchableOpacity } from "../../components/themed";
+import { Images } from "../../constants/assetsImports";
 import Profilephoto from "../../screens/settings/ProfilePhoto";
 import { ThemeContext } from "../../theme/ThemeProvider";
-import { Images } from "../../constants/assetsImports";
-import { Text, TouchableOpacity } from "../../components/themed";
 const PlusIcon = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const navigation = useNavigation();
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor, color, backgroundColorSecondary } = useContext(ThemeContext);
 
   const menuItems = useMemo(
     () => [
-      { id: "pinned", title: "Pinned Profiles", icon: Images.pin },
-      { id: "blocked", title: "Blocked Profiles", icon: Images.blockNew },
-      { id: "booking", title: "Booking List", icon: Images.BookingNew },
-      { id: "near", title: "Near to Me", icon: Images.pin_location_icon },
-      { id: "settings", title: "Settings", icon: Images.setting_new },
-      { id: "help", title: "Help & Support", icon: Images.handshake },
-      { id: "terms", title: "Terms of Policies", icon: Images.LivingPlaceNew },
-      { id: "logout", title: "Logout", icon: Images.pin },
+      {
+        id: "dashboard",
+        title: "My Dashboard",
+        icon: Images.Fh_Dashboard_Icon_2026,
+        screen: "ShootingLocationSetting",
+      },
+      {
+        id: "pinned",
+        title: "Pinned Profiles",
+        icon: Images.pin,
+        screen: "Pinned Profiles",
+      },
+      {
+        id: "blocked",
+        title: "Blocked Profiles",
+        icon: Images.blockNew,
+        screen: "Blocked Profiles",
+      },
+      {
+        id: "booking",
+        title: "Booking List",
+        icon: Images.BookingNew,
+        screen: "Booking List",
+      },
+      {
+        id: "near",
+        title: "Near to Me",
+        icon: Images.pin_location_icon,
+        screen: "Near to Me",
+      },
+      {
+        id: "ssdsadettings",
+        title: "Settings",
+        icon: Images.setting_new,
+        screen: "Settings",
+      },
+      {
+        id: "help",
+        title: "Help & Support",
+        icon: Images.handshake,
+        screen: "Help & Support",
+      },
+      {
+        id: "terms",
+        title: "Terms and onditions",
+        icon: Images.Termsofpolicy,
+        screen: "TermsScreen",
+      },
+      {
+        id: "PrivacyPolicyScreen",
+        title: "Privacy Policy",
+        icon: Images.Termsofpolicy,
+        screen: "PrivacyPolicy"
+      },
+      {
+        id: "logout",
+        title: "Logout",
+        icon: Images.logouticon,
+        screen: "Logout",
+      },
     ],
     []
   );
 
   return (
     <View style={styles.container}>
-      {/* Floating Button */}
       <TouchableOpacity
         style={styles.iconWrapper}
         onPress={() => setModalVisible(true)}
       >
-        <Feather name="plus" size={30} color="#3f48cc" />
+
+        <Image style={styles.menuIcon} source={Images.Fh_Menu_Icon} />
+
       </TouchableOpacity>
       <Modal
         isVisible={modalVisible}
@@ -60,10 +112,7 @@ const PlusIcon = () => {
           >
             <Feather name="arrow-left-circle" color={color} size={30} />
           </TouchableOpacity>
-
-
           <View style={styles.mainContainer}>
-
             <ScrollView
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.profileContainer}
@@ -78,10 +127,10 @@ const PlusIcon = () => {
                 renderItem={({ item }) => (
                   <TouchableOpacity
                     activeOpacity={0.8}
-                    style={[styles.menuButton, { backgroundColor }]}
+                    style={[styles.menuButton, { backgroundColor: backgroundColorSecondary }]}
                     onPress={() => {
                       setModalVisible(false);
-                      navigation.navigate(item.title);
+                      navigation.navigate(item.screen);
                     }}
                   >
                     <View style={styles.menuInner}>
@@ -97,7 +146,6 @@ const PlusIcon = () => {
                   </TouchableOpacity>
                 )}
               />
-
             </ScrollView>
           </View>
         </View >
@@ -119,7 +167,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   mainContainer: {
     alignContent: 'center',
@@ -131,13 +179,12 @@ const styles = StyleSheet.create({
   },
   iconWrapper:
   {
-    width: responsiveWidth(9),
-    height: responsiveWidth(9),
-    borderRadius: responsiveWidth(9),
+    width: 20,
+    height: 20,
     elevation: 10,
-    backgroundColor: "white",
     alignItems: "center",
     justifyContent: "center",
+    marginLeft: 10
   },
 
   modalContainer: {
@@ -159,7 +206,7 @@ const styles = StyleSheet.create({
 
   menuButton: {
     width: "100%",
-    paddingVertical: 12,
+    paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 5,
     marginBottom: 12,
@@ -176,17 +223,18 @@ const styles = StyleSheet.create({
   },
 
   menuIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    resizeMode: "contain",
-    marginRight: 14,
+    width: 35,
+    height: 35,
+    borderRadis: 2,
+    resizeMode: "center",
+    marginRight: 3,
   },
 
   menuText: {
     fontSize: 20,
     fontWeight: "600",
     flexShrink: 1,
+    paddingHorizontal: 6
   },
   arrowRight: {
     marginLeft: 'auto'

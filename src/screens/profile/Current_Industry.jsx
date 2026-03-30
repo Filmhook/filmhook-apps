@@ -8,6 +8,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Text, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 export default function CurrentIndustry({ userId }) {
@@ -37,17 +38,17 @@ export default function CurrentIndustry({ userId }) {
       <View style={[style.bio_title, { backgroundColor: theme.backgroundColorSecondary }]}>
         <TouchableOpacity style={style.bio_title_touchable} onPress={toggleExpanded}>
           <View style={[globals.fdRow, globals.align_center, { gap: 10 }]} themed={false}>
-            <Feather name="film" size={20} color={theme.color} />
+            <Image
+              source={Images.CurrentlyWorkingIndustry}
+              style={{ width: 20, height: 20, resizeMode: 'contain' }}
+            />
             <Text style={style.bio_title_text}>CURRENTLY WORKING INDUSTRY</Text>
           </View>
           <Feather
-            name="chevron-down"
+            name={expanded ? "chevron-up" : "chevron-down"}
             size={22}
             color={theme.color}
-            style={[
-              style.downArrow,
-              !expanded && { transform: [{ rotate: '-90deg' }] },
-            ]}
+            style={style.downArrow}
           />
         </TouchableOpacity>
       </View>
@@ -58,10 +59,15 @@ export default function CurrentIndustry({ userId }) {
             {industryData.length > 0 ? (
               industryData.map((value, index) => (
                 <View key={index} style={[style.innerShadowBox, { backgroundColor: theme.backgroundColorSecondary }]}>
-                  <View style={style.imageContainer}>
+                  <View themed={false} style={style.imageContainer}>
                     <Image source={{ uri: value.image }} style={style.image} />
                   </View>
-                  <Text style={style.industryName}>{value.industryName}</Text>
+                  <Text
+                    style={style.industryName}
+                    numberOfLines={2}
+                  >
+                    {value.industryName}
+                  </Text>
                 </View>
               ))
             ) : (
@@ -75,7 +81,7 @@ export default function CurrentIndustry({ userId }) {
 }
 
 const style = StyleSheet.create({
-  expanedContainer: { justifyContent: 'flex-end', flexDirection: 'row' },
+  expanedContainer: { justifyContent: 'flex-end', flexDirection: 'row', paddingRight: 10 },
   container: {
     flex: 1,
   },
@@ -102,6 +108,7 @@ const style = StyleSheet.create({
   downArrow: {
     width: 20,
     height: 20,
+    right: 2
   },
   bio_content: {
     marginTop: responsiveHeight(1),
@@ -112,36 +119,39 @@ const style = StyleSheet.create({
   },
 
   innerShadowBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: responsiveWidth(2),
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: responsiveWidth(3),
     paddingVertical: responsiveHeight(1),
     borderRadius: 10,
-    columnGap: responsiveWidth(5),
-    width: "100%",
+    width: responsiveWidth(53),
+    alignSelf: "center",
 
-    // Shadow for iOS
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 3,
-
-    // Shadow for Android
     elevation: 4,
   },
+
   imageContainer: {
-    width: responsiveWidth(7),
-    height: responsiveHeight(3),
-    justifyContent: 'center',
-  },
-  image: {
     width: responsiveWidth(9),
-    height: responsiveHeight(4),
-    resizeMode: 'stretch',
+    height: responsiveHeight(3),
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: responsiveWidth(3),
+  },
+
+  image: {
+    width: "100%",
+    height: "100%",
+    resizeMode: "contain",
   },
   industryName: {
+    flex: 1,
     fontSize: responsiveFontSize(1.8),
-    fontWeight: '500',
+    fontWeight: "500",
+    flexWrap: "wrap",
   },
   noDataText: {
     fontWeight: 'bold',

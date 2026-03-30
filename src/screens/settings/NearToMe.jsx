@@ -63,7 +63,7 @@ export default function Neartome() {
           </View>
         </View>
       </View>
-      </View>
+    </View>
   );
 }
 

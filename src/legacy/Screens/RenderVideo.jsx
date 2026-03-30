@@ -19,11 +19,15 @@ const RenderVideo = ({
   repeat = false,
   play = true,
   onLongPress = null,
+  showMuteIcon = true,
 }) => {
   const [fullView, setFullView] = useState(false);
   const [muted, setMuted] = useState(true);
   const [videoError, setVideoError] = useState(false);
-
+  const [paused, setPaused] = useState(!play);
+  useEffect(() => {
+    setPaused(!play);
+  }, [play]);
   if (videoError) {
     return (
       <View style={[style, styles.videoError]}>
@@ -41,8 +45,8 @@ const RenderVideo = ({
             style={StyleSheet.absoluteFill}
             resizeMode={resizeMode}
             repeat={repeat}
-            paused={!play}
-            muted={muted}  
+            paused={paused}
+            muted={muted}
             onError={() => setVideoError(true)}
           />
 
@@ -51,17 +55,18 @@ const RenderVideo = ({
             onPress={() => setFullView(true)}
             onLongPress={onLongPress}
           />
-          
-          <Pressable
-            onPress={() => setMuted(!muted)}
-            style={styles.mute}
-          >
-            <Feather
-              name={muted ? 'volume-x' : 'volume-2'}
-              size={20}
-              color="white"
-            />
-          </Pressable>
+          {showMuteIcon && (
+            <Pressable
+              onPress={() => setMuted(!muted)}
+              style={styles.mute}
+            >
+              <Feather
+                name={muted ? 'volume-x' : 'volume-2'}
+                size={15}
+                color="white"
+              />
+            </Pressable>
+          )}
         </>
       )}
 
@@ -133,7 +138,7 @@ const FullScreenVideo = ({ filePath, fullView, setFullView, muted, setMuted }) =
           resizeMode={'contain'}
           repeat={true}
           muted={muted}
-          controls={false}
+          controls={true}
         />
       </View>
     </Modal>
@@ -143,10 +148,10 @@ const FullScreenVideo = ({ filePath, fullView, setFullView, muted, setMuted }) =
 const styles = StyleSheet.create({
   mute: {
     position: 'absolute',
-    bottom: 20,
+    bottom: 10,
     right: 20,
     zIndex: 10,
-    padding: 10,
+    padding: 4,
     backgroundColor: 'rgba(0,0,0,0.6)',
     borderRadius: 50,
   },
@@ -161,7 +166,7 @@ const styles = StyleSheet.create({
   },
   activityIndicator: { flex: 1, zIndex: 111, position: 'absolute', top: '50%', left: '45%' },
   loaderContainer: { backgroundColor: 'black', flex: 1, position: 'relative' },
-  videoError: { justifyContent: 'center', alignItems: 'center' }
+  videoError: { justifyContent: 'center', alignItems: 'center', backgroundColor: "#000" }
 })
 
 export default RenderVideo;

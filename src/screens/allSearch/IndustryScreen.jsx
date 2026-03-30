@@ -1,30 +1,20 @@
+import FastImage from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext, useEffect, useState } from 'react';
-import { StyleSheet, ImageBackground } from 'react-native';
-import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
-} from 'react-native-responsive-dimensions';
+import { StyleSheet } from 'react-native';
 import privateAPI from '../../api/privateAPI';
-import FastImage from '@d11/react-native-fast-image';
-import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from '../../constants/assetsImports';
 import { Text, TouchableOpacity, View } from '../../components/themed';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const IndustryScreen = ({ route }) => {
   const { selectedIndIds, selectedIds } = route.params;
-  const { backgroundColor } = useContext(ThemeContext);
-  console.log('selectedIndIds', selectedIndIds);
-  console.log('selectedIds', selectedIds);
+  const { backgroundColor, color } = useContext(ThemeContext);
   const [platforms, setPlatforms] = useState([]);
 
   const navigation = useNavigation();
   const handleNavigation = platfornId => {
-    console.log('platformid', platfornId);
-
     if (platfornId === 8) {
-      navigation.navigate('ShootingLocationList', { selectedIndIds });
+      navigation.navigate('ShootingLocation', { selectedIndIds });
     } else if (platfornId === 9) {
       navigation.navigate('MarketPlace');
     } else if (platfornId === 7) {
@@ -38,7 +28,7 @@ const IndustryScreen = ({ route }) => {
     try {
       const response = await privateAPI.get('masterData/getAllPlatform');
       const extractedData = response.data.data
-        .filter(item => item.status) // Filter items with status true
+        .filter(item => item.status)
         .map(item => ({
           id: item.id,
           name: item.platformName,
@@ -60,34 +50,32 @@ const IndustryScreen = ({ route }) => {
       <View style={styles.content}>
         {platforms.map(platform => (
           <View key={platform.id} style={styles.contentBox}>
-            <ImageBackground source={Images.Filmhook_bg} style={styles.imgbg} resizeMode="stretch">
-              <TouchableOpacity
-                onPress={() => handleNavigation(platform.id)}
-                style={styles.contentDetials}
+            <TouchableOpacity
+              onPress={() => handleNavigation(platform.id)}
+              style={[styles.contentDetials, { borderColor: color }]}
+            >
+              <View
+                style={styles.fastimgContainer}
               >
-                <View
-                  style={styles.fastimgContainer}
+                <FastImage
+                  source={{ uri: platform.imagePath }}
+                  style={{
+                    width: 80,
+                    height: 80,
+                  }}
+                  resizeMode={FastImage.resizeMode.cover}
+                />
+              </View>
+              <View
+                style={styles.platformContainer}
+              >
+                <Text
+                  style={styles.platformText}
                 >
-                  <FastImage
-                    source={{ uri: platform.imagePath }}
-                    style={{
-                      width: responsiveWidth(28),
-                      height: responsiveHeight(13),
-                    }}
-                    resizeMode={FastImage.resizeMode.contain}
-                  />
-                </View>
-                <View
-                  style={styles.platformContainer}
-                >
-                  <Text
-                    style={styles.platformText}
-                  >
-                    {platform.name}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            </ImageBackground>
+                  {platform.name}
+                </Text>
+              </View>
+            </TouchableOpacity>
           </View>
         ))}
       </View>
@@ -107,44 +95,47 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     height: '100%',
     flexWrap: 'wrap',
-    justifyContent: 'center',
-    alignContent: 'center',
+    paddingHorizontal: 10,
+    rowGap: 5,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 5
   },
   contentBox: {
-    height: '31%',
-    width: '33%',
-    marginTop: responsiveHeight(1),
-    borderRadius: responsiveWidth(5),
+    height: '30%',
+    width: '32%',
+    marginTop: 10,
+    borderRadius: 10,
   },
   contentDetials: {
-    borderRadius: responsiveWidth(5),
-    height: '100%',
+    borderRadius: 20,
     width: '100%',
+    borderWidth: 2,
+    borderColor: 'black',
+    shadowColor: 'black',
     alignItems: 'center',
-  },
-  imgbg: {
-    height: responsiveHeight(25.3),
-    width: responsiveWidth(33),
+    flexDirection: 'column',
   },
   fastimgContainer: {
-    marginTop: responsiveHeight(3),
-    width: responsiveWidth(28),
+    marginTop: 20,
+    width: "30%",
+    height: "60%",
     justifyContent: 'center',
     alignItems: 'center',
-    height: responsiveHeight(13),
+    backgroundColor: 'transparent'
   },
   platformContainer: {
     height: '28%',
     width: '100%',
-    marginTop: responsiveHeight(1),
+    backgroundColor: 'transparent',
+    marginTop: 10,
     justifyContent: 'center',
     alignItems: 'center',
   },
   platformText: {
-    fontSize: responsiveFontSize(1.6),
+    fontSize: 14,
     fontWeight: '900',
     textAlign: 'center',
-    color: 'black',
-    width: '90%',
+    width: '95%'
   }
 });

@@ -1,15 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import messaging from '@react-native-firebase/messaging';
-import { useNavigation } from '@react-navigation/native';
-import { useState } from 'react';
-import { Alert, Image, Platform, StyleSheet, ToastAndroid } from 'react-native';
+import { Feather } from '@react-native-vector-icons/feather';
+import { MaterialIcons } from '@react-native-vector-icons/material-icons';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useCallback, useContext, useState } from 'react';
+import { Alert, BackHandler, Image, Platform, StyleSheet, ToastAndroid } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import { Feather } from '@react-native-vector-icons/feather';
-import { Images } from '../../constants/assetsImports';
 import PublicAPI from '../../api/publicAPI';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const RegisterProfilePic = ({ route }) => {
     const {
@@ -26,6 +27,7 @@ const RegisterProfilePic = ({ route }) => {
     const [coverPics, setCoverPics] = useState([]);
     const [showCover, setShowCover] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
+    const { color } = useContext(ThemeContext)
 
     const pickCoverImage = () => {
         ImagePicker.openPicker({
@@ -44,6 +46,22 @@ const RegisterProfilePic = ({ route }) => {
                 console.log('Cover picker error:', error);
             });
     };
+
+    useFocusEffect(
+        useCallback(() => {
+            const onBackPress = () => {
+                navigation.goBack();
+                return true;
+            };
+
+            const subscription = BackHandler.addEventListener(
+                'hardwareBackPress',
+                onBackPress
+            );
+
+            return () => subscription.remove();
+        }, [navigation])
+    );
 
 
     const pickProfileImage = () => {
@@ -175,7 +193,7 @@ const RegisterProfilePic = ({ route }) => {
                     <View
                         style={styles.header}>
                         <View style={styles.headerImgContainer}>
-                            <Image style={styles.headerImg} source={Images.filmhook} resizeMode="stretch" />
+                            <Image style={styles.headerImg} source={Images.loginfilmhook} resizeMode="stretch" />
                         </View>
                         <View style={styles.userTypeContainer}>
                             <Text style={styles.labelText}>{label}</Text>
@@ -191,7 +209,7 @@ const RegisterProfilePic = ({ route }) => {
                                 <MaterialIcons
                                     name="account-circle"
                                     size={23}
-                                    color="black"
+                                    color={color}
                                 />
                                 <Text style={styles.coverPicText}>Cover Pic</Text>
                             </View>
@@ -201,7 +219,7 @@ const RegisterProfilePic = ({ route }) => {
                         </View>
 
                         {showCover && (
-                            <View style={styles.coverContainer}>
+                            <TouchableOpacity style={styles.coverContainer} onPress={pickCoverImage}>
                                 {coverUri ? (
                                     <Image
                                         style={styles.coverSelectedPic}
@@ -219,7 +237,7 @@ const RegisterProfilePic = ({ route }) => {
                                 >
                                     <Image style={styles.camera} source={Images.cameralight} />
                                 </TouchableOpacity>
-                            </View>
+                            </TouchableOpacity>
                         )}
 
                         <View style={styles.group}>
@@ -227,7 +245,7 @@ const RegisterProfilePic = ({ route }) => {
                                 <MaterialIcons
                                     name="account-circle"
                                     size={23}
-                                    color="black"
+                                    color={color}
                                 />
                                 <Text style={styles.profilePicText}>
                                     Profile Pic
@@ -251,7 +269,7 @@ const RegisterProfilePic = ({ route }) => {
                                     source={
                                         profileUri
                                             ? { uri: profileUri }
-                                            : Images.user_icon_new
+                                            : Images.profile3d
                                     }
                                 />
                             </TouchableOpacity>
@@ -297,7 +315,6 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     header: {
-        backgroundColor: '#fff',
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.22,
@@ -328,12 +345,12 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     headerImg: {
-        height: responsiveHeight(12),
+        height: responsiveHeight(17),
         width: responsiveWidth(87)
     },
     userTypeContainer: {
         position: 'absolute',
-        top: '91%',
+        top: '80%',
         right: '10%',
         width: '100%',
         justifyContent: 'flex-end',
@@ -393,7 +410,6 @@ const styles = StyleSheet.create({
     },
     profilePicText: {
         fontSize: 18,
-        color: 'black',
         fontWeight: 'bold'
     },
     skipText2: {
@@ -404,7 +420,6 @@ const styles = StyleSheet.create({
     },
     coverPicText: {
         fontSize: 18,
-        color: 'black',
         fontWeight: 'bold'
     },
     skipText: {

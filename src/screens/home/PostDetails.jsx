@@ -83,6 +83,7 @@ export default function Postfeedcontainer() {
             key={item.id}
             isPaused={{ currentIndex, index }}
             item={item}
+            isVisible={currentIndex === index}  // ✅ Pass boolean directly
           />
         )}
         keyExtractor={item => item?.id?.toString() || Math.random().toString()}

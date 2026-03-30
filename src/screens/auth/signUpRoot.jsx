@@ -24,7 +24,8 @@ import Subscription from './Subscription';
 import Terms_Conditions_Industry from './Term_Condition_Industry';
 import Terms_Conditions from './TermsAndConditions';
 import VideoVerificationPage from './VideoVerification';
-
+import Forgotpasswordscreen from "./Forgotpasswordscreen"
+import VerifyIdentity from './VerifyIdentity.jsx'
 
 const Stack = createNativeStackNavigator();
 
@@ -40,6 +41,8 @@ export default function SignUpRoot() {
       <Stack.Screen component={RetakePage} name="RetakePage" options={{ headerShown: false }} />
       <Stack.Screen component={VideoVerificationPage} name="VideoVerificationPage" options={{ headerShown: false }} />
       <Stack.Screen component={Subscription} name="Subscription" options={{ headerShown: false }} />
+      <Stack.Screen component={VerifyIdentity} name="VerifyIdentity" options={{ headerShown: false }} />
+
       <Stack.Screen
         component={Terms_Conditions}
         name="Terms&Conditions"
@@ -98,6 +101,8 @@ export default function SignUpRoot() {
         component={ReportMailSignIn}
         name=" ReportMailSignIn"
         options={{ headerShown: false }}
+      />
+      <Stack.Screen component={Forgotpasswordscreen} name='Forgotpasswordscreen' options={{ headerShown: false }}
       />
     </Stack.Navigator>
   );

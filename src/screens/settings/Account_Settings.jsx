@@ -54,7 +54,6 @@ const Account_Settings = () => {
       setWorkSchedule(user.bookingAvailableDate);
     } catch (error) {
       const customError = 'usertype not get from AsyncStorage';
-      // console.log(error,"usertype not get from AsyncStorage")
 
       console.log('Error', customError);
     }
@@ -355,8 +354,6 @@ const Account_Settings = () => {
               onValueChange={(itemValue) => setGender(itemValue)}
               style={{
                 flex: 1,
-                backgroundColor: '#3B3B3C',
-                color: 'white',
                 fontSize: responsiveFontSize(2),
               }}
             >
@@ -437,12 +434,10 @@ const styles = StyleSheet.create({
     textAlign: 'left',
   },
   infoInput: {
-    color: 'white',
     fontSize: responsiveFontSize(2),
     fontWeight: '500',
     flex: 1,
     textAlign: 'left',
-    backgroundColor: '#3B3B3C',
     borderRadius: responsiveHeight(0.8),
     paddingHorizontal: responsiveWidth(2),
   },
@@ -460,11 +455,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.6)', // slightly darker overlay
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
   },
   modalView: {
     width: 320,
-    backgroundColor: '#fff',
     borderRadius: 15,
     padding: 25,
     alignItems: 'center',
@@ -477,8 +471,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: '600',
-    marginBottom: 15,
-    color: '#333',
+    marginBottom: 15
   },
   input: {
     width: '100%',
@@ -487,8 +480,6 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     borderRadius: 10,
     marginBottom: 15,
-    color: '#333',
-    backgroundColor: '#f9f9f9',
   },
   buttonContainer: {
     flexDirection: 'row',
@@ -514,25 +505,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '500',
-  },
-  modal: {
-    justifyContent: 'flex-end',
-    margin: 0,
-  },
-  modalContent: {
-    backgroundColor: 'white',
-    padding: 20,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    alignItems: 'center',
-  },
-  button: {
-    width: '100%',
-    padding: 15,
-    marginVertical: 10,
-    backgroundColor: '#007BFF',
-    borderRadius: 10,
-    alignItems: 'center',
   },
   nameEditButton: {
     alignItems: 'center',

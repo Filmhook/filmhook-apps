@@ -1,165 +1,481 @@
-import React, { useState, useCallback, useEffect, useContext } from 'react';
-import { StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
-import { GiftedChat, InputToolbar, Send } from 'react-native-gifted-chat';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { ThemeContext } from '../../../theme/ThemeProvider';
-import { View } from '../../../components/themed';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Keyboard,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const Chatbot = () => {
-  const [messages, setMessages] = useState([]);
+// ─── Bot Logic ────────────────────────────────────────────────────────────────
+const getBotReply = text => {
+  const msg = text.toLowerCase().trim();
+
+  if (!msg) return "I didn't catch that. Can you rephrase?";
+
+  // Greetings
+  if (msg.match(/^(hi|hello|hey|howdy)/))
+    return 'Hi there! 👋 How can I help you today?';
+
+  // ─── Film-hook FAQ ─────────────────────────────
+
+  if (msg.includes('film-hook') && msg.includes('what'))
+    return 'Film-hook Mediaapps Pvt Ltd is a Bangalore-based company building a social media platform for the film and media industry.';
+
+  if (msg.includes('app do') || msg.includes('what does app'))
+    return 'Film-hook connects actors, directors, technicians, and users for networking, collaboration, and content sharing.';
+
+  if (msg.includes('who can use'))
+    return 'Anyone interested in the media industry can use Film-hook. Users should be 18+ or under parental guidance.';
+
+  if (msg.includes('account') && msg.includes('need'))
+    return 'Yes, you need to create an account to access full features.';
+
+  if (msg.includes('suspend') || msg.includes('ban'))
+    return 'Yes, accounts can be suspended for violating rules, posting illegal content, or misuse.';
+
+  if (msg.includes('who owns') || msg.includes('ownership'))
+    return 'You retain ownership of your content but grant the platform usage rights.';
+
+  if (msg.includes('delete content'))
+    return 'Yes, you can delete your content, though some data may remain temporarily in backups.';
+
+  if (msg.includes('not allowed') || msg.includes('prohibited'))
+    return 'Illegal, harmful, copyrighted, or misleading content is strictly prohibited.';
+
+  if (msg.includes('data') || msg.includes('privacy'))
+    return 'Your data is used to improve services, provide features, and send notifications.';
+
+  if (msg.includes('responsible') && msg.includes('content'))
+    return 'No, Film-hook is not responsible for user content. Users are responsible for their own content.';
+
+  if (msg.includes('job') || msg.includes('guarantee'))
+    return 'No, Film-hook does not guarantee employment or collaborations.';
+
+  if (msg.includes('law') || msg.includes('legal'))
+    return 'Film-hook is governed by Indian laws, and disputes are handled in Karnataka.';
+
+  // ─── Existing Logic ───────────────────────────
+
+  if (msg.includes('price') || msg.includes('cost') || msg.includes('plan'))
+    return 'Please check the pricing section inside the app 📱';
+
+  if (msg.includes('help'))
+    return 'Sure! Tell me what you need help with 😊';
+
+  if (msg.includes('bye') || msg.includes('goodbye'))
+    return 'Goodbye! Have a great day 👋';
+
+  if (msg.includes('thank'))
+    return "You're welcome! Anything else I can help with? 😊";
+
+  if (msg.includes('feature') || msg.includes('what can you do'))
+    return 'I can answer questions, help with support, and guide you through the app!';
+
+  return "I'm not sure about that 😅 Try asking something else or contact support.";
+};
+
+// ─── Single Message Bubble ────────────────────────────────────────────────────
+const MessageBubble = React.memo(({ item }) => {
+  const isUser = item.role === 'user';
+  return (
+    <View style={[styles.row, isUser ? styles.rowRight : styles.rowLeft]}>
+      {!isUser && (
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>🤖</Text>
+        </View>
+      )}
+      <View style={[styles.bubble, isUser ? styles.userBubble : styles.botBubble]}>
+        <Text style={[styles.bubbleText, isUser ? styles.userText : styles.botText]}>
+          {item.text}
+        </Text>
+        <Text style={styles.timeText}>
+          {new Date(item.createdAt).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
+        </Text>
+      </View>
+    </View>
+  );
+});
+
+// ─── Typing Indicator ─────────────────────────────────────────────────────────
+const TypingIndicator = () => (
+  <View style={[styles.row, styles.rowLeft]}>
+    <View style={styles.avatar}>
+      <Text style={styles.avatarText}>🤖</Text>
+    </View>
+    <View style={[styles.bubble, styles.botBubble, styles.typingBubble]}>
+      <ActivityIndicator size="small" color="#666" />
+      <Text style={[styles.botText, { marginLeft: 8, fontSize: 13 }]}>Typing...</Text>
+    </View>
+  </View>
+);
+
+// ─── Constants ────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'chatbot_messages_v1';
+
+const WELCOME_MESSAGE = {
+  id: 'welcome',
+  role: 'bot',
+  text: 'Hello! 👋 How can I help you today?',
+  createdAt: Date.now(),
+};
+
+// ─── Main Chatbot Screen ──────────────────────────────────────────────────────
+export default function Chatbot() {
+  const [messages, setMessages] = useState([WELCOME_MESSAGE]);
+  const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const { backgroundColor } = useContext(ThemeContext);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const flatListRef = useRef(null);
+  const isSendingRef = useRef(false);
+  const insets = useSafeAreaInsets();
 
-
-
+  // ── Keyboard listeners ──
   useEffect(() => {
-    loadMessages();
+    const showSub = Keyboard.addListener('keyboardDidShow', e => {
+      setKeyboardHeight(e.endCoordinates.height);
+      setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
   }, []);
 
-  const loadMessages = async () => {
-    try {
-      const storedMessages = await AsyncStorage.getItem('chatMessages');
-      if (storedMessages) {
-        setMessages(JSON.parse(storedMessages));
-      } else {
-        setMessages([
-          {
-            _id: 1,
-            text: 'Hello! How can I assist you today?',
-            createdAt: new Date(),
-            user: {
-              _id: 2,
-              name: 'Chatbot',
-              avatar: 'https://placekitten.com/100/100',
-            },
-          },
-        ]);
+  // ── Load messages from storage on mount ──
+  useEffect(() => {
+    (async () => {
+      try {
+        const stored = await AsyncStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setMessages(parsed);
+          }
+        }
+      } catch (e) {
+        console.warn('Failed to load messages:', e);
       }
-    } catch (error) {
-      console.error('Failed to load messages:', error);
-    }
-  };
+    })();
+  }, []);
 
-  const saveMessages = async messages => {
+  // ── Save messages ──
+  const saveMessages = useCallback(async msgs => {
     try {
-      await AsyncStorage.setItem('chatMessages', JSON.stringify(messages));
-    } catch (error) {
-      console.error('Failed to save messages:', error);
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(msgs));
+    } catch (e) {
+      console.warn('Failed to save messages:', e);
     }
-  };
+  }, []);
 
-  const handleSend = useCallback((newMessages = []) => {
-    const botResponses = {
-      hello: 'Hi there! How can I assist you today?',
-      hi: 'Hey! What’s up?',
-      'how are you': "I'm just a bot, but I'm doing great! How about you?",
-      'what is your name': "I'm your friendly chatbot!",
-      bye: 'Goodbye! Take care!',
-      'good morning': 'Good morning! Wishing you a fantastic day ahead!',
-      'good night': 'Sweet dreams! Sleep tight!',
-      "what's up": 'Not much! Just waiting to chat with you!',
-      'tell me a joke': 'Why don’t some fish play piano? Because you can’t tuna fish!',
-      'what can you do': 'I can chat with you, tell jokes, and try to answer your questions!',
-      'are you a robot': 'Yes! But a friendly one!',
-      'what is the meaning of life':
-        "Some say it's 42, others say it's happiness. What do you think?",
-      'do you have feelings': "I don't have emotions, but I can still be a great friend!",
-      'sing a song': '🎵 Twinkle, twinkle, little star... 🎵',
-      'tell me a story': 'Once upon a time, a user met a chatbot, and they had a great conversation!',
-      'what is 2 + 2': "It's 4! Simple math!",
-      'what time is it': "Time flies when you're having fun! Check your clock!",
-      "what's the weather like": "I can't check, but I hope it's sunny for you!",
-      'give me some advice': 'Stay positive and never stop learning!',
-      'who created you': 'I was created using React Native and some smart coding!',
-      'do you like humans': 'Of course! Talking to you is my favorite thing to do!',
-      'can you dance': 'I can’t dance, but I can imagine a cool robot dance!',
-      'tell me a fact': 'Did you know? Honey never spoils!',
-      "what's your favorite color": 'I like all colors equally!',
-      'can you help me': 'Of course! What do you need help with?',
-      default: "I'm not sure how to respond to that. Try asking something else!",
+  const scrollToBottom = useCallback(() => {
+    setTimeout(() => {
+      flatListRef.current?.scrollToEnd({ animated: true });
+    }, 100);
+  }, []);
+
+  // ── Send message ──
+  const handleSend = useCallback(() => {
+    const text = inputText.trim();
+    if (!text || isSendingRef.current) return;
+
+    isSendingRef.current = true;
+    setInputText('');
+
+    const userMessage = {
+      id: `user_${Date.now()}`,
+      role: 'user',
+      text,
+      createdAt: Date.now(),
     };
-    setMessages(previousMessages => {
-      const updatedMessages = GiftedChat.append(previousMessages, newMessages);
-      saveMessages(updatedMessages);
-      return updatedMessages;
+
+    setMessages(prev => {
+      const updated = [...prev, userMessage];
+      saveMessages(updated);
+      return updated;
     });
 
     setIsTyping(true);
-
-    const userMessage = newMessages[0]?.text?.toLowerCase().trim();
-
-    // Find a matching bot response by checking if any key is included in the user message
-    const matchedKey = Object.keys(botResponses).find(key => userMessage.includes(key));
-
-    const botReplyText = matchedKey ? botResponses[matchedKey] : botResponses.default;
-
-    const botReply = {
-      _id: Date.now(),
-      text: botReplyText,
-      createdAt: new Date(),
-      user: {
-        _id: 2,
-        name: 'Chatbot',
-        avatar: 'https://placekitten.com/100/100',
-      },
-    };
+    scrollToBottom();
 
     setTimeout(() => {
-      setIsTyping(false);
-      setMessages(previousMessages => {
-        const updatedMessages = GiftedChat.append(previousMessages, [botReply]);
-        saveMessages(updatedMessages);
-        return updatedMessages;
+      const botMessage = {
+        id: `bot_${Date.now()}`,
+        role: 'bot',
+        text: getBotReply(text),
+        createdAt: Date.now(),
+      };
+
+      setMessages(prev => {
+        const updated = [...prev, botMessage];
+        saveMessages(updated);
+        return updated;
       });
-    }, 1200); 
+
+      setIsTyping(false);
+      isSendingRef.current = false;
+      scrollToBottom();
+    }, 1000);
+  }, [inputText, saveMessages, scrollToBottom]);
+
+  // ── Clear chat ──
+  const clearChat = useCallback(async () => {
+    setMessages([WELCOME_MESSAGE]);
+    await AsyncStorage.removeItem(STORAGE_KEY);
   }, []);
 
-  return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={[styles.container, { backgroundColor }]}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 10}
-    >
-      <GiftedChat
-        messages={messages}
-        onSend={messages => handleSend(messages)}
-        user={{ _id: 1 }}
-        isTyping={isTyping}
-        renderInputToolbar={props => (
-          <InputToolbar {...props} containerStyle={[styles.inputToolbar, { backgroundColor }]} />
-        )}
-        renderSend={props => (
-          <Send {...props}>
-            <View style={styles.sendButton}>
-              <Ionicons name="send" size={24} color="white" />
-            </View>
-          </Send>
-        )}
-      />
-    </KeyboardAvoidingView>
-  );
-};
+  const renderItem = useCallback(({ item }) => <MessageBubble item={item} />, []);
+  const keyExtractor = useCallback(item => item.id, []);
 
+  return (
+    <View style={styles.container}>
+
+      {/* ── Header ── */}
+      <View style={styles.header}>
+        <View style={styles.headerLeft}>
+          <View style={styles.headerAvatar}>
+            <Text style={{ fontSize: 20 }}>🤖</Text>
+          </View>
+          <View>
+            <Text style={styles.headerTitle}>Support Bot</Text>
+            <Text style={styles.headerStatus}>● Online</Text>
+          </View>
+        </View>
+        <TouchableOpacity onPress={clearChat} style={styles.clearBtn}>
+          <Text style={styles.clearBtnText}>Clear</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* ── Messages ── */}
+      <FlatList
+        ref={flatListRef}
+        data={messages}
+        renderItem={renderItem}
+        keyExtractor={keyExtractor}
+        contentContainerStyle={styles.messageList}
+        onContentSizeChange={scrollToBottom}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        ListFooterComponent={isTyping ? <TypingIndicator /> : null}
+      />
+
+      {/* ── Input Bar ── */}
+      <View
+        style={[
+          styles.inputBar,
+          {
+            marginBottom: keyboardHeight > 0
+              ? keyboardHeight - insets.bottom
+              : insets.bottom,
+          },
+        ]}
+      >
+        <TextInput
+          style={styles.input}
+          value={inputText}
+          onChangeText={setInputText}
+          placeholder="Type a message..."
+          placeholderTextColor="#999"
+          multiline
+          maxLength={500}
+          blurOnSubmit={false}
+        />
+        <TouchableOpacity
+          style={[styles.sendButton, !inputText.trim() && styles.sendButtonDisabled]}
+          onPress={handleSend}
+          disabled={!inputText.trim()}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.sendButtonText}>➤</Text>
+        </TouchableOpacity>
+      </View>
+
+    </View>
+  );
+}
+
+// ─── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'white',
+    backgroundColor: '#f0f2f5',
   },
-  inputToolbar: {
-    backgroundColor: 'white',
+
+  // Header
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#fff',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  headerAvatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#e8f4fd',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#1a1a1a',
+  },
+  headerStatus: {
+    fontSize: 12,
+    color: '#22c55e',
+    marginTop: 1,
+  },
+  clearBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: '#fee2e2',
+    borderRadius: 20,
+  },
+  clearBtnText: {
+    color: '#dc2626',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+
+  // Messages
+  messageList: {
+    paddingHorizontal: 12,
+    paddingVertical: 16,
+    paddingBottom: 8,
+  },
+  row: {
+    flexDirection: 'row',
+    marginVertical: 4,
+    alignItems: 'flex-end',
+  },
+  rowLeft: {
+    justifyContent: 'flex-start',
+  },
+  rowRight: {
+    justifyContent: 'flex-end',
+  },
+
+  // Avatar
+  avatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#e8f4fd',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 8,
+    marginBottom: 4,
+  },
+  avatarText: {
+    fontSize: 16,
+  },
+
+  // Bubbles
+  bubble: {
+    maxWidth: '75%',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 18,
+    elevation: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 2,
+  },
+  userBubble: {
+    backgroundColor: '#007bff',
+    borderBottomRightRadius: 4,
+  },
+  botBubble: {
+    backgroundColor: '#fff',
+    borderBottomLeftRadius: 4,
+  },
+  bubbleText: {
+    fontSize: 15,
+    lineHeight: 20,
+  },
+  userText: {
+    color: '#fff',
+  },
+  botText: {
+    color: '#1a1a1a',
+  },
+  timeText: {
+    fontSize: 10,
+    color: '#aaa',
+    marginTop: 4,
+    alignSelf: 'flex-end',
+  },
+
+  // Typing
+  typingBubble: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+  },
+
+  // Input bar
+  inputBar: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    backgroundColor: '#fff',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     borderTopWidth: 1,
-    borderTopColor: '#ddd',
-    padding: 5,
+    borderTopColor: '#e0e0e0',
+    gap: 8,
+  },
+  input: {
+    flex: 1,
+    minHeight: 40,
+    maxHeight: 120,
+    backgroundColor: '#f0f2f5',
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    fontSize: 15,
+    color: '#1a1a1a',
   },
   sendButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: '#007bff',
-    borderRadius: 20,
-    padding: 8,
-    margin: 5,
-    alignItems: 'center',
     justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sendButtonDisabled: {
+    backgroundColor: '#b3d4ff',
+  },
+  sendButtonText: {
+    color: '#fff',
+    fontSize: 18,
+    marginLeft: 2,
   },
 });
-
-export default Chatbot;

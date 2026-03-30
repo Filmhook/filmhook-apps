@@ -1,13 +1,17 @@
 import { Entypo } from '@react-native-vector-icons/entypo';
-import { MaterialIcons } from '@react-native-vector-icons/material-icons';
-import { useRoute } from '@react-navigation/native';
-import axios from 'axios';
-import React, { useState } from 'react';
-import { Alert, Image, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
+import Feather from '@react-native-vector-icons/feather';
+import FontAwesome from '@react-native-vector-icons/fontawesome';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { useFocusEffect, useRoute } from '@react-navigation/native';
+import React, { useCallback, useContext, useState } from 'react';
+import { ActivityIndicator, Alert, BackHandler, Image, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import Video from 'react-native-video';
+import PublicAPI from '../../api/publicAPI';
 import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 
 const RetakePage = ({ navigation }) => {
@@ -15,18 +19,35 @@ const RetakePage = ({ navigation }) => {
     const route = useRoute();
 
     const videoUri = route.params?.videoUri;
-    const [photoUri, setPhotoUri] = useState(null);
+    const [posterImages, setPosterImages] = useState([]);
+
     const userId = route.params?.userId;
     const email = route.params?.email;
-    console.log('Email is:', email);
     const password = route.params?.password;
-    console.log('Password: ', password)
-    console.log('User ID.......', userId)
+    const fromInsideApp = route.params?.fromInsideApp;
     const videoSource = videoUri ? { uri: videoUri } : null;
-
+    const [isFinishing, setIsFinishing] = useState(false);
+    const { color } = useContext(ThemeContext)
+    const [isUploading, setIsUploading] = useState(false);
     const toggleExpanded = () => {
         setExpanded(prev => !prev);
     };
+
+    useFocusEffect(
+        useCallback(() => {
+            const onBackPress = () => {
+                navigation.goBack();
+                return true;
+            };
+
+            const subscription = BackHandler.addEventListener(
+                'hardwareBackPress',
+                onBackPress
+            );
+
+            return () => subscription.remove();
+        }, [navigation])
+    );
 
     const uploadOneMinuteVideo = async () => {
         if (!videoUri || !userId) {
@@ -46,8 +67,10 @@ const RetakePage = ({ navigation }) => {
         });
 
         try {
-            await axios.post(
-                'https://filmhookapps.com/industryUser/saveOneMinuteVideo',
+            setIsUploading(true);
+
+            await PublicAPI.post(
+                '/industryUser/saveOneMinuteVideo',
                 formData,
                 {
                     headers: {
@@ -60,28 +83,87 @@ const RetakePage = ({ navigation }) => {
         } catch (err) {
             console.log('UPLOAD ERROR FULL:', err);
             Alert.alert('Upload Error', err.message);
+        } finally {
+            setIsUploading(false);
         }
     };
 
     const pickImage = () => {
         const options = {
             mediaType: 'photo',
-            maxWidth: 300,
-            maxHeight: 300,
+            selectionLimit: 0,
             quality: 1,
         };
 
         launchImageLibrary(options, (response) => {
-            if (response.assets && response.assets[0]) {
-                const imageUri = response.assets[0].uri;
-                setPhotoUri(imageUri);
-                console.log('Image URI:', imageUri);
+            if (response.didCancel) {
+                console.log('User cancelled');
+            } else if (response.errorCode) {
+                console.log('Error:', response.errorMessage);
+            } else if (response.assets) {
+                setPosterImages(response.assets);
+                console.log('Selected Images:', response.assets);
             }
         });
-
-
     };
 
+    const saveMoviePosters = async (userId) => {
+        try {
+            if (!posterImages?.length) {
+                Alert.alert('Please select posters');
+                return false;
+            }
+
+            const formData = new FormData();
+            formData.append('userId', String(userId));
+
+            posterImages.forEach((image, index) => {
+                formData.append('moviePoster', {
+                    uri: image.uri.startsWith('file://')
+                        ? image.uri
+                        : `file://${image.uri}`,
+                    type: image.type ?? 'image/jpeg',
+                    name: image.fileName ?? `poster_${index}.jpg`,
+                });
+            });
+
+            const response = await PublicAPI.post(
+                '/industryUser/saveMoviePosts',
+                formData,
+                {
+                    headers: {
+                        'Content-Type': 'multipart/form-data',
+                    },
+                }
+            );
+
+            console.log('Upload Success:', response.data);
+            return true;
+        } catch (error) {
+            console.log('Upload Error:', error.response?.data || error.message);
+            return false;
+        }
+    };
+
+    const handleFinish = async () => {
+        setIsFinishing(true);
+
+        await uploadOneMinuteVideo();
+        await saveMoviePosters(userId);
+
+        if (fromInsideApp) {
+            navigation.replace('Tabbar');
+        } else {
+            navigation.navigate('SignUpThree', {
+                userType: 'Industry',
+                userId,
+                email,
+                password,
+            });
+        }
+
+        setIsFinishing(false);
+    };
 
     return (
         <KeyboardAvoidingView
@@ -96,10 +178,10 @@ const RetakePage = ({ navigation }) => {
                     <View style={styles.header}>
                         <Pressable style={styles.header} onPress={toggleExpanded}>
                             <Text style={styles.headerText}>Capture all three requirements</Text>
-                            <MaterialIcons
+                            <Feather
                                 name="chevron-up"
                                 size={20}
-                                color="#000"
+                                color={color}
                                 style={{ transform: [{ rotate: expanded ? '0deg' : '180deg' }] }}
                             />
                         </Pressable>
@@ -108,7 +190,7 @@ const RetakePage = ({ navigation }) => {
                     {expanded && (
                         <>
                             <View style={styles.item}>
-                                <MaterialIcons name="map-marker" size={20} color="#000" style={styles.icon} />
+                                <FontAwesome name="map-marker" size={20} color={color} style={styles.icon} />
                                 <View style={styles.textWrap}>
                                     <Text style={styles.title}>Show your studio environment</Text>
                                     <Text style={styles.desc}>
@@ -118,7 +200,7 @@ const RetakePage = ({ navigation }) => {
                             </View>
 
                             <View style={styles.item}>
-                                <MaterialIcons name="calendar-text" size={20} color="#000" style={styles.icon} />
+                                <Feather name="calendar" size={20} color={color} style={styles.icon} />
                                 <View style={styles.textWrap}>
                                     <Text style={styles.title}>Mention the 4-digit code (OTP)</Text>
                                     <Text style={styles.desc}>
@@ -128,7 +210,7 @@ const RetakePage = ({ navigation }) => {
                             </View>
 
                             <View style={styles.item}>
-                                <MaterialIcons name="key-variant" size={20} color="#000" style={styles.icon} />
+                                <MaterialDesignIcons name="key-variant" size={20} color={color} style={styles.icon} />
                                 <View style={styles.textWrap}>
                                     <Text style={styles.title}>Access staff-only areas</Text>
                                     <Text style={styles.desc}>
@@ -157,7 +239,7 @@ const RetakePage = ({ navigation }) => {
 
                     <View style={styles.infoContainer}>
                         <View style={styles.infoIconWrap}>
-                            <Entypo name="info" size={14} color="#1a90ff" />
+                            <Feather name="info" size={14} color="#1a90ff" />
                         </View>
                         <Text style={styles.infoText}>
                             Your video will only be used for verification and abuse prevention purposes.
@@ -165,50 +247,57 @@ const RetakePage = ({ navigation }) => {
                     </View>
 
                     <View style={styles.buttonContainer}>
-                        <TouchableOpacity style={styles.retakeBtn} onPress={()=>navigation.navigate("VideoVerificationPage")}>
-                            <MaterialIcons name='reload' color='#fff' size={20} />
+                        <TouchableOpacity style={styles.retakeBtn} onPress={() => navigation.navigate("VideoVerificationPage")}>
+                            <Ionicons name='reload' color='#fff' size={20} />
                             <Text style={styles.retakeText}>Retake</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.retakeBtn} onPress={uploadOneMinuteVideo}>
-                            <Entypo name='circular-graph' color='#fff' size={20} />
-                            <Text style={styles.retakeText}>Upload</Text>
+                        <TouchableOpacity
+                            style={styles.retakeBtn}
+                            onPress={uploadOneMinuteVideo}
+                            disabled={isUploading}
+                        >
+                            {isUploading ? (
+                                <ActivityIndicator color="#fff" />
+                            ) : (
+                                <>
+                                    <Entypo name="circular-graph" color="#fff" size={20} />
+                                    <Text style={styles.retakeText}>Upload</Text>
+                                </>
+                            )}
                         </TouchableOpacity>
                     </View>
 
                     <Text style={styles.moviePosterText}>Upload Your Released Movie Poster</Text>
                     <TouchableOpacity
-                        style={[
-                            styles.uploadPhotoContainer,
-                            photoUri && styles.uploadPhotoContainerWithImage
-                        ]}
+                        style={styles.uploadPhotoContainer}
                         onPress={pickImage}
                         activeOpacity={0.7}
                     >
-                        {photoUri ? (
+                        <Image source={Images.pixelcut_export} style={styles.uploadImg} />
+                        <Text style={styles.uploadPhotoText}>Upload Posters</Text>
+                    </TouchableOpacity>
+
+                    {/* Show Selected Images Below */}
+                    <View style={styles.picsBox}>
+                        {posterImages.map((item, index) => (
                             <Image
-                                source={{ uri: photoUri }}
-                                style={StyleSheet.absoluteFillObject}
+                                key={index}
+                                source={{ uri: item.uri }}
+                                style={styles.imagesBox}
                                 resizeMode="cover"
                             />
-                        ) : (
-                            <>
-                                <Image source={Images.pixelcut_export} style={styles.uploadImg} />
-                                <Text style={styles.uploadPhotoText}>Upload Photo</Text>
-                            </>
-                        )}
+                        ))}
+                    </View>
 
-                        {photoUri && (
-                            <TouchableOpacity
-                                style={[
-                                    styles.changePhotoOverlay,
-                                ]}
-                                onPress={pickImage}
-                                activeOpacity={0.8}
-                            >
-                                <Text style={styles.changePhotoText}>Change Photo</Text>
-                            </TouchableOpacity>
-                        )}
+                    <TouchableOpacity
+                        style={styles.submitButton}
+                        onPress={() => saveMoviePosters(userId)}
+                    >
+                        <Text style={styles.saveMoviePoster}>
+                            Save Movie Posters
+                        </Text>
                     </TouchableOpacity>
+
 
                     <View
                         style={styles.importantNote}
@@ -233,21 +322,21 @@ const RetakePage = ({ navigation }) => {
                     <View style={styles.finishBtn}>
                         <TouchableOpacity
                             activeOpacity={0.7}
-                            onPress={() =>
-                                navigation.navigate('SignUpThree', {
-                                    userType: 'Industry',
-                                    userId,
-                                    email,
-                                    password,
-                                })
-                            }
+                            onPress={handleFinish}
                             style={styles.finishBtn2}
                         >
-                            <Text
-                                style={styles.finishText}
-                            >
-                                Finish
-                            </Text>
+                            {isFinishing ?
+                                (
+                                    <ActivityIndicator size="small" color="#fff" />
+                                ) : (
+                                    <Text
+                                        style={styles.finishText}
+                                    >
+                                        Finish
+                                    </Text>
+                                )
+                            }
+
                         </TouchableOpacity>
 
                     </View>
@@ -277,12 +366,10 @@ const styles = StyleSheet.create({
     },
     verifyText2: {
         fontSize: 20,
-        color: 'black',
         marginTop: 5,
         marginBottom: 10,
     },
     uploadVideotext: {
-        color: 'black',
         marginBottom: 10
     },
     header: {
@@ -294,7 +381,6 @@ const styles = StyleSheet.create({
     headerText: {
         fontSize: 16,
         fontWeight: '600',
-        color: 'black',
     },
     videoContainer: {
         width: '100%',
@@ -317,12 +403,11 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 15,
         fontWeight: '600',
-        color: 'black'
     },
     desc: {
         fontSize: 14,
         marginTop: 2,
-        color: 'black'
+
     },
     finishBtn: {
         // marginHorizontal: 8,
@@ -378,7 +463,6 @@ const styles = StyleSheet.create({
         fontSize: 16
     },
     moviePosterText: {
-        color: 'black',
         fontSize: 16,
         fontWeight: 'bold',
         marginTop: 5
@@ -399,6 +483,19 @@ const styles = StyleSheet.create({
     },
     uploadPhotoText: {
         fontSize: 15
+    },
+    picsBox: {
+        flexDirection: 'row', flexWrap: 'wrap', marginTop: 15
+    },
+    imagesBox: {
+        width: 100,
+        height: 100,
+        borderRadius: 10,
+        marginRight: 10,
+        marginBottom: 10,
+    },
+    saveMoviePoster: {
+        color: '#fff', fontWeight: 'bold'
     },
     infoContainer: {
         flexDirection: 'row',
@@ -439,17 +536,7 @@ const styles = StyleSheet.create({
     videoLoadingText: {
         color: '#fff'
     },
-    changePhotoOverlay: {
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(0,0,0,0.5)',
-        justifyContent: 'center',
-        alignItems: 'center',
-        zIndex: 1
-    },
+
     importantNote: {
         backgroundColor: '#f5f5f5',
         paddingVertical: 10,
@@ -470,16 +557,6 @@ const styles = StyleSheet.create({
     },
     noteBoldText: {
         fontWeight: 700
-    },
-    changePhotoText: {
-        color: '#fff',
-        fontSize: 16,
-        fontWeight: 'bold',
-        textAlign: 'center', 
-    },
-    uploadPhotoContainerWithImage: {
-        justifyContent: 'center',
-        alignItems: 'center',
     },
 
 })

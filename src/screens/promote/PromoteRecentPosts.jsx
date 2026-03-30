@@ -5,7 +5,7 @@ import Feather from '@react-native-vector-icons/feather'
 import FontAwesome5 from '@react-native-vector-icons/fontawesome5'
 import Ionicons from '@react-native-vector-icons/ionicons'
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { Dimensions, FlatList, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet, ToastAndroid } from 'react-native'
+import { Alert, Dimensions, FlatList, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet, ToastAndroid } from 'react-native'
 import ImageCropPicker from 'react-native-image-crop-picker'
 import { launchImageLibrary } from 'react-native-image-picker'
 import RNPickerSelect from 'react-native-picker-select'
@@ -532,7 +532,7 @@ const PromoteRecentPosts = ({ navigation }) => {
                                 <Text style={styles.createPostTitle}>Create </Text>
                                 <Text style={styles.createPostTitle}>Adv Post </Text>
                             </View>
-                            <Image source={Images.write_icon_148501_removebg} style={styles.editIcon} />
+                            <Feather name="edit" size={20} color="#07a4f5" />
                         </View>
                     </TouchableOpacity>
                 </View>
@@ -551,56 +551,73 @@ const PromoteRecentPosts = ({ navigation }) => {
                                     const isVideo = firstFile?.fileType?.includes('webm');
                                     const isSelected = selectedPromoteId === post.promoteId;
                                     return (
-                                        <>
-                                            <TouchableOpacity
-                                                style={styles.card}
-                                                onPress={() => toggleSelect(post.promoteId)}
-                                                activeOpacity={0.8}
-                                            >
-                                                {/* First file image/video */}
-                                                {firstFile ? (
-                                                    isVideo ? (
-                                                        <Video
-                                                            source={{ uri: firstFile.filePath }}
-                                                            style={styles.image}
-                                                            paused
-                                                            resizeMode="cover"
-                                                            android_hardwareDecoderEnabled={false}
-                                                        />
+                                        post.status !== "Running" ? (
+                                                <TouchableOpacity
+                                                    style={styles.card}
+                                                    onPress={() => toggleSelect(post.promoteId)}
+                                                    activeOpacity={0.8}
+                                                >
+                                                    <Text style={{ color: "#fff", position: "absolute", top: 0, left: 0, zIndex: 999, backgroundColor: "#07860e9c", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 }}>
+                                                        {post.status}
+                                                    </Text>
+
+                                                    {firstFile ? (
+                                                        isVideo ? (
+                                                            <Video
+                                                                source={{ uri: firstFile.filePath }}
+                                                                style={styles.image}
+                                                                paused
+                                                                resizeMode="cover"
+                                                                android_hardwareDecoderEnabled={false}
+                                                            />
+                                                        ) : (
+                                                            <Image
+                                                                source={firstFile.filePath ? { uri: firstFile.filePath } : Images.Caves}
+                                                                style={styles.image}
+                                                                resizeMode="cover"
+                                                            />
+                                                        )
                                                     ) : (
                                                         <Image
-                                                            source={firstFile.filePath ? { uri: firstFile.filePath } : Images.Caves}
+                                                            source={{ uri: 'https://via.placeholder.com/150x100/ccc/fff?text=No+Image' }}
                                                             style={styles.image}
                                                             resizeMode="cover"
                                                         />
-                                                    )
-                                                ) : (
-                                                    <Image
-                                                        source={{ uri: 'https://via.placeholder.com/150x100/ccc/fff?text=No+Image' }}
-                                                        style={styles.image}
-                                                        resizeMode="cover"
-                                                    />
-                                                )}
+                                                    )}
 
-
-                                                {/* Bottom radio */}
-                                                <View
-                                                    style={styles.radioBox}
-                                                >
-
-                                                    <View
-                                                        style={[
-                                                            styles.radioOuter,
-                                                            isSelected && styles.radioOuterSelected,
-                                                        ]}
-                                                    >
-                                                        {isSelected && <View style={styles.radioInner} />}
+                                                    <View style={styles.radioBox}>
+                                                        <View style={[styles.radioOuter, isSelected && styles.radioOuterSelected]}>
+                                                            {isSelected && <View style={styles.radioInner} />}
+                                                        </View>
                                                     </View>
-                                                </View>
-
-
-                                            </TouchableOpacity>
-                                        </>
+                                                </TouchableOpacity>
+                                            ) : (
+                                                // ✅ Running post — tappable but shows alert, visually disabled
+                                                <TouchableOpacity
+                                                    style={[styles.card, { opacity: 0.5 }]}
+                                                    onPress={() =>
+                                                        Alert.alert(
+                                                            "Already Running",
+                                                            "This post is currently running and cannot be selected.",
+                                                            [{ text: "OK" }]
+                                                        )
+                                                    }
+                                                    activeOpacity={0.7}
+                                                >
+                                                    <Text style={{ color: "#fff", position: "absolute", top: 0, left: 0, zIndex: 999, backgroundColor: "#d9000099", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 }}>
+                                                        Running
+                                                    </Text>
+                                                    {firstFile ? (
+                                                        isVideo ? (
+                                                            <Video source={{ uri: firstFile.filePath }} style={styles.image} paused resizeMode="cover" />
+                                                        ) : (
+                                                            <Image source={firstFile.filePath ? { uri: firstFile.filePath } : Images.Caves} style={styles.image} resizeMode="cover" />
+                                                        )
+                                                    ) : (
+                                                        <Image source={{ uri: 'https://via.placeholder.com/150x100/ccc/fff?text=No+Image' }} style={styles.image} resizeMode="cover" />
+                                                    )}
+                                                </TouchableOpacity>
+                                            )
                                     );
                                 }}
                             />
@@ -806,7 +823,7 @@ const PromoteRecentPosts = ({ navigation }) => {
                                                 </View>
                                                 <View>
                                                     <Text style={styles.subText1}>
-                                                       {selectedPostInfo.businessName}
+                                                        {selectedPostInfo.businessName}
                                                     </Text>
                                                     <Text style={styles.subText2}>
                                                         {selectedPostInfo.businessType}

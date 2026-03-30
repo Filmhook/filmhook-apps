@@ -14,8 +14,16 @@ const initialState = {
     propertyName: '',
     propertyAddress: '',
     selectedDoc: null,
-    searchText: '', // ✅ Add here
+    idCardDocs: {
+      front: null,
+      back: null,
+    },
+    searchText: '',
     industryId: null,
+    map: '',
+    number: '',
+    description: '',
+    media: [],
   },
   describeService: {
     crewSize: '',
@@ -35,11 +43,7 @@ const initialState = {
     Conditioning: '',
     Internet: '',
     numWashrooms: '',
-    bakupGeneratorsAndVoltage: [],
-    checkedItems: {
-      genderSpecific: false,
-      hygieneStatus: false,
-    },
+    Generators: " ",
     selectedWaterSupply: [],
     selectedChangingRooms: [],
     selectedKitchen: [],
@@ -47,60 +51,78 @@ const initialState = {
     selectedNetural: [],
     selectedArtificial: [],
     selectedCapacity: [],
+    GenderSpecific: [],
+    HygieneStatus: [],
+    VoltageCapacity: [],
   },
 
   filmingRequirements: {
-    droneUsage: '', // string (e.g., "Available")
-    firearms: '', // string
-    actionScenes: '', // string
-    security: '', // string
-    structuralModification: [], // array of strings
-    temporary: '', // string (picker)
-    dressing: '', // string (picker)
-    permissions: [], // array of strings
-    noiseRestrictions: [], // array of strings
-    shootingTiming: [], // array of strings
-    insuranceRequired: [], // array of strings
-    legalAgreements: [], // array of strings
+    droneUsage: '',
+    firearms: '',
+    actionScenes: '',
+    security: '',
+    structuralModification: [],
+    temporary: '',
+    dressing: '',
+    localAuthorities: '',
+    government: '',
+    ownerPermission: '',
+    selfOwnedPropertyDocument: null,
+    ownerDoc: null,
+    mortgageDoc: null,
+    insurance: {},
+    availableDates: [],
+    pauseDates: [],
   },
 
-  accessibilityRequirements: {
-    roadAccessAndCondition: [],
-    publicTransport: [],
-    nearestAirportOrRailway: [],
-    accommodationNearby: [],
-    foodAndCatering: [],
-    emergencyServicesNearby: [],
-  },
   pricingRequirements: {
-    rentalCost: [],
-    securityDeposit: [],
-    additionalCharges: [],
-    paymentModelsAccepted: [],
-    cancellationPolicy: [],
-  },
-  photoVideoStep: {
+    overtime: false,
+    hourRate: '',
+    singleProperty: false,
+    entireProperty: false,
+
+    spPerDayToggle: false,
+    spPerDayPrice: '',
+    spPerDayDiscount: false,
+    spPerDayDiscountValue: '',
+    spPerNightToggle: false,
+    spPerNightPrice: '',
+    spPerNightDiscount: false,
+    spPerNightDiscountValue: '',
+    spFullDayToggle: false,
+    spFullDayPrice: '',
+    spFullDayDiscount: false,
+    spFullDayDiscountValue: '',
+
+    perDayToggle: false,
+    perDayPrice: '',
+    perDayDiscount: false,
+    perDayDiscountValue: '',
+    perNightToggle: false,
+    perNightPrice: '',
+    perNightDiscount: false,
+    perNightDiscountValue: '',
+    fullDayToggle: false,
+    fullDayPrice: '',
+    fullDayDiscount: false,
+    fullDayDiscountValue: '',
+
+    isBusiness: false,
+    location: 'India',
+    selectedType: '',
     description: '',
-    price: '',
-    selectedMedia: [],
-    discount20Percent: false, // ✅ boolean for the 20% discount checkbox
-    businessOwner: false, // ✅ boolean for business owner toggle
-    highQualityPhotos: [], // ✅ array of selected photo features
-    videoWalkthrough: [], // ✅ array of selected video features
+    panOrGSTNumber: null,
+    businessAddress: {
+      sameAddress: false,
+      address1: '',
+      address2: '',
+      address3: '',
+      addressCount: 1,
+      state: '',
+      postalCode: '',
+    },
   },
 
-  businessForm: {
-    location: '',
-    selectedType: '',
-    state: '',
-    postalCode: '',
-    description: '',
-    address: '',
-    address1: '',
-    address2: '',
-    address3: '',
-    panOrGSTNumber: '',
-  },
   verifyBankDetails: {
     beneficiaryName: '',
     mobileNumber: '',
@@ -120,6 +142,7 @@ const initialState = {
     entireProperty: false,
     singleProperty: false,
   },
+
 };
 
 const formSlice = createSlice({

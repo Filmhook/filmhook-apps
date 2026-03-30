@@ -3,6 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 
+import FastImage from '@d11/react-native-fast-image';
 import {
   ActivityIndicator,
   Alert,
@@ -18,7 +19,6 @@ import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI.js';
 import { Images } from '../../constants/assetsImports';
 import PostContainer from '../home/PostContainer';
-import FastImage from '@d11/react-native-fast-image';
 
 export default function LinkPost() {
   const { width } = useWindowDimensions();
@@ -163,6 +163,7 @@ export default function LinkPost() {
             showSaveToWatchlist={true}
             isInWatchlist={item.watchLater || false}
             onSaveToWatchlist={handleWatchLaterToggle}
+            isVisible={currentIndex === index}  // ✅ Pass boolean directly
           />
         </View>
       );

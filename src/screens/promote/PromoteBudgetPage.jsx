@@ -4,7 +4,7 @@ import Slider from '@react-native-community/slider';
 import Entypo from '@react-native-vector-icons/entypo';
 import { useContext, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { ActivityIndicator, Alert, StyleSheet } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, ToastAndroid } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import MultiCountryPicker from '../../../src/components/MultiCountryPicker';
@@ -251,8 +251,7 @@ const PromoteBudgetPage = ({ navigation }) => {
             }
 
             await clearFormData();
-            Alert.alert('Success', 'Promotion created successfully!');
-
+            ToastAndroid.show('Promotion saved successfully!', ToastAndroid.LONG);
             return response.data;
 
         } catch (error) {

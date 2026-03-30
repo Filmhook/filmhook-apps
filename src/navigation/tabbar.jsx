@@ -1,13 +1,10 @@
-// ==================== Tabbar.jsx ====================
+
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Provider as PaperProvider } from 'react-native-paper';
-
 import CustomTabBar from './CustomTabbar';
 import TopBar from './Topbar';
-
-// Screens
 import { Images } from '../constants/assetsImports';
 import SearchRoot from '../screens/allSearch/SearchRoot';
 import AuditionRoot from '../screens/auditions/AuditionRoot';
@@ -17,30 +14,33 @@ import ProfileRoot from '../screens/profile/ProfileRoot';
 
 const Tab = createBottomTabNavigator();
 
-// Tab configuration - easy to maintain and extend
 const TAB_CONFIG = [
   {
     name: 'Home',
     component: HomeRoot,
-    icon: Images.home3dlight,
+    icon: Images.home3dlight,          // unselected
+    iconFocused: Images.home3dlightselected, // selected
     showLabel: false
   },
   {
     name: 'Chat',
     component: ChatuserRoot,
-    icon: Images.chaticonlight,
+    icon: Images.chaticonlight,          // unselected
+    iconFocused: Images.chaticonlightselected, // selected
     showLabel: false
   },
   {
     name: 'Search',
     component: SearchRoot,
-    icon: Images.Allsearch3dlight,
+    icon: Images.Allsearch3dlight,          // unselected
+    iconFocused: Images.Allsearch3dlightselected, // selected
     showLabel: false
   },
   {
     name: 'Audition',
     component: AuditionRoot,
-    icon: Images.Audition3dlight,
+     icon: Images.Audition3dlight,          // unselected
+    iconFocused: Images.Audition3dlightselected, // selected
     showLabel: false
   },
   {

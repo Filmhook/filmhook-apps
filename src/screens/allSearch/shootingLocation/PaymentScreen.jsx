@@ -1,10 +1,8 @@
-
-
-
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
 import privateAPI from '../../../api/privateAPI';
+import { View } from '../../../components/themed';
 
 const PayUScreen = ({ route, navigation }) => {
   const {
@@ -14,9 +12,9 @@ const PayUScreen = ({ route, navigation }) => {
     email,
     phone,
     productinfo = "Shooting Location Booking",
-     industryId,
+    industryId,
   } = route.params;
-  console.log(" propertyId",  industryId, )
+  console.log(" propertyId", industryId,)
 
   const [htmlForm, setHtmlForm] = useState('');
   const [alertShown, setAlertShown] = useState(false);
@@ -64,19 +62,12 @@ const PayUScreen = ({ route, navigation }) => {
     };
 
     loadHashAndBuildForm();
-  }, []);
+  });
 
   const failurePayment = () => {
-    navigation.reset({
-      index: 0,
-      routes: [
-        {
-          name: "ShootingLocationPage",
-          params: { selectedIndIds: industryId,  },
-        },
-      ],
+    navigation.navigate("ClientOrdersScreen", {
+      refresh: true
     });
-
     privateAPI.get("/api/shooting-location/failedPayment", {
       params: {
         txnid,
@@ -87,18 +78,10 @@ const PayUScreen = ({ route, navigation }) => {
     );
   };
 
-
   const SuccessPayment = () => {
-    navigation.reset({
-      index: 0,
-      routes: [
-        {
-          name: "ShootingLocationPage",
-          params: { selectedIndIds: industryId,  },
-        },
-      ],
+    navigation.navigate("ClientOrdersScreen", {
+      refresh: true
     });
-
     privateAPI.get("/api/shooting-location/successPayment", {
       params: { txnid },
     }).catch(err =>
@@ -129,7 +112,7 @@ const PayUScreen = ({ route, navigation }) => {
 
   if (!htmlForm) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center' }}>
+      <View style={styles.activityIndicator}>
         <ActivityIndicator size="large" color="#000" />
       </View>
     );
@@ -145,3 +128,10 @@ const PayUScreen = ({ route, navigation }) => {
 };
 
 export default PayUScreen;
+
+const styles = StyleSheet.create({
+  activityIndicator: {
+    flex: 1,
+    justifyContent: 'center'
+  }
+})

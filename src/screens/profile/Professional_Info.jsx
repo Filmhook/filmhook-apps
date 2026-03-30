@@ -1,4 +1,3 @@
-import Entypo from '@react-native-vector-icons/entypo';
 import Feather from '@react-native-vector-icons/feather';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { memo, useCallback, useContext, useEffect, useState } from 'react';
@@ -6,6 +5,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Image,
   StyleSheet
 } from 'react-native';
 import ModalLib from 'react-native-modal';
@@ -15,6 +15,7 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Pressable, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { MARITAL_OPTIONS, RELIGIONS } from '../../utils/data';
@@ -59,52 +60,54 @@ const ListColumn = ({
 
       <View style={[styles.rightContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
         {Array.isArray(items) &&
-          items.map((value, index) => (
-            <View key={`${label}-${index}`} themed={false} style={styles.ph5}>
-              {isEditing ? (
-                editIndex === index ? (
-                  // Inline edit input with save / cancel icons
-                  <View themed={false} style={[globals.fdRow, globals.align_center, globals.justify_between]}>
-                    <TextInput
-                      value={editValue}
-                      onChangeText={onChangeEdit}
-                      placeholder={`Edit ${label}`}
-                      placeholderTextColor="gray"
-                    />
-                    <View themed={false} style={[globals.fdRow, globals.align_center, globals.ml_20]}>
-                      <TouchableOpacity onPress={() => onSaveEdit(index)} >
-                        <Feather name="check" size={20} color="green" />
-                      </TouchableOpacity>
-                      <TouchableOpacity onPress={onCancelEdit} style={globals.ml_20}>
-                        <Ionicons name="close" size={20} color="red" />
-                      </TouchableOpacity>
+          items
+            .filter(value => value && value.trim() !== '')  // ✅ skip empty strings
+            .map((value, index) => (
+              <View key={`${label}-${index}`} themed={false} style={styles.ph5}>
+                {isEditing ? (
+                  editIndex === index ? (
+                    <View themed={false} style={[globals.fdRow, globals.align_center, globals.justify_between]}>
+                      <TextInput
+                        value={editValue}
+                        onChangeText={onChangeEdit}
+                        placeholder={`Edit ${label}`}
+                        placeholderTextColor="gray"
+                        style={styles.textInput}
+                      />
+                      <View themed={false} style={[globals.fdRow, globals.align_center, globals.ml_20]}>
+                        <TouchableOpacity onPress={() => onSaveEdit(index)}>
+                          <Feather name="check" size={20} color="green" />
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={onCancelEdit} style={globals.ml_20}>
+                          <Ionicons name="close" size={20} color="red" />
+                        </TouchableOpacity>
+                      </View>
                     </View>
-                  </View>
+                  ) : (
+                    <View themed={false} style={[globals.fdRow, globals.justify_between]}>
+                      <TouchableOpacity onPress={() => onEdit(index)} style={styles.w75}>
+                        <Text>{index + 1}. {value}</Text>
+                      </TouchableOpacity>
+                      <View themed={false} style={[globals.fdRow, styles.editButtonGroup]}>
+                        <TouchableOpacity onPress={() => onDelete(index)}>
+                          <Ionicons name="trash" size={18} color="red" />
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  )
                 ) : (
-                  <View themed={false} style={[globals.fdRow, globals.justify_between]}>
-                    <TouchableOpacity onPress={() => onEdit(index)} style={styles.w75}>
-                      <Text>{index + 1} {value}</Text>
-                    </TouchableOpacity>
+                  <Text style={styles.displayText}>{index + 1}. {value}</Text>
+                )}
+              </View>
+            ))}
 
-                    <View themed={false} style={[globals.fdRow, styles.editButtonGroup]}>
-                      <TouchableOpacity onPress={() => onDelete(index)}>
-                        <Ionicons name="trash" size={18} color="red" />
-                      </TouchableOpacity>
-                      {isEditing && !addVisible && (
-                        <Pressable onPress={onAddPress}>
-                          <Feather name='plus-circle' size={20} color={theme.color} />
-                        </Pressable>
-                      )}
-                    </View>
-                  </View>
-                )
-              ) : (
-                <Text style={styles.displayText}>{index + 1}. {value}</Text>
-              )}
-            </View>
-          ))}
-
-
+        {/* ✅ Always visible + button in edit mode — works even when list is empty */}
+        {isEditing && !addVisible && (
+          <Pressable onPress={onAddPress} style={{ flexDirection: "row", alignSelf: 'flex-start', paddingVertical: 4 }}>
+            <Feather name='plus-circle' size={20} color={theme.color} />
+            <Text>Add</Text>
+          </Pressable>
+        )}
 
         {/* Add input */}
         {isEditing && addVisible && (
@@ -249,17 +252,21 @@ export default function Professionalinfo({ userId }) {
       const localUserId = await getUserId();
 
       // ✅ Clean all arrays before sending
+      const cleanedBrother = cleanArray(brother);
+      const cleanedSister = cleanArray(sister);
+      const cleanedChildren = cleanArray(children);
+
       const requestBody = {
         userId: localUserId,
         religion,
         caste,
         maritalStatus: marital,
         spouseName: spouse,
-        childrenNames: cleanArray(children), // ✅ Filters out empty strings
+        childrenNames: cleanedChildren.length > 0 ? cleanedChildren : [''],  // ← changed
         motherName: mother,
         fatherName: father,
-        brotherNames: cleanArray(brother), // ✅ Filters out empty strings
-        sisterNames: cleanArray(sister),
+        brotherNames: cleanedBrother.length > 0 ? cleanedBrother : [''],     // ← changed
+        sisterNames: cleanedSister.length > 0 ? cleanedSister : [''],        // ← changed
       };
 
       console.log('Cleaned request:', requestBody); // ✅ Debug log
@@ -276,10 +283,9 @@ export default function Professionalinfo({ userId }) {
       setFather(updated.fatherName || requestBody.fatherName || '');
 
       // ✅ Update state with cleaned arrays
-      setBrother(cleanArray(updated.brotherNames || requestBody.brotherNames));
-      setSister(cleanArray(updated.sisterNames || requestBody.sisterNames));
-      setChildren(cleanArray(updated.childrenNames || requestBody.childrenNames));
-
+      setBrother(cleanedBrother);
+      setSister(cleanedSister);
+      setChildren(cleanedChildren);
       setIsEditing(false);
 
       setShowAddBrother(false);
@@ -329,12 +335,7 @@ export default function Professionalinfo({ userId }) {
   // ---------- DELETE handlers ----------
   const handleDeleteBrother = index => {
     confirmDelete('Brother', index, () => {
-      setBrother(prev => {
-        const arr = safeArray(prev).slice();
-        arr[index] = '';
-        return arr;
-      });
-      // if editing same index, cancel edit
+      setBrother(prev => safeArray(prev).filter((_, i) => i !== index));
       if (editBrotherIndex === index) {
         setEditBrotherIndex(null);
         setEditBrotherValue('');
@@ -344,12 +345,7 @@ export default function Professionalinfo({ userId }) {
 
   const handleDeleteSister = index => {
     confirmDelete('Sister', index, () => {
-      // For sisters
-      setSister(prev => {
-        const arr = safeArray(prev).slice();
-        arr[index] = '';
-        return arr;
-      });
+      setSister(prev => safeArray(prev).filter((_, i) => i !== index));
       if (editSisterIndex === index) {
         setEditSisterIndex(null);
         setEditSisterValue('');
@@ -359,11 +355,7 @@ export default function Professionalinfo({ userId }) {
 
   const handleDeleteChild = index => {
     confirmDelete('Child', index, () => {
-      setChildren(prev => {
-        const arr = safeArray(prev).slice();
-        arr[index] = '';
-        return arr;
-      });
+      setChildren(prev => safeArray(prev).filter((_, i) => i !== index));
       if (editChildIndex === index) {
         setEditChildIndex(null);
         setEditChildValue('');
@@ -467,17 +459,17 @@ export default function Professionalinfo({ userId }) {
       <View style={[styles.bio_title, { backgroundColor: theme.backgroundColorSecondary }]}>
         <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleExpanded}>
           <View style={[globals.fdRow, globals.align_center, globals.gap_10]} themed={false}>
-            <Entypo name="user" size={20} color={theme.color} />
+            <Image
+              source={Images.PersonalInformation}
+              style={{ width: 20, height: 20, resizeMode: 'contain' }}
+            />
             <Text style={styles.bio_title_text}>PERSONAL INFORMATION</Text>
           </View>
           <Feather
-            name="chevron-down"
+            name={expanded ? "chevron-up" : "chevron-down"}
             size={22}
             color={theme.color}
-            style={[
-              styles.downArrow,
-              !expanded && { transform: [{ rotate: '-90deg' }] },
-            ]}
+            style={styles.downArrow}
           />
         </TouchableOpacity>
       </View>
@@ -534,6 +526,28 @@ export default function Professionalinfo({ userId }) {
             </ModalLib>
           </View>
 
+          {/* Caste row */}
+          {(isEditing || caste.trim() !== '') && (
+            <View style={styles.listContainer}>
+              <View style={styles.leftContainer}>
+                <Text style={styles.labelText}>Caste</Text>
+              </View>
+              <View style={[styles.rightContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
+                {isEditing ? (
+                  <TextInput
+                    style={styles.textInput}
+                    placeholderTextColor="gray"
+                    value={caste}
+                    onChangeText={setCaste}
+                    placeholder="Enter Caste"
+                  />
+                ) : (
+                  <Text style={styles.displayText}>{caste}</Text>
+                )}
+              </View>
+            </View>
+          )}
+
           {/* Relationship Status row */}
           <View style={styles.listContainer}>
             <View style={styles.leftContainer}>
@@ -574,11 +588,13 @@ export default function Professionalinfo({ userId }) {
             </ModalLib>
           </View>
 
-          {/* Spouse (if married) */}
-          {marital === 'Married' && (isEditing || spouse.trim() !== '') && (
-            <View style={styles.row}>
-              <Label>Spouse</Label>
-              <RightBox>
+          {/* Spouse — always show in edit mode */}
+          {(isEditing || (marital === 'Married' && spouse.trim() !== '')) && (
+            <View style={styles.listContainer}>
+              <View style={styles.leftContainer}>
+                <Text style={styles.labelText}>Spouse</Text>
+              </View>
+              <View style={[styles.rightContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
                 {isEditing ? (
                   <TextInput
                     style={styles.textInput}
@@ -590,11 +606,12 @@ export default function Professionalinfo({ userId }) {
                 ) : (
                   <Text style={styles.displayText}>{spouse}</Text>
                 )}
-              </RightBox>
+              </View>
             </View>
           )}
 
-          {marital === 'Married' && (isEditing || children.length > 0) && (
+          {/* Children — always show in edit mode */}
+          {(isEditing || (marital === 'Married' && children.length > 0)) && (
             <ListColumn
               label="Child"
               items={children}
@@ -621,9 +638,7 @@ export default function Professionalinfo({ userId }) {
               <View style={styles.leftContainer}>
                 <Text style={styles.labelText}>Mother</Text>
               </View>
-              <View
-                style={[styles.rightContainer, { backgroundColor: theme.backgroundColorSecondary }]}
-              >
+              <View style={[styles.rightContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
                 {isEditing ? (
                   <TextInput
                     style={styles.textInput}
@@ -643,11 +658,9 @@ export default function Professionalinfo({ userId }) {
           {(isEditing || father.trim() !== '') && (
             <View style={styles.listContainer}>
               <View style={styles.leftContainer}>
-                <Text style={styles.labelText}>Spouse</Text>
+                <Text style={styles.labelText}>Father</Text>
               </View>
-              <View
-                style={[styles.rightContainer, { backgroundColor: theme.backgroundColorSecondary }]}
-              >
+              <View style={[styles.rightContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
                 {isEditing ? (
                   <TextInput
                     style={styles.textInput}
@@ -662,7 +675,6 @@ export default function Professionalinfo({ userId }) {
               </View>
             </View>
           )}
-
 
           {/* Brother list */}
           {(isEditing || brother.some(name => name.trim() !== '')) && (
@@ -765,7 +777,7 @@ const styles = StyleSheet.create({
   rightContainer: {
     width: "70%",
     paddingHorizontal: 5,
-    paddingVertical: 12,
+    paddingVertical: 6,        // ← was 12, reduced so TextInput breathes naturally
     borderRadius: 10,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -785,5 +797,18 @@ const styles = StyleSheet.create({
     maxHeight: "60%",
     borderTopLeftRadius: 12,
     borderTopRightRadius: 12
-  }
+  },
+  textInput: {
+    flex: 1,
+    minHeight: 40,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    fontSize: 15,
+    color: 'inherit',
+  },
+  displayText: {
+    fontSize: 15,
+    paddingHorizontal: 4,
+    paddingVertical: 4,
+  },
 });

@@ -1,18 +1,15 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  StyleSheet
 } from 'react-native';
 import { AuditionServices } from '../../../src/hooks/services';
 import privateAPI from '../../api/privateAPI';
+import { ThemeContext } from '../../theme/ThemeProvider';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 
 const BillSummary = ({ teamNeed, finalGroupedArray }) => {
   const route = useRoute();
@@ -23,69 +20,60 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
   const [paymentLoading, setPaymentLoading] = useState(false);
   const navigation = useNavigation();
   const [typingTimeout, setTypingTimeout] = useState(null);
+  const { backgroundColor } = useContext(ThemeContext);
+
+  const hasMounted = useRef(false);
 
   // ✅ Fetch Bill Summary on mount
   useEffect(() => {
-    fetchBillSummary();
-  }, []);
+    if (!savedProjectId || !userId || hasMounted.current) return;
+    hasMounted.current = true;
 
-  const fetchBillSummary = async () => {
-    if (!savedProjectId || !userId) return;
+    const fetchInitial = async () => {
+      setLoading(true);
+      try {
+        const data = await AuditionServices.billPayment(savedProjectId, userId, liveDays);
+        setBillData(data?.data || data);
+      } catch (err) {
+        console.log('fetch error', err);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    // If default is empty → do not fetch automatically
-    if (liveDays === '') {
-      setBillData(null);
-      return;
-    }
+    fetchInitial();
+  }, [savedProjectId, userId]); // ✅ No liveDays here
 
-    setLoading(true);
-
-    try {
-      const data = await AuditionServices.billPayment(savedProjectId, userId, liveDays);
-      setBillData(data?.data || data);
-    } catch (err) {
-      console.log('fetch error', err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleDaysChange = text => {
     if (!/^\d*$/.test(text)) return;
-
     setLiveDays(text);
 
-    // Clear existing timeout
-    if (typingTimeout) {
-      clearTimeout(typingTimeout);
-    }
+    if (typingTimeout) clearTimeout(typingTimeout);
 
-    // 1️⃣ If empty → clear billData and stop
     if (text === '') {
       setBillData(null);
       return;
     }
 
-    // 2️⃣ Debounce API call when user stops typing
+    // ✅ Only one fetch path
     const timeout = setTimeout(async () => {
       if (savedProjectId && userId) {
         try {
           setLoading(true);
-
           const data = await AuditionServices.billPayment(savedProjectId, userId, text);
-
-          const processedData = data?.data || data;
-          setBillData(processedData);
+          setBillData(data?.data || data);
         } catch (error) {
           console.error('Error updating bill:', error);
         } finally {
           setLoading(false);
         }
       }
-    }, 600);
+    }, 1000);
 
     setTypingTimeout(timeout);
   };
+
 
   // ✅ Generate Transaction ID
   const generateTransactionId = () => {
@@ -128,6 +116,7 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
           savedProjectId,
           userId,
           teamNeed,
+          newPaymentData
         });
       } else {
         Alert.alert('Error', 'Payment creation failed');
@@ -147,8 +136,9 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
 
     if (!billData || !billData.roleBreakdown) return null;
 
-    const finalRate = billData.finalRatePerPost; // 19.2
+    const finalRate = billData.finalRatePerPost
     const originalRate = billData.amountPerPost;
+    let roleData;
     // Option 1: Direct roleBreakdown property
     if (billData?.roleBreakdown) {
       roleData = billData.roleBreakdown;
@@ -199,7 +189,7 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
     return Object.entries(billData.roleBreakdown).map(([role, count]) => (
       <View key={role} style={styles.roleRow}>
         {/* LEFT SIDE */}
-        <View style={{ flex: 1 }}>
+        <View style={styles.flexBox} >
           <Text style={styles.roleTitle}>
             {role.toUpperCase()} : {count} × {finalRate}
           </Text>
@@ -207,16 +197,18 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
 
         {/* RIGHT SIDE */}
         <View style={styles.rolePriceRight}>
-          <Text style={styles.oldPrice}>₹ {originalRate}</Text>
+          {billData?.discountPercentage && (
+            <Text style={styles.oldPrice}>₹ {originalRate * count}</Text>
+          )}
 
-          <Text style={styles.newPrice}>₹ {(finalRate * count).toFixed(1)}</Text>
+          <Text style={styles.newPrice}>₹ {(originalRate * count).toFixed(1)}</Text>
         </View>
       </View>
     ));
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentContainerStyle={[styles.container, { backgroundColor }]}>
       <View style={styles.modalContainerMain}>
         <View style={styles.billIcon}>
           <MaterialIcons name="receipt" size={24} color="#666" />
@@ -233,16 +225,19 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
           <>
             <View style={styles.modalContent}>
               <Text style={styles.finalPayAmount}>
-                Post Per Amount ={' '}
-                <Text
-                  style={{
-                    textDecorationLine: 'line-through',
-                    color: 'gray',
-                  }}
-                >
-                  Rs. {billData?.amountPerPost}
-                </Text>{' '}
-                <Text>Rs. {billData?.finalRatePerPost}</Text>
+                Post Per Amount =
+                {billData?.discountPercentage ? (
+                  <>
+                    <Text
+                      style={styles.billData}
+                    >
+                      Rs. {billData?.amountPerPost}
+                    </Text>{' '}
+                    <Text style={styles.blackText}>Rs. {billData?.finalRatePerPost}</Text>
+                  </>
+                ) : (
+                  <Text style={styles.blackText}>Rs. {billData?.amountPerPost}</Text>
+                )}
               </Text>
 
               <View style={styles.billRow}>
@@ -253,8 +248,7 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
                     keyboardType="numeric"
                     value={liveDays}
                     onChangeText={handleDaysChange}
-                    style={[styles.inputSmall2, { textAlign: 'center' }]}
-                    placeholderTextColor="black"
+                    style={styles.inputSmall2}
                   />
                 </View>
               </View>
@@ -270,21 +264,17 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
                 <View style={styles.billRow}>
                   <Text style={styles.toPayLabel}>To Pay</Text>
                   <View style={styles.priceContainer}>
-                    <Text
-                      style={[
-                        styles.finalPayAmount,
-                        {
-                          fontSize: 16,
-                          textDecorationLine: 'line-through',
-                          color: 'gray',
-                          marginRight: 10,
-                        },
-                      ]}
-                    >
-                      ₹ {billData?.baseAmount ? (billData.baseAmount * 1.18).toFixed(2) : '0.00'}
-                    </Text>
-                    <Text style={styles.finalPayAmount}>₹ {billData?.totalAmount ?? '0.00'}</Text>
-                    <Text style={{ color: 'gray' }}> (Incl. all taxes)</Text>
+                    {billData?.discountPercentage && (
+                      <Text
+                        style={[
+                          styles.finalPayAmount2,
+                        ]}
+                      >
+                        ₹ {billData?.baseAmount ? (billData.baseAmount * 1.18).toFixed(2) : '0.00'}
+                      </Text>
+                    )}
+                    < Text style={styles.finalPayAmount}>₹ {billData?.totalAmount ?? '0.00'}</Text>
+                    <Text style={styles.taxText} > (Incl. all taxes)</Text>
                   </View>
                 </View>
               </View>
@@ -304,7 +294,7 @@ const BillSummary = ({ teamNeed, finalGroupedArray }) => {
           )}
         </TouchableOpacity>
       </View>
-    </ScrollView>
+    </ScrollView >
   );
 };
 
@@ -314,11 +304,9 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     justifyContent: 'center',
-    backgroundColor: '#fff',
     padding: 20,
   },
   modalContainerMain: {
-    backgroundColor: 'white',
     padding: 24,
     borderRadius: 12,
     width: '100%',
@@ -326,6 +314,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 6,
     elevation: 3,
+  },
+  billData: {
+    textDecorationLine: 'line-through',
+    color: 'gray',
   },
   billIcon: {
     width: 50,
@@ -339,11 +331,9 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#000',
   },
   headerSubtitle: {
     fontSize: 14,
-    color: '#666',
     marginBottom: 10,
   },
   modalContent: { marginTop: 10 },
@@ -355,16 +345,25 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#f0f0f0',
   },
-  billLabel: { fontSize: 16, color: '#333', flex: 1 },
+  billLabel: { fontSize: 16, flex: 1 },
   priceContainer: { alignItems: 'flex-end' },
-  finalPayAmount: { fontSize: 20, fontWeight: 'bold', color: '#000', marginRight: 10 },
+  finalPayAmount: { fontSize: 20, fontWeight: 'bold', marginRight: 10 },
+  finalPayAmount2: {
+    fontSize: 16,
+    textDecorationLine: 'line-through',
+    color: 'gray',
+    marginRight: 10,
+  },
+  taxText: {
+    color: 'gray'
+  },
   toPaySection: {
     borderTopWidth: 2,
     borderTopColor: '#f0f0f0',
     paddingTop: 15,
     marginBottom: 20,
   },
-  toPayLabel: { fontSize: 18, fontWeight: 'bold', color: '#000' },
+  toPayLabel: { fontSize: 18, fontWeight: 'bold' },
   paymentButton: {
     marginTop: 24,
     paddingVertical: 10,
@@ -380,7 +379,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     width: 60,
-    color: '#000',
+    textAlign: 'center'
   },
   roleBreakdownContainer: {
     marginVertical: 15,
@@ -388,13 +387,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#e9ecef',
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 8,
-    color: '#333',
-    textAlign: 'left',
   },
   dividerLine: {
     height: 1,
@@ -415,23 +407,17 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'left',
   },
-  roleCount: {
-    fontSize: 14,
-    color: '#000',
-    fontWeight: '600',
-    minWidth: 30,
-    textAlign: 'right',
-  },
   roleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: 8,
   },
-
+  flexBox: {
+    flex: 1
+  },
   roleTitle: {
     fontSize: 14,
-    color: '#000',
     fontWeight: '600',
   },
 
@@ -448,7 +434,6 @@ const styles = StyleSheet.create({
   },
   newPrice: {
     fontSize: 14,
-    color: '#000',
     fontWeight: '700',
   },
 });

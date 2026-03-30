@@ -1,31 +1,42 @@
-import { StyleSheet, Image } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useContext, useEffect, useState } from 'react';
+import { Image, StyleSheet } from 'react-native';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ThemeContext } from '../../theme/ThemeProvider';
 import { ScrollView, Text, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
-const SectionHeader = ({ title, color }) => (
-  <View style={styles.sectionHeader}>
-    <Text style={[styles.sectionHeaderText, { color }]}>{title}</Text>
+const SectionHeader = ({ title, color, backgroundColorSecondary, icon }) => (
+  <View style={[styles.sectionHeader, { backgroundColor: backgroundColorSecondary }]}>
+
+    <View style={styles.headerRow} themed={false} >
+      <Image
+        source={icon}
+        style={styles.sectionIcon}
+      />
+
+      <Text style={[styles.sectionHeaderText, { color }]}>
+        {title}
+      </Text>
+    </View>
+
   </View>
 );
-
-const InfoRow = ({ label, value, color, backgroundColor }) => (
-  <View style={[styles.infoRow, { backgroundColor }]}>
+const InfoRow = ({ label, value, color, backgroundColorSecondary }) => (
+  <View style={[styles.infoRow, { backgroundColor: backgroundColorSecondary }]}>
     <Text style={[styles.label, { color }]}>{label}</Text>
     <Text style={[styles.value, { color }]}>{value || 'N/A'}</Text>
   </View>
 );
 
-const InfoRowWithImage = ({ label, value, imageUri, color, backgroundColor }) => (
-  <View style={[styles.infoRowWithImage, { backgroundColor }]}>
-    <View style={styles.textContainer}>
+const InfoRowWithImage = ({ label, value, imageUri, color, backgroundColorSecondary }) => (
+  <View style={[styles.infoRowWithImage, { backgroundColor: backgroundColorSecondary }]}>
+    <View style={styles.textContainer} themed={false}>
       <Text style={[styles.label, { color }]}>{label}</Text>
     </View>
     {imageUri && <Image source={{ uri: imageUri }} style={styles.rowImage} />}
@@ -33,7 +44,7 @@ const InfoRowWithImage = ({ label, value, imageUri, color, backgroundColor }) =>
 );
 
 const ProfileDetails = () => {
-  const { backgroundColor, color } = useContext(ThemeContext);
+  const { backgroundColor, color, backgroundColorSecondary } = useContext(ThemeContext);
 
   const [personalDetails, setPersonalDetails] = useState({
     height: '',
@@ -60,7 +71,14 @@ const ProfileDetails = () => {
   const [industryDataCurrent, setIndustryDataCurrent] = useState([]);
   // eslint-disable-next-line no-unused-vars
   const [loading, setLoading] = useState(false);
-
+  const [bioData, setBioData] = useState({
+    name: '',
+    dob: '',
+    gender: '',
+    livingPlace: '',
+    homeTown: '',
+    fhCode: '',
+  });
   useEffect(() => {
     fetchAllData();
   });
@@ -78,7 +96,14 @@ const ProfileDetails = () => {
       const userId = await AsyncStorage.getItem('userId');
       const response = await privateAPI.get(`user/getUserByUserId?userId=${userId}`);
       const user = response.data.data;
-
+      setBioData({
+        name: user.name || '',
+        dob: user.dob || '',
+        gender: user.gender || '',
+        livingPlace: user.livingPlace || '',
+        homeTown: user.birthPlace || '',
+        fhCode: user.filmHookCode || '',
+      });
       setPersonalDetails({
         height: user.height || '',
         weight: user.weight || '',
@@ -137,124 +162,172 @@ const ProfileDetails = () => {
 
       <ScrollView contentContainerStyle={styles.scrollViewContainer}>
         {/* Body Measurements Section */}
-        <SectionHeader title="Body Measurement" color={color} />
+        <SectionHeader
+          title="BIOGRAPHY"
+          color={color}
+          backgroundColorSecondary={backgroundColorSecondary}
+          icon={Images.PersonalInformation}
+        />
+
+        <InfoRow
+          label="Name"
+          value={bioData.name}
+          color={color}
+          backgroundColorSecondary={backgroundColorSecondary}
+        />
+
+        <InfoRow
+          label="ID Number"
+          value={bioData.fhCode}
+          color={color}
+          backgroundColorSecondary={backgroundColorSecondary}
+        />
+
+        <InfoRow
+          label="Date of Birth"
+          value={bioData.dob}
+          color={color}
+          backgroundColorSecondary={backgroundColorSecondary}
+        />
+
+        <InfoRow
+          label="Gender"
+          value={bioData.gender}
+          color={color}
+          backgroundColorSecondary={backgroundColorSecondary}
+        />
+
+        <InfoRow
+          label="Living Place"
+          value={bioData.livingPlace}
+          color={color}
+          backgroundColorSecondary={backgroundColorSecondary}
+        />
+
+        <InfoRow
+          label="Home Town"
+          value={bioData.homeTown}
+          color={color}
+          backgroundColorSecondary={backgroundColorSecondary}
+        />
+        <SectionHeader title="BODY MEASUREMENT" color={color} backgroundColorSecondary={backgroundColorSecondary} icon={Images.BodyMeasurement} />
         <InfoRow
           label="Height"
           value={personalDetails.height}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="Weight"
           value={personalDetails.weight}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="Skin Tone"
           value={personalDetails.skinTone}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="Hair Color"
           value={personalDetails.hairColor}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="Chest"
           value={personalDetails.chestSize}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="Waist"
           value={personalDetails.waistSize}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="Biceps"
           value={personalDetails.bicepsSize}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
 
         {/* Personal Information Section */}
-        <SectionHeader title="Personal Information" color={color} />
+        <SectionHeader title="PERSONAL INFORMATION" color={color} backgroundColorSecondary={backgroundColorSecondary} icon={Images.PersonalInformation}
+        />
         <InfoRow
           label="Religion"
           value={personalDetails.religion}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="Marital Status"
           value={personalDetails.maritalStatus}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="Spouse"
           value={personalDetails.spouseName}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="Children"
           value={personalDetails.childrenNames}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="Mother"
           value={personalDetails.motherName}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="Father"
           value={personalDetails.fatherName}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="Brother"
           value={personalDetails.brotherNames}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="Sister"
           value={personalDetails.sisterNames}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
 
         {/* Education Section */}
-        <SectionHeader title="Education" color={color} />
+        <SectionHeader title="EDUCATION" color={color} backgroundColorSecondary={backgroundColorSecondary} icon={Images.Education} />
         <InfoRow
           label="School"
           value={personalDetails.schoolName}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="College"
           value={personalDetails.collegeName}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
         <InfoRow
           label="Qualification"
           value={personalDetails.qualification}
           color={color}
-          backgroundColor={backgroundColor}
+          backgroundColorSecondary={backgroundColorSecondary}
         />
 
-        {/* Currently Working Industry Section */}
-        <SectionHeader title="Currently Working Industry" color={color} />
+        <SectionHeader title="CURRENTLY WORKING INDUSTRY" color={color} backgroundColorSecondary={backgroundColorSecondary} icon={Images.CurrentlyWorkingIndustry} />
         {industryDataCurrent.length > 0 ? (
           industryDataCurrent.map((industry, index) => (
             <InfoRowWithImage
@@ -262,7 +335,7 @@ const ProfileDetails = () => {
               label={industry.industryName}
               imageUri={industry.image}
               color={color}
-              backgroundColor={backgroundColor}
+              backgroundColorSecondary={backgroundColorSecondary}
             />
           ))
         ) : (
@@ -270,14 +343,14 @@ const ProfileDetails = () => {
         )}
 
         {/* Profession Section */}
-        <SectionHeader title="Profession" color={color} />
+        <SectionHeader title="PROFESSION" color={color} backgroundColorSecondary={backgroundColorSecondary} icon={Images.Profession} />
         {industryData.map((data, dataIndex) => (
           <View key={`profession-${dataIndex}`}>
             <InfoRowWithImage
               label={data.platformName}
               imageUri={data.platformImage}
               color={color}
-              backgroundColor={backgroundColor}
+              backgroundColorSecondary={backgroundColorSecondary}
             />
 
             {data.industries?.map((industry, industryIndex) => (
@@ -286,7 +359,7 @@ const ProfileDetails = () => {
                 label={industry.industryName}
                 imageUri={industry.industryimage}
                 color={color}
-                backgroundColor={backgroundColor}
+                backgroundColorSecondary={backgroundColorSecondary}
               />
             ))}
 
@@ -296,7 +369,7 @@ const ProfileDetails = () => {
                   label={profession.professionName}
                   imageUri={profession.professionIcon}
                   color={color}
-                  backgroundColor={backgroundColor}
+                  backgroundColorSecondary={backgroundColorSecondary}
                 />
 
                 {profession.subProfessions?.map((subProfession, subIndex) => (
@@ -305,7 +378,7 @@ const ProfileDetails = () => {
                     label={subProfession.subProfessionName}
                     imageUri={subProfession.subProfessionIcon}
                     color={color}
-                    backgroundColor={backgroundColor}
+                    backgroundColorSecondary={backgroundColorSecondary}
                   />
                 ))}
               </React.Fragment>
@@ -319,19 +392,19 @@ const ProfileDetails = () => {
                   : `0 ${data.platformName}`
               }
               color={color}
-              backgroundColor={backgroundColor}
+              backgroundColorSecondary={backgroundColorSecondary}
             />
             <InfoRow
               label="Net Worth"
               value={data.netWorth}
               color={color}
-              backgroundColor={backgroundColor}
+              backgroundColorSecondary={backgroundColorSecondary}
             />
             <InfoRow
               label="Daily Salary"
               value={data.dailySalary}
               color={color}
-              backgroundColor={backgroundColor}
+              backgroundColorSecondary={backgroundColorSecondary}
             />
           </View>
         ))}
@@ -362,34 +435,58 @@ const styles = StyleSheet.create({
     paddingHorizontal: responsiveWidth(1.5),
   },
   sectionHeader: {
-    width: '100%',
-    paddingVertical: responsiveHeight(1.5),
+    width: "100%",
+    paddingVertical: responsiveHeight(1),
     marginTop: responsiveHeight(2),
+    borderRadius: 5,
+
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 4,
   },
+
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  sectionIcon: {
+    width: 20,
+    height: 20,
+    resizeMode: "contain",
+    marginLeft: responsiveWidth(2),
+    marginRight: responsiveWidth(2),
+  },
+
   sectionHeaderText: {
-    fontWeight: '700',
-    fontSize: responsiveFontSize(2.5),
-    paddingLeft: responsiveWidth(2),
+    fontWeight: "700",
+    fontSize: 18,
   },
   infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',
-    minHeight: responsiveHeight(6),
+    minHeight: responsiveHeight(4),
     paddingHorizontal: responsiveWidth(3),
     paddingVertical: responsiveHeight(1),
     borderRadius: responsiveHeight(1),
     marginTop: responsiveHeight(1),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 4,
   },
   infoRowWithImage: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',
-    minHeight: responsiveHeight(6),
+    minHeight: responsiveHeight(4),
     paddingHorizontal: responsiveWidth(3),
-    paddingVertical: responsiveHeight(1),
     borderRadius: responsiveHeight(1),
     marginTop: responsiveHeight(1),
   },
@@ -399,17 +496,17 @@ const styles = StyleSheet.create({
   },
   label: {
     fontWeight: '700',
-    fontSize: responsiveFontSize(2.5),
+    fontSize: 14,
   },
   value: {
-    fontSize: responsiveFontSize(2),
+    fontSize: 14,
     fontWeight: '400',
     textAlign: 'right',
   },
   rowImage: {
-    width: 50,
-    height: 50,
-    borderRadius: 8,
+    width: 25,
+    height: 25,
+    borderRadius: 2,
     marginLeft: responsiveWidth(2),
   },
   noDataText: {

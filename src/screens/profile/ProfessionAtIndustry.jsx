@@ -4,6 +4,7 @@ import { useCallback, useContext, useEffect, useState } from 'react';
 import {
   Alert,
   FlatList,
+  Image,
   Modal,
   ScrollView,
   StyleSheet,
@@ -21,6 +22,7 @@ import { Text, TextInput, TouchableOpacity, View } from '../../components/themed
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
+import { Images } from '../../constants/assetsImports';
 
 
 const ProfessionAtIndustry = ({ userId }) => {
@@ -295,15 +297,14 @@ const ProfessionAtIndustry = ({ userId }) => {
       <View style={[styles.bio_title, { backgroundColor: theme.backgroundColorSecondary }]}>
         <TouchableOpacity style={styles.bio_title_touchable} onPress={toggleModal}>
           <View style={[globals.fdRow, globals.align_center, globals.gap_10]} themed={false}>
-            <MaterialDesignIcons
-              name="office-building"
-              size={20}
-              color={theme.color}
+            <Image
+              source={Images.ProfessionoutofIndustry}
+              style={{ width: 20, height: 20, resizeMode: 'contain' }}
             />
             <Text style={styles.bio_title_text}>PROFESSION OUT OF INDUSTRY</Text>
           </View>
           <Feather
-            name="chevron-right"
+            name="chevron-down"
             size={22}
             color={theme.color}
           />

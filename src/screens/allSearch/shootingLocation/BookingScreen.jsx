@@ -1,7 +1,8 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet} from 'react-native';
+import { Text, TouchableOpacity, View } from '../../../components/themed';
 
 const BookingScreen = () => {
   const [selectedOptions, setSelectedOptions] = useState([]);

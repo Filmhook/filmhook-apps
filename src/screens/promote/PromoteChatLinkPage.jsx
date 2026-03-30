@@ -47,7 +47,7 @@ const OBJECTIVE_FIELD_CONFIG = {
 const PromoteChatLinkPage = ({ navigation, route }) => {
     const [selectedObjectiveOne, setSelectedObjectiveOne] = useState(null);
     const [whatsappNumber, setWhatsappNumber] = useState('');
-    const [businessEmail, setBusinessEmail] = useState(''); // 👈 For dual-field case
+    const [businessEmail, setBusinessEmail] = useState(''); 
     const [promoteData, setPromoteData] = useState([]);
     const [previousFormData, setPreviousFormData] = useState({});
 

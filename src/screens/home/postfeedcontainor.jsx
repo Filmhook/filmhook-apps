@@ -6,7 +6,7 @@ import FontAwesome from '@react-native-vector-icons/fontawesome';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { getVideoMetaData } from 'expo-video-metadata';
+import axios from 'axios';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -24,6 +24,7 @@ import {
   StyleSheet,
   ToastAndroid
 } from 'react-native';
+import { Video as VideoCompressor, getVideoMetaData } from 'react-native-compressor';
 import RNFS from 'react-native-fs';
 import Video from 'react-native-video';
 import Seperator from '../../../src/components/Seperator.jsx';
@@ -31,6 +32,7 @@ import { DEFAULT_PAGE_SIZE } from '../../../src/constants/constants.js';
 import { HomescreenServices, StoryServices } from '../../../src/hooks/services.js';
 import { getUserId } from '../../../src/utils/utils.js';
 import privateAPI from '../../api/privateAPI.js';
+import { PostSkeletonList } from '../../components/PostSkeletonLoader.jsx';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports.js';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
@@ -44,6 +46,7 @@ const { width, height } = Dimensions.get('window');
 const SEEN_STORIES_KEY = '@seen_stories';
 const app = getApp();
 const messagingInstance = getMessaging(app);
+const SPLIT_DURATION = 10; // seconds
 
 const getSeenStories = async () => {
   try {
@@ -1080,9 +1083,9 @@ const StoryViewerModal = ({ visible, stories, initialStoryIndex, onClose, onStor
   return (
     <>
       <Modal visible={visible} transparent={false} animationType="fade" onRequestClose={onClose}>
-        <View style={{ flex: 1, backgroundColor: "black" }}>
+        <View style={{ flex: 1 }}>
           {/* Media container - doesn't capture touches */}
-          <View style={{ flex: 1, backgroundColor: "black" }} pointerEvents="none">
+          <View style={{ flex: 1 }} pointerEvents="none">
             {currentStory?.type === 'image' ? (
               <Image
                 source={{ uri: currentStory.url }}
@@ -1187,6 +1190,7 @@ const StoryViewerModal = ({ visible, stories, initialStoryIndex, onClose, onStor
                   editable={!isSending}
                   onFocus={() => setIsPaused(true)}
                   onBlur={() => setIsPaused(false)}
+                  themed={false}
                 />
               </View>
 
@@ -1285,31 +1289,10 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
       });
     });
   };
-  const validateVideoDuration = async (videoUri) => {
-    try {
-      const metadata = await getVideoMetaData(videoUri);
-      const durationInSeconds = metadata.duration;
-
-      if (durationInSeconds > MAX_VIDEO_DURATION) {
-        Alert.alert(
-          'Video Too Long',
-          `This video is ${Math.round(durationInSeconds)} seconds long. Stories must be ${MAX_VIDEO_DURATION} seconds or less.`,
-          [{ text: 'OK' }]
-        );
-        return false;
-      }
-
-      return true;
-    } catch (error) {
-      console.error('❌ Error validating video duration:', error);
-      ToastAndroid.show('Error processing video', ToastAndroid.SHORT);
-      return false;
-    }
-  };
 
   const handleVideoValidation = (data) => {
     if (data.duration) {
-      if (data.duration > MAX_VIDEO_DURATION) {
+      if (data.duration > 500) {
         setModalVisible(false);
         setSelectedMedia([]);
         setIsValidatingVideo(false);
@@ -1352,6 +1335,36 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
     setRefreshKey(prev => prev + 1);
   };
 
+  const splitAndCompressVideo = async (videoUri, totalDuration, onPartProgress) => {
+    const parts = Math.ceil(totalDuration / SPLIT_DURATION);
+    const compressedParts = [];
+
+    for (let i = 0; i < parts; i++) {
+      const startTime = i * SPLIT_DURATION;
+      const endTime = Math.min(startTime + SPLIT_DURATION, totalDuration);
+
+      const outputUri = await VideoCompressor.compress(
+        videoUri,
+        {
+          compressionMethod: 'auto',
+          startTime,   // in seconds
+          endTime,     // in seconds
+        },
+        (progress) => {
+          // Progress for the current part (0 to 1)
+          onPartProgress?.(i, parts, progress);
+        }
+      );
+
+      compressedParts.push({
+        uri: outputUri,
+        type: 'video/mp4',
+        name: `story_part_${i}_${Date.now()}.mp4`,
+      });
+    }
+
+    return compressedParts;
+  };
 
   const uploadStory = async (media, description) => {
     if (!media || media.length === 0) {
@@ -1359,101 +1372,126 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
       return;
     }
 
-    // Close the preview modal FIRST
     setModalVisible(false);
-
-    // Now start uploading
     setIsUploading(true);
     setUploadProgress(0);
 
     try {
       const id = await getUserId();
       const jwt = await AsyncStorage.getItem('jwt');
-
-      if (!jwt) {
-        throw new Error('Authentication required');
-      }
+      if (!jwt) throw new Error('Authentication required');
 
       const mediaType = media[0]?.type.startsWith('image') ? 'image' : 'video';
-      const formData = new FormData();
+      let filesToUpload = [...media];
 
-      formData.append('userId', id);
-      formData.append('type', mediaType);
-      formData.append('fileInputWebModel.description', description);
+      // ─── Split + compress if video > 30s ────────────────────────────────────
+      if (mediaType === 'video') {
+        const metadata = await getVideoMetaData(media[0].uri);
+        const durationInSeconds = metadata.duration;
 
-      media.forEach((file, index) => {
-        formData.append(`fileInputWebModel.files[${index}]`, {
+        if (durationInSeconds > SPLIT_DURATION) {
+          ToastAndroid.show(
+            `Video is ${Math.round(durationInSeconds)}s — splitting into ${Math.ceil(durationInSeconds / SPLIT_DURATION)} parts...`,
+            ToastAndroid.LONG
+          );
+
+          filesToUpload = await splitAndCompressVideo(
+            media[0].uri,
+            durationInSeconds,
+            (partIndex, totalParts, partProgress) => {
+              // Show compression progress per part
+              const overall = Math.round(
+                ((partIndex / totalParts) * 100) + ((partProgress / totalParts) * 100)
+              );
+              setUploadProgress(Math.min(overall, 99)); // reserve 100% for final done
+            }
+          );
+        }
+      }
+      // ─────────────────────────────────────────────────────────────────────────
+
+      const totalParts = filesToUpload.length;
+
+      for (let i = 0; i < totalParts; i++) {
+        const file = filesToUpload[i];
+
+        const formData = new FormData();
+        formData.append('userId', id);
+        formData.append('type', mediaType);
+        formData.append('fileInputWebModel.description', description);
+        formData.append('fileInputWebModel.files[0]', {
           uri: file.uri,
           type: file.type,
-          name: file.name || `story_${Date.now()}.${mediaType === 'image' ? 'jpg' : 'mp4'}`,
+          name: file.name,
         });
-      });
 
-      const xhr = new XMLHttpRequest();
-
-      return new Promise((resolve, reject) => {
-        xhr.upload.onprogress = (event) => {
-          if (event.lengthComputable && event.total > 0) {
-            const percentComplete = Math.min(
-              Math.round((event.loaded / event.total) * 100),
-              100
-            );
-            setUploadProgress(percentComplete);
+        const response = await axios.post(
+          'https://filmhookapps.com/user/stories/uploadStory',
+          formData,
+          {
+            headers: {
+              Authorization: `Bearer ${jwt}`,
+              'Content-Type': 'multipart/form-data',
+            },
+            timeout: 60000,
+            onUploadProgress: (event) => {
+              if (event.lengthComputable && event.total > 0) {
+                const partProgress = event.loaded / event.total;
+                const overall = Math.round(
+                  ((i / totalParts) + (partProgress / totalParts)) * 100
+                );
+                setUploadProgress(Math.min(overall, 100));
+              }
+            },
           }
-        };
+        );
 
-        xhr.onload = async () => {
-          setIsUploading(false);
-          setUploadProgress(0);
-          setSelectedMedia([]);
-          setDescription('');
+        const data = response.data;
 
-          try {
-            const response = JSON.parse(xhr.response);
+        if (data.status !== 1) {
+          const errorMessage = data.message || 'Something went wrong. Please try again.';
+          Alert.alert(`Upload Failed (Part ${i + 1})`, errorMessage);
+          throw new Error(errorMessage);
+        }
 
-            if (response.status === 1) {
-              ToastAndroid.show('Story uploaded successfully!', ToastAndroid.LONG);
-              await onStoriesRefresh();
-              resolve(response);
-            } else {
-              const errorMessage = response.message || 'Something went wrong. Please try again.';
-              Alert.alert('Upload Failed', errorMessage);
-              reject(new Error(errorMessage));
-            }
-          } catch (err) {
-            console.error('Failed to parse story upload response:', err);
-            Alert.alert('Error', 'Failed to process server response');
-            reject(err);
-          }
-        };
+        if (totalParts > 1) {
+          ToastAndroid.show(`Part ${i + 1}/${totalParts} uploaded ✓`, ToastAndroid.SHORT);
+        }
+      }
 
-        xhr.onerror = (error) => {
-          setIsUploading(false);
-          setUploadProgress(0);
-          console.error('Upload error:', error);
-          Alert.alert('Upload failed', 'Network error. Please check your connection and try again.');
-          reject(error);
-        };
+      setIsUploading(false);
+      setUploadProgress(0);
+      setSelectedMedia([]);
+      setDescription('');
 
-        xhr.ontimeout = () => {
-          setIsUploading(false);
-          setUploadProgress(0);
-          Alert.alert('Upload failed', 'Request timed out. Please try again.');
-          reject(new Error('Timeout'));
-        };
+      ToastAndroid.show(
+        totalParts > 1
+          ? `Story uploaded in ${totalParts} parts successfully!`
+          : 'Story uploaded successfully!',
+        ToastAndroid.LONG
+      );
 
-        xhr.open('POST', 'https://filmhookapps.com/user/stories/uploadStory');
-        xhr.setRequestHeader('Authorization', `Bearer ${jwt}`);
-        xhr.timeout = 60000;
-        xhr.send(formData);
-      });
+      await onStoriesRefresh();
+
     } catch (error) {
       setIsUploading(false);
       setUploadProgress(0);
-      console.error('Upload story error:', error);
-      Alert.alert('Error', error.message || 'Failed to upload story');
+
+      if (axios.isAxiosError(error)) {
+        if (error.code === 'ECONNABORTED') {
+          Alert.alert('Upload failed', 'Request timed out. Please try again.');
+        } else if (!error.response) {
+          Alert.alert('Upload failed', 'Network error. Please check your connection and try again.');
+        } else {
+          Alert.alert('Upload Failed', error.response?.data?.message || 'Something went wrong.');
+        }
+      } else {
+        console.error('Upload story error:', error);
+        Alert.alert('Error', error.message || 'Failed to upload story');
+      }
     }
   };
+
   const handleStoryPress = async (index) => {
     const selectedStory = allStories[index];
 
@@ -1549,6 +1587,7 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
         visible={showCameraModal}
         onClose={() => setShowCameraModal(false)}
         onMediaSelected={handleMediaSelected}
+        headerTitle="Add Story"
       />
       <Modal
         visible={modalVisible}
@@ -1565,7 +1604,7 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
         }}
       >
         <View style={styles.uploadModalContainer}>
-          <View style={[styles.uploadTopBar, { backgroundColor: theme.backgroundColorSecondary }]}>
+          <View style={styles.uploadTopBar}>
             <TouchableOpacity
               onPress={() => {
                 if (!isUploading) {
@@ -1577,9 +1616,9 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
                 }
               }}
               disabled={isUploading}
-              style={[styles.topIconButton, { backgroundColor: theme.backgroundColorSecondary }]}
+              style={[styles.topIconButton]}
             >
-              <AntDesign name="close" size={28} color="#fff" />
+              <AntDesign name="close" size={28} color={theme.color} />
             </TouchableOpacity>
           </View>
 
@@ -1667,6 +1706,7 @@ const StoryViewer = ({ stories = [], onStoriesRefresh }) => {
                 onChangeText={setDescription}
                 multiline={false}
                 editable={!isUploading && !videoError}
+                themed={false}
               />
             </View>
             <TouchableOpacity
@@ -1702,37 +1742,69 @@ export default function Postfeedcontainor() {
   }, [setUserPost]);
 
   const fetchStories = useCallback(async () => {
+    setLoading(true);        // optional loading state
+    setError(null);          // optional error state reset
+
     try {
       const userId = await getUserId();
+
+      if (!userId) {
+        throw new Error("User ID not found");
+      }
+
       const response = await StoryServices.getUserStories(userId);
 
+      // Validate response
+      if (!Array.isArray(response)) {
+        throw new Error("Invalid stories response format");
+      }
+
       const transformedStories = response.map(user => ({
-        userId: user.userId.toString(),
-        username: user.userName,
-        profileImage: user.profileUrl,
-        stories: user.fileOutputWebModel.map(file => ({
-          id: file.storyId || file.fileId,
-          storyId: file.storyId,
-          mediaFileId: file.id,
-          fileId: file.fileId,
-          url: file.filePath,
-          type: file.type,
-          timestamp: file.elapsedTime,
-          text: file.description || null,
-          isSeen: file.isSeen || false, // FIXED: Use backend isSeen field
-          viewCount: file.viewCount || 0,
-          likedCount: file.likedCount || 0,
-          isStoryLiked: file.isStoryLiked || false,
-          viewedBy: file.viewedBy || [],
-        }))
+        userId: String(user?.userId ?? ""),
+        username: user?.userName ?? "",
+        profileImage: user?.profileUrl ?? "",
+        stories: Array.isArray(user?.fileOutputWebModel)
+          ? user.fileOutputWebModel.map(file => ({
+            id: file?.storyId || file?.fileId || "",
+            storyId: file?.storyId ?? null,
+            mediaFileId: file?.id ?? null,
+            fileId: file?.fileId ?? null,
+            url: file?.filePath ?? "",
+            type: file?.type ?? "image",
+            timestamp: file?.elapsedTime ?? null,
+            text: file?.description ?? null,
+            isSeen: Boolean(file?.isSeen),
+            viewCount: file?.viewCount ?? 0,
+            likedCount: file?.likedCount ?? 0,
+            isStoryLiked: Boolean(file?.isStoryLiked),
+            viewedBy: Array.isArray(file?.viewedBy) ? file.viewedBy : [],
+          }))
+          : [],
       }));
 
       setStories(transformedStories);
+
     } catch (err) {
-      console.error('Error fetching stories:', err);
+      console.error("❌ Error fetching stories:", err);
+
+      // Axios specific handling (if you're using axios inside StoryServices)
+      if (err.response) {
+        console.error("Server Error:", err.response.data);
+        setError(err.response.data?.message || "Server error occurred");
+      } else if (err.request) {
+        console.error("Network Error:", err.request);
+        setError("Network error. Please check your internet connection.");
+      } else {
+        setError(err.message || "Something went wrong");
+      }
+
+      // Optional fallback
+      setStories([]);
+
+    } finally {
+      setLoading(false);
     }
   }, []);
-
   const fetchPosts = useCallback(async (page = 1, append = false) => {
     const userId = await getUserId();
     try {
@@ -1801,7 +1873,7 @@ export default function Postfeedcontainor() {
 
   const renderFooter = useCallback(() => {
     if (isFetchingMore) {
-      return <ActivityIndicator size="large" color="#0000ff" style={styles.activityIndicator} />;
+      return <ActivityIndicator size="large" color="red" style={styles.activityIndicator} />;
     }
     return null;
   }, [isFetchingMore]);
@@ -1848,32 +1920,37 @@ export default function Postfeedcontainor() {
 
   return (
     <View style={styles.container}>
-      <FlatList
-        data={userPost.filter(item => item != null)}
-        renderItem={({ item, index }) => {
-          if (!item) return null;
-          return (
-            <PostContainer
-              isPaused={{ currentIndex, index }}
-              item={item}
-              onPostDeleted={handlePostDeleted}
-            />
-          );
-        }}
-        extraData={isUploading}
-        keyExtractor={(item, index) => item?.id?.toString() || item?.postId?.toString() || `post-${index}`}
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-        onEndReached={handleLoadMore}
-        ListFooterComponent={renderFooter}
-        onEndReachedThreshold={0.7}
-        ListHeaderComponent={HeaderComponent}
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
-        initialNumToRender={10}
-        maxToRenderPerBatch={10}
-        windowSize={10}
-        removeClippedSubviews={true}
-      />
+      {loading ? (
+        <PostSkeletonList count={6} />  // shows pulsing skeleton rows while data loads
+      ) : (
+        <FlatList
+          data={userPost.filter(item => item != null)}
+          renderItem={({ item, index }) => {
+            if (!item) return null;
+            return (
+              <PostContainer
+                isVisible={currentIndex === index}
+                item={item}
+                onPostDeleted={handlePostDeleted}
+
+              />
+            );
+          }}
+          extraData={isUploading}
+          keyExtractor={(item, index) => item?.id?.toString() || item?.postId?.toString() || `post-${index}`}
+          onViewableItemsChanged={onViewableItemsChanged}
+          viewabilityConfig={viewabilityConfig}
+          onEndReached={handleLoadMore}
+          ListFooterComponent={renderFooter}
+          onEndReachedThreshold={0.7}
+          ListHeaderComponent={HeaderComponent}
+          refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={10}
+          removeClippedSubviews={true}
+        />
+      )}
     </View>
   );
 }
@@ -1981,7 +2058,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: "black"
   },
   userInfo: {
     flexDirection: 'row',
@@ -2045,10 +2121,8 @@ const styles = StyleSheet.create({
   },
   uploadModalContainer: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: 8,
     fontSize: 14,
     color: '#00a2e8',
   },
@@ -2076,19 +2150,15 @@ const styles = StyleSheet.create({
   },
   uploadTopBar: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
+    top: 10,
+    right: 10,
     zIndex: 10,
-    paddingTop: 50,
-    paddingHorizontal: 20,
-    paddingBottom: 20,
+    borderRadius: 99
   },
   topIconButton: {
     width: 50,
     height: 50,
-    borderRadius: 25,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    borderRadius: 99,
     justifyContent: 'center',
     alignItems: 'center',
   },

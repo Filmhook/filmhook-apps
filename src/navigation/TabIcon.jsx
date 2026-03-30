@@ -2,15 +2,14 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import * as Animatable from 'react-native-animatable';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 
-const TabIcon = ({ icon, focused, animationRef }) => {
+const TabIcon = ({ iconDefault, iconFocused, icon, focused, animationRef }) => {
   return (
     <Animatable.Image
       ref={animationRef}
       animation={focused ? 'pulse' : undefined}
       style={[styles.tabIcon, focused && styles.activeIcon]}
-      source={icon}
+      source={focused ? iconFocused : icon}
       resizeMode="stretch"
     />
   );
@@ -18,13 +17,13 @@ const TabIcon = ({ icon, focused, animationRef }) => {
 
 const styles = StyleSheet.create({
   tabIcon: {
-    width: responsiveWidth(11),
-    height: responsiveHeight(5.3),
+    width: 50,
+    height: 50,
   },
-  activeIcon: {
-    tintColor: 'black',
-    transform: [{ scale: 1.2 }],
-  },
+  // activeIcon: {
+  //   tintColor: 'black',
+  //   transform: [{ scale: 1.2 }],
+  // },
 });
 
 export default React.memo(TabIcon);

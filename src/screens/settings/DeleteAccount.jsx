@@ -1,232 +1,299 @@
-import React, { useState } from 'react';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { useNavigation } from '@react-navigation/native';
+import React, { useContext, useState } from 'react';
 import {
-  Modal,
-  Alert,
-  StyleSheet,
   ActivityIndicator,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
 } from 'react-native';
 import { getUserId } from '../../../src/utils/utils';
-import { useNavigation } from '@react-navigation/native';
 import privateAPI from '../../api/privateAPI';
-import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
-
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 const DeleteAccountScreen = () => {
-  const [password, setPassword] = useState('');
-  const [confirmModalVisible, setConfirmModalVisible] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const navigation = useNavigation();
 
-  const handleDeletePress = () => {
+  const navigation = useNavigation();
+  const { color } = useContext(ThemeContext);
+  const theme = useContext(ThemeContext)
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const confirmDelete = async () => {
+
     if (!password.trim()) {
       Alert.alert('Error', 'Please enter your password');
       return;
     }
-    setConfirmModalVisible(true);
-  };
 
-  const confirmDelete = async () => {
     setLoading(true);
     const userId = await getUserId();
+
     try {
-      console.log(userId, password, '+++user id and password+++');
+
       const response = await privateAPI.delete(
-        `/user/confirmdeleteUserId?userId=${userId}&password=${password}`,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        },
+        `/user/confirmdeleteUserId?userId=${userId}&password=${password}`
       );
 
-      if ((response.data.data.status = 1)) {
-        Alert.alert('Success', 'Account deleted successfully', [
-          {
-            text: 'OK',
-            onPress: () => {
-              navigation.navigate('Login');
+      if (response.data.status === 1) {
+
+        Alert.alert(
+          'Success',
+          'Your account has been permanently deleted.',
+          [
+            {
+              text: 'OK',
+              onPress: () => navigation.navigate('Login'),
             },
-          },
-        ]);
+          ],
+        );
+
       } else {
-        const error = await response.json();
-        Alert.alert('Error', error.message || 'Failed to delete account');
+        Alert.alert('Error', response.data.message || 'Failed to delete account');
       }
+
     } catch (error) {
-      Alert.alert('Error', 'Error deleting account! Please try again in some time.');
+
+      console.log("Delete Error:", error.response?.data || error.message);
+
+      Alert.alert(
+        'Error',
+        error.response?.data?.message || 'Something went wrong. Please try again later.'
+      );
+
     } finally {
       setLoading(false);
-      setConfirmModalVisible(false);
     }
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.contentContainer}>
-        <Text style={styles.title}>Delete Account</Text>
-        <Text style={styles.warningText}>
-          This action cannot be undone. All your data will be permanently deleted.
-        </Text>
-
-        <TextInput
-          style={styles.input}
-          placeholder="Enter your password"
-          placeholderTextColor="#999"
-          secureTextEntry
-          value={password}
-          onChangeText={setPassword}
-          editable={!loading}
-        />
-
-        <TouchableOpacity
-          style={[styles.deleteButton, loading && styles.buttonDisabled]}
-          onPress={handleDeletePress}
-          disabled={loading}
-        >
-          <Text style={styles.deleteButtonText}>Delete Account</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Confirmation Modal */}
-      <Modal
-        transparent
-        visible={confirmModalVisible}
-        animationType="fade"
-        onRequestClose={() => setConfirmModalVisible(false)}
+    <KeyboardAvoidingView
+      style={[styles.flex1, { backgroundColor: theme.backgroundColor }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 80}
+    >
+      <ScrollView
+        style={[styles.flex1, { backgroundColor: theme.backgroundColor }]}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContainer}>
-            <Text style={styles.modalTitle}>Confirm Deletion</Text>
-            <Text style={styles.modalMessage}>
-              Are you absolutely sure you want to delete your account? This action is irreversible.
+        <View style={styles.container}>
+          <Text style={styles.header}>Close Your Account</Text>
+
+          {/* Warning Icon */}
+          <View style={styles.iconContainer}>
+            <View style={styles.warningCircle}>
+              <MaterialIcons name="warning" size={55} color="#FF3B30" />
+            </View>
+          </View>
+
+          <View style={styles.card}>
+
+            <Text style={styles.title}>
+              Permanently Delete Your Account
             </Text>
 
-            {loading ? (
-              <ActivityIndicator size="large" color="#ff3b30" style={styles.loader} />
-            ) : (
-              <View style={styles.modalButtonContainer}>
-                <TouchableOpacity
-                  style={styles.cancelButton}
-                  onPress={() => setConfirmModalVisible(false)}
-                >
-                  <Text style={styles.cancelButtonText}>Cancel</Text>
-                </TouchableOpacity>
+            <Text style={styles.description}>
+              You are about to permanently delete your user account from the
+              <Text style={{ fontWeight: '600' }}> Film-hook Mediapps </Text>
+              organization. This action cannot be undone. All of your data,
+              including access to Film-hook Mediapps services and related
+              content, will be permanently deleted.
+            </Text>
 
-                <TouchableOpacity style={styles.confirmDeleteButton} onPress={confirmDelete}>
-                  <Text style={styles.confirmDeleteButtonText}>Yes, Delete</Text>
-                </TouchableOpacity>
-              </View>
-            )}
+            <Text style={styles.subtitle}>
+              Are you sure you want to proceed?
+            </Text>
+
+            <Text style={styles.description}>
+              This action is irreversible and will permanently erase all of
+              your data in Film-hook Mediapps.
+            </Text>
+
+            {/* Password Input */}
+            <View style={styles.inputContainer}>
+
+              <TextInput
+                style={[styles.input, { color }]}
+                placeholder="Enter your password"
+                placeholderTextColor="#999"
+                secureTextEntry={!showPassword}
+                value={password}
+                onChangeText={setPassword}
+              />
+
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+              >
+                <Image
+                  source={showPassword ? Images.password_eye : Images.eye}
+                  style={styles.eyeIcon}
+                />
+              </TouchableOpacity>
+
+            </View>
+
+            {/* Delete Button */}
+            <TouchableOpacity
+              style={styles.deleteButton}
+              onPress={confirmDelete}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={styles.deleteText}>
+                  Permanently Delete Account
+                </Text>
+              )}
+            </TouchableOpacity>
+
+            {/* Back Button */}
+            <TouchableOpacity
+              style={styles.backButton}
+              onPress={() => navigation.goBack()}
+            >
+              <Text style={styles.backText}>Back</Text>
+            </TouchableOpacity>
+
+            {/* Support Text */}
+            <Text style={styles.supportText}>
+              If you have any questions or need assistance, please contact
+            </Text>
+
+            <Text style={styles.supportEmail}>
+              Support@film-hook.com
+            </Text>
+
           </View>
+
         </View>
-      </Modal>
-    </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+
   );
 };
 
+export default DeleteAccountScreen;
+
 const styles = StyleSheet.create({
+
   container: {
     flex: 1,
-  },
-  contentContainer: {
-    flex: 1,
     padding: 20,
-    justifyContent: 'center',
   },
+
+  header: {
+    fontSize: 22,
+    fontWeight: '600',
+    marginBottom: 20,
+  },
+
+  iconContainer: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  warningCircle: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: '#FFE5E5', // light red background
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  card: {
+    borderRadius: 10,
+    padding: 20,
+  },
+
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
+    fontSize: 18,
+    fontWeight: '700',
     marginBottom: 10,
   },
-  warningText: {
+
+  subtitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginTop: 10,
+    marginBottom: 5,
+  },
+
+  description: {
     fontSize: 14,
-    marginBottom: 30,
     lineHeight: 20,
   },
-  input: {
-    height: 50,
-    borderWidth: 1,
-    borderColor: '#ddd',
+
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
     borderRadius: 8,
-    paddingHorizontal: 15,
-    fontSize: 16,
-    marginBottom: 20,
-    backgroundColor: '#f9f9f9',
-    color: '#000',
+    paddingHorizontal: 10,
+    marginTop: 15,
+    marginBottom: 15,
+    elevation: 2,
   },
+
+  input: {
+    flex: 1,
+    height: 45,
+    fontSize: 16,
+  },
+
+  eyeIcon: {
+    width: 22,
+    height: 22,
+    tintColor: '#1DA1F2',
+  },
+
   deleteButton: {
-    height: 50,
-    backgroundColor: '#ff3b30',
+    backgroundColor: '#E53935',
+    height: 45,
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  buttonDisabled: {
-    opacity: 0.5,
-  },
-  deleteButtonText: {
+
+  deleteText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  modalContainer: {
-    width: '85%',
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 20,
-    elevation: 5,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#000',
-    marginBottom: 10,
-  },
-  modalMessage: {
-    fontSize: 14,
-    color: '#666',
-    lineHeight: 20,
-    marginBottom: 20,
-  },
-  modalButtonContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  cancelButton: {
-    flex: 1,
+
+  backButton: {
     height: 45,
-    backgroundColor: '#f0f0f0',
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ccc',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 10,
+    marginTop: 10,
   },
-  cancelButtonText: {
-    color: '#000',
+
+  backText: {
     fontSize: 16,
     fontWeight: '500',
   },
-  confirmDeleteButton: {
+
+  supportText: {
+    textAlign: 'center',
+    marginTop: 15,
+    fontSize: 12,
+  },
+
+  supportEmail: {
+    textAlign: 'center',
+    fontSize: 12,
+    color: '#1DA1F2',
+  },
+  flex1: {
     flex: 1,
-    height: 45,
-    backgroundColor: '#ff3b30',
-    borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
-  confirmDeleteButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  loader: {
-    marginVertical: 20,
+  scrollContent: {
+    flexGrow: 1,
   },
 });
-
-export default DeleteAccountScreen;

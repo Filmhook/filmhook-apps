@@ -24,7 +24,7 @@ import { Images } from '../../constants/assetsImports';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
-export default ProjectDetailsForm = () => {
+const ProjectDetailsForm = () => {
   const [selectedItems, setSelectedItems] = useState([]);
   const [subMovieTypes, setSubMovieTypes] = useState([]);
   const [checkbox1, setCheckbox1] = useState(false);
@@ -38,7 +38,7 @@ export default ProjectDetailsForm = () => {
   const [professionStates, setProfessionStates] = useState({});
   const [movies, setMovies] = useState();
   const [subMovies, setSubMovies] = useState();
-  const [productionCompanyName, setProductionCompanyName] = useState('');
+  const [productionCompanyName, setProductionCompanyName] = useState('Unknown Company');
   const [projectTitle, setProjectTitle] = useState('');
   const [projectDescription, setProjectDescription] = useState('');
   const [shootLocations, setShootLocations] = useState('');
@@ -1343,13 +1343,11 @@ export default ProjectDetailsForm = () => {
                   `   maxAge: "${state.maxAge}" → ${ageTo} ${isNaN(ageTo) ? '❌' : '✓'}`,
                 );
                 console.error(
-                  `   minHeight: "${state.minHeight}" → ${heightMin} ${
-                    isNaN(heightMin) ? '❌' : '✓'
+                  `   minHeight: "${state.minHeight}" → ${heightMin} ${isNaN(heightMin) ? '❌' : '✓'
                   }`,
                 );
                 console.error(
-                  `   maxHeight: "${state.maxHeight}" → ${heightMax} ${
-                    isNaN(heightMax) ? '❌' : '✓'
+                  `   maxHeight: "${state.maxHeight}" → ${heightMax} ${isNaN(heightMax) ? '❌' : '✓'
                   }`,
                 );
                 console.error('   ⛔ Skipping this entry!\n');
@@ -1443,7 +1441,7 @@ export default ProjectDetailsForm = () => {
       console.log('\n========================================\n');
 
       const auditionData = {
-        productionCompanyName: route.params.companyName,
+        productionCompanyName: route.params.companyName || "Unknown Company",
         projectTitle,
         country: route.params.selectedCountry.name,
         industries: [route.params.selectedCountry.name],
@@ -1978,8 +1976,8 @@ export default ProjectDetailsForm = () => {
                               { backgroundColor: theme.backgroundColorSecondary },
                               sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
-                                fieldErrors[errorKey + 'characterName'] &&
-                                styles.inputError,
+                              fieldErrors[errorKey + 'characterName'] &&
+                              styles.inputError,
                             ]}
                             placeholder="Enter character name..."
                             placeholderTextColor="rgb(145, 145, 145)"
@@ -2019,8 +2017,8 @@ export default ProjectDetailsForm = () => {
                           <View
                             style={[
                               validationTriggered &&
-                                fieldErrors[errorKey + 'gender'] &&
-                                styles.pickerError,
+                              fieldErrors[errorKey + 'gender'] &&
+                              styles.pickerError,
                             ]}
                           >
                             <RNPicker
@@ -2164,8 +2162,8 @@ export default ProjectDetailsForm = () => {
                           <View
                             style={[
                               validationTriggered &&
-                                fieldErrors[errorKey + 'ethnicity'] &&
-                                styles.pickerError,
+                              fieldErrors[errorKey + 'ethnicity'] &&
+                              styles.pickerError,
                             ]}
                           >
                             <RNPicker
@@ -2307,8 +2305,8 @@ export default ProjectDetailsForm = () => {
                           <View
                             style={[
                               validationTriggered &&
-                                fieldErrors[errorKey + 'bodyType'] &&
-                                styles.pickerError,
+                              fieldErrors[errorKey + 'bodyType'] &&
+                              styles.pickerError,
                             ]}
                           >
                             <RNPicker
@@ -2368,8 +2366,8 @@ export default ProjectDetailsForm = () => {
                               { backgroundColor: theme.backgroundColorSecondary },
                               sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
-                                fieldErrors[errorKey + 'regionalDescription'] &&
-                                styles.inputError,
+                              fieldErrors[errorKey + 'regionalDescription'] &&
+                              styles.inputError,
                             ]}
                             placeholder="Describe the Profile faces......"
                             value={getFieldValue(
@@ -2677,8 +2675,8 @@ export default ProjectDetailsForm = () => {
                               styles.h100,
                               sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
-                                fieldErrors[errorKey + 'facilities'] &&
-                                styles.inputError,
+                              fieldErrors[errorKey + 'facilities'] &&
+                              styles.inputError,
                             ]}
                             value={getFieldValue(
                               group.professionName,
@@ -2820,8 +2818,8 @@ export default ProjectDetailsForm = () => {
                               styles.h100,
                               sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
-                                fieldErrors[errorKey + 'rolesDescription'] &&
-                                styles.inputError,
+                              fieldErrors[errorKey + 'rolesDescription'] &&
+                              styles.inputError,
                             ]}
                             value={getFieldValue(
                               group.professionName,
@@ -3036,8 +3034,8 @@ export default ProjectDetailsForm = () => {
                               styles.h100,
                               sameAsPreviousStates[key] && globals.opacity50,
                               validationTriggered &&
-                                fieldErrors[errorKey + 'facilities'] &&
-                                styles.inputError,
+                              fieldErrors[errorKey + 'facilities'] &&
+                              styles.inputError,
                             ]}
                             value={getFieldValue(
                               group.professionName,
@@ -3237,6 +3235,7 @@ export default ProjectDetailsForm = () => {
           userId,
           liveDays,
           teamNeed,
+          paymentData
         });
         return;
       }
@@ -3273,6 +3272,7 @@ export default ProjectDetailsForm = () => {
           savedProjectId,
           userId,
           teamNeed,
+          newPaymentData
         });
       } else {
         Alert.alert('Error', 'Payment creation failed');
@@ -3392,11 +3392,11 @@ export default ProjectDetailsForm = () => {
             {isProjectSaved
               ? 'View Bill Summary'
               : activeTab === 'PROJECTDETAIL'
-              ? 'Next'
-              : finalGroupedArray.findIndex(g => g.professionName === activeTab) ===
-                finalGroupedArray.length - 1
-              ? 'Submit'
-              : 'Next'}
+                ? 'Next'
+                : finalGroupedArray.findIndex(g => g.professionName === activeTab) ===
+                  finalGroupedArray.length - 1
+                  ? 'Submit'
+                  : 'Next'}
           </Text>
         )}
       </TouchableOpacity>
@@ -3744,12 +3744,10 @@ const styles = StyleSheet.create({
   text: { marginTop: 15, fontSize: 16, },
   hyphen_seperator: {
     fontWeight: 'bold',
-    fontWeight: 'bold',
     textDecorationLine: 'line-through',
 
     marginRight: 10,
   },
-  text2: {},
   touchableOpacity: {
     marginTop: 24,
     paddingVertical: 10,
@@ -4127,3 +4125,5 @@ const styles = StyleSheet.create({
   addressContainer: { width: '15%', padding: 0, justifyContent: 'center', alignItems: 'center' },
 
 });
+
+export default ProjectDetailsForm

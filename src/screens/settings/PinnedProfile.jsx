@@ -25,7 +25,7 @@ const PinnedProfile = ({ onPress }) => {
   const [error, setError] = useState('false')
 
   const navigation = useNavigation();
-   const { color } = useContext(ThemeContext);
+  const { color } = useContext(ThemeContext);
 
   const fetchPinnedProfile = async () => {
     try {
@@ -93,7 +93,7 @@ const PinnedProfile = ({ onPress }) => {
           style={styles.unpinBox}
           onPress={() => Unpinprofile(item.pinProfileId)}
         >
-          <Text style={styles.ratingText}>Unpin</Text>
+          <Image source={Images.pin} style={{ width: 30, height: 30, marginTop: -15 }} />
         </TouchableOpacity>
       </View>
     </TouchableOpacity>
@@ -175,9 +175,7 @@ const styles = StyleSheet.create({
     left: responsiveWidth(4.5),
     top: responsiveHeight(6),
   },
-  ratingText: {
-    color: 'white'
-  },
+
   userTypeText: {
     width: responsiveWidth(60),
     fontWeight: '500'

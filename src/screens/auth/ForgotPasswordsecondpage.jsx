@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import {
   Alert,
   Image,
-  ImageBackground,
   StyleSheet
 } from 'react-native';
 import {
@@ -22,9 +21,14 @@ export default function ForgotPasswordSecondPage() {
   const [password, setPassword] = useState('');
   const [cPassword, setCPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   const toggleShowPassword = () => {
     setShowPassword(!showPassword);
+  };
+
+  const toggleShowConfirmPassword = () => {
+    setShowConfirmPassword(!showConfirmPassword);
   };
 
   const handleResetPassword = async () => {
@@ -68,49 +72,53 @@ export default function ForgotPasswordSecondPage() {
   return (
     <View style={styles.container}>
       <View style={styles.formContainer}>
-        <View style={styles.headerContainer}>
+        {/* <View style={styles.headerContainer}>
           <Image
             style={styles.fhLogoStyle}
             source={Images.FH_logos}
             resizeMode="stretch"
           />
-        </View>
+        </View> */}
         <View
           style={styles.filmHookImg}
         >
           <Image
-            style={{ height: responsiveHeight(7), width: responsiveWidth(87) }}
-            source={Images.Film_hook}
+            style={{ height: responsiveHeight(16), width: responsiveWidth(87) }}
+            source={Images.filmhook}
             resizeMode="stretch"
           />
         </View>
 
         <View style={styles.boxContent}>
-          <ImageBackground
-            style={styles.inputContainer}
-            source={Images.Medium_B_User_Profile}
-            resizeMode="stretch"
+          <TextInput
+            placeholder="Password"
+            maxLength={12}
+            placeholderTextColor="black"
+            value={password}
+            onChangeText={text => {
+              setPassword(text);
+              validatePassword(text);
+            }}
+            secureTextEntry={!showPassword}
+            style={styles.input}
+          />
+
+          <TouchableOpacity
+            onPress={toggleShowPassword}
+            style={styles.showPassword}
           >
-            <TextInput
-              placeholder="Password"
-              maxLength={12}
-              placeholderTextColor="black"
-              value={password}
-              onChangeText={text => {
-                //setPassword(text);
-                setPassword(text);
-                validatePassword(text);
-              }}
-              secureTextEntry={!showPassword}
-              style={styles.input}
-            />
-            <TouchableOpacity onPress={toggleShowPassword} style={styles.togglePasswordButton}>
+            {showPassword ? (
               <Image
-                source={showPassword ? Images.password_eye_show : Images.eye}
-                style={styles.togglePasswordIcon}
+                source={Images.password_eye}
+                style={styles.eyeIcon}
               />
-            </TouchableOpacity>
-          </ImageBackground>
+            ) : (
+              <Image
+                source={Images.eye}
+                style={styles.eyeIcon}
+              />
+            )}
+          </TouchableOpacity>
         </View>
 
         <Text style={styles.suggestionsText}>
@@ -123,20 +131,33 @@ export default function ForgotPasswordSecondPage() {
         </Text>
 
         <View style={styles.boxContent}>
-          <ImageBackground
-            style={styles.inputContainer}
-            source={Images.Medium_B_User_Profile}
-            resizeMode="stretch"
+
+          <TextInput
+            placeholder="Confirm Password"
+            value={cPassword}
+            placeholderTextColor="black"
+            onChangeText={text => setCPassword(text)}
+            secureTextEntry={true}
+            style={styles.input}
+          />
+
+          <TouchableOpacity
+            onPress={toggleShowConfirmPassword}
+            style={styles.showPassword}
           >
-            <TextInput
-              placeholder="Confirm Password"
-              value={cPassword}
-              placeholderTextColor="black"
-              onChangeText={text => setCPassword(text)}
-              secureTextEntry={true}
-              style={styles.input}
-            />
-          </ImageBackground>
+            {showConfirmPassword ? (
+              <Image
+                source={Images.password_eye}
+                style={styles.eyeIcon}
+              />
+            ) : (
+              <Image
+                source={Images.eye}
+                style={styles.eyeIcon}
+              />
+            )}
+          </TouchableOpacity>
+
         </View>
       </View>
 
@@ -155,14 +176,17 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  headerContainer: {
-    height: responsiveHeight(25),
-    width: responsiveWidth(35),
+  showPassword: {
+    position: 'absolute',
+    right: responsiveWidth(6),
+    height: responsiveHeight(2.8),
+    width: responsiveWidth(7),
+    top: 20,
   },
-  fhLogoStyle: {
-    height: responsiveHeight(25),
-    width: responsiveWidth(46),
-    alignSelf: 'center',
+  eyeIcon: {
+    width: '100%',
+    height: '100%',
+    tintColor: '#00a2e8'
   },
   filmHookImg: {
     height: responsiveHeight(8),
@@ -170,6 +194,7 @@ const styles = StyleSheet.create({
     marginBottom: responsiveHeight(2),
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: 'transparent'
   },
   boxContent: {
     height: responsiveHeight(8),
@@ -181,16 +206,6 @@ const styles = StyleSheet.create({
     borderWidth: responsiveWidth(0.3),
     color: 'black',
   },
-  inputContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: responsiveHeight(8.4),
-    width: responsiveWidth(86.7),
-    margin: responsiveWidth(3),
-    color: 'black',
-    resizeMode: 'cover',
-  },
   input: {
     fontWeight: '500',
     height: responsiveHeight(6),
@@ -198,16 +213,6 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(2),
     paddingHorizontal: responsiveWidth(4),
     color: 'black',
-  },
-  togglePasswordButton: {
-    position: 'absolute',
-    right: responsiveWidth(6),
-    height: responsiveHeight(2),
-    width: responsiveWidth(7),
-  },
-  togglePasswordIcon: {
-    width: '100%',
-    height: '100%',
   },
   resetButton: {
     backgroundColor: 'black',

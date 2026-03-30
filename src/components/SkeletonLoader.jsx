@@ -22,7 +22,7 @@ const SkeletonLoader = () => {
         }),
       ]),
     ).start();
-  }, []);
+  }, [animatedValue]);
 
   const opacity = animatedValue.interpolate({
     inputRange: [0, 1],
@@ -43,7 +43,7 @@ const SkeletonLoader = () => {
   );
 };
 
-const SkeletonList = ({ count = 5 }) => {
+const SkeletonList = ({ count = 10 }) => {
   return (
     <>
       {Array.from({ length: count }).map((_, index) => (

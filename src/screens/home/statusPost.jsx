@@ -7,8 +7,6 @@ import { Text, TextInput, TouchableOpacity, View } from '../../components/themed
 
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import AntDesign from '@react-native-vector-icons/ant-design';
-import Entypo from '@react-native-vector-icons/entypo';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -172,21 +170,21 @@ export default function StatusPost() {
             )}
           </View>
 
-          {userType === 'Industry User' && (
+          {/* {userType === 'Industry User' && (
             <View style={styles.ratingContainer}>
               <Text style={styles.ratingText}>
                 {parseFloat(review).toFixed(1)}
               </Text>
 
-              <View style={styles.starWrapper}>
+              <View style={styles.starWrapper} themed={false}>
                 <FastImage
                   source={Images.star}
                   style={styles.starImage}
-                  resizeMode="stretch"
+                  resizeMode="cover"
                 />
               </View>
             </View>
-          )}
+          )} */}
           <Postinputnew />
         </View>
 
@@ -234,14 +232,12 @@ export default function StatusPost() {
             onPress={() => navigation.navigate('Postcontainer')}
             style={styles.buttonContainer}
           >
-            <AntDesign
-              name="plus-circle"
-              size={30}
-              color="#00a2e8"
+            <FastImage
+              source={Images.postlight}
+              style={styles.Icons}
+              resizeMode="cover"
             />
-            <Text
-              style={styles.liveText}
-            >
+            <Text style={styles.liveText}>
               {t('PostNew')}
             </Text>
           </TouchableOpacity>
@@ -252,10 +248,10 @@ export default function StatusPost() {
             style={styles.buttonContainer}
 
           >
-            <Entypo
-              name="video-camera"
-              size={30}
-              color="#00a2e8"
+            <FastImage
+              source={Images.livelight}
+              style={styles.Icons}
+              resizeMode="cover"
             />
             <Text style={styles.liveText}>
               {t('Live')}
@@ -267,10 +263,10 @@ export default function StatusPost() {
             style={styles.buttonContainer}
 
           >
-            <Entypo
-              name="video-camera"
-              size={30}
-              color="#00a2e8"
+            <FastImage
+              source={Images.promotelight}
+              style={styles.Icons}
+              resizeMode="cover"
             />
             <Text style={styles.liveText}>
               {t('Promote')}
@@ -282,10 +278,10 @@ export default function StatusPost() {
             style={styles.buttonContainer}
 
           >
-            <Entypo
-              name="link"
-              size={30}
-              color="#00a2e8"
+            <FastImage
+              source={Images.linklight}
+              style={styles.Icons}
+              resizeMode="cover"
             />
             <Text style={styles.liveText}>
               {t('Link')}
@@ -356,26 +352,26 @@ const styles = StyleSheet.create({
     color: "black"
   },
   ratingContainer: {
-    width: responsiveWidth(9.5),
-    height: responsiveHeight(2.4),
-    borderRadius: responsiveWidth(2),
-    borderWidth: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#545454",
+    borderRadius: 3,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
     top: responsiveHeight(6),
     position: 'absolute',
-    left: responsiveWidth(4),
+    left: responsiveWidth(3.5),
   },
-
   ratingText: {
     fontSize: responsiveFontSize(1.4),
     fontWeight: '800',
     marginLeft: responsiveWidth(0.9),
+    color: "white"
   },
-
   starWrapper: {
-    width: responsiveWidth(2.5),
-    height: responsiveHeight(1.5),
-    left: responsiveWidth(5.3),
-    bottom: responsiveHeight(1.7),
+    width: 10,
+    height: 10,
+    left: responsiveWidth(0.5),
   },
 
   starImage: {
@@ -427,6 +423,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 5,
     justifyContent: "space-around"
+  },
+  Icons: {
+    height: 40,
+    width: 40,
   },
   liveText: {
     fontSize: 14,
