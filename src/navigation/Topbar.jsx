@@ -110,7 +110,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    marginLeft: 5
+    marginLeft: 5,
+    marginBottom:5
   },
 
   userTypeText: {
