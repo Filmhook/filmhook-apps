@@ -122,6 +122,13 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [lastPlayingIndex, setLastPlayingIndex] = useState(null);
   const [taggedUsernames, setTaggedUsernames] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const commentsRef = useRef([])
+
+  const updateComments = (value) => {
+    const next = typeof value === 'function' ? value(commentsRef.current) : value;
+    commentsRef.current = next;
+    setComments(next);
+  };
 
   useEffect(() => {
     if (openComments) {
@@ -673,7 +680,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         ...comment,
         childComments: comment.childComments || [],
       })) : [];
-      setComments(commentsData);
+      updateComments(commentsData);  // ✅ updates ref too
 
       const newLikedComments = {};
       commentsData.forEach(comment => {
@@ -753,8 +760,13 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
       const userId = await getUserId();
       if (!userId) return;
 
-      const { comment: targetComment } = findComment(comments, commentId);
-      if (!targetComment) return;
+      const currentPostId = postId || item.id; // ✅ fallback to item.id directly
+
+      const { comment: targetComment } = findComment(commentsRef.current, commentId);
+      if (!targetComment) {
+        console.log('❌ comment not found in ref, ref length:', commentsRef.current.length);
+        return;
+      }
 
       const isCurrentlyLiked = targetComment.likeStatus;
 
@@ -762,16 +774,16 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         category: 'Comment',
         userId,
         commentId,
-        postId: targetComment.postId,
-        likeId: targetComment.likeId,
+        postId: currentPostId,  // ✅ use this instead of postId state
+        likeId: targetComment.likeId ?? null,
         reactionType: isCurrentlyLiked ? 'UNLIKE' : 'LIKE',
       };
 
-      // ✅ Just fire — WS COMMENT_LIKE_UPDATE will update state
-      await privateAPI.post('/user/post/addLike', requestBody);
+      console.log('👍 [LikeComment] requestBody:', JSON.stringify(requestBody));
+      const response = await privateAPI.post('/user/post/addLike', requestBody);
 
     } catch (error) {
-      console.error('Error liking/unliking comment:', error);
+      console.error('❌ [LikeComment] Error:', error);
     }
   };
 
