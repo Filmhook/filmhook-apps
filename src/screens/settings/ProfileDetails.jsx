@@ -66,7 +66,8 @@ const ProfileDetails = () => {
     collegeName: '',
     qualification: '',
   });
-
+  const [userType, setUserType] = useState('');
+  console.log("userType=============", userType)
   const [industryData, setIndustryData] = useState([]);
   const [industryDataCurrent, setIndustryDataCurrent] = useState([]);
   // eslint-disable-next-line no-unused-vars
@@ -81,8 +82,18 @@ const ProfileDetails = () => {
   });
   useEffect(() => {
     fetchAllData();
+    getUserType();
   });
 
+  const getUserType = async () => {
+    try {
+      const type = await AsyncStorage.getItem('userType');
+      setUserType(type);
+      console.log("USER TYPE:", type);
+    } catch (error) {
+      console.log("Error getting userType:", error);
+    }
+  };
   const fetchAllData = async () => {
     await Promise.all([
       fetchUserDetails(),
@@ -343,71 +354,75 @@ const ProfileDetails = () => {
         )}
 
         {/* Profession Section */}
-        <SectionHeader title="PROFESSION" color={color} backgroundColorSecondary={backgroundColorSecondary} icon={Images.Profession} />
-        {industryData.map((data, dataIndex) => (
-          <View key={`profession-${dataIndex}`}>
-            <InfoRowWithImage
-              label={data.platformName}
-              imageUri={data.platformImage}
-              color={color}
-              backgroundColorSecondary={backgroundColorSecondary}
-            />
-
-            {data.industries?.map((industry, industryIndex) => (
-              <InfoRowWithImage
-                key={`industry-${dataIndex}-${industryIndex}`}
-                label={industry.industryName}
-                imageUri={industry.industryimage}
-                color={color}
-                backgroundColorSecondary={backgroundColorSecondary}
-              />
-            ))}
-
-            {data.professions?.map((profession, professionIndex) => (
-              <React.Fragment key={`profession-${dataIndex}-${professionIndex}`}>
+        {userType !== 'Public User' && (
+          <>
+            <SectionHeader title="PROFESSION" color={color} backgroundColorSecondary={backgroundColorSecondary} icon={Images.Profession} />
+            {industryData.map((data, dataIndex) => (
+              <View key={`profession-${dataIndex}`}>
                 <InfoRowWithImage
-                  label={profession.professionName}
-                  imageUri={profession.professionIcon}
+                  label={data.platformName}
+                  imageUri={data.platformImage}
                   color={color}
                   backgroundColorSecondary={backgroundColorSecondary}
                 />
 
-                {profession.subProfessions?.map((subProfession, subIndex) => (
+                {data.industries?.map((industry, industryIndex) => (
                   <InfoRowWithImage
-                    key={`sub-${dataIndex}-${professionIndex}-${subIndex}`}
-                    label={subProfession.subProfessionName}
-                    imageUri={subProfession.subProfessionIcon}
+                    key={`industry-${dataIndex}-${industryIndex}`}
+                    label={industry.industryName}
+                    imageUri={industry.industryimage}
                     color={color}
                     backgroundColorSecondary={backgroundColorSecondary}
                   />
                 ))}
-              </React.Fragment>
-            ))}
 
-            <InfoRow
-              label=""
-              value={
-                data.filmCount !== null
-                  ? `${data.platformName} ${data.filmCount}`
-                  : `0 ${data.platformName}`
-              }
-              color={color}
-              backgroundColorSecondary={backgroundColorSecondary}
-            />
-            <InfoRow
-              label="Net Worth"
-              value={data.netWorth}
-              color={color}
-              backgroundColorSecondary={backgroundColorSecondary}
-            />
-            <InfoRow
-              label="Daily Salary"
-              value={data.dailySalary}
-              color={color}
-              backgroundColorSecondary={backgroundColorSecondary}
-            />
-          </View>
-        ))}
+                {data.professions?.map((profession, professionIndex) => (
+                  <React.Fragment key={`profession-${dataIndex}-${professionIndex}`}>
+                    <InfoRowWithImage
+                      label={profession.professionName}
+                      imageUri={profession.professionIcon}
+                      color={color}
+                      backgroundColorSecondary={backgroundColorSecondary}
+                    />
+
+                    {profession.subProfessions?.map((subProfession, subIndex) => (
+                      <InfoRowWithImage
+                        key={`sub-${dataIndex}-${professionIndex}-${subIndex}`}
+                        label={subProfession.subProfessionName}
+                        imageUri={subProfession.subProfessionIcon}
+                        color={color}
+                        backgroundColorSecondary={backgroundColorSecondary}
+                      />
+                    ))}
+                  </React.Fragment>
+                ))}
+
+                <InfoRow
+                  label=""
+                  value={
+                    data.filmCount !== null
+                      ? `${data.platformName} ${data.filmCount}`
+                      : `0 ${data.platformName}`
+                  }
+                  color={color}
+                  backgroundColorSecondary={backgroundColorSecondary}
+                />
+                <InfoRow
+                  label="Net Worth"
+                  value={data.netWorth}
+                  color={color}
+                  backgroundColorSecondary={backgroundColorSecondary}
+                />
+                <InfoRow
+                  label="Daily Salary"
+                  value={data.dailySalary}
+                  color={color}
+                  backgroundColorSecondary={backgroundColorSecondary}
+                />
+              </View>
+            ))}
+          </>
+        )}
       </ScrollView>
     </View>
   );

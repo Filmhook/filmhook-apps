@@ -23,7 +23,7 @@ const AuditionList = ({ fetchData, header }) => {
   const [expandedIndex, setExpandedIndex] = useState(null);
   const [likedItems, setLikedItems] = useState({});
   const [isLoading, setIsLoading] = useState(true);
-  const [processingLikes, setProcessingLikes] = useState({}); // Track ongoing requests
+  const [processingLikes, setProcessingLikes] = useState({}); 
 
   const theme = useContext(ThemeContext);
 

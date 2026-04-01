@@ -230,7 +230,6 @@ const CreateLinkPost = ({ route }) => {
           <Ionicons name="create-outline" size={20} color="#000" />
           <Text style={styles.headerText}>Create Link Post</Text>
         </View>
-
         {userLoading ? (
           <SkeletonLoader count={10} />
         ) : (
