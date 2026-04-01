@@ -23,8 +23,6 @@ privateAPI.interceptors.request.use(
 
 privateAPI.interceptors.request.use(
   async config => {
-    // console.log("skipUserHeader:", config.skipUserHeader);
-    // allow skipping user header
     if (config?.skipUserHeader === true) {
       return config;
     }
@@ -40,7 +38,18 @@ privateAPI.interceptors.request.use(
   error => Promise.reject(error)
 );
 
-
+privateAPI.interceptors.request.use(
+  async config => {
+    if (config.data instanceof FormData) {
+      // ✅ Delete Content-Type — let the native XMLHttpRequest set it
+      // with the correct multipart/form-data; boundary=... automatically
+      delete config.headers['Content-Type'];
+      delete config.headers['content-type'];
+    }
+    return config;
+  },
+  error => Promise.reject(error)
+);
 /* ---------------- TOKEN REFRESH ---------------- */
 
 const refreshToken = async () => {

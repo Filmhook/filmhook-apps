@@ -293,7 +293,7 @@ const ShootingLocation = ({ route }) => {
             routes: [{ name: "CountryPage" }],
           });
         } else {
-          navigation.goBack(); 
+          navigation.goBack();
         }
 
         return true;
@@ -648,9 +648,10 @@ const ShootingLocation = ({ route }) => {
                       arrowColor: '#007AFF',
                       textDayFontWeight: '300',
                       textMonthFontWeight: 'bold',
+                      backgroundColor: { backgroundColor: theme.backgroundColor },
+                      calendarBackground: { backgroundColor: theme.backgroundColor },
                     }}
                   />
-
                   <TouchableOpacity
                     style={styles.closeBtn}
                     onPress={() => {

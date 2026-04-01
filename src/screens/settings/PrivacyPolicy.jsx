@@ -1,12 +1,9 @@
 import React from 'react';
 import {
-  View,
-  Text,
-  ScrollView,
   StyleSheet,
-  TouchableOpacity,
   Linking,
 } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 
 const PrivacyPolicy = () => {
   return (
@@ -110,14 +107,12 @@ export default PrivacyPolicy;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
     padding: 16,
   },
 
   title: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#111',
     marginBottom: 10,
   },
 
@@ -128,19 +123,17 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#222',
     marginBottom: 6,
   },
 
   paragraph: {
     fontSize: 14,
-    color: '#555',
     lineHeight: 20,
   },
 
   button: {
     marginTop: 25,
-    backgroundColor: '#000',
+    backgroundColor: "#00a2e8",
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: 'center',

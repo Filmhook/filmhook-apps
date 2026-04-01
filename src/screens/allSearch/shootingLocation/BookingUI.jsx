@@ -71,7 +71,6 @@ const BookingUI = () => {
     }, [dispatch])
   );
 
-
   useEffect(() => {
     if (flatListRef.current) {
       flatListRef.current.scrollToIndex({

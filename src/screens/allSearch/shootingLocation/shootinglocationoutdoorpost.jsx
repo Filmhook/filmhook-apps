@@ -349,6 +349,7 @@ const LocationInfoForm = ({ route }) => {
           text: 'OK',
           onPress: () => navigation.navigate('ShootingLocation', {
             selectedIndIds: industryId,
+            fromPropertyDetails: true,
           }),
         },
       ]);
