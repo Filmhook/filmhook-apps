@@ -212,7 +212,7 @@ const RNPicker = ({
           >
             {searchable && (
               <TextInput
-                style={[styles.searchInput, searchInputStyle]}
+                style={[styles.searchInput, searchInputStyle,]}
                 placeholder="Search..."
                 value={searchText}
                 onChangeText={setSearchText}

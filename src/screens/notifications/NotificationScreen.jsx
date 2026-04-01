@@ -8,7 +8,7 @@ import {
   Image,
   StyleSheet,
 } from 'react-native';
-import Swipeable from 'react-native-gesture-handler/Swipeable';
+import { Swipeable } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
 import privateAPI from '../../api/privateAPI';
 import { SkeletonList } from '../../components/SkeletonLoader';
@@ -436,21 +436,35 @@ export default function NotificationScreen() {
     console.log('Notification Type:', type);
     console.log('Full Item:', item);
 
+    const commentTypes = ['comment', 'commentlike', 'post_comment', 'comment_reply'];
+
     switch (type) {
       case 'comment':
       case 'commentlike':
-      case 'tagged':
       case 'post_comment':
       case 'like':
       case 'post_report':
       case 'report_confirmation':
       case 'comment_reply':
-        navigation.navigate('TaggedPost', { PostId: item.postId, notificationtype: item.type });
+        navigation.navigate('TaggedPost', {
+          PostId: item.postId,
+          notificationtype: item.type,
+          openComments: commentTypes.includes(type), // ✅ true for comment-related types, false for like/post_report/report_confirmation
+        });
+        break;
+
+      case 'tagged':
+        navigation.navigate('TaggedPost', {
+          PostId: item.postId,
+          notificationtype: item.type,
+          openComments: false,
+        });
         break;
 
       case 'follow':
         navigation.navigate('UserProfileScreen', { userId: item.senderId });
         break;
+
       case 'audition':
         navigation.navigate('AuditionDetailScreen', { auditionId: item.auditionId });
         break;
@@ -468,6 +482,7 @@ export default function NotificationScreen() {
           console.error('Error fetching live details:', error);
         }
         break;
+
       case 'shooting_location_expiry':
         try {
           const res = await privateAPI.get(`/api/shooting-location/${item.Id}/property`);
@@ -482,6 +497,7 @@ export default function NotificationScreen() {
           console.error('Error fetching shooting location details:', err);
         }
         break;
+
       case 'promotion_expiry':
         try {
           const res = await privateAPI.get(`/user/post/${item.postId}`);
@@ -551,8 +567,11 @@ export default function NotificationScreen() {
       </View>
 
       <Text style={styles.header}>Notifications</Text>
-
-      <ScrollView themed={false} style={styles.tabsRow} horizontal>
+      <ScrollView
+        themed={false}
+        style={styles.tabsRow}
+        horizontal
+      >
         {tabs.map(tab => (
           <TouchableOpacity themed={false}
             key={tab}
@@ -570,34 +589,35 @@ export default function NotificationScreen() {
           </TouchableOpacity>
         ))}
       </ScrollView>
-        <FlatList
-          data={filtered}
-          keyExtractor={item => item.id}
-          renderItem={({ item }) => (
-            <NotificationItem
-              item={item}
-              onDelete={handleDelete}
-              onPress={() => handleNotificationPress(item.inAppNotificationId, item)}
-              onSelect={onSelect}
-              multiSelectMode={multiSelectMode}
-              selectedItems={selectedItems}
-            />
-          )}
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          onEndReached={() => fetchNotifications(page, true)}
-          onEndReachedThreshold={0.5}
-          ListEmptyComponent={
-            !isLoading ? (
-              <View style={styles.emptyStateContainer}>
-                <Text style={styles.emptyStateText}>No notifications yet.</Text>
-              </View>
-            ) : (
-              renderSkeletonLoader()
-            )
-          }
-          contentContainerStyle={styles.listContent}
-        />
+
+      <FlatList
+        data={filtered}
+        keyExtractor={item => item.id}
+        renderItem={({ item }) => (
+          <NotificationItem
+            item={item}
+            onDelete={handleDelete}
+            onPress={() => handleNotificationPress(item.inAppNotificationId, item)}
+            onSelect={onSelect}
+            multiSelectMode={multiSelectMode}
+            selectedItems={selectedItems}
+          />
+        )}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        onEndReached={() => fetchNotifications(page, true)}
+        onEndReachedThreshold={0.5}
+        ListEmptyComponent={
+          !isLoading ? (
+            <View style={styles.emptyStateContainer}>
+              <Text style={styles.emptyStateText}>No notifications yet.</Text>
+            </View>
+          ) : (
+            renderSkeletonLoader()
+          )
+        }
+        contentContainerStyle={styles.listContent}
+      />
       {multiSelectMode && (
         <View style={styles.bulkActionRow}>
           <TouchableOpacity
@@ -620,12 +640,6 @@ export default function NotificationScreen() {
           </TouchableOpacity>
         </View>
       )}
-      {/* 
-      {data.length === 0 && (
-        <View style={styles.emptyStateContainer}>
-          <Text style={styles.emptyStateText}>No notifications yet.</Text>
-        </View>
-      )} */}
     </View>
   );
 }
@@ -665,10 +679,10 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   tabsRow: {
-    flexDirection: 'row',
-    marginBottom: 20,
-    flexWrap: 'wrap',
-    flexShrink: 0
+    flexGrow: 0,
+    flexShrink: 0,
+    maxHeight: 42,
+    marginBottom: 6,
   },
   tabRow: {
     flexDirection: 'row',
@@ -682,6 +696,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: '#e0e0e0',
     marginBottom: 6,
+    height: 30
   },
   activeTab: {
     backgroundColor: '#00A2E8',
@@ -809,7 +824,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   selectedItem: {
-    backgroundColor: '#e0f7fa',
+    backgroundColor: '#a1a1a1',
   },
   notificationWrapper: {
     flexDirection: 'column',
@@ -833,7 +848,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   listContent: {
-    paddingBottom: 10
+    paddingBottom: 10,
+    flex: 1,
   },
   bulkActionRow: {
     flexDirection: 'row',

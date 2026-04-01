@@ -64,11 +64,6 @@ const SecurityQuestion = () => {
     }
 
     const handleSave = async () => {
-        // ✅ block if already saved
-        if (hasSaved) {
-            Alert.alert("Already Saved", "You have already set up your security questions. Go to Settings to edit them.");
-            return;
-        }
 
         if (selected.length !== 3) {
             Alert.alert('You have to select 3 questions');
@@ -222,7 +217,13 @@ const SecurityQuestion = () => {
                                     Your account recovery setup is now complete.
                                 </Text>
 
-                                <TouchableOpacity style={styles.button} onPress={() => { setShowModal(false); navigation.navigate('Settings') }}>
+                                <TouchableOpacity
+                                    style={styles.button}
+                                    onPress={() => {
+                                        setShowModal(false);
+                                        navigation.replace('Tabbar');
+                                    }}
+                                >
                                     <Text style={styles.buttonText}>Done</Text>
                                 </TouchableOpacity>
 

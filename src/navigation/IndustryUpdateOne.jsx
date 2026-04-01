@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { FlatList, Image, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
+import { FlatList, Image, Platform, StyleSheet } from 'react-native';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -9,12 +9,14 @@ import FontAwesome from '@react-native-vector-icons/fontawesome';
 import { Alert, KeyboardAvoidingView } from 'react-native';
 import { Images } from '../../src/constants/assetsImports';
 import PublicAPI from '../api/publicAPI';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../components/themed';
+import { ThemeContext } from '../theme/ThemeProvider';
 const IndustryUpdateOne = () => {
 
   const navigation = useNavigation();
   const route = useRoute();
   const { userId } = route.params || {};
-
+  const theme = useContext(ThemeContext)
   console.log('Received userId:', userId);
   const [allData, setAllData] = useState([]);
   const [data, setData] = useState([]);
@@ -339,12 +341,12 @@ const IndustryUpdateOne = () => {
             </View>
           </View>
 
-          <View style={styles.inputBox}>
+          <View style={[styles.inputBox, { backgroundColor: theme.backgroundColorSecondary }]}>
             <TextInput
               onChangeText={searchText}
               value={searchValue}
               placeholder='Search Industry.'
-              placeholderTextColor="gray"
+
               style={styles.input}
             />
           </View>
@@ -352,11 +354,6 @@ const IndustryUpdateOne = () => {
           <View style={styles.selectedItemsContainer}>
             {selectedItems.map(item => (
               <View key={item.id} style={styles.selectedItem}>
-                {/* <Text style={styles.codeone}>{item.code}</Text>
-                <Image
-                  source={{ uri: item.logo }}
-                  style={styles.selectedItemLogo}
-                /> */}
                 <Text style={styles.selectedItemText}>{item.name}</Text>
                 <TouchableOpacity onPress={() => handleRemove(item)} style={styles.removeButton}>
                   <FontAwesome name="close" size={13} color="red" />
@@ -391,12 +388,12 @@ const IndustryUpdateOne = () => {
               />
             </View>
           )}
-          <View style={styles.inputBox}>
+          <View style={[styles.inputBox, { backgroundColor: theme.backgroundColorSecondary }]}>
             <TextInput
               onChangeText={PlatformsearchText}
               value={PlatformsearchValue}
               placeholder='Search Your Platform...'
-              placeholderTextColor="gray"
+
               style={styles.input}
             />
           </View>
@@ -428,12 +425,11 @@ const IndustryUpdateOne = () => {
           )}
 
           {/* Profession Search Box */}
-          <View style={styles.inputBox}>
+          <View style={[styles.inputBox, { backgroundColor: theme.backgroundColorSecondary }]}>
             <TextInput
               onChangeText={searchProfessionData}
               value={professionSearchValue}
               placeholder="Search Your Profession..."
-              placeholderTextColor="gray"
               style={styles.input}
             />
           </View>
@@ -472,12 +468,12 @@ const IndustryUpdateOne = () => {
           </View>
 
           {/* Sub-Profession Search Box */}
-          <View style={styles.inputBox}>
+          <View style={[styles.inputBox, { backgroundColor: theme.backgroundColorSecondary }]}>
             <TextInput
               onChangeText={subProfessionSearchText}
               value={subProfessionSearchValue}
               placeholder="Search Your SubProfession..."
-              placeholderTextColor="gray"
+
               style={styles.input}
               editable={professionSelectedItems.length > 0}
             />
@@ -558,7 +554,7 @@ const styles = StyleSheet.create({
     color: "#00a2e8",
   },
   inputBox: {
-    width: '90%',
+    width: '100%',
     height: responsiveHeight(5),
     borderRadius: 5,
     justifyContent: 'center',
@@ -572,12 +568,9 @@ const styles = StyleSheet.create({
   input: {
     borderColor: '#ccc',
     padding: 6,
-    color: 'black',
   },
   dataBox: {
     width: '80%',
-    // borderWidth: 1,
-    // borderColor: '#ccc',
     padding: 10,
     maxHeight: 200,
     overflow: 'scroll',
@@ -622,7 +615,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'lightblue',
   },
   backButton: {
-    backgroundColor: 'black',
     borderRadius: responsiveWidth(1),
     // justifyContent: 'center',
     // alignItems: 'center',
@@ -643,7 +635,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between"
   },
   actionButtonText: {
-    color: 'white',
     fontWeight: 'bold',
     fontSize: responsiveFontSize(1.8),
   },

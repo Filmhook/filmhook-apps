@@ -35,7 +35,7 @@ const SearchScreen = () => {
   const [imageErrors, setImageErrors] = useState({});
   const navigation = useNavigation();
   const { backgroundColor } = useContext(ThemeContext);
-
+  const theme = useContext(ThemeContext)
   useEffect(() => {
     const loadUserIdAndFetchRecentSearches = async () => {
       try {
@@ -312,7 +312,7 @@ const SearchScreen = () => {
           <Feather name="chevron-left" size={30} color="#00A2E8" />
         </TouchableOpacity>
         <TextInput
-          style={styles.searchInput}
+          style={[styles.searchInput, { backgroundColor: theme.backgroundColorSecondary }]}
           placeholder="Search..."
           placeholderTextColor="gray"
           value={searchKey}
@@ -388,7 +388,6 @@ const styles = StyleSheet.create({
     width: '86%',
     textAlign: 'center',
     margin: responsiveHeight(0.8),
-    backgroundColor: 'lightgray',
     color: 'black',
     fontSize: responsiveFontSize(2),
     fontWeight: '400',

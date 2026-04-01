@@ -38,7 +38,7 @@ export default function TaggedPost() {
   const error = '';
 
   const route = useRoute();
-  const { PostId, notificationtype } = route.params || {};
+  const { PostId, notificationtype, openComments } = route.params || {};
   const getTitle = () => {
     switch (notificationtype) {
       case 'post_report':
@@ -112,6 +112,7 @@ export default function TaggedPost() {
             item={item}
             onPostUnpinned={handlePostUnpinned}
             isVisible={currentIndex === index}  // ✅ Pass boolean directly
+            openComments={openComments && index === 0} // ✅ only first item
           />
         )}
         keyExtractor={item => item?.id?.toString() || Math.random().toString()}

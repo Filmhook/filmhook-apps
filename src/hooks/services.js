@@ -400,16 +400,16 @@ export const ChatServices = {
     }
   },
 
-  async deleteMessageById(chatId, userId, deleteType) {
+  async deleteMessageById({ chatIds, userId, deleteType }) {  // ✅ destructure
+    console.log(chatIds, userId, deleteType, "response in service");
     try {
-      await privateAPI.post('/chat/deleteByChatId', { chatId, userId, deleteType });
+      await privateAPI.post('/chat/deleteByChatId', { chatIds, userId, deleteType });
       return true;
     } catch (error) {
       console.error('ChatServices.deleteMessageById Error:', error.response?.data || error.message);
       throw error;
     }
   },
-
   async saveMessage({ chatReceiverId, message, media, replyToMessageId, chatType, nonce }) {
     try {
       let resolvedMedia = media;

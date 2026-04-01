@@ -6,12 +6,14 @@ import {
   FlatList,
   Image,
   Modal,
+  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
   ToastAndroid
 } from 'react-native';
 import { Calendar } from 'react-native-calendars';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -19,10 +21,10 @@ import {
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
+import { Images } from '../../constants/assetsImports';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
-import { Images } from '../../constants/assetsImports';
 
 
 const ProfessionAtIndustry = ({ userId }) => {
@@ -195,6 +197,7 @@ const ProfessionAtIndustry = ({ userId }) => {
 
 
     try {
+      setLoading(true)
       const url = isEditMode
         ? '/api/user-work-experience/update'
         : '/api/user-work-experience/save';
@@ -216,8 +219,10 @@ const ProfessionAtIndustry = ({ userId }) => {
         initializeForm();
         setShowForm(false);
         fetchWorkExperiences();
+        setLoading(false)
       }
     } catch (error) {
+      setLoading(false)
       console.error('Error submitting work experience:', error);
       console.error('Error response:', error.response?.data);
       Alert.alert(
@@ -520,11 +525,12 @@ const ProfessionAtIndustry = ({ userId }) => {
                       </TouchableOpacity>
 
 
-                      <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-                        <Text style={styles.submitButtonText}>
-                          {isEditMode ? 'Update Experience' : 'Save Experience'}
-                        </Text>
-                      </TouchableOpacity>
+                      <Pressable style={[styles.submitButton]} onPress={handleSubmit} disabled={loading}>
+                        {loading ? <ActivityIndicator color='#fff' size={20} />
+                          : (<Text style={styles.submitButtonText}>
+                            {isEditMode ? 'Update Experience' : 'Save Experience'}
+                          </Text>)}
+                      </Pressable>
                     </View>
                   </View>
                 </View>

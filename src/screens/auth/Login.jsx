@@ -9,7 +9,7 @@ import {
   StyleSheet,
   ToastAndroid
 } from 'react-native';
-import PublicAPI from '../../api/publicAPI';
+import privateAPI from '../../api/privateAPI';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -89,7 +89,7 @@ export default function Login() {
       if (!processedEmail.endsWith('@gmail.com')) {
         processedEmail += '@gmail.com';
       }
-      const response = await PublicAPI.post('/user/login', {
+      const response = await privateAPI.post('/user/login', {
         email: processedEmail,
         password: password,
         firebaseDeviceToken: token,
@@ -172,7 +172,7 @@ export default function Login() {
           </View>
 
           {/* Email */}
-          <View style={styles.inputGroup}>
+          <View style={[styles.inputGroup, { backgroundColor: theme.backgroundColorSecondary }]}>
             <TextInput
               ref={emailRef}
               placeholder="Email Address"
@@ -271,6 +271,7 @@ const styles = StyleSheet.create({
   passwordBox: {
     width: '100%',
     justifyContent: 'center',
+    borderRadius: 8
   },
 
   input: {

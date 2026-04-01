@@ -1,4 +1,5 @@
 import { useFocusEffect, useRoute } from '@react-navigation/native';
+import LottieView from 'lottie-react-native';
 import { useCallback, useContext, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet } from 'react-native';
 import { PostSkeletonList } from '../../components/PostSkeletonLoader';
@@ -159,6 +160,7 @@ export default function Postfeedcontainor() {
     <View style={globals.flex_1}>
 
       <FlatList
+        contentContainerStyle={{ flex: 1 }}
         data={userPost}
         renderItem={({ item, index }) => (
           <PostContainer
@@ -171,11 +173,24 @@ export default function Postfeedcontainor() {
           item?.id?.toString() || item?.postId?.toString() || `post-${Math.random()}`
         }
         onViewableItemsChanged={onViewableItemsChanged}
+        ListEmptyComponent={() => (
+          <View style={styles.emptyContainer}>
+            <LottieView
+              source={require('../../assets/empty_container.json')}
+              autoPlay
+              loop
+              style={styles.lottieAnimation}
+            />
+            <Text style={styles.emptyTitle}>No Posts Yet</Text>
+            <Text style={styles.emptySubtitle}>Posts will appear here</Text>
+          </View>
+        )}
         viewabilityConfig={viewabilityConfig}
         onEndReached={handleLoadMore}
         ListFooterComponent={renderFooter}
         onEndReachedThreshold={0.7}
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
+        }
       />
     </View>
   );
@@ -183,5 +198,24 @@ export default function Postfeedcontainor() {
 
 const styles = StyleSheet.create({
   loaderContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  lottieAnimation: {
+    width: 220,
+    height: 220,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#555',
+    marginTop: 10,
+  },
+  emptySubtitle: {
+    fontSize: 14,
+    color: '#999',
+    marginTop: 6,
+  },
 })

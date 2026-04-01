@@ -32,7 +32,7 @@ const RetakePage = ({ navigation }) => {
     const toggleExpanded = () => {
         setExpanded(prev => !prev);
     };
-
+    const theme = useContext(ThemeContext)
     useFocusEffect(
         useCallback(() => {
             const onBackPress = () => {
@@ -154,14 +154,9 @@ const RetakePage = ({ navigation }) => {
         if (fromInsideApp) {
             navigation.replace('Tabbar');
         } else {
-            navigation.navigate('SignUpThree', {
-                userType: 'Industry',
-                userId,
-                email,
-                password,
-            });
+            navigation.navigate("Tabbar")
         }
-
+        Alert.alert("Success", "You request to be an Industry User is submitted successfully. You'll be notified after 24 hours if we can approve your request.")
         setIsFinishing(false);
     };
 
@@ -300,7 +295,7 @@ const RetakePage = ({ navigation }) => {
 
 
                     <View
-                        style={styles.importantNote}
+                        style={[styles.importantNote, { backgroundColor: theme.backgroundColorSecondary }]}
                     >
                         <Text
                             style={styles.importantNoteText}
@@ -495,7 +490,7 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
     saveMoviePoster: {
-        color: '#fff', fontWeight: 'bold'
+        fontWeight: 'bold'
     },
     infoContainer: {
         flexDirection: 'row',
@@ -503,7 +498,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
         paddingVertical: 8,
         borderRadius: 5,
-        backgroundColor: '#ffffff',
         borderWidth: 1,
         borderColor: '#d9e0e6',
         marginTop: 10
@@ -521,7 +515,6 @@ const styles = StyleSheet.create({
     infoText: {
         flex: 1,
         fontSize: 14,
-        color: '#333',
     },
     videoPlayer: {
         width: '100%',
@@ -531,28 +524,23 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#333',
     },
     videoLoadingText: {
-        color: '#fff'
     },
 
     importantNote: {
-        backgroundColor: '#f5f5f5',
         paddingVertical: 10,
         paddingHorizontal: 12,
         borderRadius: 4,
         marginTop: 10,
     },
     importantNoteText: {
-        color: 'black',
         fontWeight: '700',
         fontSize: 16,
         marginBottom: 4,
     },
     noteText: {
         fontSize: 14,
-        color: '#333',
         lineHeight: 17,
     },
     noteBoldText: {

@@ -292,7 +292,7 @@ const RegisterProfilePic = ({ route }) => {
 
                         </View>
                         <TouchableOpacity
-                            onPress={() => navigation.navigate('SignUpTwo')}
+                            onPress={() => navigation.goBack()}
                             activeOpacity={0.7}
                             style={styles.backBtn}
                         >

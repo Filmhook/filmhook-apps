@@ -1,6 +1,6 @@
 import { API_KEY, BASE_URL } from '@env';
 import { useEffect, useState } from 'react';
-import { Alert, StatusBar, StyleSheet } from 'react-native';
+import { Alert, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
 import PublicAPI from '../../api/publicAPI';
 

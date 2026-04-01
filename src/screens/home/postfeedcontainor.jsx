@@ -1731,6 +1731,7 @@ export default function Postfeedcontainor() {
   const { userPost, setUserPost, isUploading, setIsUploading } = usePostStore();
   const [pageNo, setPageNo] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadingStory, setLoadingStory] = useState(true);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState(null);
@@ -1742,7 +1743,7 @@ export default function Postfeedcontainor() {
   }, [setUserPost]);
 
   const fetchStories = useCallback(async () => {
-    setLoading(true);        // optional loading state
+    setLoadingStory(true);        // optional loading state
     setError(null);          // optional error state reset
 
     try {
@@ -1802,7 +1803,7 @@ export default function Postfeedcontainor() {
       setStories([]);
 
     } finally {
-      setLoading(false);
+      setLoadingStory(false);
     }
   }, []);
   const fetchPosts = useCallback(async (page = 1, append = false) => {
@@ -1901,9 +1902,10 @@ export default function Postfeedcontainor() {
 
   const viewabilityConfig = { itemVisiblePercentThreshold: 50 };
 
-  if (loading && pageNo === 1 && userPost.length === 0) {
-    return <ActivityIndicator size="large" color="#0000ff" style={styles.container} />;
-  }
+  // if (loading && pageNo === 1 && userPost.length === 0) {
+  //   // return <ActivityIndicator size="large" color="#0000ff" style={{ flex: 1, backgroundColor: "red" }} />;
+  //   return <PostSkeletonList count={6} />
+  // }
 
   if (error) {
     return (

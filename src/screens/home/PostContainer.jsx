@@ -8,6 +8,7 @@ import FastImage from '@d11/react-native-fast-image';
 import {
   Pressable,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from '../../components/themed';
@@ -29,7 +30,6 @@ import {
 import Feather from '@react-native-vector-icons/feather';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import Sound from 'react-native-nitro-sound';
-import { TextInput } from 'react-native-paper';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import Share from 'react-native-share';
 import Toast from 'react-native-toast-message';
@@ -76,7 +76,7 @@ const useLikeSound = () => {
       });
     } catch (e) {
       isPlayingRef.current = false;
-      // console.log('Failed to play like sound:', e?.message);
+      // console.log('Failed to play LIKE sound:', e?.message);
     }
   }, []);
 
@@ -85,7 +85,7 @@ const useLikeSound = () => {
 
 
 const REACTION_REVERSE_MAP = {
-  LIKE: 'like',
+  LIKE: 'LIKE',
   LOVE: 'love',
   CARE: 'care',
   HAPPY: 'haha',
@@ -93,7 +93,7 @@ const REACTION_REVERSE_MAP = {
   ANGRY: 'angry',
 };
 
-const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, isVisible = false }) => {
+const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, isVisible = false, openComments }) => {
   const { isUploading } = item;
 
   const navigation = useNavigation();
@@ -123,6 +123,15 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const [taggedUsernames, setTaggedUsernames] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (openComments) {
+      const timer = setTimeout(() => {
+        onCommentPress(); // ← this is the real function
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [openComments]);
+
   const [selectedReaction, setSelectedReaction] = useState(
     item.userReaction ? REACTION_REVERSE_MAP[item.userReaction] ?? null : null
   );
@@ -141,6 +150,9 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const usertype = item.userType;
   const privateOrPublic = item.privateOrPublic;
   const description = item.description;
+  const scrollYRef = useRef(0);
+  const scrollContentHeightRef = useRef(0);
+  const scrollViewHeightRef = useRef(0);
 
   const commentInputRef = useRef(null);
   const flatListRef = useRef(null);
@@ -187,25 +199,150 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const playLikeSound = useLikeSound();
 
+  // ✅ NEW — both reaction + comment handlers
   const handleSocketReactionUpdate = useCallback((payload) => {
     console.log('🔴 [Reaction] Socket payload received:', JSON.stringify(payload, null, 2));
-
-    // count updated for everyone
     setLikeCount(payload.totalLikes);
-
-    // emoji updated only for the user who reacted
     if (String(payload.userId) === String(loginUserId)) {
       setSelectedReaction(payload.status ? REACTION_REVERSE_MAP[payload.reaction] ?? null : null);
     }
   }, [loginUserId]);
-  usePostSocket(postId, handleSocketReactionUpdate);
 
+  const handleSocketCommentUpdate = useCallback((payload) => {
+    console.log('💬 [Comment] Socket payload received:', JSON.stringify(payload, null, 2));
+
+    setCommentCount(payload.commentsCount);
+
+    if (!isCommentVisible) return;
+
+    if (!payload.isReply) {
+      // Top-level comment
+      setComments(prev => {
+        const alreadyExists = prev.some(c => c.commentId === payload.commentId);
+        if (alreadyExists) return prev;
+        return [
+          ...prev,
+          {
+            commentId: payload.commentId,
+            content: payload.content,
+            userId: payload.userId,
+            userName: payload.userName || '',
+            userProfilePic: payload.userProfilePic || null,
+            parentCommentId: null,
+            childComments: [],
+            time: 'Now',
+            totalLikesCount: 0,
+            likeStatus: false,
+          },
+        ];
+      });
+    } else {
+      // Reply — inject into parent's childComments
+      setComments(prev =>
+        prev.map(comment => {
+          if (comment.commentId === payload.parentCommentId) {
+            const alreadyExists = comment.childComments?.some(
+              c => c.commentId === payload.commentId
+            );
+            if (alreadyExists) return comment;
+            return {
+              ...comment,
+              childComments: [
+                ...(comment.childComments || []),
+                {
+                  commentId: payload.commentId,
+                  content: payload.content,
+                  userId: payload.userId,
+                  userName: payload.userName || '',
+                  userProfilePic: payload.userProfilePic || null,
+                  parentCommentId: payload.parentCommentId,
+                  childComments: [],
+                  time: 'Now',
+                  totalLikesCount: 0,
+                  likeStatus: false,
+                },
+              ],
+            };
+          }
+          return comment;
+        })
+      );
+      // Auto-expand replies for the parent
+      setChildCommentsVisibility(prev => ({
+        ...prev,
+        [payload.parentCommentId]: true,
+      }));
+    }
+  }, [isCommentVisible]);
+
+  const handleSocketCommentLikeUpdate = useCallback((payload) => {
+    console.log('👍 [CommentLike] Socket payload received:', JSON.stringify(payload, null, 2));
+
+    if (!isCommentVisible) return;
+
+    const updateInArray = (arr) =>
+      arr.map(comment => {
+        if (comment.commentId === payload.commentId) {
+          return {
+            ...comment,
+            totalLikesCount: payload.totalLikes,
+            // flip likeStatus only for the user who triggered the action
+            likeStatus: String(payload.userId) === String(loginUserId)
+              ? payload.status
+              : comment.likeStatus,
+          };
+        }
+        if (comment.childComments?.length > 0) {
+          return { ...comment, childComments: updateInArray(comment.childComments) };
+        }
+        return comment;
+      });
+
+    setComments(prev => updateInArray(prev));
+  }, [isCommentVisible, loginUserId]);
+
+
+  const handleSocketCommentDeleted = useCallback((payload) => {
+    console.log('🗑️ [CommentDelete] Socket payload received:', JSON.stringify(payload, null, 2));
+
+    // Always update count regardless of modal visibility
+    setCommentCount(payload.commentsCount);
+
+    if (!isCommentVisible) return;
+
+    setComments(prev => {
+      if (payload.parentCommentId === null) {
+        // Top-level comment — remove it entirely (along with its children)
+        return prev.filter(c => c.commentId !== payload.commentId);
+      } else {
+        // Child comment — remove from parent's childComments
+        return prev.map(comment => {
+          if (comment.commentId === payload.parentCommentId) {
+            return {
+              ...comment,
+              childComments: comment.childComments.filter(
+                child => child.commentId !== payload.commentId
+              ),
+            };
+          }
+          return comment;
+        });
+      }
+    });
+  }, [isCommentVisible]);
+
+  usePostSocket(postId, {
+    onReactionUpdate: handleSocketReactionUpdate,
+    onCommentUpdate: handleSocketCommentUpdate,
+    onCommentLikeUpdate: handleSocketCommentLikeUpdate,
+    onCommentDeleted: handleSocketCommentDeleted,   // ✅ NEW
+  });
   const handleLikeToggle = () => {
     // ✅ don't setSelectedReaction here — wait for socket
-    if (selectedReaction === 'like') {
-      handleLikePress('like');
+    if (selectedReaction === 'LIKE') {
+      handleLikePress('LIKE');
     } else if (selectedReaction === null) {
-      handleLikePress('like');
+      handleLikePress('LIKE');
     } else {
       handleLikePress(selectedReaction);
     }
@@ -462,53 +599,72 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
 
   const onCommentPress = async () => {
-    setCommentVisible(!isCommentVisible);
-    if (postId) {
-      await fetchComment(postId);
+    const targetPostId = postId || item.id; // ✅ fallback safety
+    setCommentVisible(true);
+    if (targetPostId) {
+      await fetchComment(targetPostId);
     } else {
       console.log('PostId is null');
     }
   };
-
   const closeCommentModal = () => {
     setCommentVisible(!isCommentVisible);
   };
 
   const handleCommentSubmit = async () => {
     try {
-      setIsSubmitting(true);  // ← add
+      setIsSubmitting(true);
       const trimmedComment = commentText.trim();
       const userId = await getUserId();
       if (!trimmedComment) {
         ToastAndroid.show('Comment section should not be empty', ToastAndroid.LONG);
         return;
       }
-      const response = await CommentServices.addComment(postId, userId, trimmedComment);
-      await fetchComment(postId);
+      // ✅ Just fire the API — WS will update state
+      await CommentServices.addComment(postId, userId, trimmedComment);
       setCommentText('');
-      setCommentCount(response.data.totalCommentCount);
     } catch (error) {
       console.log('Error posting comment', error.message);
     } finally {
-      setIsSubmitting(false);  // ← add
+      setIsSubmitting(false);
     }
   };
-
   const handleCommentUpdate = async (commentId) => {
+    console.log("updating commnet")
     try {
-      setIsSubmitting(true);  // ← add
+      setIsSubmitting(true);
       const userId = await getUserId();
       await CommentServices.updateComment(commentId, postId, userId, commentText);
-      fetchComment(postId);
+      // ✅ Optimistically update the edited comment text locally
+      // (WS likely won't emit an edit event — update locally only)
+      setComments(prev =>
+        prev.map(comment => {
+          if (comment.commentId === commentId) {
+            return { ...comment, content: commentText };
+          }
+          if (comment.childComments?.length > 0) {
+            return {
+              ...comment,
+              childComments: comment.childComments.map(child =>
+                child.commentId === commentId
+                  ? { ...child, content: commentText }
+                  : child
+              ),
+            };
+          }
+          return comment;
+        })
+      );
       setIsEditing(false);
       setActiveCommentId(null);
       setCommentText('');
     } catch (error) {
       console.log('Error updating comment', error.message);
     } finally {
-      setIsSubmitting(false);  // ← add
+      setIsSubmitting(false);
     }
   };
+
   const fetchComment = async (postId) => {
     try {
       setLoading(true);
@@ -543,30 +699,34 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const handleReplyPress = async (commentId) => {
     try {
-      setIsSubmitting(true);  // ← add
+      setIsSubmitting(true);
       const userId = await getUserId();
+      const trimmedComment = commentText.trim();
+
+      if (!trimmedComment) {
+        ToastAndroid.show('Reply should not be empty', ToastAndroid.LONG);
+        return;
+      }
+
       const requestData = {
         category: 'Comment',
         postId,
         userId,
         parentCommentId: commentId,
-        content: commentText,
+        content: trimmedComment,
       };
-      const response = await privateAPI.post('userpost/addComment', requestData);
-      const data = response.data;
-      if (data.status === 1) {
-        setCommentText('');
-        setReplyToCommentId(null);
-        fetchComment(postId);
-      } else {
-        console.log('Failed to send reply', data.message);
-      }
+
+      // ✅ Just fire the API — WS will update state
+      await privateAPI.post('/user/post/addComment', requestData);
+      setCommentText('');
+      setReplyToCommentId(null);
     } catch (error) {
       console.log('Error sending reply', error);
     } finally {
-      setIsSubmitting(false);  // ← add
+      setIsSubmitting(false);
     }
   };
+
 
   const findComment = (commentsArray, commentId) => {
     for (let i = 0; i < commentsArray.length; i++) {
@@ -598,76 +758,43 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
       const isCurrentlyLiked = targetComment.likeStatus;
 
-      const optimisticLikeCount = isCurrentlyLiked
-        ? (targetComment.totalLikesCount < 0 ? targetComment.totalLikesCount : targetComment.totalLikesCount)
-        : (targetComment.totalLikesCount + 1);
-
-      setComments(prevComments => {
-        const updateCommentInArray = (commentsArray) => {
-          return commentsArray.map(comment => {
-            if (comment.commentId === commentId) {
-              return {
-                ...comment,
-                likeStatus: !isCurrentlyLiked,
-                totalLikesCount: optimisticLikeCount
-              };
-            }
-            if (comment.childComments?.length > 0) {
-              return {
-                ...comment,
-                childComments: updateCommentInArray(comment.childComments)
-              };
-            }
-            return comment;
-          });
-        };
-        return updateCommentInArray(prevComments);
-      });
-
       const requestBody = {
         category: 'Comment',
-        userId: userId,
-        commentId: commentId,
+        userId,
+        commentId,
         postId: targetComment.postId,
         likeId: targetComment.likeId,
-        reactionType: isCurrentlyLiked ? "unlike" : "like"
+        reactionType: isCurrentlyLiked ? 'UNLIKE' : 'LIKE',
       };
+
+      // ✅ Just fire — WS COMMENT_LIKE_UPDATE will update state
       await privateAPI.post('/user/post/addLike', requestBody);
-      await fetchComment(targetComment.postId);
 
     } catch (error) {
       console.error('Error liking/unliking comment:', error);
-      await fetchComment(postId);
     }
   };
 
   const handleDeleteComment = async (commentId) => {
     Alert.alert(
-      "Delete Comment",
-      "Are you sure you want to delete this comment?",
+      'Delete Comment',
+      'Are you sure you want to delete this comment?',
       [
-        { text: "Cancel", style: 'cancel' },
+        { text: 'Cancel', style: 'cancel' },
         {
-          text: "Delete",
+          text: 'Delete',
           style: 'destructive',
           onPress: async () => {
             try {
-              const response = await CommentServices.deleteComment(postId, commentId);
-              if (response.status === 1) {
-                const updatedComments = comments.filter(
-                  comment => comment.commentId !== commentId
-                );
-                setComments(updatedComments);
-                setCommentCount(response.data.totalCommentCount);
-              }
+              // ✅ Just fire — WS POST_COMMENT_DELETED will update state
+              await CommentServices.deleteComment(postId, commentId);
             } catch (error) {
               console.log('Error deleting comment:', error.message);
             }
-          }
-        }
+          },
+        },
       ]
-    )
-
+    );
   };
 
   const toggleChildComments = commentId => {
@@ -710,7 +837,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
               <TouchableOpacity
                 onLongPress={() => {
                   setSelectedCommentId(comment.commentId);
-                  setCommentActionButton(loginUserId === comment.createdBy);
+                  setCommentActionButton(loginUserId === comment.userId); // ← createdBy → userId
                 }}
                 delayLongPress={500}
               >
@@ -996,7 +1123,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
               </View>
               {!item.promoteFlag && (
                 <Text style={styles.elapsedtime}>
-                  {item.elapsedTime.split(" ")[0] > 0 ? item.elapsedTime.split(" ") : "Just Now"}
+                  {item.elapsedTime.split(" ")[0] > 0 ? item.elapsedTime.split(" ") : "Now"}
                 </Text>
               )}
               <View style={styles.privacyIconContainer}>
@@ -1198,7 +1325,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 onClose={() => setReactionPickerVisible(false)}
                 onReactionSelect={handleReactionSelect}
                 onLikePress={() => {
-                  console.log('like pressed, reactionPickerVisible:', reactionPickerVisible);
+                  console.log('LIKE pressed, reactionPickerVisible:', reactionPickerVisible);
                   handleLikeToggle();
                 }} onLikeLongPress={() => setReactionPickerVisible(true)}
                 selectedReaction={selectedReaction}
@@ -1278,12 +1405,11 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   <TextInput
                     ref={commentInputRef}
                     style={styles.commentInput}
-                    placeholder={t('AddComment')}
+                    placeholder="Add a comment..."
                     multiline
                     placeholderTextColor="gray"
                     value={commentText}
                     onChangeText={setCommentText}
-                    textColor="#000"
                   />
 
                   <TouchableOpacity
@@ -1342,8 +1468,8 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                       setActiveCommentId(commentToEdit.commentId);
                       setCommentText(commentToEdit.content);
                       commentInputRef?.current?.focus();
+                      setCommentActionButton(false);
                     }
-                    setCommentActionButton(false);
                   }}
                 >
                   <Text style={styles.actionSheetText}>Edit</Text>
@@ -1472,7 +1598,6 @@ const styles = StyleSheet.create({
     width: '85%',
     borderRadius: 10,
     height: 50,
-    color: "#000"
   },
   submitButton: {
     backgroundColor: "#00A2E8",

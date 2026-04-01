@@ -37,7 +37,7 @@ const globals = StyleSheet.create({
     justify_between: { justifyContent: 'space-between' },
 
     gap_10: { gap: 10 },
-    
+
     textBlack: {
         color: "black"
     },
@@ -47,7 +47,7 @@ const globals = StyleSheet.create({
     flex_1: { flex: 1 },
     textWhite: {
         color: "white",
-        fontSize:12
+        fontSize: 12
     },
     textRed: {
         color: "red"

@@ -15,7 +15,6 @@ import { getUserId } from '../../../src/utils/utils';
 import privateAPI from '../../api/privateAPI';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import Toast from 'react-native-toast-message';
 
 const AuditionStatus = () => {
   const [projects, setProjects] = useState([]);
@@ -36,6 +35,7 @@ const AuditionStatus = () => {
   const { id } = route.params;
   const [isLoading, setIsLoading] = useState(false);
   const { backgroundColor } = useContext(ThemeContext);
+  const theme = useContext(ThemeContext)
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -333,7 +333,7 @@ const AuditionStatus = () => {
       {/* Top Search + Filter */}
       <View style={styles.searchFilterRow}>
         <TextInput
-          style={styles.searchInput}
+          style={[styles.searchInput, { backgroundColor: theme.backgroundColorSecondary }]}
           placeholder="Search..."
           placeholderTextColor="#999"
           value={searchText}

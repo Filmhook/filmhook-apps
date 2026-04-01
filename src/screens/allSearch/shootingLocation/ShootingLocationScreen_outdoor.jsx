@@ -19,6 +19,7 @@ const ShootingLocationScreen_outdoor = () => {
   const route = useRoute();
   const { selectedId } = route.params;
   console.log("selectedId", selectedId)
+  const theme = useContext(ThemeContext)
 
   const toggleService = (serviceId) => {
     setSelectedService((prev) => (prev === serviceId ? null : serviceId));
@@ -112,14 +113,14 @@ const ShootingLocationScreen_outdoor = () => {
     </View>
   );
   if (loading) {
-    return <ActivityIndicator size="large" color="#0000ff" style={styles.textContainer}  />;
+    return <ActivityIndicator size="large" color="#0000ff" style={styles.textContainer} />;
   }
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <Text style={[styles.header, { color }]}>Outdoor Shooting Location</Text>
       <Text style={[styles.subHeader, { color }]}>Select the types of property which you have</Text>
 
-      <View style={styles.inputField}>
+      <View style={[styles.inputField, { backgroundColor: theme.backgroundColorSecondary }]}>
         <TextInput
           placeholder="Search..."
           placeholderTextColor={"gray"}
@@ -134,7 +135,7 @@ const ShootingLocationScreen_outdoor = () => {
       <TouchableOpacity
         style={[
           styles.continueButton,
-          (!selectedService || selectedOptions[selectedService]?.length === 0) && styles.continueBtn 
+          (!selectedService || selectedOptions[selectedService]?.length === 0) && styles.continueBtn
         ]}
         onPress={handleAgree}
         disabled={!selectedService || selectedOptions[selectedService]?.length === 0} // Disable button

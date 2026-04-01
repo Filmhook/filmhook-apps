@@ -9,7 +9,6 @@ export const TextInput = forwardRef((props, ref) => {
   const themedStyle = themed ? {
     color: theme.color,
     borderColor: theme.borderColor,
-    backgroundColor: theme.backgroundColorSecondary
   } : {};
 
   const themedPlaceholder =

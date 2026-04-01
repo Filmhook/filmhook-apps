@@ -3,7 +3,7 @@ import { Feather } from '@react-native-vector-icons/feather';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, BackHandler, FlatList, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
@@ -11,6 +11,7 @@ import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-nat
 import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 
 const IndustryVerification = ({ navigation }) => {
     const route = useRoute();
@@ -55,7 +56,7 @@ const IndustryVerification = ({ navigation }) => {
     const [isDocumentSaved, setIsDocumentSaved] = useState(false);
     const [isAlertVisible, setIsAlertVisible] = useState(false)
     const [isSubmitted, setIsSubmitted] = useState(false);
-
+    const theme = useContext(ThemeContext)
     // const isStep1Valid = useMemo(() => {
     //     if (!value) return false;
     //     if (value === 'unionCard') return selectedMedia?.length === 1;
@@ -700,9 +701,9 @@ const IndustryVerification = ({ navigation }) => {
                                 setItems={setItems}
                                 placeholder="Select an option..."
                                 placeholderStyle={styles.pickerPlaceholder}
-                                style={styles.pickerStyle}
-                                dropDownContainerStyle={styles.pickerDropdown}
-                                textStyle={styles.pickerText}
+                                style={{ backgroundColor: theme.backgroundColorSecondary }}
+                                dropDownContainerStyle={{ backgroundColor: theme.backgroundColorSecondary }}
+                                textStyle={[styles.pickerText, { color: theme.color }]}
                             />
                         </View>
 
@@ -814,12 +815,12 @@ const IndustryVerification = ({ navigation }) => {
                                     items={docTypeItems}
                                     setItems={setDocTypeItems}
                                     placeholder="Select your Document Type..."
-                                    placeholderStyle={styles.pickerPlaceholder}
-                                    style={styles.pickerStyle}
-                                    dropDownContainerStyle={styles.pickerDropdown}
                                     zIndex={1000}
                                     zIndexInverse={false}
-                                    textStyle={styles.pickerText}
+                                    placeholderStyle={styles.pickerPlaceholder}
+                                    style={{ backgroundColor: theme.backgroundColorSecondary }}
+                                    dropDownContainerStyle={{ backgroundColor: theme.backgroundColorSecondary }}
+                                    textStyle={[styles.pickerText, { color: theme.color }]}
                                 />
                             </View>
 
@@ -978,7 +979,7 @@ const IndustryVerification = ({ navigation }) => {
                                 <Text style={styles.almostText}>Almost there! We just need quick access to:</Text>
                                 <View style={styles.permissionBottomDiv}>
                                     <View style={styles.locationDiv}>
-                                        <MaterialIcons name="location-on" size={25} color="black" />
+                                        <MaterialIcons name="location-on" size={25} color={theme.color} />
                                         <Text style={styles.locationText}>Location</Text>
                                     </View>
                                     <View style={styles.locationDiv}>
@@ -986,7 +987,7 @@ const IndustryVerification = ({ navigation }) => {
                                         <Text style={styles.locationText}>Camera</Text>
                                     </View>
                                     <View style={styles.locationDiv}>
-                                        <MaterialIcons name="mic" size={25} color="black" />
+                                        <MaterialIcons name="mic" size={25} color={theme.color} />
                                         <Text style={styles.locationText}>Microphone</Text>
                                     </View>
                                 </View>
@@ -1008,7 +1009,7 @@ const IndustryVerification = ({ navigation }) => {
                                 <View style={styles.countryContainer}>
                                     <Text style={styles.helloText}>I am from </Text>
                                     <View
-                                        style={styles.countryBox}
+                                        style={[styles.countryBox, { backgroundColor: theme.backgroundColorSecondary }]}
                                     >
                                         <TouchableOpacity
                                             style={styles.countryField}
@@ -1075,7 +1076,7 @@ const IndustryVerification = ({ navigation }) => {
                                         style={styles.industryPickerindustry}
                                     >
                                         <TouchableOpacity
-                                            style={styles.industryField}
+                                            style={[styles.industryField, { backgroundColor: theme.backgroundColorSecondary }]}
                                             activeOpacity={0.7}
                                             onPress={() => {
                                                 console.log('Opening industry modal');
@@ -1135,7 +1136,7 @@ const IndustryVerification = ({ navigation }) => {
 
                                 <View style={styles.formContainer2}>
                                     <View
-                                        style={styles.industryPicker}
+                                        style={[styles.industryPicker, { backgroundColor: theme.backgroundColorSecondary }]}
                                     >
                                         <TouchableOpacity
                                             style={styles.industryField}
@@ -1177,7 +1178,7 @@ const IndustryVerification = ({ navigation }) => {
                                                 keyboardShouldPersistTaps="handled"
                                                 renderItem={({ item }) => (
                                                     <TouchableOpacity
-                                                        style={styles.countryOptionRow}
+                                                        style={[styles.countryOptionRow, { backgroundColor: theme.backgroundColorSecondary }]}
                                                         activeOpacity={0.7}
                                                         onPress={() => {
                                                             console.log('Selected platform:', item.value);
@@ -1198,7 +1199,7 @@ const IndustryVerification = ({ navigation }) => {
 
                                 <View style={styles.formContainer2}>
                                     <View
-                                        style={styles.industryPicker}
+                                        style={[styles.industryPicker, { backgroundColor: theme.backgroundColorSecondary }]}
                                     >
                                         <TouchableOpacity
                                             style={styles.industryField}
@@ -1262,7 +1263,7 @@ const IndustryVerification = ({ navigation }) => {
 
                                 <View style={styles.formContainer2}>
                                     <View
-                                        style={styles.industryPicker}
+                                        style={[styles.industryPicker, { backgroundColor: theme.backgroundColorSecondary }]}
                                     >
                                         <TouchableOpacity
                                             style={styles.industryField}
@@ -1570,7 +1571,7 @@ const styles = StyleSheet.create({
     text1: { fontSize: 14 },
     text2: { fontSize: 14, textAlign: 'justify' },
     stepText: { fontSize: 17, fontWeight: 'bold', textAlign: 'left', paddingHorizontal: 30, marginTop: 10 },
-    stepSubTitle: { fontSize: 10, paddingHorizontal: 30, marginTop: 5, color: "gray" },
+    stepSubTitle: { fontSize: 10, paddingHorizontal: 30, marginTop: 5 },
     card: {
         backgroundColor: '#E9F7FF',
         borderRadius: 8,
@@ -1661,7 +1662,6 @@ const styles = StyleSheet.create({
         borderColor: '#00A0E3',
         borderRadius: 10,
         overflow: 'hidden',
-        backgroundColor: '#ffffff',
         marginTop: 10,
         marginHorizontal: 30
     },
@@ -1670,12 +1670,10 @@ const styles = StyleSheet.create({
         paddingVertical: 8,
         fontWeight: '700',
         fontSize: 14,
-        color: '#333',
     },
     contentRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#d6d6d6',
         paddingHorizontal: 12,
         paddingVertical: 12,
         shadowColor: '#000',
@@ -1713,7 +1711,6 @@ const styles = StyleSheet.create({
         opacity: 1,
     },
     primaryButtonText: {
-        color: '#ffffff',
         fontWeight: '900',
         fontSize: 15,
     },
@@ -1753,7 +1750,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 30,
         marginTop: 10,
         fontSize: 10,
-        color: "gray"
     },
     verifyText: {
         textAlign: 'center',
@@ -1917,7 +1913,6 @@ const styles = StyleSheet.create({
         fontSize: 12,
     },
     startVideoSection: {
-        backgroundColor: '#f5f5f5',
         marginBottom: 10,
         borderColor: '#f5f5f5',
         borderRadius: 20,
@@ -1927,13 +1922,11 @@ const styles = StyleSheet.create({
     },
     startVideoText: {
         textAlign: 'center',
-        color: "black",
         fontWeight: 'bold',
         fontSize: 16,
         marginBottom: 10
     },
     formText: {
-        color: 'black',
         fontSize: 15,
         fontWeight: 'bold'
     },
@@ -1949,7 +1942,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         width: 140,
         height: 40,
-        backgroundColor: '#ffffff',
         borderRadius: 6,
         borderWidth: 1,
         borderColor: '#e5e7eb',
@@ -1958,11 +1950,9 @@ const styles = StyleSheet.create({
     codeText: {
         fontSize: 18,
         fontWeight: '700',
-        color: '#111827',
     },
 
     helloText: {
-        color: 'black',
         fontSize: 16
     },
     industryPickerindustry: {
@@ -1971,7 +1961,6 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         paddingHorizontal: 8,
         justifyContent: 'center',
-        backgroundColor: 'white',
         marginLeft: 10
     },
     industryPicker: {
@@ -1980,7 +1969,6 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         paddingHorizontal: 8,
         justifyContent: 'center',
-        backgroundColor: 'white',
     },
     industryField: {
         flexDirection: 'row',
@@ -1990,7 +1978,6 @@ const styles = StyleSheet.create({
     },
     industryFormText: {
         fontSize: 16,
-        color: '#000',
         paddingHorizontal: 10
     },
     experienceField: {
@@ -2007,13 +1994,11 @@ const styles = StyleSheet.create({
         paddingVertical: 2,
         fontSize: 14,
         textAlign: 'center',
-        color: 'black',
     },
     nameInput: {
         borderBottomWidth: 1,
         borderColor: '#000',
         paddingVertical: 2,
-        color: 'black',
         fontSize: 14,
         width: 180,
         textTransform: 'capitalize'
@@ -2023,7 +2008,6 @@ const styles = StyleSheet.create({
     },
     experienceText: {
         fontSize: 16,
-        color: '#000',
         marginLeft: 10
     },
     countryContainer: {
@@ -2038,7 +2022,6 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         paddingHorizontal: 8,
         justifyContent: 'center',
-        backgroundColor: 'white',
 
     },
     videoVerificationBtn: {
@@ -2209,20 +2192,16 @@ const styles = StyleSheet.create({
     },
     commaText: {
         fontSize: 22,
-        color: "black",
         paddingLeft: 4
     },
     countryText: {
         fontSize: 14,
-        color: '#000',
         fontWeight: 'bold',
     },
     countryTextNoCountry: {
-        color: 'black',
     },
     backdrop: {
         flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.4)',
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 16,
@@ -2230,7 +2209,6 @@ const styles = StyleSheet.create({
     countryModalBox: {
         width: '85%',
         maxHeight: '70%',
-        backgroundColor: '#fff',
         borderRadius: 12,
         padding: 16,
         elevation: 6,
@@ -2239,7 +2217,6 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: 'bold',
         marginBottom: 8,
-        color: '#222',
     },
     countryList: {
         flexGrow: 1
@@ -2252,11 +2229,10 @@ const styles = StyleSheet.create({
     },
     countryOptionText: {
         fontSize: 14,
-        color: '#333',
     },
     pickerText: {
         fontSize: 15,   // increase here
-        color: 'black',
     },
+
 
 })

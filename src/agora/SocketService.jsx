@@ -73,7 +73,7 @@ class SocketService {
         this._connectedSessionToken = sessionToken;
 
         this.stompClient = new Client({
-            webSocketFactory: () => new SockJS('https://filmhookapps.com/ws'),
+            webSocketFactory: () => new SockJS('http://192.168.0.21:8080/ws'),
             connectHeaders: { sessionToken, userId },
             debug: (str) => console.log('🔧 [CallSTOMP]', str),
             reconnectDelay: 5000,

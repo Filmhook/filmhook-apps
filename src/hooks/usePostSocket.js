@@ -4,15 +4,14 @@ import SockJS from 'sockjs-client';
 
 // ── Singleton state ────────────────────────────────────────────────────────
 let globalClient = null;
-let isConnected = false;                // ← track actual STOMP handshake, not just .active
-const subscribers = new Map();          // postId (string) → Set of callbacks
-const stompSubscriptions = new Map();   // postId (string) → STOMP subscription handle
+let isConnected = false;
+const subscribers = new Map();        // postId → { reaction: Set, comment: Set, commentUpdate: Set }
+const stompSubscriptions = new Map(); // postId → STOMP subscription handle
 // ──────────────────────────────────────────────────────────────────────────
 
 const subscribeToPost = (client, postId) => {
     const key = String(postId);
 
-    // Already have a live STOMP subscription for this postId — skip
     if (stompSubscriptions.has(key)) {
         console.log(`↩️ [Socket] Already subscribed to /topic/post/${key}`);
         return;
@@ -24,12 +23,30 @@ const subscribeToPost = (client, postId) => {
         console.log(`📨 [Socket] Raw message for post ${key}:`, msg.body);
         try {
             const data = JSON.parse(msg.body);
-            // ✅ NEW — match actual server shape
+            const callbacks = subscribers.get(key);
+
             if (data.event === 'POST_REACTION_UPDATE') {
                 console.log(`🎯 [Socket] POST_REACTION_UPDATE for post ${key}:`, data.data);
-                subscribers.get(key)?.forEach(cb => cb(data.data)); // ← data.data not data.payload
+                callbacks?.reaction?.forEach(cb => cb(data.data));
+
+            } else if (data.event === 'POST_COMMENT_UPDATE') {
+                console.log(`💬 [Socket] POST_COMMENT_UPDATE for post ${key}:`, data.data);
+                callbacks?.comment?.forEach(cb => cb(data.data));
+
+            } else if (data.event === 'POST_COMMENT_UPDATED') {
+                console.log(`✏️ [Socket] POST_COMMENT_UPDATED for post ${key}:`, data.data);
+                callbacks?.commentUpdate?.forEach(cb => cb(data.data));
+
+            } else if (data.event === 'COMMENT_LIKE_UPDATE') {
+                console.log(`👍 [Socket] COMMENT_LIKE_UPDATE for post ${key}:`, data.data);
+                callbacks?.commentLike?.forEach(cb => cb(data.data));
+
+            } else if (data.event === 'POST_COMMENT_DELETED') {
+                console.log(`🗑️ [Socket] POST_COMMENT_DELETED for post ${key}:`, data.data);
+                callbacks?.commentDelete?.forEach(cb => cb(data.data));
+
             } else {
-                console.log(`⚠️ [Socket] Unknown event: ${data.event}`);
+                console.log(`⚠️ [Socket] Unknown event: ${data.event ?? data.type}`);
             }
         } catch (e) {
             console.warn('❌ [Socket] Parse error:', e, '| raw:', msg.body);
@@ -40,19 +57,18 @@ const subscribeToPost = (client, postId) => {
 };
 
 const getOrCreateClient = () => {
-    if (globalClient) return globalClient;  // return existing client regardless of state
+    if (globalClient) return globalClient;
 
     console.log('🌐 [Socket] Creating global STOMP client');
 
     const client = new Client({
-        webSocketFactory: () => new SockJS('https://filmhookapps.com/ws'),
+        webSocketFactory: () => new SockJS('http://192.168.0.21:8080/ws'),
         reconnectDelay: 5000,
 
         onConnect: () => {
             console.log('✅ [Socket] Global client STOMP handshake complete');
-            isConnected = true;  // ← only true after actual handshake
+            isConnected = true;
 
-            // Subscribe to every postId that registered before connection was ready
             subscribers.forEach((_, postId) => {
                 subscribeToPost(client, postId);
             });
@@ -61,7 +77,7 @@ const getOrCreateClient = () => {
         onDisconnect: () => {
             console.log('🔌 [Socket] Global client disconnected');
             isConnected = false;
-            stompSubscriptions.clear(); // handles are dead after disconnect
+            stompSubscriptions.clear();
         },
 
         onWebSocketError: (e) => console.warn('❌ [Socket] WebSocket error:', e),
@@ -74,28 +90,46 @@ const getOrCreateClient = () => {
 };
 
 // ── Hook ───────────────────────────────────────────────────────────────────
-export const usePostSocket = (postId, onReactionUpdate) => {
-    const callbackRef = useRef(onReactionUpdate);
-    callbackRef.current = onReactionUpdate; // always latest, no stale closure
+export const usePostSocket = (postId, { onReactionUpdate, onCommentUpdate, onCommentUpdated, onCommentLikeUpdate, onCommentDeleted } = {}) => {
+    const reactionRef       = useRef(onReactionUpdate);
+    const commentRef        = useRef(onCommentUpdate);
+    const commentUpdateRef  = useRef(onCommentUpdated);
+    const commentLikeRef    = useRef(onCommentLikeUpdate);
+    const commentDeleteRef  = useRef(onCommentDeleted);       // ✅ NEW
+
+    reactionRef.current      = onReactionUpdate;
+    commentRef.current       = onCommentUpdate;
+    commentUpdateRef.current = onCommentUpdated;
+    commentLikeRef.current   = onCommentLikeUpdate;
+    commentDeleteRef.current = onCommentDeleted;              // ✅ NEW
 
     useEffect(() => {
         if (!postId) return;
+        const key = String(postId);
 
-        const key = String(postId); // normalize to string for consistent Map keys
-        console.log(`🔍 [Socket] Registering for postId: ${key}`);
-
-        // 1. Register callback
         if (!subscribers.has(key)) {
-            subscribers.set(key, new Set());
+            subscribers.set(key, {
+                reaction:      new Set(),
+                comment:       new Set(),
+                commentUpdate: new Set(),
+                commentLike:   new Set(),
+                commentDelete: new Set(),   // ✅ NEW
+            });
         }
-        const cb = (payload) => callbackRef.current(payload);
-        subscribers.get(key).add(cb);
 
-        // 2. Ensure global client exists (creates + activates if needed)
+        const reactionCb      = (payload) => reactionRef.current?.(payload);
+        const commentCb       = (payload) => commentRef.current?.(payload);
+        const commentUpdateCb = (payload) => commentUpdateRef.current?.(payload);
+        const commentLikeCb   = (payload) => commentLikeRef.current?.(payload);
+        const commentDeleteCb = (payload) => commentDeleteRef.current?.(payload);  // ✅ NEW
+
+        subscribers.get(key).reaction.add(reactionCb);
+        subscribers.get(key).comment.add(commentCb);
+        subscribers.get(key).commentUpdate.add(commentUpdateCb);
+        subscribers.get(key).commentLike.add(commentLikeCb);
+        subscribers.get(key).commentDelete.add(commentDeleteCb);  // ✅ NEW
+
         const client = getOrCreateClient();
-
-        // 3. Only subscribe directly if STOMP handshake is already done
-        //    Otherwise onConnect will pick it up from the subscribers Map
         if (isConnected) {
             subscribeToPost(client, key);
         } else {
@@ -103,11 +137,20 @@ export const usePostSocket = (postId, onReactionUpdate) => {
         }
 
         return () => {
-            console.log(`🧹 [Socket] Unregistering for postId: ${key}`);
-            subscribers.get(key)?.delete(cb);
+            const subs = subscribers.get(key);
+            subs?.reaction.delete(reactionCb);
+            subs?.comment.delete(commentCb);
+            subs?.commentUpdate.delete(commentUpdateCb);
+            subs?.commentLike.delete(commentLikeCb);
+            subs?.commentDelete.delete(commentDeleteCb);  // ✅ NEW
 
-            if (subscribers.get(key)?.size === 0) {
-                // No more listeners for this post — unsubscribe from STOMP too
+            if (
+                subs?.reaction.size === 0 &&
+                subs?.comment.size === 0 &&
+                subs?.commentUpdate.size === 0 &&
+                subs?.commentLike.size === 0 &&
+                subs?.commentDelete.size === 0             // ✅ NEW
+            ) {
                 stompSubscriptions.get(key)?.unsubscribe();
                 stompSubscriptions.delete(key);
                 subscribers.delete(key);

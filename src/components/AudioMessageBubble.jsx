@@ -5,12 +5,12 @@ import {
     Platform,
     Pressable,
     StyleSheet,
-    Text,
     View,
 } from 'react-native';
 import RNFS from 'react-native-fs';
 import Sound from 'react-native-nitro-sound';
 import privateAPI from '../api/privateAPI';
+import { Text } from './themed';
 
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -100,8 +100,7 @@ const styles = StyleSheet.create({
   wrapper: {
     position: 'relative',
     alignItems: 'flex-start',
-    // width: "20%",
-    // backgroundColor:"red"
+    width: "100%",
   },
   reactionBar: {
     position: 'absolute',
