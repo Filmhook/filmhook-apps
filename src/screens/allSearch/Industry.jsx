@@ -23,7 +23,7 @@ const India = ({ route }) => {
   const { backgroundColor, backgroundColorSecondary, color } = useContext(ThemeContext);
   const { selectedId } = route.params;
   console.log('selected======= ', selectedId);
-
+ const theme = useContext(ThemeContext)
   const [industries, setIndustries] = useState([]);
 
   const fetchIndustries = useCallback(async () => {
@@ -56,17 +56,18 @@ const India = ({ route }) => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
-      <View style={styles.smallContainer}>
-        <TextInput
-          style={styles.searchText}
-          placeholderTextColor={color}
-          placeholder="Search..."
-          value={search}
-          onChangeText={text => setSearch(text)}
-        />
-        <MaterialIcons name="search" size={20} color={color} style={styles.icon} />
-      </View>
+    <View style={[styles.container]}>
+     <View style={[styles.searchContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
+  <MaterialIcons name="search" size={20} color={color} />
+  
+  <TextInput
+    style={styles.searchInput}
+    placeholder="Search..."
+    placeholderTextColor={color}
+    value={search}
+    onChangeText={text => setSearch(text)}
+  />
+</View>
       {loading ? (
         <ActivityIndicator
           size="large"
@@ -143,38 +144,56 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  smallContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    columnGap: 20,
-    marginTop: 10
-  },
-  searchText: {
-    borderRadius: 10,
-    width: '86%',
-    textAlign: 'center',
-    margin: 6,
-    fontSize: 16,
-    fontWeight: '400',
-  },
+  // smallContainer: {
+  //   flexDirection: 'row',
+  //   justifyContent: 'center',
+  //   alignItems: 'center',
+  //   columnGap: 20,
+  //   marginTop: 10
+  // },
+  // searchText: {
+  //   borderRadius: 10,
+  //   width: '86%',
+  //   textAlign: 'center',
+  //   margin: 6,
+  //   fontSize: 16,
+  //   fontWeight: '400',
+  // },
 
-  icon: {
-    marginLeft: 5,  // Space between text and icon
-  },
+  // icon: {
+  //   marginLeft: 5,  // Space between text and icon
+  // },
+  searchContainer: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  width: '92%',
+  borderWidth: 1,
+ borderColor: '#ccc',
+  borderRadius: 10,
+  paddingHorizontal: 10,
+  marginTop: 10,
+  height: 45,
+},
+
+searchInput: {
+  flex: 1,
+  marginLeft: 8,
+  fontSize: 16,
+},
   imageContainer: {
-    flexDirection: "row",
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  flexDirection: "row",
+  alignItems: 'center',
+  justifyContent: 'flex-start',
+  width: '100%',
+},
 
   box: {
-    flexDirection: "row",
-    width: "100%",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    marginVertical: 4,
-  },
+  flexDirection: "row",
+  width: "100%",
+  alignItems: "center",
+  paddingHorizontal: 10,   // reduce space
+  marginVertical: 6,
+},
 
   title: {
     fontSize: 18,

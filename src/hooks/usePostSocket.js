@@ -62,7 +62,7 @@ const getOrCreateClient = () => {
     console.log('🌐 [Socket] Creating global STOMP client');
 
     const client = new Client({
-        webSocketFactory: () => new SockJS('http://192.168.0.21:8080/ws'),
+        webSocketFactory: () => new SockJS('https://filmhookapps.com/ws'),
         reconnectDelay: 5000,
 
         onConnect: () => {

@@ -66,15 +66,16 @@ const CountryPage = ({ navigation }) => {
       <View
         style={styles.mainContainer}
       >
-        <View style={[styles.searchBar, { backgroundColor: theme.backgroundColorSecondary }]}>
+        <View style={[styles.searchContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
+          <Feather name="search" size={20} color={theme.color} />
+
           <TextInput
-            style={styles.searchText}
+            style={[styles.searchInput, { color: theme.color }]}
             placeholder="Search..."
             placeholderTextColor={theme.color}
             value={search}
             onChangeText={text => setSearch(text)}
           />
-          <Feather name="search" size={20} color={theme.color} style={styles.icon} />
         </View>
       </View>
 
@@ -133,37 +134,53 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     alignItems: 'center',
-    marginTop: '1%',
+
     // paddingHorizontal: 20,
   },
   flatList: {
     width: '100%',
-    paddingHorizontal: 10
+    paddingHorizontal: 10,
+
   },
-  searchBar: {
+  searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: '89%',
-    borderRadius: 7,
-    paddingHorizontal: 4,
-    justifyContent: 'center',
-  },
-  searchText: {
-    flex: 1,
-    height: '100%',
-    fontSize: 16,
+    width: '92%',
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 10,
     paddingHorizontal: 10,
-    textAlign: 'center',
+    marginTop: 10,
+    height: 45,
   },
-  icon: {
+
+  searchInput: {
+    flex: 1,
     marginLeft: 8,
+    fontSize: 16,
   },
+
+  // inputContainer: {
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  //   justifyContent: 'space-between',
+  //   width: '100%',
+  //   borderRadius: 7,
+  //   paddingHorizontal: 10,
+  //   borderColor: '#ddd',
+  //   shadowColor: '#aaaaaadd',
+  //   shadowOpacity: 0.3,
+  //   shadowOffset: { width: 0, height: 2 },
+  //   shadowRadius: 3,
+  //   elevation: 3,
+  // },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start', // 👈 IMPORTANT
     width: '100%',
     borderRadius: 7,
+    paddingVertical: 8,
     paddingHorizontal: 10,
     borderColor: '#ddd',
     shadowColor: '#aaa',
@@ -175,15 +192,18 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: 'bold',
-    marginLeft: 8,
+    flex: 1, 
   },
   countryImage: {
-    height: 60,
-    width: 60,
+    height: 35,
+    width: 35,
+   
+
   },
   countryRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
   },
 });
 

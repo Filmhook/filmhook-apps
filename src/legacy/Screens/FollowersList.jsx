@@ -1,7 +1,7 @@
 import FastImage from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
-import { FlatList, Image, StyleSheet } from 'react-native';
+import { FlatList, Image, StyleSheet, TextInput } from 'react-native';
 import {
   responsiveHeight
 } from 'react-native-responsive-dimensions';
@@ -9,13 +9,46 @@ import { Text, TouchableOpacity, View } from '../../components/themed';
 import { UserServices } from '../../hooks/services';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from './../../constants/assetsImports';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+
+
+
+const getAvatarColor = (name = '') => {
+  const colors = [
+    '#f44336', '#e91e63', '#9c27b0', '#572f9c',
+    '#6674c5', '#2196f3', '#03a9f4', '#00bcd4',
+    '#009688', '#4caf50', '#8bc34a', '#cddc39',
+    '#ffc107', '#ff9800', '#ff5722'
+  ];
+
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+
+  return colors[sum % colors.length];
+};
+
+const getTextColor = (bgColor) => {
+  const color = bgColor.replace('#', '');
+  const r = parseInt(color.substring(0, 2), 16);
+  const g = parseInt(color.substring(2, 4), 16);
+  const b = parseInt(color.substring(4, 6), 16);
+  const darken = (val) => Math.max(0, val - 80);
+
+  return `rgb(${darken(r)}, ${darken(g)}, ${darken(b)})`;
+};
+
 
 export default function FollowersList({ route }) {
   const navigation = useNavigation();
   const { userId } = route.params;
   const [followersList, setFollowersList] = useState([]);
   const theme = useContext(ThemeContext);
-
+  const [search, setSearch] = useState('');
+  const [filteredList, setFilteredList] = useState([]);
+  const [showSearch, setShowSearch] = useState(false);
+  
   const fetchFollowList = useCallback(async () => {
     try {
       const response = await UserServices.getFollowersList(userId);
@@ -33,19 +66,33 @@ export default function FollowersList({ route }) {
       try {
         const response = await UserServices.getFollowersList(userId);
         console.log(response);
-        setFollowersList(response.filter(e => e.followersRequestStatus === 'Followed') || []);
+        const data = response.filter(e => e.followersRequestStatus === 'Followed') || [];
+        setFollowersList(data);
+        setFilteredList(data);
       } catch (error) {
         setFollowersList([]);
       }
     };
     fetchFollowList();
   }, [fetchFollowList]);
-  const getProfileImage = url => {
-    if (url && url.trim() !== '') {
-      return { uri: url };
+
+  useEffect(() => {
+    if (search.trim() === '') {
+      setFilteredList(followersList);
+    } else {
+      const filtered = followersList.filter(item =>
+        item.userName?.toLowerCase().includes(search.toLowerCase())
+      );
+      setFilteredList(filtered);
     }
-    return Images.profile3d;
-  };
+  }, [search, followersList]);
+
+  // const getProfileImage = url => {
+  //   if (url && url.trim() !== '') {
+  //     return { uri: url };
+  //   }
+  //   return Images.profile3d;
+  // };
   const handleProfilePress = item => {
     navigation.navigate('ProfileRoot', {
       userId: item.followersRequestSenderId,
@@ -58,41 +105,102 @@ export default function FollowersList({ route }) {
     });
   };
 
-  const renderProfile = ({ item }) => (
-    <TouchableOpacity onPress={() => handleProfilePress(item)} style={[styles.containernew, { backgroundColor: theme.backgroundColorSecondary }]}>
-      <View style={styles.profileContainer}>
-        <Image source={getProfileImage(item.userProfilePicUrl)} style={styles.profileAvatar} />
-      </View>
+ const renderProfile = ({ item }) => {
+  const isValidImage =
+    item.userProfilePicUrl &&
+    item.userProfilePicUrl.trim() !== '' &&
+    item.userProfilePicUrl !== 'null';
+  const bgColor = getAvatarColor(item.userName);
+  return (
+    <TouchableOpacity
+      activeOpacity={0.6}
+      onPress={() => handleProfilePress(item)}
+      style={styles.box}
+    >
+      <View style={styles.inputContainer}>
+        <View style={styles.imageContainer}>
 
-      {/* ⭐ Show review only if userType is "industryuser" */}
-      {item.userType === 'Industry User' && (
-        <View
-          style={styles.reviewContainer}
-        >
-          <Text style={styles.reviewText}>{item?.review.toFixed(1)}</Text>
-          <FastImage
-            source={Images.star}
-            style={styles.fastImage}
-          />
+          {/* Avatar */}
+          <View style={styles.imgbg}>
+            {isValidImage ? (
+              <Image
+                source={{ uri: item.userProfilePicUrl }}
+                style={styles.photo}
+              />
+            ) : (
+
+<View
+  style={[
+    styles.initialAvatar,
+    { backgroundColor: bgColor }
+  ]}
+>
+  <Text
+    style={[
+      styles.initialText,
+      { color: getTextColor(bgColor) }
+    ]}
+  >
+                  {item.userName?.trim()?.charAt(0)?.toUpperCase() || '?'}
+                </Text>
+              </View>
+            )}
+          </View>
+
+          {/* Name */}
+          <Text style={styles.title}>{item.userName}</Text>
         </View>
-      )}
-
-      <View themed={false}>
-        <Text style={styles.profileName}>{item.userName}</Text>
       </View>
     </TouchableOpacity>
   );
+};
 
   return (
     <View style={styles.headerContainer}>
       <View style={styles.header}>
-        <Text style={styles.headerLabel}>
-          Followers List
-        </Text>
+     <View style={styles.headerBarRow}>
+
+  {!showSearch ? (
+    <>
+      {/* 🔙 Back Button */}
+      <TouchableOpacity onPress={() => navigation.goBack()}>
+      <MaterialIcons name="arrow-back" size={26} color={theme.color} />
+      </TouchableOpacity>
+
+      {/* Title */}
+      <Text style={styles.headerLabel}>Followers List</Text>
+
+      {/* Search Icon */}
+      <TouchableOpacity onPress={() => setShowSearch(true)}>
+        <MaterialIcons name="search" size={30} color="#03a9f4" />
+      </TouchableOpacity>
+    </>
+  ) : (
+    <View style={[styles.searchContainerFull , { backgroundColor: theme.backgroundColorSecondary }]}>
+      <MaterialIcons name="search" size={20} color="#999" />
+      <TextInput
+      style={[styles.searchInput, { color: theme.color }]}
+        placeholder="Search..."
+        placeholderTextColor="#999"
+        value={search}
+        onChangeText={setSearch}
+        autoFocus
+      />
+
+      <TouchableOpacity onPress={() => {
+        setShowSearch(false);
+        setSearch('');
+      }}>
+        <MaterialIcons name="close" size={22} color="#999" />
+      </TouchableOpacity>
+    </View>
+  )}
+
+</View>
       </View>
 
       <FlatList
-        data={followersList}
+        data={filteredList}
         renderItem={renderProfile}
         keyExtractor={item => item.followersRequestId.toString()}
       />
@@ -102,9 +210,23 @@ export default function FollowersList({ route }) {
 
 const styles = StyleSheet.create({
   fastImage: { width: 10, height: 10 },
-  headerLabel: { fontSize: 22, fontWeight: '800' },
+  
+  headerLabel: { fontSize: 25, fontWeight: '800', textAlign:"left", flex: 1, marginLeft: 10 },
+
+  headerBar: {
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 6,
+  },
   headerContainer: { flex: 1, padding: 12, },
   reviewText: { fontWeight: '600', fontSize: 16 },
+divider: {
+  width: '100%',
+  borderBottomWidth: 1.5,
+  borderBottomColor: '#dbd9d9',
+  marginVertical: 10,
+},
   reviewContainer: {
     position: 'absolute',
     flexDirection: "row",
@@ -113,29 +235,25 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 15,
     paddingHorizontal: 4,
-    borderRadius: 8
-  },
-  containernew: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    padding: 5,
-    width: "100%",
-    borderRadius: 4,
-    marginBottom: 5,
+    borderRadius: 8,
+
   },
 
   profileContainer: {
-    width: 60,
-    height: 60,
-    borderRadius: 99,
+    width: 50,
+  height: 50,
+  borderRadius: 25,
+  borderWidth: 2.5,
+  borderColor: 'gray',
+  justifyContent: 'center',
+  alignItems: 'center',
+  overflow: 'hidden',
   },
-  profileAvatar: {
-    width: '100%',
-    height: '100%',
-    resizeMode: 'cover',
-    borderRadius: 99,
-  },
+profileAvatar: {
+  width: '100%',
+  height: '100%',
+  borderRadius: 25,
+},
   profileName: {
     fontSize: 16,
     fontWeight: 'bold',
@@ -148,6 +266,109 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 5,
     borderRadius: 5,
-    flexDirection: 'row',
+    flexDirection: 'column',
+
   },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '92%',
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    marginTop: 10,
+    height: 45,
+  },
+
+  searchInput: {
+    flex: 1,
+    marginLeft: 8,
+    fontSize: 16,
+  },
+  headerBarRow: {
+  width: '100%',
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  // paddingHorizontal: 10,
+},
+
+searchContainerFull: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  flex: 1,
+  borderWidth: 1,
+  borderColor: '#ccc',
+  borderRadius: 10,
+  paddingHorizontal: 10,
+  height: 45,
+},
+
+
+initialText: {
+  fontSize: 24,
+  fontWeight: 'bold',
+  color: '#fff',
+  
+},
+box: {
+  flexDirection: "row",
+  width: "100%",
+  alignItems: "center",
+  paddingHorizontal: 10,
+  marginVertical: 6,
+},
+
+inputContainer: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  width: "100%",
+  borderRadius: 7,
+  paddingVertical: 8,
+  paddingHorizontal: 10,
+  shadowColor: '#aaa',
+  shadowOpacity: 0.9,
+  shadowOffset: { width: 0, height: 2 },
+  shadowRadius: 0,
+  elevation: 5,
+},
+
+imageContainer: {
+  flexDirection: "row",
+  alignItems: 'center',
+  width: '100%',
+},
+
+imgbg: {
+  width: 50,
+  height: 50,
+  borderWidth: 1,
+  borderColor: "gray",
+  borderRadius: 5,
+  overflow: 'hidden', 
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+
+photo: {
+  width: '100%',
+  height: '100%',
+  borderRadius: 5,
+},
+
+initialAvatar: {
+  width: '100%',
+  height: '100%',
+  // borderRadius: 5,
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+
+
+title: {
+  fontSize: 16,
+  fontWeight: 'bold',
+  marginLeft: 12,
+},
 });
