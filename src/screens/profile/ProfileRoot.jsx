@@ -67,6 +67,32 @@ const COVER_IMAGE_PICKER_OPTIONS = {
   freeStyleCropEnabled: true,
 };
 
+const getAvatarColor = (name = '') => {
+  const colors = [
+    '#f44336','#e91e63','#9c27b0','#673ab7',
+    '#3f51b5','#2196f3','#03a9f4','#00bcd4',
+    '#009688','#4caf50','#8bc34a','#cddc39',
+    '#ffc107','#ff9800','#ff5722'
+  ];
+
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+
+  return colors[sum % colors.length];
+};
+
+const getTextColor = (bgColor) => {
+  const color = bgColor.replace('#', '');
+  const r = parseInt(color.substring(0, 2), 16);
+  const g = parseInt(color.substring(2, 4), 16);
+  const b = parseInt(color.substring(4, 6), 16);
+
+  const darken = (val) => Math.max(0, val - 80);
+
+  return `rgb(${darken(r)}, ${darken(g)}, ${darken(b)})`;
+};
 
 const useProfileData = () => {
   const [profileState, setProfileState] = useState({
@@ -139,32 +165,55 @@ const useImageSelection = () => {
     resetSelections,
   };
 };
-const ProfileHeader = ({ imageURL, onPress, isLoading, userType, loginUserReview, userId, ownerId }) => {
-
+const ProfileHeader = ({
+  imageURL,
+  userName,
+  onPress,
+  isLoading,
+  userType,
+  loginUserReview,
+  userId,
+  ownerId,
+   theme,
+}) => {
+  const bgColor = getAvatarColor(userName);
   return (
+    
     <View style={styles.profilPic}>
       <Pressable
         onPress={onPress}
-        style={[
-          styles.profilecontainer,
-          imageURL === undefined && globals.bgColorGray,
-        ]}
+        style={styles.profilecontainer}
         disabled={isLoading}
       >
         {isLoading ? (
           <ActivityIndicator size="large" color="#25D366" />
-        ) : (
+        ) : imageURL ? (
           <FastImage
-            source={
-              imageURL
-                ? { uri: imageURL }
-                : Images.Filmhook_UserProfileNew
-            }
+            source={{ uri: imageURL }}
             style={styles.profileImage}
             resizeMode={FastImage.resizeMode.cover}
           />
+        ) : (
+         
+
+<View
+  style={[
+    styles.initialContainer,
+    { backgroundColor: bgColor }
+  ]}
+>
+  <Text
+    style={[
+      styles.initialText,
+      { color: getTextColor(bgColor) }
+    ]}
+  >
+    {userName ? userName.charAt(0).toUpperCase() : '?'}
+  </Text>
+</View>
         )}
       </Pressable>
+
       {userId !== ownerId &&
         userType?.trim() === 'Industry User' &&
         Number(loginUserReview) > 0 && (
@@ -660,7 +709,7 @@ export default function ProfileRoot() {
             userName: userResponse.name || '',
             userType: userResponse.userType || '',
             loginUserReview: parseFloat(userResponse.adminReview || userResponse.review || 0).toFixed(1),
-            imageURL: userResponse.profilePicOutput.filePath, // Will be fetched separately
+           imageURL: userResponse?.profilePicOutput?.filePath || null, // Will be fetched separately
             followerCount: 0,
             followingCount: 0,
             coverPics: [{ filePath: '' }],
@@ -1206,9 +1255,11 @@ export default function ProfileRoot() {
           </GestureHandlerRootView>
 
           <ErrorDisplay error={profileState.error} onDismiss={dismissError} />
-
+<View style={styles.profileRow}>
           <ProfileHeader
             imageURL={profileState.imageURL}
+             userName={profileState.userName}
+             theme={theme}
             onPress={() => {
               if (userId !== ownerId) {
                 navigateToProfilePicFullView();
@@ -1256,10 +1307,7 @@ export default function ProfileRoot() {
           />
 
           <View
-            style={{
-              marginTop: responsiveHeight(-18),
-              marginLeft: responsiveWidth(40),
-            }}
+           style={styles.profileInfo}
           >
             <EditNameModal
               visible={modalState.editing}
@@ -1290,6 +1338,7 @@ export default function ProfileRoot() {
               loginUserReview={userId === ownerId ? loginReview : (currentReview || route.params.review)}
               userId={userId}
             />
+          </View>
           </View>
           <View style={globals.p_10}>
             <Biography userId={userId} />
@@ -1443,6 +1492,25 @@ export default function ProfileRoot() {
   );
 }
 const styles = StyleSheet.create({
+
+  initialContainer: {
+  width: '100%',
+  height: '100%',
+  borderRadius: responsiveWidth(5),
+  justifyContent: 'center',
+  alignItems: 'center',
+  borderWidth: 1.5,       
+  borderColor: '#ccc',
+   backgroundColor: '#f1f1f1',
+},
+
+initialText: {
+  fontSize: responsiveFontSize(11),
+  fontWeight: '600',
+  color: '#03a9f4',
+ fontFamily: 'sans-serif-medium',
+ textAlign: 'center',
+},
   editNameModal: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1523,10 +1591,11 @@ const styles = StyleSheet.create({
     height: responsiveHeight(17),
     width: responsiveWidth(30),
     borderRadius: responsiveWidth(6),
-    bottom: 100,
+    // bottom: 100,
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 9999,
+    zIndex: 20,
+     marginTop: -60,
   },
   fullScreenOverlay: {
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
@@ -1585,11 +1654,14 @@ const styles = StyleSheet.create({
     marginTop: responsiveHeight(2),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#07a4f5',
+    backgroundColor: '#afb1b9',
+     borderColor: '#8f8d8d',
+     borderRadius: responsiveWidth(1),
   },
 
   followings: {
     borderWidth: 1,
+    borderColor: '#8f8d8d',
     height: responsiveHeight(4.4),
     width: responsiveWidth(26),
     borderRadius: responsiveWidth(2),
@@ -1597,16 +1669,18 @@ const styles = StyleSheet.create({
     marginTop: responsiveHeight(2),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#999999',
+    backgroundColor: '#69c8f8',
+     borderRadius: responsiveWidth(1),
   },
   followers_text: {
     fontSize: responsiveFontSize(1.5),
     fontWeight: 'bold',
-    color: '#001AD9',
+    color: '#050505',
   },
   followings_text: {
     fontSize: responsiveFontSize(1.5),
     fontWeight: 'bold',
+      color: '#fff',
   },
   profileImage: {
     width: '100%',
@@ -1754,7 +1828,8 @@ const styles = StyleSheet.create({
   coverCarouselContainer: {
     width: width,
     height: 200,
-    marginBottom: responsiveHeight(2),
+      marginBottom: responsiveHeight(7), 
+
   },
   coverSlide: {
     flex: 1,
@@ -1780,5 +1855,19 @@ const styles = StyleSheet.create({
     color: '#888',
     fontSize: responsiveFontSize(1.8),
   },
+profileRow: {
+  flexDirection: 'row',
+  alignItems: 'flex-end',
+  paddingHorizontal: 5,
+  marginTop: -60,   
+  zIndex: 10,
+},
+
+profileInfo: {
+  marginLeft: responsiveWidth(5),
+  flex: 1,
+
+  justifyContent: 'flex-end',
+},
 
 })

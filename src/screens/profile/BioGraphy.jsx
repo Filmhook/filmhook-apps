@@ -22,6 +22,7 @@ import { getUserId } from '../../utils/utils';
 export default function Biography({ userId }) {
   const [gender, setGender] = useState('');
   const [country, setCountry] = useState('');
+  const [birthPlace, setBirthPlace] = useState('');
   const [livingPlace, setlivingPlace] = useState('');
   const [district, setDistrict] = useState('');
   const [editablestate, setEditablestate] = useState('');
@@ -40,11 +41,13 @@ export default function Biography({ userId }) {
         const loginId = await getUserId();
         const response = await privateAPI.get(`user/getUserByUserId?userId=${userId}`);
         const user = response.data.data;
+        console.log("dataaaa================", user);
         loginId === userId ? setOwnerId(true) : setOwnerId(false);
         if (user.userType) setUserType(user.userType);
         setSelectedDate(user.dob || '');
         setGender(user.gender || '');
-        setCountry(user.birthPlace || '');
+        setCountry(user.country || '');
+        setBirthPlace(user.birthPlace || '');
         setlivingPlace(user.livingPlace || '');
         setDistrict(user.district || '');
         setWorkExperience(user.experience);
@@ -150,7 +153,7 @@ export default function Biography({ userId }) {
         <InfoItem
           title="Birth Place"
           icon={Images.BirthPlaceNew}
-          label={country}
+          label={birthPlace}
           theme={theme}
 
         />
@@ -176,7 +179,7 @@ export default function Biography({ userId }) {
         <InfoItem
           title="Country"
           icon={Images.hometown_iconNew}
-          label={district}
+          label={country}
           theme={theme}
 
         />

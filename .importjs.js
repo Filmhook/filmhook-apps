@@ -7,3 +7,4 @@ module.exports = {
   declarationKeyword: 'import',
   excludes: ['**/node_modules/**', '**/dist/**'],
 };
+

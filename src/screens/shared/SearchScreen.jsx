@@ -23,7 +23,31 @@ import { Images } from '../../constants/assetsImports';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
+const getAvatarColor = (name = '') => {
+  const colors = [
+    '#f44336', '#e91e63', '#9c27b0', '#572f9c',
+    '#6674c5', '#2196f3', '#03a9f4', '#00bcd4',
+    '#009688', '#4caf50', '#8bc34a', '#cddc39',
+    '#ffc107', '#ff9800', '#ff5722'
+  ];
 
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+
+  return colors[sum % colors.length];
+};
+
+const getTextColor = (bgColor) => {
+  const color = bgColor.replace('#', '');
+  const r = parseInt(color.substring(0, 2), 16);
+  const g = parseInt(color.substring(2, 4), 16);
+  const b = parseInt(color.substring(4, 6), 16);
+  const darken = (val) => Math.max(0, val - 80);
+
+  return `rgb(${darken(r)}, ${darken(g)}, ${darken(b)})`;
+}; 
 const SearchScreen = () => {
   const [searchKey, setSearchKey] = useState('');
   const [results, setResults] = useState([]);
@@ -253,15 +277,37 @@ const SearchScreen = () => {
           style={styles.touchableOpacity}
         >
           <View style={styles.view}>
-            <Image
-              source={
-                !hasImageError && item.profilePicUrl && item.profilePicUrl.trim() !== ''
-                  ? { uri: item.profilePicUrl }
-                  : Images.profile3d
-              }
-              style={styles.profilePic}
-              onError={handleImageError}
-            />
+       {!hasImageError && item.profilePicUrl && item.profilePicUrl.trim() !== '' ? (
+  <Image
+    source={{ uri: item.profilePicUrl }}
+    style={styles.profilePic}
+    onError={handleImageError}
+  />
+) : (
+  <View
+    style={[
+      styles.profilePic,
+      {
+       backgroundColor: getAvatarColor(item.name),
+      justifyContent: 'center',
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: 'gray',
+      borderRadius: 5, // ✅ squar
+      },
+    ]}
+  >
+    <Text
+      style={{
+        color: getTextColor(getAvatarColor(item.name)),
+        fontWeight: 'bold',
+        fontSize: 16,
+      }}
+    >
+      {item.name ? item.name.charAt(0).toUpperCase() : '?'}
+    </Text>
+  </View>
+)}
 
             {item.userType === 'Industry User' && item.adminReview ? (
               <View style={styles.reviewBadge}>
@@ -307,18 +353,31 @@ const SearchScreen = () => {
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={handleBackPress}>
-          <Feather name="chevron-left" size={30} color="#00A2E8" />
-        </TouchableOpacity>
-        <TextInput
-          style={[styles.searchInput, { backgroundColor: theme.backgroundColorSecondary }]}
-          placeholder="Search..."
-          placeholderTextColor="gray"
-          value={searchKey}
-          onChangeText={setSearchKey}
-        />
-      </View>
+    <View style={styles.header}>
+  <TouchableOpacity onPress={handleBackPress}>
+  <MaterialIcons name="arrow-back" size={26} color={theme.color} />
+  </TouchableOpacity>
+
+  <View style={[styles.searchContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
+    
+    <MaterialIcons name="search" size={22} color="gray" />
+
+    <TextInput
+      style={styles.searchInput}
+      placeholder="Search..."
+      placeholderTextColor="gray"
+      value={searchKey}
+      onChangeText={setSearchKey}
+    />
+
+    {searchKey.length > 0 && (
+      <TouchableOpacity onPress={() => setSearchKey('')}>
+         <MaterialIcons name="close" size={20} color="gray" />
+      </TouchableOpacity>
+    )}
+
+  </View>
+</View>
 
       {(searchKey.trim() !== '' || unifiedList.length > 0) && (
         <View style={styles.recentHeader}>
@@ -383,23 +442,32 @@ const styles = StyleSheet.create({
   touchableOpacity: { flexDirection: 'row', width: "80%", alignItems: 'center' },
   container: { flex: 1, padding: 15 },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-  searchInput: {
-    borderRadius: responsiveWidth(15),
-    width: '86%',
-    textAlign: 'center',
-    margin: responsiveHeight(0.8),
-    color: 'black',
-    fontSize: responsiveFontSize(2),
-    fontWeight: '400',
-    padding: 6,
-  },
+searchContainer: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  width: '92%',
+  borderWidth: 1,
+  borderColor: '#ccc',
+  borderRadius: 10,
+  paddingHorizontal: 10,
+  marginTop: 10,
+  height: 45,
+},
+ searchInput: {
+  flex: 1,
+  marginLeft: 8,
+  fontSize: 16,
+  color: 'black', // important
+},
+
   item: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 10,
     justifyContent: 'space-between',
   },
-  profilePic: { width: 40, height: 40, borderRadius: 20, marginRight: 10 },
+
+  profilePic: { width: 40, height: 40, borderRadius: 5, marginRight: 10 },
   userName: { fontSize: 16, fontWeight: 'bold' },
   sectionTitle: { fontWeight: 'bold', fontSize: responsiveFontSize(2) },
   seeAll: { color: '#00A2E8', fontSize: responsiveFontSize(1.8) },
@@ -411,6 +479,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 8,
   },
+  
   clearAllText: { color: 'white', fontWeight: 'bold', fontSize: 16 },
   modalContent: {
     padding: 20,

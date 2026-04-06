@@ -5,7 +5,16 @@ import { StyleSheet } from 'react-native';
 import privateAPI from '../../api/privateAPI';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 import { ThemeContext } from '../../theme/ThemeProvider';
+import { Dimensions } from 'react-native';
 
+
+
+const { width } = Dimensions.get('window');
+
+const responsiveFont = (size) => {
+  const scale = width / 375; // 375 = base iPhone width
+  return Math.round(size * scale);
+};
 const IndustryScreen = ({ route }) => {
   const { selectedIndIds, selectedIds } = route.params;
   const { backgroundColor, color } = useContext(ThemeContext);
@@ -46,7 +55,7 @@ const IndustryScreen = ({ route }) => {
   }, []);
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={styles.container}>
       <View style={styles.content}>
         {platforms.map(platform => (
           <View key={platform.id} style={styles.contentBox}>
@@ -60,8 +69,8 @@ const IndustryScreen = ({ route }) => {
                 <FastImage
                   source={{ uri: platform.imagePath }}
                   style={{
-                    width: 80,
-                    height: 80,
+                    width: width * 0.28,
+                    height: width * 0.28
                   }}
                   resizeMode={FastImage.resizeMode.cover}
                 />
@@ -70,8 +79,10 @@ const IndustryScreen = ({ route }) => {
                 style={styles.platformContainer}
               >
                 <Text
-                  style={styles.platformText}
-                >
+                  style={[styles.platformText, { color: color }]}
+                  numberOfLines={2}
+                  adjustsFontSizeToFit
+                 minimumFontScale={0.7}>
                   {platform.name}
                 </Text>
               </View>
@@ -99,7 +110,7 @@ const styles = StyleSheet.create({
     rowGap: 5,
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 5
+    marginTop: 15
   },
   contentBox: {
     height: '30%',
@@ -108,9 +119,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   contentDetials: {
-    borderRadius: 20,
+    borderRadius: 10,
     width: '100%',
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: 'black',
     shadowColor: 'black',
     alignItems: 'center',
@@ -118,24 +129,26 @@ const styles = StyleSheet.create({
   },
   fastimgContainer: {
     marginTop: 20,
-    width: "30%",
-    height: "60%",
+    width: "100%",
+    height: "50%",
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'transparent'
   },
   platformContainer: {
-    height: '28%',
     width: '100%',
     backgroundColor: 'transparent',
     marginTop: 10,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingHorizontal: 4,
+   height: '38%',
   },
   platformText: {
-    fontSize: 14,
+    fontSize: responsiveFont(14),
     fontWeight: '900',
     textAlign: 'center',
-    width: '95%'
+    width: '95%',
+    color: 'black',
   }
 });

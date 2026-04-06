@@ -48,7 +48,7 @@ export const Images = {
   down_arrow: require('./../assets/down-arrow.png'),
   film: require('./../assets/film.png'),
   filmhook_logo_dark: require('./../assets/filmhook-logo-dark.webp'),
-  Filmhook_UserProfileNew: require('./../assets/Filmhook_UserProfileNew.png'),
+  Filmhook_UserProfileNew: require('./../assets/Fh_UserProfile_Icon.png'),
   Dob_IconNew: require('./../assets/Fh_DOB_Icon.png'),
   Gender_IconNew: require('./../assets/Fh_Gender_Icon.png'),
   BirthPlaceNew: require('./../assets/Fh_BirthPlace_Icon.png'),
