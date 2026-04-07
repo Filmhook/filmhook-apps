@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   editIconWrapper: {
-    marginLeft: responsiveWidth(2),
+    // marginLeft: responsiveWidth(2),
   },
   innerShadowBox: {
     width: responsiveWidth(55),
@@ -294,6 +294,7 @@ const styles = StyleSheet.create({
   labelText: {
     fontSize: responsiveFontSize(1.8),
     fontWeight: '500',
+    width:"90%"
   },
   inputField: {
     width: responsiveWidth(40),

@@ -69,10 +69,10 @@ const COVER_IMAGE_PICKER_OPTIONS = {
 
 const getAvatarColor = (name = '') => {
   const colors = [
-    '#f44336','#e91e63','#9c27b0','#673ab7',
-    '#3f51b5','#2196f3','#03a9f4','#00bcd4',
-    '#009688','#4caf50','#8bc34a','#cddc39',
-    '#ffc107','#ff9800','#ff5722'
+    '#f44336', '#e91e63', '#9c27b0', '#673ab7',
+    '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4',
+    '#009688', '#4caf50', '#8bc34a', '#cddc39',
+    '#ffc107', '#ff9800', '#ff5722'
   ];
 
   let sum = 0;
@@ -174,11 +174,11 @@ const ProfileHeader = ({
   loginUserReview,
   userId,
   ownerId,
-   theme,
+  theme,
 }) => {
   const bgColor = getAvatarColor(userName);
   return (
-    
+
     <View style={styles.profilPic}>
       <Pressable
         onPress={onPress}
@@ -194,23 +194,23 @@ const ProfileHeader = ({
             resizeMode={FastImage.resizeMode.cover}
           />
         ) : (
-         
 
-<View
-  style={[
-    styles.initialContainer,
-    { backgroundColor: bgColor }
-  ]}
->
-  <Text
-    style={[
-      styles.initialText,
-      { color: getTextColor(bgColor) }
-    ]}
-  >
-    {userName ? userName.charAt(0).toUpperCase() : '?'}
-  </Text>
-</View>
+
+          <View
+            style={[
+              styles.initialContainer,
+              { backgroundColor: bgColor }
+            ]}
+          >
+            <Text
+              style={[
+                styles.initialText,
+                { color: getTextColor(bgColor) }
+              ]}
+            >
+              {userName ? userName.charAt(0).toUpperCase() : '?'}
+            </Text>
+          </View>
         )}
       </Pressable>
 
@@ -709,7 +709,7 @@ export default function ProfileRoot() {
             userName: userResponse.name || '',
             userType: userResponse.userType || '',
             loginUserReview: parseFloat(userResponse.adminReview || userResponse.review || 0).toFixed(1),
-           imageURL: userResponse?.profilePicOutput?.filePath || null, // Will be fetched separately
+            imageURL: userResponse?.profilePicOutput?.filePath || null, // Will be fetched separately
             followerCount: 0,
             followingCount: 0,
             coverPics: [{ filePath: '' }],
@@ -756,11 +756,13 @@ export default function ProfileRoot() {
   }, [userId, fetchFollowerCount, fetchFollowingCount]);
 
   const handleChat = (userId, userName, profilePicUrl) => {
-    console.log(userDetails.profilePicOutput.filePath, "-----------profilePicUrl--------")
+    const safeProfilePic =
+      userDetails?.profilePicOutput?.filePath || profilePicUrl || null;
+
     const data = {
       userId,
       userName: routeUserName || userName,
-      profilePicUrl: CurrentProfile || profilePicUrl,
+      profilePicUrl: CurrentProfile || safeProfilePic,
       userType: CurrentUserType,
       adminReview: currentReview,
     };
@@ -774,11 +776,11 @@ export default function ProfileRoot() {
         if (CurrentUserType === "Public User" || currentReview <= 5) {
           navigation.navigate('ChatScreen', { data });
         } else {
-          Alert.alert('Cannot Chat', 'Your review rating must be above 5 to message industry users with higher review rating.');
+          Alert.alert('Cannot Chat', 'Your review rating must be above 5 to message industry users.');
         }
       }
     } else {
-      Alert.alert('Cannot Chat', 'Messaging is allowed only between users of compatible user types and review ratings.');
+      Alert.alert('Cannot Chat', 'Messaging is not allowed.');
     }
   };
 
@@ -924,14 +926,17 @@ export default function ProfileRoot() {
     follow: () => handleFollow(),
     unfollow: () => handleUnFollow(userId),
     pin: () => pinProfile(userId),
-    chat: () =>
+    chat: () => {
+      const filePath = userDetails?.profilePicOutput?.filePath;
+
       handleChat(
         userId,
-        userDetails.name,
-        userDetails.profilePicOutput.filePath,
-        route.params.review,
-        route.params.userType
-      ),
+        userDetails?.name ?? "User",
+        filePath ?? null,
+        route?.params?.review,
+        route?.params?.userType
+      );
+    },
     block: () => handlePressBlock(userId),
     booking: () => setShowRequestModal(true),
   };
@@ -1255,90 +1260,90 @@ export default function ProfileRoot() {
           </GestureHandlerRootView>
 
           <ErrorDisplay error={profileState.error} onDismiss={dismissError} />
-<View style={styles.profileRow}>
-          <ProfileHeader
-            imageURL={profileState.imageURL}
-             userName={profileState.userName}
-             theme={theme}
-            onPress={() => {
-              if (userId !== ownerId) {
-                navigateToProfilePicFullView();
-              } else {
-                updateModalState({ showGallery: true });
-              }
-            }}
-            isLoading={profileState.isLoading}
-            userType={CurrentUserType || userDetails.userType}
-            loginUserReview={userId === ownerId ? loginReview : (currentReview || route.params.review)}
-            userId={userId}
-            ownerId={ownerId}
-          />
-
-          <GalleryModal
-            visible={modalState.showGallery}
-            onClose={() => updateModalState({ showGallery: false })}
-            onCamera={openCamera}
-            onGallery={openGallery}
-            onView={() => navigation.navigate('ProfilePicFullView', { imageUrl: profileState.imageURL })}
-            onDelete={handleDeleteProfile}
-            type="profile"
-            ownerId={ownerId}
-            routedId={userId}
-          />
-
-          {/* // ---------- COVER GALLERY MODAL ---------- */}
-          <GalleryModal
-            visible={modalState.showGalleryCover}
-            onClose={() => updateModalState({ showGalleryCover: false })}
-            onCamera={openCameraCover}
-            onGallery={openGalleryCover}
-            onView={() =>
-              navigation.navigate('coverpicfullview', {
-                coverPics: profileState.coverPics,
-                activeIndex: activeIndex,
-              })
-            }
-            onDelete={() =>
-              handleDeleteCover(profileState.coverPics[activeIndex]?.id)
-            }
-            type="cover"
-            ownerId={ownerId}
-            routedId={userId}
-          />
-
-          <View
-           style={styles.profileInfo}
-          >
-            <EditNameModal
-              visible={modalState.editing}
-              firstName={profileState.firstName}
-              lastName={profileState.lastName}
-              setFirstName={(text) => updateProfileState({ firstName: text })}
-              setLastName={(text) => updateProfileState({ lastName: text })}
-              onSave={updateUserName}
-              onCancel={() => updateModalState({ editing: false })}
+          <View style={styles.profileRow}>
+            <ProfileHeader
+              imageURL={profileState.imageURL}
+              userName={profileState.userName}
+              theme={theme}
+              onPress={() => {
+                if (userId !== ownerId) {
+                  navigateToProfilePicFullView();
+                } else {
+                  updateModalState({ showGallery: true });
+                }
+              }}
               isLoading={profileState.isLoading}
-            />
-
-
-            {!modalState.editing && (
-              <View
-                style={styles.editNameModal}
-              >
-                <Text style={[styles.profile_name]}>
-                  {routeUserName || userDetails.name || 'No Name'}
-                </Text>
-              </View>
-            )}
-
-            <ProfileStats
-              followerCount={profileState.followerCount}
-              followingCount={profileState.followingCount}
               userType={CurrentUserType || userDetails.userType}
               loginUserReview={userId === ownerId ? loginReview : (currentReview || route.params.review)}
               userId={userId}
+              ownerId={ownerId}
             />
-          </View>
+
+            <GalleryModal
+              visible={modalState.showGallery}
+              onClose={() => updateModalState({ showGallery: false })}
+              onCamera={openCamera}
+              onGallery={openGallery}
+              onView={() => navigation.navigate('ProfilePicFullView', { imageUrl: profileState.imageURL })}
+              onDelete={handleDeleteProfile}
+              type="profile"
+              ownerId={ownerId}
+              routedId={userId}
+            />
+
+            {/* // ---------- COVER GALLERY MODAL ---------- */}
+            <GalleryModal
+              visible={modalState.showGalleryCover}
+              onClose={() => updateModalState({ showGalleryCover: false })}
+              onCamera={openCameraCover}
+              onGallery={openGalleryCover}
+              onView={() =>
+                navigation.navigate('coverpicfullview', {
+                  coverPics: profileState.coverPics,
+                  activeIndex: activeIndex,
+                })
+              }
+              onDelete={() =>
+                handleDeleteCover(profileState.coverPics[activeIndex]?.id)
+              }
+              type="cover"
+              ownerId={ownerId}
+              routedId={userId}
+            />
+
+            <View
+              style={styles.profileInfo}
+            >
+              <EditNameModal
+                visible={modalState.editing}
+                firstName={profileState.firstName}
+                lastName={profileState.lastName}
+                setFirstName={(text) => updateProfileState({ firstName: text })}
+                setLastName={(text) => updateProfileState({ lastName: text })}
+                onSave={updateUserName}
+                onCancel={() => updateModalState({ editing: false })}
+                isLoading={profileState.isLoading}
+              />
+
+
+              {!modalState.editing && (
+                <View
+                  style={styles.editNameModal}
+                >
+                  <Text style={[styles.profile_name]}>
+                    {routeUserName || userDetails.name || 'No Name'}
+                  </Text>
+                </View>
+              )}
+
+              <ProfileStats
+                followerCount={profileState.followerCount}
+                followingCount={profileState.followingCount}
+                userType={CurrentUserType || userDetails.userType}
+                loginUserReview={userId === ownerId ? loginReview : (currentReview || route.params.review)}
+                userId={userId}
+              />
+            </View>
           </View>
           <View style={globals.p_10}>
             <Biography userId={userId} />
@@ -1494,23 +1499,23 @@ export default function ProfileRoot() {
 const styles = StyleSheet.create({
 
   initialContainer: {
-  width: '100%',
-  height: '100%',
-  borderRadius: responsiveWidth(5),
-  justifyContent: 'center',
-  alignItems: 'center',
-  borderWidth: 1.5,       
-  borderColor: '#ccc',
-   backgroundColor: '#f1f1f1',
-},
+    width: '100%',
+    height: '100%',
+    borderRadius: responsiveWidth(5),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: '#ccc',
+    backgroundColor: '#f1f1f1',
+  },
 
-initialText: {
-  fontSize: responsiveFontSize(11),
-  fontWeight: '600',
-  color: '#03a9f4',
- fontFamily: 'sans-serif-medium',
- textAlign: 'center',
-},
+  initialText: {
+    fontSize: responsiveFontSize(11),
+    fontWeight: '600',
+    color: '#03a9f4',
+    fontFamily: 'sans-serif-medium',
+    textAlign: 'center',
+  },
   editNameModal: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1595,7 +1600,7 @@ initialText: {
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 20,
-     marginTop: -60,
+    marginTop: -60,
   },
   fullScreenOverlay: {
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
@@ -1655,8 +1660,8 @@ initialText: {
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#afb1b9',
-     borderColor: '#8f8d8d',
-     borderRadius: responsiveWidth(1),
+    borderColor: '#8f8d8d',
+    borderRadius: responsiveWidth(1),
   },
 
   followings: {
@@ -1670,7 +1675,7 @@ initialText: {
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#69c8f8',
-     borderRadius: responsiveWidth(1),
+    borderRadius: responsiveWidth(1),
   },
   followers_text: {
     fontSize: responsiveFontSize(1.5),
@@ -1680,7 +1685,7 @@ initialText: {
   followings_text: {
     fontSize: responsiveFontSize(1.5),
     fontWeight: 'bold',
-      color: '#fff',
+    color: '#fff',
   },
   profileImage: {
     width: '100%',
@@ -1828,7 +1833,7 @@ initialText: {
   coverCarouselContainer: {
     width: width,
     height: 200,
-      marginBottom: responsiveHeight(7), 
+    marginBottom: responsiveHeight(7),
 
   },
   coverSlide: {
@@ -1855,19 +1860,19 @@ initialText: {
     color: '#888',
     fontSize: responsiveFontSize(1.8),
   },
-profileRow: {
-  flexDirection: 'row',
-  alignItems: 'flex-end',
-  paddingHorizontal: 5,
-  marginTop: -60,   
-  zIndex: 10,
-},
+  profileRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    paddingHorizontal: 5,
+    marginTop: -60,
+    zIndex: 10,
+  },
 
-profileInfo: {
-  marginLeft: responsiveWidth(5),
-  flex: 1,
+  profileInfo: {
+    marginLeft: responsiveWidth(5),
+    flex: 1,
 
-  justifyContent: 'flex-end',
-},
+    justifyContent: 'flex-end',
+  },
 
 })

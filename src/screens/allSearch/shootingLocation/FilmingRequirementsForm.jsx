@@ -1,7 +1,7 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Dimensions, FlatList, Image, Modal, StyleSheet } from "react-native";
+import { Alert, Dimensions, FlatList, Modal, StyleSheet } from "react-native";
 import { Calendar } from 'react-native-calendars';
 // import DocumentPicker from 'react-native-document-picker';
 // import FileViewer from 'react-native-file-viewer';
@@ -12,7 +12,6 @@ import RNPickerSelect from "react-native-picker-select";
 import Toast from "react-native-toast-message";
 import { useDispatch, useSelector } from 'react-redux';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../../components/themed';
-import { Images } from '../../../constants/assetsImports';
 import { setEntireStepData } from '../../../state/redux/formSlice';
 import { nextStep, setMaxCompletedStep, setStep } from '../../../state/redux/stepSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
@@ -906,7 +905,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
                     style={styles.uploadContainer}
                     onPress={uploadPhoto}
                   >
-                      <Feather name="upload" size={24} color={theme.color} />
+                    <Feather name="upload" size={24} color={theme.color} />
                     <Text style={styles.uploadText}>Upload</Text>
                     <Text style={styles.uploadHint}>(For Example: Electric Bill)</Text>
                   </TouchableOpacity>
@@ -1059,7 +1058,7 @@ const FilmingRequirementsForm = ({ navigation }) => {
                   {/* Upload Button */}
                   {!ownerDoc && (
                     <TouchableOpacity onPress={uploadOwner} style={styles.uploadContainer}>
-                       <Feather name="upload" size={24} color={theme.color} />
+                      <Feather name="upload" size={24} color={theme.color} />
                       <Text style={styles.uploadText}>Upload</Text>
                       <Text style={styles.uploadHint}>(10MB)</Text>
                     </TouchableOpacity>
@@ -1200,9 +1199,9 @@ const FilmingRequirementsForm = ({ navigation }) => {
                     {!selectedImage ? (
                       <TouchableOpacity
                         style={styles.uploadContainer}
-                        onPress={() => uploadInsuranceImage(feature)}z
+                        onPress={() => uploadInsuranceImage(feature)} z
                       >
-                       <Feather name="upload" size={24} color={theme.color} />
+                        <Feather name="upload" size={24} color={theme.color} />
                         <Text style={styles.uploadLimit}>Upload (10MB)</Text>
                       </TouchableOpacity>
                     ) : (
@@ -1362,15 +1361,18 @@ const FilmingRequirementsForm = ({ navigation }) => {
             markingType={"period"}
             minDate={new Date().toISOString().split("T")[0]}
             style={[styles.calendar, { backgroundColor }]}
+            key={theme.backgroundColor}
             theme={{
               backgroundColor: { backgroundColor },
               calendarBackground: { backgroundColor },
-              textSectionTitleColor: '#b6c1cd',
+              textSectionTitleColor: theme.placeholderColor,
               selectedDayBackgroundColor: '#00adf5',
               selectedDayTextColor: '#ffffff',
               todayTextColor: '#00adf5',
-              dayTextColor: '#2d4150',
-              textDisabledColor: '#dd99ee'
+              dayTextColor: theme.color,
+              textDisabledColor: '#dd99ee',
+              monthTextColor: theme.color,
+              arrowColor: theme.color,
             }}
           />
 
