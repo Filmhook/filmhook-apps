@@ -8,7 +8,7 @@ import {
 import { Text, TouchableOpacity, View } from '../../components/themed';
 import { UserServices } from '../../hooks/services';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from './../../constants/assetsImports';
+
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 
