@@ -64,7 +64,7 @@ const PlusIcon = () => {
       },
       {
         id: "terms",
-        title: "Terms and onditions",
+        title: "Terms and Conditions",
         icon: Images.Termsofpolicy,
         screen: "TermsScreen",
       },

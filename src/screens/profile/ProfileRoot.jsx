@@ -1601,6 +1601,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 20,
     marginTop: -60,
+    right:5
   },
   fullScreenOverlay: {
     backgroundColor: 'rgba(0, 0, 0, 0.7)',

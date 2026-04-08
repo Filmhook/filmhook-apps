@@ -373,7 +373,7 @@ const BackupEmailScreen = () => {
 
               <View style={styles.inputRow}>
                 <TextInput
-                  placeholder="Enter your BachUp mail"
+                  placeholder="Enter your BackUp mail"
                   onChangeText={(text) => {
                     setBackupEmail(text);
                     setEmailExistsError(false);

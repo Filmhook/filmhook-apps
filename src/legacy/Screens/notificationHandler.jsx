@@ -5,7 +5,7 @@ import {
   onMessage,
   onNotificationOpenedApp,
 } from '@react-native-firebase/messaging';
-import { handleNotificationNavigation } from "../../hooks/notificationNavigation.handler"
+import { handleNotificationNavigation } from "../../hooks/notificationNavigation.handler";
 import { navigate } from './navigationService';
 
 
@@ -87,7 +87,6 @@ export function setupNotificationListeners() {
     async remoteMessage => {
       console.log('📥 Foreground notification:', remoteMessage);
 
-      // ✅ Skip call notifications — IncomingCallModal banner handles them
       const type = remoteMessage.data?.type?.toLowerCase();
       if (type === 'incoming_call' || type === 'cancelled' || type === 'missed_call') {
         console.log('📵 Foreground call notification suppressed:', type);
@@ -97,7 +96,7 @@ export function setupNotificationListeners() {
       await createNotificationChannel();
 
       await notifee.displayNotification({
-        title: remoteMessage.notification?.title ?? 'New Notification',
+        title: remoteMessage.notification?.title ,
         body: remoteMessage.notification?.body ?? '',
         android: {
           channelId: 'default',

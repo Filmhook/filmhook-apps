@@ -1,6 +1,7 @@
 import LottieView from "lottie-react-native";
 import React, { useEffect, useRef, useState } from "react";
 import { Dimensions, Image, StyleSheet } from "react-native";
+import { Text } from "react-native-paper";
 import { Images } from "../constants/assetsImports";
 import { View } from "./themed";
 
@@ -31,10 +32,10 @@ const FilmhookAnimation = () => {
         <Image
           style={{
             width: width * 0.75,
-            height: width * 0.75,
+            height: width * 0.45,
           }}
           source={Images.loginfilmhook}
-          resizeMode="contain"
+          resizeMode="center"
         />
       )}
 
@@ -49,9 +50,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    height: "0.5",
   },
+
   animation: {
     width: width * 0.75,
-    height: width * 0.75,
+    height: width * 0.45,
   },
 });

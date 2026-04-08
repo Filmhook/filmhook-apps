@@ -324,6 +324,7 @@ const styles = StyleSheet.create({
     // shadowOpacity: 0.2,
     // shadowRadius: 3,
     // elevation: 4,
+    // borderWidth:2
   },
   verificationText: {
     color: '#00A2E8',

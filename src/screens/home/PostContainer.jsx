@@ -85,7 +85,7 @@ const useLikeSound = () => {
 
 
 const REACTION_REVERSE_MAP = {
-  LIKE: 'LIKE',
+  LIKE: 'like',
   LOVE: 'love',
   CARE: 'care',
   HAPPY: 'haha',
@@ -94,7 +94,7 @@ const REACTION_REVERSE_MAP = {
 };
 
 const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalShare = false, showSaveToWatchlist, onSaveToWatchlist, isInWatchlist, isVisible = false, openComments }) => {
-  const { isUploading } = item;
+  const isUploading = item?.isUploading;
 
   const navigation = useNavigation();
   const [likeCount, setLikeCount] = useState(item.totalReactions);
@@ -157,9 +157,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const usertype = item.userType;
   const privateOrPublic = item.privateOrPublic;
   const description = item.description;
-  const scrollYRef = useRef(0);
-  const scrollContentHeightRef = useRef(0);
-  const scrollViewHeightRef = useRef(0);
 
   const commentInputRef = useRef(null);
   const flatListRef = useRef(null);
@@ -206,10 +203,9 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
   const playLikeSound = useLikeSound();
 
-  // ✅ NEW — both reaction + comment handlers
   const handleSocketReactionUpdate = useCallback((payload) => {
     console.log('🔴 [Reaction] Socket payload received:', JSON.stringify(payload, null, 2));
-    setLikeCount(payload.totalLikes);
+    setLikeCount(prev => payload.totalLikes ?? prev);
     if (String(payload.userId) === String(loginUserId)) {
       setSelectedReaction(payload.status ? REACTION_REVERSE_MAP[payload.reaction] ?? null : null);
     }
@@ -293,7 +289,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
           return {
             ...comment,
             totalLikesCount: payload.totalLikes,
-            // flip likeStatus only for the user who triggered the action
             likeStatus: String(payload.userId) === String(loginUserId)
               ? payload.status
               : comment.likeStatus,
@@ -312,7 +307,6 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
   const handleSocketCommentDeleted = useCallback((payload) => {
     console.log('🗑️ [CommentDelete] Socket payload received:', JSON.stringify(payload, null, 2));
 
-    // Always update count regardless of modal visibility
     setCommentCount(payload.commentsCount);
 
     if (!isCommentVisible) return;
@@ -344,32 +338,48 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     onCommentLikeUpdate: handleSocketCommentLikeUpdate,
     onCommentDeleted: handleSocketCommentDeleted,   // ✅ NEW
   });
-  const handleLikeToggle = () => {
-    // ✅ don't setSelectedReaction here — wait for socket
-    if (selectedReaction === 'LIKE') {
-      handleLikePress('LIKE');
-    } else if (selectedReaction === null) {
-      handleLikePress('LIKE');
-    } else {
-      handleLikePress(selectedReaction);
+
+  const updateReaction = (newReaction) => {
+    let finalReaction = newReaction;
+
+    if (selectedReaction === newReaction) {
+      finalReaction = null; // remove
     }
+
+    setSelectedReaction(finalReaction);
+
+    handleLikePress(newReaction, likeCount, selectedReaction);
   };
+  const handleLikeToggle = () => {
+    let nextReaction;
+
+    if (selectedReaction) {
+      nextReaction = selectedReaction;
+    } else {
+      nextReaction = 'like';
+    }
+    updateReaction(nextReaction);
+  };
+
 
   const handleReactionSelect = (reaction) => {
-    // ✅ don't setSelectedReaction here — wait for socket
-    handleLikePress(reaction.key);
+    updateReaction(reaction.key);
   };
-
   const handleLikePress = async (reactionType, prevCount, prevReaction) => {
-    if (!reactionType) return;
     try {
       const apiReaction = REACTION_API_MAP[reactionType];
-      console.log(postId, loginUserId, apiReaction, "======================")
-      await ReactServices.addReaction('Post', postId, loginUserId, apiReaction);
+
+      await ReactServices.addReaction(
+        'Post',
+        postId,
+        loginUserId,
+        apiReaction
+      );
+
       playLikeSound();
     } catch (error) {
       console.log('Error handling reaction:', error.message);
-      setLikeCount(prevCount);       // ← revert on error
+      setLikeCount(prevCount);
       setSelectedReaction(prevReaction);
     }
   };
@@ -603,10 +613,8 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
     }
   };
 
-
-
   const onCommentPress = async () => {
-    const targetPostId = postId || item.id; // ✅ fallback safety
+    const targetPostId = postId || item.id;
     setCommentVisible(true);
     if (targetPostId) {
       await fetchComment(targetPostId);
@@ -1331,7 +1339,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
 
           <View style={styles.postFooterButtonContainer}>
             {/* Likes */}
-            <View style={styles.layoutView}>
+            <View style={{ flex: 1, alignItems: 'center', overflow: 'visible' }}>
               <ReactionPicker
                 visible={reactionPickerVisible}
                 onClose={() => setReactionPickerVisible(false)}
@@ -1658,6 +1666,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     paddingHorizontal: 18,
     marginBottom: 0,
+    overflow: 'visible',
   },
   postFooterButtonTitle: {
     fontWeight: '500',

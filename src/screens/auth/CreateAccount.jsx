@@ -10,7 +10,7 @@ import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../compo
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { countries } from '../../utils/data';
-import AuthHeader from '../auth/AuthHeader';
+import AuthHeader from './AuthHeader';
 const CreatAccount = () => {
     const navigation = useNavigation();
     const [name, setName] = useState('');
@@ -33,7 +33,7 @@ const CreatAccount = () => {
     const genderOptions = ['Male', 'Female', 'Others'];
     const { control, watch } = useForm();
     const watchedCountry = watch('country');
-
+    const theme = useContext(ThemeContext);
     const handleBackToLogin = useCallback(() => {
 
         navigation.dispatch(
@@ -151,7 +151,7 @@ const CreatAccount = () => {
     };
 
     return (
-        <SafeAreaView style={{ flex: 1 }} edges={['left', 'right',]}>
+        <SafeAreaView style={[styles.mainContainer, { backgroundColor:theme.backgroundColor  }]} >
             <KeyboardAvoidingView
                 style={styles.mainContainer}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -166,11 +166,11 @@ const CreatAccount = () => {
                         <View style={styles.formContainer}>
                             <AuthHeader
                                 title="Welcome to"
-                                subtitle="Connect to Anyone to Anywhere"
                                 image={Images.loginfilmhook}
                             />
+
                             <View style={styles.registerContainer}>
-                                <Text style={styles.registerName}>Register</Text>
+                                <Text style={styles.registerName}>Register New Account</Text>
 
                                 <View style={styles.fullNameContainer}>
                                     <Text style={[styles.fullName, { color: color }]}>Full Name</Text>
@@ -199,7 +199,7 @@ const CreatAccount = () => {
                                 </View>
                                 {showPicker && (
                                     <DateTimePicker
-                                        value={date}
+                                        value={maxBirthDate}
                                         mode="date"
                                         display="spinner"
                                         style={styles.dateContainer}
@@ -392,40 +392,40 @@ export default CreatAccount
 const styles = StyleSheet.create({
     mainContainer: {
         flex: 1,
+
     },
 
     flex: {
         flexGrow: 1,
-        paddingBottom: 30,
     },
 
     container: {
         flex: 1,
-        alignItems: 'center',
-        width: '100%',
+        paddingHorizontal: 16,
     },
 
     formContainer: {
         flex: 1,
         width: '100%',
-        alignItems: 'center',
-        paddingVertical: 5,
+        alignItems: "center",
+        paddingVertical: 2,
     },
     registerContainer: {
         width: '100%',
-        alignItems: 'center',
+        alignItems: "center",
     },
     registerName: {
-        fontSize: 20,
+        fontSize: 16,
         fontWeight: 'bold',
         color: '#00a2e8',
-        marginBottom: 10,
+        marginTop: 5,
+        marginBottom: 5,
     },
 
     fullNameContainer: {
-        width: '90%',
+        width: "90%",
         paddingHorizontal: 10,
-        marginBottom: 10
+        marginBottom: 8,
     },
     fullName: {
         fontSize: 14,
@@ -454,7 +454,7 @@ const styles = StyleSheet.create({
         height: 40,
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        justifyContent: "space-between",
         paddingHorizontal: 12,
         borderRadius: 10,
         marginVertical: 2,
@@ -479,6 +479,7 @@ const styles = StyleSheet.create({
     calendarIcon: {
         width: 25,
         height: 25,
+        paddingLeft: "10%",
     },
 
     countryContainer: {
@@ -500,7 +501,7 @@ const styles = StyleSheet.create({
     },
     genderText: {
         fontSize: 14,
-        paddingHorizontal: 10
+        paddingHorizontal: 10,
     },
     continueBtnContainer: {
         width: '50%',
@@ -512,7 +513,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#00A2E8',
         borderRadius: 8,
         justifyContent: 'center',
-        alignItems: 'center',
+        alignItems: "center"
     },
 
     continueText: {
@@ -527,12 +528,13 @@ const styles = StyleSheet.create({
         marginBottom: 5,
     },
     haveAccountContainer: {
-        marginTop: 15,
+        marginTop: 15, width: "90%",
     },
 
     loginBox: {
         flexDirection: 'row',
         alignItems: 'center',
+        width: "100%", justifyContent: "space-between"
     },
 
     loginText: {
@@ -552,11 +554,11 @@ const styles = StyleSheet.create({
         width: '100%',
         borderRadius: 8,
         paddingVertical: 16,
-        
+
     },
 
     modalTitle: {
-        fontSize: 16,
+        fontSize: 14,
         fontWeight: 'bold',
         paddingHorizontal: 16,
         marginBottom: 8,
@@ -579,13 +581,13 @@ const styles = StyleSheet.create({
     },
 
     countryModalTitle: {
-        fontSize: 16,
+        fontSize: 15,
         fontWeight: 'bold',
         marginBottom: 8,
     },
 
     countryList: {
-        maxHeight: 300,
+        maxHeight: 350,
     },
 
     countryOptionRow: {
@@ -598,7 +600,7 @@ const styles = StyleSheet.create({
         fontSize: 14,
     },
     icon: {
-        paddingRight: 10
-    }
+        paddingRight: 50
+    },
 });
 
