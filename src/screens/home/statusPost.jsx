@@ -23,6 +23,38 @@ import { getUserId } from '../../utils/utils';
 import { MediaUploadModal } from './../home/handle_img_picker';
 import Postinputnew from './postinputnew';
 
+const getAvatarColor = (name = '') => {
+  const colors = [
+    '#eae4e4', '#e91e63', '#9c27b0', '#572f9c',
+    '#6674c5', '#2196f3', '#03a9f4', '#00bcd4',
+    '#009688', '#4caf50', '#8bc34a', '#cddc39',
+    '#ffc107', '#ff9800', '#ff5722'
+  ];
+
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+
+  return colors[sum % colors.length];
+};
+
+const getTextColor = (bgColor) => {
+  const color = bgColor.replace('#', '');
+  const r = parseInt(color.substring(0, 2), 16);
+  const g = parseInt(color.substring(2, 4), 16);
+  const b = parseInt(color.substring(4, 6), 16);
+
+  const darken = (val) => Math.max(0, val - 80);
+
+  return `rgb(${darken(r)}, ${darken(g)}, ${darken(b)})`;
+};
+
+const getInitial = (name) => {
+  if (!name || name.trim() === '') return '?';
+  return name.trim().charAt(0).toUpperCase();
+};
+
 export default function StatusPost() {
   const { t } = useTranslation();
   const navigation = useNavigation();
@@ -34,8 +66,10 @@ export default function StatusPost() {
   const [visible, setVisible] = useState(false);
   const [linkstory, setLinkstory] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
+  const [userName, setUserName] = useState('');
   const selectedMedia = [];
-
+  const bgColor = getAvatarColor(userName);
+  const textColor = getTextColor(bgColor);
   const handleImageOption = async option => {
     try {
       if (option === 'camera') {
@@ -94,7 +128,8 @@ export default function StatusPost() {
         setUserId(id);
         const userType = await AsyncStorage.getItem('userType');
         const review = await AsyncStorage.getItem('review');
-
+        const name = await AsyncStorage.getItem('username');
+        setUserName(name || '');
         setReview(review);
         if (userType !== null) {
           setUserType(userType);
@@ -153,15 +188,34 @@ export default function StatusPost() {
                 style={styles.btn}
                 onPress={() => navigation.navigate('ProfileRoot', { userId })}
               >
-                <FastImage
-                  source={
-                    filePath
-                      ? { uri: filePath }
-                      : Images.profile3d
-                  }
-                  style={styles.profileImage}
-                  resizeMode="cover"
-                />
+                {filePath ? (
+                  <FastImage
+                    source={{ uri: filePath }}
+                    style={styles.profileImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.profileImage,
+                      {
+                        backgroundColor: bgColor,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        color: textColor,   // ✅ FIXED (same as followers)
+                        fontSize: 20,
+                        fontWeight: 'bold',
+                      }}
+                    >
+                      {getInitial(userName)}
+                    </Text>
+                  </View>
+                )}
               </TouchableOpacity>
             ) : (
               <View
@@ -339,6 +393,8 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#ccc',
   },
   btn: { width: '100%', height: '100%', borderRadius: 10 },
   container: {
@@ -350,6 +406,7 @@ const styles = StyleSheet.create({
   },
   mainWrapper: {
     color: "black"
+
   },
   ratingContainer: {
     flexDirection: "row",

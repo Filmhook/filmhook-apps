@@ -16,8 +16,32 @@ import { FlatList, ScrollView, Text, TextInput, TouchableOpacity, View } from '.
 import { NOTIFICATION_PAGE_SIZE } from '../../constants/constants';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from './../../constants/assetsImports';
-const tabs = ['All', 'Unread', 'Industry User', 'Public User'];
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import {
+  responsiveHeight
+} from 'react-native-responsive-dimensions';
 
+import { BackHandler } from 'react-native';
+
+
+const tabs = ['All', 'Unread', 'Industry User', 'Public User'];
+const getAvatarColor = (name = '') => {
+  const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#6674c5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffc107', '#ff9800', '#ff5722'];
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+  return colors[sum % colors.length];
+};
+
+const getTextColor = (bgColor) => {
+  const color = bgColor.replace('#', '');
+  const r = parseInt(color.substring(0, 2), 16);
+  const g = parseInt(color.substring(2, 4), 16);
+  const b = parseInt(color.substring(4, 6), 16);
+  const darken = (val) => Math.max(0, val - 80);
+  return `rgb(${darken(r)}, ${darken(g)}, ${darken(b)})`;
+};
 const getNotificationIcon = type => {
   switch (type?.toLowerCase()) {
     case 'tagged':
@@ -67,7 +91,20 @@ const NotificationItem = ({
   onSelect,
   multiSelectMode,
   selectedItems,
+  swipeableRefs,
 }) => {
+const rowRef = React.useRef(null);
+
+React.useEffect(() => {
+  if (rowRef.current) {
+    swipeableRefs.current[item.id] = rowRef.current;
+  }
+
+  return () => {
+    delete swipeableRefs.current[item.id];
+  };
+}, [item.id]);
+
   const isSelected = selectedItems.includes(item.id);
 
   const rightActions = () => (
@@ -77,9 +114,39 @@ const NotificationItem = ({
   );
 
   const isReportConfirmation = item?.type === 'report_confirmation';
+  const isFilmHook =
+    item.senderName?.toLowerCase() === 'film-hook';
+
+  const hasImage =
+    item.avatar &&
+    item.avatar.trim() !== '' &&
+    item.avatar !== 'null';
+
+  const bgColor = getAvatarColor(item.senderName);
   const theme = useContext(ThemeContext);
   return (
-    <Swipeable renderRightActions={!multiSelectMode ? rightActions : undefined}>
+<Swipeable
+  ref={rowRef}
+   enabled={!multiSelectMode}
+  friction={1.2}
+  overshootRight={false}
+  rightThreshold={30}
+
+ onSwipeableWillOpen={() => {
+  if (multiSelectMode) return;
+  Object.values(swipeableRefs.current).forEach(ref => {
+    if (
+      ref &&
+      ref !== rowRef.current &&
+      typeof ref.close === 'function'   
+    ) {
+      ref.close();
+    }
+  });
+}}
+
+  renderRightActions={!multiSelectMode ? rightActions : undefined}
+>
       <TouchableOpacity
         onPress={() => {
           multiSelectMode ? onSelect(item.id) : onPress(item.inAppNotificationId);
@@ -87,8 +154,7 @@ const NotificationItem = ({
         onLongPress={() => onSelect(item.id)}
         activeOpacity={0.8}
         style={[
-          styles.notificationItem,
-          { borderColor: theme.borderColor },
+          styles.notificationItem,{ backgroundColor: theme.backgroundColorSecondary },
           isSelected && styles.selectedItem
         ]}
       >
@@ -101,22 +167,19 @@ const NotificationItem = ({
                 </View>
               ) : (
                 <>
-                  <Image
-                    source={
-                      isReportConfirmation
-                        ? Images.profile3d
-                        : item.senderName === 'FIlm-hook'
-                          ? Images.FH_logos
-                          : item.avatar && item.avatar.trim() !== ''
-                            ? { uri: item.avatar }
-                            : Images.profile3d
-                              ? Images.FH_logos
-                              : item.avatar && item.avatar.trim() !== ''
-                                ? { uri: item.avatar }
-                                : Images.profile3d
-                    }
-                    style={styles.avatar}
-                  />
+                  <View style={styles.avatar}>
+                    {isFilmHook ? (
+                      <Image source={Images.FH_logos} style={styles.avatarImage} />
+                    ) : hasImage ? (
+                      <Image source={{ uri: item.avatar }} style={styles.avatarImage} />
+                    ) : (
+                      <View style={[styles.initialAvatar, { backgroundColor: bgColor }]}>
+                        <Text style={[styles.initialText, { color: getTextColor(bgColor) }]}>
+                          {item.senderName?.charAt(0)?.toUpperCase() || '?'}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
 
                   {!isReportConfirmation && item.senderName2 ? (
                     <Image
@@ -215,6 +278,7 @@ export default function NotificationScreen() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
+const swipeableRefs = React.useRef({});
 
   const route = useRoute();
   const refreshUnseen = route.params?.refreshUnseen;
@@ -227,6 +291,17 @@ export default function NotificationScreen() {
   const [selectedItems, setSelectedItems] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
   const navigation = useNavigation();
+
+  const handleBackPress = () => {
+  if (multiSelectMode) {
+    setMultiSelectMode(false);
+    setSelectedItems([]);
+    return true; // ⛔ stop going back
+  }
+  return false; // ✅ allow normal back
+}
+
+
   const onRefresh = async () => {
     setRefreshing(true);
     await fetchNotifications(0, false);
@@ -275,6 +350,7 @@ export default function NotificationScreen() {
         setHasMore(responseData.currentPage + 1 < responseData.totalPages);
         setPage(responseData.currentPage + 1);
         setUnreadCount(responseData.unreadCount || 0);
+
       } else {
         console.warn('No notifications found.');
         setHasMore(false);
@@ -286,17 +362,43 @@ export default function NotificationScreen() {
       setIsLoading(false);
     }
   };
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchNotifications();
-
-      if (refreshUnseen) {
-        refreshUnseen();
+  
+React.useEffect(() => {
+  if (multiSelectMode) {
+    Object.values(swipeableRefs.current).forEach(ref => {
+      if (ref && typeof ref.close === 'function') {
+        ref.close();
       }
-    }, []),
-  );
+    });
+  }
+}, [multiSelectMode]);
+useFocusEffect(
+  useCallback(() => {
+    // 🔥 Fetch notifications
+    fetchNotifications();
 
+    if (refreshUnseen) {
+      refreshUnseen();
+    }
+
+    // 🔥 Handle back press
+    const onBackPress = () => {
+      if (multiSelectMode) {
+        setMultiSelectMode(false);
+        setSelectedItems([]);
+        return true;
+      }
+      return false;
+    };
+
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      onBackPress
+    );
+
+    return () => subscription.remove();
+  }, [multiSelectMode])
+);
   const timeAgo = timestamp => {
     const now = new Date();
     const past = new Date(timestamp);
@@ -539,7 +641,7 @@ export default function NotificationScreen() {
             : data;
 
   const filtered = filteredByTab.filter(n =>
-    n.name.toLowerCase().includes(searchText.toLowerCase()),
+    n.senderName.toLowerCase().includes(searchText.toLowerCase()),
   );
 
   const renderSkeletonLoader = () => {
@@ -549,49 +651,96 @@ export default function NotificationScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.backgroundColor }]}>
-      <View style={styles.searchContainer}>
-        {searchOpen && (
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search by username..."
-            value={searchText}
-            onChangeText={setSearchText}
-            placeholderTextColor={'black'}
-          />
-        )}
+      <View style={styles.header}>
+        <View style={styles.headerBarRow}>
 
-        <TouchableOpacity onPress={() => setSearchOpen(!searchOpen)} style={styles.searchButton}>
-          {/* <FontAwesome5 name="search" size={16} color="#fff" /> */}
-          <Feather name='search' size={16} color="#fff" />
-        </TouchableOpacity>
-      </View>
+          {!searchOpen ? (
+            <>
+              {/* 🔙 Back Button (optional) */}
+            <TouchableOpacity
+  onPress={() => {
+    if (multiSelectMode) {
+      setMultiSelectMode(false);
+      setSelectedItems([]);
+    } else {
+      navigation.goBack();
+    }
+  }}
+>
+                <MaterialIcons name="arrow-back" size={26} color={theme.color} />
+              </TouchableOpacity>
 
-      <Text style={styles.header}>Notifications</Text>
-      <ScrollView
-        themed={false}
-        style={styles.tabsRow}
-        horizontal
-      >
-        {tabs.map(tab => (
-          <TouchableOpacity themed={false}
-            key={tab}
-            onPress={() => setActiveTab(tab)}
-            style={[styles.tabButton, activeTab === tab && styles.activeTab]}
-          >
-            <View themed={false} style={styles.tabRow}>
-              <Text themed={false} style={[styles.tabText, activeTab === tab && styles.activeTabText]}>{tab}</Text>
-              {tab === 'Unread' && unreadCount > 0 && (
-                <View style={styles.unreadBadge}>
-                  <Text style={styles.unreadBadgeText}>{unreadCount}</Text>
-                </View>
-              )}
+              {/* Title */}
+              <Text style={styles.headerLabel}>Notifications</Text>
+
+              {/* 🔍 Search Icon */}
+              <TouchableOpacity onPress={() => setSearchOpen(true)}>
+                <MaterialIcons name="search" size={28} color="#03a9f4" />
+              </TouchableOpacity>
+            </>
+          ) : (
+            <View style={[styles.searchContainerFull, { backgroundColor: theme.backgroundColorSecondary }]}>
+
+              <MaterialIcons name="search" size={20} color="#999" />
+
+              <TextInput
+                style={[styles.searchInput, { color: theme.color }]}
+                placeholder="Search by username..."
+                placeholderTextColor="#999"
+                value={searchText}
+                onChangeText={setSearchText}
+                autoFocus
+              />
+
+              <TouchableOpacity
+                onPress={() => {
+                  setSearchOpen(false);
+                  setSearchText('');
+                }}
+              >
+                <MaterialIcons name="close" size={22} color="#999" />
+              </TouchableOpacity>
+
             </View>
-          </TouchableOpacity>
+          )}
+
+        </View>
+      </View>
+   <View style={{ height: 50 }}>
+  <ScrollView
+    horizontal
+    showsHorizontalScrollIndicator={false}
+    contentContainerStyle={styles.tabsContent}
+  >
+        {tabs.map(tab => (
+          <TouchableOpacity
+  key={tab}
+  onPress={() => setActiveTab(tab)}
+  style={styles.tabButton}
+>
+  <View style={styles.tabContainer}>
+    
+    <Text
+      style={[
+        styles.tabText,
+        activeTab === tab && styles.activeTabText
+      ]}
+    >
+      {tab}
+    </Text>
+
+    {/* 🔥 UNDERLINE */}
+    {activeTab === tab && <View style={styles.underline} />}
+
+  </View>
+</TouchableOpacity>
         ))}
       </ScrollView>
+      </View>
 
       <FlatList
         data={filtered}
+
         keyExtractor={item => item.id}
         renderItem={({ item }) => (
           <NotificationItem
@@ -601,6 +750,7 @@ export default function NotificationScreen() {
             onSelect={onSelect}
             multiSelectMode={multiSelectMode}
             selectedItems={selectedItems}
+            swipeableRefs={swipeableRefs} 
           />
         )}
         refreshing={refreshing}
@@ -645,44 +795,55 @@ export default function NotificationScreen() {
 }
 
 const styles = StyleSheet.create({
+
   container: {
     flex: 1,
     paddingTop: 14,
-    paddingHorizontal: 16,
-  },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 10,
-    position: 'relative',
-  },
-  searchInput: {
-    flex: 1,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 20,
-    backgroundColor: '#f0f0f0',
-    marginRight: 10,
-    color: 'black',
-  },
-  searchButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#00A2E8',
-    justifyContent: 'center',
-    alignItems: 'center',
+    //  paddingHorizontal: 16,
   },
   header: {
+    marginBottom: responsiveHeight(3),
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 5,
+  },
+
+  headerBarRow: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  headerLabel: {
     fontSize: 22,
     fontWeight: 'bold',
-    marginBottom: 10,
+    flex: 1,
+    marginLeft: 10,
+  },
+
+  searchContainerFull: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    height: 45,
+  },
+
+  searchInput: {
+    flex: 1,
+    marginLeft: 8,
+    fontSize: 16,
   },
   tabsRow: {
     flexGrow: 0,
     flexShrink: 0,
     maxHeight: 42,
-    marginBottom: 6,
+    marginBottom: 10,
+    paddingHorizontal: 20,
   },
   tabRow: {
     flexDirection: 'row',
@@ -690,45 +851,82 @@ const styles = StyleSheet.create({
   },
 
   tabButton: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    marginRight: 8,
-    borderRadius: 20,
-    backgroundColor: '#e0e0e0',
-    marginBottom: 6,
-    height: 30
-  },
-  activeTab: {
-    backgroundColor: '#00A2E8',
-  },
-  tabText: {
-    fontSize: 11.5,
-    color: '#333',
-  },
-  activeTabText: {
-    fontWeight: 'bold',
-    color: '#fff',
-  },
+   paddingHorizontal: 12,
+  alignItems: 'center',
+},
+
+tabContainer: {
+  alignItems: 'center',
+    justifyContent: 'center',
+  paddingVertical: 6,},
+
+tabsContent: {
+  // flexGrow: 1,
+ flexDirection: 'row',   // 🔥 KEY LINE
+  alignItems: 'center',
+  paddingHorizontal: 10,
+},
+tabText: {
+  fontSize: 16,
+  color: '#777',
+  fontWeight: '900',
+},
+
+activeTabText: {
+  color: '#00A2E8',  
+  fontWeight: '900',
+},
+
+underline: {
+  marginTop: 4,
+  height: 2,
+  alignSelf: 'center',   // 🔥 centers under text
+  width: 40,          // 🔥 not too small
+  paddingHorizontal: 10, // 🔥 grows with text feel
+  backgroundColor: '#00A2E8',
+  borderRadius: 2,
+},
   notificationItem: {
+    width: '100%',
+    alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
-    marginBottom: 10,
-    borderRadius: 6,
-    // shadowColor: 'white',
-    // shadowOffset: { width: 0, height: 1 },
-    // shadowOpacity: 0.1,
-    // shadowRadius: 3,
-    // elevation: 2,
-    borderWidth: 1,
+
+    marginVertical: 3,
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+
+    // 🔥 smooth soft shadow (like your image)
+    shadowColor: '#101010',
+    shadowOpacity: 0.08,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 3,
   },
   avatar: {
     width: 45,
     height: 45,
-    borderRadius: 22.5,
+    borderRadius: 5,
     borderWidth: 1,
     borderColor: '#fff',
+    overflow: 'hidden', // 🔥 MUST
     zIndex: 2,
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+  },
+
+  initialAvatar: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  initialText: {
+    fontSize: 18,
+    fontWeight: 'bold',
   },
   avatarOverlay: {
     position: 'absolute',
@@ -791,7 +989,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'red',
     justifyContent: 'center',
     alignItems: 'center',
-    width: 60,
+  width: 60,
+  marginVertical: 3,      
     borderTopRightRadius: 8,
     borderBottomRightRadius: 8,
   },
@@ -823,11 +1022,13 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 'bold',
   },
-  selectedItem: {
-    backgroundColor: '#a1a1a1',
-  },
+  // selectedItem: {
+  //   backgroundColor: '#cc0d0d',
+  // },
   notificationWrapper: {
-    flexDirection: 'column',
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 12,
   },
 
   rowWrapper: {
@@ -848,8 +1049,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   listContent: {
+    paddingHorizontal: 10,
     paddingBottom: 10,
-    flex: 1,
+    // flexGrow: 1,
   },
   bulkActionRow: {
     flexDirection: 'row',

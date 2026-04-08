@@ -11,6 +11,38 @@ import privateAPI from '../../api/privateAPI';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 import { getUserId } from '../../utils/utils';
 
+
+const getAvatarColor = (name = '') => {
+  const colors = [
+    '#eae4e4','#e91e63','#9c27b0','#572f9c',
+    '#6674c5','#2196f3','#03a9f4','#00bcd4',
+    '#009688','#4caf50','#8bc34a','#cddc39',
+    '#ffc107','#ff9800','#ff5722'
+  ];
+
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+
+  return colors[sum % colors.length];
+};
+
+const getTextColor = (bgColor) => {
+  const color = bgColor.replace('#', '');
+  const r = parseInt(color.substring(0, 2), 16);
+  const g = parseInt(color.substring(2, 4), 16);
+  const b = parseInt(color.substring(4, 6), 16);
+
+  const darken = (val) => Math.max(0, val - 80);
+
+  return `rgb(${darken(r)}, ${darken(g)}, ${darken(b)})`;
+};
+
+const getInitial = (name) => {
+  if (!name || name.trim() === '') return '?';
+  return name.trim().charAt(0).toUpperCase();
+};
 export default function Profilephoto() {
   const [userName, setUsername] = useState('');
   const [filePath, setFilePath] = useState(null);
@@ -18,7 +50,8 @@ export default function Profilephoto() {
   const [userType, setUserType] = useState('');
   const [review, setReview] = useState();
   const navigation = useNavigation();
-
+const bgColor = getAvatarColor(userName);
+const textColor = getTextColor(bgColor);
   const handleProfileNavigation = () => {
     navigation.navigate('User Profile');
   };
@@ -71,16 +104,35 @@ export default function Profilephoto() {
     <View style={styles.container}>
       <View style={styles.mainContainer}>
         <TouchableOpacity onPress={handleProfileNavigation}>
-          <FastImage
-            source={
-              filePath && filePath.trim() !== ""
-                ? { uri: filePath }
-                : Images.profile3d
-            }
-            style={styles.userImg}
-            resizeMode={FastImage.resizeMode.cover}
-            onError={() => setFilePath(null)}
-          />
+          {filePath && filePath.trim() !== "" ? (
+  <FastImage
+    source={{ uri: filePath }}
+    style={styles.userImg}
+    resizeMode={FastImage.resizeMode.cover}
+    onError={() => setFilePath(null)}
+  />
+) : (
+  <View
+    style={[
+      styles.userImg,
+      {
+        backgroundColor: bgColor,
+        justifyContent: 'center',
+        alignItems: 'center',
+      },
+    ]}
+  >
+    <Text
+      style={{
+        color: textColor,
+        fontSize: 70,
+        fontWeight: 'bold',
+      }}
+    >
+      {getInitial(userName)}
+    </Text>
+  </View>
+)}
         </TouchableOpacity>
       </View>
 
@@ -127,7 +179,9 @@ const styles = StyleSheet.create({
     width: 155,
     height: 155,
     justifyContent: 'center',
-    backgroundColor: '#07a4f5',
+    backgroundColor: '#ccc',
+    borderWidth: 1,
+     borderColor: '#ccc',
     borderRadius: 10,
     alignItems: 'center'
   },
@@ -165,7 +219,7 @@ const styles = StyleSheet.create({
   },
   userName: {
     fontSize: 20,
-    fontWeight: 800,
+   fontWeight: '800',
     marginTop: 3
   },
   userTypeText: {

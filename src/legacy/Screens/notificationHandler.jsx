@@ -96,7 +96,8 @@ export function setupNotificationListeners() {
       await createNotificationChannel();
 
       await notifee.displayNotification({
-        title: remoteMessage.notification?.title ,
+
+        title: remoteMessage.notification?.title ?? '',
         body: remoteMessage.notification?.body ?? '',
         android: {
           channelId: 'default',

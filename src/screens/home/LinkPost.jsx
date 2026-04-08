@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Image,
   RefreshControl,
   StyleSheet,
   ToastAndroid,
@@ -178,14 +179,16 @@ export default function LinkPost() {
         style={styles.containerInner}
       >
         <View style={styles.imageContainer}>
-          {Images.linklight}
-          <Text
-            style={styles.linkText}
-          >
+          <Image
+            source={Images.linklight}
+            style={{ width: 24, height: 24 }} 
+            resizeMode="contain"
+          />
+
+          <Text style={styles.linkText}>
             Link
           </Text>
         </View>
-
         <View
           style={styles.buttonGroup}
         >

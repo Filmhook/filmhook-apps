@@ -8,10 +8,9 @@ import {
 import { Text, TouchableOpacity, View } from '../../components/themed';
 import { UserServices } from '../../hooks/services';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { Images } from './../../constants/assetsImports';
+import { ActivityIndicator } from 'react-native';
+
 import MaterialIcons from '@react-native-vector-icons/material-icons';
-
-
 
 const getAvatarColor = (name = '') => {
   const colors = [
@@ -48,33 +47,27 @@ export default function FollowersList({ route }) {
   const [search, setSearch] = useState('');
   const [filteredList, setFilteredList] = useState([]);
   const [showSearch, setShowSearch] = useState(false);
-  
-  const fetchFollowList = useCallback(async () => {
-    try {
-      const response = await UserServices.getFollowersList(userId);
-      setFollowersList(
-        response?.filter(e => e.followersRequestStatus === 'Followed') || []
-      );
-    } catch (error) {
-      console.log('Fetching Failed', error.response?.data || error);
-      setFollowersList([]);
-    }
-  }, [userId]);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchFollowList = async () => {
-      try {
-        const response = await UserServices.getFollowersList(userId);
-        console.log(response);
-        const data = response.filter(e => e.followersRequestStatus === 'Followed') || [];
-        setFollowersList(data);
-        setFilteredList(data);
-      } catch (error) {
-        setFollowersList([]);
-      }
-    };
-    fetchFollowList();
-  }, [fetchFollowList]);
+const fetchFollowList = useCallback(async () => {
+  try {
+    setLoading(true); // 🔥 start loading
+
+    const response = await UserServices.getFollowersList(userId);
+
+    const data =
+      response?.filter(e => e.followersRequestStatus === 'Followed') || [];
+
+    setFollowersList(data);
+    setFilteredList(data);
+
+  } catch (error) {
+    console.log('Fetching Failed', error);
+    setFollowersList([]);
+  } finally {
+    setLoading(false); // 🔥 stop loading
+  }
+}, [userId]);
 
   useEffect(() => {
     if (search.trim() === '') {
@@ -104,6 +97,9 @@ export default function FollowersList({ route }) {
 
     });
   };
+useEffect(() => {
+  fetchFollowList();
+}, [fetchFollowList]);
 
  const renderProfile = ({ item }) => {
   const isValidImage =
@@ -154,7 +150,14 @@ export default function FollowersList({ route }) {
     </TouchableOpacity>
   );
 };
-
+if (loading) {
+  return (
+    <View style={[styles.headerContainer, { justifyContent: 'center', alignItems: 'center' }]}>
+      <ActivityIndicator size="large" color="#03a9f4" />
+      <Text style={{ marginTop: 10 }}>Loading Followers...</Text>
+    </View>
+  );
+}
   return (
     <View style={styles.headerContainer}>
       <View style={styles.header}>
@@ -199,11 +202,19 @@ export default function FollowersList({ route }) {
 </View>
       </View>
 
-      <FlatList
-        data={filteredList}
-        renderItem={renderProfile}
-        keyExtractor={item => item.followersRequestId.toString()}
-      />
+<FlatList
+  data={filteredList}
+  renderItem={renderProfile}
+  keyExtractor={item => item.followersRequestId.toString()}
+  contentContainerStyle={{ flexGrow: 1 }}
+  ListEmptyComponent={
+    !loading && (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <Text>No Followers Found</Text>
+      </View>
+    )
+  }
+/>
     </View>
   );
 }

@@ -42,6 +42,32 @@ import StoryUploadCamera from './../../components/StoryUploadCamera.jsx';
 import PostContainer from './PostContainer.jsx';
 import StatusPost from './statusPost.jsx';
 
+
+const getAvatarColor = (name = '') => {
+  const colors = ['#eae4e4', '#e91e63', '#9c27b0', '#572f9c', '#6674c5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffc107', '#ff9800', '#ff5722'];
+
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+
+  return colors[sum % colors.length];
+};
+
+const getTextColor = (bgColor) => {
+  const color = bgColor.replace('#', '');
+  const r = parseInt(color.substring(0, 2), 16);
+  const g = parseInt(color.substring(2, 4), 16);
+  const b = parseInt(color.substring(4, 6), 16);
+
+  return `rgb(${Math.max(0, r - 80)}, ${Math.max(0, g - 80)}, ${Math.max(0, b - 80)})`;
+};
+
+const getInitial = (name) => {
+  if (!name || name.trim() === '') return '?';
+  return name.trim().charAt(0).toUpperCase();
+};
+
 const { width, height } = Dimensions.get('window');
 const SEEN_STORIES_KEY = '@seen_stories';
 const app = getApp();
@@ -71,12 +97,13 @@ const hasUserSeenAllStories = (stories, currentUserId) => {
 const createOwnerStoryItem = async () => {
   const userId = await getUserId();
   const profilePic = await AsyncStorage.getItem('profilePic');
-
+  const userName = await AsyncStorage.getItem('username');
   return {
     userId: userId,
-    username: 'Your Story',
+    username: userName || '',   // ✅ USE REAL NAME
     profileImage: profilePic,
     isOwner: true,
+    isYourStory: true,              // ✅ ADD FLAG
     stories: []
   };
 };
@@ -159,6 +186,12 @@ const StoryItem = ({ story, onPress, onAddPress, isOwner, currentUserId }) => {
     return unsubscribe;
   }, []);
 
+  const isValidImage =
+    story?.profileImage &&
+    story.profileImage.trim() !== '' &&
+    story.profileImage !== 'null';
+
+  const bgColor = getAvatarColor(story.username || 'User');
 
   return (
     <Pressable
@@ -170,10 +203,33 @@ const StoryItem = ({ story, onPress, onAddPress, isOwner, currentUserId }) => {
         styles.storyImageContainer,
         showRing ? (hasUnseenStories ? styles.unseenBorder : styles.seenBorder) : styles.noRing
       ]}>
-        <Image
-          source={story.profileImage ? { uri: story.profileImage } : Images.profile3d}
-          style={styles.storyImage}
-        />
+        {isValidImage ? (
+          <Image
+            source={{ uri: story.profileImage }}
+            style={styles.storyImage}
+          />
+        ) : (
+          <View
+            style={[
+              styles.storyImage,
+              {
+                backgroundColor: bgColor,
+                justifyContent: 'center',
+                alignItems: 'center',
+              },
+            ]}
+          >
+            <Text
+              style={{
+                color: getTextColor(bgColor),
+                fontWeight: 'bold',
+                fontSize: 22,
+              }}
+            >
+              {story.username?.charAt(0)?.toUpperCase() || '?'}
+            </Text>
+          </View>
+        )}
         {showAddIcon && (
           <Pressable
             onPress={handleAddPress}
@@ -184,7 +240,7 @@ const StoryItem = ({ story, onPress, onAddPress, isOwner, currentUserId }) => {
         )}
       </View>
       <Text style={styles.storyUsername} numberOfLines={1}>
-        {story.username}
+        {story.isOwner ? 'Your Story' : story.username}
       </Text>
     </Pressable>
   );
@@ -292,21 +348,53 @@ const StoryViewersModal = ({ visible, onClose, viewers = [], storyTitle }) => {
           <FlatList
             data={viewers}
             keyExtractor={(item, index) => `${item.viewerId}-${index}`}
-            renderItem={({ item }) => (
-              <View style={styles.viewerItem}>
-                <Image
-                  source={{ uri: item.userProfilePic }}
-                  style={styles.viewerProfilePic}
-                />
-                <View style={styles.viewerInfo}>
-                  <Text style={styles.viewerName}>{item.viewerName}</Text>
-                  <Text style={styles.viewerTime}>{item.viewedAtText}</Text>
+            renderItem={({ item }) => {
+              const isValidImage =
+                item?.userProfilePic &&
+                item.userProfilePic.trim() !== '' &&
+                item.userProfilePic !== 'null';
+
+              const bgColor = getAvatarColor(item.viewerName || '');
+              const textColor = getTextColor(bgColor);
+              return (
+                <View style={styles.viewerItem}>
+                  {isValidImage ? (
+                    <Image
+                      source={{ uri: item.userProfilePic }}
+                      style={styles.viewerProfilePic}
+                    />
+                  ) : (
+                    <View
+                      style={[
+                        styles.viewerProfilePic,
+                        {
+                          backgroundColor: bgColor,
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          color: textColor,
+                          fontWeight: 'bold',
+                          fontSize: 18,
+                        }}
+                      >
+                        {getInitial(item.viewerName)}
+                      </Text>
+                    </View>
+                  )}
+                  <View style={styles.viewerInfo}>
+                    <Text style={styles.viewerName}>{item.viewerName}</Text>
+                    <Text style={styles.viewerTime}>{item.viewedAtText}</Text>
+                  </View>
+                  {item.liked && (
+                    <FontAwesome name="heart" size={20} color="#FF3B30" />
+                  )}
                 </View>
-                {item.liked && (
-                  <FontAwesome name="heart" size={20} color="#FF3B30" />
-                )}
-              </View>
-            )}
+              );
+            }}
             ListEmptyComponent={EmptyViewersComponent}
             contentContainerStyle={viewers.length === 0 && styles.emptyListContainer}
           />
@@ -2010,8 +2098,8 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    borderWidth: 3,
-    borderColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#ccc',
   },
   storyUsername: {
     fontSize: 12,
@@ -2280,10 +2368,12 @@ const styles = StyleSheet.create({
     borderBottomColor: '#f0f0f0',
   },
   viewerProfilePic: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    width: 45,
+    height: 45,
+    borderRadius: 5,
     marginRight: 12,
+    borderColor: '#ccc',
+    borderWidth: 1,
   },
   viewerInfo: {
     flex: 1,

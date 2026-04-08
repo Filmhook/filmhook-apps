@@ -10,6 +10,7 @@ import { useUserProfile } from '../hooks/useUserProfile';
 import PlusIcon from '../legacy/Screens/PlusIcon';
 import { ThemeContext } from '../theme/ThemeProvider';
 import NotificationBadge from './NotificationBadge';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const TopBar = () => {
   const navigation = useNavigation();

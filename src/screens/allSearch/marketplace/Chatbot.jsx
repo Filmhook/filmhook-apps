@@ -124,7 +124,7 @@ const STORAGE_KEY = 'chatbot_messages_v1';
 const WELCOME_MESSAGE = {
   id: 'welcome',
   role: 'bot',
-  text: 'Hello! 👋 How can I help you today?',
+  text: 'Hello!',
   createdAt: Date.now(),
 };
 
