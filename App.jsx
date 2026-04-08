@@ -1,5 +1,5 @@
 import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useContext,useState } from 'react';
 import { Alert, AppState, NativeModules, PermissionsAndroid, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -8,10 +8,12 @@ import NetworkBanner from './src/legacy/Screens/NetworkBanner';
 import Appnavigator from './src/navigation/appnavigator';
 import { store } from './src/state/redux/store';
 import ThemeProvider from './src/theme/ThemeProvider';
+import {ThemeContext} from './src/theme/ThemeProvider';
 import { cancelCallNotification, showIncomingCallNotification } from './src/utils/callNotification';
-
+ import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp } from '@react-native-firebase/app';
+import { StatusBar } from 'react-native' ;
 import {
   getMessaging,
   getToken,
@@ -38,6 +40,7 @@ const app = getApp();
 const messagingInstance = getMessaging(app);
 
 export default function App() {
+   
   const requestNotificationPermission = async () => {
     try {
       if (Platform.OS === 'android' && Platform.Version >= 33) {
@@ -110,9 +113,19 @@ export default function App() {
 
 
 const MainApp = () => {
-
+ const theme = useContext(ThemeContext);
   const [localUserId, setLocalUserId] = useState(null);
   const appStateRef = useRef(AppState.currentState);
+
+useEffect(() => {
+  StatusBar.setBackgroundColor(
+    theme?.isDark ? '#000000' : '#ffffff'
+  );
+
+  StatusBar.setBarStyle(
+    theme?.isDark ? 'light-content' : 'dark-content'
+  );
+}, [theme]);
 
   useEffect(() => {
     const loadUserId = async () => {
@@ -874,15 +887,29 @@ const MainApp = () => {
     });
   }, [setCallState, resetCall]);
 
-  return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-      {/* <CallWaitingBanner /> */}
+
+
+return (
+  <>
+  <StatusBar
+  backgroundColor={theme?.isDark ? '#000000' : '#ffffff'}
+  barStyle={theme?.isDark ? 'light-content' : 'dark-content'}
+  translucent={false}
+/>
+
+    <SafeAreaView
+      style={{
+        flex: 1,
+        backgroundColor: theme?.backgroundColor || '#ffffff',
+      }}
+    >
       <IncomingCallModal />
       <NetworkBanner />
       <Appnavigator />
       <Toast />
-    </View>
-  );
+    </SafeAreaView>
+  </>
+);
 };
 
 const styles = StyleSheet.create({

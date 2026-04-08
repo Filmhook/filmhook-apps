@@ -28,7 +28,7 @@ import { Images } from '../../constants/assetsImports';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
 import { usePostStore } from '../../state/zustand/usePostStore';
 import { ThemeContext } from '../../theme/ThemeProvider';
-
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 const CreateLinkPost = ({ route }) => {
   const { selectedUsers = [], selectedUserNames = [] } = route.params || {};
   const [link, setLink] = useState('');
@@ -227,8 +227,12 @@ const CreateLinkPost = ({ route }) => {
     >
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.header}>
-          <Ionicons name="create-outline" size={20} color="#000" />
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+                <MaterialIcons name="arrow-back" size={26} color={theme.color} />
+                </TouchableOpacity>
+         
           <Text style={styles.headerText}>Create Link Post</Text>
+           {/* <Ionicons name="create-outline" size={20} color={theme.color} /> */}
         </View>
         {userLoading ? (
           <SkeletonLoader count={10} />
@@ -369,11 +373,12 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomWidth: 0.5,
+    paddingVertical: 20,
+    // borderBottomWidth: 0.5,
     borderBottomColor: '#ddd',
   },
-  headerText: { fontSize: 18, fontWeight: '600', marginLeft: 6 },
+  
+  headerText: { fontSize: 18, fontWeight: '600', marginLeft: 6  },
   input: {
     borderColor: '#ddd',
     borderRadius: 10,

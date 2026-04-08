@@ -10,12 +10,22 @@ import { ThemeContext } from '../theme/ThemeProvider';
 import { getUserId } from '../utils/utils';
 import ProfileTab from './ProfileTab';
 import TabIcon from './TabIcon';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 
 const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
     const { backgroundColor, color, borderColor } = useContext(ThemeContext);
+    const [userName, setUserName] = React.useState('');
     const { filePath } = useProfilePicture();
     const animationRefs = useRef([]);
+
+React.useEffect(() => {
+  const getName = async () => {
+    const name = await AsyncStorage.getItem('username');
+    setUserName(name || '');
+  };
+  getName();
+}, []);
 
     const handleTabPress = useCallback(
         async (route, index) => {
@@ -95,6 +105,7 @@ const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
                             <ProfileTab
                                 focused={isFocused}
                                 filePath={filePath}
+                                 userName={userName} 
                                 animationRef={(ref) => (animationRefs.current[index] = ref)}
                             />
                         ) : (
@@ -123,6 +134,7 @@ const getStyles = (backgroundColor, color, borderColor) =>
             justifyContent: 'space-around',
             alignItems: 'center',
             overflow: 'hidden',
+               
         },
         tabIconContainer: {
             width: responsiveWidth(15.5),
@@ -135,7 +147,7 @@ const getStyles = (backgroundColor, color, borderColor) =>
             height: responsiveHeight(6),
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: backgroundColor === 'red' ? 'gray' : '#f9f9f9',
+            backgroundColor: backgroundColor === 'red' ? 'gray' : '#ededed',
             borderRadius: 10,
         },
         underline: {
