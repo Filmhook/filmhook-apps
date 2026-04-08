@@ -3,16 +3,16 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 
 const AuthHeader = ({
     title = 'Welcome to',
-    subtitle = 'Connect to Anyone to Anywhere',
+    subtitle = '',
     image,
     imageWidth = '90%',
     imageHeight = 120,
-    showTitle = true, 
+    showTitle = true,
 }) => {
     return (
         <View style={styles.container}>
 
-             {showTitle && (
+            {showTitle && (
                 <Text style={styles.title}>{title}</Text>
             )}
 
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     container: {
         width: '100%',
         alignItems: 'center',
-        marginBottom: 10,
+        marginBottom: 15,
     },
 
     title: {
@@ -47,18 +47,18 @@ const styles = StyleSheet.create({
         color: '#00A2E8',
         alignSelf: 'flex-start',
         marginLeft: '7%',
-        top: 8
+        top: 15
     },
 
-    imageContainer: {
+        imageContainer: {
         width: '100%',
         alignItems: 'center',
         marginVertical: 10,
     },
 
-    image: {
-        width: '95%',
-        height: 130,
+        image: {
+        width: '90%',
+        height: 140,
         resizeMode: 'contain',
     },
 

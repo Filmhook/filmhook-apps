@@ -11,9 +11,9 @@ import Video from 'react-native-video';
 import { useDispatch, useSelector } from 'react-redux';
 import privateAPI from '../../../api/privateAPI';
 import { Pressable, ScrollView, Text, TouchableOpacity, View } from '../../../components/themed';
+import { resetForm } from '../../../state/redux/formSlice';
 import { resetStep, setStep } from '../../../state/redux/stepSlice';
 import { ThemeContext } from '../../../theme/ThemeProvider';
-import { resetForm } from '../../../state/redux/formSlice';
 const labels = [
 
   "Property Information",
@@ -86,11 +86,11 @@ const PropertyDetails = () => {
 
     return null;
   };
-  const propertyDamage =
-    filmingRequirements?.insurance?.["Property Damage "]?.file;
+  const propertyDamage = Object.entries(filmingRequirements?.insurance || {})
+    .find(([key]) => key.includes("Property Damage"))?.[1]?.file;
 
-  const crewAccident =
-    filmingRequirements?.insurance?.["Crew Accident Liability "]?.file;
+  const crewAccident = Object.entries(filmingRequirements?.insurance || {})
+    .find(([key]) => key.includes("Crew Accident Liability"))?.[1]?.file;
 
   const openDocument = async (fileObj) => {
     if (!fileObj?.uri) {

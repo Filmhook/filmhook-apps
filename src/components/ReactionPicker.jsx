@@ -1,4 +1,5 @@
-import React, { useContext, useRef } from 'react';
+import LottieView from 'lottie-react-native';
+import React, { useContext, useRef, useState } from 'react';
 import {
   Image,
   Pressable,
@@ -10,7 +11,6 @@ import {
   Text,
   View
 } from './../components/themed';
-
 const REACTIONS = [
   { key: 'like', label: 'Like', emoji: '👍', color: '#1877F2' },
   { key: 'love', label: 'Love', emoji: '❤️', color: '#F33E58' },
@@ -19,6 +19,15 @@ const REACTIONS = [
   { key: 'sad', label: 'Sad', emoji: '😢', color: '#578DCA' },
   { key: 'angry', label: 'Angry', emoji: '😡', color: '#E9710F' },
 ];
+
+const LOTTIE_MAP = {
+  like: require('../constants/like.json'),
+  love: require('../constants/heart.json'),
+  care: require('../constants/hugging.json'),
+  haha: require('../constants/triedemoji.json'),
+  sad: require('../constants/cryingemoji.json'),
+  angry: require('../constants/angryemoji.json'),
+};
 
 const ReactionItem = ({ reaction, onSelect }) => (
   <Pressable onPress={() => onSelect(reaction)} style={styles.reactionItem}>
@@ -39,21 +48,53 @@ const ReactionPicker = ({
   const theme = useContext(ThemeContext);
   const reactionJustSelected = useRef(false);
   const justOpenedRef = useRef(false);
-
+  const [animationType, setAnimationType] = useState(null);
   const handleSelect = (reaction) => {
     reactionJustSelected.current = true;
+
     onReactionSelect(reaction);
     onClose();
-    setTimeout(() => { reactionJustSelected.current = false; }, 300);
-  };
 
+    setTimeout(() => {
+      reactionJustSelected.current = false;
+    }, 300);
+  };
+  const animationRef = useRef(null);
+  const [showAnimation, setShowAnimation] = useState(false);
+  const prevReaction = useRef(selectedReaction);
+
+  React.useEffect(() => {
+    const curr = selectedReaction;
+
+    if (!curr) {
+      setShowAnimation(false);
+      setAnimationType(null);
+      return;
+    }
+
+    setAnimationType(curr);
+    setShowAnimation(false);
+
+    // small reset trick
+    setTimeout(() => {
+      setShowAnimation(true);
+
+      setTimeout(() => {
+        setShowAnimation(false);
+      }, 800);
+    }, 50);
+
+  }, [selectedReaction]);
   const handleLikePress = () => {
     if (reactionJustSelected.current) return;
     if (justOpenedRef.current) return;
-    if (visible) { onClose(); return; }
+
+    if (visible) {
+      onClose();
+      return;
+    }
     onLikePress();
   };
-
   const getDisplayEmoji = () => {
     if (!selectedReaction) return null;
     return REACTIONS.find(r => r.key === selectedReaction)?.emoji ?? null;
@@ -79,14 +120,28 @@ const ReactionPicker = ({
           }}
           delayLongPress={400}
         >
-          {getDisplayEmoji() && selectedReaction !== 'like' ? (
-            <Text style={styles.reactionEmoji}>{getDisplayEmoji()}</Text>
-          ) : (
-            <Image
-              source={selectedReaction === 'like' ? Images.likedlight : Images.likelight}
-              style={styles.icon}
-            />
-          )}
+          <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+
+            {showAnimation && animationType && selectedReaction && (
+              <LottieView
+                ref={animationRef}
+                source={LOTTIE_MAP[animationType]}
+                autoPlay
+                loop={false}
+                style={styles.animation}
+              />
+            )}
+            {getDisplayEmoji() ? (
+              <Text style={styles.reactionEmoji}>
+                {getDisplayEmoji()}
+              </Text>
+            ) : (
+              <Image
+                source={Images.likelight}
+                style={styles.icon}
+              />
+            )}
+          </View>
         </Pressable>
         <Text style={[styles.likeCount]}>
           {likeCount}
@@ -124,7 +179,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   emoji: {
-    fontSize: 32,
+    fontSize: 30,
   },
   likeRow: {
     flexDirection: 'row',
@@ -137,6 +192,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     fontSize: 15,
     marginRight: 6,
+    top: 2
   },
   icon: {
     width: 35,
@@ -144,6 +200,12 @@ const styles = StyleSheet.create({
   },
   reactionEmoji: {
     fontSize: 28,
+  },
+  animation: {
+    position: 'absolute',
+    width: 80,
+    height: 80,
+    zIndex: 20,
   },
 });
 

@@ -1,75 +1,173 @@
+import { AntDesign } from "@react-native-vector-icons/ant-design";
 import { Feather } from '@react-native-vector-icons/feather';
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext } from 'react';
-import { StyleSheet } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import {
   responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+  responsiveHeight
 } from 'react-native-responsive-dimensions';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
-import { securityQuestionsServices } from '../../hooks/services';
+import { Images } from "../../constants/assetsImports";
 import { ThemeContext } from '../../theme/ThemeProvider';
 
-const OptionItem = ({ title, onPress, color, backgroundColorSecondary }) => (
+const OptionItem = ({
+  title,
+  subtitle,
+  icon,
+  iconType,
+  iconBg,
+  onPress,
+  color,
+  backgroundColorSecondary,
+}) => (
   <TouchableOpacity
     style={[styles.option, { backgroundColor: backgroundColorSecondary }]}
     onPress={onPress}
   >
-    <Text style={[styles.optionText, { color }]} numberOfLines={1}>
-      {title}
-    </Text>
+    <View style={[styles.iconContainer, { backgroundColor: iconBg }]}>
+      {iconType === 'ant' ? (
+        <AntDesign name={icon} size={20} color="#fff" />
+      ) : (
+        <Feather name={icon} size={22} color="#fff" />
+      )}
+    </View>
 
-    <Feather name="chevron-right" color={color} size={26} />
+    <View style={[styles.textContainer, { backgroundColor: backgroundColorSecondary }]}>
+      <Text style={[styles.optionText, { color }]}>{title}</Text>
+      <Text style={styles.subText}>{subtitle}</Text>
+    </View>
+
+    <Feather name="chevron-right" color={color} size={22} />
   </TouchableOpacity>
 );
 
 const Settings = () => {
   const navigation = useNavigation();
-  const { backgroundColorSecondary, color } = useContext(ThemeContext);
 
-  const handleSecurityQuestions = async () => {
-    try {
-      const data = await securityQuestionsServices.getMyQuestionsWithAnswer();
-      if (data?.length > 0) {
-        navigation.navigate('SecurityQuestionEdit');
-      } else {
-        navigation.navigate('SecurityQuestion');
-      }
-    } catch (error) {
-      console.log(error);
-      navigation.navigate('SecurityQuestion');
-    }
-  };
+  const theme = useContext(ThemeContext);
+  const { backgroundColorSecondary, color } = theme;
+
+  const isDark = backgroundColorSecondary !== '#fff';
+
+  const HeaderWrapper = isDark ? View : LinearGradient;
 
   const options = [
-    { title: 'App Language', onPress: () => navigation.navigate('App_language') },
-    { title: 'My Profile Details', onPress: () => navigation.navigate('ProfileDetails') },
-    { title: 'Pinned Post', onPress: () => navigation.navigate('PinnedPost') },
-    { title: 'Audition', onPress: () => navigation.navigate('AuditionCompanyDetail') },
-    // {
-    //   title: 'Shooting Location Info',
-    //   onPress: () => navigation.navigate('ShootingLocationSetting'),
-    // },
-    { title: 'Add Backup Mail', onPress: () => navigation.navigate('Addmail') },
-    { title: 'Add Security Questions', onPress: handleSecurityQuestions },
-    { title: 'Change Password', onPress: () => navigation.navigate('ChangePasswordScreen') },
-    { title: 'Change Mobile Number', onPress: () => navigation.navigate('AddSecondMobileNumber') },
-    { title: 'Delete Account', onPress: () => navigation.navigate('DeleteAccount') },
-    { title: 'About', onPress: () => navigation.navigate('About') },
+    {
+      title: 'App Language',
+      subtitle: 'Choose your preferred language',
+      icon: 'globe',
+      iconBg: '#00a2e8',
+      onPress: () => navigation.navigate('App_language'),
+    },
+    {
+      title: 'My Profile Details',
+      subtitle: 'View and edit your profile',
+      icon: 'user',
+      iconBg: '#00a2e8',
+      onPress: () => navigation.navigate('ProfileDetails'),
+    },
+    {
+      title: 'Pinned Post',
+      subtitle: 'Manage your pinned posts',
+      icon: 'pushpin',
+      iconType: 'ant',
+      iconBg: '#00a2e8',
+      onPress: () => navigation.navigate('PinnedPost'),
+    },
+    {
+      title: 'Audition',
+      subtitle: 'Submit or manage your auditions',
+      icon: 'mic',
+      iconBg: '#00a2e8',
+      onPress: () => navigation.navigate('AuditionCompanyDetail'),
+    },
+    {
+      title: 'Add Backup Mail',
+      subtitle: 'Add an alternative email',
+      icon: 'mail',
+      iconBg: '#00a2e8',
+      onPress: () => navigation.navigate('Addmail'),
+    },
+    {
+      title: 'Add Security Questions',
+      subtitle: 'Keep your account secure',
+      icon: 'shield',
+      iconBg: '#00a2e8',
+      onPress: () => navigation.navigate('SecurityQuestion'),
+    },
+    {
+      title: 'Change Password',
+      subtitle: 'Update your password',
+      icon: 'lock',
+      iconBg: '#00a2e8',
+      onPress: () => navigation.navigate('ChangePasswordScreen'),
+    },
+    {
+      title: 'Change Mobile Number',
+      subtitle: 'Update your phone number',
+      icon: 'phone',
+      iconBg: '#00a2e8',
+      onPress: () => navigation.navigate('AddSecondMobileNumber'),
+    },
+    {
+      title: 'Delete Account',
+      subtitle: 'Permanently delete your account',
+      icon: 'trash-2',
+      iconBg: '#00a2e8',
+      onPress: () => navigation.navigate('DeleteAccount'),
+    },
+    {
+      title: 'About',
+      subtitle: 'Learn more about the app',
+      icon: 'info',
+      iconBg: '#00a2e8',
+      onPress: () => navigation.navigate('About'),
+    },
   ];
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      {/* HEADER */}
+      <HeaderWrapper
+        {...(!isDark && {
+          colors: ['#dbeafe', '#bfdbfe', '#93c5fd'],
+          start: { x: 0, y: 0 },
+          end: { x: 1, y: 1 },
+        })}
+        style={[
+          styles.header,
+          isDark && { backgroundColor: backgroundColorSecondary },
+        ]}
+      >
+        {/* Back Button */}
+        <TouchableOpacity
+          style={[styles.backBtn, { backgroundColor: '#fff' }]}
+          onPress={() => navigation.goBack()}
+        >
+          <Feather name="arrow-left" size={22} color="#000" />
+        </TouchableOpacity>
+
+        {/* Title */}
         <Text style={styles.headerText}>Settings</Text>
-      </View>
+
+        {/* Gear Icon */}
+        <View style={styles.gearContainer}>
+          <Image
+            source={Images.SettingIcon2026}
+            style={{ width: 40, height: 40, tintColor: '#5b7db1' }}
+            resizeMode="contain"
+          />
+        </View>
+      </HeaderWrapper>
+
+      {/* LIST */}
       <ScrollView contentContainerStyle={styles.scrollViewContainer}>
-        {options.map((option, index) => (
+        {options.map((item, index) => (
           <OptionItem
             key={index}
-            title={option.title}
-            onPress={option.onPress}
+            {...item}
             color={color}
             backgroundColorSecondary={backgroundColorSecondary}
           />
@@ -85,41 +183,82 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+
   header: {
-    width: '100%',
-    height: responsiveHeight(9),
-    borderRadius: responsiveHeight(1),
+    height: responsiveHeight(10),
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  headerText: {
-    fontSize: responsiveFontSize(3.5),
-    fontWeight: '900',
-  },
-  scrollViewContainer: {
-    paddingVertical: responsiveHeight(1),
-  },
-  option: {
-    width: "97%",
-    minHeight: responsiveHeight(6),
-    borderRadius: responsiveHeight(1),
-    marginTop: responsiveHeight(1),
-    alignSelf: "center",
+    borderBottomRightRadius: 40,
 
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: responsiveWidth(4),
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: { width: 0, height: 5 },
     shadowOpacity: 0.2,
-    shadowRadius: 3,
+    shadowRadius: 6,
+    elevation: 8,
+  },
+
+  gearContainer: {
+    position: 'absolute',
+    right: 20,
+    bottom: 2,
+    opacity: 0.5,
+    backgroundColor: "transparent"
+  },
+
+  backBtn: {
+    position: 'absolute',
+    left: 15,
+    top: responsiveHeight(2),
+    padding: 10,
+    borderRadius: 12,
     elevation: 4,
   },
 
+  headerText: {
+    fontSize: responsiveFontSize(3),
+    fontWeight: '800',
+  },
+
+  scrollViewContainer: {
+    paddingVertical: responsiveHeight(1),
+  },
+
+  option: {
+    width: '92%',
+    borderRadius: 14,
+    marginTop: responsiveHeight(1.5),
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 10,
+
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.15,
+    shadowRadius: 5,
+    elevation: 4,
+  },
+
+  iconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+
+  textContainer: {
+    flex: 1,
+  },
+
   optionText: {
-    fontSize: responsiveFontSize(2.2),
-    fontWeight: "700",
-    flexShrink: 1,
+    fontSize: responsiveFontSize(2),
+    fontWeight: '700',
+  },
+
+  subText: {
+    fontSize: responsiveFontSize(1.5),
+    marginTop: 2,
   },
 });

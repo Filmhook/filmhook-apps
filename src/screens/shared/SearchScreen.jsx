@@ -13,13 +13,10 @@ import {
 } from 'react-native';
 import Modal from 'react-native-modal';
 import {
-  responsiveFontSize,
-  responsiveHeight,
-  responsiveWidth,
+  responsiveFontSize
 } from 'react-native-responsive-dimensions';
 import privateAPI from '../../api/privateAPI';
 import { Text, TouchableOpacity, View } from '../../components/themed';
-import { Images } from '../../constants/assetsImports';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
@@ -47,7 +44,7 @@ const getTextColor = (bgColor) => {
   const darken = (val) => Math.max(0, val - 80);
 
   return `rgb(${darken(r)}, ${darken(g)}, ${darken(b)})`;
-}; 
+};
 const SearchScreen = () => {
   const [searchKey, setSearchKey] = useState('');
   const [results, setResults] = useState([]);
@@ -146,7 +143,7 @@ const SearchScreen = () => {
       userName: name,
       CurrentUserType: userType,
       currentReview: adminReview,
-      key: `profile-${userId}-${Date.now()}` // Add this unique key
+      key: `profile-${userId}-${Date.now()}` 
     });
   };
 
@@ -277,37 +274,37 @@ const SearchScreen = () => {
           style={styles.touchableOpacity}
         >
           <View style={styles.view}>
-       {!hasImageError && item.profilePicUrl && item.profilePicUrl.trim() !== '' ? (
-  <Image
-    source={{ uri: item.profilePicUrl }}
-    style={styles.profilePic}
-    onError={handleImageError}
-  />
-) : (
-  <View
-    style={[
-      styles.profilePic,
-      {
-       backgroundColor: getAvatarColor(item.name),
-      justifyContent: 'center',
-      alignItems: 'center',
-      borderWidth: 1,
-      borderColor: 'gray',
-      borderRadius: 5, // ✅ squar
-      },
-    ]}
-  >
-    <Text
-      style={{
-        color: getTextColor(getAvatarColor(item.name)),
-        fontWeight: 'bold',
-        fontSize: 16,
-      }}
-    >
-      {item.name ? item.name.charAt(0).toUpperCase() : '?'}
-    </Text>
-  </View>
-)}
+            {!hasImageError && item.profilePicUrl && item.profilePicUrl.trim() !== '' ? (
+              <Image
+                source={{ uri: item.profilePicUrl }}
+                style={styles.profilePic}
+                onError={handleImageError}
+              />
+            ) : (
+              <View
+                style={[
+                  styles.profilePic,
+                  {
+                    backgroundColor: getAvatarColor(item.name),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    borderWidth: 1,
+                    borderColor: 'gray',
+                    borderRadius: 5, // ✅ squar
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: getTextColor(getAvatarColor(item.name)),
+                    fontWeight: 'bold',
+                    fontSize: 16,
+                  }}
+                >
+                  {item.name ? item.name.charAt(0).toUpperCase() : '?'}
+                </Text>
+              </View>
+            )}
 
             {item.userType === 'Industry User' && item.adminReview ? (
               <View style={styles.reviewBadge}>
@@ -353,31 +350,31 @@ const SearchScreen = () => {
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
-    <View style={styles.header}>
-  <TouchableOpacity onPress={handleBackPress}>
-  <MaterialIcons name="arrow-back" size={26} color={theme.color} />
-  </TouchableOpacity>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={handleBackPress} style={{ top:5}}>
+          <MaterialIcons name="arrow-back" size={26} color={theme.color} />
+        </TouchableOpacity>
 
-  <View style={[styles.searchContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
-    
-    <MaterialIcons name="search" size={22} color="gray" />
+        <View style={[styles.searchContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
 
-    <TextInput
-      style={styles.searchInput}
-      placeholder="Search..."
-      placeholderTextColor="gray"
-      value={searchKey}
-      onChangeText={setSearchKey}
-    />
+          <MaterialIcons name="search" size={22} color="gray" />
 
-    {searchKey.length > 0 && (
-      <TouchableOpacity onPress={() => setSearchKey('')}>
-         <MaterialIcons name="close" size={20} color="gray" />
-      </TouchableOpacity>
-    )}
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search by Username..."
+            placeholderTextColor="gray"
+            value={searchKey}
+            onChangeText={setSearchKey}
+          />
 
-  </View>
-</View>
+          {searchKey.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchKey('')}>
+              <MaterialIcons name="close" size={20} color="gray" />
+            </TouchableOpacity>
+          )}
+
+        </View>
+      </View>
 
       {(searchKey.trim() !== '' || unifiedList.length > 0) && (
         <View style={styles.recentHeader}>
@@ -442,23 +439,23 @@ const styles = StyleSheet.create({
   touchableOpacity: { flexDirection: 'row', width: "80%", alignItems: 'center' },
   container: { flex: 1, padding: 15 },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-searchContainer: {
-  flexDirection: 'row',
-  alignItems: 'center',
-  width: '92%',
-  borderWidth: 1,
-  borderColor: '#ccc',
-  borderRadius: 10,
-  paddingHorizontal: 10,
-  marginTop: 10,
-  height: 45,
-},
- searchInput: {
-  flex: 1,
-  marginLeft: 8,
-  fontSize: 16,
-  color: 'black', // important
-},
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '92%',
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    marginTop: 10,
+    height: 45,
+  },
+  searchInput: {
+    flex: 1,
+    marginLeft: 8,
+    fontSize: 16,
+    color: 'black', // important
+  },
 
   item: {
     flexDirection: 'row',
@@ -479,7 +476,7 @@ searchContainer: {
     paddingVertical: 10,
     borderRadius: 8,
   },
-  
+
   clearAllText: { color: 'white', fontWeight: 'bold', fontSize: 16 },
   modalContent: {
     padding: 20,
@@ -521,5 +518,6 @@ searchContainer: {
     fontSize: 14,
   }
 });
-
 export default SearchScreen;
+
+

@@ -637,19 +637,24 @@ const ShootingLocation = ({ route }) => {
           <TouchableWithoutFeedback onPress={() => setShowCalendar(false)}>
             <View style={styles.modalOverlay}>
               <TouchableWithoutFeedback>
-                <View style={[styles.calendarContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
+                <View style={[styles.calendarContainer, { backgroundColor: theme.backgroundColor }]}>
                   <Calendar
                     markedDates={markedDates}
                     onDayPress={onDayPress}
                     markingType="simple"
                     minDate={new Date().toISOString().split('T')[0]}
+                    key={theme.backgroundColor}
                     theme={{
-                      selectedDayBackgroundColor: '#007AFF',
-                      arrowColor: '#007AFF',
-                      textDayFontWeight: '300',
-                      textMonthFontWeight: 'bold',
                       backgroundColor: { backgroundColor: theme.backgroundColor },
                       calendarBackground: { backgroundColor: theme.backgroundColor },
+                      textSectionTitleColor: theme.placeholderColor,
+                      selectedDayBackgroundColor: '#00adf5',
+                      selectedDayTextColor: '#ffffff',
+                      todayTextColor: '#00adf5',
+                      dayTextColor: theme.color,
+                      textDisabledColor: '#dd99ee',
+                      monthTextColor: theme.color,
+                      arrowColor: theme.color,
                     }}
                   />
                   <TouchableOpacity

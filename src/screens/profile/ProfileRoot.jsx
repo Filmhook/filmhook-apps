@@ -745,11 +745,13 @@ export default function ProfileRoot() {
   }, [userId, fetchFollowerCount, fetchFollowingCount]);
 
   const handleChat = (userId, userName, profilePicUrl) => {
-    console.log(userDetails.profilePicOutput.filePath, "-----------profilePicUrl--------")
+    const safeProfilePic =
+      userDetails?.profilePicOutput?.filePath || profilePicUrl || null;
+
     const data = {
       userId,
       userName: routeUserName || userName,
-      profilePicUrl: CurrentProfile || profilePicUrl,
+      profilePicUrl: CurrentProfile || safeProfilePic,
       userType: CurrentUserType,
       adminReview: currentReview,
     };
@@ -763,11 +765,11 @@ export default function ProfileRoot() {
         if (CurrentUserType === "Public User" || currentReview <= 5) {
           navigation.navigate('ChatScreen', { data });
         } else {
-          Alert.alert('Cannot Chat', 'Your review rating must be above 5 to message industry users with higher review rating.');
+          Alert.alert('Cannot Chat', 'Your review rating must be above 5 to message industry users.');
         }
       }
     } else {
-      Alert.alert('Cannot Chat', 'Messaging is allowed only between users of compatible user types and review ratings.');
+      Alert.alert('Cannot Chat', 'Messaging is not allowed.');
     }
   };
 
@@ -913,14 +915,17 @@ export default function ProfileRoot() {
     follow: () => handleFollow(),
     unfollow: () => handleUnFollow(userId),
     pin: () => pinProfile(userId),
-    chat: () =>
+    chat: () => {
+      const filePath = userDetails?.profilePicOutput?.filePath;
+
       handleChat(
         userId,
-        userDetails.name,
-        userDetails.profilePicOutput.filePath,
-        route.params.review,
-        route.params.userType
-      ),
+        userDetails?.name ?? "User",
+        filePath ?? null,
+        route?.params?.review,
+        route?.params?.userType
+      );
+    },
     block: () => handlePressBlock(userId),
     booking: () => setShowRequestModal(true),
   };
