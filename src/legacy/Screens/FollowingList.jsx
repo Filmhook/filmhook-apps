@@ -11,6 +11,7 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from './../../constants/assetsImports';
+import { ActivityIndicator } from 'react-native';
 
 const getAvatarColor = (name = '') => {
   const colors = ['#f44336','#e91e63','#9c27b0','#673ab7','#6674c5','#2196f3','#03a9f4','#00bcd4','#009688','#4caf50','#8bc34a','#cddc39','#ffc107','#ff9800','#ff5722'];
@@ -38,23 +39,8 @@ export default function FollowingList({ route }) {
 const [search, setSearch] = useState('');
 const [filteredList, setFilteredList] = useState([]);
 const [showSearch, setShowSearch] = useState(false);
-  const fetchFollowList = useCallback(async () => {
-    try {
-      const response = await privateAPI.get(
-        `friendRequest/getFriendRequest?userId=${userId}`
-      );
-      const data = response.data.data;
+const [loading, setLoading] = useState(true);
 
-      const followedUsers = data.followingList.filter(
-        user => user.followersRequestStatus === 'Followed',
-      );
-
-     setFollowersList(followedUsers);
-setFilteredList(followedUsers);
-    } catch (error) {
-      console.log('Fetching Failed', error);
-    }
-  }, [userId]);
 
 useEffect(() => {
   if (search.trim() === '') {
@@ -67,23 +53,34 @@ useEffect(() => {
   }
 }, [search, followersList]);
 
-  useEffect(() => {
-    const fetchFollowList = async () => {
-      try {
-        const response = await privateAPI.get(`friendRequest/getFriendRequest?userId=${userId}`);
-        const data = response.data.data;
-        const followedUsers = data.followingList.filter(
-          user => user.followersRequestStatus === 'Followed',
-        );
-        setFollowersList(followedUsers);
-      } catch (error) {
-        console.log('Fetching Failed', error);
-      }
-    };
-    fetchFollowList();
-  }, [fetchFollowList]);
+ const fetchFollowList = useCallback(async () => {
+  try {
+    setLoading(true); // 🔥 start loading
 
-  // 🧩 Helper: Get proper image
+    const response = await privateAPI.get(
+      `friendRequest/getFriendRequest?userId=${userId}`
+    );
+
+    const data = response.data.data;
+
+    const followedUsers = data.followingList.filter(
+      user => user.followersRequestStatus === 'Followed',
+    );
+
+    setFollowersList(followedUsers);
+    setFilteredList(followedUsers);
+
+  } catch (error) {
+    console.log('Fetching Failed', error);
+  } finally {
+    setLoading(false); // 🔥 stop loading
+  }
+}, [userId]);
+
+useEffect(() => {
+  fetchFollowList();
+}, [fetchFollowList]);
+
   const getProfileImage = url => {
     if (url && url.trim() !== '') {
       return { uri: url };
@@ -112,6 +109,7 @@ const renderProfile = ({ item }) => {
   const bgColor = getAvatarColor(item.userName);
 
   return (
+    
      <TouchableOpacity
           activeOpacity={0.6}
           onPress={() => handleProfilePress(item)}
@@ -155,7 +153,16 @@ const renderProfile = ({ item }) => {
   );
 };
 
+if (loading) {
   return (
+    <View style={[styles.headerContainer, { justifyContent: 'center', alignItems: 'center' }]}>
+      <ActivityIndicator size="large" color="#03a9f4" />
+      <Text style={{ marginTop: 10 }}>Loading Following...</Text>
+    </View>
+  );
+}
+  return (
+
     <View style={styles.headerContainer}>
      <View style={styles.headerBarRow}>
 
@@ -195,14 +202,28 @@ const renderProfile = ({ item }) => {
     </View>
   )}
 
+
 </View>
 
-      <FlatList
+<FlatList
   data={filteredList}
   renderItem={renderProfile}
   keyExtractor={item => item.followersRequestId.toString()}
+  contentContainerStyle={{ flexGrow: 1 }}
+  ListEmptyComponent={
+    !loading && (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{ fontSize: 16, color: '#888' }}>
+          No Following Found
+        </Text>
+      </View>
+    )
+  }
 />
     </View>
+    
+    
+
   );
 }
 

@@ -20,6 +20,32 @@ import { HomescreenServices } from '../../hooks/services';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
+
+const getAvatarColor = (name = '') => {
+  const colors = ['#eae4e4', '#e91e63', '#9c27b0', '#572f9c', '#6674c5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffc107', '#ff9800', '#ff5722'];
+
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+
+  return colors[sum % colors.length];
+};
+
+const getTextColor = (bgColor) => {
+  const color = bgColor.replace('#', '');
+  const r = parseInt(color.substring(0, 2), 16);
+  const g = parseInt(color.substring(2, 4), 16);
+  const b = parseInt(color.substring(4, 6), 16);
+
+  return `rgb(${Math.max(0, r - 80)}, ${Math.max(0, g - 80)}, ${Math.max(0, b - 80)})`;
+};
+
+const getInitial = (name) => {
+  if (!name || name.trim() === '') return '?';
+  return name.trim().charAt(0).toUpperCase();
+};
+
 const TagPeople = ({ navigation }) => {
   const route = useRoute();
   const [searchText, setSearchText] = useState('');
@@ -49,33 +75,18 @@ const TagPeople = ({ navigation }) => {
       setIsLoading(false);
     }
   };
-  const handleSearch = text => {
-    if (!allUsers.length) {
-      return;
-    }
-    setSearchText(text);
+ const handleSearch = (text) => {
+  setSearchText(text);
 
-    if (text.trim()) {
-      const searchLower = text.toLowerCase().trim();
-
-      const filteredUsers = allUsers.filter(user => {
-        if (!user.name) return false;
-
-        const nameLower = user.name.toLowerCase();
-
-        // Check if name starts with search text
-        if (nameLower.startsWith(searchLower)) return true;
-
-        // Check if any word in the name starts with search text
-        const words = nameLower.split(' ');
-        return words.some(word => word.startsWith(searchLower));
-      });
-
-      setUsers(filteredUsers);
-    } else {
-      setUsers(allUsers);
-    }
-  };
+  if (text.trim() === '') {
+    setUsers(allUsers);
+  } else {
+    const filtered = allUsers.filter(item =>
+      item.name?.toLowerCase().includes(text.toLowerCase())
+    );
+    setUsers(filtered);
+  }
+};
   const handleSelectUser = (userId, userName) => {
     let updatedSelectedUsers = [...selectedUsers];
     let updatedSelectedUserNames = [...selectedUserNames];
@@ -93,7 +104,8 @@ const TagPeople = ({ navigation }) => {
   const renderItem = ({ item }) => {
     const isIndustryUser = item.userType === 'Industry User';
     const rating = item.adminReview;
-
+const bgColor = getAvatarColor(item.name);
+const textColor = getTextColor(bgColor);
     return (
       <TouchableOpacity
         style={[
@@ -104,14 +116,18 @@ const TagPeople = ({ navigation }) => {
       >
         {/* LEFT: Profile + Rating */}
         <View style={styles.avatarContainer} themed={false}>
-          <FastImage
-            style={styles.icon}
-            source={
-              item.profilePicOutput?.filePath
-                ? { uri: item.profilePicOutput.filePath }
-                : Images.profile3d
-            }
-          />
+         {item.profilePicOutput?.filePath ? (
+  <FastImage
+    style={styles.initialAvatar}
+    source={{ uri: item.profilePicOutput.filePath }}
+  />
+) : (
+  <View style={[styles.initialAvatar, { backgroundColor: bgColor }]}>
+    <Text style={[styles.initialText, { color: textColor }]}>
+      {getInitial(item.name)}
+    </Text>
+  </View>
+)}
 
           {/* ⭐ Rating BELOW profile pic */}
           {isIndustryUser && rating != null && (
@@ -132,18 +148,23 @@ const TagPeople = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.searchBar, { backgroundColor: theme.backgroundColorSecondary }]}>
-        <MaterialIcons name="search" size={30} color="#00a2e8" style={styles.icon1} />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search by user..."
-          placeholderTextColor="gray"
-          value={searchText}
-          onChangeText={handleSearch}
-          editable={!isLoading}
-        />
-        <Ionicons name="funnel-outline" size={20} color="#00a2e8" />
-      </View>
+      <View style={[styles.searchContainerFull, { backgroundColor: theme.backgroundColorSecondary }]}>
+  <MaterialIcons name="search" size={20} color="#999" />
+
+  <TextInput
+    style={[styles.searchInput, { color: color }]}
+    placeholder="Search..."
+    placeholderTextColor="#999"
+    value={searchText}
+    onChangeText={handleSearch}
+  />
+
+  {searchText !== '' && (
+    <TouchableOpacity onPress={() => handleSearch('')}>
+      <MaterialIcons name="close" size={20} color="#999" />
+    </TouchableOpacity>
+  )}
+</View>
 
       <FlatList
         contentContainerStyle={globals.mt_10}
@@ -238,12 +259,14 @@ const styles = StyleSheet.create({
   icon1: {
     marginLeft: responsiveWidth(2),
   },
-  userItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 10,
-    borderBottomWidth: 1
-  },
+userItem: {
+
+   flexDirection: 'row',
+  alignItems: 'center',
+  padding: 10,
+  borderBottomWidth: 1,
+  borderBottomColor: '#eee',
+},
   // selectedUserItem: {
   //   // backgroundColor: '#e0e0e0',
   //   borderColor:"#1e88e5",
@@ -266,7 +289,7 @@ const styles = StyleSheet.create({
 
   selectedUserChip: {
     backgroundColor: '#1e88e5',
-    borderRadius: 16,
+    borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 6,
     marginRight: 8,
@@ -280,26 +303,27 @@ const styles = StyleSheet.create({
   },
 
   searchInput: {
-    borderRadius: responsiveWidth(2),
-    margin: 4,
-    // backgroundColor: 'lightgray',
-    // color: 'black',
+    borderRadius: responsiveWidth(1),
+    margin: 2,
     fontSize: 16,
     fontWeight: '400',
     width: "80%"
   },
   avatarContainer: {
-    alignItems: 'center',
+     position: 'relative',
     marginRight: 12,
   },
 
   ratingContainer: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 8,
-    backgroundColor: '#000',
-    bottom: 10,
-    right: 5
+     position: 'absolute',
+    paddingHorizontal: 4.5,
+    // paddingVertical: 2,
+    borderEndEndRadius: 5,
+    borderStartEndRadius: 5,
+    backgroundColor: '#201f1f',
+    bottom: -5,
+    right: 10,
+     zIndex: 10,
   },
 
   ratingText: {
@@ -317,5 +341,31 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 2,
   },
+  
+  initialAvatar: {
+  width: 45,
+  height:45,
+  borderRadius: 5,
+  alignItems: 'center',
+  borderColor:"#ccc",
+  borderWidth: 1,
+  justifyContent: 'center',
+  marginRight: 10,
+},
+
+initialText: {
+  fontSize: 20,
+  fontWeight: '700',
+},
+searchContainerFull: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  width: '100%',
+  borderWidth: 1,
+  borderColor: '#ccc',
+  borderRadius: 8,
+  paddingHorizontal: 10,
+  height: 45,
+},
 
 });

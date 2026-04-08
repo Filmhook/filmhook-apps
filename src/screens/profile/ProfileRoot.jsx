@@ -20,7 +20,8 @@ import {
 import { Calendar } from 'react-native-calendars';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import ImagePicker from 'react-native-image-crop-picker';
-import Modal from 'react-native-modal';
+import { Modal } from 'react-native';
+import ModalRN from 'react-native-modal';
 import Carousel from 'react-native-reanimated-carousel';
 import {
   responsiveFontSize,
@@ -42,6 +43,8 @@ import Education from './Education';
 import Profession from './Profession';
 import Professionalinfo from './Professional_Info';
 import ProfessionAtIndustry from './ProfessionAtIndustry';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { Divider } from 'react-native-paper';
 const { width, height } = Dimensions.get('window');
 
 const IMAGE_PICKER_OPTIONS = {
@@ -69,10 +72,10 @@ const COVER_IMAGE_PICKER_OPTIONS = {
 
 const getAvatarColor = (name = '') => {
   const colors = [
-    '#f44336','#e91e63','#9c27b0','#673ab7',
-    '#3f51b5','#2196f3','#03a9f4','#00bcd4',
-    '#009688','#4caf50','#8bc34a','#cddc39',
-    '#ffc107','#ff9800','#ff5722'
+    '#f44336', '#e91e63', '#9c27b0', '#673ab7',
+    '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4',
+    '#009688', '#4caf50', '#8bc34a', '#cddc39',
+    '#ffc107', '#ff9800', '#ff5722'
   ];
 
   let sum = 0;
@@ -174,11 +177,11 @@ const ProfileHeader = ({
   loginUserReview,
   userId,
   ownerId,
-   theme,
+  theme,
 }) => {
   const bgColor = getAvatarColor(userName);
   return (
-    
+
     <View style={styles.profilPic}>
       <Pressable
         onPress={onPress}
@@ -194,23 +197,23 @@ const ProfileHeader = ({
             resizeMode={FastImage.resizeMode.cover}
           />
         ) : (
-         
 
-<View
-  style={[
-    styles.initialContainer,
-    { backgroundColor: bgColor }
-  ]}
->
-  <Text
-    style={[
-      styles.initialText,
-      { color: getTextColor(bgColor) }
-    ]}
-  >
-    {userName ? userName.charAt(0).toUpperCase() : '?'}
-  </Text>
-</View>
+
+          <View
+            style={[
+              styles.initialContainer,
+              { backgroundColor: bgColor }
+            ]}
+          >
+            <Text
+              style={[
+                styles.initialText,
+                { color: getTextColor(bgColor) }
+              ]}
+            >
+              {userName ? userName.charAt(0).toUpperCase() : '?'}
+            </Text>
+          </View>
         )}
       </Pressable>
 
@@ -325,76 +328,63 @@ const GalleryModal = ({
   onDelete,
   type = 'profile',
   ownerId,
-  routedId
+  routedId,
+  theme
 }) => {
   if (ownerId !== routedId) {
     return null;
   }
 
   return (
-    <Modal
-      style={[globals.m_0, globals.p_0]}
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
+    <ModalRN
+      isVisible={visible}
+      onBackdropPress={onClose}
+      backdropColor="black"
+      backdropOpacity={0.5}
+      style={{ margin: 0, justifyContent: 'center', alignItems: 'center' }}
     >
-      <View style={styles.fullScreenOverlay}>
-        <View style={styles.modalContainerforpic}>
-          <TouchableOpacity
-            style={styles.modalItem}
-            onPress={() => {
-              onClose();
-              onCamera();
-            }}
-          >
-            <Text style={styles.modalText}>
-              Take a {type === 'cover' ? 'Cover' : 'Profile'} Pic
-            </Text>
-          </TouchableOpacity>
+      <View style={styles.center}>
+        <View style={[styles.centerModal]}>
 
-          <TouchableOpacity
-            style={styles.modalItem}
-            onPress={() => {
-              onClose();
-              onGallery();
-            }}
-          >
-            <Text style={styles.modalText}>
-              Upload {type === 'cover' ? 'Cover' : 'Profile'} Pic
-            </Text>
-          </TouchableOpacity>
+          <Text style={[styles.modalHeader, { color: theme.color }]}>
+            {type === 'cover' ? 'Cover Picture' : 'Profile Picture'} 
+          </Text>
+          {[
+            { label: 'Take Photo', icon: 'photo-camera', type: 'MaterialIcons', action: onCamera },
+            { label: 'Upload from Gallery', icon: 'image', type: 'MaterialIcons', action: onGallery },
+            { label: 'View Photo', icon: 'visibility', type: 'MaterialIcons', action: onView },
+            { label: 'Delete Photo', icon: 'delete', type: 'MaterialIcons', action: onDelete },
+          ].map((item, index) => (
+            <TouchableOpacity
+              key={index}
+              style={[
+                styles.rowItem,
+                item.label === 'Delete Photo' && {
+                  borderBottomWidth: 0,
+                }
+              ]}
+              onPress={() => { onClose(); item.action(); }}
+            >
+              {item.type === 'MaterialIcons' ? (
+                <MaterialIcons name={item.icon} size={20} color="#03A9F4" style={[styles.leftIcon, { color: theme.color }]} />
+              ) : (
+                <MaterialIcons name={item.icon} size={20} color="#03A9F4" style={[styles.leftIcon, { color: theme.color }]} />
+              )}
 
-          <TouchableOpacity
-            style={styles.modalItem}
-            onPress={() => {
-              onClose();
-              onView();
-            }}
-          >
-            <Text style={styles.modalText}>
-              View {type === 'cover' ? 'Cover' : 'Profile'} Pic
-            </Text>
-          </TouchableOpacity>
+              <Text style={[styles.rowText, { color: theme.color }]}>{item.label}</Text>
 
-          <TouchableOpacity
-            style={styles.modalItem}
-            onPress={onDelete}
-          >
-            <Text style={styles.modalText}>
-              Delete {type === 'cover' ? 'Cover' : 'Profile'} Pic
-            </Text>
-          </TouchableOpacity>
+              {/* RIGHT ARROW */}
+              <MaterialIcons name="keyboard-double-arrow-right" size={20} color="#999" />
+            </TouchableOpacity>
+          ))}
 
-          <TouchableOpacity
-            onPress={onClose}
-            style={styles.modalItem}
-          >
-            <Text style={[styles.modalText, globals.textRed]}>Cancel</Text>
-          </TouchableOpacity>
+
         </View>
+        <TouchableOpacity style={[styles.cancelBtn, { backgroundColor: theme.backgroundColorSecondary }]} onPress={onClose}>
+          <Text style={styles.cancelText}>Cancel</Text>
+        </TouchableOpacity>
       </View>
-    </Modal>
+    </ModalRN>
   );
 };
 
@@ -701,7 +691,6 @@ export default function ProfileRoot() {
         try {
           // Fetch user details FIRST
           const userResponse = await UserServices.fetchUserDetails(userId);
-          console.log(userResponse, "======================userResponse====================")
           setUserDetails(userResponse);
 
           // Set initial state from API response
@@ -709,7 +698,7 @@ export default function ProfileRoot() {
             userName: userResponse.name || '',
             userType: userResponse.userType || '',
             loginUserReview: parseFloat(userResponse.adminReview || userResponse.review || 0).toFixed(1),
-           imageURL: userResponse?.profilePicOutput?.filePath || null, // Will be fetched separately
+            imageURL: userResponse?.profilePicOutput?.filePath || null, // Will be fetched separately
             followerCount: 0,
             followingCount: 0,
             coverPics: [{ filePath: '' }],
@@ -954,8 +943,18 @@ export default function ProfileRoot() {
         });
       })
       .catch(error => {
-        console.error('ImagePicker Error: ', error);
+        // Ignore cancel errors completely
+        if (
+          error?.code === 'E_PICKER_CANCELLED' ||
+          error?.message?.includes('cancel') ||
+          error?.message?.includes('cancelled')
+        ) {
+          return;
+        }
+
+        console.log('Real Error:', error);
       });
+
   }, [setSelectedImage]);
 
 
@@ -970,7 +969,16 @@ export default function ProfileRoot() {
         });
       })
       .catch(error => {
-        console.error('ImagePicker Error: ', error);
+        // Ignore cancel errors completely
+        if (
+          error?.code === 'E_PICKER_CANCELLED' ||
+          error?.message?.includes('cancel') ||
+          error?.message?.includes('cancelled')
+        ) {
+          return;
+        }
+
+        console.log('Real Error:', error);
       });
   }, [setSelectedImage]);
 
@@ -1010,7 +1018,6 @@ export default function ProfileRoot() {
       });
     }
   }, [navigation, profileState.imageURL]);
-
 
 
   const handleUpload = useCallback(async () => {
@@ -1211,16 +1218,24 @@ export default function ProfileRoot() {
         >
           <GestureHandlerRootView style={styles.coverCarouselContainer}>
             <Pressable
-              onPress={() => {
-                if (userId === ownerId) {
-                  updateModalState({ showGalleryCover: true });
-                } else {
-                  navigation.navigate('coverpicfullview', {
-                    coverPics: profileState.coverPics,
-                    activeIndex: 0
-                  });
-                }
-              }}
+             onPress={() => {
+  const currentCover = profileState.coverPics?.[activeIndex];
+
+  if (userId === ownerId) {
+    updateModalState({ showGalleryCover: true });
+    return;
+  }
+
+  if (!currentCover?.filePath) {
+    ToastAndroid.show('No cover picture available', ToastAndroid.SHORT);
+    return;
+  }
+
+  navigation.navigate('coverpicfullview', {
+    coverPics: profileState.coverPics,
+    activeIndex: activeIndex,
+  });
+}}
             >
               <Carousel
                 loop={profileState.coverPics.length > 1}
@@ -1255,90 +1270,115 @@ export default function ProfileRoot() {
           </GestureHandlerRootView>
 
           <ErrorDisplay error={profileState.error} onDismiss={dismissError} />
-<View style={styles.profileRow}>
-          <ProfileHeader
-            imageURL={profileState.imageURL}
-             userName={profileState.userName}
-             theme={theme}
-            onPress={() => {
-              if (userId !== ownerId) {
-                navigateToProfilePicFullView();
-              } else {
-                updateModalState({ showGallery: true });
-              }
-            }}
-            isLoading={profileState.isLoading}
-            userType={CurrentUserType || userDetails.userType}
-            loginUserReview={userId === ownerId ? loginReview : (currentReview || route.params.review)}
-            userId={userId}
-            ownerId={ownerId}
-          />
+          <View style={styles.profileRow}>
+            <ProfileHeader
+              imageURL={profileState.imageURL}
+              userName={profileState.userName}
+              theme={theme}
+             onPress={() => {
+  if (userId !== ownerId) {
+    if (!profileState.imageURL) {
+      ToastAndroid.show('No profile picture available', ToastAndroid.SHORT);
+      return;
+    }
 
-          <GalleryModal
-            visible={modalState.showGallery}
-            onClose={() => updateModalState({ showGallery: false })}
-            onCamera={openCamera}
-            onGallery={openGallery}
-            onView={() => navigation.navigate('ProfilePicFullView', { imageUrl: profileState.imageURL })}
-            onDelete={handleDeleteProfile}
-            type="profile"
-            ownerId={ownerId}
-            routedId={userId}
-          />
-
-          {/* // ---------- COVER GALLERY MODAL ---------- */}
-          <GalleryModal
-            visible={modalState.showGalleryCover}
-            onClose={() => updateModalState({ showGalleryCover: false })}
-            onCamera={openCameraCover}
-            onGallery={openGalleryCover}
-            onView={() =>
-              navigation.navigate('coverpicfullview', {
-                coverPics: profileState.coverPics,
-                activeIndex: activeIndex,
-              })
-            }
-            onDelete={() =>
-              handleDeleteCover(profileState.coverPics[activeIndex]?.id)
-            }
-            type="cover"
-            ownerId={ownerId}
-            routedId={userId}
-          />
-
-          <View
-           style={styles.profileInfo}
-          >
-            <EditNameModal
-              visible={modalState.editing}
-              firstName={profileState.firstName}
-              lastName={profileState.lastName}
-              setFirstName={(text) => updateProfileState({ firstName: text })}
-              setLastName={(text) => updateProfileState({ lastName: text })}
-              onSave={updateUserName}
-              onCancel={() => updateModalState({ editing: false })}
+    navigation.navigate('ProfilePicFullView', {
+      imageUrl: profileState.imageURL,
+    });
+  } else {
+    updateModalState({ showGallery: true });
+  }
+}}
               isLoading={profileState.isLoading}
-            />
-
-
-            {!modalState.editing && (
-              <View
-                style={styles.editNameModal}
-              >
-                <Text style={[styles.profile_name]}>
-                  {routeUserName || userDetails.name || 'No Name'}
-                </Text>
-              </View>
-            )}
-
-            <ProfileStats
-              followerCount={profileState.followerCount}
-              followingCount={profileState.followingCount}
               userType={CurrentUserType || userDetails.userType}
               loginUserReview={userId === ownerId ? loginReview : (currentReview || route.params.review)}
               userId={userId}
+              ownerId={ownerId}
             />
-          </View>
+
+            <GalleryModal
+              visible={modalState.showGallery}
+              onClose={() => updateModalState({ showGallery: false })}
+              onCamera={openCamera}
+              onGallery={openGallery}
+onView={() => {
+  if (!profileState.imageURL) {
+    ToastAndroid.show('No profile picture available', ToastAndroid.SHORT);
+    return;
+  }
+
+  navigation.navigate('ProfilePicFullView', {
+    imageUrl: profileState.imageURL,
+  });
+}}
+              onDelete={handleDeleteProfile}
+              type="profile"
+              ownerId={ownerId}
+              routedId={userId}
+              theme={theme}
+            />
+
+            {/* // ---------- COVER GALLERY MODAL ---------- */}
+            <GalleryModal
+              visible={modalState.showGalleryCover}
+              onClose={() => updateModalState({ showGalleryCover: false })}
+              onCamera={openCameraCover}
+              onGallery={openGalleryCover}
+onView={() => {
+  const currentCover = profileState.coverPics?.[activeIndex];
+
+  if (!currentCover?.filePath) {
+    ToastAndroid.show('No cover picture available', ToastAndroid.SHORT);
+    return;
+  }
+
+  navigation.navigate('coverpicfullview', {
+    coverPics: profileState.coverPics,
+    activeIndex: activeIndex,
+  });
+}}
+              onDelete={() =>
+                handleDeleteCover(profileState.coverPics[activeIndex]?.id)
+              }
+              type="cover"
+              ownerId={ownerId}
+              routedId={userId}
+              theme={theme}
+            />
+
+            <View
+              style={styles.profileInfo}
+            >
+              <EditNameModal
+                visible={modalState.editing}
+                firstName={profileState.firstName}
+                lastName={profileState.lastName}
+                setFirstName={(text) => updateProfileState({ firstName: text })}
+                setLastName={(text) => updateProfileState({ lastName: text })}
+                onSave={updateUserName}
+                onCancel={() => updateModalState({ editing: false })}
+                isLoading={profileState.isLoading}
+              />
+
+
+              {!modalState.editing && (
+                <View
+                  style={styles.editNameModal}
+                >
+                  <Text style={[styles.profile_name]}>
+                    {routeUserName || userDetails.name || 'No Name'}
+                  </Text>
+                </View>
+              )}
+
+              <ProfileStats
+                followerCount={profileState.followerCount}
+                followingCount={profileState.followingCount}
+                userType={CurrentUserType || userDetails.userType}
+                loginUserReview={userId === ownerId ? loginReview : (currentReview || route.params.review)}
+                userId={userId}
+              />
+            </View>
           </View>
           <View style={globals.p_10}>
             <Biography userId={userId} />
@@ -1494,23 +1534,23 @@ export default function ProfileRoot() {
 const styles = StyleSheet.create({
 
   initialContainer: {
-  width: '100%',
-  height: '100%',
-  borderRadius: responsiveWidth(5),
-  justifyContent: 'center',
-  alignItems: 'center',
-  borderWidth: 1.5,       
-  borderColor: '#ccc',
-   backgroundColor: '#f1f1f1',
-},
+    width: '100%',
+    height: '100%',
+    borderRadius: responsiveWidth(5),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: '#ccc',
+    backgroundColor: '#f1f1f1',
+  },
 
-initialText: {
-  fontSize: responsiveFontSize(11),
-  fontWeight: '600',
-  color: '#03a9f4',
- fontFamily: 'sans-serif-medium',
- textAlign: 'center',
-},
+  initialText: {
+    fontSize: responsiveFontSize(11),
+    fontWeight: '600',
+    color: '#03a9f4',
+    fontFamily: 'sans-serif-medium',
+    textAlign: 'center',
+  },
   editNameModal: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1595,33 +1635,14 @@ initialText: {
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 20,
-     marginTop: -60,
+    marginTop: -60,
   },
-  fullScreenOverlay: {
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 1000,
-    width: width,
-    height: height
-  },
-  modalContainerforpic: {
-    width: '80%',
-    borderRadius: 10,
-    padding: 20,
-    elevation: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-  },
+
+
   modalItem: {
     paddingVertical: 12,
   },
-  modalText: {
-    fontSize: 16,
-    textAlign: 'center',
-  },
+
 
   profile_name: {
     fontWeight: 'bold',
@@ -1655,8 +1676,8 @@ initialText: {
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#afb1b9',
-     borderColor: '#8f8d8d',
-     borderRadius: responsiveWidth(1),
+    borderColor: '#8f8d8d',
+    borderRadius: responsiveWidth(1),
   },
 
   followings: {
@@ -1670,7 +1691,7 @@ initialText: {
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#69c8f8',
-     borderRadius: responsiveWidth(1),
+    borderRadius: responsiveWidth(1),
   },
   followers_text: {
     fontSize: responsiveFontSize(1.5),
@@ -1680,7 +1701,7 @@ initialText: {
   followings_text: {
     fontSize: responsiveFontSize(1.5),
     fontWeight: 'bold',
-      color: '#fff',
+    color: '#fff',
   },
   profileImage: {
     width: '100%',
@@ -1689,6 +1710,86 @@ initialText: {
     borderColor: '#545454',
     borderWidth: 1,
   },
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'flex-end',
+  },
+
+  centerModal: {
+    // width: '95%',     
+    minWidth: responsiveWidth(90),
+    borderRadius: 10,
+    // paddingVertical: 10,
+    paddingHorizontal: 25,
+    overflow: 'hidden',
+
+  },
+  center: {
+    minWidth: responsiveWidth(90),
+    borderRadius: 10,
+    // paddingVertical: 10,
+
+    overflow: 'hidden',
+
+  },
+
+  modalHeader: {
+    textAlign: 'center',
+    fontSize: responsiveFontSize(2),
+    color: '#dcdcdc',
+    paddingVertical: 10,
+    fontWeight: '600',
+
+  },
+
+  rowItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    // paddingHorizontal: 15,
+    borderBottomWidth: 0.5,
+    borderBottomColor: '#9999998c',
+
+  },
+
+  leftIcon: {
+    width: 30,
+    fontSize: 18,
+  },
+
+  rowText: {
+    flex: 1,
+    fontSize: 16,
+    color: '#000',
+  },
+
+  arrow: {
+    fontSize: 18,
+    color: '#999',
+  },
+
+  cancelBtn: {
+
+    paddingVertical: 12,
+    alignItems: 'center',
+
+  },
+
+  cancelText: {
+    color: 'red',
+    fontSize: 18,
+    fontWeight: '500',
+  },
+
+  sheetItem: {
+    paddingVertical: 15,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+
 
   cancelButton: {
     backgroundColor: '#dc3545',
@@ -1828,7 +1929,7 @@ initialText: {
   coverCarouselContainer: {
     width: width,
     height: 200,
-      marginBottom: responsiveHeight(7), 
+    marginBottom: responsiveHeight(7),
 
   },
   coverSlide: {
@@ -1855,19 +1956,19 @@ initialText: {
     color: '#888',
     fontSize: responsiveFontSize(1.8),
   },
-profileRow: {
-  flexDirection: 'row',
-  alignItems: 'flex-end',
-  paddingHorizontal: 5,
-  marginTop: -60,   
-  zIndex: 10,
-},
+  profileRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    paddingHorizontal: 5,
+    marginTop: -60,
+    zIndex: 10,
+  },
 
-profileInfo: {
-  marginLeft: responsiveWidth(5),
-  flex: 1,
+  profileInfo: {
+    marginLeft: responsiveWidth(5),
+    flex: 1,
 
-  justifyContent: 'flex-end',
-},
+    justifyContent: 'flex-end',
+  },
 
 })

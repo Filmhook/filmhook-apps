@@ -12,7 +12,7 @@ import {
 import privateAPI from '../../api/privateAPI';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { ThemeContext } from '../../theme/ThemeProvider';
-
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 const Country = ({ name, filePath }) => (
   <View style={styles.inputContainer}>
     <View style={styles.countryRow}>
@@ -63,9 +63,18 @@ const CountryPage = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <MaterialIcons name="arrow-back" size={26} color={theme.color} />
+        </TouchableOpacity>
+
+        <Text style={styles.headerText}>Choose Country</Text>
+        {/* <Ionicons name="create-outline" size={20} color={theme.color} /> */}
+      </View>
       <View
         style={styles.mainContainer}
       >
+
         <View style={[styles.searchContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
           <Feather name="search" size={20} color={theme.color} />
 
@@ -123,7 +132,7 @@ const styles = StyleSheet.create({
     width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 10,
+    // marginTop: 6,
   },
   box: {
     width: '100%',
@@ -133,10 +142,21 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     width: '100%',
-    alignItems: 'center',
+    // alignItems: 'center',
 
     // paddingHorizontal: 20,
   },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingVertical: 10,
+    // borderBottomWidth: 0.5,
+    borderBottomColor: '#ddd',
+    paddingHorizontal:  10,
+
+  },
+  headerText: { fontSize: 20, fontWeight: '600', marginLeft: 6, },
   flatList: {
     width: '100%',
     paddingHorizontal: 10,
@@ -192,12 +212,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: 'bold',
-    flex: 1, 
+    flex: 1,
   },
   countryImage: {
     height: 35,
     width: 35,
-   
+
 
   },
   countryRow: {

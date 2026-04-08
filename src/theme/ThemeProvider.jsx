@@ -13,6 +13,7 @@ const ThemeProvider = ({ children }) => {
 
   const themes = {
     light: {
+       isDark: false,
       backgroundColor: '#FFFFFF',
       backgroundColorSecondary: "#ebebebff",
       color: '#212121',
@@ -30,6 +31,7 @@ const ThemeProvider = ({ children }) => {
       text: '#000000',
     },
     dark: {
+       isDark: true,
       backgroundColor: '#262729',
       backgroundColorSecondary: "#494949ff",
       color: '#f5f5f5',

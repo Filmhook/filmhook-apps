@@ -57,6 +57,14 @@ const India = ({ route }) => {
 
   return (
     <View style={[styles.container]}>
+        <View style={styles.header}>
+                <TouchableOpacity onPress={() => navigation.goBack()}>
+                      <MaterialIcons name="arrow-back" size={26} color={theme.color} />
+                      </TouchableOpacity>
+               
+                <Text style={styles.headerText}>Choose Industry</Text>
+              </View>
+              <View style={styles.searchWrapper}>
      <View style={[styles.searchContainer, { backgroundColor: theme.backgroundColorSecondary }]}>
   <MaterialIcons name="search" size={20} color={color} />
   
@@ -67,6 +75,7 @@ const India = ({ route }) => {
     value={search}
     onChangeText={text => setSearch(text)}
   />
+</View>
 </View>
       {loading ? (
         <ActivityIndicator
@@ -141,38 +150,19 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     flexDirection: 'column',
-    alignItems: 'center',
+   
   },
 
-  // smallContainer: {
-  //   flexDirection: 'row',
-  //   justifyContent: 'center',
-  //   alignItems: 'center',
-  //   columnGap: 20,
-  //   marginTop: 10
-  // },
-  // searchText: {
-  //   borderRadius: 10,
-  //   width: '86%',
-  //   textAlign: 'center',
-  //   margin: 6,
-  //   fontSize: 16,
-  //   fontWeight: '400',
-  // },
-
-  // icon: {
-  //   marginLeft: 5,  // Space between text and icon
-  // },
   searchContainer: {
   flexDirection: 'row',
-  alignItems: 'center',
-  width: '92%',
-  borderWidth: 1,
- borderColor: '#ccc',
-  borderRadius: 10,
-  paddingHorizontal: 10,
-  marginTop: 10,
-  height: 45,
+    alignItems: 'center',
+    width: '92%',
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    marginTop: 10,
+    height: 45,
 },
 
 searchInput: {
@@ -243,7 +233,21 @@ searchInput: {
     borderRadius: 25,
     flexDirection: "column"
   },
+    header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingVertical: 10,
+    // borderBottomWidth: 0.5,
+    borderBottomColor: '#ddd',
+    paddingHorizontal:  10,
 
+  },
+  headerText: { fontSize: 20, fontWeight: '600', marginLeft: 6, },
+searchWrapper: {
+  width: '100%',
+  alignItems: 'center',  
+},
 });
 
 export default India;

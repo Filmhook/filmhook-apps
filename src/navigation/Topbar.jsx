@@ -9,6 +9,7 @@ import { useNotifications } from '../hooks/useNotifications';
 import { useUserProfile } from '../hooks/useUserProfile';
 import PlusIcon from '../legacy/Screens/PlusIcon';
 import NotificationBadge from './NotificationBadge';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const TopBar = () => {
   const navigation = useNavigation();
@@ -62,12 +63,12 @@ const TopBar = () => {
     {/* RIGHT */}
     <View style={styles.rightSection}>
       <TouchableOpacity style={styles.iconButton} onPress={handleSearchPress}>
-        <FontAwesome name="search" size={20} color="#00a2e8" />
+       <MaterialIcons name="search" size={30} color="#03a9f4" />
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.iconButton} onPress={handleNotificationPress}>
         <NotificationBadge count={unseenCount} />
-        <Ionicons name="notifications-outline" size={24} color="#00a2e8" />
+        <MaterialIcons name="notifications" size={30} color="#03a9f4" />
       </TouchableOpacity>
     </View>
   </View>
@@ -80,13 +81,13 @@ const styles = StyleSheet.create({
   alignItems: 'center',   // 🔥 vertical center
   justifyContent: 'space-between',
   paddingHorizontal: 12,
-  paddingVertical: 2,     // 🔥 reduced height
+  paddingVertical: 1,     // 🔥 reduced height
 },
 
 leftSection: {
   justifyContent: 'center',
   width: 36,
-  height: 36,
+  height: 35,
   alignItems: 'center',
 },
 
@@ -102,7 +103,7 @@ rightSection: {
 },
 
 logo: {
-  height: 40,   // 🔥 reduced
+  height: 35,   // 🔥 reduced
   width: 150,
 },
 

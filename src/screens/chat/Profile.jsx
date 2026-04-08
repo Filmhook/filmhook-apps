@@ -7,7 +7,7 @@ import {
   Image,
   StyleSheet
 } from 'react-native';
-
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
@@ -24,6 +24,32 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 import ChatSocketService from '../../utils/ChatSocketService';
 import { decryptMessage } from '../../utils/crypto'; // adjust path as needed
 import { getUserId } from '../../utils/utils';
+
+const getAvatarColor = (name = '') => {
+  const colors = [
+    '#eae4e4', '#e91e63', '#9c27b0', '#572f9c',
+    '#6674c5', '#2196f3', '#03a9f4', '#00bcd4',
+    '#009688', '#4caf50', '#8bc34a', '#cddc39',
+    '#ffc107', '#ff9800', '#ff5722'
+  ];
+
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+
+  return colors[sum % colors.length];
+};
+
+const getTextColor = (bgColor) => {
+  const color = bgColor.replace('#', '');
+  const r = parseInt(color.substring(0, 2), 16);
+  const g = parseInt(color.substring(2, 4), 16);
+  const b = parseInt(color.substring(4, 6), 16);
+
+  return `rgb(${Math.max(0, r - 80)}, ${Math.max(0, g - 80)}, ${Math.max(0, b - 80)})`;
+};
+
 
 const safeDecrypt = (message, nonce, isEncrypted) => {
   // ✅ Treat as encrypted if nonce exists, even if isEncrypted flag is absent
@@ -64,12 +90,20 @@ export default function Chatprofiles() {
   const [review, setReview] = useState(0);
   const [userType, setUserType] = useState();
   const [refreshing, setRefreshing] = useState(false);
-
+  const [userName, setUserName] = useState('');
   const typingTimeoutsRef = useRef({});
   const isReadyRef = useRef(false);
   const userIdRef = useRef(null);
   const hasMountedRef = useRef(false); // ✅ Prevents double fetch on first focus
   const { updateOnlineStatus } = useOnlineStatus();
+  const isValidImage =
+    profilepic &&
+    profilepic.trim() !== '' &&
+    profilepic !== 'null';
+
+  const bgColor = getAvatarColor(userName);
+
+
 
   // ✅ Keep userIdRef in sync whenever userId changes
   useEffect(() => {
@@ -114,6 +148,7 @@ export default function Chatprofiles() {
         setProfilepic(response.data.profilePicOutput?.filePath);
         setReview(parseFloat(Number(response.data.adminReview).toFixed(1)));
         setUserType(response.data.userType);
+        setUserName(response.data.name);
       } catch (error) {
         console.error('fetchUserDetails error:', error.message);
       }
@@ -525,7 +560,7 @@ export default function Chatprofiles() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <FontAwesome name="arrow-left" size={22} color={theme.color} />
+          <MaterialIcons name="arrow-back" size={26} color={theme.color} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.color }]}>Converse</Text>
         <TouchableOpacity onPress={() => navigation.navigate('History')} style={styles.iconMoreContainer}>
@@ -541,11 +576,22 @@ export default function Chatprofiles() {
           style={[styles.profileContainer, profilepic === undefined && styles.subprofile]}
           onPress={handleProfilePress}
         >
-          {profilepic !== undefined && (
+          {isValidImage ? (
             <Image
-              source={profilepic ? { uri: profilepic } : Images.profile3d}
+              source={{ uri: profilepic }}
               style={styles.profileImage}
             />
+          ) : (
+            <View style={[styles.initialAvatar, { backgroundColor: bgColor }]}>
+              <Text
+                style={[
+                  styles.initialText,
+                  { color: getTextColor(bgColor) }
+                ]}
+              >
+                {userName?.charAt(0)?.toUpperCase() || '?'}
+              </Text>
+            </View>
           )}
           {/* {userType === 'Industry User' && (
             <View style={styles.reviewBox}>
@@ -587,106 +633,133 @@ export default function Chatprofiles() {
             </View>
           )
         }
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            onPress={() => {
-              setItems(prev =>
-                prev.map(u =>
-                  u.userId === item.userId ? { ...u, receiverUnreadCount: 0 } : u,
-                ),
-              );
-              navigation.navigate('ChatScreen', { data: item });
-            }}
-            onLongPress={() =>
-              Alert.alert(
-                'Delete Chat',
-                `Are you sure you want to delete chat with ${item.userName}?`,
-                [
-                  { text: 'Cancel', style: 'cancel' },
-                  { text: 'Delete', onPress: () => handleDeleteChat(item.userId) },
-                ],
-              )
-            }
-          >
-            <View style={[styles.avatarcontainer, { borderBottomColor: theme.borderBottomColor }]}>
+        renderItem={({ item }) => {
+          const isItemImageValid =
+            item?.profilePicUrl &&
+            item.profilePicUrl.trim() !== '' &&
+            item.profilePicUrl !== 'null';
 
-              {/* Left: avatar + name + message preview */}
-              <View style={styles.avatarWrapper}>
-                <View>
-                  <FastImage
-                    source={
-                      item?.profilePicUrl?.length > 0
-                        ? { uri: item.profilePicUrl }
-                        : Images.profile3d
-                    }
-                    style={styles.avatar}
-                  />
-                  {item.onlineStatus && <View style={styles.onlineDot} />}
-                  {item?.userType === 'Industry User' && (
-                    <View style={styles.ratingContainer}>
-                      <Text style={styles.ratingText}>
-                        {item?.adminReview?.toFixed(1) || '0.0'}
-                      </Text>
+          const itemBgColor = getAvatarColor(item.userName || 'User');
+          return (
+            <TouchableOpacity
+              onPress={() => {
+                setItems(prev =>
+                  prev.map(u =>
+                    u.userId === item.userId ? { ...u, receiverUnreadCount: 0 } : u,
+                  ),
+                );
+                navigation.navigate('ChatScreen', { data: item });
+              }}
+              onLongPress={() =>
+                Alert.alert(
+                  'Delete Chat',
+                  `Are you sure you want to delete chat with ${item.userName}?`,
+                  [
+                    { text: 'Cancel', style: 'cancel' },
+                    { text: 'Delete', onPress: () => handleDeleteChat(item.userId) },
+                  ],
+                )
+              }
+            >
+              <View style={[styles.avatarcontainer, { borderBottomColor: theme.borderBottomColor }]}>
+
+                {/* Left: avatar + name + message preview */}
+                <View style={styles.avatarWrapper}>
+                  <View>
+                    {isItemImageValid ? (
                       <FastImage
-                        source={Images.star}
-                        style={styles.ratingStar}
-                        resizeMode="contain"
+                        source={{ uri: item.profilePicUrl }}
+                        style={styles.avatar}
                       />
-                    </View>
-                  )}
-                </View>
-
-                <View>
-                  <Text style={styles.name}>{item.userName}</Text>
-                  {item.isTyping ? (
-                    <Text style={[styles.messageText, { color: 'green', fontStyle: 'italic' }]}>
-                      Typing...
-                    </Text>
-                  ) : item?.latestMessage === 'Photo' ? (
-                    <View style={styles.messageRow}>
-                      <FontAwesome name="photo" size={20} color="black" />
-                    </View>
-                  ) : item?.latestMessage === 'This message was deleted' ? (
-                    <Text style={[styles.messageText, { color: '#888', fontStyle: 'italic' }]}>
-                      🚫 This message was deleted
-                    </Text>
-                  ) : (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                      <MessageTick
-                        status={item.MessageStatus}
-                        isSender={String(item.senderId) === String(userId)}
-                      />
-                      <TruncateText
-                        text={item.latestMessage || ''}
-                        clickable={false}
-                        maxLength={30}
-                        fontSize={12}
+                    ) : (
+                      <View
                         style={[
-                          styles.messageText,
-                          item.receiverUnreadCount > 0 && styles.latestmessagebold,
+                          styles.avatar,
+                          {
+                            backgroundColor: itemBgColor,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                          },
                         ]}
-                      />
-
-                    </View>
-                  )}
-                </View>
-              </View>
-
-              {/* Right: time + unread badge */}
-              <View>
-                {item.latestMsgTime != null && (
-                  <View style={styles.timeColumn}>
-                    <Text style={styles.time}>{getChatTime(item.latestMsgTime)}</Text>
-                    {item.receiverUnreadCount > 0 && (
-                      <Text style={styles.unreadBadge}>{item.receiverUnreadCount}</Text>
+                      >
+                        <Text
+                          style={{
+                            color: getTextColor(itemBgColor),
+                            fontWeight: 'bold',
+                            fontSize: 18,
+                          }}
+                        >
+                          {item.userName?.charAt(0)?.toUpperCase() || '?'}
+                        </Text>
+                      </View>
+                    )}
+                    {item.onlineStatus && <View style={styles.onlineDot} />}
+                    {item?.userType === 'Industry User' && (
+                      <View style={styles.ratingContainer}>
+                        <Text style={styles.ratingText}>
+                          {item?.adminReview?.toFixed(1) || '0.0'}
+                        </Text>
+                        <FastImage
+                          source={Images.star}
+                          style={styles.ratingStar}
+                          resizeMode="contain"
+                        />
+                      </View>
                     )}
                   </View>
-                )}
-              </View>
 
-            </View>
-          </TouchableOpacity>
-        )}
+                  <View>
+                    <Text style={styles.name}>{item.userName}</Text>
+                    {item.isTyping ? (
+                      <Text style={[styles.messageText, { color: 'green', fontStyle: 'italic' }]}>
+                        Typing...
+                      </Text>
+                    ) : item?.latestMessage === 'Photo' ? (
+                      <View style={styles.messageRow}>
+                        <FontAwesome name="photo" size={20} color="black" />
+                      </View>
+                    ) : item?.latestMessage === 'This message was deleted' ? (
+                      <Text style={[styles.messageText, { color: '#888', fontStyle: 'italic' }]}>
+                        🚫 This message was deleted
+                      </Text>
+                    ) : (
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <MessageTick
+                          status={item.MessageStatus}
+                          isSender={String(item.senderId) === String(userId)}
+                        />
+                        <TruncateText
+                          text={item.latestMessage || ''}
+                          clickable={false}
+                          maxLength={30}
+                          fontSize={12}
+                          style={[
+                            styles.messageText,
+                            item.receiverUnreadCount > 0 && styles.latestmessagebold,
+                          ]}
+                        />
+
+                      </View>
+                    )}
+                  </View>
+                </View>
+
+                {/* Right: time + unread badge */}
+                <View>
+                  {item.latestMsgTime != null && (
+                    <View style={styles.timeColumn}>
+                      <Text style={styles.time}>{getChatTime(item.latestMsgTime)}</Text>
+                      {item.receiverUnreadCount > 0 && (
+                        <Text style={styles.unreadBadge}>{item.receiverUnreadCount}</Text>
+                      )}
+                    </View>
+                  )}
+                </View>
+
+              </View>
+            </TouchableOpacity>
+          );
+        }}
       />
     </View>
   );
@@ -861,19 +934,20 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'flex-start',
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    justifyContent: "space-between"
-  },
+header: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  paddingHorizontal: 12,
+paddingVertical: 10,
+},
   backBtn: {
     padding: 6,
   },
   headerTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    marginRight: 200
+    fontSize: 22,
+  fontWeight: '800',
+  marginLeft: 10,   
+  flex: 1,  
   },
   iconMoreContainer: {
     width: 18,
@@ -885,5 +959,17 @@ const styles = StyleSheet.create({
   iconImage: {
     width: '100%',
     height: '100%',
+  },
+  initialAvatar: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 5,
+  },
+
+  initialText: {
+    fontSize: 22,
+    fontWeight: 'bold',
   },
 });
