@@ -53,7 +53,40 @@ import TypingBubble from './../../components/TypingBubble';
 import VoiceRecorderButton from './../../components/VoiceRecorderScreen';
 import { decryptMessage, encryptMessage } from './../../utils/crypto';
 
+const getAvatarColor = (name = '') => {
+  const colors = [
+    '#f44336', '#e91e63', '#9c27b0', '#572f9c',
+    '#6674c5', '#2196f3', '#03a9f4', '#00bcd4',
+    '#009688', '#4caf50', '#8bc34a', '#cddc39',
+    '#ffc107', '#ff9800', '#ff5722'
+  ];
 
+  if (!name) return '#03a9f4';
+
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+
+  return colors[sum % colors.length];
+};
+
+const getTextColor = (bgColor = '#03a9f4') => {
+  const color = bgColor.replace('#', '');
+
+  const r = parseInt(color.substring(0, 2), 16) || 0;
+  const g = parseInt(color.substring(2, 4), 16) || 0;
+  const b = parseInt(color.substring(4, 6), 16) || 0;
+
+  const darken = (val) => Math.max(0, val - 80);
+
+  return `rgb(${darken(r)}, ${darken(g)}, ${darken(b)})`;
+};
+
+const getInitial = (name) => {
+  if (!name || name.trim() === '') return '?';
+  return name.trim().charAt(0).toUpperCase();
+};
 const STATUS_RANK = { SENT: 1, DELIVERED: 2, READ: 3, PLAYED: 4 };
 
 // Replace these two lines at the top:
@@ -1918,6 +1951,14 @@ const ChatScreen = () => {
     setLongPressedItem(null);
   };
 
+  const isValidImage =
+  data?.profilePicUrl &&
+  data?.profilePicUrl.trim() !== '' &&
+  data?.profilePicUrl !== 'null';
+
+const avatarBg = getAvatarColor(data?.userName);
+const avatarTextColor = getTextColor(avatarBg);
+
   const navigateToUserProfile = () => {
     navigation.navigate('ProfileRoot', {
       userId: data?.userId,
@@ -2696,11 +2737,21 @@ const ChatScreen = () => {
             onPress={() => navigation.goBack()}
           />
           <Pressable onPress={navigateToUserProfile} style={styles.profileSection}>
-            <Image
-              source={data?.profilePicUrl ? { uri: data.profilePicUrl } : Images.profile3d}
-              style={styles.topBarProfilePic}
-              resizeMode="cover"
-            />
+           
+ <View style={styles.profileContainer}>
+    {isValidImage ? (
+      <Image
+        source={{ uri: data?.profilePicUrl }}
+        style={styles.profileImage}
+      />
+    ) : (
+      <View style={[styles.initialAvatar, { backgroundColor: avatarBg }]}>
+        <Text style={[styles.initialText, { color: avatarTextColor }]}>
+          {getInitial(data?.userName)}
+        </Text>
+      </View>
+    )}
+  </View>
             <Text style={styles.UsernameText}>{data?.userName}</Text>
             {renderRatingBadge()}
           </Pressable>
@@ -3224,6 +3275,36 @@ const ChatScreen = () => {
 };
 
 const styles = StyleSheet.create({
+  profileContainer: {
+  width: 40,
+  height: 40,
+  borderRadius: 5,
+  borderColor:"#ccc",
+  borderWidth: 1,
+  overflow: 'hidden',
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginRight:responsiveWidth(3),
+},
+
+profileImage: {
+  width: '100%',
+  height: '100%',
+},
+
+initialAvatar: {
+  width: '100%',
+  height: '100%',
+  justifyContent: 'center',
+
+  alignItems: 'center',
+},
+
+initialText: {
+  fontSize: 18,
+  fontWeight: 'bold',
+},
+
   captionContainer: {
     flexDirection: "row",
     alignItems: "center",
