@@ -163,8 +163,8 @@ export default function Chatprofiles() {
     const normalized = chatList.map(item => ({
       ...item,
       // ✅ Decrypt latestMessage if encrypted
-      nonce: item.nonce ?? item.messageNonce ?? null,          // ✅ adjust field name
-      isEncrypted: item.isEncrypted ?? item.encrypted ?? false, // ✅
+      nonce: item.nonce ?? item.messageNonce ?? null,         
+      isEncrypted: item.isEncrypted ?? item.encrypted ?? false, 
       latestMessage: item.chatType === 'LOCATION'
         ? (item.locationAddress || item.latestMessage)
         : item.chatType === 'VOICECHAT'

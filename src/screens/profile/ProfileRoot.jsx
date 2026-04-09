@@ -334,7 +334,21 @@ const GalleryModal = ({
   if (ownerId !== routedId) {
     return null;
   }
+const options = [
+  { label: 'Take Photo', icon: 'photo-camera', type: 'MaterialIcons', action: onCamera },
+  { label: 'Upload from Gallery', icon: 'image', type: 'MaterialIcons', action: onGallery },
+  { label: 'View Photo', icon: 'visibility', type: 'MaterialIcons', action: onView },
+];
 
+// 👉 show delete only if image exists
+if (type === 'profile' && onDelete) {
+  options.push({
+    label: 'Delete Photo',
+    icon: 'delete',
+    type: 'MaterialIcons',
+    action: onDelete,
+  });
+}
   return (
     <ModalRN
       isVisible={visible}
@@ -1316,8 +1330,24 @@ onView={() => {
     imageUrl: profileState.imageURL,
   });
 }}
-              onDelete={handleDeleteProfile}
-              type="profile"
+onDelete={() => {
+  if (!profileState.imageURL) {
+    ToastAndroid.show(
+      "No profile picture to delete",
+      ToastAndroid.SHORT
+    );
+    return;
+  }
+
+  Alert.alert(
+    "Delete Profile Picture",
+    "Are you sure you want to delete your profile picture?",
+    [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete", onPress: handleDeleteProfile }
+    ]
+  );
+}}         type="profile"
               ownerId={ownerId}
               routedId={userId}
               theme={theme}

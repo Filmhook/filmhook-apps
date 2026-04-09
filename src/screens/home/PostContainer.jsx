@@ -52,6 +52,35 @@ import './../../legacy/Screens/i18n';
 import PostActions from './../home/PostActions';
 
 
+
+const getAvatarColor = (name = '') => {
+  const colors = [
+    '#f44336', '#e91e63', '#9c27b0', '#572f9c',
+    '#6674c5', '#2196f3', '#03a9f4', '#00bcd4',
+    '#009688', '#4caf50', '#8bc34a', '#cddc39',
+    '#ffc107', '#ff9800', '#ff5722'
+  ];
+
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+
+  return colors[sum % colors.length];
+};
+
+const getTextColor = (bgColor) => {
+  const color = bgColor.replace('#', '');
+  const r = parseInt(color.substring(0, 2), 16);
+  const g = parseInt(color.substring(2, 4), 16);
+  const b = parseInt(color.substring(4, 6), 16);
+
+  const darken = (val) => Math.max(0, val - 80);
+
+  return `rgb(${darken(r)}, ${darken(g)}, ${darken(b)})`;
+};
+
+
 const { width, } = Dimensions.get('window');
 
 // ✅ NEW — nitro-sound version
@@ -838,17 +867,44 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
       >
         <View style={styles.postCommentHeader}>
           <View style={[globals.fdRow, globals.align_flex_start]}>
-            <TouchableOpacity style={styles.profileContainer}>
-              <FastImage
-                source={
-                  comment?.userProfilePic
-                    ? { uri: comment.userProfilePic }
-                    : Images.profile3d
-                }
-                style={styles.roundProImg}
-                resizeMode="cover"
-              />
-            </TouchableOpacity>
+         
+
+<TouchableOpacity style={styles.profileContainer}>
+  {(
+    comment?.userProfilePic &&
+    comment.userProfilePic.trim() !== '' &&
+    comment.userProfilePic !== 'null'
+  ) ? (
+    <FastImage
+      source={{ uri: comment.userProfilePic }}
+      style={styles.roundProImg}
+      resizeMode="cover"
+    />
+  ) : (
+    <View
+      style={[
+        styles.roundProImg,
+        {
+          backgroundColor: getAvatarColor(comment?.userName || ''),
+          justifyContent: 'center',
+          alignItems: 'center',
+        },
+      ]}
+    >
+      <Text
+        style={{
+          color: getTextColor(getAvatarColor(comment?.userName || '')),
+          fontWeight: 'bold',
+        }}
+      >
+        {comment?.userName?.trim()?.charAt(0)?.toUpperCase() || '?'}
+      </Text>
+    </View>
+  )}
+</TouchableOpacity>
+
+
+
             <View style={globals.flex_1}>
               <TouchableOpacity style={[globals.fdRow, globals.align_center]}>
                 <Text style={styles.userName}>{comment.userName}</Text>
@@ -1714,11 +1770,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   roundProImg: {
-    width: responsiveWidth(10),
-    height: responsiveWidth(10),
-    borderRadius: 99,
-    borderWidth: 1,
-    borderColor: "black",
+   width: responsiveWidth(10),
+  height: responsiveWidth(10),
+  borderRadius: 5,          // 👈 FIXED
+  borderWidth: 1,
+  borderColor: "gray",
+  overflow: 'hidden',
   },
   postCommentsContainer: {
     paddingVertical: 10,
