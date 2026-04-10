@@ -55,7 +55,7 @@ import { decryptMessage, encryptMessage } from './../../utils/crypto';
 
 const getAvatarColor = (name = '') => {
   const colors = [
-    '#f44336', '#e91e63', '#9c27b0', '#572f9c',
+    '#eae4e4', '#e91e63', '#9c27b0', '#572f9c',
     '#6674c5', '#2196f3', '#03a9f4', '#00bcd4',
     '#009688', '#4caf50', '#8bc34a', '#cddc39',
     '#ffc107', '#ff9800', '#ff5722'
@@ -179,7 +179,7 @@ const ChatScreen = () => {
 
   const getFileTypeFromPath = (filePath) => {
     if (!filePath) return 'unknown';
-    const ext = filePath.split('.').pop().toLowerCase().split('?')[0]; // handle query params too
+    const ext = filePath.split('.').pop().toLowerCase().split('?')[0]; 
 
     if (['mp3', 'm4a', 'ogg', 'wav', 'aac'].includes(ext)) return 'audio';
     if (['mp4', 'webm', 'mov', 'avi', 'mkv'].includes(ext)) return 'video';

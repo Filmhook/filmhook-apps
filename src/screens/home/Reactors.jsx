@@ -14,7 +14,7 @@ import { Text, TouchableOpacity, View } from './../../components/themed';
 
 const getAvatarColor = (name = '') => {
   const colors = [
-    '#f44336', '#e91e63', '#9c27b0', '#572f9c',
+    '#eae4e4', '#e91e63', '#9c27b0', '#572f9c',
     '#6674c5', '#2196f3', '#03a9f4', '#00bcd4',
     '#009688', '#4caf50', '#8bc34a', '#cddc39',
     '#ffc107', '#ff9800', '#ff5722'

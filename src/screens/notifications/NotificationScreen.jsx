@@ -1,6 +1,7 @@
 import Feather from '@react-native-vector-icons/feather';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
 import FontAwesome5 from '@react-native-vector-icons/fontawesome5';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import React, { useCallback, useContext, useState } from 'react';
 import {
@@ -9,6 +10,9 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Swipeable } from 'react-native-gesture-handler';
+import {
+  responsiveHeight
+} from 'react-native-responsive-dimensions';
 import Toast from 'react-native-toast-message';
 import privateAPI from '../../api/privateAPI';
 import { SkeletonList } from '../../components/SkeletonLoader';
@@ -16,17 +20,13 @@ import { FlatList, ScrollView, Text, TextInput, TouchableOpacity, View } from '.
 import { NOTIFICATION_PAGE_SIZE } from '../../constants/constants';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from './../../constants/assetsImports';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
-import {
-  responsiveHeight
-} from 'react-native-responsive-dimensions';
 
 import { BackHandler } from 'react-native';
 
 
 const tabs = ['All', 'Unread', 'Industry User', 'Public User'];
 const getAvatarColor = (name = '') => {
-  const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#6674c5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffc107', '#ff9800', '#ff5722'];
+  const colors = ['#eae4e4', '#e91e63', '#9c27b0', '#673ab7', '#6674c5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffc107', '#ff9800', '#ff5722'];
   let sum = 0;
   for (let i = 0; i < name.length; i++) {
     sum += name.charCodeAt(i);
@@ -124,6 +124,7 @@ const NotificationItem = ({
 
   const bgColor = getAvatarColor(item.senderName);
   const theme = useContext(ThemeContext);
+
   return (
     <Swipeable
       ref={rowRef}
@@ -236,20 +237,18 @@ const NotificationItem = ({
 
         {/* Notification text */}
         <View themed={false} style={styles.notificationTextContainer}>
-          <View themed={false} style={styles.textRow}>
-            {/* 🧩 Hide senderName for REPORT_CONFIRMATION */}
-            {item?.type?.toLowerCase() !== 'post_report' && !isReportConfirmation && (
-              <Text style={styles.userName}>
-                {item.senderName}
-                {item.senderName2 ? ` and ${item.senderName2}` : ''}
-              </Text>
-            )}
-            <Text style={styles.notificationText}>
-              {item.message}
-            </Text>
-          </View>
+<View style={styles.textRow}>
+<Text style={[styles.fullText, { backgroundColor: theme.backgroundColorSecondary }]}>
+    <Text style={styles.userName}>
+      {item.senderName}
+      {item.senderName2 ? ` and ${item.senderName2}` : ''}
+    </Text>
+    {' '}
+    {item.message}
+  </Text>
+</View>
 
-          <View themed={false} style={styles.metaRow}>
+  <View themed={false} style={styles.metaRow}>
             <Text style={styles.timeText}>{item.time}</Text>
             {item.unread && <View style={styles.unreadDot} />}
           </View>
@@ -839,13 +838,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     fontSize: 16,
   },
-  tabsRow: {
-    flexGrow: 0,
-    flexShrink: 0,
-    maxHeight: 42,
-    marginBottom: 10,
-    paddingHorizontal: 20,
-  },
+ 
   tabRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -860,11 +853,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 6,
-  },
-  tabRow: {
-  flexDirection: 'row',
-  alignItems: 'center',
-},
+  }, 
 
   tabsContent: {
     // flexGrow: 1,
@@ -906,7 +895,7 @@ const styles = StyleSheet.create({
     shadowColor: '#101010',
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
+    // shadowOpacity: 0.1,
     shadowRadius: 6,
     elevation: 3,
   },
@@ -943,19 +932,19 @@ const styles = StyleSheet.create({
   notificationTextContainer: {
     flex: 1,
   },
-  textRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-  },
+
   notificationText: {
     fontSize: 14,
     writingDirection: 'ltr'
   },
-  userName: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    writingDirection: 'rtl'
-  },
+ userName: {
+  fontSize: 14,
+  fontWeight: 'bold',
+  marginRight: 4, 
+ // ✅ small spacing between name & text
+},
+
+
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -974,8 +963,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#00A2E8',
     marginLeft: 8,
   },
-
-
+fullText: {
+  paddingHorizontal: 4,
+  paddingVertical: 2,
+  borderRadius: 4,
+},
   ratingContent: {
   position: 'absolute',
   paddingHorizontal: 3,   // 👈 reduce a bit
@@ -1038,13 +1030,13 @@ const styles = StyleSheet.create({
   notificationWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginRight: 12,
+    marginRight: 6,
   },
 
   rowWrapper: {
     position: 'relative',
     flexDirection: 'row',
-    marginRight: 12,
+    marginRight: 4,
   },
   rowCenter: {
     flexDirection: 'row',
@@ -1054,7 +1046,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#FFCDD2',
+    backgroundColor: '#8a0714',
     alignItems: 'center',
     justifyContent: 'center',
   },

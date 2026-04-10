@@ -1,5 +1,6 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import LottieView from 'lottie-react-native';
 import moment from 'moment';
@@ -11,6 +12,7 @@ import {
   Dimensions,
   Image,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   RefreshControl,
   StyleSheet,
@@ -20,7 +22,6 @@ import {
 import { Calendar } from 'react-native-calendars';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import ImagePicker from 'react-native-image-crop-picker';
-import { Modal } from 'react-native';
 import ModalRN from 'react-native-modal';
 import Carousel from 'react-native-reanimated-carousel';
 import {
@@ -43,8 +44,6 @@ import Education from './Education';
 import Profession from './Profession';
 import Professionalinfo from './Professional_Info';
 import ProfessionAtIndustry from './ProfessionAtIndustry';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
-import { Divider } from 'react-native-paper';
 const { width, height } = Dimensions.get('window');
 
 const IMAGE_PICKER_OPTIONS = {
@@ -72,7 +71,7 @@ const COVER_IMAGE_PICKER_OPTIONS = {
 
 const getAvatarColor = (name = '') => {
   const colors = [
-    '#f44336', '#e91e63', '#9c27b0', '#673ab7',
+    '#eae4e4', '#e91e63', '#9c27b0', '#673ab7',
     '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4',
     '#009688', '#4caf50', '#8bc34a', '#cddc39',
     '#ffc107', '#ff9800', '#ff5722'
@@ -1728,13 +1727,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: responsiveHeight(4.4),
     width: responsiveWidth(26),
-    borderRadius: responsiveWidth(2),
+    borderRadius: responsiveWidth(1),
     marginTop: responsiveHeight(2),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#afb1b9',
     borderColor: '#8f8d8d',
-    borderRadius: responsiveWidth(1),
+   
   },
 
   followings: {
@@ -1742,13 +1741,13 @@ const styles = StyleSheet.create({
     borderColor: '#8f8d8d',
     height: responsiveHeight(4.4),
     width: responsiveWidth(26),
-    borderRadius: responsiveWidth(2),
+    borderRadius: responsiveWidth(1),
     marginLeft: responsiveWidth(2),
     marginTop: responsiveHeight(2),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#69c8f8',
-    borderRadius: responsiveWidth(1),
+
   },
   followers_text: {
     fontSize: responsiveFontSize(1.5),
