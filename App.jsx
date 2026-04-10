@@ -1,19 +1,6 @@
 import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
-import { useCallback, useEffect, useRef, useContext,useState } from 'react';
-import { Alert, AppState, NativeModules, PermissionsAndroid, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { Provider } from 'react-redux';
-import NetworkBanner from './src/legacy/Screens/NetworkBanner';
-import Appnavigator from './src/navigation/appnavigator';
-import { store } from './src/state/redux/store';
-import ThemeProvider from './src/theme/ThemeProvider';
-import {ThemeContext} from './src/theme/ThemeProvider';
-import { cancelCallNotification, showIncomingCallNotification } from './src/utils/callNotification';
- import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp } from '@react-native-firebase/app';
-import { StatusBar } from 'react-native' ;
 import {
   getMessaging,
   getToken,
@@ -22,16 +9,25 @@ import {
   requestPermission,
 } from '@react-native-firebase/messaging';
 import { createNavigationContainerRef } from '@react-navigation/native';
-import { Platform } from 'react-native';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Alert, AppState, NativeModules, PermissionsAndroid, Platform, StatusBar, StyleSheet, Text, TextInput } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import GetLocation from 'react-native-get-location';
 import InCallManager from 'react-native-incall-manager';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { Provider } from 'react-redux';
 import IncomingCallModal from './src/agora/IncomingCallModal';
 import SocketService from './src/agora/SocketService';
 import privateAPI from './src/api/privateAPI';
 import { CALL_STATUS } from './src/call/CallState';
 import { CallProvider, useCall } from './src/context/CallContext';
 import { OnlineStatusProvider } from './src/context/OnlineStatusContext';
+import NetworkBanner from './src/legacy/Screens/NetworkBanner';
+import Appnavigator from './src/navigation/appnavigator';
+import { store } from './src/state/redux/store';
+import ThemeProvider, { ThemeContext } from './src/theme/ThemeProvider';
+import { cancelCallNotification, showIncomingCallNotification } from './src/utils/callNotification';
 import { getUserId } from './src/utils/utils';
 
 export const navigationRef = createNavigationContainerRef();

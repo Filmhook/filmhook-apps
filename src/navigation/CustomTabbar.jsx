@@ -4,13 +4,13 @@ import React, { useCallback, useContext, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TouchableOpacity, View } from '../components/themed';
 import { useProfilePicture } from '../hooks/useProfilePicture';
 import { ThemeContext } from '../theme/ThemeProvider';
 import { getUserId } from '../utils/utils';
 import ProfileTab from './ProfileTab';
 import TabIcon from './TabIcon';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 
 const CustomTabBar = ({ state, descriptors, navigation, tabConfig }) => {
