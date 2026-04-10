@@ -320,7 +320,7 @@ userItem: {
     // paddingVertical: 2,
     borderEndEndRadius: 5,
     borderStartEndRadius: 5,
-    backgroundColor: '#201f1f',
+    backgroundColor: '#545454',
     bottom: -5,
     right: 10,
      zIndex: 10,

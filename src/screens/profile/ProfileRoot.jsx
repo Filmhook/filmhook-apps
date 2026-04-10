@@ -1372,9 +1372,31 @@ onView={() => {
     activeIndex: activeIndex,
   });
 }}
-              onDelete={() =>
-                handleDeleteCover(profileState.coverPics[activeIndex]?.id)
-              }
+             onDelete={() => {
+  const currentCover = profileState.coverPics?.[activeIndex];
+
+  // ❌ If no image → show toast
+  if (!currentCover?.filePath) {
+    ToastAndroid.show(
+      "No cover picture to delete",
+      ToastAndroid.SHORT
+    );
+    return;
+  }
+
+  // ✅ If image exists → confirm delete
+  Alert.alert(
+    "Delete Cover Picture",
+    "Are you sure you want to delete your cover picture?",
+    [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        onPress: () => handleDeleteCover(currentCover?.id),
+      },
+    ]
+  );
+}}
               type="cover"
               ownerId={ownerId}
               routedId={userId}

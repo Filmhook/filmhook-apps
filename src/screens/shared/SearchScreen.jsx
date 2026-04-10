@@ -308,8 +308,9 @@ const SearchScreen = () => {
 
             {item.userType === 'Industry User' && item.adminReview ? (
               <View style={styles.reviewBadge}>
-                <Text style={styles.adminReview}>{item.adminReview.toFixed(1)}</Text>
-                <MaterialIcons name="star" size={10} color="#FFD700" style={globals.mr_4} />
+             
+                <MaterialIcons name="star" size={14} color="#FFD700" style={globals.mr_3} />
+                   <Text style={styles.adminReview}>{item.adminReview.toFixed(1)}</Text>
               </View>
             ) : null}
           </View>
@@ -359,13 +360,16 @@ const SearchScreen = () => {
 
           <MaterialIcons name="search" size={22} color="gray" />
 
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search by Username..."
-            placeholderTextColor="gray"
-            value={searchKey}
-            onChangeText={setSearchKey}
-          />
+       <TextInput
+  style={[
+    styles.searchInput,
+    { color: theme.color } // ✅ dynamic color
+  ]}
+  placeholder="Search by Username..."
+  placeholderTextColor="gray"
+  value={searchKey}
+  onChangeText={setSearchKey}
+/>
 
           {searchKey.length > 0 && (
             <TouchableOpacity onPress={() => setSearchKey('')}>
@@ -435,7 +439,7 @@ const SearchScreen = () => {
 const styles = StyleSheet.create({
   nameContainer: { width: "80%" },
   modal: { justifyContent: 'flex-end', margin: 0 },
-  view: { alignItems: 'center', marginRight: 10 },
+  view: { alignItems: 'center', marginRight: 10,   position: 'relative', },
   touchableOpacity: { flexDirection: 'row', width: "80%", alignItems: 'center' },
   container: { flex: 1, padding: 15 },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
@@ -493,21 +497,28 @@ const styles = StyleSheet.create({
   modalOptionText: { fontSize: 18, fontWeight: '600', marginLeft: 10 },
   modalIcon: { width: 22 },
   userType: { fontSize: 13, color: '#00A2E8', marginTop: 2 },
+
   reviewBadge: {
-    borderRadius: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    bottom: 5,
-    right: 4,
-    borderWidth: 1,
-    borderColor: "black"
+    position: 'absolute',        // 👈 NEW
+  backgroundColor: '#545454',  // 👈 NEW
+  paddingHorizontal: 2.5,
+  borderEndEndRadius: 5,
+  borderStartEndRadius: 5,
+  bottom: -5,                  // 👈 move below image
+  left: -1,
+  zIndex: 10,
+
+  flexDirection: 'row',
+  alignItems: 'center',
+
+  borderWidth: 0,  
   },
   adminReview: {
-    fontSize: 11,
-    textAlign: 'center',
-    paddingHorizontal: 6,
-    maxWidth: 100,
-    flexShrink: 1,
+  fontSize: 12,
+  textAlign:'center',
+  color: '#fff',       // 👈 NEW (white text)
+  fontWeight: '600',
+  paddingHorizontal: 2,
   },
   rowSpaceBetween: {
     flexDirection: "row",

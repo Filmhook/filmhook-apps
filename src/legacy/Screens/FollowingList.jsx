@@ -95,7 +95,7 @@ useEffect(() => {
       userName: item.userName,
       review: item.review,
       profilePic: item.userProfilePicUrl,
-      key: `profile-${item.followersRequestSenderId}-${Date.now()}` // Add this unique key
+      key: `profile-${item.followersRequestSenderId}-${Date.now()}` 
 
     });
   };

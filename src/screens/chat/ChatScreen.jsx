@@ -2621,14 +2621,15 @@ const avatarTextColor = getTextColor(avatarBg);
 
     return (
       <View style={styles.ratingBadge}>
-        <Text style={styles.ratingText}>
-          {Number(adminReview ?? 0).toFixed(1)}
-        </Text>
-        <Image
+           <Image
           source={Images.star}
           style={styles.starIcon}
           resizeMode="contain"
         />
+        <Text style={styles.ratingText}>
+          {Number(adminReview ?? 0).toFixed(1)}
+        </Text>
+     
       </View>
     );
   };
@@ -3368,9 +3369,9 @@ initialText: {
     borderRadius: 4,
     backgroundColor: "#545454",
     position: 'absolute',
-    top: responsiveHeight(4),
-    left: responsiveWidth(1.8),
-    paddingHorizontal: 4,
+    top: responsiveHeight(3.5),
+    left: -0.5,
+    paddingHorizontal: 6.5,
     paddingVertical: 2,
   },
   ratingText: {
@@ -3382,6 +3383,7 @@ initialText: {
   starIcon: {
     width: responsiveWidth(2.5),
     height: responsiveWidth(2.5),
+     transform: [{ translateX: -2 }],  
   },
   UsernameText: {
     fontSize: 16,

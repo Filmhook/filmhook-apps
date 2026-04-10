@@ -54,7 +54,7 @@ const getNotificationIcon = type => {
       };
 
     case 'follow':
-      return { name: 'user-plus', backgroundColor: '#C8E6C9', color: '#388E3C' };
+      return {  library: 'material', name: 'person-add-alt-1', backgroundColor: '#C8E6C9', color: '#388E3C' };
 
     case 'like':
       return { name: 'heart', backgroundColor: '#FFCDD2', color: '#E53935' };
@@ -93,17 +93,17 @@ const NotificationItem = ({
   selectedItems,
   swipeableRefs,
 }) => {
-const rowRef = React.useRef(null);
+  const rowRef = React.useRef(null);
 
-React.useEffect(() => {
-  if (rowRef.current) {
-    swipeableRefs.current[item.id] = rowRef.current;
-  }
+  React.useEffect(() => {
+    if (rowRef.current) {
+      swipeableRefs.current[item.id] = rowRef.current;
+    }
 
-  return () => {
-    delete swipeableRefs.current[item.id];
-  };
-}, [item.id]);
+    return () => {
+      delete swipeableRefs.current[item.id];
+    };
+  }, [item.id]);
 
   const isSelected = selectedItems.includes(item.id);
 
@@ -125,28 +125,28 @@ React.useEffect(() => {
   const bgColor = getAvatarColor(item.senderName);
   const theme = useContext(ThemeContext);
   return (
-<Swipeable
-  ref={rowRef}
-   enabled={!multiSelectMode}
-  friction={1.2}
-  overshootRight={false}
-  rightThreshold={30}
+    <Swipeable
+      ref={rowRef}
+      enabled={!multiSelectMode}
+      friction={1.2}
+      overshootRight={false}
+      rightThreshold={30}
 
- onSwipeableWillOpen={() => {
-  if (multiSelectMode) return;
-  Object.values(swipeableRefs.current).forEach(ref => {
-    if (
-      ref &&
-      ref !== rowRef.current &&
-      typeof ref.close === 'function'   
-    ) {
-      ref.close();
-    }
-  });
-}}
+      onSwipeableWillOpen={() => {
+        if (multiSelectMode) return;
+        Object.values(swipeableRefs.current).forEach(ref => {
+          if (
+            ref &&
+            ref !== rowRef.current &&
+            typeof ref.close === 'function'
+          ) {
+            ref.close();
+          }
+        });
+      }}
 
-  renderRightActions={!multiSelectMode ? rightActions : undefined}
->
+      renderRightActions={!multiSelectMode ? rightActions : undefined}
+    >
       <TouchableOpacity
         onPress={() => {
           multiSelectMode ? onSelect(item.id) : onPress(item.inAppNotificationId);
@@ -154,7 +154,7 @@ React.useEffect(() => {
         onLongPress={() => onSelect(item.id)}
         activeOpacity={0.8}
         style={[
-          styles.notificationItem,{ backgroundColor: theme.backgroundColorSecondary },
+          styles.notificationItem, { backgroundColor: theme.backgroundColorSecondary },
           isSelected && styles.selectedItem
         ]}
       >
@@ -179,8 +179,20 @@ React.useEffect(() => {
                         </Text>
                       </View>
                     )}
-                  </View>
 
+                    {/* ⭐ ADD THIS BLOCK */}
+                    {!isReportConfirmation &&
+                      item.category === 'Industry User' &&
+                      item.adminReview != null && (
+                        <View style={styles.ratingContent}>
+                       <FontAwesome name="star" size={9} color="#FFD700" style={{ marginRight: -4}} />
+                          <Text style={styles.ratingOverlayText}>
+                            {item.adminReview.toFixed(1)}
+                          </Text>
+
+                        </View>
+                      )}
+                  </View>
                   {!isReportConfirmation && item.senderName2 ? (
                     <Image
                       source={
@@ -206,37 +218,20 @@ React.useEffect(() => {
                     { backgroundColor: icon.backgroundColor },
                   ]}
                 >
-                  {icon.library === 'feather' ? (
-                    <Feather
-                      name={icon.name}
-                      size={10}
-                      color={icon.color}
-                    />
-                  ) : (
-                    <FontAwesome5
-                      name={icon.name}
-                      size={10}
-                      color={icon.color}
-                      solid
-                    />
-                  )}
+               {icon.library === 'feather' ? (
+  <Feather name={icon.name} size={10} color={icon.color} />
+) : icon.library === 'material' ? (
+  <MaterialIcons name={icon.name} size={10} color={icon.color} />
+) : (
+  <FontAwesome5 name={icon.name} size={10} color={icon.color} solid />
+)}
                 </View>
               );
             })()}
 
           </View>
 
-          {!isReportConfirmation &&
-            item.type !== 'post_report' &&
-            item.senderName !== 'FIlm-hook' &&
-            !item.senderName2 &&
-            item.category === 'Industry User' &&
-            item.adminReview != null && (
-              <View style={styles.ratingBadge}>
-                <Text style={styles.ratingText}>{item.adminReview.toFixed(1)}</Text>
-                <FontAwesome5 name="star" size={10} color="gold" style={styles.starIcon} />
-              </View>
-            )}
+
         </View>
 
         {/* Notification text */}
@@ -278,7 +273,7 @@ export default function NotificationScreen() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
-const swipeableRefs = React.useRef({});
+  const swipeableRefs = React.useRef({});
 
   const route = useRoute();
   const refreshUnseen = route.params?.refreshUnseen;
@@ -293,13 +288,13 @@ const swipeableRefs = React.useRef({});
   const navigation = useNavigation();
 
   const handleBackPress = () => {
-  if (multiSelectMode) {
-    setMultiSelectMode(false);
-    setSelectedItems([]);
-    return true; // ⛔ stop going back
+    if (multiSelectMode) {
+      setMultiSelectMode(false);
+      setSelectedItems([]);
+      return true; // ⛔ stop going back
+    }
+    return false; // ✅ allow normal back
   }
-  return false; // ✅ allow normal back
-}
 
 
   const onRefresh = async () => {
@@ -362,43 +357,43 @@ const swipeableRefs = React.useRef({});
       setIsLoading(false);
     }
   };
-  
-React.useEffect(() => {
-  if (multiSelectMode) {
-    Object.values(swipeableRefs.current).forEach(ref => {
-      if (ref && typeof ref.close === 'function') {
-        ref.close();
-      }
-    });
-  }
-}, [multiSelectMode]);
-useFocusEffect(
-  useCallback(() => {
-    // 🔥 Fetch notifications
-    fetchNotifications();
 
-    if (refreshUnseen) {
-      refreshUnseen();
+  React.useEffect(() => {
+    if (multiSelectMode) {
+      Object.values(swipeableRefs.current).forEach(ref => {
+        if (ref && typeof ref.close === 'function') {
+          ref.close();
+        }
+      });
     }
+  }, [multiSelectMode]);
+  useFocusEffect(
+    useCallback(() => {
+      // 🔥 Fetch notifications
+      fetchNotifications();
 
-    // 🔥 Handle back press
-    const onBackPress = () => {
-      if (multiSelectMode) {
-        setMultiSelectMode(false);
-        setSelectedItems([]);
-        return true;
+      if (refreshUnseen) {
+        refreshUnseen();
       }
-      return false;
-    };
 
-    const subscription = BackHandler.addEventListener(
-      'hardwareBackPress',
-      onBackPress
-    );
+      // 🔥 Handle back press
+      const onBackPress = () => {
+        if (multiSelectMode) {
+          setMultiSelectMode(false);
+          setSelectedItems([]);
+          return true;
+        }
+        return false;
+      };
 
-    return () => subscription.remove();
-  }, [multiSelectMode])
-);
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress
+      );
+
+      return () => subscription.remove();
+    }, [multiSelectMode])
+  );
   const timeAgo = timestamp => {
     const now = new Date();
     const past = new Date(timestamp);
@@ -657,16 +652,16 @@ useFocusEffect(
           {!searchOpen ? (
             <>
               {/* 🔙 Back Button (optional) */}
-            <TouchableOpacity
-  onPress={() => {
-    if (multiSelectMode) {
-      setMultiSelectMode(false);
-      setSelectedItems([]);
-    } else {
-      navigation.goBack();
-    }
-  }}
->
+              <TouchableOpacity
+                onPress={() => {
+                  if (multiSelectMode) {
+                    setMultiSelectMode(false);
+                    setSelectedItems([]);
+                  } else {
+                    navigation.goBack();
+                  }
+                }}
+              >
                 <MaterialIcons name="arrow-back" size={26} color={theme.color} />
               </TouchableOpacity>
 
@@ -706,36 +701,42 @@ useFocusEffect(
 
         </View>
       </View>
-   <View style={{ height: 50 }}>
-  <ScrollView
-    horizontal
-    showsHorizontalScrollIndicator={false}
-    contentContainerStyle={styles.tabsContent}
-  >
-        {tabs.map(tab => (
-          <TouchableOpacity
-  key={tab}
-  onPress={() => setActiveTab(tab)}
-  style={styles.tabButton}
->
-  <View style={styles.tabContainer}>
-    
-    <Text
-      style={[
-        styles.tabText,
-        activeTab === tab && styles.activeTabText
-      ]}
-    >
-      {tab}
-    </Text>
+      <View style={{ height: 50 }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.tabsContent}
+        >
+          {tabs.map(tab => (
+            <TouchableOpacity
+              key={tab}
+              onPress={() => setActiveTab(tab)}
+              style={styles.tabButton}
+            >
+              <View style={styles.tabContainer}>
+ <View style={styles.tabRow}>
+                <Text
+                  style={[
+                    styles.tabText,
+                    activeTab === tab && styles.activeTabText
+                  ]}
+                >
+                  {tab}
+                </Text>
+ {tab === 'Unread' && unreadCount > 0 && (
+                <View style={styles.unreadBadge}>
+                  <Text style={styles.unreadBadgeText}>{unreadCount}</Text>
+                </View>
+                
+                   )}
+                   </View>
+                {/* 🔥 UNDERLINE */}
+                {activeTab === tab && <View style={styles.underline} />}
 
-    {/* 🔥 UNDERLINE */}
-    {activeTab === tab && <View style={styles.underline} />}
-
-  </View>
-</TouchableOpacity>
-        ))}
-      </ScrollView>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
       </View>
 
       <FlatList
@@ -750,7 +751,7 @@ useFocusEffect(
             onSelect={onSelect}
             multiSelectMode={multiSelectMode}
             selectedItems={selectedItems}
-            swipeableRefs={swipeableRefs} 
+            swipeableRefs={swipeableRefs}
           />
         )}
         refreshing={refreshing}
@@ -851,41 +852,46 @@ const styles = StyleSheet.create({
   },
 
   tabButton: {
-   paddingHorizontal: 12,
-  alignItems: 'center',
-},
+    paddingHorizontal: 12,
+    alignItems: 'center',
+  },
 
-tabContainer: {
-  alignItems: 'center',
+  tabContainer: {
+    alignItems: 'center',
     justifyContent: 'center',
-  paddingVertical: 6,},
-
-tabsContent: {
-  // flexGrow: 1,
- flexDirection: 'row',   // 🔥 KEY LINE
+    paddingVertical: 6,
+  },
+  tabRow: {
+  flexDirection: 'row',
   alignItems: 'center',
-  paddingHorizontal: 10,
-},
-tabText: {
-  fontSize: 16,
-  color: '#777',
-  fontWeight: '900',
 },
 
-activeTabText: {
-  color: '#00A2E8',  
-  fontWeight: '900',
-},
+  tabsContent: {
+    // flexGrow: 1,
+    flexDirection: 'row',   // 🔥 KEY LINE
+    alignItems: 'center',
+    paddingHorizontal: 10,
+  },
+  tabText: {
+    fontSize: 16,
+    color: '#777',
+    fontWeight: '900',
+  },
 
-underline: {
-  marginTop: 4,
-  height: 2,
-  alignSelf: 'center',   // 🔥 centers under text
-  width: 40,          // 🔥 not too small
-  paddingHorizontal: 10, // 🔥 grows with text feel
-  backgroundColor: '#00A2E8',
-  borderRadius: 2,
-},
+  activeTabText: {
+    color: '#00A2E8',
+    fontWeight: '900',
+  },
+
+  underline: {
+    marginTop: 4,
+    height: 2,
+    alignSelf: 'center',   // 🔥 centers under text
+    width: 40,          // 🔥 not too small
+    paddingHorizontal: 10, // 🔥 grows with text feel
+    backgroundColor: '#00A2E8',
+    borderRadius: 2,
+  },
   notificationItem: {
     width: '100%',
     alignSelf: 'stretch',
@@ -968,29 +974,33 @@ underline: {
     backgroundColor: '#00A2E8',
     marginLeft: 8,
   },
-  ratingBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#000',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 12,
-    marginRight: 6,
+
+
+  ratingContent: {
+  position: 'absolute',
+  paddingHorizontal: 3,   // 👈 reduce a bit
+  borderEndEndRadius: 5,
+  borderStartEndRadius: 5,
+  backgroundColor: '#545454',
+  bottom: 0,
+  right: 0,
+  zIndex: 10,
+  flexDirection: 'row',
+  alignItems: 'center',
   },
-  ratingText: {
-    color: 'white',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  starIcon: {
-    marginLeft: 2,
+
+  ratingOverlayText: {
+      fontSize: 9.5,        // 👈 slightly smaller
+  color: '#fff',
+  fontWeight: '600',
+  marginLeft: 5, 
   },
   deleteButton: {
     backgroundColor: 'red',
     justifyContent: 'center',
     alignItems: 'center',
-  width: 60,
-  marginVertical: 3,      
+    width: 60,
+    marginVertical: 3,
     borderTopRightRadius: 8,
     borderBottomRightRadius: 8,
   },
@@ -1088,4 +1098,5 @@ underline: {
     color: '#666',
     fontSize: 14,
   },
+  
 });
