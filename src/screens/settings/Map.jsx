@@ -25,6 +25,35 @@ import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
 
+
+const getAvatarColor = (name = '') => {
+  const colors = [
+    '#eae4e4', '#e91e63', '#9c27b0', '#572f9c',
+    '#6674c5', '#2196f3', '#03a9f4', '#00bcd4',
+    '#009688', '#4caf50', '#8bc34a', '#cddc39',
+    '#ffc107', '#ff9800', '#ff5722'
+  ];
+
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+
+  return colors[sum % colors.length];
+};
+
+const getTextColor = (bgColor) => {
+  const color = bgColor.replace('#', '');
+  const r = parseInt(color.substring(0, 2), 16);
+  const g = parseInt(color.substring(2, 4), 16);
+  const b = parseInt(color.substring(4, 6), 16);
+  const darken = (val) => Math.max(0, val - 80);
+
+  return `rgb(${darken(r)}, ${darken(g)}, ${darken(b)})`;
+};
+
+
+
 const PrivacyPolicyModal = ({ visible, onClose }) => (
   <Modal
     visible={visible}
@@ -533,74 +562,109 @@ const Map = () => {
       longitudeDelta: 0.05,
     });
   };
+  const renderItem = ({ item }) => {
+    const isValidImage =
+      item.profilePic &&
+      item.profilePic.trim() !== '' &&
+      item.profilePic !== 'null';
 
-  const renderItem = ({ item }) => (
-    <View style={[styles.itemContainer, { backgroundColor }]}>
-      <TouchableOpacity
-        style={styles.profileBox}
-        onPress={() =>
-          navigation.navigate('ProfileRoot', { userId: item.userId })
-        }
-      >
-        <View style={{ alignItems: 'center' }}>
-          <Image
-            source={
-              item.profilePic
-                ? { uri: item.profilePic }
-                : Images.profile3d
-            }
-            style={styles.image}
-          />
+    const bgColor = getAvatarColor(item.userName);
 
-          {item.userType === 'Industry User' && (
-            <View style={styles.ratingBadge}>
-              <Text style={styles.ratingText}>
-                ⭐ {item.review?.toFixed(1) ?? '0.0'}
-              </Text>
-            </View>
-          )}
-        </View>
-
-        <View style={styles.container2}>
-          <Text style={[styles.name, { color }]}>
-            {item.userName}
-          </Text>
-
-          <Text style={styles.role}>
-            {item.userType === 'Public User'
-              ? 'Public User'
-              : item.professionNames?.[0]}
-          </Text>
-        </View>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={{ width: '30%', flexDirection: "row", alignItems: 'flex-end', justifyContent: "flex-end" }}
-        onPress={() => {
-          if (!isEnabled) {
-            if (Platform.OS === 'android') {
-              ToastAndroid.show(
-                'Please turn on your location',
-                ToastAndroid.SHORT
-              );
-            } else {
-              alert('Please turn on your location');
-            }
-            return;
+    return (
+      <View style={[styles.itemContainer, { backgroundColor }]}>
+        <TouchableOpacity
+          style={styles.profileBox}
+          onPress={() =>
+            navigation.navigate('ProfileRoot', { userId: item.userId })
           }
-          focusOnUser(item);
-        }}
-      ><MaterialIcons name="location-pin" size={20} color="#00A2E8" />
-        <Text style={styles.distance}>
-          {item.distance === '0 m' ||
-            item.distance === '0km' ||
-            item.distance === '0 km'
-            ? 'Nearby'
-            : item.distance ?? ''}
-        </Text>
-      </TouchableOpacity>
-    </View>
-  );
+        >
+          <View style={{ alignItems: 'center' }}>
+
+            <View style={styles.image}>
+              {isValidImage ? (
+                <Image
+                  source={{ uri: item.profilePic }}
+                  style={{ width: '100%', height: '100%', borderRadius: 5 }}
+                />
+              ) : (
+                <View
+                  style={{
+                    flex: 1,
+                    backgroundColor: bgColor,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    borderRadius: 5,
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: getTextColor(bgColor),
+                      fontWeight: 'bold',
+                      fontSize: 18,
+                    }}
+                  >
+                    {item.userName?.charAt(0)?.toUpperCase() || '?'}
+                  </Text>
+                </View>
+              )}
+            </View>
+
+            {item.userType === 'Industry User' && (
+              <View style={styles.ratingBadge}>
+                <Text style={styles.ratingText}>
+                  ⭐ {item.review?.toFixed(1) ?? '0.0'}
+                </Text>
+              </View>
+            )}
+          </View>
+
+          <View style={styles.container2}>
+            <Text style={[styles.name, { color }]}>
+              {item.userName}
+            </Text>
+
+            <Text style={styles.role}>
+              {item.userType === 'Public User'
+                ? 'Public User'
+                : item.professionNames?.[0]}
+            </Text>
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={{
+            width: '30%',
+            flexDirection: "row",
+            alignItems: 'flex-end',
+            justifyContent: "flex-end"
+          }}
+          onPress={() => {
+            if (!isEnabled) {
+              if (Platform.OS === 'android') {
+                ToastAndroid.show(
+                  'Please turn on your location',
+                  ToastAndroid.SHORT
+                );
+              } else {
+                alert('Please turn on your location');
+              }
+              return;
+            }
+            focusOnUser(item);
+          }}
+        >
+          <MaterialIcons name="location-pin" size={20} color="#00A2E8" />
+          <Text style={styles.distance}>
+            {item.distance === '0 m' ||
+              item.distance === '0km' ||
+              item.distance === '0 km'
+              ? 'Nearby'
+              : item.distance ?? ''}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
 
   const visibilityOptions =
     currentUserType === 'Industry User'
@@ -783,8 +847,28 @@ const Map = () => {
             {filteredSearch.slice(0, 25).map((user, index) => {
               const latitude = Number(user.latitude);
               const longitude = Number(user.longitude);
+              const bgColor = getAvatarColor(user.userName);
               if (isNaN(latitude) || isNaN(longitude)) return null;
               return (
+                // <Marker
+                //   key={user.userId?.toString() || index.toString()}
+                //   coordinate={{ latitude, longitude }}
+                //   onPress={() => setSelectedUserId(user.userId)}
+                // >
+                //   <View style={styles.pinContainer}>
+                //     <MaterialIcons name="location-pin" size={60} color="#00A2E8" />
+                //     <Image
+                //       source={user?.profilePic ? { uri: user.profilePic } : Images.profile3d}
+                //       style={styles.pinProfileImage}
+                //       onLoad={() => { }}
+                //     />
+                //     <Text style={styles.pinUserName} numberOfLines={1}>
+                //       {user.userName}
+                //     </Text>
+                //   </View>
+                // </Marker>
+
+
                 <Marker
                   key={user.userId?.toString() || index.toString()}
                   coordinate={{ latitude, longitude }}
@@ -792,11 +876,28 @@ const Map = () => {
                 >
                   <View style={styles.pinContainer}>
                     <MaterialIcons name="location-pin" size={60} color="#00A2E8" />
-                    <Image
-                      source={user?.profilePic ? { uri: user.profilePic } : Images.profile3d}
-                      style={styles.pinProfileImage}
-                      onLoad={() => { }}
-                    />
+
+                    {user?.profilePic ? (
+                      <Image
+                        source={{ uri: user.profilePic }}
+                        style={styles.pinProfileImage}
+                      />
+                    ) : (
+                      <View style={[styles.avatarFallback, { backgroundColor: bgColor }]}>
+                        <Text style={[styles.avatarText, { color: getTextColor(bgColor) }]}>
+                          {user?.userName ? user.userName.charAt(0).toUpperCase() : "U"}
+                        </Text>
+                      </View>
+                    )}
+      {user?.userType === 'Industry User' && (
+                   
+                      <View style={styles.pinRating}>
+                        <Text style={styles.pinRatingText}>
+                          ⭐ {user?.review?.toFixed(1) || '0.0'}
+                        </Text>
+                      </View>
+                    )}
+
                     <Text style={styles.pinUserName} numberOfLines={1}>
                       {user.userName}
                     </Text>
@@ -1035,6 +1136,37 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 9999,
   },
+  avatarFallback: {
+    width: 20,
+    height: 18,
+    borderRadius: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'absolute',
+    top: 12,
+    borderWidth: 1,
+    borderColor: '#ccc',
+  },
+
+  avatarText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  pinRating: {
+    position: 'absolute',
+    top: 27, 
+    backgroundColor: '#000',
+    paddingHorizontal: 0.1,
+  paddingVertical: 0.5,  
+    borderRadius: 4,  
+  },
+
+  pinRatingText: {
+    color: '#fff',
+    fontSize: 7,    
+    fontWeight: 'bold',
+  },
 
   topRow: {
     flexDirection: 'row',
@@ -1086,7 +1218,8 @@ const styles = StyleSheet.create({
     height: 80,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'transparent'
+    backgroundColor: 'transparent',
+
   },
   pinProfileImage: {
     position: 'absolute',
@@ -1095,7 +1228,7 @@ const styles = StyleSheet.create({
     height: 26,
     borderRadius: 13,
     borderWidth: 2,
-    borderColor: 'white',
+    borderColor: "white"
   },
   pinUserName: {
     marginTop: 2,
@@ -1139,7 +1272,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: 'bold',
   },
-  image: { width: 50, height: 50, borderRadius: 5 },
+  image: { width: 50, height: 50, borderRadius: 5, borderWidth: 1, borderColor: "#1f0c0c" },
   name: { fontSize: 16, fontWeight: 'bold' },
   role: { fontSize: 13, color: 'gray' },
   distance: { fontWeight: 'bold', color: '#00a2e8', },

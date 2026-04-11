@@ -3,8 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
-import CallRouter from "../../src/call/CallRouter.jsx";
-import { setNavigationReady, setupNotificationListeners } from '../../src/legacy/Screens/notificationHandler.jsx';
+// import { setNavigationReady } from '../../src/legacy/Screens/notificationHandler.jsx';
 import AudioCall from '../agora/AudioCall.jsx';
 import FollowersList from '../legacy/Screens/FollowersList.jsx';
 import FollowingList from '../legacy/Screens/FollowingList.jsx';
@@ -86,6 +85,8 @@ import IndustryUpdateTwo from "../navigation/IndustryUpdateTwo";
 import LocationInfoForm from '../screens/allSearch/shootingLocation//shootinglocationoutdoorpost';
 import FavoriteDetails from '../screens/allSearch/shootingLocation/FavoriteDetails.jsx';
 import PayUScreen from '../screens/auditions/PayUScreen.jsx';
+import CallScreen from '../screens/chat/CallScreen.js';
+import IncomingCallScreen from '../screens/chat/IncomingCallScreen.js';
 import ActionButton from '../screens/home/Actionbutton.jsx';
 import CreateLinkPost from '../screens/home/CreatelinkPost';
 import GoLive from '../screens/home/GoLive';
@@ -164,6 +165,8 @@ import TermsAndLegalPolicies from '../screens/settings/TermsAndLegalPolicies';
 import Termsofservice from '../screens/settings/Termsofservice';
 import TermsofUse from '../screens/settings/TermsofUse';
 import TermsScreen from '../screens/settings/TermsScreen';
+import { connectSocket } from './../../src/agora/SocketService.jsx';
+import VideoUpgradeModal from './../../src/agora/VideoUpgradeModal.jsx';
 import MyCompanies from "./../../src/screens/auditions/MyCompanies";
 import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
 import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
@@ -188,6 +191,8 @@ import RetryPaymentScreen from './../legacy/Screens/RetryPaymentScreen.jsx';
 import Forgotpasswordscreen from './../screens/auth/Forgotpasswordscreen.jsx';
 import Login from './../screens/auth/Login.jsx';
 import VerifyIdentity from './../screens/auth/VerifyIdentity.jsx';
+import CallFloatingBar from './../screens/chat/CallFloatingBar.jsx';
+import VoiceCallScreen from './../screens/chat/VoiceCallScreen.js';
 import PostDetails from './../screens/home/PostDetails';
 import NotificationScreen from './../screens/notifications/NotificationScreen.jsx';
 import PaymentStatus from './../screens/promote/PaymentStatus.jsx';
@@ -198,6 +203,24 @@ const Stack = createNativeStackNavigator();
 export default function Appnavigator() {
   const [initialRoute, setInitialRoute] = useState(null);
 
+  const initSocketFromStorage = async () => {
+    try {
+      const userId = await AsyncStorage.getItem('userId');
+      const sessionToken = await AsyncStorage.getItem('token');
+
+      if (userId && sessionToken) {
+        console.log('🔌 Reconnecting socket from storage...', userId);
+
+        connectSocket(Number(userId), sessionToken);
+      } else {
+        console.log('⚠️ No socket credentials found');
+      }
+    } catch (e) {
+      console.log('❌ Socket init error:', e);
+    }
+  };
+  
+
   useEffect(() => {
     const checkToken = async () => {
       try {
@@ -205,6 +228,10 @@ export default function Appnavigator() {
         console.log('token', token);
         if (token) {
           setInitialRoute('Tabbar');
+          setTimeout(() => {
+            initSocketFromStorage();
+          }, 500);
+
         } else {
           setInitialRoute('LoadingScreen');
         }
@@ -221,7 +248,8 @@ export default function Appnavigator() {
     const subscription = Linking.addEventListener('url', handleDeepLink);
 
     checkToken();
-    setupNotificationListeners();
+    // setupNotificationListeners();
+    
 
     return () => {
       subscription.remove();
@@ -231,14 +259,20 @@ export default function Appnavigator() {
   if (initialRoute === null) {
     return <LoadingScreen />;
   }
+  
 
   return (
+    <>
     <NavigationContainer
-      ref={navigationRef}
-      onReady={() => setNavigationReady()}
+      ref={(ref) => {
+        navigationRef.current = ref;
+
+        // 🔥 ADD THIS LINE
+        global.navigationRef = navigationRef;
+      }}
       linking={linking}
     >
-      <CallRouter />
+      {/* <CallRouter /> */}
       <Stack.Navigator initialRouteName={initialRoute} screenOptions={{ headerShown: false }}>
         <Stack.Screen name="PostDetails" component={PostDetails} />
         <Stack.Screen name="Login" component={Login} />
@@ -428,7 +462,32 @@ export default function Appnavigator() {
         <Stack.Screen name='Myprofiledetails' component={Myprofiledetails} />
         <Stack.Screen name='EditEmailScreen' component={EditEmailScreen} />
         <Stack.Screen name='PrivacyScreen' component={PrivacyScreen} />
+
+        {/* //New  Call */}
+        <Stack.Screen
+          name="IncomingCall"
+          component={IncomingCallScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="CallScreen"
+          component={CallScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="VoiceCall"
+          component={VoiceCallScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="VideoUpgradeModal"
+          component={VideoUpgradeModal}
+          options={{ headerShown: false, presentation: 'transparentModal' }}
+        />
+
       </Stack.Navigator>
     </NavigationContainer>
+     <CallFloatingBar />
+    </>
   );
 }

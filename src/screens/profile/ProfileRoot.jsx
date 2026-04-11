@@ -73,7 +73,7 @@ const COVER_IMAGE_PICKER_OPTIONS = {
 
 const getAvatarColor = (name = '') => {
   const colors = [
-    '#f44336', '#e91e63', '#9c27b0', '#673ab7',
+    '#eae4e4', '#e91e63', '#9c27b0', '#673ab7',
     '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4',
     '#009688', '#4caf50', '#8bc34a', '#cddc39',
     '#ffc107', '#ff9800', '#ff5722'
@@ -335,7 +335,21 @@ const GalleryModal = ({
   if (ownerId !== routedId) {
     return null;
   }
+const options = [
+  { label: 'Take Photo', icon: 'photo-camera', type: 'MaterialIcons', action: onCamera },
+  { label: 'Upload from Gallery', icon: 'image', type: 'MaterialIcons', action: onGallery },
+  { label: 'View Photo', icon: 'visibility', type: 'MaterialIcons', action: onView },
+];
 
+// 👉 show delete only if image exists
+if (type === 'profile' && onDelete) {
+  options.push({
+    label: 'Delete Photo',
+    icon: 'delete',
+    type: 'MaterialIcons',
+    action: onDelete,
+  });
+}
   return (
     <ModalRN
       isVisible={visible}
@@ -1315,12 +1329,28 @@ export default function ProfileRoot() {
                   return;
                 }
 
-                navigation.navigate('ProfilePicFullView', {
-                  imageUrl: profileState.imageURL,
-                });
-              }}
-              onDelete={handleDeleteProfile}
-              type="profile"
+  navigation.navigate('ProfilePicFullView', {
+    imageUrl: profileState.imageURL,
+  });
+}}
+onDelete={() => {
+  if (!profileState.imageURL) {
+    ToastAndroid.show(
+      "No profile picture to delete",
+      ToastAndroid.SHORT
+    );
+    return;
+  }
+
+  Alert.alert(
+    "Delete Profile Picture",
+    "Are you sure you want to delete your profile picture?",
+    [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete", onPress: handleDeleteProfile }
+    ]
+  );
+}}         type="profile"
               ownerId={ownerId}
               routedId={userId}
               theme={theme}
@@ -1340,14 +1370,36 @@ export default function ProfileRoot() {
                   return;
                 }
 
-                navigation.navigate('coverpicfullview', {
-                  coverPics: profileState.coverPics,
-                  activeIndex: activeIndex,
-                });
-              }}
-              onDelete={() =>
-                handleDeleteCover(profileState.coverPics[activeIndex]?.id)
-              }
+  navigation.navigate('coverpicfullview', {
+    coverPics: profileState.coverPics,
+    activeIndex: activeIndex,
+  });
+}}
+             onDelete={() => {
+  const currentCover = profileState.coverPics?.[activeIndex];
+
+  // ❌ If no image → show toast
+  if (!currentCover?.filePath) {
+    ToastAndroid.show(
+      "No cover picture to delete",
+      ToastAndroid.SHORT
+    );
+    return;
+  }
+
+  // ✅ If image exists → confirm delete
+  Alert.alert(
+    "Delete Cover Picture",
+    "Are you sure you want to delete your cover picture?",
+    [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        onPress: () => handleDeleteCover(currentCover?.id),
+      },
+    ]
+  );
+}}
               type="cover"
               ownerId={ownerId}
               routedId={userId}
@@ -1679,12 +1731,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: responsiveHeight(4.4),
     width: responsiveWidth(26),
-    borderRadius: responsiveWidth(2),
+    borderRadius: responsiveWidth(1),
     marginTop: responsiveHeight(2),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#afb1b9',
     borderColor: '#8f8d8d',
+   
   },
 
   followings: {
@@ -1692,12 +1745,13 @@ const styles = StyleSheet.create({
     borderColor: '#8f8d8d',
     height: responsiveHeight(4.4),
     width: responsiveWidth(26),
-    borderRadius: responsiveWidth(2),
+    borderRadius: responsiveWidth(1),
     marginLeft: responsiveWidth(2),
     marginTop: responsiveHeight(2),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#69c8f8',
+
   },
   followers_text: {
     fontSize: responsiveFontSize(1.5),

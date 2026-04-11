@@ -3,14 +3,14 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Provider as PaperProvider } from 'react-native-paper';
-import CustomTabBar from './CustomTabbar';
-import TopBar from './Topbar';
 import { Images } from '../constants/assetsImports';
 import SearchRoot from '../screens/allSearch/SearchRoot';
 import AuditionRoot from '../screens/auditions/AuditionRoot';
 import ChatuserRoot from '../screens/chat/ChatUserRoot';
 import HomeRoot from '../screens/home/HomeRoot';
 import ProfileRoot from '../screens/profile/ProfileRoot';
+import CustomTabBar from './CustomTabbar';
+import TopBar from './Topbar';
 
 const Tab = createBottomTabNavigator();
 
@@ -64,6 +64,7 @@ function BottomBar() {
       screenOptions={{
         headerShown: false,
         tabBarHideOnKeyboard: true,
+        tabBarStyle: { position: 'absolute' },
       }}
     >
       {TAB_CONFIG.map((tab) => (

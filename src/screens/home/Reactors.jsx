@@ -1,16 +1,47 @@
 import FastImage from '@d11/react-native-fast-image';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     FlatList,
     StyleSheet,
 } from 'react-native';
-import { Images } from '../../constants/assetsImports';
 import { ReactServices } from '../../hooks/services';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
 import { Text, TouchableOpacity, View } from './../../components/themed';
+
+const getAvatarColor = (name = '') => {
+  const colors = [
+    '#eae4e4', '#e91e63', '#9c27b0', '#572f9c',
+    '#6674c5', '#2196f3', '#03a9f4', '#00bcd4',
+    '#009688', '#4caf50', '#8bc34a', '#cddc39',
+    '#ffc107', '#ff9800', '#ff5722'
+  ];
+
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+
+  return colors[sum % colors.length];
+};
+
+const getTextColor = (bgColor) => {
+  const color = bgColor.replace('#', '');
+  const r = parseInt(color.substring(0, 2), 16);
+  const g = parseInt(color.substring(2, 4), 16);
+  const b = parseInt(color.substring(4, 6), 16);
+
+  const darken = (val) => Math.max(0, val - 80);
+
+  return `rgb(${darken(r)}, ${darken(g)}, ${darken(b)})`;
+};
+
+
+
+
 const REACTION_TABS = [
     { key: 'ALL', label: 'All', emoji: null },
     { key: 'LIKE', label: 'Like', emoji: '👍' },
@@ -31,6 +62,7 @@ const Reactors = () => {
     const [activeTab, setActiveTab] = useState('ALL');
     const [loading, setLoading] = useState(true);
     const [loginUserId, setLoginUserId] = useState(null);
+     const theme=useContext(ThemeContext)
     const [totalReactions, setTotalReactions] = useState(0);
 
     const fetchReactions = useCallback(async () => {
@@ -84,39 +116,72 @@ const Reactors = () => {
             </TouchableOpacity>
         );
     };
-    const renderItem = ({ item }) => (
-        <TouchableOpacity
-            style={styles.reactorRow}
-            onPress={() => navigation.navigate('ProfileRoot', {
-                userId: item.userId,
-                userName: item.name,
-            })}
+  const renderItem = ({ item }) => {
+  const isValidImage =
+    item?.profilePic &&
+    item.profilePic.trim() !== '' &&
+    item.profilePic !== 'null';
+
+  const bgColor = getAvatarColor(item?.name || '');
+
+  return (
+    <TouchableOpacity
+      style={styles.reactorRow}
+      onPress={() => navigation.navigate('ProfileRoot', {
+        userId: item.userId,
+        userName: item.name,
+      })}
+    >
+    <View style={{ position: 'relative' }}>
+
+  <View style={styles.avatar}>
+    {isValidImage ? (
+      <FastImage
+        source={{ uri: item.profilePic }}
+        style={{ width: '100%', height: '100%' }}
+        resizeMode="cover"
+      />
+    ) : (
+      <View
+        style={[
+          styles.initialAvatar,
+          { backgroundColor: bgColor }
+        ]}
+      >
+        <Text
+          style={[
+            styles.initialText,
+            { color: getTextColor(bgColor) }
+          ]}
         >
-            <View style={styles.avatarWrapper}>
-                <FastImage
-                    source={item.profilePic ? { uri: item.profilePic } : Images.profile3d}  // ✅ profilePic not userProfilePic
-                    style={styles.avatar}
-                    resizeMode="cover"
-                />
-                <View style={styles.reactionBadge}>
-                    <Text style={styles.reactionBadgeEmoji}>
-                        {getEmojiForReaction(item.reaction)}
-                    </Text>
-                </View>
-            </View>
+          {item?.name?.trim()?.charAt(0)?.toUpperCase() || '?'}
+        </Text>
+      </View>
+    )}
+  </View>
 
-            <View style={styles.userInfo}>
-                <Text style={styles.userName}>{item.name}</Text>
-            </View>
-        </TouchableOpacity>
-    );
+  {/* ⭐ Rating */}
+{item.userId === 1 && (
+  <View style={styles.reviewContainer}>
+    <Ionicons name="star" size={12} color="#FFD700" />
+    <Text style={styles.reviewText}>5.0</Text>
+  </View>
+)}
+</View>
 
+<View style={styles.userInfo}>
+  <Text style={styles.userName}>{item.name}</Text>
+</View>
+     
+    </TouchableOpacity>
+  );
+};
     return (
         <View style={styles.container}>
             {/* Header */}
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-                    <Ionicons name="arrow-back" size={24} color="#000" />
+                    <Ionicons name="arrow-back" size={24} color={theme.color} />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>Reactions</Text>
                 <View style={{ width: 40 }} />
@@ -151,6 +216,18 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
     },
+    initialAvatar: {
+  width: '100%',
+  height: '100%',
+  borderRadius: 5,
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+
+initialText: {
+  fontSize: 18,
+  fontWeight: 'bold',
+},
     header: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -215,9 +292,32 @@ const styles = StyleSheet.create({
     },
     avatar: {
         width: 50,
-        height: 50,
-        borderRadius: 25,
+  height: 50,
+  borderRadius: 5,        // ✅ square
+  borderWidth: 1,
+  borderColor: "gray",
+  overflow: 'hidden',  
     },
+    reviewContainer: {
+  position: 'absolute',
+  bottom: -5,
+  alignSelf: 'center',
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: '#545454',
+  paddingHorizontal: 9,
+  paddingVertical: 1,
+  borderBottomLeftRadius: 6,
+  borderBottomRightRadius: 6,
+},
+
+reviewText: {
+  color: '#fff',
+  fontSize: 12,
+  fontWeight: '700',
+  marginLeft: 2,
+},
     reactionBadge: {
         position: 'absolute',
         bottom: -2,

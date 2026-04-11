@@ -19,9 +19,26 @@ import { useCall } from '../../context/CallContext';
 import { CallServices } from '../../hooks/services';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
+import { useNavigation } from '@react-navigation/native';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+const getAvatarColor = (name = '') => {
+  const colors = [
+    '#eae4e4', '#e91e63', '#9c27b0', '#572f9c',
+    '#6674c5', '#2196f3', '#03a9f4', '#00bcd4',
+    '#009688', '#4caf50', '#8bc34a', '#cddc39',
+    '#ffc107', '#ff9800', '#ff5722'
+  ];
+
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+
+  return colors[sum % colors.length];
+};
 
 const formatDuration = (seconds) => {
     if (!seconds || seconds === 0) return null;
@@ -152,21 +169,39 @@ const ConfirmDeleteModal = ({ visible, onConfirm, onClose, loading, isMulti, isC
 
 
 const Avatar = ({ url, name, isGroup }) => {
-    const initials = name
-        ? name.trim().split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase()
-        : '?';
-    if (url) return <Image source={{ uri: url }} style={styles.avatar} />;
-    return (
-        <View style={[styles.avatar, styles.avatarFallback]}>
-            {isGroup
-                ? <Ionicons name="people" size={22} color="#fff" />
-                : <Text style={styles.avatarInitials}>{initials}</Text>
-            }
-        </View>
-    );
+  const initials = name
+    ? name.trim().charAt(0).toUpperCase()
+    : '?';
+
+  const isValidImage =
+    url &&
+    url.trim() !== '' &&
+    url !== 'null';
+
+  if (isValidImage) {
+    return <Image source={{ uri: url }} style={styles.avatar} />;
+  }
+
+  const bgColor = getAvatarColor(name || ''); // ✅ ADD THIS LINE
+
+  return (
+    <View
+      style={[
+        styles.avatar,
+        {
+          backgroundColor: bgColor,
+          justifyContent: 'center',
+          alignItems: 'center',
+        },
+      ]}
+    >
+      {isGroup
+        ? <Ionicons name="people" size={22} color="#fff" />
+        : <Text style={styles.avatarInitials}>{initials}</Text>
+      }
+    </View>
+  );
 };
-
-
 // ─── Call Item Component ──────────────────────────────────────────────────────
 
 
@@ -296,6 +331,7 @@ const EmptyState = () => (
 
 
 const History = () => {
+      const navigation = useNavigation();
     const [calls, setCalls] = useState([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -701,93 +737,41 @@ const History = () => {
         );
     }
 
-    return (
-        <View style={styles.container}>
-            {/* ── Header ──────────────────────────────────────────────────── */}
-            <View style={styles.header}>
-                {isSelecting ? (
-                    <>
-                        <TouchableOpacity onPress={cancelSelection} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                            <Ionicons name="close" size={24} color="#007AFF" />
-                        </TouchableOpacity>
-                        <Text style={styles.headerTitle}>
-                            {selectedIds.size > 0 ? `${selectedIds.size} Selected` : 'Select Calls'}
-                        </Text>
-                        <View style={styles.headerActions}>
-                            <TouchableOpacity
-                                onPress={selectAll}
-                                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                                style={{ marginRight: 14 }}
-                            >
-                                <Text style={styles.selectAllText}>All</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                onPress={handleDeleteSelected}
-                                disabled={selectedIds.size === 0}
-                                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                            >
-                                <Ionicons
-                                    name="trash-outline"
-                                    size={22}
-                                    color={selectedIds.size > 0 ? '#FF3B30' : '#C7C7CC'}
-                                />
-                            </TouchableOpacity>
-                        </View>
-                    </>
-                ) : (
-                    <>
-                        <Text style={styles.headerTitle}>Calls</Text>
-                        {calls.length > 0 && (
-                            <TouchableOpacity
-                                style={styles.clearBtn}
-                                onPress={handleClearAll}
-                                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                                activeOpacity={0.6}
-                            >
-                                <Ionicons name="trash-outline" size={20} color="#FF3B30" />
-                            </TouchableOpacity>
-                        )}
-                    </>
-                )}
-            </View>
+   return (
+  <View style={styles.container}>
+    
+    {/* ✅ HEADER */}
+    <View style={styles.header}>
+      
+      {/* 🔙 Back */}
+      <TouchableOpacity onPress={() => navigation.goBack()}>
+        <MaterialIcons name="arrow-back" size={26} color="#000" />
+      </TouchableOpacity>
 
-            {/* ── List ────────────────────────────────────────────────────── */}
-            <FlatList
-                data={calls}
-                renderItem={renderItem}
-                keyExtractor={keyExtractor}
-                ListEmptyComponent={<EmptyState />}
-                refreshControl={
-                    !isSelecting
-                        ? <RefreshControl refreshing={refreshing} onRefresh={() => fetchCallHistory(true)} tintColor="#007AFF" />
-                        : undefined
-                }
-                ItemSeparatorComponent={() => <View style={styles.separator} />}
-                contentContainerStyle={calls.length === 0 && styles.emptyFlex}
-                showsVerticalScrollIndicator={false}
-            />
+      {/* Title */}
+      <Text style={styles.headerTitle}>Calls</Text>
 
-            {/* ── Modals ───────────────────────────────────────────────────── */}
-            <GroupCallModal
-                visible={groupModalVisible}
-                groupName={selectedGroupItem?.groupName ?? 'Group Call'}
-                memberCount={groupMemberCount}
-                loading={groupCallLoading}
-                onSelect={startGroupCall}
-                onClose={() => { if (!groupCallLoading) setGroupModalVisible(false); }}
-            />
+      {/* Delete */}
+      {calls.length > 0 && (
+        <TouchableOpacity
+          style={styles.clearBtn}
+          onPress={handleClearAll}
+        >
+          <Ionicons name="trash-outline" size={20} color="#FF3B30" />
+        </TouchableOpacity>
+      )}
 
-            <ConfirmDeleteModal
-                visible={deleteModal.visible}
-                loading={deleteModal.loading}
-                mode={deleteModal.mode}
-                isMulti={deleteModal.mode === 'multi'}
-                isClearAll={deleteModal.mode === 'all'}
-                onConfirm={handleConfirmDelete}
-                onClose={closeDeleteModal}
-            />
-        </View>
-    );
+    </View>
+
+    {/* ✅ LIST */}
+    <FlatList
+      data={calls}
+      renderItem={renderItem}
+      keyExtractor={keyExtractor}
+    />
+
+  </View>
+);
 };
 
 
@@ -795,6 +779,7 @@ const History = () => {
 
 
 const styles = StyleSheet.create({
+
     container: { flex: 1 },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: '#F2F2F7' },
     header: {
@@ -802,7 +787,34 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20, paddingVertical: 14,
         borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#C6C6C8',
     },
-    headerTitle: { fontSize: 28, fontWeight: '700', letterSpacing: 0.3 },
+    avatar: {
+  width: 50,
+  height: 50,
+  borderRadius: 5,        // ✅ square like followers
+  borderWidth: 1,         // ✅ add border
+  borderColor: '#ccc',    // ✅ same as followers
+  overflow: 'hidden', 
+},
+header: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  paddingHorizontal: 12,
+  paddingVertical: 10,
+},
+
+headerTitle: {
+  fontSize: 22,
+  fontWeight: '700',
+  marginLeft: 8,
+  flex: 1,
+},
+iconBtn: {
+  width: 40,
+  height: 40,
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+   
     headerActions: { flexDirection: 'row', alignItems: 'center' },
     selectAllText: { fontSize: 16, color: '#007AFF', fontWeight: '500' },
     clearBtn: {
@@ -820,7 +832,7 @@ const styles = StyleSheet.create({
     },
     checkboxSelected: { backgroundColor: '#007AFF', borderColor: '#007AFF' },
     avatarWrapper: { position: 'relative', marginRight: 14, backgroundColor: 'transparent' },
-    avatar: { width: 50, height: 50, borderRadius: 25 },
+   
     avatarFallback: { backgroundColor: '#8E8E93', alignItems: 'center', justifyContent: 'center' },
     avatarInitials: { color: '#fff', fontSize: 18, fontWeight: '600' },
     callTypeBadge: {

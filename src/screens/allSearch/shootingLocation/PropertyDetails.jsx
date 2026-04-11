@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Dimensions, FlatList, Image, Linking, Platform, StyleSheet } from 'react-native';
+import { ActivityIndicator, Alert, Dimensions, FlatList, Image, Linking, StyleSheet } from 'react-native';
 import FileViewer from 'react-native-file-viewer';
 import RNFS from "react-native-fs";
 import Carousel from 'react-native-reanimated-carousel';
@@ -370,127 +370,127 @@ const PropertyDetails = () => {
       console.log('Sending propertyDetails:', propertyDetails);
 
       // Append media files
-      (formState.propertyInfo.media || []).forEach((file, index) => {
-        if (!file?.uri || !file?.type) return;
-        const extension = file.type.split('/')[1] || 'jpg';
-        const fileName = file.name || `media_${index}.${extension}`;
+      // (formState.propertyInfo.media || []).forEach((file, index) => {
+      //   if (!file?.uri || !file?.type) return;
+      //   const extension = file.type.split('/')[1] || 'jpg';
+      //   const fileName = file.name || `media_${index}.${extension}`;
 
-        formData.append('images', {
-          uri: Platform.OS === 'ios' ? file.uri.replace('file://', '') : file.uri,
-          name: fileName,
-          type: file.type,
-        });
-      });
-      const fixUri = (u) => Platform.OS === "ios" ? u.replace("file://", "") : u;
+      //   formData.append('images', {
+      //     uri: Platform.OS === 'ios' ? file.uri.replace('file://', '') : file.uri,
+      //     name: fileName,
+      //     type: file.type,
+      //   });
+      // });
+      // const fixUri = (u) => Platform.OS === "ios" ? u.replace("file://", "") : u;
 
-      const prepareFile = (file, defaultName = "document.pdf") => {
-        if (!file?.uri) return null;
+      // const prepareFile = (file, defaultName = "document.pdf") => {
+      //   if (!file?.uri) return null;
 
-        const fileName = file.name || defaultName;
+      //   const fileName = file.name || defaultName;
 
-        const fileType =
-          file.type ||
-          (fileName.toLowerCase().endsWith(".pdf")
-            ? "application/pdf"
-            : "application/octet-stream");
+      //   const fileType =
+      //     file.type ||
+      //     (fileName.toLowerCase().endsWith(".pdf")
+      //       ? "application/pdf"
+      //       : "application/octet-stream");
 
-        const fileUri =
-          Platform.OS === "ios"
-            ? file.uri.replace("file://", "")
-            : file.uri.startsWith("file://")
-              ? file.uri
-              : "file://" + file.uri;
+      //   const fileUri =
+      //     Platform.OS === "ios"
+      //       ? file.uri.replace("file://", "")
+      //       : file.uri.startsWith("file://")
+      //         ? file.uri
+      //         : "file://" + file.uri;
 
-        return {
-          uri: fileUri,
-          name: fileName,
-          type: fileType,
-        };
-      };
+      //   return {
+      //     uri: fileUri,
+      //     name: fileName,
+      //     type: fileType,
+      //   };
+      // };
 
-      // 1️⃣ SELF OWNED PROPERTY DOCUMENT
-      const selfOwned = prepareFile(
-        formState.filmingRequirements.selfOwnedPropertyDocument,
-        "self_owned_property.pdf"
-      );
+      // // 1️⃣ SELF OWNED PROPERTY DOCUMENT
+      // const selfOwned = prepareFile(
+      //   formState.filmingRequirements.selfOwnedPropertyDocument,
+      //   "self_owned_property.pdf"
+      // );
 
-      if (selfOwned) {
-        formData.append("selfOwnedPropertyDocument", selfOwned);
-      }
+      // if (selfOwned) {
+      //   formData.append("selfOwnedPropertyDocument", selfOwned);
+      // }
 
-      // 2️⃣ OWNER PERMITTED DOCUMENT
-      const ownerPermitted = prepareFile(
-        formState.filmingRequirements.ownerDoc,
-        "owner_permission.pdf"
-      );
+      // // 2️⃣ OWNER PERMITTED DOCUMENT
+      // const ownerPermitted = prepareFile(
+      //   formState.filmingRequirements.ownerDoc,
+      //   "owner_permission.pdf"
+      // );
 
-      if (ownerPermitted) {
-        formData.append("ownerPermittedDocument", ownerPermitted);
-      }
+      // if (ownerPermitted) {
+      //   formData.append("ownerPermittedDocument", ownerPermitted);
+      // }
 
-      // 3️⃣ MORTGAGE PROPERTY DOCUMENT
-      const mortgage = prepareFile(
-        formState.filmingRequirements.mortgageDoc,
-        "mortgage_property.pdf"
-      );
+      // // 3️⃣ MORTGAGE PROPERTY DOCUMENT
+      // const mortgage = prepareFile(
+      //   formState.filmingRequirements.mortgageDoc,
+      //   "mortgage_property.pdf"
+      // );
 
-      if (mortgage) {
-        formData.append("mortgagePropertyDocument", mortgage);
-      }
+      // if (mortgage) {
+      //   formData.append("mortgagePropertyDocument", mortgage);
+      // }
 
-      // 4️⃣ PROPERTY DAMAGE DOCUMENT
-      const propertyDamage = prepareFile(
-        formState.filmingRequirements.insurance?.["Property Damage "]?.file ||
-        formState.filmingRequirements.insurance?.["Property Damage"]?.file,
-        "property_damage.pdf"
-      );
+      // // 4️⃣ PROPERTY DAMAGE DOCUMENT
+      // const propertyDamage = prepareFile(
+      //   formState.filmingRequirements.insurance?.["Property Damage "]?.file ||
+      //   formState.filmingRequirements.insurance?.["Property Damage"]?.file,
+      //   "property_damage.pdf"
+      // );
 
-      if (propertyDamage) {
-        formData.append("propertyDamageDocument", propertyDamage);
-      }
+      // if (propertyDamage) {
+      //   formData.append("propertyDamageDocument", propertyDamage);
+      // }
 
-      // 5️⃣ CREW ACCIDENT DOCUMENT
-      const crewAccident = prepareFile(
-        formState.filmingRequirements.insurance?.["Crew Accident Liability "]?.file ||
-        formState.filmingRequirements.insurance?.["Crew Accident Liability"]?.file,
-        "crew_accident.pdf"
-      );
-      if (crewAccident) {
-        formData.append("crewAccidentDocument", crewAccident);
-      }
+      // // 5️⃣ CREW ACCIDENT DOCUMENT
+      // const crewAccident = prepareFile(
+      //   formState.filmingRequirements.insurance?.["Crew Accident Liability "]?.file ||
+      //   formState.filmingRequirements.insurance?.["Crew Accident Liability"]?.file,
+      //   "crew_accident.pdf"
+      // );
+      // if (crewAccident) {
+      //   formData.append("crewAccidentDocument", crewAccident);
+      // }
 
-      const front = formState.propertyInfo.idCardDocs?.front;
-      const back = formState.propertyInfo.idCardDocs?.back;
+      // const front = formState.propertyInfo.idCardDocs?.front;
+      // const back = formState.propertyInfo.idCardDocs?.back;
 
-      if (front?.uri) {
-        formData.append("govermentId", {
-          uri: fixUri(front.uri),
-          name: front.name || "gov_id_front.jpg",
-          type: front.type || "application/pdf",
-        });
-      }
+      // if (front?.uri) {
+      //   formData.append("govermentId", {
+      //     uri: fixUri(front.uri),
+      //     name: front.name || "gov_id_front.jpg",
+      //     type: front.type || "application/pdf",
+      //   });
+      // }
 
-      if (back?.uri) {
-        formData.append("govermentId", {
-          uri: fixUri(back.uri),
-          name: back.name || "gov_id_back.jpg",
-          type: back.type || "application/pdf",
-        });
-      }
-      formData._parts?.forEach(([key, value]) => {
-        if (typeof value === 'object' && value?.uri) {
-          console.log(`📦 File ${key}:`, value.uri);
-        } else {
-          console.log(`📌 Field ${key}:`, value);
-        }
-      });
+      // if (back?.uri) {
+      //   formData.append("govermentId", {
+      //     uri: fixUri(back.uri),
+      //     name: back.name || "gov_id_back.jpg",
+      //     type: back.type || "application/pdf",
+      //   });
+      // }
+      // formData._parts?.forEach(([key, value]) => {
+      //   if (typeof value === 'object' && value?.uri) {
+      //     console.log(`📦 File ${key}:`, value.uri);
+      //   } else {
+      //     console.log(`📌 Field ${key}:`, value);
+      //   }
+      // });
       const response = await privateAPI.post(
         '/api/shooting-location/savePropertyDetails',
         formData,
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );
-      dispatch(resetForm());
-      dispatch(resetStep());
+      // dispatch(resetForm());
+      // dispatch(resetStep());
       console.log('✅ Success:', response.data);
       Alert.alert('Success', 'Property details uploaded successfully!'
         , [

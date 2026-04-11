@@ -163,8 +163,8 @@ export default function Chatprofiles() {
     const normalized = chatList.map(item => ({
       ...item,
       // ✅ Decrypt latestMessage if encrypted
-      nonce: item.nonce ?? item.messageNonce ?? null,          // ✅ adjust field name
-      isEncrypted: item.isEncrypted ?? item.encrypted ?? false, // ✅
+      nonce: item.nonce ?? item.messageNonce ?? null,         
+      isEncrypted: item.isEncrypted ?? item.encrypted ?? false, 
       latestMessage: item.chatType === 'LOCATION'
         ? (item.locationAddress || item.latestMessage)
         : item.chatType === 'VOICECHAT'
@@ -696,14 +696,14 @@ export default function Chatprofiles() {
                     {item.onlineStatus && <View style={styles.onlineDot} />}
                     {item?.userType === 'Industry User' && (
                       <View style={styles.ratingContainer}>
-                        <Text style={styles.ratingText}>
-                          {item?.adminReview?.toFixed(1) || '0.0'}
-                        </Text>
-                        <FastImage
-                          source={Images.star}
-                          style={styles.ratingStar}
-                          resizeMode="contain"
-                        />
+                     <FastImage
+  source={Images.star}
+  style={styles.ratingStar}
+  resizeMode="contain"
+/>
+<Text style={styles.ratingText}>
+  {item?.adminReview?.toFixed(1) || '0.0'}
+</Text>
                       </View>
                     )}
                   </View>
@@ -797,26 +797,26 @@ const styles = StyleSheet.create({
     borderColor: 'white',
   },
   ratingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'absolute',
-    bottom: -8,
-    left: 6,
-    backgroundColor: "#545454",
-    paddingHorizontal: 4,
-    paddingVertical: 2,
-    borderRadius: 5,
-  },
+     flexDirection: 'row',
+  alignItems: 'center',
+  position: 'absolute',
+  bottom: -6,
+  left: 1,              // 👈 slight left align
+  backgroundColor: '#545454',
+  paddingHorizontal: 7.4, // 👈 compact width
+  // borderRadius: 5,
+   borderEndEndRadius: 5,
+  borderStartEndRadius: 5,
+},
   ratingText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: '800',
-    marginRight: 3,
+ color: '#fff',
+  fontSize: 12,   // 👈 increased size
+  fontWeight: '700',
   },
   ratingStar: {
-    width: 12,
-    height: 12,
+    width: 14,   // 👈 increased size
+  height: 14,
+  marginRight: 2, 
   },
   name: {
     fontSize: 16,

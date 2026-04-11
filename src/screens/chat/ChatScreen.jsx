@@ -36,13 +36,12 @@ import Video from 'react-native-video';
 import EmojiPicker from 'rn-emoji-keyboard';
 import MediaViewer from '../../../src/legacy/Screens/MediaViewer';
 import privateAPI from '../../api/privateAPI';
-import { CALL_STATUS } from '../../call/CallState';
 import AudioMessageBubble from '../../components/AudioMessageBubble';
 import LocationPreviewModal from '../../components/LocationPreviewModal';
 import StoryUploadCamera from '../../components/StoryUploadCamera';
 import { Pressable, Text, TextInput } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
-import { useCall } from '../../context/CallContext';
+import { setCallStateGlobal } from '../../context/CallContext';
 import { ChatServices } from '../../hooks/services';
 import globals from '../../styles/globalStyles';
 import { ThemeContext } from '../../theme/ThemeProvider';
@@ -55,7 +54,7 @@ import { decryptMessage, encryptMessage } from './../../utils/crypto';
 
 const getAvatarColor = (name = '') => {
   const colors = [
-    '#f44336', '#e91e63', '#9c27b0', '#572f9c',
+    '#eae4e4', '#e91e63', '#9c27b0', '#572f9c',
     '#6674c5', '#2196f3', '#03a9f4', '#00bcd4',
     '#009688', '#4caf50', '#8bc34a', '#cddc39',
     '#ffc107', '#ff9800', '#ff5722'
@@ -136,6 +135,8 @@ const ChatScreen = () => {
   const [pendingFile, setPendingFile] = useState(null);
   const [caption, setCaption] = useState('');
   const [isSelectionMode, setIsSelectionMode] = useState(false);
+  const [voiceloading, setVoiceLoading] = useState(false);
+  const [videoLoading, setVideoLoading] = useState(false);
 
   const typingTimeoutRef = useRef(null);
   const messagesRef = useRef(chatMessageStatus);
@@ -179,7 +180,7 @@ const ChatScreen = () => {
 
   const getFileTypeFromPath = (filePath) => {
     if (!filePath) return 'unknown';
-    const ext = filePath.split('.').pop().toLowerCase().split('?')[0]; // handle query params too
+    const ext = filePath.split('.').pop().toLowerCase().split('?')[0]; 
 
     if (['mp3', 'm4a', 'ogg', 'wav', 'aac'].includes(ext)) return 'audio';
     if (['mp4', 'webm', 'mov', 'avi', 'mkv'].includes(ext)) return 'video';
@@ -860,113 +861,229 @@ const ChatScreen = () => {
 
   const theme = useContext(ThemeContext);
 
-  const { setCallState } = useCall();
+  // const { setCallState } = useCall();
+
+  // const startVoiceCall = async () => {
+  //   const localName = await AsyncStorage.getItem('username');
+  //   const localAvatar = await AsyncStorage.getItem('profilePic');
+  //   if (!uid) {
+  //     Alert.alert('Please wait');
+  //     return;
+  //   }
+
+  //   try {
+  //     const startRes = await privateAPI.post('/api/call/start', {
+  //       callerId: uid,
+  //       receiverId: Number(username),
+  //       callType: 'voice',
+  //     });
+
+  //     console.log("🔥 FULL BACKEND RESPONSE:", JSON.stringify(startRes.data, null, 2));
+
+  //     if (
+  //       data?.message === 'User is busy' ||
+  //       data?.data?.status?.toLowerCase().includes('busy')
+  //     ) {
+  //       setCallState(prev => ({
+  //         ...prev,
+  //         status: CALL_STATUS.USER_BUSY,
+  //         isCaller: true,
+  //         remoteName: data.data?.receiverName,
+  //         remoteAvatar: data.data?.receiverPic,
+  //         channel: data.data?.channelName,
+  //         token: data.data?.rtcToken,
+  //       }));
+  //       return;
+  //     }
+
+  //     if (!startRes?.data) {
+  //       Alert.alert("Server Error", "No response from server");
+  //       return;
+  //     }
+
+  //     if (startRes.data.status !== 1) {
+  //       Alert.alert("Call Failed", "Backend returned error");
+  //       return;
+  //     }
+
+  //     const { channelName, receiverName, receiverPic, rtcToken } =
+  //       startRes.data.data;
+
+  //     setCallState({
+  //       status: CALL_STATUS.OUTGOING,
+  //       type: 'audio',
+  //       channel: channelName,
+  //       token: rtcToken,
+  //       localUid: uid,
+  //       remoteUid: Number(username),
+  //       remoteName: receiverName,
+  //       remoteAvatar: receiverPic,
+  //       localName: localName,
+  //       localAvatar: localAvatar,
+  //       isCaller: true,
+  //     });
+
+  //   } catch (error) {
+  //     console.log("❌ API ERROR:", error.response?.data || error.message);
+  //     Alert.alert("API Error", JSON.stringify(error.response?.data || error.message));
+  //   }
+  // };
+
 
   const startVoiceCall = async () => {
-    const localName = await AsyncStorage.getItem('username');
-    const localAvatar = await AsyncStorage.getItem('profilePic');
-    if (!uid) {
-      Alert.alert('Please wait');
-      return;
-    }
+    if (voiceloading) return;
+
+    setVoiceLoading(true);
 
     try {
-      const startRes = await privateAPI.post('/api/call/start', {
+      const res = await privateAPI.post('/api/call/start', {
         callerId: uid,
         receiverId: Number(username),
         callType: 'voice',
       });
 
-      console.log("🔥 FULL BACKEND RESPONSE:", JSON.stringify(startRes.data, null, 2));
+      const response = res.data;
+      const data = response.data;
 
-      if (
-        data?.message === 'User is busy' ||
-        data?.data?.status?.toLowerCase().includes('busy')
-      ) {
-        setCallState(prev => ({
-          ...prev,
-          status: CALL_STATUS.USER_BUSY,
+      console.log('CALL API RESPONSE:', response);
+
+      // 🔥 BUSY CASE
+      if (response.message === 'User is busy') {
+
+        setCallStateGlobal({
+          status: 'BUSY', // 🔥 IMPORTANT
+          remoteName: data.receiverName,
+          remoteAvatar: data.receiverPic,
+        });
+
+        navigation.navigate('VoiceCall');
+        return;
+      }
+
+      // ✅ NORMAL CALL
+      if (response.status === 1) {
+        setCallStateGlobal({
+          status: 'OUTGOING',
+          channel: data.channelName,
+          token: data.rtcToken,
+          remoteName: data.receiverName,
+          remoteAvatar: data.receiverPic,
+          remoteUserId: Number(username),
+          uid: uid,
           isCaller: true,
-          remoteName: data.data?.receiverName,
-          remoteAvatar: data.data?.receiverPic,
-          channel: data.data?.channelName,
-          token: data.data?.rtcToken,
-        }));
-        return;
+          type: 'voice',
+        });
+
+        navigation.navigate('VoiceCall');
       }
 
-      if (!startRes?.data) {
-        Alert.alert("Server Error", "No response from server");
-        return;
-      }
-
-      if (startRes.data.status !== 1) {
-        Alert.alert("Call Failed", "Backend returned error");
-        return;
-      }
-
-      const { channelName, receiverName, receiverPic, rtcToken } =
-        startRes.data.data;
-
-      setCallState({
-        status: CALL_STATUS.OUTGOING,
-        type: 'audio',
-        channel: channelName,
-        token: rtcToken,
-        localUid: uid,
-        remoteUid: Number(username),
-        remoteName: receiverName,
-        remoteAvatar: receiverPic,
-        localName: localName,
-        localAvatar: localAvatar,
-        isCaller: true,
-      });
-
-    } catch (error) {
-      console.log("❌ API ERROR:", error.response?.data || error.message);
-      Alert.alert("API Error", JSON.stringify(error.response?.data || error.message));
+    } catch (e) {
+      console.log('CALL ERROR:', e?.response?.data || e.message);
+    } finally {
+      setVoiceLoading(false);
     }
   };
 
+  // const startVideoCall = async () => {
+  //   const localName = await AsyncStorage.getItem('username');
+  //   const localAvatar = await AsyncStorage.getItem('profilePic');
+  //   if (!uid) {
+  //     Alert.alert('Please wait');
+  //     return;
+  //   }
+
+  //   try {
+  //     const startRes = await privateAPI.post('/api/call/start', {
+  //       callerId: uid,
+  //       receiverId: Number(username),
+  //       callType: 'video',
+  //     });
+
+  //     if (!startRes?.data?.data) {
+  //       Alert.alert('Call Failed', 'No response from server');
+  //       return;
+  //     }
+
+  //     const { channelName, receiverName, receiverPic, rtcToken } = startRes.data.data;
+
+  //     setCallState({
+  //       status: CALL_STATUS.OUTGOING,
+  //       type: 'video',
+  //       channel: channelName,
+  //       token: rtcToken,
+  //       localUid: uid,
+  //       remoteUid: Number(username),
+  //       remoteName: receiverName,
+  //       remoteAvatar: receiverPic,
+  //       localName: localName,
+  //       localAvatar: localAvatar,
+  //       isCaller: true,
+  //       autoStartVideo: true,
+  //     });
+  //   } catch (error) {
+  //     console.log('❌ Video call error:', error.response?.data || error.message);
+  //     Alert.alert('Call Failed', JSON.stringify(error.response?.data || error.message));
+  //   }
+  // };
+
   const startVideoCall = async () => {
-    const localName = await AsyncStorage.getItem('username');
-    const localAvatar = await AsyncStorage.getItem('profilePic');
-    if (!uid) {
-      Alert.alert('Please wait');
-      return;
-    }
+    console.log("Start Video call")
+    if (videoLoading) return;
+
+    setVideoLoading(true);
 
     try {
-      const startRes = await privateAPI.post('/api/call/start', {
+      const res = await privateAPI.post('/api/call/start', {
         callerId: uid,
         receiverId: Number(username),
-        callType: 'video',
+        callType: 'video', // 🔥 CHANGE HERE
       });
 
-      if (!startRes?.data?.data) {
-        Alert.alert('Call Failed', 'No response from server');
+      const response = res.data;
+      const data = response.data;
+
+      console.log('📞 VIDEO CALL API RESPONSE:', response);
+
+      // BUSY CASE    
+      if (response.message === 'User is busy') {
+
+        setCallStateGlobal({
+          status: 'BUSY',
+          remoteName: data.receiverName,
+          remoteAvatar: data.receiverPic,
+          type: 'video', // 🔥 ADD THIS
+        });
+
+        navigation.navigate('VoiceCall');
         return;
       }
 
-      const { channelName, receiverName, receiverPic, rtcToken } = startRes.data.data;
 
-      setCallState({
-        status: CALL_STATUS.OUTGOING,
-        type: 'video',
-        channel: channelName,
-        token: rtcToken,
-        localUid: uid,
-        remoteUid: Number(username),
-        remoteName: receiverName,
-        remoteAvatar: receiverPic,
-        localName: localName,
-        localAvatar: localAvatar,
-        isCaller: true,
-        autoStartVideo: true,
-      });
-    } catch (error) {
-      console.log('❌ Video call error:', error.response?.data || error.message);
-      Alert.alert('Call Failed', JSON.stringify(error.response?.data || error.message));
+      // ✅ NORMAL VIDEO CALL
+
+      if (response.status === 1) {
+        setCallStateGlobal({
+          status: 'OUTGOING',
+          channel: data.channelName,
+          token: data.rtcToken,
+
+          remoteName: data.receiverName,
+          remoteAvatar: data.receiverPic,
+
+          remoteUserId: Number(username),
+          uid: uid,
+          isCaller: true,
+
+          type: 'video', // 🔥 IMPORTANT
+        });
+
+        navigation.navigate('VoiceCall');
+      }
+
+    } catch (e) {
+      console.log('❌ VIDEO CALL ERROR:', e?.response?.data || e.message);
+    } finally {
+      setVideoLoading(false);
     }
   };
 
@@ -2621,14 +2738,15 @@ const ChatScreen = () => {
 
     return (
       <View style={styles.ratingBadge}>
-        <Text style={styles.ratingText}>
-          {Number(adminReview ?? 0).toFixed(1)}
-        </Text>
-        <Image
+           <Image
           source={Images.star}
           style={styles.starIcon}
           resizeMode="contain"
         />
+        <Text style={styles.ratingText}>
+          {Number(adminReview ?? 0).toFixed(1)}
+        </Text>
+     
       </View>
     );
   };
@@ -3368,20 +3486,21 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: "#545454",
     position: 'absolute',
-    top: responsiveHeight(4),
-    left: responsiveWidth(1.8),
-    paddingHorizontal: 4,
+    top: responsiveHeight(3.5),
+    left: -0.5,
+    paddingHorizontal: 6.5,
     paddingVertical: 2,
   },
   ratingText: {
     color: '#ffffff',
     fontSize: responsiveFontSize(1.4),
     fontWeight: '800',
-    marginRight: responsiveWidth(0.5),
+    marginRight: responsiveWidth(0.1),
   },
   starIcon: {
     width: responsiveWidth(2.5),
     height: responsiveWidth(2.5),
+     transform: [{ translateX: -2 }],  
   },
   UsernameText: {
     fontSize: 16,
