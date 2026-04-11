@@ -102,7 +102,7 @@ const Timeline = ({ route }) => {
                   navigation.navigate('SubProfession', {
                     selectedIndIds,
                     selectedIds,
-                    selectedProfessionId: [item.id], // ✅ direct navigation
+                    selectedProfessionId: [item.id], 
                     platfornId,
                   });
                 }}

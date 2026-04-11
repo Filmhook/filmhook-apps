@@ -1,16 +1,10 @@
-export { View } from './View';
+export { Pressable } from './Pressable';
+export { ScrollView } from './ScrollView';
 export { Text } from './Text';
 export { TextInput } from './TextInput';
-export { Pressable } from './Pressable';
 export { TouchableOpacity } from './TouchableOpacity';
-export { ScrollView } from './ScrollView';
+export { View } from './View';
 
-export { 
-  Image,
-  FlatList,
-  SectionList,
-  SafeAreaProvider,
-  ActivityIndicator,
-  Modal,
-  KeyboardAvoidingView,
+export {
+  ActivityIndicator, FlatList, Image, KeyboardAvoidingView, Modal, SafeAreaProvider, SectionList
 } from 'react-native';

@@ -54,7 +54,7 @@ import { decryptMessage, encryptMessage } from './../../utils/crypto';
 
 const getAvatarColor = (name = '') => {
   const colors = [
-    '#f44336', '#e91e63', '#9c27b0', '#572f9c',
+    '#eae4e4', '#e91e63', '#9c27b0', '#572f9c',
     '#6674c5', '#2196f3', '#03a9f4', '#00bcd4',
     '#009688', '#4caf50', '#8bc34a', '#cddc39',
     '#ffc107', '#ff9800', '#ff5722'
@@ -180,7 +180,7 @@ const ChatScreen = () => {
 
   const getFileTypeFromPath = (filePath) => {
     if (!filePath) return 'unknown';
-    const ext = filePath.split('.').pop().toLowerCase().split('?')[0]; // handle query params too
+    const ext = filePath.split('.').pop().toLowerCase().split('?')[0]; 
 
     if (['mp3', 'm4a', 'ogg', 'wav', 'aac'].includes(ext)) return 'audio';
     if (['mp4', 'webm', 'mov', 'avi', 'mkv'].includes(ext)) return 'video';
@@ -2738,14 +2738,15 @@ const ChatScreen = () => {
 
     return (
       <View style={styles.ratingBadge}>
-        <Text style={styles.ratingText}>
-          {Number(adminReview ?? 0).toFixed(1)}
-        </Text>
-        <Image
+           <Image
           source={Images.star}
           style={styles.starIcon}
           resizeMode="contain"
         />
+        <Text style={styles.ratingText}>
+          {Number(adminReview ?? 0).toFixed(1)}
+        </Text>
+     
       </View>
     );
   };
@@ -3485,20 +3486,21 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: "#545454",
     position: 'absolute',
-    top: responsiveHeight(4),
-    left: responsiveWidth(1.8),
-    paddingHorizontal: 4,
+    top: responsiveHeight(3.5),
+    left: -0.5,
+    paddingHorizontal: 6.5,
     paddingVertical: 2,
   },
   ratingText: {
     color: '#ffffff',
     fontSize: responsiveFontSize(1.4),
     fontWeight: '800',
-    marginRight: responsiveWidth(0.5),
+    marginRight: responsiveWidth(0.1),
   },
   starIcon: {
     width: responsiveWidth(2.5),
     height: responsiveWidth(2.5),
+     transform: [{ translateX: -2 }],  
   },
   UsernameText: {
     fontSize: 16,
