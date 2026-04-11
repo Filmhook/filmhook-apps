@@ -9,6 +9,7 @@ import {
   StyleSheet,
   ToastAndroid
 } from 'react-native';
+import { connectSocket } from '../../agora/SocketService';
 import privateAPI from '../../api/privateAPI';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
@@ -94,6 +95,8 @@ export default function Login() {
         password: password,
         firebaseDeviceToken: token,
       });
+
+
       const emailId = response.data.email;
       const jwt = response.data.jwt;
       const refreshToken = response.data.token;
@@ -117,6 +120,7 @@ export default function Login() {
       const review = response.data.review;
       await AsyncStorage.setItem('review', review.toFixed(1));
       setIsLoading(false);
+      connectSocket(response.data.id, response.data.token)
       ToastAndroid.show('Login Successful', ToastAndroid.SHORT);
       navigation.navigate('Tabbar');
     } catch (error) {
