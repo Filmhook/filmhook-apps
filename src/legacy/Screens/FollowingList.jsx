@@ -1,20 +1,14 @@
-import FastImage from '@d11/react-native-fast-image';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View } from '../../components/themed';
-import { TextInput } from 'react-native';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
-import { FlatList, Image, StyleSheet } from 'react-native';
-import {
-  responsiveHeight
-} from 'react-native-responsive-dimensions';
+import { ActivityIndicator, FlatList, Image, StyleSheet, TextInput } from 'react-native';
 import privateAPI from '../../api/privateAPI';
+import { Text, TouchableOpacity, View } from '../../components/themed';
 import { ThemeContext } from '../../theme/ThemeProvider';
 import { Images } from './../../constants/assetsImports';
-import { ActivityIndicator } from 'react-native';
 
 const getAvatarColor = (name = '') => {
-  const colors = ['#f44336','#e91e63','#9c27b0','#673ab7','#6674c5','#2196f3','#03a9f4','#00bcd4','#009688','#4caf50','#8bc34a','#cddc39','#ffc107','#ff9800','#ff5722'];
+  const colors = ['#eae4e4','#e91e63','#9c27b0','#673ab7','#6674c5','#2196f3','#03a9f4','#00bcd4','#009688','#4caf50','#8bc34a','#cddc39','#ffc107','#ff9800','#ff5722'];
   let sum = 0;
   for (let i = 0; i < name.length; i++) {
     sum += name.charCodeAt(i);
@@ -95,7 +89,7 @@ useEffect(() => {
       userName: item.userName,
       review: item.review,
       profilePic: item.userProfilePicUrl,
-      key: `profile-${item.followersRequestSenderId}-${Date.now()}` // Add this unique key
+      key: `profile-${item.followersRequestSenderId}-${Date.now()}` 
 
     });
   };
@@ -118,32 +112,52 @@ const renderProfile = ({ item }) => {
           <View style={styles.inputContainer}>
             <View style={styles.imageContainer}>
     
-              {/* Avatar */}
-              <View style={styles.imgbg}>
-                {isValidImage ? (
-                  <Image
-                    source={{ uri: item.userProfilePicUrl }}
-                    style={styles.photo}
-                  />
-                ) : (
+            <View style={styles.imageContainer}>
+
+  {/* Avatar + Rating Wrapper */}
+  <View style={{ position: 'relative' }}>
     
-    <View
-      style={[
-        styles.initialAvatar,
-        { backgroundColor: bgColor }
-      ]}
-    >
-      <Text
-        style={[
-          styles.initialText,
-          { color: getTextColor(bgColor) }
-        ]}
-      >
-                      {item.userName?.trim()?.charAt(0)?.toUpperCase() || '?'}
-                    </Text>
-                  </View>
-                )}
-              </View>
+    <View style={styles.imgbg}>
+      {isValidImage ? (
+        <Image
+          source={{ uri: item.userProfilePicUrl }}
+          style={styles.photo}
+        />
+      ) : (
+        <View
+          style={[
+            styles.initialAvatar,
+            { backgroundColor: bgColor }
+          ]}
+        >
+          <Text
+            style={[
+              styles.initialText,
+              { color: getTextColor(bgColor) }
+            ]}
+          >
+            {item.userName?.trim()?.charAt(0)?.toUpperCase() || '?'}
+          </Text>
+        </View>
+      )}
+    </View>
+
+    {/* ⭐ Rating (ONLY for Industry User) */}
+    {item.userType === 'Industry User' && (
+      <View style={styles.reviewContainer}>
+        <MaterialIcons name="star" size={12} color="#FFD700" />
+        <Text style={styles.reviewText}>
+          {item.review?.toFixed(1) || '0.0'}
+        </Text>
+      </View>
+    )}
+
+  </View>
+
+  {/* Name */}
+  <Text style={styles.title}>{item.userName}</Text>
+
+</View>
     
               {/* Name */}
               <Text style={styles.title}>{item.userName}</Text>
@@ -266,7 +280,26 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     fontSize: 16,
   },
+reviewContainer: {
+  position: 'absolute',
+  bottom: -6,
+  alignSelf: 'center',
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "center",
+  backgroundColor: '#545454',
+  paddingHorizontal: 10,
+  paddingVertical: 1,
+  borderBottomLeftRadius: 8,
+  borderBottomRightRadius: 8,
+},
 
+reviewText: {
+  color: '#fff',
+  fontSize: 12,
+  fontWeight: '700',
+  marginLeft: 2,
+},
   box: {
   flexDirection: "row",
   width: "100%",

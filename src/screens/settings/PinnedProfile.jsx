@@ -1,4 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useContext, useEffect, useState } from 'react';
 import {
@@ -18,8 +19,36 @@ import { Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
 
+
+const getAvatarColor = (name = '') => {
+  const colors = [
+    '#eae4e4', '#e91e63', '#9c27b0', '#572f9c',
+    '#6674c5', '#2196f3', '#03a9f4', '#00bcd4',
+    '#009688', '#4caf50', '#8bc34a', '#cddc39',
+    '#ffc107', '#ff9800', '#ff5722'
+  ];
+
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) {
+    sum += name.charCodeAt(i);
+  }
+
+  return colors[sum % colors.length];
+};
+
+const getTextColor = (bgColor) => {
+  const color = bgColor.replace('#', '');
+  const r = parseInt(color.substring(0, 2), 16);
+  const g = parseInt(color.substring(2, 4), 16);
+  const b = parseInt(color.substring(4, 6), 16);
+  const darken = (val) => Math.max(0, val - 80);
+
+  return `rgb(${darken(r)}, ${darken(g)}, ${darken(b)})`;
+};
+
 const PinnedProfile = ({ onPress }) => {
   const [pinnedProfiles, setPinnedProfiles] = useState([]);
+  console.log("pinnedprofiles", pinnedProfiles)
   const [size, setSize] = useState(0);
   // eslint-disable-next-line no-unused-vars
   const [error, setError] = useState('false')
@@ -58,63 +87,132 @@ const PinnedProfile = ({ onPress }) => {
       console.log('Error Unpinning post:', error);
     }
   };
+  const renderProfile = ({ item }) => {
+    const isValidImage =
+      item.profilePicUrl &&
+      item.profilePicUrl.trim() !== '' &&
+      item.profilePicUrl !== 'null';
+    console.log("item.userType", item.userType)
+    const bgColor = getAvatarColor(item.userName);
 
-  const renderProfile = ({ item }) => (
-    <TouchableOpacity onPress={onPress} style={[styles.containernew, { borderColor: color }]}>
-      <View style={styles.profileContainer}>
-        <Image
-          source={item.profilePicUrl ? { uri: item.profilePicUrl } : Images.profile3d}
-          style={styles.profileAvatar}
-        />
-      </View>
-
-      {item.userType === 'Industry User' && (
-        <View
-          style={styles.ratingSection}
-        >
-          <Text style={styles.ratingText}>{parseFloat(item.review).toFixed(1)}</Text>
-          <FastImage
-            source={Images.star}
-            style={{ width: responsiveWidth(3), height: responsiveHeight(2) }}
-          />
-        </View>
-      )}
-
-      <View style={styles.NameContainer}>
+    return (
+      <View style={styles.containernew}>
         <TouchableOpacity
-          onPress={() => navigation.navigate('ProfileRoot', { userId: item.pinProfileId })}
+          onPress={onPress}
+          style={styles.subcontainer}
         >
-          <Text style={[styles.profileName]}>{item.userName}</Text>
-        </TouchableOpacity>
-        <Text style={[styles.userTypeText]}>
-          {item.userType}
-        </Text>
-        <TouchableOpacity
-          style={styles.unpinBox}
-          onPress={() => Unpinprofile(item.pinProfileId)}
-        >
-          <Image source={Images.pin} style={{ width: 30, height: 30, marginTop: -15 }} />
+          {/* Avatar */}
+          <View style={styles.profileContainer}>
+            {isValidImage ? (
+              <Image
+                source={{ uri: item.profilePicUrl }}
+                style={styles.profileAvatar}
+              />
+            ) : (
+              <View
+                style={[
+                  styles.initialAvatar,
+                  { backgroundColor: bgColor }
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.initialText,
+                    { color: getTextColor(bgColor) }
+                  ]}
+                >
+                  {item.userName?.trim()?.charAt(0)?.toUpperCase() || '?'}
+                </Text>
+              </View>
+            )}
+
+            {/* ⭐ Rating */}
+            {item.userType === 'Industry User' && (
+
+              <View style={styles.ratingSection}>
+
+                <FastImage
+                  source={Images.star}
+                  style={{
+                    width: 10,
+                    height: 10,
+                  }}
+                />
+                <Text style={styles.ratingText}>
+                  {parseFloat(item.review).toFixed(1)}
+                </Text>
+              </View>
+            )}
+          </View>
+
+          {/* Name + Actions */}
+          <View style={styles.NameContainer}>
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate('ProfileRoot', {
+                  userId: item.pinProfileId
+                })
+              }
+            >
+              <Text style={styles.profileName}>
+                {item.userName}
+              </Text>
+            </TouchableOpacity>
+
+            <Text style={styles.userTypeText}>
+              {item.userType}
+            </Text>
+
+            <TouchableOpacity
+              style={styles.unpinBox}
+              onPress={() => Unpinprofile(item.pinProfileId)}
+            >
+              <Image
+                source={Images.pin}
+                style={{ width: 30, height: 30, marginTop: -15 }}
+              />
+            </TouchableOpacity>
+          </View>
         </TouchableOpacity>
       </View>
-    </TouchableOpacity>
-  );
-
+    );
+  };
   return (
     <SafeAreaProvider
     >
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={styles.pinnedText}>
-            Pinned Profile
-          </Text>
-          <Text style={styles.sizeText} >
-            {size}
-          </Text>
+
+          {/* LEFT SIDE */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+
+            <MaterialIcons
+              name="arrow-back"
+              size={22}
+              color={color}
+              onPress={() => navigation.goBack()}
+              style={{ marginRight: 10 }}
+            />
+
+            <Text style={styles.pinnedText}>
+              Pinned Profile
+            </Text>
+          </View>
+
+          {/* RIGHT SIDE */}
+          <Text style={styles.sizeText}>{size}</Text>
+
         </View>
         <FlatList
           data={pinnedProfiles}
           renderItem={renderProfile}
-          keyExtractor={item => item.toString()}
+          contentContainerStyle={{ paddingTop: 10 }}
+
+          keyExtractor={(item, index) =>
+            item.pinProfileId
+              ? `${item.pinProfileId}-${index}`
+              : index.toString()
+          }
         />
       </View>
     </SafeAreaProvider >
@@ -123,59 +221,101 @@ const PinnedProfile = ({ onPress }) => {
 
 const styles = StyleSheet.create({
   containernew: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: responsiveWidth(2),
-    borderWidth: 1,
-    width: responsiveWidth(96),
-    borderRadius: responsiveWidth(4),
-    height: responsiveHeight(10),
-    marginBottom: responsiveHeight(1),
+    // 👈 light soft grey (like country list)
+
+    // Soft shadow (important)
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    marginHorizontal: 12,
+    marginBottom: 10,
+    borderRadius: 12,
   },
-  NameContainer: {
-    padding: 12,
+  subcontainer: {
+    flexDirection: 'row',
     alignItems: 'center',
   },
   profileContainer: {
-    width: responsiveWidth(15),
-    height: responsiveWidth(15),
-    borderRadius: responsiveWidth(15),
-    borderWidth: 1,
+    width: responsiveWidth(12),
+    height: responsiveWidth(12),
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: '#ccc',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
+
+
+  initialAvatar: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  initialText: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: 'bold',
+  },
+  NameContainer: {
+    padding: 6,
+    alignItems: 'center',
+    backgroundColor: 'transparent',
+  },
+  // profileContainer: {
+  //   width: responsiveWidth(15),
+  //   height: responsiveWidth(15),
+  //   borderRadius: responsiveWidth(15),
+  //   borderWidth: 1,
+  // },
   profileAvatar: {
-    resizeMode: 'cover',
-    width: responsiveWidth(15),
-    height: responsiveWidth(15),
-    borderRadius: responsiveWidth(15),
+    width: '100%',
+    height: '100%',
+    borderRadius: 6,
   },
   profileName: {
-    fontSize: responsiveFontSize(2.5),
+    fontSize: responsiveFontSize(2),
     fontWeight: 'bold',
     width: responsiveWidth(60),
     textAlign: 'left',
   },
+
   header: {
-    marginBottom: responsiveHeight(1),
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: responsiveWidth(3),
-    borderWidth: 1,
-    borderRadius: responsiveWidth(2),
-    width: responsiveWidth(98),
-    flexDirection: 'row',
-    columnGap: responsiveWidth(55),
-  },
-  ratingSection: {
-    position: 'absolute',
-    backgroundColor: '#525254',
-    padding: responsiveWidth(0.5),
-    borderRadius: responsiveWidth(2),
-    flexDirection: 'row',
-    columnGap: responsiveWidth(2),
-    left: responsiveWidth(4.5),
-    top: responsiveHeight(6),
+    justifyContent: 'space-between',
+
+    paddingHorizontal: responsiveWidth(4),
+    paddingVertical: responsiveHeight(1.5),
+
+    width: '100%',
+
+    borderBottomWidth: 0.2,
+    borderBottomColor: '#ccc',
   },
 
+  ratingSection: {
+    position: 'absolute',
+    bottom: -6,                // 👈 pushes below image
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#545454',
+    paddingHorizontal: 7.3,   // 👈 reduced
+    paddingVertical: 1,
+    borderBottomLeftRadius: 5,
+    borderBottomRightRadius: 5,
+  },
+  ratingText: {
+    fontWeight: '600',
+    fontSize: 12,
+    color: '#fff',
+    marginLeft: 5,
+  },
   userTypeText: {
     width: responsiveWidth(60),
     fontWeight: '500'
@@ -184,21 +324,31 @@ const styles = StyleSheet.create({
     position: 'absolute',
     padding: responsiveWidth(1.5),
     borderRadius: responsiveWidth(2),
-    left: responsiveWidth(63),
+    left: responsiveWidth(68),
     top: '65%',
   },
   container: {
     flex: 1,
-    alignItems: 'center',
+
   },
   pinnedText: {
-    fontSize: responsiveFontSize(2.5),
-    fontWeight: 800
+    fontSize: 22,
+    fontWeight: '600',
   },
+
   sizeText: {
-    fontSize: responsiveFontSize(2),
-    fontWeight: '700'
-  }
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#000',
+
+    backgroundColor: '#f0f0f0',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+
+  },
+
+
 });
 
 export default PinnedProfile;

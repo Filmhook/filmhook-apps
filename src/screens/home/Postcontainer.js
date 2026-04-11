@@ -374,7 +374,6 @@ const Postcontainer = ({ route }) => {
     formData.append('description', description.trim());
 
     if (postIdUd) {
-      // ==================== EDIT MODE ====================
 
       // ✅ Only send NEWLY ADDED tagged users (not existing ones)
       if (newlyAddedTaggedUserIds && newlyAddedTaggedUserIds.length > 0) {
@@ -404,7 +403,6 @@ const Postcontainer = ({ route }) => {
       }
 
     } else {
-      // ==================== NEW POST MODE ====================
 
       // ✅ Send ALL tagged users for new post
       if (taggedUsers && taggedUsers.length > 0) {
@@ -451,10 +449,20 @@ const Postcontainer = ({ route }) => {
           }).promise;
 
           if (downloadResult.statusCode === 200) {
+            const getFileType = (name = '') => {
+              const ext = name.split('.').pop()?.toLowerCase();
+              if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
+              if (ext === 'png') return 'image/png';
+              if (ext === 'mp4') return 'video/mp4';
+              return 'application/octet-stream';
+            };
+
             formData.append(`files[${newFileIndex}]`, {
-              uri: `file://${downloadDest}`,
-              type: media.type?.includes('video') ? 'video/mp4' : 'image/jpeg',
-              name: fileName,
+              uri: Platform.OS === 'android'
+                ? (media.uri.startsWith('file://') ? media.uri : `file://${media.uri}`)
+                : media.uri.replace('file://', ''),
+              type: media.type || getFileType(media.name),
+              name: media.name || `file_${Date.now()}.jpg`,
             });
             newFileIndex++;
             console.log('✅ Downloaded and added:', fileName);
@@ -489,12 +497,13 @@ const Postcontainer = ({ route }) => {
       const apiEndpoint = postIdUd ? 'user/post/updatePost' : 'user/post/savePost';
       console.log('🚀 Calling API:', apiEndpoint);
 
-      const response = await privateAPI.post(apiEndpoint, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      // const response = await privateAPI.post(apiEndpoint, formData, {
+      //   headers: {
+      //     'Content-Type': 'multipart/form-data',
+      //   },
+      // });
 
+      const response = await privateAPI.post(apiEndpoint, formData);
       if (response.status === 200) {
         setIsLoading(false);
         setIsUploading(false);

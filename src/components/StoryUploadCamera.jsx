@@ -273,7 +273,7 @@ const StoryUploadCamera = ({
         first: 60,
         after: after ?? undefined,
         assetType: 'All',
-        include: ['filename', 'imageSize', 'playableDuration'], // ✅ removed fileSize
+        include: ['filename', 'imageSize', 'playableDuration'], 
       });
 
       setRecentPhotos(prev => after ? [...prev, ...photos.edges] : photos.edges);
