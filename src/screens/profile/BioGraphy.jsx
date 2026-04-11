@@ -32,9 +32,25 @@ export default function Biography({ userId }) {
   const [selectedDate, setSelectedDate] = useState(null);
   const [userType, setUserType] = useState('');
   const [ownerId, setOwnerId] = useState(false);
+  const [filmHookCode, setfilmHookCode] = useState("")
+  const [email, setemail] = useState('')
+  const [phoneNumber, setphoneNumber] = useState('')
+  console.log("phoneNumber", phoneNumber)
+  const [createdOn, setcreatedOn] = useState('')
   const navigation = useNavigation();
   const theme = useContext(ThemeContext);
+  const [countryCode, setCountryCode] = useState('');
+  const formatDate = (dateString) => {
+    if (!dateString) return '';
 
+    const date = new Date(dateString);
+
+    return date.toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -50,8 +66,13 @@ export default function Biography({ userId }) {
         setBirthPlace(user.birthPlace || '');
         setlivingPlace(user.livingPlace || '');
         setDistrict(user.district || '');
-        setWorkExperience(user.experience);
-        setWorkSchedule(user.bookingAvailableDate);
+        setWorkExperience(user.experience || "");
+        setWorkSchedule(user.bookingAvailableDate || '');
+        setfilmHookCode(user.filmHookCode || '');
+        setemail(user.email || '');
+        setphoneNumber(user.phoneNumber || '');
+        setcreatedOn(formatDate(user.createdOn) || '');
+        setCountryCode(user.countryCode || '');
       } catch (error) {
         console.log('Error', 'usertype not get from AsyncStorage');
       }
@@ -150,14 +171,9 @@ export default function Biography({ userId }) {
           theme={theme}
 
         />
-        <InfoItem
-          title="Birth Place"
-          icon={Images.BirthPlaceNew}
-          label={birthPlace}
-          theme={theme}
 
-        />
-        <InfoItem
+
+        {/*  <InfoItem
           theme={theme}
           title="Living Place"
           icon={Images.LivingPlaceNew}
@@ -174,14 +190,59 @@ export default function Biography({ userId }) {
               }
           }
           showEditIcon={ownerId}
-        />
+        /> */}
 
         <InfoItem
-          title="Country"
+          title="City & Country"
           icon={Images.hometown_iconNew}
           label={country}
           theme={theme}
 
+        />
+        <InfoItem
+          title="Filmhook ID"
+          icon={Images.Fh_Id_Icon_2026}
+          label={filmHookCode}
+          theme={theme}
+        />
+
+        {ownerId && (
+          <>
+            <InfoItem
+              title="Email ID"
+              label={email}
+              theme={theme}
+              showEditIcon={true}
+              icon={Images.Fh_Email_Icon_2026}
+              onEditPress={() =>
+                navigation.navigate('EditEmailScreen', {
+                  type: 'email',
+                  value: email,
+                })
+              }
+            />
+
+            <InfoItem
+              title="Mobile Number"
+              label={`${countryCode || ''} ${phoneNumber || ''}`}
+              theme={theme}
+              icon={Images.Fh_Call_Icon_2026}
+              showEditIcon={true}
+              onEditPress={() =>
+                navigation.navigate('EditEmailScreen', {
+                  type: 'phone',
+                  value: phoneNumber,
+                  countryCode: countryCode,
+                })
+              }
+            />
+          </>
+        )}
+        <InfoItem
+          title="Join On"
+          icon={Images.Fh_JoinOn_Icon_2026}
+          label={createdOn}
+          theme={theme}
         />
 
         {bio()}
@@ -244,7 +305,7 @@ const styles = StyleSheet.create({
   verificationButton: {
     alignItems: 'flex-end',
     paddingRight: 10,
-    
+
   },
   container: {
     flex: 1,
@@ -294,7 +355,7 @@ const styles = StyleSheet.create({
   labelText: {
     fontSize: responsiveFontSize(1.8),
     fontWeight: '500',
-    width:"90%"
+    width: "90%"
   },
   inputField: {
     width: responsiveWidth(40),
@@ -309,7 +370,7 @@ const styles = StyleSheet.create({
 
   verificationBox: {
     width: responsiveWidth(54),
-    bottom:5
+    bottom: 5
   },
   verificationTextContainer: {
     flexDirection: 'row',

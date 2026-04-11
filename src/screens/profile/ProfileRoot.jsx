@@ -1,5 +1,6 @@
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import LottieView from 'lottie-react-native';
 import moment from 'moment';
@@ -11,6 +12,7 @@ import {
   Dimensions,
   Image,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   RefreshControl,
   StyleSheet,
@@ -20,7 +22,6 @@ import {
 import { Calendar } from 'react-native-calendars';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import ImagePicker from 'react-native-image-crop-picker';
-import { Modal } from 'react-native';
 import ModalRN from 'react-native-modal';
 import Carousel from 'react-native-reanimated-carousel';
 import {
@@ -43,8 +44,6 @@ import Education from './Education';
 import Profession from './Profession';
 import Professionalinfo from './Professional_Info';
 import ProfessionAtIndustry from './ProfessionAtIndustry';
-import MaterialIcons from '@react-native-vector-icons/material-icons';
-import { Divider } from 'react-native-paper';
 const { width, height } = Dimensions.get('window');
 
 const IMAGE_PICKER_OPTIONS = {
@@ -69,6 +68,8 @@ const COVER_IMAGE_PICKER_OPTIONS = {
   hideBottomControls: true,
   freeStyleCropEnabled: true,
 };
+
+
 
 const getAvatarColor = (name = '') => {
   const colors = [
@@ -347,7 +348,7 @@ const GalleryModal = ({
         <View style={[styles.centerModal]}>
 
           <Text style={[styles.modalHeader, { color: theme.color }]}>
-            {type === 'cover' ? 'Cover Picture' : 'Profile Picture'} 
+            {type === 'cover' ? 'Cover Picture' : 'Profile Picture'}
           </Text>
           {[
             { label: 'Take Photo', icon: 'photo-camera', type: 'MaterialIcons', action: onCamera },
@@ -400,6 +401,7 @@ export default function ProfileRoot() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isRefreshing, setRefreshing] = useState(false);
   const [userDetails, setUserDetails] = useState([]);
+  console.log("userDetails.userType====================", userDetails.userType)
   const [ownerId, setOwnerId] = useState();
   const [showIcons, setShowIcons] = useState(false);
   const [showRequestModal, setShowRequestModal] = useState(false);
@@ -1073,6 +1075,7 @@ export default function ProfileRoot() {
     }
   }, [selectedImage, updateProfileState, handleError, setSelectedImage]);
 
+  
 
   const handleDeleteProfile = useCallback(async () => {
     try {
@@ -1223,24 +1226,24 @@ export default function ProfileRoot() {
         >
           <GestureHandlerRootView style={styles.coverCarouselContainer}>
             <Pressable
-             onPress={() => {
-  const currentCover = profileState.coverPics?.[activeIndex];
+              onPress={() => {
+                const currentCover = profileState.coverPics?.[activeIndex];
 
-  if (userId === ownerId) {
-    updateModalState({ showGalleryCover: true });
-    return;
-  }
+                if (userId === ownerId) {
+                  updateModalState({ showGalleryCover: true });
+                  return;
+                }
 
-  if (!currentCover?.filePath) {
-    ToastAndroid.show('No cover picture available', ToastAndroid.SHORT);
-    return;
-  }
+                if (!currentCover?.filePath) {
+                  ToastAndroid.show('No cover picture available', ToastAndroid.SHORT);
+                  return;
+                }
 
-  navigation.navigate('coverpicfullview', {
-    coverPics: profileState.coverPics,
-    activeIndex: activeIndex,
-  });
-}}
+                navigation.navigate('coverpicfullview', {
+                  coverPics: profileState.coverPics,
+                  activeIndex: activeIndex,
+                });
+              }}
             >
               <Carousel
                 loop={profileState.coverPics.length > 1}
@@ -1280,20 +1283,20 @@ export default function ProfileRoot() {
               imageURL={profileState.imageURL}
               userName={profileState.userName}
               theme={theme}
-             onPress={() => {
-  if (userId !== ownerId) {
-    if (!profileState.imageURL) {
-      ToastAndroid.show('No profile picture available', ToastAndroid.SHORT);
-      return;
-    }
+              onPress={() => {
+                if (userId !== ownerId) {
+                  if (!profileState.imageURL) {
+                    ToastAndroid.show('No profile picture available', ToastAndroid.SHORT);
+                    return;
+                  }
 
-    navigation.navigate('ProfilePicFullView', {
-      imageUrl: profileState.imageURL,
-    });
-  } else {
-    updateModalState({ showGallery: true });
-  }
-}}
+                  navigation.navigate('ProfilePicFullView', {
+                    imageUrl: profileState.imageURL,
+                  });
+                } else {
+                  updateModalState({ showGallery: true });
+                }
+              }}
               isLoading={profileState.isLoading}
               userType={CurrentUserType || userDetails.userType}
               loginUserReview={userId === ownerId ? loginReview : (currentReview || route.params.review)}
@@ -1306,16 +1309,16 @@ export default function ProfileRoot() {
               onClose={() => updateModalState({ showGallery: false })}
               onCamera={openCamera}
               onGallery={openGallery}
-onView={() => {
-  if (!profileState.imageURL) {
-    ToastAndroid.show('No profile picture available', ToastAndroid.SHORT);
-    return;
-  }
+              onView={() => {
+                if (!profileState.imageURL) {
+                  ToastAndroid.show('No profile picture available', ToastAndroid.SHORT);
+                  return;
+                }
 
-  navigation.navigate('ProfilePicFullView', {
-    imageUrl: profileState.imageURL,
-  });
-}}
+                navigation.navigate('ProfilePicFullView', {
+                  imageUrl: profileState.imageURL,
+                });
+              }}
               onDelete={handleDeleteProfile}
               type="profile"
               ownerId={ownerId}
@@ -1329,19 +1332,19 @@ onView={() => {
               onClose={() => updateModalState({ showGalleryCover: false })}
               onCamera={openCameraCover}
               onGallery={openGalleryCover}
-onView={() => {
-  const currentCover = profileState.coverPics?.[activeIndex];
+              onView={() => {
+                const currentCover = profileState.coverPics?.[activeIndex];
 
-  if (!currentCover?.filePath) {
-    ToastAndroid.show('No cover picture available', ToastAndroid.SHORT);
-    return;
-  }
+                if (!currentCover?.filePath) {
+                  ToastAndroid.show('No cover picture available', ToastAndroid.SHORT);
+                  return;
+                }
 
-  navigation.navigate('coverpicfullview', {
-    coverPics: profileState.coverPics,
-    activeIndex: activeIndex,
-  });
-}}
+                navigation.navigate('coverpicfullview', {
+                  coverPics: profileState.coverPics,
+                  activeIndex: activeIndex,
+                });
+              }}
               onDelete={() =>
                 handleDeleteCover(profileState.coverPics[activeIndex]?.id)
               }
@@ -1387,7 +1390,7 @@ onView={() => {
           </View>
           <View style={globals.p_10}>
             <Biography userId={userId} />
-            {userDetails.userType === 'Industry User' && (
+            {userDetails.userType?.trim().toLowerCase() === 'industry user' && (
               <>
                 <CurrentIndustry userId={userId} />
                 <Profession userId={userId} />
@@ -1682,7 +1685,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#afb1b9',
     borderColor: '#8f8d8d',
-    borderRadius: responsiveWidth(1),
   },
 
   followings: {
@@ -1696,7 +1698,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#69c8f8',
-    borderRadius: responsiveWidth(1),
   },
   followers_text: {
     fontSize: responsiveFontSize(1.5),
@@ -1857,35 +1858,32 @@ const styles = StyleSheet.create({
   },
   iconGrid: {
     position: 'absolute',
-    bottom: "8%",
-    left: "18%",
-    flexDirection: 'row',
-    justifyContent: "center",
-    flexWrap: 'wrap',
-    width: 130,
+    bottom: 90,   // 👈 above floating button
+    left: 20,     // align with button
+
+    flexDirection: 'column',   // 🔥 vertical
+    alignItems: 'center',
+
+    padding: 10,
     borderRadius: 20,
-    padding: 8,
-    elevation: 2,
+
+    backgroundColor: 'rgba(0,0,0,0.6)',
+
+    elevation: 5,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 6,
-    zIndex: 999,
-    height: 90
   },
 
   iconContainer: {
-    width: '30%',
-    aspectRatio: 1,
-    padding: 2,
+    width: 50,
+    height: 50,
+    marginVertical: 6,   
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 5,
-    gap: 2,
-    marginBottom: 5,
-    margin: 1
+    borderRadius: 10,
   },
-
   iconImage: {
     width: 25,
     height: 25,

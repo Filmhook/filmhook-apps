@@ -39,8 +39,8 @@ const TAB_CONFIG = [
   {
     name: 'Audition',
     component: AuditionRoot,
-     icon: Images.Audition3dlight,          // unselected
-    iconFocused: Images.Audition3dlightselected, // selected
+     icon: Images.Audition3dlight,          
+    iconFocused: Images.Audition3dlightselected, 
     showLabel: false
   },
   {

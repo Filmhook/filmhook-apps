@@ -81,25 +81,6 @@ import CreatePassword from './../screens/auth/CreatePassword.jsx';
 import AllUserList from './../screens/chat/AllUserList';
 import History from './../screens/chat/History.jsx';
 
-import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
-import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
-import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
-import SignUpCountry from './../../src/screens/auth/G_S_Country.jsx';
-import LoadingScreen from './../../src/screens/auth/LoadinScreen.jsx';
-import Logout from './../../src/screens/auth/Logout.jsx';
-import Otp from './../../src/screens/auth/otp.jsx';
-import Otp_GS from './../../src/screens/auth/otp_gs.jsx';
-import ProfilePicture from './../../src/screens/auth/ProfilePicture.jsx';
-import ProfilePictureIndustryUser from './../../src/screens/auth/ProfilePictureIU.jsx';
-import SignUpThree from './../../src/screens/auth/RegisterProfilePic.jsx';
-import ReportMailSignIn from './../../src/screens/auth/ReportMailSignIn.jsx';
-import SignOut_Login from './../../src/screens/auth/signout_login.jsx';
-import SignUp_Login from './../../src/screens/auth/signup_login.jsx';
-import SignUpRoot from './../../src/screens/auth/signUpRoot.jsx';
-import Subscription from './../../src/screens/auth/Subscription.jsx';
-import Terms_Conditions_Industry from './../../src/screens/auth/Term_Condition_Industry.jsx';
-import Terms_Conditions from './../../src/screens/auth/TermsAndConditions.jsx';
-import supportdepartment from "../screens/settings/supportdepartment"
 import IndustryUpdateOne from "../navigation/IndustryUpdateOne";
 import IndustryUpdateTwo from "../navigation/IndustryUpdateTwo";
 import LocationInfoForm from '../screens/allSearch/shootingLocation//shootinglocationoutdoorpost';
@@ -122,7 +103,9 @@ import SocialMediaOptions from '../screens/home/SocialMediaOptions';
 import TagPeople from '../screens/home/Tagpeople';
 import WatchLater from '../screens/home/WatchLater';
 import CoverPicFullView from '../screens/profile/coverpicfullview';
+import EditEmailScreen from "../screens/profile/EditEmailScreen";
 import Myactive from '../screens/profile/Myactive';
+import PrivacyScreen from "../screens/profile/PrivacyScreen";
 import ProfilePicFullView from '../screens/profile/profilepicfullview.jsx';
 import ProfileRoot from '../screens/profile/ProfileRoot.jsx';
 import PromoteBudgetPage from '../screens/promote/PromoteBudgetPage.jsx';
@@ -147,6 +130,7 @@ import DeleteAccount from '../screens/settings/DeleteAccount';
 import DeleteAccountReason from '../screens/settings/DeleteAccountReason';
 import Help_Department from '../screens/settings/Help_Department';
 import HelpAndSupport from '../screens/settings/Help_Support';
+import HelpDepartment from "../screens/settings/HelpDepartment";
 import Login_and_Password from '../screens/settings/Login_and_Password';
 import Map from '../screens/settings/Map';
 import Market_Place from '../screens/settings/Market_Place';
@@ -154,10 +138,10 @@ import MarketPlace from '../screens/settings/MarketPlace';
 import MarketPlacePostByUser from '../screens/settings/MarketPlacePostByUser';
 import MarketPlaceRequest from '../screens/settings/MarketPlaceRequest';
 import MarketTermCondition from '../screens/settings/MarketTermCondition';
+import Myprofiledetails from "../screens/settings/Myprofiledetails";
 import PinnedPost from '../screens/settings/PinnedPost';
 import PinnedProfile from '../screens/settings/PinnedProfile';
 import PrivacyPolicy from '../screens/settings/PrivacyPolicy';
-import HelpDepartment from "../screens/settings/HelpDepartment";
 import PrivacyPolicyScreen from '../screens/settings/PrivacyPolicyScreen';
 import ProfileDetails from '../screens/settings/ProfileDetails';
 import PromotionTerms from '../screens/settings/PromotionTerms';
@@ -174,12 +158,31 @@ import {
   ShootingLocationUserIdFullView,
 } from '../screens/settings/ShootingLocationUserId';
 import ShootingLocationUseridCardFullView from '../screens/settings/ShootingLocationUseridCardFullView';
+import supportdepartment from "../screens/settings/supportdepartment";
 import TaggedPost from '../screens/settings/TaggedPost';
 import TermsAndLegalPolicies from '../screens/settings/TermsAndLegalPolicies';
 import Termsofservice from '../screens/settings/Termsofservice';
 import TermsofUse from '../screens/settings/TermsofUse';
 import TermsScreen from '../screens/settings/TermsScreen';
 import MyCompanies from "./../../src/screens/auditions/MyCompanies";
+import General_Ack from './../../src/screens/auth/AcknowledgrmentGeneral.jsx';
+import Forgetpass from './../../src/screens/auth/ForgotPassword.jsx';
+import ForgotPasswordSecondPage from './../../src/screens/auth/ForgotPasswordsecondpage.jsx';
+import SignUpCountry from './../../src/screens/auth/G_S_Country.jsx';
+import LoadingScreen from './../../src/screens/auth/LoadinScreen.jsx';
+import Logout from './../../src/screens/auth/Logout.jsx';
+import Otp from './../../src/screens/auth/otp.jsx';
+import Otp_GS from './../../src/screens/auth/otp_gs.jsx';
+import ProfilePicture from './../../src/screens/auth/ProfilePicture.jsx';
+import ProfilePictureIndustryUser from './../../src/screens/auth/ProfilePictureIU.jsx';
+import SignUpThree from './../../src/screens/auth/RegisterProfilePic.jsx';
+import ReportMailSignIn from './../../src/screens/auth/ReportMailSignIn.jsx';
+import SignOut_Login from './../../src/screens/auth/signout_login.jsx';
+import SignUp_Login from './../../src/screens/auth/signup_login.jsx';
+import SignUpRoot from './../../src/screens/auth/signUpRoot.jsx';
+import Subscription from './../../src/screens/auth/Subscription.jsx';
+import Terms_Conditions_Industry from './../../src/screens/auth/Term_Condition_Industry.jsx';
+import Terms_Conditions from './../../src/screens/auth/TermsAndConditions.jsx';
 import GroupAudioCall from "./../agora/GroupCall.jsx";
 import RetryPaymentScreen from './../legacy/Screens/RetryPaymentScreen.jsx';
 import Forgotpasswordscreen from './../screens/auth/Forgotpasswordscreen.jsx';
@@ -422,6 +425,9 @@ export default function Appnavigator() {
         <Stack.Screen name='PrivacyPolicy' component={PrivacyPolicy} />
         <Stack.Screen name='HelpDepartment' component={HelpDepartment} />
         <Stack.Screen name='supportdepartment' component={supportdepartment} />
+        <Stack.Screen name='Myprofiledetails' component={Myprofiledetails} />
+        <Stack.Screen name='EditEmailScreen' component={EditEmailScreen} />
+        <Stack.Screen name='PrivacyScreen' component={PrivacyScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

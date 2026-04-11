@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Feather } from '@react-native-vector-icons/feather';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, BackHandler, Image, KeyboardAvoidingView, Linking, Platform, StyleSheet, useColorScheme } from 'react-native';
 import { CountryPicker } from "react-native-country-codes-picker";
 import { TextInput } from 'react-native-paper';
@@ -9,6 +9,7 @@ import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-nat
 import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import AuthHeader from './AuthHeader';
 
 const Signup_Credentials = ({ navigation }) => {
@@ -41,6 +42,7 @@ const Signup_Credentials = ({ navigation }) => {
         setEmail(text);
         setIsEmailVerified(false);
     };
+    const theme = useContext(ThemeContext)
     const handleOtpChange = text => setOtp(text);
     const [userId, setuserid] = useState("")
     const [isEmailVerified, setIsEmailVerified] = useState(false);
@@ -53,6 +55,17 @@ const Signup_Credentials = ({ navigation }) => {
         setShowConfirmPassword(!showConfirmPassword)
     };
 
+    const formatDOB = (date) => {
+        if (!date) return '';
+
+        const d = new Date(date);
+        const day = String(d.getDate()).padStart(2, '0');
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const year = d.getFullYear();
+
+        return `${day}-${month}-${year}`;
+    };
+
     const {
         name: paramName,
         date: paramDate,
@@ -61,7 +74,6 @@ const Signup_Credentials = ({ navigation }) => {
         livingPlace: paramLivingPlace,
         country: paramCountry,
     } = route.params || {};
-
     useFocusEffect(
         useCallback(() => {
             const onBackPress = () => {
@@ -89,7 +101,7 @@ const Signup_Credentials = ({ navigation }) => {
     }, [paramBirthPlace, paramCountry, paramDate, paramGender, paramLivingPlace, paramName, route.params]);
 
     const colorScheme = useColorScheme();
-
+    console.log(" dob ? new Date(dob).toISOString().split('T')[0] : ''", dob ? new Date(dob).toISOString().split('T')[0] : '')
     const handleGetOtpPress = async () => {
         if (!email.trim()) {
             Alert.alert('Error', 'Please enter your email address');
@@ -101,7 +113,7 @@ const Signup_Credentials = ({ navigation }) => {
 
             const response = await PublicAPI.post(`/user/sendEmailOtp`, {
                 name: name?.trim() || '',
-                dob: dob ? new Date(dob).toISOString().split('T')[0] : '',
+                dob: formatDOB(dob),
                 gender: gender?.trim() || '',
                 birthPlace: birthPlace?.trim() || '',
                 livingPlace: livingPlace?.trim() || '',
@@ -345,11 +357,11 @@ const Signup_Credentials = ({ navigation }) => {
             >
                 <View style={styles.container}>
                     <View style={styles.formContainer}>
-                            <AuthHeader
-                              showTitle={false}  
-                                subtitle="Public User"
-                                image={Images.loginfilmhook}
-                            />
+                        <AuthHeader
+                            showTitle={false}
+                            // subtitle="Public User"
+                            image={Images.loginfilmhook}
+                        />
                         <View style={styles.credentialContainer}>
                             <Text style={styles.detailsText}>Credentials Details</Text>
 
@@ -364,10 +376,17 @@ const Signup_Credentials = ({ navigation }) => {
                                         activeOutlineColor="#07a4f5"
                                         value={email}
                                         onChangeText={handleEmailChange}
-                                        style={styles.input}
+                                        style={[styles.input, { backgroundColor: theme.backgroundColor }]}
                                         keyboardType="email-address"
                                         autoCapitalize="none"
-                                        theme={{ colors: { outline: 'transparent' } }}
+                                        theme={{
+                                            colors: {
+                                                outline: 'transparent',
+                                                primary: '#00A2E8',
+                                                onSurfaceVariant: theme.color,
+                                            }
+                                        }}
+                                        textColor={theme.color}
                                     />
                                 </View>
 
@@ -403,10 +422,12 @@ const Signup_Credentials = ({ navigation }) => {
                                         theme={{
                                             colors: {
                                                 outline: 'transparent',
-                                                primary: 'gray',
+                                                primary: '#00A2E8',
+                                                onSurfaceVariant: theme.color,
                                             },
                                         }}
-                                        style={styles.input}
+                                        style={[styles.input, { backgroundColor: theme.backgroundColor }]}
+                                        textColor={theme.color}
                                     />
                                 </View>
                                 <TouchableOpacity
@@ -439,8 +460,16 @@ const Signup_Credentials = ({ navigation }) => {
                                         value={password}
                                         onChangeText={setPassword}
                                         maxLength={15}
-                                        style={styles.input1}
+                                        style={[styles.input1, { backgroundColor: theme.backgroundColor }]}
                                         secureTextEntry={!showPassword}
+                                        theme={{
+                                            colors: {
+                                                outline: 'transparent',
+                                                primary: '#00A2E8',
+                                                onSurfaceVariant: theme.color,
+                                            },
+                                        }}
+                                        textColor={theme.color}
                                     />
                                     <TouchableOpacity
                                         onPress={toggleShowPassword}
@@ -516,8 +545,16 @@ const Signup_Credentials = ({ navigation }) => {
                                         onChangeText={(text) => {
                                             setConfirmPassword(text);
                                         }}
-                                        style={styles.input1}
+                                        style={[styles.input1, { backgroundColor: theme.backgroundColor }]}
                                         secureTextEntry={!showConfirmPassword}
+                                        theme={{
+                                            colors: {
+                                                outline: 'transparent',
+                                                primary: '#00A2E8',
+                                                onSurfaceVariant: theme.color,
+                                            },
+                                        }}
+                                        textColor={theme.color}
                                     />
                                     <TouchableOpacity
                                         onPress={toggleShowConfirmPassword}
@@ -547,36 +584,40 @@ const Signup_Credentials = ({ navigation }) => {
 
                             {errors.confirmPassword ? <Text style={styles.errorMessage}>{errors.confirmPassword}</Text> : null}
                             <View style={styles.countryContainer}>
-                                <TouchableOpacity
-                                    onPress={() => setShow(true)}
-                                    style={styles.flagContainer}
-                                >
-                                    <Text style={styles.flag}>
-                                        {flag}
-                                    </Text>
-                                    <Text
-                                        style={styles.countryCode}
+                                <View style={styles.parent}>
+                                    <TouchableOpacity
+                                        onPress={() => setShow(true)}
+                                        style={styles.flagContainer}
                                     >
-                                        {countryCode}
-                                    </Text>
-                                </TouchableOpacity>
+                                        <Text style={styles.flag}>
+                                            {flag}
+                                        </Text>
+                                        <Text
+                                            style={styles.countryCode}
+                                        >
+                                            {countryCode}
+                                        </Text>
+                                    </TouchableOpacity>
+                                </View>
                                 <View style={styles.boxContent}>
                                     <TextInput
                                         mode="outlined"
                                         label="Phone Number"
-                                        activeOutlineColor="gray"
+                                        activeOutlineColor="#07a4f5"
                                         placeholderTextColor="gray"
                                         outlineColor={validationErrors.propertyName ? 'red' : 'transparent'}
                                         value={phone}
                                         onChangeText={setPhone}
-                                        style={styles.input}
+                                        style={[styles.input, { backgroundColor: theme.backgroundColor }]}
                                         keyboardType="phone-pad"
                                         theme={{
                                             colors: {
                                                 outline: 'transparent',
-                                                primary: 'gray',
+                                                primary: '#00A2E8',
+                                                onSurfaceVariant: theme.color,
                                             },
                                         }}
+                                        textColor={theme.color}
                                     />
                                 </View>
                                 <CountryPicker
@@ -867,24 +908,25 @@ const styles = StyleSheet.create({
         marginLeft: 8,
         fontSize: 14,
     },
+    parent: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.15,
+        shadowRadius: 4,
+        elevation: 4,
+    },
     flagContainer: {
         width: responsiveWidth(20),
         height: responsiveHeight(4.4),
         borderWidth: 0,
         borderColor: 'transparent',
-        backgroundColor: '#fff',
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: responsiveWidth(1),
         marginRight: responsiveWidth(2),
         marginLeft: 1,
         flexDirection: 'row',
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.15,
-        shadowRadius: 4,
-        elevation: 4,
-        marginTop: 5
+        marginTop: 5,
     },
     countryContainer: {
         flexDirection: 'row',

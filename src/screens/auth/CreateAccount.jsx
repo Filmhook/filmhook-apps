@@ -6,10 +6,10 @@ import { useCallback, useContext, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { BackHandler, Image, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import PublicAPI from '../../api/publicAPI';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from '../../components/themed';
 import { Images } from '../../constants/assetsImports';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { countries } from '../../utils/data';
 import AuthHeader from './AuthHeader';
 const CreatAccount = () => {
     const navigation = useNavigation();
@@ -22,10 +22,6 @@ const CreatAccount = () => {
     const { color } = useContext(ThemeContext)
     const [selectedGender, setSelectedGender] = useState(null);
     const [genderError, setGenderError] = useState('');
-    const [searchQuery1, setSearchQuery1] = useState('');
-    const [searchQuery2, setSearchQuery2] = useState('');
-    const [birthPlaceError, setBirthPlaceError] = useState('')
-    const [livingPlaceError, setLivingPlaceError] = useState('');
     const [countryError, setCountryError] = useState('');
     const [countryModalVisible, setCountryModalVisible] = useState(false);
     const [isDateSelected, setIsDateSelected] = useState(false);
@@ -34,6 +30,61 @@ const CreatAccount = () => {
     const { control, watch } = useForm();
     const watchedCountry = watch('country');
     const theme = useContext(ThemeContext);
+    const [search, setSearch] = useState('');
+    const [cityList, setCityList] = useState([]);
+    const [loading, setLoading] = useState(false);
+
+    // const fetchCities = async (text) => {
+    //     try {
+    //         setLoading(true);
+
+    //         const response = await PublicAPI.get(
+    //             `/api/cityCountry/getAll?search=${text}&page=0&size=20`
+    //         );
+
+    //         setCityList(response.data || []);
+    //     } catch (error) {
+    //         console.log('API error', error);
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
+
+    const fetchCities = async (text) => {
+        try {
+            setLoading(true);
+            const response = await PublicAPI.get(
+                `/api/cityCountry/getAll?search=${text}&page=0&size=20`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${"eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyTmFtZSI6ImhhcnNoaXRoYXljMTIzNEBnbWFpbC5jb20iLCJ1c2VyVHlwZSI6IkluZHVzdHJ5IFVzZXIiLCJpYXQiOjE3NzU3MzcwMTcsImV4cCI6MTc3NTczODIxN30.HVGom9eBgaxeXB8wOsbHpk2BLxORWqSPfk-Hc5VeruYU4V6BOC1vIPJUC9VB4G0qntJHcMZAF_9wHjwgzh5cug"}`,
+                    },
+                }
+            );
+
+            setCityList(response.data || []);
+        } catch (error) {
+            console.log('API error', error?.response || error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        const delay = setTimeout(() => {
+            if (search.length > 1) {
+                fetchCities(search);
+            }
+        }, 500);
+
+        return () => clearTimeout(delay);
+    }, [search]);
+
+    const handleSearch = (text) => {
+        setSearch(text);
+        fetchCities(text);
+    };
+
     const handleBackToLogin = useCallback(() => {
 
         navigation.dispatch(
@@ -114,20 +165,6 @@ const CreatAccount = () => {
             setGenderError('');
         }
 
-        if (searchQuery1.trim() === '') {
-            setBirthPlaceError('Birth place cannot be empty.');
-            isError = true;
-        } else {
-            setBirthPlaceError('');
-        }
-
-        if (searchQuery2.trim() === '') {
-            setLivingPlaceError('Living place cannot be empty.');
-            isError = true;
-        } else {
-            setLivingPlaceError('');
-        }
-
         if (!watchedCountry) {
             setCountryError('Country must be selected.');
         } else {
@@ -138,8 +175,6 @@ const CreatAccount = () => {
                 name,
                 date,
                 selectedGender,
-                birthPlace: searchQuery1,
-                livingPlace: searchQuery2,
                 country: watchedCountry,
             });
         }
@@ -151,7 +186,7 @@ const CreatAccount = () => {
     };
 
     return (
-        <SafeAreaView style={[styles.mainContainer, { backgroundColor:theme.backgroundColor  }]} >
+        <SafeAreaView style={[styles.mainContainer, { backgroundColor: theme.backgroundColor }]} >
             <KeyboardAvoidingView
                 style={styles.mainContainer}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -301,19 +336,34 @@ const CreatAccount = () => {
                                                         onPress={() => setCountryModalVisible(false)}
                                                     >
                                                         <View style={styles.countryModalBox}>
-                                                            <Text style={styles.countryModalTitle}>Select Country</Text>
+                                                            <Text style={styles.countryModalTitle}>Search City</Text>
 
-                                                            <ScrollView style={styles.countryList} nestedScrollEnabled>
-                                                                {countries.map(country => (
+                                                            <TextInput
+                                                                placeholder="Search city..."
+                                                                value={search}
+                                                                onChangeText={handleSearch}
+                                                                style={{
+                                                                    height: 40,
+                                                                    borderWidth: 1,
+                                                                    borderColor: '#ccc',
+                                                                    borderRadius: 8,
+                                                                    paddingHorizontal: 10,
+                                                                    marginBottom: 10,
+                                                                }}
+                                                            />
+                                                            <ScrollView style={styles.countryList}>
+                                                                {cityList.map((item) => (
                                                                     <TouchableOpacity
-                                                                        key={country.value}
+                                                                        key={item.id}
                                                                         style={styles.countryOptionRow}
                                                                         onPress={() => {
-                                                                            onChange(country.value);
+                                                                            onChange(item.displayName);   // ✅ IMPORTANT
                                                                             setCountryModalVisible(false);
                                                                         }}
                                                                     >
-                                                                        <Text style={styles.countryOptionText}>{country.label}</Text>
+                                                                        <Text style={styles.countryOptionText}>
+                                                                            {item.displayName}
+                                                                        </Text>
                                                                     </TouchableOpacity>
                                                                 ))}
                                                             </ScrollView>
@@ -329,7 +379,7 @@ const CreatAccount = () => {
 
                                 {countryError ? <Text style={styles.errorMessage}>{countryError}</Text> : null}
 
-                                <View style={styles.countryContainer}>
+                                {/* <View style={styles.countryContainer}>
                                     <Text style={[styles.countryText, { color: color }]}>Birth place</Text>
                                 </View>
 
@@ -356,7 +406,7 @@ const CreatAccount = () => {
                                     />
                                 </View>
 
-                                {livingPlaceError ? <Text style={styles.errorMessage}>{livingPlaceError}</Text> : null}
+                                {livingPlaceError ? <Text style={styles.errorMessage}>{livingPlaceError}</Text> : null} */}
 
 
                                 <View style={styles.continueBtnContainer}>
@@ -392,7 +442,6 @@ export default CreatAccount
 const styles = StyleSheet.create({
     mainContainer: {
         flex: 1,
-
     },
 
     flex: {
@@ -402,6 +451,7 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         paddingHorizontal: 16,
+        marginTop: 50
     },
 
     formContainer: {

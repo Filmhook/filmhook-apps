@@ -16,7 +16,6 @@ const UserInfo = ({
     const professionText = Array.isArray(professions)
         ? professions.join(', ')
         : professions || '';
-
     return (
         <View style={{ marginLeft: 8 }}>
             <TouchableOpacity onPress={onPress}>

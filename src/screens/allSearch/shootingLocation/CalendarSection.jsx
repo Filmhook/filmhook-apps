@@ -136,13 +136,16 @@ export default function CalendarSection({
                     )
                 }
                 theme={{
-                    textDayFontSize: 14,
-                    textMonthFontSize: 16,
-                    textDayHeaderFontSize: 12,
-                    todayTextColor: "#0077c8",
-                    arrowColor: "#0077c8",
                     backgroundColor: { backgroundColor: theme.backgroundColor },
                     calendarBackground: { backgroundColor: theme.backgroundColor },
+                    textSectionTitleColor: theme.placeholderColor,
+                    selectedDayBackgroundColor: '#00adf5',
+                    selectedDayTextColor: '#ffffff',
+                    todayTextColor: '#00adf5',
+                    dayTextColor: theme.color,
+                    textDisabledColor: '#dd99ee',
+                    monthTextColor: theme.color,
+                    arrowColor: theme.color,
                 }}
             />
 

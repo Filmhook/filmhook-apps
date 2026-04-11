@@ -768,32 +768,48 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
       const userId = await getUserId();
       if (!userId) return;
 
-      const currentPostId = postId || item.id; // ✅ fallback to item.id directly
+      const currentPostId = postId || item.id;
 
       const { comment: targetComment } = findComment(commentsRef.current, commentId);
-      if (!targetComment) {
-        console.log('❌ comment not found in ref, ref length:', commentsRef.current.length);
-        return;
-      }
+      if (!targetComment) return;
 
-      const isCurrentlyLiked = targetComment.likeStatus;
+      const isLikedNow = !!targetComment.likeStatus;
+
+      const nextReaction = isLikedNow ? 'UNLIKE' : 'LIKE';
 
       const requestBody = {
         category: 'Comment',
         userId,
         commentId,
-        postId: currentPostId,  // ✅ use this instead of postId state
+        postId: currentPostId,
         likeId: targetComment.likeId ?? null,
-        reactionType: isCurrentlyLiked ? 'UNLIKE' : 'LIKE',
+        reactionType: nextReaction,
       };
 
-      console.log('👍 [LikeComment] requestBody:', JSON.stringify(requestBody));
-      const response = await privateAPI.post('/user/post/addLike', requestBody);
+      console.log('👍 [LikeComment] requestBody:', requestBody);
+
+      await privateAPI.post('/user/post/addLike', requestBody);
+
+      updateComments(prev =>
+        prev.map(c => {
+          if (c.commentId === commentId) {
+            return {
+              ...c,
+              likeStatus: !isLikedNow,
+              totalLikesCount: isLikedNow
+                ? Math.max(0, c.totalLikesCount - 1)
+                : c.totalLikesCount + 1,
+            };
+          }
+          return c;
+        })
+      );
 
     } catch (error) {
       console.error('❌ [LikeComment] Error:', error);
     }
   };
+
 
   const handleDeleteComment = async (commentId) => {
     Alert.alert(
@@ -857,7 +873,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
               <TouchableOpacity
                 onLongPress={() => {
                   setSelectedCommentId(comment.commentId);
-                  setCommentActionButton(loginUserId === comment.userId); // ← createdBy → userId
+                  setCommentActionButton(loginUserId === comment.userId);
                 }}
                 delayLongPress={500}
               >
@@ -870,7 +886,9 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   onPress={() => handleLikeComment(comment.commentId)}
                 >
                   <Text style={styles.commentActionText}>
-                    {comment.totalLikesCount} {comment.likeStatus ? "Liked" : "Like"}
+                    {Number(comment.totalLikesCount) > 0
+                      ? `${comment.totalLikesCount} Like`
+                      : 'Like'}
                   </Text>
                 </TouchableOpacity>
 
@@ -1160,7 +1178,11 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                 />
               </View>
               <TouchableOpacity style={styles.followersContainer} onPress={() => navigation.navigate('FollowersList', { userId: item.userId })}>
-                <Text style={styles.elapsedtime}>{item.followersCount}</Text>
+                {Number(item.followersCount) > 0 && (
+                  <Text style={styles.elapsedtime}>
+                    {item.followersCount}
+                  </Text>
+                )}
                 <FastImage
                   source={Images.followerslight}
                   style={{
@@ -1365,9 +1387,11 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   resizeMode="contain"
                 />
               </TouchableOpacity>
-              <Text style={styles.postFooterButtonTitle}>
-                {commentCount}
-              </Text>
+              {Number(commentCount) > 0 && (
+                <Text style={styles.postFooterButtonTitle}>
+                  {commentCount}
+                </Text>
+              )}
             </View>
 
             {/* Shares */}
@@ -1382,9 +1406,11 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   resizeMode="contain"
                 />
               </TouchableOpacity>
-              <Text style={styles.postFooterButtonTitle}>
-                {shareCount}
-              </Text>
+              {Number(commentCount) > 0 && (
+                <Text style={styles.postFooterButtonTitle}>
+                  {commentCount}
+                </Text>
+              )}
             </View>
 
             <Pressable onPress={() => navigation.navigate("Reactors", { postId })}>
@@ -1400,7 +1426,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
         >
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0} // adjust to your header height
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
             style={globals.flex_1}
           >
             <Pressable style={styles.modalContainer} onPress={closeCommentModal}>
@@ -1422,19 +1448,20 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   )}
                 </>
                 <View style={styles.postCommentsContainer}>
-                  <TextInput
-                    ref={commentInputRef}
-                    style={styles.commentInput}
-                    placeholder="Add a comment..."
-                    multiline
-                    placeholderTextColor="gray"
-                    value={commentText}
-                    onChangeText={setCommentText}
-                  />
-
+                  <View style={styles.commentInput}>
+                    <TextInput
+                      ref={commentInputRef}
+                      style={{ flex: 1, textAlignVertical: 'center' }}
+                      placeholder="Add a comment..."
+                      multiline
+                      placeholderTextColor={theme.color}
+                      value={commentText}
+                      onChangeText={setCommentText}
+                    />
+                  </View>
                   <TouchableOpacity
                     style={styles.submitButton}
-                    disabled={isSubmitting}  // ← prevents double-tap
+                    disabled={isSubmitting} 
                     onPress={() => {
                       if (isEditing && activeCommentId) {
                         handleCommentUpdate(activeCommentId);
@@ -1618,6 +1645,8 @@ const styles = StyleSheet.create({
     width: '85%',
     borderRadius: 10,
     height: 50,
+    elevation: 2,
+
   },
   submitButton: {
     backgroundColor: "#00A2E8",
@@ -1725,6 +1754,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: 'space-between',
+
   },
   postCommentHeader: {
     flexDirection: "row",

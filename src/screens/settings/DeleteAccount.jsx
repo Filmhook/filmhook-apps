@@ -99,7 +99,7 @@ const DeleteAccountScreen = () => {
 
             <Text style={styles.description}>
               You are about to permanently delete your user account from the
-              <Text style={{ fontWeight: '600' }}> Film-hook Mediapps </Text>
+              <Text style={{ fontWeight: '600' }}> Film-hook Mediaapps </Text>
               organization. This action cannot be undone. All of your data,
               including access to Film-hook Mediapps services and related
               content, will be permanently deleted.
@@ -111,7 +111,7 @@ const DeleteAccountScreen = () => {
 
             <Text style={styles.description}>
               This action is irreversible and will permanently erase all of
-              your data in Film-hook Mediapps.
+              your data in Film-hook Mediaapps.
             </Text>
 
             {/* Password Input */}
@@ -175,7 +175,7 @@ const DeleteAccountScreen = () => {
       </ScrollView>
     </KeyboardAvoidingView>
 
-  );
+  ); 
 };
 
 export default DeleteAccountScreen;

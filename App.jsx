@@ -1,19 +1,6 @@
 import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
-import { useCallback, useEffect, useRef, useContext,useState } from 'react';
-import { Alert, AppState, NativeModules, PermissionsAndroid, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { Provider } from 'react-redux';
-import NetworkBanner from './src/legacy/Screens/NetworkBanner';
-import Appnavigator from './src/navigation/appnavigator';
-import { store } from './src/state/redux/store';
-import ThemeProvider from './src/theme/ThemeProvider';
-import {ThemeContext} from './src/theme/ThemeProvider';
-import { cancelCallNotification, showIncomingCallNotification } from './src/utils/callNotification';
- import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp } from '@react-native-firebase/app';
-import { StatusBar } from 'react-native' ;
 import {
   getMessaging,
   getToken,
@@ -22,16 +9,25 @@ import {
   requestPermission,
 } from '@react-native-firebase/messaging';
 import { createNavigationContainerRef } from '@react-navigation/native';
-import { Platform } from 'react-native';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Alert, AppState, NativeModules, PermissionsAndroid, Platform, StatusBar, StyleSheet, Text, TextInput } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import GetLocation from 'react-native-get-location';
 import InCallManager from 'react-native-incall-manager';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { Provider } from 'react-redux';
 import IncomingCallModal from './src/agora/IncomingCallModal';
 import SocketService from './src/agora/SocketService';
 import privateAPI from './src/api/privateAPI';
 import { CALL_STATUS } from './src/call/CallState';
 import { CallProvider, useCall } from './src/context/CallContext';
 import { OnlineStatusProvider } from './src/context/OnlineStatusContext';
+import NetworkBanner from './src/legacy/Screens/NetworkBanner';
+import Appnavigator from './src/navigation/appnavigator';
+import { store } from './src/state/redux/store';
+import ThemeProvider, { ThemeContext } from './src/theme/ThemeProvider';
+import { cancelCallNotification, showIncomingCallNotification } from './src/utils/callNotification';
 import { getUserId } from './src/utils/utils';
 
 export const navigationRef = createNavigationContainerRef();
@@ -40,7 +36,7 @@ const app = getApp();
 const messagingInstance = getMessaging(app);
 
 export default function App() {
-   
+
   const requestNotificationPermission = async () => {
     try {
       if (Platform.OS === 'android' && Platform.Version >= 33) {
@@ -113,19 +109,19 @@ export default function App() {
 
 
 const MainApp = () => {
- const theme = useContext(ThemeContext);
+  const theme = useContext(ThemeContext);
   const [localUserId, setLocalUserId] = useState(null);
   const appStateRef = useRef(AppState.currentState);
 
-useEffect(() => {
-  StatusBar.setBackgroundColor(
-    theme?.isDark ? '#000000' : '#ffffff'
-  );
+  useEffect(() => {
+    StatusBar.setBackgroundColor(
+      theme?.isDark ? '#000000' : '#ffffff'
+    );
 
-  StatusBar.setBarStyle(
-    theme?.isDark ? 'light-content' : 'dark-content'
-  );
-}, [theme]);
+    StatusBar.setBarStyle(
+      theme?.isDark ? 'light-content' : 'dark-content'
+    );
+  }, [theme]);
 
   useEffect(() => {
     const loadUserId = async () => {
@@ -870,7 +866,7 @@ useEffect(() => {
       }
       if (pressAction.id === 'decline') {
         try {
-          const username = await AsyncStorage.getItem('username') || '';  // ✅ added
+          const username = await AsyncStorage.getItem('username') || '';
           await privateAPI.post('/api/call/end', {
             userId: data.localUid,
             channelName: data.channelName,
@@ -889,27 +885,29 @@ useEffect(() => {
 
 
 
-return (
-  <>
-  <StatusBar
-  backgroundColor={theme?.isDark ? '#000000' : '#ffffff'}
-  barStyle={theme?.isDark ? 'light-content' : 'dark-content'}
-  translucent={false}
-/>
+  return (
+    <>
+      <StatusBar
+        backgroundColor={theme?.isDark ? '#000000' : '#ffffff'}
+        barStyle={theme?.isDark ? 'light-content' : 'dark-content'}
+        translucent={false}
+      />
 
-    <SafeAreaView
-      style={{
-        flex: 1,
-        backgroundColor: theme?.backgroundColor || '#ffffff',
-      }}
-    >
-      <IncomingCallModal />
-      <NetworkBanner />
-      <Appnavigator />
-      <Toast />
-    </SafeAreaView>
-  </>
-);
+      {/* <SafeAreaView edges={['top']} style={{ flex: 1 }}> */}
+      <SafeAreaView
+        style={{
+          flex: 1,
+          // backgroundColor: theme?.backgroundColor || '#ffffff',
+          backgroundColor: "transparent",
+        }}
+      >
+        <IncomingCallModal />
+        <NetworkBanner />
+        <Appnavigator />
+        <Toast />
+      </SafeAreaView>
+    </>
+  );
 };
 
 const styles = StyleSheet.create({

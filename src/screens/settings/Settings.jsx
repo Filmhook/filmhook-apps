@@ -27,10 +27,18 @@ const OptionItem = ({
     onPress={onPress}
   >
     <View style={[styles.iconContainer, { backgroundColor: iconBg }]}>
-      {iconType === 'ant' ? (
-        <AntDesign name={icon} size={20} color="#fff" />
+      {typeof icon === 'string' ? (
+        iconType === 'ant' ? (
+          <AntDesign name={icon} size={20} color="#fff" />
+        ) : (
+          <Feather name={icon} size={22} color="#fff" />
+        )
       ) : (
-        <Feather name={icon} size={22} color="#fff" />
+        <Image
+          source={icon}
+          style={{ width: 22, height: 22, tintColor: '#fff' }}
+          resizeMode="contain"
+        />
       )}
     </View>
 
@@ -66,7 +74,8 @@ const Settings = () => {
       subtitle: 'View and edit your profile',
       icon: 'user',
       iconBg: '#00a2e8',
-      onPress: () => navigation.navigate('ProfileDetails'),
+      // onPress: () => navigation.navigate('ProfileDetails'),
+      onPress: () => navigation.navigate('Myprofiledetails'),
     },
     {
       title: 'Pinned Post',
@@ -75,11 +84,12 @@ const Settings = () => {
       iconType: 'ant',
       iconBg: '#00a2e8',
       onPress: () => navigation.navigate('PinnedPost'),
+
     },
     {
       title: 'Audition',
       subtitle: 'Submit or manage your auditions',
-      icon: 'mic',
+      icon: Images.Audition3dlight,
       iconBg: '#00a2e8',
       onPress: () => navigation.navigate('AuditionCompanyDetail'),
     },

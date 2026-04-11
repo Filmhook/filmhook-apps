@@ -143,9 +143,11 @@ const ReactionPicker = ({
             )}
           </View>
         </Pressable>
-        <Text style={[styles.likeCount]}>
-          {likeCount}
-        </Text>
+        {Number(likeCount) > 0 && (
+          <Text style={styles.likeCount}>
+            {likeCount}
+          </Text>
+        )}
       </View>
     </View>
   );

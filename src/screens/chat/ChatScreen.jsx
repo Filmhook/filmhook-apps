@@ -1952,12 +1952,12 @@ const ChatScreen = () => {
   };
 
   const isValidImage =
-  data?.profilePicUrl &&
-  data?.profilePicUrl.trim() !== '' &&
-  data?.profilePicUrl !== 'null';
+    data?.profilePicUrl &&
+    data?.profilePicUrl.trim() !== '' &&
+    data?.profilePicUrl !== 'null';
 
-const avatarBg = getAvatarColor(data?.userName);
-const avatarTextColor = getTextColor(avatarBg);
+  const avatarBg = getAvatarColor(data?.userName);
+  const avatarTextColor = getTextColor(avatarBg);
 
   const navigateToUserProfile = () => {
     navigation.navigate('ProfileRoot', {
@@ -2737,21 +2737,21 @@ const avatarTextColor = getTextColor(avatarBg);
             onPress={() => navigation.goBack()}
           />
           <Pressable onPress={navigateToUserProfile} style={styles.profileSection}>
-           
- <View style={styles.profileContainer}>
-    {isValidImage ? (
-      <Image
-        source={{ uri: data?.profilePicUrl }}
-        style={styles.profileImage}
-      />
-    ) : (
-      <View style={[styles.initialAvatar, { backgroundColor: avatarBg }]}>
-        <Text style={[styles.initialText, { color: avatarTextColor }]}>
-          {getInitial(data?.userName)}
-        </Text>
-      </View>
-    )}
-  </View>
+
+            <View style={styles.profileContainer}>
+              {isValidImage ? (
+                <Image
+                  source={{ uri: data?.profilePicUrl }}
+                  style={styles.profileImage}
+                />
+              ) : (
+                <View style={[styles.initialAvatar, { backgroundColor: avatarBg }]}>
+                  <Text style={[styles.initialText, { color: avatarTextColor }]}>
+                    {getInitial(data?.userName)}
+                  </Text>
+                </View>
+              )}
+            </View>
             <Text style={styles.UsernameText}>{data?.userName}</Text>
             {renderRatingBadge()}
           </Pressable>
@@ -3276,34 +3276,34 @@ const avatarTextColor = getTextColor(avatarBg);
 
 const styles = StyleSheet.create({
   profileContainer: {
-  width: 40,
-  height: 40,
-  borderRadius: 5,
-  borderColor:"#ccc",
-  borderWidth: 1,
-  overflow: 'hidden',
-  justifyContent: 'center',
-  alignItems: 'center',
-  marginRight:responsiveWidth(3),
-},
+    width: 40,
+    height: 40,
+    borderRadius: 5,
+    borderColor: "#ccc",
+    borderWidth: 1,
+    overflow: 'hidden',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: responsiveWidth(3),
+  },
 
-profileImage: {
-  width: '100%',
-  height: '100%',
-},
+  profileImage: {
+    width: '100%',
+    height: '100%',
+  },
 
-initialAvatar: {
-  width: '100%',
-  height: '100%',
-  justifyContent: 'center',
+  initialAvatar: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
 
-  alignItems: 'center',
-},
+    alignItems: 'center',
+  },
 
-initialText: {
-  fontSize: 18,
-  fontWeight: 'bold',
-},
+  initialText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
 
   captionContainer: {
     flexDirection: "row",
