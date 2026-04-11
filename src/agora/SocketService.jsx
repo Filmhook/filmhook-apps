@@ -311,6 +311,7 @@
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { setCallStateGlobal } from '../context/CallContext';
+import { navigationRef } from '../legacy/Screens/navigationService';
 
 let stompClient = null;
 
@@ -372,9 +373,9 @@ const handleCallEvents = (event, data) => {
 
     switch (event) {
 
-        
+
         // 📞 CALL EVENTS
-        
+
 
         case 'CALL_ACCEPTED':
             setCallStateGlobal(prev => {
@@ -412,16 +413,19 @@ const handleCallEvents = (event, data) => {
 
                 uid: data.receiverId,          // 👈 current user
                 remoteUserId: data.fromUserId,   // 👈 OTHER USER (VERY IMPORTANT)
-
+                remoteAvatar: data.callerPic,
                 remoteName: data.userName,
                 type: data.callType,
                 isCaller: false,
+                groupCallId: null,
+                participants: []
+
             });
             break;
 
-        
+
         // 🎥 VIDEO UPGRADE FLOW (FIXED)
-        
+
 
         case 'VIDEO_UPGRADE_REQUEST':
 
@@ -480,8 +484,32 @@ const handleCallEvents = (event, data) => {
             });
 
             break;
+        case 'GROUP_CALL_INVITE':
+            console.log('📞 GROUP CALL INVITE', data);
 
-        
+            setCallStateGlobal({
+                status: 'INCOMING',
+                channel: data.channelName,
+
+                uid: data.receiverId || data.toUserId,
+                remoteUserId: data.fromUserId,
+
+                remoteName: data.fromUserName,
+                remoteAvatar: data.fromUserPic,
+
+                type: data.callType,
+                isCaller: false,
+
+                // 🔥 IMPORTANT
+                groupCallId: data.groupCallId,
+                participants: [],
+
+                isGroupCall: true,
+            });
+
+            navigationRef.navigate('IncomingCall');
+            break;
+
         default:
             console.log('⚠️ Unknown event:', event);
     }

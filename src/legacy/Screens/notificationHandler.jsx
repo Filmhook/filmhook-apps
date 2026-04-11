@@ -165,7 +165,7 @@ export const setupIncomingCallListener = () => {
   messaging().setBackgroundMessageHandler(handleIncomingCall);
 
   messaging().onNotificationOpenedApp((remoteMessage) => {
-     console.log('🟡 CLICK FROM BACKGROUND', remoteMessage?.data);
+    console.log('🟡 CLICK FROM BACKGROUND', remoteMessage?.data);
     navigateToIncoming(remoteMessage.data);
   });
 
@@ -173,13 +173,13 @@ export const setupIncomingCallListener = () => {
     .getInitialNotification()
     .then((remoteMessage) => {
       if (remoteMessage) {
-         console.log('🔴 CLICK FROM KILLED APP', remoteMessage?.data);
+        console.log('🔴 CLICK FROM KILLED APP', remoteMessage?.data);
         navigateToIncoming(remoteMessage.data);
       }
     });
 
   notifee.onForegroundEvent(({ type, detail }) => {
-    console.log("type is what  ", type ,"     ", EventType.PRESS)
+    console.log("type is what  ", type, "     ", EventType.PRESS)
     if (type === EventType.PRESS) {
 
       console.log('🟢 NOTIFEE CLICK (FOREGROUND)', detail.notification?.data);
@@ -239,7 +239,7 @@ const handleIncomingCall = async (remoteMessage) => {
         id: 'default',
         launchActivity: 'default',
       },
-      
+
       sound: 'default',
       category: 'call',
       ongoing: true,
@@ -253,7 +253,7 @@ const handleIncomingCall = async (remoteMessage) => {
 
 const showMissedCallNotification = async (data) => {
   console.log('📵 MISSED CALL');
-console.log('🔔 NOTIFICATION DISPLAYED', data);
+  console.log('🔔 NOTIFICATION DISPLAYED', data);
   await notifee.displayNotification({
     title: 'Missed Call',
     body: `${data.callerName} tried to call you`,
@@ -273,7 +273,7 @@ console.log('🔔 NOTIFICATION DISPLAYED', data);
 
 
 // 🔥 NAVIGATE
- let isNavigating = false;
+let isNavigating = false;
 export const navigateToIncoming = (data) => {
   if (!data) return;
 
@@ -295,6 +295,8 @@ export const navigateToIncoming = (data) => {
     remoteName: data.callerName,
     remoteAvatar: data.callerPic,
     isCaller: false,
+    groupCallId: null,
+    participants: [],
   });
 
   const tryNavigate = () => {

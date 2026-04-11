@@ -290,70 +290,72 @@ let setCallStateRef = null;
 export const CallProvider = ({ children }) => {
   // ✅ null = no active call
   const [callState, setCallState] = useState(null);
+  const [participants, setParticipants] = useState([]);
   const [isMinimized, setIsMinimized] = useState(false);
   const [callStartTime, setCallStartTime] = useState(null);
   const [isJoined, setIsJoined] = useState(false);
-   const [remoteUid, setRemoteUid] = useState(null);
-   
+  const [remoteUid, setRemoteUid] = useState(null);
+
 
   // 🔥 expose setter globally
   setCallStateRef = setCallState;
 
 
-const endCallGlobal = async () => {
-  try {
-    if (!callState) return;
-
-    console.log('📴 GLOBAL END CALL START');
-
-    await privateAPI.post('/api/call/end', {
-      userId: Number(callState.uid),
-      channelName: callState.channel,
-      status: 'ended',
-      userName: callState.remoteName || 'User',
-    });
-
-    /////////////////////////////////////////////////////////
-    // 🔥 1. STOP AUDIO SESSION (MOST IMPORTANT)
-    /////////////////////////////////////////////////////////
-    InCallManager.stopRingback();
-    InCallManager.stopRingtone();
-    InCallManager.setSpeakerphoneOn(false);
-    InCallManager.stop(); // 🔥 THIS FIXES YOUR ISSUE
-
-    // 🔥 HARD RESET (ANDROID)
+  const endCallGlobal = async () => {
     try {
-      NativeModules.InCallManager?.stop();
-    } catch (e) {}
+      if (!callState) return;
 
-    /////////////////////////////////////////////////////////
-    // 🔥 2. AGORA CLEANUP
-    /////////////////////////////////////////////////////////
-    if (global.agoraEngineRef?.current) {
-      global.agoraEngineRef.current.stopPreview();
-      global.agoraEngineRef.current.muteLocalAudioStream(true);
-      global.agoraEngineRef.current.muteLocalVideoStream(true);
-      await global.agoraEngineRef.current.leaveChannel();
+      console.log('📴 GLOBAL END CALL START');
+
+      await privateAPI.post('/api/call/end', {
+        userId: Number(callState.uid),
+        channelName: callState.channel,
+        status: 'ended',
+        userName: callState.remoteName || 'User',
+      });
+
+      /////////////////////////////////////////////////////////
+      // 🔥 1. STOP AUDIO SESSION (MOST IMPORTANT)
+      /////////////////////////////////////////////////////////
+      InCallManager.stopRingback();
+      InCallManager.stopRingtone();
+      InCallManager.setSpeakerphoneOn(false);
+      InCallManager.stop(); // 🔥 THIS FIXES YOUR ISSUE
+
+      // 🔥 HARD RESET (ANDROID)
+      try {
+        NativeModules.InCallManager?.stop();
+      } catch (e) { }
+
+      /////////////////////////////////////////////////////////
+      // 🔥 2. AGORA CLEANUP
+      /////////////////////////////////////////////////////////
+      if (global.agoraEngineRef?.current) {
+        global.agoraEngineRef.current.stopPreview();
+        global.agoraEngineRef.current.muteLocalAudioStream(true);
+        global.agoraEngineRef.current.muteLocalVideoStream(true);
+        await global.agoraEngineRef.current.leaveChannel();
+      }
+
+      global.agoraEngineRef = null;
+      global.agoraEngine = null;
+
+      /////////////////////////////////////////////////////////
+      // 🔥 3. RESET STATE
+      /////////////////////////////////////////////////////////
+      setCallState(null);
+      setIsMinimized(false);
+      setIsJoined(false);
+      setRemoteUid(null);
+      setCallStartTime(null);
+      setParticipants([]);
+
+      console.log('✅ GLOBAL END CALL DONE');
+
+    } catch (e) {
+      console.log('❌ End call error', e);
     }
-
-    global.agoraEngineRef = null;
-    global.agoraEngine = null;
-
-    /////////////////////////////////////////////////////////
-    // 🔥 3. RESET STATE
-    /////////////////////////////////////////////////////////
-    setCallState(null);
-    setIsMinimized(false);
-    setIsJoined(false);
-    setRemoteUid(null);
-    setCallStartTime(null);
-
-    console.log('✅ GLOBAL END CALL DONE');
-
-  } catch (e) {
-    console.log('❌ End call error', e);
-  }
-};
+  };
 
   ///////////////////////////////////////////////////////////
   // 🔄 RESET CALL (END / CANCEL / REJECT)
@@ -395,6 +397,8 @@ const endCallGlobal = async () => {
         remoteUid,
         setRemoteUid,
         endCallGlobal,
+        participants,
+        setParticipants,
       }}
     >
       {children}

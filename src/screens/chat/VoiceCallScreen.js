@@ -1722,19 +1722,31 @@ const VoiceCallScreen = ({ navigation }) => {
 
             {/* 🎥 VIDEO */}
             {remoteUid !== null && (
-              <TouchableOpacity
-                onPress={toggleVideo}
-                style={[
-                  styles.controlBtn,
-                  {
-                    backgroundColor: isVideo
-                      ? theme.iconColor
-                      : theme.buttonColor,
-                  },
-                ]}
-              >
-                <Text style={{ color: '#fff', fontSize: 22 }}>🎥</Text>
-              </TouchableOpacity>
+              <>
+                <TouchableOpacity
+                  onPress={toggleVideo}
+                  style={[
+                    styles.controlBtn,
+                    {
+                      backgroundColor: isVideo
+                        ? theme.iconColor
+                        : theme.buttonColor,
+                    },
+                  ]}
+                >
+                  <Text style={{ color: '#fff', fontSize: 22 }}>🎥</Text>
+                </TouchableOpacity>
+                {/* <TouchableOpacity
+                  onPress={() => navigation.navigate('InviteUserScreen', {
+                    channelName: callState.channel,
+                    groupCallId: callState.groupCallId || null,
+                    callType: callState.type,
+                  })}
+                  style={styles.controlBtn}
+                >
+                  <Text style={{ color: '#fff', fontSize: 22 }}>➕</Text>
+                </TouchableOpacity> */}
+              </>
             )}
 
             {/* ❌ END */}
@@ -1747,6 +1759,7 @@ const VoiceCallScreen = ({ navigation }) => {
             >
               <Text style={{ color: '#fff', fontSize: 22 }}>📞</Text>
             </TouchableOpacity>
+
 
           </View>
         </>
