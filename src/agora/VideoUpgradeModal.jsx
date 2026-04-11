@@ -1,14 +1,24 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useContext } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { ThemeContext } from '../../src/theme/ThemeProvider';
 import privateAPI from '../api/privateAPI';
 
+import { PanGestureHandler } from 'react-native-gesture-handler';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 const VideoUpgradeModal = ({ route, navigation }) => {
   const { request } = route.params;
+const theme = useContext(ThemeContext);
 
+const translateX = useSharedValue(0);
 
-  ///////////////////////////////////////////////////////////
+global.agoraEngine
   // ✅ ACCEPT VIDEO
-  ///////////////////////////////////////////////////////////
+global.agoraEngine
   const handleAccept = async () => {
   
 const userId = await AsyncStorage.getItem('userId')
@@ -31,9 +41,24 @@ const userId = await AsyncStorage.getItem('userId')
     }
   };
 
-  ///////////////////////////////////////////////////////////
+  const animatedStyle = useAnimatedStyle(() => {
+  let bgColor = theme.buttonColor;
+
+  if (translateX.value > 20) {
+    bgColor = '#22c55e'; // accept
+  } else if (translateX.value < -20) {
+    bgColor = '#ef4444'; // reject
+  }
+
+  return {
+    transform: [{ translateX: translateX.value }],
+    backgroundColor: bgColor,
+  };
+});
+
+global.agoraEngine
   // ❌ REJECT VIDEO
-  ///////////////////////////////////////////////////////////
+global.agoraEngine
   const handleReject = async () => {
     console.log('❌ REJECT VIDEO REQUEST');
 
@@ -52,9 +77,9 @@ const userId = await AsyncStorage.getItem('userId')
     }
   };
 
-  ///////////////////////////////////////////////////////////
+global.agoraEngine
   // 🎨 UI
-  ///////////////////////////////////////////////////////////
+global.agoraEngine
   return (
     <View style={styles.overlay}>
       <View style={styles.container}>
@@ -67,15 +92,48 @@ const userId = await AsyncStorage.getItem('userId')
           {request?.fromUserName || 'User'} wants to turn on video
         </Text>
 
-        <View style={styles.actions}>
-          <TouchableOpacity style={styles.acceptBtn} onPress={handleAccept}>
-            <Text style={styles.btnText}>Accept</Text>
-          </TouchableOpacity>
+    <View style={styles.swipeContainer}>
 
-          <TouchableOpacity style={styles.rejectBtn} onPress={handleReject}>
-            <Text style={styles.btnText}>Reject</Text>
-          </TouchableOpacity>
-        </View>
+  <Text style={{ color: "lightgray  ", marginBottom: 10 }}>
+     Reject | Accept 
+  </Text>
+
+  <View
+    style={[
+      styles.swipeTrack,
+      {
+        backgroundColor: theme.backgroundColorSecondary,
+        borderColor: theme.borderColor,
+      },
+    ]}
+  >
+    <PanGestureHandler
+      onGestureEvent={(event) => {
+        const x = event.nativeEvent.translationX;
+
+        if (x > -100 && x < 100) {
+          translateX.value = x;
+        }
+      }}
+      onEnded={(event) => {
+        if (event.nativeEvent.translationX > 80) {
+          handleAccept();
+        } else if (event.nativeEvent.translationX < -80) {
+          handleReject();
+        }
+
+        translateX.value = withSpring(0);
+      }}
+    >
+      <Animated.View style={[styles.swipeButton, animatedStyle]}>
+        <Text style={{ color: '#fff', fontWeight: 'bold' }}>
+          Slide
+        </Text>
+      </Animated.View>
+    </PanGestureHandler>
+  </View>
+
+</View>
 
       </View>
     </View>
@@ -138,4 +196,28 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: 'bold',
   },
+
+  swipeContainer: {
+  marginTop: 25,
+  alignItems: 'center',
+},
+
+swipeTrack: {
+  width: 240,
+  height: 60,
+  borderRadius: 30,
+  borderWidth: 1,
+  justifyContent: 'center',
+  alignItems: 'center',
+  overflow: 'hidden',
+},
+
+swipeButton: {
+  position: 'absolute',
+  width: 100,
+  height: 50,
+  borderRadius: 25,
+  justifyContent: 'center',
+  alignItems: 'center',
+},
 });

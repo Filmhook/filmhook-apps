@@ -739,9 +739,512 @@
 //   },
 // });
 
-//===================================
+//==================Working code =================
 
-import { useEffect, useRef, useState } from 'react';
+// import { useEffect, useRef, useState } from 'react';
+// import {
+//   Animated,
+//   Image,
+//   PermissionsAndroid,
+//   Platform,
+//   StyleSheet,
+//   Text,
+//   TouchableOpacity,
+//   View,
+// } from 'react-native';
+
+// import {
+//   ChannelProfileType,
+//   ClientRoleType,
+//   RtcSurfaceView,
+//   VideoSourceType,
+// } from 'react-native-agora';
+
+// import { BackHandler } from 'react-native';
+// import InCallManager from 'react-native-incall-manager';
+// import { initAgoraEngine } from '../../agora/AgoraEngine.jsx';
+// import privateAPI from '../../api/privateAPI.js';
+// import { useCall } from '../../context/CallContext';
+
+// const VoiceCallScreen = ({ navigation }) => {
+//   const { callState, resetCall, setIsMinimized, isJoined, setIsJoined, remoteUid, setRemoteUid, setCallStartTime, callStartTime, setCallState } = useCall();
+// console.log("----,callStat,,,----", callState, resetCall, setIsMinimized, isJoined, setIsJoined, remoteUid, setRemoteUid, setCallStartTime, callStartTime)
+//   const engineRef = useRef(null);
+
+//   const [status, setStatus] = useState('');
+//   const [, forceUpdate] = useState(0);
+//   const [isMuted, setIsMuted] = useState(false);
+//   const [speakerOn, setSpeakerOn] = useState(true);
+//   const [isVideo, setIsVideo] = useState(false);
+//   // 🔥 animation
+//   const scaleAnim = useRef(new Animated.Value(1)).current;
+
+//   useEffect(() => {
+//     Animated.loop(
+//       Animated.sequence([
+//         Animated.timing(scaleAnim, {
+//           toValue: 1.4,
+//           duration: 1000,
+//           useNativeDriver: true,
+//         }),
+//         Animated.timing(scaleAnim, {
+//           toValue: 1,
+//           duration: 1000,
+//           useNativeDriver: true,
+//         }),
+//       ])
+//     ).start();
+//   }, []);
+
+//   const requestPermission = async () => {
+//     if (Platform.OS === 'android') {
+//       await PermissionsAndroid.requestMultiple([
+//         PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+//         PermissionsAndroid.PERMISSIONS.CAMERA,
+//       ]);
+//     }
+//   };
+
+//   // ⏱ TIMER
+//   useEffect(() => {
+//     let interval;
+
+//     if (callStartTime) {
+//       interval = setInterval(() => {
+//         forceUpdate(prev => prev + 1);
+//       }, 1000);
+//     }
+
+//     return () => clearInterval(interval);
+//   }, [callStartTime]);
+
+//   const formatTime = () => {
+//     if (!callStartTime) return status;
+
+//     const diff = Math.floor((Date.now() - callStartTime) / 1000);
+
+//     const m = Math.floor(diff / 60);
+//     const s = diff % 60;
+
+//     return `${m}:${s < 10 ? '0' : ''}${s}`;
+//   };
+
+//   // 🔥 CALL STATE
+//   useEffect(() => {
+//     if (!callState) return;
+//     console.log("Isjoined    ", isJoined)
+//     if (isJoined) return;
+
+//     if (callState.status === 'OUTGOING') {
+//       setStatus('Calling...');
+//       InCallManager.start({ media: 'audio' });
+//       InCallManager.startRingback();
+//       startAgoraCall();
+//     }
+
+//     if (callState.status === 'ACCEPTED') {
+//       setStatus('Connecting...');
+//       startAgoraCall();
+//     }
+//   }, [callState]);
+
+//   // 🚀 START AGORA
+//   const startAgoraCall = async () => {
+
+//     console.log("Start agora call navigae from banner   ", isJoined)
+//     if (isJoined) return; // ✅ PREVENT REJOIN
+
+//     setIsJoined(true);
+//     console.log("first")
+
+
+//     await requestPermission();
+
+//     const engine = initAgoraEngine();
+//     engineRef.current = engine;
+// console.log("Global agora engine")
+//     global.agoraEngine = engine;
+
+//     engine.registerEventHandler({
+//       onJoinChannelSuccess: () => {
+//         console.log("Enter register    ")
+//         setStatus('Ringing...');
+//       },
+
+//       onUserJoined: (uid) => {
+//         setRemoteUid(uid);
+//         InCallManager.stopRingback();
+//         setStatus('Connected');
+//         if (!callStartTime) {
+//           const now = Date.now();
+
+//           // 🔥 round to nearest second
+//           const syncedTime = Math.floor(now / 1000) * 1000;
+
+//           setCallStartTime(syncedTime);
+//         }
+//         if (callState?.type === 'video') {
+//           setTimeout(() => {
+//             global.enableVideoCall?.();
+//           }, 300);
+//         }
+//       },
+
+//       onUserOffline: () => {
+//         setRemoteUid(null);
+//       },
+//     });
+
+//     engine.enableAudio();
+//     engine.enableVideo();
+
+//     engine.setEnableSpeakerphone(true);
+//     engine.joinChannel(
+//       callState.token,
+//       callState.channel,
+//       Number(callState.uid),
+//       {
+//         channelProfile: ChannelProfileType.ChannelProfileCommunication,
+//         clientRoleType: ClientRoleType.ClientRoleBroadcaster,
+//       }
+//     );
+//   };
+//   const requestVideoUpgrade = async () => {
+//     try {
+//       await privateAPI.post('/api/call/video-action', {
+//         callerId: Number(callState.uid),
+//         receiverId: Number(callState.remoteUserId),
+//         channelName: callState.channel,
+//         actionType: 'request',
+//       });
+//     } catch (e) {
+//       console.log('❌ Video request failed', e);
+//     }
+//   };
+
+//   useEffect(() => {
+//     global.enableVideoCall = () => {
+//       const engine = engineRef.current;
+//       if (!engine) return;
+
+//       setIsVideo(true);
+
+//       engine.enableVideo();
+//       engine.enableLocalVideo(true);
+//       engine.muteLocalVideoStream(false);
+//       engine.startPreview();
+
+//       if (!remoteUid && callState?.remoteUserId) {
+//         setRemoteUid(callState.remoteUserId);
+//       }
+//     };
+//   }, []);
+
+//   useEffect(() => {
+//     const backAction = () => {
+//       if (callState) {
+//         setIsMinimized(true);
+//         navigation.goBack();
+//         return true; // prevent default
+//       }
+//       return false;
+//     };
+
+//     const backHandler = BackHandler.addEventListener(
+//       'hardwareBackPress',
+//       backAction
+//     );
+
+//     return () => backHandler.remove();
+//   }, [callState]);
+
+//   const cleanupCall = async () => {
+//   try {
+
+//     console.log('🧹 CLEANUP CALL START');
+
+//     // 🔥 STOP RING / AUDIO SESSION
+//     InCallManager.stopRingback();
+//     InCallManager.stopRingtone();
+//     InCallManager.stop(); // 🔥 IMPORTANT
+
+//     // 🔥 FORCE SPEAKER OFF
+//     InCallManager.setSpeakerphoneOn(false);
+
+//     // 🔥 AGORA CLEANUP
+//     if (engineRef.current) {
+//       engineRef.current.stopPreview();
+//       engineRef.current.muteLocalAudioStream(true);
+//       engineRef.current.muteLocalVideoStream(true);
+//       await engineRef.current.leaveChannel();
+//     }
+
+//     // 🔥 RESET ENGINE
+//     engineRef.current = null;
+//     global.agoraEngine = null;
+
+//     // 🔥 RESET STATES
+//     setIsJoined(false);
+//     setRemoteUid(null);
+//     setCallStartTime(null);
+//     setIsMuted(false);
+//     setSpeakerOn(false);
+
+//     console.log('✅ CLEANUP DONE');
+
+//   } catch (e) {
+//     console.log('❌ CLEANUP ERROR', e);
+//   }
+// };
+
+//   const endCall = async () => {
+//     try {
+
+//       console.log('end callll chck field  ', callState.uid,'    ', callState.channel, '  ',remoteUid)
+//       await privateAPI.post('/api/call/end', {
+//         userId: Number(callState.uid),
+//         channelName: callState.channel,
+//         status: remoteUid ? 'ended' : 'cancelled',
+//         userName: callState.remoteName || 'User',
+//       });
+
+//       await cleanupCall();
+//       resetCall();
+
+//       if (navigation.canGoBack()) navigation.goBack();
+//     } catch (e) { }
+//   };
+
+//   useEffect(() => {
+//     console.log("Console for back    ", callState)
+//     if (!callState) {
+//       cleanupCall();
+//       if (navigation.canGoBack()) navigation.goBack();
+//     }
+//   }, [callState]);
+
+//   // 🎛 CONTROLS
+//   const toggleVideo = () => {
+//     console.log("check video ")
+//     if (!isVideo) requestVideoUpgrade();
+//   };
+
+//   const toggleMute = () => {
+//     engineRef.current?.muteLocalAudioStream(!isMuted);
+//     setIsMuted(!isMuted);
+//   };
+
+//   const toggleSpeaker = () => {
+//     engineRef.current?.setEnableSpeakerphone(!speakerOn);
+//     setSpeakerOn(!speakerOn);
+//   };
+
+//   if (!callState) return null;
+
+
+//   return (
+//     <View style={styles.container}>
+
+//       {/* ================= VIDEO UI ================= */}
+//       {callState.type === 'video' ? (
+//         <View style={{ flex: 1, width: '100%' }}>
+
+//           {/* REMOTE OR SELF */}
+//           {remoteUid !== null ? (
+//             <RtcSurfaceView
+//               style={{ flex: 1 }}
+//               canvas={{
+//                 uid: remoteUid,
+//                 sourceType: VideoSourceType.VideoSourceRemote,
+//               }}
+//             />
+//           ) : (
+//             <RtcSurfaceView
+//               style={{ flex: 1 }}
+//               canvas={{
+//                 uid: 0,
+//                 sourceType: VideoSourceType.VideoSourceCamera,
+//               }}
+//             />
+//           )}
+
+//           {/* TOP INFO */}
+//           <View style={styles.topOverlay}>
+//             <Text style={styles.name}>
+//               {callState?.remoteName || 'User'}
+//             </Text>
+//             <Text style={styles.status}>
+//               {remoteUid !== null ? formatTime() : status}
+//             </Text>
+//           </View>
+
+//           {/* LOCAL SMALL */}
+//           {remoteUid !== null && (
+//             <RtcSurfaceView
+//               style={styles.localVideo}
+//               canvas={{
+//                 uid: 0,
+//                 sourceType: VideoSourceType.VideoSourceCamera,
+//               }}
+//             />
+//           )}
+
+//           {/* CONTROLS */}
+//           <View style={styles.controls}>
+//             <TouchableOpacity onPress={toggleSpeaker} style={styles.btn}>
+//               <Text style={styles.icon}>🔊</Text>
+//             </TouchableOpacity>
+
+//             <TouchableOpacity style={styles.endBtn} onPress={endCall}>
+//               <Text style={styles.icon}>End</Text>
+//             </TouchableOpacity>
+
+//             <TouchableOpacity onPress={toggleMute} style={styles.btn}>
+//               <Text style={styles.icon}>🎤</Text>
+//             </TouchableOpacity>
+//           </View>
+
+//         </View>
+//       ) : (
+
+//         /* ================= VOICE UI ================= */
+//         <>
+//           <View style={styles.center}>
+
+//             <Animated.View
+//               style={[
+//                 styles.wave,
+//                 { transform: [{ scale: scaleAnim }] },
+//               ]}
+//             />
+
+//             <Image
+//               source={{
+//                 uri:
+//                   callState?.remoteAvatar ||
+//                   'https://i.pravatar.cc/300',
+//               }}
+//               style={styles.avatar}
+//             />
+
+//             <Text style={styles.name}>
+//               {callState?.remoteName || 'User'}
+//             </Text>
+
+//             <Text style={styles.status}>
+//               {remoteUid !== null ? formatTime() : status}
+//             </Text>
+//           </View>
+
+//           <View style={styles.controls}>
+//             <TouchableOpacity onPress={toggleSpeaker} style={styles.btn}>
+//               <Text style={styles.icon}>🔊</Text>
+//             </TouchableOpacity>
+
+//             <TouchableOpacity style={styles.endBtn} onPress={endCall}>
+//               <Text style={styles.icon}>End</Text>
+//             </TouchableOpacity>
+
+//             <TouchableOpacity onPress={toggleMute} style={styles.btn}>
+//               <Text style={styles.icon}>🎤</Text>
+//             </TouchableOpacity>
+
+//             {remoteUid !== null && (
+//               <TouchableOpacity onPress={toggleVideo} style={styles.btn}>
+//                 <Text style={styles.icon}>🎥</Text>
+//               </TouchableOpacity>
+//             )}
+//           </View>
+//         </>
+//       )}
+//     </View>
+//   );
+// };
+
+// export default VoiceCallScreen;
+
+// const styles = StyleSheet.create({
+//   container: {
+//     flex: 1,
+//     backgroundColor: '#000',
+//   },
+
+//   center: {
+//     flex: 1,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+
+//   wave: {
+//     position: 'absolute',
+//     width: 180,
+//     height: 180,
+//     borderRadius: 90,
+//     backgroundColor: 'rgba(255,255,255,0.1)',
+//   },
+
+//   avatar: {
+//     width: 120,
+//     height: 120,
+//     borderRadius: 60,
+//   },
+
+//   name: {
+//     color: '#fff',
+//     fontSize: 24,
+//     marginTop: 15,
+//   },
+
+//   status: {
+//     color: '#ccc',
+//     marginTop: 5,
+//   },
+
+//   controls: {
+//     flexDirection: 'row',
+//     justifyContent: 'center',
+//     marginBottom: 40,
+//   },
+
+//   btn: {
+//     margin: 10,
+//     padding: 15,
+//     backgroundColor: '#333',
+//     borderRadius: 50,
+//   },
+
+//   endBtn: {
+//     margin: 10,
+//     padding: 15,
+//     backgroundColor: 'red',
+//     borderRadius: 50,
+//   },
+
+//   icon: {
+//     color: '#fff',
+//   },
+
+//   topOverlay: {
+//     position: 'absolute',
+//     top: 60,
+//     width: '100%',
+//     alignItems: 'center',
+//   },
+
+//   localVideo: {
+//     position: 'absolute',
+//     width: 120,
+//     height: 160,
+//     top: 60,
+//     right: 10,
+//     borderRadius: 10,
+//     overflow: 'hidden',
+//   },
+// });
+//===========UI modify final============
+
+
+import { useContext, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Image,
@@ -762,15 +1265,16 @@ import {
 
 import { BackHandler } from 'react-native';
 import InCallManager from 'react-native-incall-manager';
+import { ThemeContext } from '../../../src/theme/ThemeProvider.jsx';
 import { initAgoraEngine } from '../../agora/AgoraEngine.jsx';
 import privateAPI from '../../api/privateAPI.js';
 import { useCall } from '../../context/CallContext';
 
 const VoiceCallScreen = ({ navigation }) => {
   const { callState, resetCall, setIsMinimized, isJoined, setIsJoined, remoteUid, setRemoteUid, setCallStartTime, callStartTime, setCallState } = useCall();
-console.log("----,callStat,,,----", callState, resetCall, setIsMinimized, isJoined, setIsJoined, remoteUid, setRemoteUid, setCallStartTime, callStartTime)
+  console.log("----,callStat,,,----", callState, resetCall, setIsMinimized, isJoined, setIsJoined, remoteUid, setRemoteUid, setCallStartTime, callStartTime)
   const engineRef = useRef(null);
-
+  const theme = useContext(ThemeContext);
   const [status, setStatus] = useState('');
   const [, forceUpdate] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
@@ -862,7 +1366,7 @@ console.log("----,callStat,,,----", callState, resetCall, setIsMinimized, isJoin
 
     const engine = initAgoraEngine();
     engineRef.current = engine;
-console.log("Global agora engine")
+    console.log("Global agora engine")
     global.agoraEngine = engine;
 
     engine.registerEventHandler({
@@ -959,48 +1463,48 @@ console.log("Global agora engine")
   }, [callState]);
 
   const cleanupCall = async () => {
-  try {
+    try {
 
-    console.log('🧹 CLEANUP CALL START');
+      console.log('🧹 CLEANUP CALL START');
 
-    // 🔥 STOP RING / AUDIO SESSION
-    InCallManager.stopRingback();
-    InCallManager.stopRingtone();
-    InCallManager.stop(); // 🔥 IMPORTANT
+      // 🔥 STOP RING / AUDIO SESSION
+      InCallManager.stopRingback();
+      InCallManager.stopRingtone();
+      InCallManager.stop(); // 🔥 IMPORTANT
 
-    // 🔥 FORCE SPEAKER OFF
-    InCallManager.setSpeakerphoneOn(false);
+      // 🔥 FORCE SPEAKER OFF
+      InCallManager.setSpeakerphoneOn(false);
 
-    // 🔥 AGORA CLEANUP
-    if (engineRef.current) {
-      engineRef.current.stopPreview();
-      engineRef.current.muteLocalAudioStream(true);
-      engineRef.current.muteLocalVideoStream(true);
-      await engineRef.current.leaveChannel();
+      // 🔥 AGORA CLEANUP
+      if (engineRef.current) {
+        engineRef.current.stopPreview();
+        engineRef.current.muteLocalAudioStream(true);
+        engineRef.current.muteLocalVideoStream(true);
+        await engineRef.current.leaveChannel();
+      }
+
+      // 🔥 RESET ENGINE
+      engineRef.current = null;
+      global.agoraEngine = null;
+
+      // 🔥 RESET STATES
+      setIsJoined(false);
+      setRemoteUid(null);
+      setCallStartTime(null);
+      setIsMuted(false);
+      setSpeakerOn(false);
+
+      console.log('✅ CLEANUP DONE');
+
+    } catch (e) {
+      console.log('❌ CLEANUP ERROR', e);
     }
-
-    // 🔥 RESET ENGINE
-    engineRef.current = null;
-    global.agoraEngine = null;
-
-    // 🔥 RESET STATES
-    setIsJoined(false);
-    setRemoteUid(null);
-    setCallStartTime(null);
-    setIsMuted(false);
-    setSpeakerOn(false);
-
-    console.log('✅ CLEANUP DONE');
-
-  } catch (e) {
-    console.log('❌ CLEANUP ERROR', e);
-  }
-};
+  };
 
   const endCall = async () => {
     try {
 
-      console.log('end callll chck field  ', callState.uid,'    ', callState.channel, '  ',remoteUid)
+      console.log('end callll chck field  ', callState.uid, '    ', callState.channel, '  ', remoteUid)
       await privateAPI.post('/api/call/end', {
         userId: Number(callState.uid),
         channelName: callState.channel,
@@ -1090,18 +1594,58 @@ console.log("Global agora engine")
           )}
 
           {/* CONTROLS */}
-          <View style={styles.controls}>
-            <TouchableOpacity onPress={toggleSpeaker} style={styles.btn}>
-              <Text style={styles.icon}>🔊</Text>
+          <View
+            style={[
+              styles.bottomPanel,
+              {
+                backgroundColor: "lightgray",
+                borderColor: theme.borderColor,
+              },
+            ]}
+          >
+
+            {/* 🔊 SPEAKER */}
+            <TouchableOpacity
+              onPress={toggleSpeaker}
+              activeOpacity={0.7}
+              style={[
+                styles.controlBtn,
+                {
+                  backgroundColor: speakerOn
+                    ? theme.iconColor
+                    : theme.buttonColor,
+                },
+              ]}
+            >
+              <Text style={{ color: '#fff', fontSize: 22 }}>🔊</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.endBtn} onPress={endCall}>
-              <Text style={styles.icon}>End</Text>
+            {/* ❌ END */}
+            <TouchableOpacity
+              style={[
+                styles.endBtn,
+                { backgroundColor: '#ef4444' }, // keep red always
+              ]}
+              onPress={endCall}
+            >
+              <Text style={{ color: '#fff', fontSize: 22 }}>📞</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={toggleMute} style={styles.btn}>
-              <Text style={styles.icon}>🎤</Text>
+            {/* 🎤 MUTE */}
+            <TouchableOpacity
+              onPress={toggleMute}
+              style={[
+                styles.controlBtn,
+                {
+                  backgroundColor: isMuted
+                    ? theme.iconColor
+                    : theme.buttonColor,
+                },
+              ]}
+            >
+              <Text style={{ color: '#fff', fontSize: 22 }}>🎤</Text>
             </TouchableOpacity>
+
           </View>
 
         </View>
@@ -1136,24 +1680,74 @@ console.log("Global agora engine")
             </Text>
           </View>
 
-          <View style={styles.controls}>
-            <TouchableOpacity onPress={toggleSpeaker} style={styles.btn}>
-              <Text style={styles.icon}>🔊</Text>
+          <View
+            style={[
+              styles.bottomPanel,
+              {
+                backgroundColor: "lightgray",
+                borderColor: theme.borderColor,
+              },
+            ]}
+          >
+
+            {/* 🔊 SPEAKER */}
+            <TouchableOpacity
+              onPress={toggleSpeaker}
+              style={[
+                styles.controlBtn,
+                {
+                  backgroundColor: speakerOn
+                    ? theme.iconColor
+                    : theme.buttonColor,
+                },
+              ]}
+            >
+              <Text style={{ color: '#fff', fontSize: 22 }}>🔊</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.endBtn} onPress={endCall}>
-              <Text style={styles.icon}>End</Text>
+            {/* 🎤 MUTE */}
+            <TouchableOpacity
+              onPress={toggleMute}
+              style={[
+                styles.controlBtn,
+                {
+                  backgroundColor: isMuted
+                    ? theme.iconColor
+                    : theme.buttonColor,
+                },
+              ]}
+            >
+              <Text style={{ color: '#fff', fontSize: 22 }}>🎤</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={toggleMute} style={styles.btn}>
-              <Text style={styles.icon}>🎤</Text>
-            </TouchableOpacity>
-
+            {/* 🎥 VIDEO */}
             {remoteUid !== null && (
-              <TouchableOpacity onPress={toggleVideo} style={styles.btn}>
-                <Text style={styles.icon}>🎥</Text>
+              <TouchableOpacity
+                onPress={toggleVideo}
+                style={[
+                  styles.controlBtn,
+                  {
+                    backgroundColor: isVideo
+                      ? theme.iconColor
+                      : theme.buttonColor,
+                  },
+                ]}
+              >
+                <Text style={{ color: '#fff', fontSize: 22 }}>🎥</Text>
               </TouchableOpacity>
             )}
+
+            {/* ❌ END */}
+            <TouchableOpacity
+              style={[
+                styles.endBtn,
+                { backgroundColor: '#ef4444' }, // keep red always
+              ]}
+              onPress={endCall}
+            >
+              <Text style={{ color: '#fff', fontSize: 22 }}>📞</Text>
+            </TouchableOpacity>
+
           </View>
         </>
       )}
@@ -1200,28 +1794,13 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 
-  controls: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginBottom: 40,
-  },
-
-  btn: {
-    margin: 10,
-    padding: 15,
-    backgroundColor: '#333',
-    borderRadius: 50,
-  },
 
   endBtn: {
-    margin: 10,
-    padding: 15,
-    backgroundColor: 'red',
-    borderRadius: 50,
-  },
-
-  icon: {
-    color: '#fff',
+    width: 65,
+    height: 65,
+    borderRadius: 35,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   topOverlay: {
@@ -1240,4 +1819,31 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: 'hidden',
   },
+  bottomPanel: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+
+    marginHorizontal: 20,
+    marginBottom: 30,
+    paddingVertical: 15,
+
+    borderRadius: 40,
+    borderWidth: 1,
+
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 10,
+  },
+
+  controlBtn: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+
 });
