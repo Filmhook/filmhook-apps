@@ -3378,7 +3378,7 @@ initialText: {
     color: '#ffffff',
     fontSize: responsiveFontSize(1.4),
     fontWeight: '800',
-    marginRight: responsiveWidth(0.5),
+    marginRight: responsiveWidth(0.1),
   },
   starIcon: {
     width: responsiveWidth(2.5),

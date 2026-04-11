@@ -1,14 +1,12 @@
-import FastImage from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
-import { FlatList, Image, StyleSheet, TextInput } from 'react-native';
+import { ActivityIndicator, FlatList, Image, StyleSheet, TextInput } from 'react-native';
 import {
   responsiveHeight
 } from 'react-native-responsive-dimensions';
 import { Text, TouchableOpacity, View } from '../../components/themed';
 import { UserServices } from '../../hooks/services';
 import { ThemeContext } from '../../theme/ThemeProvider';
-import { ActivityIndicator } from 'react-native';
 
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 
@@ -114,38 +112,50 @@ useEffect(() => {
       style={styles.box}
     >
       <View style={styles.inputContainer}>
-        <View style={styles.imageContainer}>
-
-          {/* Avatar */}
-          <View style={styles.imgbg}>
-            {isValidImage ? (
-              <Image
-                source={{ uri: item.userProfilePicUrl }}
-                style={styles.photo}
-              />
-            ) : (
-
-<View
-  style={[
-    styles.initialAvatar,
-    { backgroundColor: bgColor }
-  ]}
->
-  <Text
-    style={[
-      styles.initialText,
-      { color: getTextColor(bgColor) }
-    ]}
-  >
-                  {item.userName?.trim()?.charAt(0)?.toUpperCase() || '?'}
-                </Text>
-              </View>
-            )}
-          </View>
-
-          {/* Name */}
-          <Text style={styles.title}>{item.userName}</Text>
+      <View style={styles.imageContainer}>
+  
+  {/* Avatar + Rating Wrapper */}
+  <View>
+    <View style={styles.imgbg}>
+      {isValidImage ? (
+        <Image
+          source={{ uri: item.userProfilePicUrl }}
+          style={styles.photo}
+        />
+      ) : (
+        <View
+          style={[
+            styles.initialAvatar,
+            { backgroundColor: bgColor }
+          ]}
+        >
+          <Text
+            style={[
+              styles.initialText,
+              { color: getTextColor(bgColor) }
+            ]}
+          >
+            {item.userName?.trim()?.charAt(0)?.toUpperCase() || '?'}
+          </Text>
         </View>
+      )}
+    </View>
+
+    {/* ⭐ Rating (ONLY for Industry User) */}
+    {item.userType === 'Industry User' && (
+      <View style={styles.reviewContainer}>
+        <MaterialIcons name="star" size={12} color="#FFD700" />
+        <Text style={styles.reviewText}>
+          {item.review?.toFixed(1) || '0.0'}
+        </Text>
+      </View>
+    )}
+  </View>
+
+  {/* Name */}
+  <Text style={styles.title}>{item.userName}</Text>
+
+</View>
       </View>
     </TouchableOpacity>
   );
@@ -231,24 +241,37 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   headerContainer: { flex: 1, padding: 12, },
-  reviewText: { fontWeight: '600', fontSize: 16 },
+  reviewText: { fontWeight: '600', fontSize: 12, color:'white' },
 divider: {
   width: '100%',
   borderBottomWidth: 1.5,
   borderBottomColor: '#dbd9d9',
   marginVertical: 10,
 },
-  reviewContainer: {
-    position: 'absolute',
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-around",
-    bottom: 0,
-    left: 15,
-    paddingHorizontal: 4,
-    borderRadius: 8,
+  // reviewContainer: {
+  //   position: 'absolute',
+  //   flexDirection: "row",
+  //   alignItems: "center",
+  //   justifyContent: "space-around",
+  //   bottom: 0,
+  //   left: 15,
+  //   paddingHorizontal: 4,
+  //   borderRadius: 8,
 
-  },
+reviewContainer: {
+  position: 'absolute',
+  bottom: -6,   // 👈 push slightly below image
+  alignSelf: 'center',
+  flexDirection: "row",
+  alignItems: "center",
+  backgroundColor: '#545454',
+  paddingHorizontal: 10.5,
+  paddingVertical: 1,
+  borderBottomLeftRadius: 8,
+  borderBottomRightRadius: 8,
+  
+},
+
 
   profileContainer: {
     width: 50,

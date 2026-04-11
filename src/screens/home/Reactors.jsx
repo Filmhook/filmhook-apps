@@ -1,14 +1,14 @@
 import FastImage from '@d11/react-native-fast-image';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     FlatList,
     StyleSheet,
 } from 'react-native';
-import { Images } from '../../constants/assetsImports';
 import { ReactServices } from '../../hooks/services';
+import { ThemeContext } from '../../theme/ThemeProvider';
 import { getUserId } from '../../utils/utils';
 import { Text, TouchableOpacity, View } from './../../components/themed';
 
@@ -62,6 +62,7 @@ const Reactors = () => {
     const [activeTab, setActiveTab] = useState('ALL');
     const [loading, setLoading] = useState(true);
     const [loginUserId, setLoginUserId] = useState(null);
+     const theme=useContext(ThemeContext)
     const [totalReactions, setTotalReactions] = useState(0);
 
     const fetchReactions = useCallback(async () => {
@@ -131,35 +132,47 @@ const Reactors = () => {
         userName: item.name,
       })}
     >
-      <View style={styles.avatar}>
-        {isValidImage ? (
-          <FastImage
-            source={{ uri: item.profilePic }}
-            style={{ width: '100%', height: '100%',  }}
-            resizeMode="cover"
-          />
-        ) : (
-          <View
-            style={[
-              styles.initialAvatar,
-              { backgroundColor: bgColor }
-            ]}
-          >
-            <Text
-              style={[
-                styles.initialText,
-                { color: getTextColor(bgColor) }
-              ]}
-            >
-              {item?.name?.trim()?.charAt(0)?.toUpperCase() || '?'}
-            </Text>
-          </View>
-        )}
-      </View>
+    <View style={{ position: 'relative' }}>
 
-      <View style={styles.userInfo}>
-        <Text style={styles.userName}>{item.name}</Text>
+  <View style={styles.avatar}>
+    {isValidImage ? (
+      <FastImage
+        source={{ uri: item.profilePic }}
+        style={{ width: '100%', height: '100%' }}
+        resizeMode="cover"
+      />
+    ) : (
+      <View
+        style={[
+          styles.initialAvatar,
+          { backgroundColor: bgColor }
+        ]}
+      >
+        <Text
+          style={[
+            styles.initialText,
+            { color: getTextColor(bgColor) }
+          ]}
+        >
+          {item?.name?.trim()?.charAt(0)?.toUpperCase() || '?'}
+        </Text>
       </View>
+    )}
+  </View>
+
+  {/* ⭐ Rating */}
+{item.userId === 1 && (
+  <View style={styles.reviewContainer}>
+    <Ionicons name="star" size={12} color="#FFD700" />
+    <Text style={styles.reviewText}>5.0</Text>
+  </View>
+)}
+</View>
+
+<View style={styles.userInfo}>
+  <Text style={styles.userName}>{item.name}</Text>
+</View>
+     
     </TouchableOpacity>
   );
 };
@@ -168,7 +181,7 @@ const Reactors = () => {
             {/* Header */}
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-                    <Ionicons name="arrow-back" size={24} color="#000" />
+                    <Ionicons name="arrow-back" size={24} color={theme.color} />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>Reactions</Text>
                 <View style={{ width: 40 }} />
@@ -285,6 +298,26 @@ initialText: {
   borderColor: "gray",
   overflow: 'hidden',  
     },
+    reviewContainer: {
+  position: 'absolute',
+  bottom: -5,
+  alignSelf: 'center',
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: '#545454',
+  paddingHorizontal: 9,
+  paddingVertical: 1,
+  borderBottomLeftRadius: 6,
+  borderBottomRightRadius: 6,
+},
+
+reviewText: {
+  color: '#fff',
+  fontSize: 12,
+  fontWeight: '700',
+  marginLeft: 2,
+},
     reactionBadge: {
         position: 'absolute',
         bottom: -2,
