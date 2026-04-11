@@ -115,9 +115,8 @@ import axios from 'axios';
 import { getUserId } from '../utils/utils';
 
 const privateAPI = axios.create({
-  baseURL: 'https://filmhookapps.com',
-  // baseURL: 'http://192.168.0.21:8080',
-  // timeout: 120000,
+  //baseURL: 'https://filmhookapps.com',
+   baseURL: 'http://192.168.0.14:8080',
 });
 
 privateAPI.interceptors.request.use(async config => {
