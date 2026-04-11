@@ -139,7 +139,7 @@ const IndustryUpdateTwo = () => {
 
     const handleSave = async () => {
         try {
-            setIsSaving(true); // ✅ start loading
+            setIsSaving(true); 
 
             const id = await AsyncStorage.getItem('userId');
             const userType = await AsyncStorage.getItem('usertype');
@@ -163,7 +163,7 @@ const IndustryUpdateTwo = () => {
         } catch (error) {
             console.log('Registration failed:', error);
         } finally {
-            setIsSaving(false); // ✅ stop loading
+            setIsSaving(false); 
         }
     };
     const [userType, setUserType] = useState('');
@@ -185,8 +185,8 @@ const IndustryUpdateTwo = () => {
                 <View style={styles.header}>
                     <Image
                         style={styles.logoicon}
-                        source={Images.loginfilmhook}
-                        resizeMode="stretch"
+                        source={Images.Film_hook_old}
+                        resizeMode="cover"
                     />
 
                     <View style={styles.userTypeRow}>
@@ -313,7 +313,7 @@ const IndustryUpdateTwo = () => {
                     <TouchableOpacity
                         onPress={handleSave}
                         style={styles.nextButton}
-                        disabled={isSaving} 
+                        disabled={isSaving}
                     >
                         {isSaving ? (
                             <ActivityIndicator color="#fff" />
@@ -340,16 +340,17 @@ const styles = StyleSheet.create({
     header: {
         width: "100%",
         alignItems: "center",
+        marginBottom: 20
     },
     logoicon: {
-        height: responsiveHeight(17),
-        width: responsiveWidth(87),
+        height: responsiveHeight(15),
+        width: responsiveWidth(80),
     },
 
     userTypeRow: {
         width: "100%",
         alignItems: "flex-end",
-        marginTop: -35,
+        marginTop: -7,
         paddingRight: 40,
     },
 

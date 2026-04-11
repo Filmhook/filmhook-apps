@@ -32,7 +32,7 @@ const app = getApp();
 const messagingInstance = getMessaging(app);
 
 export default function App() {
-   
+
   const requestNotificationPermission = async () => {
     try {
       if (Platform.OS === 'android' && Platform.Version >= 33) {
@@ -105,19 +105,19 @@ export default function App() {
 
 
 const MainApp = () => {
- const theme = useContext(ThemeContext);
+  const theme = useContext(ThemeContext);
   const [localUserId, setLocalUserId] = useState(null);
   const appStateRef = useRef(AppState.currentState);
 
-useEffect(() => {
-  StatusBar.setBackgroundColor(
-    theme?.isDark ? '#000000' : '#ffffff'
-  );
+  useEffect(() => {
+    StatusBar.setBackgroundColor(
+      theme?.isDark ? '#000000' : '#ffffff'
+    );
 
-  StatusBar.setBarStyle(
-    theme?.isDark ? 'light-content' : 'dark-content'
-  );
-}, [theme]);
+    StatusBar.setBarStyle(
+      theme?.isDark ? 'light-content' : 'dark-content'
+    );
+  }, [theme]);
 
   useEffect(() => {
     const loadUserId = async () => {

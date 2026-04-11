@@ -160,11 +160,11 @@ export default function Postfeedcontainor() {
     <View style={globals.flex_1}>
 
       <FlatList
-        contentContainerStyle={{ flex: 1 }}
+      contentContainerStyle={{ paddingBottom: 20 }}
         data={userPost}
         renderItem={({ item, index }) => (
           <PostContainer
-            isVisible={currentIndex === index}  // ✅ Pass boolean directly
+            isVisible={currentIndex === index}  
             item={item}
             onPostDeleted={handlePostDeleted}
           />

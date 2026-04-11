@@ -341,15 +341,12 @@ export default function Profession({
 
       {expanded && (
         <ScrollView style={{ width: responsiveWidth(100) }}>
-          {isEditing && (
-            <TouchableOpacity
-              onPress={() => navigation.navigate('IndustryUpdateOne')}
-              style={styles.expanderButton}
-            >
-              <Text style={styles.btnText}>Add Industry</Text>
-            </TouchableOpacity>
-          )}
-
+          <TouchableOpacity
+            onPress={() => navigation.navigate('IndustryUpdateOne')}
+            style={styles.expanderButton}
+          >
+            <Text style={styles.btnText}>Add Industry</Text>
+          </TouchableOpacity>
           {loading ? (
             <Text style={styles.loader}>Loading...</Text>
           ) : (

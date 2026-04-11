@@ -129,7 +129,7 @@ export default React.memo(CustomTabBar);
 const getStyles = (backgroundColor, color, borderColor) =>
     StyleSheet.create({
         tabBar: {
-            height: responsiveHeight(7.5),
+            height: responsiveHeight(6),
             flexDirection: 'row',
             justifyContent: 'space-around',
             alignItems: 'center',
@@ -137,17 +137,17 @@ const getStyles = (backgroundColor, color, borderColor) =>
                
         },
         tabIconContainer: {
-            width: responsiveWidth(15.5),
-            height: responsiveHeight(6),
+            width: responsiveWidth(6),
+            height: responsiveHeight(2),
             alignItems: 'center',
             justifyContent: 'center',
         },
         tabIconContainerFocused: {
-            width: responsiveWidth(15.5),
-            height: responsiveHeight(6),
+            width: responsiveWidth(6),
+            height: responsiveHeight(2),
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: backgroundColor === 'red' ? 'gray' : '#ededed',
+            // backgroundColor: backgroundColor === 'red' ? 'gray' : '#ededed',
             borderRadius: 10,
         },
         underline: {

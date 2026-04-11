@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     container: {
         width: '100%',
         alignItems: 'center',
-        marginBottom: 15,
+        marginBottom: 10,
     },
 
     title: {
@@ -57,9 +57,8 @@ const styles = StyleSheet.create({
     },
 
         image: {
-        width: '90%',
-        height: 140,
-        resizeMode: 'contain',
+        width: '80%',
+        height: 150,
     },
 
     subtitleContainer: {

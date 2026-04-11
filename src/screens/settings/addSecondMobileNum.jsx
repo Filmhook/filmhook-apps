@@ -58,7 +58,6 @@ const AddSecondMobileNumber = () => {
   const [show, setShow] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [code, setCode] = useState('');
-  console.log("code==============", code)
   const { backgroundColor, color } = useContext(ThemeContext);
   const [flag, setFlag] = useState(" ");
   const [successModal, setSuccessModal] = useState(false);

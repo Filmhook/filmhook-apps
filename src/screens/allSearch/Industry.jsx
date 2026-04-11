@@ -219,7 +219,7 @@ searchInput: {
     fontWeight: 'bold',
     color: 'white',
     fontSize: 11,
-    backgroundColor: '#3e56c4',
+    backgroundColor: '#07a4f5',
     borderRadius: 15,
     bottom: 6,
     width: 30,

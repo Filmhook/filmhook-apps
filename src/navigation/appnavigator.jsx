@@ -104,7 +104,9 @@ import SocialMediaOptions from '../screens/home/SocialMediaOptions';
 import TagPeople from '../screens/home/Tagpeople';
 import WatchLater from '../screens/home/WatchLater';
 import CoverPicFullView from '../screens/profile/coverpicfullview';
+import EditEmailScreen from "../screens/profile/EditEmailScreen";
 import Myactive from '../screens/profile/Myactive';
+import PrivacyScreen from "../screens/profile/PrivacyScreen";
 import ProfilePicFullView from '../screens/profile/profilepicfullview.jsx';
 import ProfileRoot from '../screens/profile/ProfileRoot.jsx';
 import PromoteBudgetPage from '../screens/promote/PromoteBudgetPage.jsx';
@@ -137,6 +139,7 @@ import MarketPlace from '../screens/settings/MarketPlace';
 import MarketPlacePostByUser from '../screens/settings/MarketPlacePostByUser';
 import MarketPlaceRequest from '../screens/settings/MarketPlaceRequest';
 import MarketTermCondition from '../screens/settings/MarketTermCondition';
+import Myprofiledetails from "../screens/settings/Myprofiledetails";
 import PinnedPost from '../screens/settings/PinnedPost';
 import PinnedProfile from '../screens/settings/PinnedProfile';
 import PrivacyPolicy from '../screens/settings/PrivacyPolicy';
@@ -456,6 +459,9 @@ export default function Appnavigator() {
         <Stack.Screen name='PrivacyPolicy' component={PrivacyPolicy} />
         <Stack.Screen name='HelpDepartment' component={HelpDepartment} />
         <Stack.Screen name='supportdepartment' component={supportdepartment} />
+        <Stack.Screen name='Myprofiledetails' component={Myprofiledetails} />
+        <Stack.Screen name='EditEmailScreen' component={EditEmailScreen} />
+        <Stack.Screen name='PrivacyScreen' component={PrivacyScreen} />
 
         {/* //New  Call */}
         <Stack.Screen
