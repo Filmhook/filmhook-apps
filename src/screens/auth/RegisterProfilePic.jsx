@@ -133,7 +133,7 @@ const RegisterProfilePic = ({ route }) => {
                 });
             }
 
-            Alert.alert('Success', 'Photos uploaded successfully');
+            Alert.alert('Success', 'Your Account Created Successfully');
             await loginUser();
         } catch (err) {
             console.log('UPLOAD ERROR object:', JSON.stringify(err, null, 2));
@@ -193,7 +193,7 @@ const RegisterProfilePic = ({ route }) => {
                     <View
                         style={styles.header}>
                         <View style={styles.headerImgContainer}>
-                            <Image style={styles.headerImg} source={Images.loginfilmhook} resizeMode="stretch" />
+                            <Image style={styles.headerImg} source={Images.Film_hook_old} resizeMode="cover" />
                         </View>
                         <View style={styles.userTypeContainer}>
                             <Text style={styles.labelText}>{label}</Text>
@@ -228,7 +228,7 @@ const RegisterProfilePic = ({ route }) => {
                                 ) : (
                                     <Image
                                         style={styles.coverPic}
-                                        source={Images.filmhook}
+                                        source={Images.Film_hook_old}
                                     />
                                 )}
                                 <TouchableOpacity
@@ -338,15 +338,15 @@ const styles = StyleSheet.create({
         fontSize: 15
     },
     headerImgContainer: {
-        height: responsiveHeight(7.5),
+        height: responsiveHeight(15),
         width: '100%',
         marginBottom: responsiveHeight(5),
         justifyContent: 'center',
         alignItems: 'center',
     },
     headerImg: {
-        height: responsiveHeight(17),
-        width: responsiveWidth(87)
+        height: responsiveHeight(14),
+        width: responsiveWidth(85)
     },
     userTypeContainer: {
         position: 'absolute',
@@ -468,16 +468,16 @@ const styles = StyleSheet.create({
     },
     coverPic: {
         width: 350,
-        height: 110,
+        height: 130,
         resizeMode: 'cover',
         opacity: 0.3,
     },
     camera: {
         position: 'absolute',
-        width: 30,
-        height: 30,
-        right: 10,
-        bottom: 10
+        width: 35,
+        height: 35,
+        right: 0,
+        bottom: -10
     },
     cameraTouchable: {
         position: 'absolute',
@@ -510,9 +510,10 @@ const styles = StyleSheet.create({
     },
     profileCamera: {
         position: 'absolute',
-        width: 30,
-        height: 30,
+        width: 35,
+        height: 35,
         right: 10,
-        bottom: 8
+        bottom: 0,
+        left:43
     }
 })

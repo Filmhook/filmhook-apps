@@ -607,9 +607,16 @@ const Signup_Credentials = ({ navigation }) => {
                                         placeholderTextColor="gray"
                                         outlineColor={validationErrors.propertyName ? 'red' : 'transparent'}
                                         value={phone}
-                                        onChangeText={setPhone}
+                                        onChangeText={(text) => {
+                                            const cleaned = text.replace(/[^0-9]/g, '');
+
+                                            if (cleaned.length <= 10) {
+                                                setPhone(cleaned);
+                                            }
+                                        }}
                                         style={[styles.input, { backgroundColor: theme.backgroundColor }]}
-                                        keyboardType="phone-pad"
+                                        keyboardType="number-pad"  
+                                        maxLength={10}            
                                         theme={{
                                             colors: {
                                                 outline: 'transparent',

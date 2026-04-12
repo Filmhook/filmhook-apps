@@ -323,7 +323,7 @@ export const connectSocket = (userId, sessionToken) => {
 
     stompClient = new Client({
         webSocketFactory: () =>
-            new SockJS('http://192.168.0.14:8080/ws'),
+            new SockJS('https://www.filmhookapps.com/ws'),
 
         connectHeaders: {
             sessionToken: sessionToken,

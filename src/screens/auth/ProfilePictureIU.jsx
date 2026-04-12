@@ -143,7 +143,7 @@ export default function ProfilePictureIndustryUser({ route }) {
           <Image
             style={styles.boxImg2}
             source={Images.Film_hook_name}
-            resizeMode="stretch"
+            resizeMode="cover"
           />
           <View
             style={styles.boxText}

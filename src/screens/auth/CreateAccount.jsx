@@ -34,41 +34,22 @@ const CreatAccount = () => {
     const [cityList, setCityList] = useState([]);
     const [loading, setLoading] = useState(false);
 
-    // const fetchCities = async (text) => {
-    //     try {
-    //         setLoading(true);
-
-    //         const response = await PublicAPI.get(
-    //             `/api/cityCountry/getAll?search=${text}&page=0&size=20`
-    //         );
-
-    //         setCityList(response.data || []);
-    //     } catch (error) {
-    //         console.log('API error', error);
-    //     } finally {
-    //         setLoading(false);
-    //     }
-    // };
-
     const fetchCities = async (text) => {
         try {
             setLoading(true);
+
             const response = await PublicAPI.get(
-                `/api/cityCountry/getAll?search=${text}&page=0&size=20`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${"eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyTmFtZSI6ImhhcnNoaXRoYXljMTIzNEBnbWFpbC5jb20iLCJ1c2VyVHlwZSI6IkluZHVzdHJ5IFVzZXIiLCJpYXQiOjE3NzU3MzcwMTcsImV4cCI6MTc3NTczODIxN30.HVGom9eBgaxeXB8wOsbHpk2BLxORWqSPfk-Hc5VeruYU4V6BOC1vIPJUC9VB4G0qntJHcMZAF_9wHjwgzh5cug"}`,
-                    },
-                }
+                `/api/cityCountry/getAll?search=${text}&page=0&size=500`
             );
 
             setCityList(response.data || []);
         } catch (error) {
-            console.log('API error', error?.response || error);
+            console.log('API error', error);
         } finally {
             setLoading(false);
         }
     };
+
 
     useEffect(() => {
         const delay = setTimeout(() => {

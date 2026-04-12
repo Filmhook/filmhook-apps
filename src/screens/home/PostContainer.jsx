@@ -1519,7 +1519,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   <View style={styles.commentInput}>
                     <TextInput
                       ref={commentInputRef}
-                      style={{ flex: 1, textAlignVertical: 'center' }}
+                      style={{ flex: 1, textAlignVertical: 'center',paddingHorizontal:15 }}
                       placeholder="Add a comment..."
                       multiline
                       placeholderTextColor={theme.color}
