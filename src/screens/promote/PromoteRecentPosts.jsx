@@ -522,17 +522,23 @@ const PromoteRecentPosts = ({ navigation }) => {
                 overScrollMode="never"
             >
                 <View style={styles.headerContainer}>
-                    <View style={styles.promoteImg}>
-                        <Image source={Images.promotelight} style={styles.promoteIcon} />
-                        <Text style={styles.promoteTitle}>Promote</Text>
+                    <View style={styles.leftHeader}>
+                        <TouchableOpacity onPress={() => navigation.goBack()}>
+                            <Feather name="arrow-left" size={24} color="#000" />
+                        </TouchableOpacity>
+                        <View style={styles.promoteImg}>
+                            {/* <Image source={Images.promotelight} style={styles.promoteIcon} /> */}
+                            <Text style={styles.promoteTitle}>Promote</Text>
+                        </View>
                     </View>
+
                     <TouchableOpacity onPress={handleCreateNewPost}>
                         <View style={styles.promoteImg}>
                             <View style={styles.createBox}>
                                 <Text style={styles.createPostTitle}>Create </Text>
                                 <Text style={styles.createPostTitle}>Adv Post </Text>
                             </View>
-                            <Feather name="edit" size={20} color="#07a4f5" />
+                            {/* <Feather name="edit" size={20} color="#07a4f5" /> */}
                         </View>
                     </TouchableOpacity>
                 </View>
@@ -552,72 +558,72 @@ const PromoteRecentPosts = ({ navigation }) => {
                                     const isSelected = selectedPromoteId === post.promoteId;
                                     return (
                                         post.status !== "Running" ? (
-                                                <TouchableOpacity
-                                                    style={styles.card}
-                                                    onPress={() => toggleSelect(post.promoteId)}
-                                                    activeOpacity={0.8}
-                                                >
-                                                    <Text style={{ color: "#fff", position: "absolute", top: 0, left: 0, zIndex: 999, backgroundColor: "#07860e9c", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 }}>
-                                                        {post.status}
-                                                    </Text>
+                                            <TouchableOpacity
+                                                style={styles.card}
+                                                onPress={() => toggleSelect(post.promoteId)}
+                                                activeOpacity={0.8}
+                                            >
+                                                <Text style={{ color: "#fff", position: "absolute", top: 0, left: 0, zIndex: 999, backgroundColor: "#07860e9c", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 }}>
+                                                    {post.status}
+                                                </Text>
 
-                                                    {firstFile ? (
-                                                        isVideo ? (
-                                                            <Video
-                                                                source={{ uri: firstFile.filePath }}
-                                                                style={styles.image}
-                                                                paused
-                                                                resizeMode="cover"
-                                                                android_hardwareDecoderEnabled={false}
-                                                            />
-                                                        ) : (
-                                                            <Image
-                                                                source={firstFile.filePath ? { uri: firstFile.filePath } : Images.Caves}
-                                                                style={styles.image}
-                                                                resizeMode="cover"
-                                                            />
-                                                        )
+                                                {firstFile ? (
+                                                    isVideo ? (
+                                                        <Video
+                                                            source={{ uri: firstFile.filePath }}
+                                                            style={styles.image}
+                                                            paused
+                                                            resizeMode="cover"
+                                                            android_hardwareDecoderEnabled={false}
+                                                        />
                                                     ) : (
                                                         <Image
-                                                            source={{ uri: 'https://via.placeholder.com/150x100/ccc/fff?text=No+Image' }}
+                                                            source={firstFile.filePath ? { uri: firstFile.filePath } : Images.Caves}
                                                             style={styles.image}
                                                             resizeMode="cover"
                                                         />
-                                                    )}
+                                                    )
+                                                ) : (
+                                                    <Image
+                                                        source={{ uri: 'https://via.placeholder.com/150x100/ccc/fff?text=No+Image' }}
+                                                        style={styles.image}
+                                                        resizeMode="cover"
+                                                    />
+                                                )}
 
-                                                    <View style={styles.radioBox}>
-                                                        <View style={[styles.radioOuter, isSelected && styles.radioOuterSelected]}>
-                                                            {isSelected && <View style={styles.radioInner} />}
-                                                        </View>
+                                                <View style={styles.radioBox}>
+                                                    <View style={[styles.radioOuter, isSelected && styles.radioOuterSelected]}>
+                                                        {isSelected && <View style={styles.radioInner} />}
                                                     </View>
-                                                </TouchableOpacity>
-                                            ) : (
-                                                // ✅ Running post — tappable but shows alert, visually disabled
-                                                <TouchableOpacity
-                                                    style={[styles.card, { opacity: 0.5 }]}
-                                                    onPress={() =>
-                                                        Alert.alert(
-                                                            "Already Running",
-                                                            "This post is currently running and cannot be selected.",
-                                                            [{ text: "OK" }]
-                                                        )
-                                                    }
-                                                    activeOpacity={0.7}
-                                                >
-                                                    <Text style={{ color: "#fff", position: "absolute", top: 0, left: 0, zIndex: 999, backgroundColor: "#d9000099", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 }}>
-                                                        Running
-                                                    </Text>
-                                                    {firstFile ? (
-                                                        isVideo ? (
-                                                            <Video source={{ uri: firstFile.filePath }} style={styles.image} paused resizeMode="cover" />
-                                                        ) : (
-                                                            <Image source={firstFile.filePath ? { uri: firstFile.filePath } : Images.Caves} style={styles.image} resizeMode="cover" />
-                                                        )
+                                                </View>
+                                            </TouchableOpacity>
+                                        ) : (
+                                            // ✅ Running post — tappable but shows alert, visually disabled
+                                            <TouchableOpacity
+                                                style={[styles.card, { opacity: 0.5 }]}
+                                                onPress={() =>
+                                                    Alert.alert(
+                                                        "Already Running",
+                                                        "This post is currently running and cannot be selected.",
+                                                        [{ text: "OK" }]
+                                                    )
+                                                }
+                                                activeOpacity={0.7}
+                                            >
+                                                <Text style={{ color: "#fff", position: "absolute", top: 0, left: 0, zIndex: 999, backgroundColor: "#d9000099", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 }}>
+                                                    Running
+                                                </Text>
+                                                {firstFile ? (
+                                                    isVideo ? (
+                                                        <Video source={{ uri: firstFile.filePath }} style={styles.image} paused resizeMode="cover" />
                                                     ) : (
-                                                        <Image source={{ uri: 'https://via.placeholder.com/150x100/ccc/fff?text=No+Image' }} style={styles.image} resizeMode="cover" />
-                                                    )}
-                                                </TouchableOpacity>
-                                            )
+                                                        <Image source={firstFile.filePath ? { uri: firstFile.filePath } : Images.Caves} style={styles.image} resizeMode="cover" />
+                                                    )
+                                                ) : (
+                                                    <Image source={{ uri: 'https://via.placeholder.com/150x100/ccc/fff?text=No+Image' }} style={styles.image} resizeMode="cover" />
+                                                )}
+                                            </TouchableOpacity>
+                                        )
                                     );
                                 }}
                             />
@@ -1026,6 +1032,11 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         columnGap: 5
+    },
+    leftHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10, 
     },
     descriptionBox: {
         fontSize: 16,

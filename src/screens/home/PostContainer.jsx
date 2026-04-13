@@ -883,54 +883,54 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
       >
         <View style={styles.postCommentHeader}>
           <View style={[globals.fdRow, globals.align_flex_start]}>
-         
-<View style={styles.avatarWrapper}>
 
-  <TouchableOpacity>
-    {(
-      comment?.userProfilePic &&
-      comment.userProfilePic.trim() !== '' &&
-      comment.userProfilePic !== 'null'
-    ) ? (
-      <FastImage
-        source={{ uri: comment.userProfilePic }}
-        style={styles.roundProImg}
-        resizeMode="cover"
-      />
-    ) : (
-      <View
-        style={[
-          styles.roundProImg,
-          {
-            backgroundColor: getAvatarColor(comment?.userName || ''),
-            justifyContent: 'center',
-            alignItems: 'center',
-          },
-        ]}
-      >
-        <Text
-          style={{
-            color: getTextColor(getAvatarColor(comment?.userName || '')),
-            fontWeight: 'bold',
-          }}
-        >
-          {comment?.userName?.charAt(0)?.toUpperCase() || '?'}
-        </Text>
-      </View>
-    )}
-  </TouchableOpacity>
+            <View style={styles.avatarWrapper}>
 
-  {/* ⭐ RATING BELOW IMAGE */}
-  {'Industry User' === 'Industry User' && (
-    <View style={styles.ratingBadge}>
-      <Ionicons name="star" size={12} color="#FFD700" />
-      <Text style={styles.ratingText}>
-        {comment?.review?.toFixed(1) || '5.0'}
-      </Text>
-    </View>
-  )}
+              <TouchableOpacity>
+                {(
+                  comment?.userProfilePic &&
+                  comment.userProfilePic.trim() !== '' &&
+                  comment.userProfilePic !== 'null'
+                ) ? (
+                  <FastImage
+                    source={{ uri: comment.userProfilePic }}
+                    style={styles.roundProImg}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.roundProImg,
+                      {
+                        backgroundColor: getAvatarColor(comment?.userName || ''),
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        color: getTextColor(getAvatarColor(comment?.userName || '')),
+                        fontWeight: 'bold',
+                      }}
+                    >
+                      {comment?.userName?.charAt(0)?.toUpperCase() || '?'}
+                    </Text>
+                  </View>
+                )}
+              </TouchableOpacity>
 
-</View>
+              {/* ⭐ RATING BELOW IMAGE */}
+              {comment?.usertype === 'Industry User' && (
+                <View style={styles.ratingBadge}>
+                  <Ionicons name="star" size={12} color="#FFD700" />
+                  <Text style={styles.ratingText}>
+                    {comment?.review?.toFixed(1) || '5.0'}
+                  </Text>
+                </View>
+              )}
+
+            </View>
 
 
             <View style={globals.flex_1}>
@@ -1519,7 +1519,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   <View style={styles.commentInput}>
                     <TextInput
                       ref={commentInputRef}
-                      style={{ flex: 1, textAlignVertical: 'center',paddingHorizontal:15 }}
+                      style={{ flex: 1, textAlignVertical: 'center', paddingHorizontal: 15 }}
                       placeholder="Add a comment..."
                       multiline
                       placeholderTextColor={theme.color}
@@ -1529,7 +1529,7 @@ const PostContainer = memo(({ item, onPostDeleted, onPostUnpinned, onlyExternalS
                   </View>
                   <TouchableOpacity
                     style={styles.submitButton}
-                    disabled={isSubmitting} 
+                    disabled={isSubmitting}
                     onPress={() => {
                       if (isEditing && activeCommentId) {
                         handleCommentUpdate(activeCommentId);
@@ -1621,33 +1621,33 @@ const styles = StyleSheet.create({
     color: "#fff"
   },
   avatarWrapper: {
-  position: 'relative',
-  marginRight: 10,
-},
+    position: 'relative',
+    marginRight: 10,
+  },
 
-ratingBadge: {
-  position: 'absolute',
-  bottom: -6,            // 👈 pushes below image
-  alignSelf: 'center',
+  ratingBadge: {
+    position: 'absolute',
+    bottom: -6,            // 👈 pushes below image
+    alignSelf: 'center',
 
-  flexDirection: 'row',
-  alignItems: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
 
-  backgroundColor: '#545454',
+    backgroundColor: '#545454',
 
-  paddingHorizontal: 4,
-  paddingVertical: 1,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
 
-  borderBottomLeftRadius: 6,
-  borderBottomRightRadius: 6,
-},
+    borderBottomLeftRadius: 6,
+    borderBottomRightRadius: 6,
+  },
 
-ratingText: {
-  color: '#Fff',
-  fontSize: 12,
-  fontWeight: '700',
-  marginLeft: 2,
-},
+  ratingText: {
+    color: '#Fff',
+    fontSize: 12,
+    fontWeight: '700',
+    marginLeft: 2,
+  },
 
   descriptionContainer: {
     flexDirection: "column",
@@ -1840,12 +1840,12 @@ ratingText: {
     alignItems: 'center',
   },
   roundProImg: {
-   width: responsiveWidth(10),
-  height: responsiveWidth(10),
-  borderRadius: 5,          // 👈 FIXED
-  borderWidth: 1,
-  borderColor: "gray",
-  overflow: 'hidden',
+    width: responsiveWidth(10),
+    height: responsiveWidth(10),
+    borderRadius: 5,          // 👈 FIXED
+    borderWidth: 1,
+    borderColor: "gray",
+    overflow: 'hidden',
   },
   postCommentsContainer: {
     paddingVertical: 10,

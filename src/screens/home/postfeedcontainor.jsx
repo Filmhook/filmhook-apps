@@ -34,7 +34,6 @@ import { getUserId } from '../../../src/utils/utils.js';
 import privateAPI from '../../api/privateAPI.js';
 import { PostSkeletonList } from '../../components/PostSkeletonLoader.jsx';
 import { Text, TextInput, TouchableOpacity, View } from '../../components/themed';
-import { Images } from '../../constants/assetsImports.js';
 import eventEmitter from '../../legacy/Screens/EventEmitter';
 import { usePostStore } from '../../state/zustand/usePostStore.js';
 import { ThemeContext } from '../../theme/ThemeProvider.jsx';
@@ -1962,7 +1961,7 @@ export default function Postfeedcontainor() {
 
   const renderFooter = useCallback(() => {
     if (isFetchingMore) {
-      return <ActivityIndicator size="large" color="red" style={styles.activityIndicator} />;
+      return <ActivityIndicator size="large" color="#07a4f5" style={styles.activityIndicator} />;
     }
     return null;
   }, [isFetchingMore]);

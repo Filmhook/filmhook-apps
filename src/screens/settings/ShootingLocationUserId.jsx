@@ -474,7 +474,7 @@ const ShootingLocationUserIdFullView = ({ route }) => {
             placeholder="Search Locations"
             placeholderTextColor="gray"
             value={searchText}
-            onChangeText={setSearchText} // ✅ Update state
+            onChangeText={setSearchText} 
           />
         </View>
       </View>

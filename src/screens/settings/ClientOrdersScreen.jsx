@@ -423,9 +423,13 @@ export default function ClientOrdersScreen() {
                         style={styles.avatar}
                     />
 
-                    <View style={styles.rating}>
-                        <Text style={styles.ratingText}>{profile?.adminRating || "0"} ⭐</Text>
-                    </View>
+                    {profile?.userType === 'Industry User' && (
+                        <View style={styles.rating}>
+                            <Text style={styles.ratingText}>
+                                {profile?.adminRating || "0"} ⭐
+                            </Text>
+                        </View>
+                    )}
                 </View>
 
                 <View>
