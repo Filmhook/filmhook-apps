@@ -16,7 +16,6 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 import { advTypeItems } from '../../utils/data';
 
 // ✅ NEW: Import storage hook
-import AntDesign from '@react-native-vector-icons/ant-design';
 import { usePromoteStorage } from './utils/usePromoteStorage';
 
 const PickerIcon = () => (
@@ -296,7 +295,7 @@ const CreatePromotePost = ({ navigation }) => {
                                     </View>
                                     <View style={styles.upload}>
                                         <Text>Upload</Text>
-                                        <AntDesign name="upload" size={25} color={theme.color} />
+                                        {/* <AntDesign name="upload" size={25} color={theme.color} /> */}
                                     </View>
                                 </TouchableOpacity>
                             );
@@ -665,7 +664,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         width: 115,
         justifyContent: 'space-between',
-        height: responsiveHeight(16),
+        height: responsiveHeight(15),
+        marginBottom:5
     },
     button: {
         backgroundColor: '#00A2E8',

@@ -9,7 +9,7 @@ import { ThemeContext } from '../../theme/ThemeProvider';
 
 const OPTIONS = [
     { label: 'Everyone', desc: 'All can view on Filmhook', icon: Images.worldlight },
-    { label: 'Only Followings', desc: 'Only I follow on Filmhook', icon: Images.followerslight },
+    { label: 'Only Followings', desc: 'Only I follow on Filmhook', icon: Images.lock },
     { label: 'Only Followers', desc: 'Only Followed by others on Filmhook', icon: Images.lock },
     { label: 'Only me', desc: 'Only me', icon: Images.profile3d },
 ];
